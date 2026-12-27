@@ -132,15 +132,19 @@ fn an_asteroid_is_described_by_its_whole_name() {
         moved.starts_with(&format!("Moved asteroid LR-9-Y71 #{id} ")),
         "{moved}"
     );
+    let name = "Far Rock".to_owned();
+    session
+        .apply(Op::RenameBody { body: id, name })
+        .expect("renamed");
     let deleted = session.apply(Op::DeleteBody { body: id }).expect("deleted");
     assert_eq!(
         deleted.entry.description.to_string(),
-        format!("Deleted asteroid LR-9-Y71 #{id}")
+        format!("Deleted asteroid Far Rock #{id}")
     );
 }
 
-/// Meissa IV (138) has no moons. Its first is Meissa IV a, with the moon bit and `moon_of`,
-/// and Meissa IV gains a `moons` list; the second is Meissa IV b. The first reaches 160, past
+/// Meissa IV (138) has no moons. Its first is Meissa IVa, with the moon bit and `moon_of`,
+/// and Meissa IV gains a `moons` list; the second is Meissa IVb. The first reaches 160, past
 /// Meissa IV but inside the inner radius of 175, so the radii stay. The second takes a slot past
 /// the table's end, so it comes first in the ascending list.
 #[test]
@@ -155,7 +159,7 @@ fn moons_added_to_a_planet_are_lettered_in_turn() {
     assert_eq!(
         first.entry.description.to_string(),
         format!(
-            "Added moon Meissa IV a #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
+            "Added moon Meissa IVa #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
         )
     );
     assert!(

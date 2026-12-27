@@ -22,7 +22,7 @@ use crate::format::save::read::dates::{day_one, today};
 use crate::format::save::read::megastructures::{
     BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, RELAY, system_flag, takes_bypass, takes_orbital,
 };
-use crate::format::save::read::planet_entry::{body_is_star, named_entity};
+use crate::format::save::read::planet_entry::{body_is_star, named_entity, planet_word};
 use crate::format::save::reference::MEGASTRUCTURE_BYPASS;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::add_flags;
@@ -36,8 +36,8 @@ use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::{Message, MessageArg};
+use crate::ops::rules::counted;
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{BodyWord, counted};
 use crate::ops::rules::{Form, check_text, listed, named, named_as, with_parts};
 use crate::ops::{
     Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal, NewBypass,
@@ -150,14 +150,14 @@ pub(crate) fn plan_add(
                     &kind,
                     MegastructureRefusal::HoldsOrbital {
                         body,
-                        planet: named_entity(&node, src, body),
+                        planet: named_entity(s, &node, src, body),
                     },
                 ));
             }
             if star_only && !body_is_star(s, &frame(s, system)?, body)? {
                 return Err(refuse(
                     Message::new("errors.reason.star_only")
-                        .arg("body", named_entity(&node, src, body)),
+                        .arg("body", named_entity(s, &node, src, body)),
                 ));
             }
             let at = match new.at.place() {
@@ -285,9 +285,12 @@ pub(crate) fn plan_add(
         .collect();
     with.extend(new.construction.as_ref().and_then(|c| listed(counts(c))));
     with.extend(
-        spawned.as_ref().map(|(planet, name, _)| {
-            named_as(&s.graph.names, BodyWord::Planet, name, *planet).into()
-        }),
+        spawned
+            .as_ref()
+            .zip(new.planet.as_ref())
+            .map(|((id, name, _), planet)| {
+                named_as(&s.graph.names, planet_word(s, &planet.class), name, *id).into()
+            }),
     );
     let added = Message::new("ops.added_megastructure")
         .arg("id", id.to_string())
@@ -466,7 +469,7 @@ pub(crate) fn planet_change_description(
     let (node, src) = planet_entity(&s.doc, body)?;
     let added = Message::new("ops.added_at_planet")
         .arg("megastructure", shown)
-        .arg("planet", named_entity(&node, src, body));
+        .arg("planet", named_entity(s, &node, src, body));
     let made = match (class, size) {
         (Some(class), Some(size)) => Message::new("ops.made_class_and_size")
             .arg("class", class)

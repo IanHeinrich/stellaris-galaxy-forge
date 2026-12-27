@@ -196,6 +196,45 @@ fn a_moon_s_sentence_has_its_whole_name() {
             "Added moon Sorusa #{id} of Sorus #35 in Kaz #216 (pc_barren, size 4) at orbit 15 at 90°"
         )
     );
+    let op = Op::MoveBody {
+        system: 216,
+        body: 35,
+        radius: 200.0,
+        angle: 0.0,
+    };
+    let moved = session.apply(op).expect("the planet is moved");
+    let moved = moved.entry.description.to_string();
+    assert!(moved.starts_with("Moved planet Sorus #35 from"), "{moved}");
+    assert!(
+        moved.contains(&format!("with its moon Sorusa #{id}")),
+        "{moved}"
+    );
+}
+
+/// What makes an asteroid of a body is its class, as the install has it, whatever its name.
+#[test]
+fn a_renamed_asteroid_is_still_called_one() {
+    let (_dir, gd) = common::generate::hand_written();
+    let mut session = told(&gd);
+    let ask = BodyAsk {
+        size: Some(4),
+        ..planet("pc_boulder")
+    };
+    let op = body_for_save(&gd, &session, 13, ask).expect("the op");
+    let id = session
+        .apply(op)
+        .expect("the asteroid is added")
+        .created
+        .planets[0];
+    let name = "Far Rock".to_owned();
+    session
+        .apply(Op::RenameBody { body: id, name })
+        .expect("renamed");
+    let deleted = session.apply(Op::DeleteBody { body: id }).expect("deleted");
+    assert_eq!(
+        deleted.entry.description.to_string(),
+        format!("Deleted asteroid Far Rock #{id}")
+    );
 }
 
 /// A body whose class was drawn at one orbit is the same one at any other, asked for by the class

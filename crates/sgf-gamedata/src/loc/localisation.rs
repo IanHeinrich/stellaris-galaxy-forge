@@ -7,7 +7,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use super::grammar::base;
+use sgf_core::projections::name::NameTemplate;
+
+use super::grammar::{base, scope_slots};
 use crate::install::layers::Layout;
 use crate::install::script::ParsedDir;
 use crate::{Diagnostic, Meter};
@@ -232,6 +234,18 @@ impl Localisation {
     pub(crate) fn entry(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
         Some(strip_markup(&resolved, Scopes::Drop))
+    }
+
+    /// [`Self::entry`] of `name`'s key, with a [`scope_slots`] slot for each scope the game kept as
+    /// one of its variables.
+    pub(crate) fn entry_of(&self, name: &NameTemplate) -> Option<String> {
+        let mut text = self.resolve_key(&name.key, &mut Vec::new())?;
+        if text.contains('[') {
+            for variable in &name.variables {
+                text = scope_slots(&text, &variable.name);
+            }
+        }
+        Some(strip_markup(&text, Scopes::Drop))
     }
 
     /// `key`'s entry with references substituted. A reference to a key on

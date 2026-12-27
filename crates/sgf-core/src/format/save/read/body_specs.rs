@@ -39,7 +39,7 @@ fn copy_one(s: &Session, body: u32) -> Result<NewBody, OpError> {
     let system = planet_system(&node, src, body)?;
     let stored = frame(s, system)?;
     if body_is_star(s, &stored, body)? {
-        return Err(star_refused(&node, src, body, StarEdit::Copy));
+        return Err(star_refused(s, &node, src, body, StarEdit::Copy));
     }
     copyable(s, body, &node, src)?;
     let mut spec = spec_of(&s.doc, &node, src, None);
@@ -61,7 +61,7 @@ fn copy_one(s: &Session, body: u32) -> Result<NewBody, OpError> {
 /// Refuse a body a copy leaves out: a ring world segment, a megastructure on or around it,
 /// and a habitat, whose flags name the megastructure it is.
 fn copyable(s: &Session, body: u32, node: &Node, src: &[u8]) -> Result<(), OpError> {
-    check_segment_stays(node, src, body)?;
+    check_segment_stays(s, node, src, body)?;
     check_planet(s, body, |_| {
         OpError::MegastructurePlanet(label_planet(s, body))
     })?;

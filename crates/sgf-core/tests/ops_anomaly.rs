@@ -86,7 +86,7 @@ fn a_removal_takes_the_key_and_the_planet_from_every_finder() {
     let result = snapshot_step(&mut session, "remove_4_5", remove(185));
     assert_eq!(
         result.entry.description.to_string(),
-        "Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni V a #185"
+        "Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni Va #185"
     );
     assert_eq!(anomaly(&session, 185), None);
     assert_eq!(
@@ -178,7 +178,7 @@ fn an_anomaly_is_refused_for_a_held_one_none_or_a_bad_category() {
         (add(99_999, ASTEROID), "Planet #99999 doesn't exist."),
         (
             add(185, ASTEROID),
-            "There's already an anomaly on Epsilon Cygni V a #185 (AIANOM_RESEARCHDEPO_CAT). Remove it to add another.",
+            "There's already an anomaly on Epsilon Cygni Va #185 (AIANOM_RESEARCHDEPO_CAT). Remove it to add another.",
         ),
         (remove(585), "There's no anomaly on Xu Nur I #585."),
         (add(585, ""), "Nothing was entered for an anomaly category."),

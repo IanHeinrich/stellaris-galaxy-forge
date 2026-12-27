@@ -372,15 +372,21 @@ pub(crate) fn name_and_id(name: String, id: u32) -> Message {
         .arg("id", id.to_string())
 }
 
-/// What a description calls body `body` named `name`: its name as shown and its id
-/// ("Lachium I #2447"), or "planet #2447" when no word of it reads as a name. A format key
-/// such as `PLANET_NAME_FORMAT` shows its variables in order.
-pub(crate) fn named_body(name: &NameTemplate, body: u32) -> Message {
-    let shown = name.shown();
-    if shown.is_empty() {
-        Message::new("core.entity_hash.planet").arg("id", body.to_string())
-    } else {
-        name_and_id(shown, body)
+/// The name every sentence calls a body by, empty when no word of `name` reads as one. `names`,
+/// the loaded install's text, fills it in where it can: a moon's holds its planet's, which may be
+/// a key only the install has. Else a format key such as `PLANET_NAME_FORMAT` shows its variables.
+pub(crate) fn body_name(names: &LocalisedNames, name: &NameTemplate) -> String {
+    filled_name(names, name).unwrap_or_else(|| name.shown())
+}
+
+/// What a description calls body `body` named `name`: its [`body_name`] and its id
+/// ("Lachium I #2447"), or "planet #2447" when it has none.
+pub(crate) fn named_body(names: &LocalisedNames, name: &NameTemplate, body: u32) -> Message {
+    match body_name(names, name) {
+        shown if shown.is_empty() => {
+            Message::new("core.entity_hash.planet").arg("id", body.to_string())
+        }
+        shown => name_and_id(shown, body),
     }
 }
 
@@ -395,19 +401,18 @@ pub(crate) enum BodyWord {
 }
 
 /// [`named_body`] for a body of kind `kind` ("star Alari #0"), or the kind and id alone
-/// ("star #0") when no word of its name reads as a name. A planet named as the game names
-/// asteroids is called one ("asteroid 47-H45 #9"). `names`, the loaded install's text, fills the
-/// name in where it can: a moon's holds its planet's, which may be a key only the install has.
+/// ("star #0") when it has no [`body_name`]. A habitat named over its system goes without the
+/// word, because the install's text for such a name says what it is ("Alar Habitat Complex #9").
 pub(crate) fn named_as(
     names: &LocalisedNames,
     kind: BodyWord,
     name: &NameTemplate,
     body: u32,
 ) -> Message {
-    let kind = match kind {
-        BodyWord::Planet if name.asteroid_parts().is_some() => BodyWord::Asteroid,
-        kind => kind,
-    };
+    let over_system = kind == BodyWord::Habitat && !name.variables.is_empty();
+    if over_system && filled_name(names, name).is_some() {
+        return named_body(names, name, body);
+    }
     let (with_name, bare) = match kind {
         BodyWord::Planet => ("core.body.planet_named", "core.entity_hash.planet"),
         BodyWord::Moon => ("core.body.moon_named", "core.body.moon"),
@@ -416,7 +421,7 @@ pub(crate) fn named_as(
         BodyWord::Asteroid => ("core.body.asteroid_named", "core.body.asteroid"),
     };
     let id = body.to_string();
-    match filled_name(names, name).unwrap_or_else(|| name.shown()) {
+    match body_name(names, name) {
         shown if shown.is_empty() => Message::new(bare).arg("id", id),
         shown => Message::new(with_name).arg("name", shown).arg("id", id),
     }

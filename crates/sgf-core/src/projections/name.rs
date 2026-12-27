@@ -9,6 +9,8 @@ use ts_rs::TS;
 pub(crate) const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
 /// The key of a moon it letters after its planet.
 pub(crate) const MOON_NAME: &str = "SUBPLANET_NAME_FORMAT";
+/// What the key of each star of a system with several starts with, `STAR_NAME_1_OF_2`.
+const STAR_NAME: &str = "STAR_NAME_";
 /// The key of an asteroid it names from the save's pool, a prefix and a suffix written as one word.
 pub(crate) const ASTEROID_NAME: &str = "ASTEROID_NAME_FORMAT";
 pub(crate) const ASTEROID_PREFIX_VAR: &str = "prefix";
@@ -51,7 +53,11 @@ const DEEPEST_NAME: usize = 100;
 
 impl NameTemplate {
     /// The name as a description shows it: a literal as written, a key that reads as a name
-    /// shortened, else its variables' names in order. Empty when no word reads as a name.
+    /// shortened, else its variables' names in order, a moon's letter straight after its planet's
+    /// name as the game writes it. Empty when no word reads as a name.
+    ///
+    /// A companion star's planets are named by the moon's format too, over a star's name whose
+    /// letter only the install's text has. Without the letter, a space keeps the numeral apart.
     pub fn shown(&self) -> String {
         if self.literal {
             return self.key.clone();
@@ -69,7 +75,9 @@ impl NameTemplate {
             .map(|variable| variable.value.shown())
             .filter(|shown| !shown.is_empty())
             .collect();
-        parts.join(" ")
+        let of_star = |v: &NameVariable| v.value.key.starts_with(STAR_NAME);
+        let joined = self.key == MOON_NAME && !self.variables.iter().any(of_star);
+        parts.join(if joined { "" } else { " " })
     }
 
     /// The prefix and suffix an asteroid's name holds; `None` for any other name.
@@ -210,7 +218,7 @@ pub fn letter(index: usize) -> String {
 
 /// The name key of the `k`th of the `n` stars a system letters.
 pub(crate) fn star_name_key(k: u32, n: u32) -> String {
-    format!("STAR_NAME_{k}_OF_{n}")
+    format!("{STAR_NAME}{k}_OF_{n}")
 }
 
 /// The name key of each of a system's star bodies, in the order the system lists them,

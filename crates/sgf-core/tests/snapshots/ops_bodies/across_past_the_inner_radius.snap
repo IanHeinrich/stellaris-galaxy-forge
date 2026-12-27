@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its moon Xu Nur I a #586; set the inner radius of Xu Nur #1 from 186.71 to 225
+Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its moon Xu Nur Ia #586; set the inner radius of Xu Nur #1 from 186.71 to 225
 
 --- gamestate
 +++ gamestate

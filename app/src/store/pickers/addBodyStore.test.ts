@@ -15,7 +15,7 @@ import {
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { later } from "../../test/wait";
-import { openFixtureSave } from "../editorFixture";
+import { openFixtureSave, sessionError } from "../editorFixture";
 import { useDetailsStore } from "../detailsStore";
 import { editResult } from "../fixture";
 import { useGalaxyStore } from "../galaxyStore";
@@ -249,7 +249,6 @@ it("closes on a planet with no place, and places the one shown on the orbit clic
   expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: 0 });
   expect(mockedIpc.addBody).not.toHaveBeenCalled();
 
-  expect(await window().placeAt({ radius: 0, angle: 0 })).toBe(false);
   const placing = [
     { radius: 88, angle: 45 },
     { radius: 90, angle: 50 },
@@ -271,8 +270,10 @@ it("waits on where the click was refused, and drops the planet on Escape or in a
     expect(window().waiting?.ask.class).toBe("pc_desert");
   };
   await wait();
+  // The very centre goes to the core as any other place does, and it says why it can't be.
   mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("no room") });
-  expect(await window().placeAt({ radius: 88, angle: 45 })).toBe(false);
+  expect(await window().placeAt({ radius: 0, angle: 0 })).toBe(false);
+  expect(sessionError()).toBe("no room");
   expect(await window().placeAt({ radius: 90, angle: 45 })).toBe(true);
   expect(mockedIpc.addBody.mock.lastCall?.[0]).toMatchObject({ class: "pc_desert", size: null });
   expect(window().recent).toEqual(["pc_desert"]);

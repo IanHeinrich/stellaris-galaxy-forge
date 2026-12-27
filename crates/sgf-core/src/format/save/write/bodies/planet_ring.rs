@@ -30,7 +30,7 @@ pub(crate) fn plan_set(
             Message::new("errors.unchanged.no_planet_ring")
         };
         return Err(OpError::unchanged(
-            unchanged.arg("body", named_entity(&node, src, id)),
+            unchanged.arg("body", named_entity(s, &node, src, id)),
         ));
     }
     set_flag(plan.edit_planet(&s.doc, id, system)?, RING_FLAG, ring)?;

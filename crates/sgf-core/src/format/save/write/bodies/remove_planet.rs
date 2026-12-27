@@ -180,7 +180,7 @@ impl Deletion {
             if scope != Scope::System
                 && is_star(role(&s.doc, &node, src, primary, s.star_classes()))
             {
-                return Err(star_refused(&node, src, id, StarEdit::Delete));
+                return Err(star_refused(s, &node, src, id, StarEdit::Delete));
             }
             let held = Holders::of(&s.doc, &node, src);
             let colonised = held.colony.is_some();

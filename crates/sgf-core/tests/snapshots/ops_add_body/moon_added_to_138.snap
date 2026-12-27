@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Added moon Meissa IV a #16777273 of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°
+Added moon Meissa IVa #16777273 of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°
 
 --- gamestate
 +++ gamestate

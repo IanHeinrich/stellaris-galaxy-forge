@@ -94,7 +94,8 @@ Select Choose a planet… or Choose a moon… to see every class first.
 
 Add planet on a system's page opens the same list. Select Place on the
 map there, then click where the planet goes in the system view. Press
-<kbd>Esc</kbd> to cancel.
+<kbd>Esc</kbd> to cancel. Random picks a class for the next free orbit, and
+the planet keeps it wherever you click.
 
 The highlighted class is shown as it would be placed: a large picture of
 it, and under that a small one of where it goes, with its orbit marked.
@@ -118,7 +119,7 @@ and deposits. Adding it is one edit, so one undo takes it away.
 
 - A new planet takes the numeral after the system's highest, so a planet
   added to Meissa after Meissa IV is Meissa V. A moon takes the letter
-  after its planet's moons, so the first moon of Meissa IV is Meissa IV a.
+  after its planet's moons, so the first moon of Meissa IV is Meissa IVa.
   An asteroid gets a name like the game's other asteroids.
 - Stars, moons and asteroids can't be given a moon.
 - Adding a planet or moon needs game data loaded.

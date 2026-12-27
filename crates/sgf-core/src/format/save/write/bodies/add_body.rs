@@ -13,7 +13,7 @@ use crate::format::save::read::asteroid_names::{self, Pool};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::megastructures::check_planet;
 use crate::format::save::read::planet_entry::{
-    body_is_star, named_entity, named_planet, planet_kept, refused_on,
+    body_is_star, named_entity, named_planet, planet_kept, planet_word, refused_on,
 };
 use crate::format::save::spec_checks::check_body;
 use crate::format::save::system_spec::body_spec;
@@ -176,8 +176,10 @@ pub(crate) fn plan_add(
         Some(parent) => Message::new("ops.added_moon")
             .arg("moon", named_as(names, BodyWord::Moon, &name, id))
             .arg("planet", named_planet(s, parent)?),
-        None => Message::new("ops.added_planet")
-            .arg("planet", named_as(names, BodyWord::Planet, &name, id)),
+        None => Message::new("ops.added_planet").arg(
+            "planet",
+            named_as(names, planet_word(s, &spec.class), &name, id),
+        ),
     };
     let added = added
         .arg("system", named(&s.graph, system))
@@ -378,9 +380,11 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
         return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     }
     let reason = if star {
-        Message::new("errors.reason.moon_round_star").arg("body", named_entity(&node, src, parent))
+        Message::new("errors.reason.moon_round_star")
+            .arg("body", named_entity(s, &node, src, parent))
     } else if host.moon {
-        Message::new("errors.reason.moon_round_moon").arg("body", named_entity(&node, src, parent))
+        Message::new("errors.reason.moon_round_moon")
+            .arg("body", named_entity(s, &node, src, parent))
     } else {
         return Ok(host.body);
     };

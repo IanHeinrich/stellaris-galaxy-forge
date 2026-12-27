@@ -14,7 +14,7 @@ use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::flags::stands;
 use crate::format::save::read::megastructures::{self, HAS_ORBITAL, Tied, rows_on, takes_orbital};
-use crate::format::save::read::planet_entry::{body_is_star, is_habitat};
+use crate::format::save::read::planet_entry::{body_is_star, is_habitat, named_planet_as};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit};
@@ -122,10 +122,12 @@ pub(crate) fn plan_add(
     } else {
         BodyWord::Planet
     };
-    let names = &s.graph.names;
     let added = Message::new("ops.added_planet_round")
-        .arg("planet", named_as(names, BodyWord::Habitat, &name, id))
-        .arg("body", named_as(names, kind, &read::name(&node, src), body))
+        .arg(
+            "planet",
+            named_as(&s.graph.names, BodyWord::Habitat, &name, id),
+        )
+        .arg("body", named_planet_as(s, kind, body)?)
         .arg("system", named(&s.graph, system));
     let with =
         orbital.map(|orbital| Message::new("ops.orbital").arg("orbital", format!("#{orbital}")));

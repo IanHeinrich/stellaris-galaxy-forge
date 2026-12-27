@@ -55,6 +55,30 @@ pub(crate) fn base(entry: &str) -> Cow<'_, str> {
     Cow::Owned(untagged(variants(entry)[0]).text)
 }
 
+/// `text` with each `[variable]`, and each `[variable&gen]`, as a `$slot$` of that name. The game
+/// keeps what a scope gave a name as a variable called by the scope's words, `prev.GetName`.
+pub(crate) fn scope_slots(text: &str, variable: &str) -> String {
+    let open = format!("[{variable}");
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(&open) {
+        let after = &rest[at + open.len()..];
+        out.push_str(&rest[..at]);
+        match after.split_once(']') {
+            Some((asks, tail)) if asks.is_empty() || asks.starts_with('&') => {
+                out.push_str(&format!("${variable}{asks}$"));
+                rest = tail;
+            }
+            _ => {
+                out.push_str(&open);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// A slot's name and the tags it asks of the name that fills it: `1&gen` → `1`, `gen`.
 pub(crate) fn slot(name: &str) -> (&str, impl Iterator<Item = &str>) {
     let (name, asks) = name.split_once('&').unwrap_or((name, ""));

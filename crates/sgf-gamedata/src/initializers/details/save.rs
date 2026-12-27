@@ -6,6 +6,7 @@ use sgf_core::projections::galaxy::StarClasses;
 use sgf_core::views::details::SystemDetails;
 
 use crate::GameData;
+use crate::registries::planet_classes::PlanetClassDef;
 
 impl GameData {
     /// Save system `id`, of star class `star_class`, as `details` read it, resolved through the
@@ -37,17 +38,17 @@ impl GameData {
         self.planet_classes.get(class).is_none_or(|c| c.orbit_lines)
     }
 
-    /// What the install says of stars, for a session: the planet classes flagged `star`, and
-    /// the star class each initializer that names one gives a scenario system.
+    /// What the install says of stars and asteroids, for a session: the planet classes flagged
+    /// `star` and `asteroid`, and the star class each initializer that names one gives a scenario
+    /// system.
     pub fn session_star_classes(&self) -> StarClasses {
+        let classes = |flagged: fn(&PlanetClassDef) -> bool| {
+            let classes = self.planet_classes.iter().filter(|c| flagged(c));
+            Some(classes.map(|c| c.key.clone()).collect())
+        };
         StarClasses {
-            bodies: Some(
-                self.planet_classes
-                    .iter()
-                    .filter(|c| c.star)
-                    .map(|c| c.key.clone())
-                    .collect(),
-            ),
+            bodies: classes(|c| c.star),
+            asteroids: classes(|c| c.asteroid),
             initializers: self
                 .initializers
                 .iter()

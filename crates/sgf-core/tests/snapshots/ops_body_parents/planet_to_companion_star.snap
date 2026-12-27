@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Made planet Alpha Centauri I #330 a planet of star Proxima Centauri #327, with its moon Alpha Centauri I a #331; set the inner radius of Alpha Centauri #278 from 330 to 360.02
+Made planet Alpha Centauri I #330 a planet of star Proxima Centauri #327, with its moon Alpha Centauri Ia #331; set the inner radius of Alpha Centauri #278 from 330 to 360.02
 
 --- gamestate
 +++ gamestate

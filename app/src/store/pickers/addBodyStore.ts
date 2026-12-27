@@ -393,7 +393,7 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
 
     async placeAt(at) {
       const { waiting } = get();
-      if (waiting === null || at.radius <= 0 || adding === opening) return false;
+      if (waiting === null || adding === opening) return false;
       return add(opening, askedAt(waiting, at), waiting.ask.class);
     },
 

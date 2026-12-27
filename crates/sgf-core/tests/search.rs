@@ -650,8 +650,8 @@ fn a_scenario_has_no_star_types() {
         .map(|system| (system.initializer.clone(), "sc_g".to_owned()))
         .collect();
     s.set_star_classes(StarClasses {
-        bodies: None,
         initializers,
+        ..StarClasses::default()
     });
     assert!(
         s.graph()

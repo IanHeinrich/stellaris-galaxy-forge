@@ -420,7 +420,7 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
     let mut claims = Vec::new();
     for &id in &moved {
         let (node, src) = planet_entity(&s.doc, id)?;
-        check_segment_stays(&node, src, id)?;
+        check_segment_stays(s, &node, src, id)?;
         let going = going_with(s, id, &node, src)?;
         let owners: BTreeSet<u32> = going.iter().filter_map(|tied| tied.owner).collect();
         claims.extend(owners.into_iter().map(|owner| Claim {
@@ -489,7 +489,7 @@ fn check_movable(
     moons: &[u32],
 ) -> Result<bool, OpError> {
     let (node, src) = planet_entity(&s.doc, body.id)?;
-    let refused = || star_refused(&node, src, body.id, StarEdit::Move);
+    let refused = || star_refused(s, &node, src, body.id, StarEdit::Move);
     if body_is_star(s, stored, body.id)? {
         return Err(refused());
     }

@@ -14,3 +14,10 @@
 
 - "Add planet here" and "Add moon" list Random and the classes you added
   last. The full list of classes is in the new window.
+
+### Fixed
+
+- A habitat, orbital or waystation has the name the game shows, such as "Alar
+  Habitat Complex" rather than "Habitat Complex Alar".
+- The list of edits names moons, asteroids and habitats as the game does, such
+  as "Meissa IVa".
