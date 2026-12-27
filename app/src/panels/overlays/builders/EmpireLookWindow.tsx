@@ -7,9 +7,11 @@ import {
   lookWith,
   type LookDraft,
 } from "../../../lib/empires/empireLook";
+import { entityName, templateName } from "../../../lib/names";
 import { useT } from "../../../store/app/languageStore";
 import { applyOp } from "../../../store/editor/editorEdits";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useGameDataStore } from "../../../store/gameDataStore";
 import { useEmpireLookStore } from "../../../store/pickers/empireLookStore";
 import { BuilderDialog } from "../../browseDialog/BuilderDialog";
 import { WindowFoot } from "../../browseDialog/WindowFoot";
@@ -35,7 +37,9 @@ function Shown({ country, onClose }: { country: CountryNode; onClose: () => void
   const drafted = useMemo(() => draftedCountry(country, draft), [country, draft]);
   const { name } = lookWith(country, draft);
   const onChange = (part: LookDraft) => setDraft((held) => chosen(held, part, empireLook(country)));
-  const unnamed = name.trim() === "";
+  useGameDataStore((s) => s.names);
+  const unread = templateName(country).trim() === "" ? entityName("country", country) : "";
+  const unnamed = draft.name !== undefined && name.trim() === "";
   const unchanged = !unnamed && empireLookOp(country, draft) === null;
   const blocked = unnamed
     ? t("entity.country.needs_name")
@@ -59,6 +63,7 @@ function Shown({ country, onClose }: { country: CountryNode; onClose: () => void
         <EmpireLookResult
           country={drafted}
           name={name}
+          unread={unread}
           onRename={(typed) => onChange({ name: typed })}
         />
       }

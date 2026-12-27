@@ -25,7 +25,7 @@ export function paletteSwatch(
 ): Swatch {
   const color = palette.get(name);
   if (color === undefined) return { key: name, label: t("edits.flags.unknown_color", { name }) };
-  return { key: name, label: keyWords(name), color: color[use] };
+  return { key: name, label: color.label ?? keyWords(name), color: color[use] };
 }
 
 /** Why the flag is read-only until the install's emblems and backgrounds are read. */

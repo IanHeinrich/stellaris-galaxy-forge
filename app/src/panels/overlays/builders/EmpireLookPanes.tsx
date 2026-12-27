@@ -207,7 +207,7 @@ function ColoursPane({ country, draft, onChange }: PanesProps) {
             checked={look.independent}
             disabledReason={mapBlocked}
             onChange={(on) => {
-              onChange(independentPart(country, look, on));
+              onChange(independentPart(country, draft, on, palette));
               setPicked(on ? "border" : "primary");
             }}
           />

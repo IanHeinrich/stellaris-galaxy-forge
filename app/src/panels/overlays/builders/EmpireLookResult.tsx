@@ -16,6 +16,9 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { Picture } from "./Picture";
 import { useRested } from "./useRested";
 
+/** How wide the flag is baked: twice the most it is shown at, for a scaled screen. */
+const FLAG_PX = 420;
+
 const SAMPLES = [
   { view: "near", caption: "entity.country.zoomed_in", alt: "entity.country.border_near" },
   { view: "far", caption: "entity.country.zoomed_out", alt: "entity.country.border_far" },
@@ -46,18 +49,21 @@ function BorderSample({
 export function EmpireLookResult({
   country,
   name,
+  unread,
   onRename,
 }: {
   /** The empire as it would be with what is chosen. */
   country: CountryNode;
   name: string;
+  /** What stands for the name of an empire whose own couldn't be read; empty for the rest. */
+  unread: string;
   onRename: (name: string) => void;
 }) {
   const t = useT();
   const palette = useGameDataStore((s) => s.mapColors);
   const index = useGalaxyStore((s) => countryIndex(s.countries, country.id));
   const flag = empireFlagKey(country);
-  const label = name.trim();
+  const label = name.trim() || unread;
   const empire = useRested(
     useMemo(
       () => ({ label, country, colors: ownerColors(country, index, palette) }),
@@ -67,7 +73,9 @@ export function EmpireLookResult({
   return (
     <div className="look-result">
       <Picture
-        pictures={flag === null ? [] : [{ key: flag, framed: false, ring: false }]}
+        pictures={
+          flag === null ? [] : [{ key: `${flag}:px${FLAG_PX}`, framed: false, ring: false }]
+        }
         className="empire-flag"
         alt={t("entity.country.flag")}
       />
@@ -79,6 +87,7 @@ export function EmpireLookResult({
           type="text"
           aria-label={t("entity.country.empire_name")}
           value={name}
+          placeholder={unread}
           onChange={(e) => onRename(e.currentTarget.value)}
         />
         <span className="edit-field-icon" aria-hidden="true">

@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { countryNode } from "../../test/builders";
-import { draftedCountry, empireLook, empireLookOp, independentPart, lookWith } from "./empireLook";
+import { ownerColors } from "../visual/ownerColors";
+import { draftedCountry, empireLookOp, independentPart, lookWith } from "./empireLook";
+
+const NO_PALETTE = new Map();
 
 /** An empire of a 4.5 save whose map uses the flag's two colours, which its last two repeat. */
 const FLAGGED = countryNode({
@@ -41,6 +44,20 @@ it("makes no edit of a draft that changes nothing", () => {
   expect(empireLookOp(FLAGGED, { border: "gold" })).toBeNull();
 });
 
+it("renames only where the player typed another name", () => {
+  const named = (name: string) =>
+    countryNode({ ...FLAGGED, name: { key: name, literal: true, variables: [] }, name_key: name });
+  const spaced = named("Kel ");
+  expect(empireLookOp(spaced, {})).toBeNull();
+  expect(empireLookOp(spaced, { name: "Kel" })).toBeNull();
+  expect(empireLookOp(spaced, { primary: "gold" })).toEqual(setFlag({ primary: "gold" }));
+  expect(empireLookOp(spaced, { name: "Kell" })).toEqual({
+    type: "RenameEmpire",
+    country: 7,
+    name: "Kell",
+  });
+});
+
 it("sends a change alone, and several as one step with the map's colours last", () => {
   expect(empireLookOp(FLAGGED, { primary: "gold" })).toEqual(setFlag({ primary: "gold" }));
   expect(empireLookOp(OWN_COLOURS, { fill: "red" })).toEqual(
@@ -77,13 +94,40 @@ it("leaves alone the flag of an empire without one, and the map colours of a sav
 it("starts the empire's own map colours from what the map shows", () => {
   const draft = { primary: "gold" };
   expect(lookWith(FLAGGED, draft)).toMatchObject({ border: "gold", fill: "blue" });
-  const on = independentPart(FLAGGED, lookWith(FLAGGED, draft), true);
+  const on = independentPart(FLAGGED, draft, true, NO_PALETTE);
   expect(on).toEqual({ independent: true, border: "gold", fill: "blue" });
 
-  const off = independentPart(OWN_COLOURS, empireLook(OWN_COLOURS), false);
+  const off = independentPart(OWN_COLOURS, {}, false, NO_PALETTE);
   expect(lookWith(OWN_COLOURS, off)).toMatchObject({ border: "red", fill: "blue" });
-  const again = independentPart(OWN_COLOURS, lookWith(OWN_COLOURS, off), true);
+  const again = independentPart(OWN_COLOURS, off, true, NO_PALETTE);
   expect(again).toEqual({ independent: true, border: "gold", fill: "teal" });
+});
+
+it("starts the map fill from the flag colour the map fills with, the third where that is further from the border", () => {
+  const colour = (name: string, map: string) => ({ name, map, flag: map, ship: map });
+  const palette = new Map(
+    [
+      colour("dark_brown", "#6b4428"),
+      colour("green", "#2e6629"),
+      colour("black", "#1b1b1b"),
+      colour("white", "#ffffff"),
+    ].map((c) => [c.name, c]),
+  );
+  const three = countryNode({
+    ...FLAGGED,
+    colors: ["dark_brown", "green", "black", "null", "null", "null"],
+    painted_border: "dark_brown",
+    painted_fill: "green",
+  });
+  const on = independentPart(three, {}, true, palette);
+  expect(on).toEqual({ independent: true, border: "dark_brown", fill: "black" });
+  expect(ownerColors(draftedCountry(three, on), 0, palette)).toEqual(
+    ownerColors(three, 0, palette),
+  );
+  expect(empireLookOp(three, on)).toEqual(setMap({ border: "dark_brown", fill: "black" }));
+  // A secondary chosen before the tick can be the further one.
+  const white = { secondary: "white" };
+  expect(independentPart(three, white, true, palette)).toMatchObject({ fill: "white" });
 });
 
 it("gives the country as a save of the draft leaves it", () => {

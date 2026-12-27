@@ -256,8 +256,7 @@ For your own empire, the load game screen shows the new flag too.
 
 In a save from Stellaris 4.5 or later, click Edit name, flag and colours at
 the top of an empire's page. Tick "Independent map colour", click Map border
-or Map fill, then pick its colour. Untick it to use the flag's primary and secondary
-colours.
+or Map fill, then pick its colour. Untick it to use the flag's colours.
 
 ## Give a system to another empire
 

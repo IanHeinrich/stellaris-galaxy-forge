@@ -1,10 +1,12 @@
 /** What the window for an empire's name, flag and colours chooses, and the edit it makes. */
 import type { CountryNode } from "../../generated/CountryNode";
 import type { EmpireFlag } from "../../generated/EmpireFlag";
+import type { MapColor } from "../../generated/MapColor";
 import type { Op } from "../../generated/Op";
 import { msg } from "../i18n";
-import { templateName } from "../names";
+import { entityName, templateName } from "../names";
 import { oneStep } from "../systemsBatch";
+import { fillName } from "../visual/ownerColors";
 import { emblemKey, empireFlag, sameFlag } from "./empireFlag";
 
 export interface EmpireLook {
@@ -50,11 +52,22 @@ export function lookWith(country: CountryNode, draft: LookDraft): EmpireLook {
 
 /**
  * The part of a draft that ticks or unticks the empire's own map colours. Ticked, they start as the
- * map shows them, or as the empire has them already.
+ * map paints them with `draft`, or as the empire has them already.
  */
-export function independentPart(country: CountryNode, look: EmpireLook, on: boolean): LookDraft {
-  const { border, fill } = on && !country.use_map_color ? look : empireLook(country);
-  return { independent: on, border, fill };
+export function independentPart(
+  country: CountryNode,
+  draft: LookDraft,
+  on: boolean,
+  palette: ReadonlyMap<string, MapColor>,
+): LookDraft {
+  const { border, fill } = empireLook(country);
+  if (!on || country.use_map_color) return { independent: on, border, fill };
+  const drafted = draftedCountry(country, draft);
+  return {
+    independent: on,
+    border: drafted.painted_border ?? "",
+    fill: fillName(drafted, palette) ?? "",
+  };
 }
 
 function flagIn(look: EmpireLook): EmpireFlag {
@@ -110,7 +123,7 @@ export function empireLookOp(country: CountryNode, draft: LookDraft): Op | null 
   const look = lookWith(country, draft);
   const ops: Op[] = [];
   const name = look.name.trim();
-  const renamed = name !== "" && name !== own.name;
+  const renamed = draft.name !== undefined && name !== "" && name !== own.name.trim();
   if (renamed) ops.push({ type: "RenameEmpire", country: country.id, name });
 
   const had = empireFlag(country);
@@ -126,7 +139,7 @@ export function empireLookOp(country: CountryNode, draft: LookDraft): Op | null 
     ops.push({ type: "SetEmpireMapColors", country: country.id, colors });
   }
   if (ops.length === 0) return null;
-  const empire = own.name;
+  const empire = entityName("country", country);
   return oneStep(
     ops,
     renamed

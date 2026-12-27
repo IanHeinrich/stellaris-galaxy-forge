@@ -17,6 +17,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { type Entry, useInspectorStore } from "../../../store/inspectorStore";
 import { useEmpireLookStore } from "../../../store/pickers/empireLookStore";
+import { templateKey } from "../../../lib/names";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import type { GalaxySample } from "../../../map/still/SampleGalaxy";
 import { StillCanvas } from "../../../map/still/StillCanvas";
@@ -203,9 +204,9 @@ describe("the window for an empire's name, flag and colours", () => {
     expect(tilesIn(html, "Flag primary")).toEqual(["Intense Red", "Light Pink", "Dark Teal"]);
     expect(html).not.toContain(".dds<");
     expect(flag(html)).toBe(
-      "empire_flag:00_solid.dds:pointy/flag_pointy_2.dds:intense_red,light_pink,intense_red,light_pink",
+      "empire_flag:00_solid.dds:pointy/flag_pointy_2.dds:intense_red,light_pink,intense_red,light_pink:px420",
     );
-    expect(html).toContain("The map uses the flag&#x27;s primary and secondary colours.");
+    expect(html).toContain("The map uses the flag&#x27;s colours.");
     for (const { over } of samples()) {
       expect(over?.table?.get(1)).toMatchObject({
         label: "Test Empire",
@@ -229,7 +230,7 @@ describe("the window for an empire's name, flag and colours", () => {
     choose("Dark Teal");
     const html = await rested(draw);
     expect(flag(html)).toBe(
-      "empire_flag:flag_BG_12.dds:extra_shapes/star.dds:dark_teal,light_pink,dark_teal,light_pink",
+      "empire_flag:flag_BG_12.dds:extra_shapes/star.dds:dark_teal,light_pink,dark_teal,light_pink:px420",
     );
     expect(html).toContain("The save needs More Flags to show this flag.");
     for (const { over } of samples()) {
@@ -279,6 +280,42 @@ describe("the window for an empire's name, flag and colours", () => {
         setMap({ border: "intense_red", fill: "dark_teal" }),
       ),
     );
+  });
+
+  it("starts the map fill from the flag colour the map fills with", async () => {
+    const three = [
+      colour("dark_brown", "#6b4428", "#3a2617"),
+      colour("green", "#2e6629", "#2e6629"),
+      colour("black", "#1b1b1b", "#1b1b1b"),
+    ];
+    useGameDataStore.setState({ mapColors: new Map(three.map((c) => [c.name, c])) });
+    const draw = await opened({
+      ...EMPIRE,
+      colors: ["dark_brown", "green", "black", "null", "null", "null"],
+      painted_border: "dark_brown",
+      painted_fill: "green",
+    });
+    const before = samples()[0].over?.table?.get(1)?.colors;
+    independent(true);
+    draw();
+    press("The colour the empire's territory is filled with on the map");
+    expect(headings(await rested(draw)).at(-1)).toBe("Colours · Map fill: Black");
+    expect(samples()[0].over?.table?.get(1)?.colors).toEqual(before);
+    submit();
+    await until(() =>
+      expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(
+        setMap({ border: "dark_brown", fill: "black" }),
+      ),
+    );
+  });
+
+  it("names a colour as the game does, and in words of its own where the game has no name", async () => {
+    const [red, ...rest] = PALETTE;
+    const named = [{ ...red, label: "Contingency Red" }, ...rest];
+    useGameDataStore.setState({ mapColors: new Map(named.map((c) => [c.name, c])) });
+    const html = (await opened())();
+    expect(headings(html).at(-1)).toBe("Colours · Flag primary: Contingency Red");
+    expect(tilesIn(html, "Flag primary")).toEqual(["Contingency Red", "Light Pink", "Dark Teal"]);
   });
 
   it("goes back to the flag's colours on the map", async () => {
@@ -448,6 +485,42 @@ describe("an empire that can't take every change", () => {
         country: EMPIRE.id,
         name: "Kel",
       }),
+    );
+  });
+
+  it("changes the flag of an empire whose name isn't here yet, or couldn't be read", async () => {
+    const key = "EMPIRE_NAME_FORMAT";
+    const name = {
+      key,
+      literal: false,
+      variables: [{ name: "1", value: { key: "NAME_Kel", literal: false, variables: [] } }],
+    };
+    const unread = { ...EMPIRE, name, name_key: key };
+    const draw = await opened(unread);
+    useGameDataStore.setState({ requestName: vi.fn(), problems: new Map() });
+    draw();
+    const typed = () =>
+      lastDrawn(({ props }) => props["aria-label"] === "Empire name", "the name") as {
+        value: string;
+        placeholder: string;
+      };
+    expect(typed()).toMatchObject({ value: "", placeholder: "" });
+    choose("Star");
+    draw();
+    expect(drawnButton("Save changes").disabled).toBe(false);
+
+    useGameDataStore.setState({
+      names: new Map(),
+      problems: new Map([["names", { message: "gone", keys: new Set([templateKey(name)]) }]]),
+    });
+    await rested(draw);
+    expect(typed()).toMatchObject({ value: "", placeholder: `country #${EMPIRE.id}` });
+    expect(samples()[0].over?.table?.get(1)?.label).toBe(`country #${EMPIRE.id}`);
+    submit();
+    await until(() =>
+      expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(
+        setFlag({ icon_category: "extra_shapes", icon_file: "star.dds" }),
+      ),
     );
   });
 
