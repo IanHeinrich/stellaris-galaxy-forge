@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { showText } from "../i18n";
 import { ENGLISH_TAG } from "../i18n/catalogue";
 import { SYSTEMS } from "../../store/fixture";
+import type { PrecursorPlaces } from "../../generated/PrecursorPlaces";
 import type { PrecursorPlanetChoice } from "../../generated/PrecursorPlanetChoice";
 import {
   catchUpHint,
@@ -10,6 +11,7 @@ import {
   giveBlocked,
   giveLinks,
   heldName,
+  placeHint,
   planetOptions,
   precursorOptions,
   regionNearEmpire,
@@ -182,6 +184,19 @@ describe("the precursors on offer", () => {
     expect(precursorOptions(regions, read, 0, nameOf)[0].places).toEqual({ kind: "marks" });
   });
 
+  it.each([
+    [{ kind: "dig_site", site_type: "s" }, "starts at a dig site. Choose the planet it's on"],
+    [{ kind: "anomaly", category: "a" }, "starts with an anomaly. Choose the planet it's on"],
+    [{ kind: "marks" }, "starts on a planet. Choose the planet"],
+  ] as [PrecursorPlaces, string][])(
+    "words where a story starts for any name, for %j",
+    (at, says) => {
+      expect(placeHint("Inetian Traders", at)).toBe(
+        `The story of Inetian Traders ${says}, with the nearest to your capital first.`,
+      );
+    },
+  );
+
   it("counts a region as near within five jumps of the empire's systems", () => {
     expect(regionNearEmpire(galaxy(3, "precursor_5"), 7, 0, "precursor_5")).toBe(true);
     expect(regionNearEmpire(galaxy(5, "precursor_5"), 7, 0, "precursor_5")).toBe(false);
@@ -239,10 +254,10 @@ describe("the Planet row", () => {
       "Couldn't read the planets",
     );
     expect(giveBlocked(read([]), null, "Zroni", site)).toBe(
-      "No planet in Zroni's systems can take it",
+      "No planet in the systems of Zroni can take it",
     );
     expect(giveBlocked(read([PLANETS[2]]), null, "Jinxon", anomaly)).toBe(
-      "Every planet in Jinxon's systems has an anomaly already",
+      "Every planet in the systems of Jinxon has an anomaly already",
     );
     expect(giveBlocked(read(PLANETS), null, "Zroni", site)).toBe("Choose a planet first");
     expect(giveBlocked(read(PLANETS), 11, "Zroni", site)).toBeNull();

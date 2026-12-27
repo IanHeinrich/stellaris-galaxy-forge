@@ -92,6 +92,10 @@ export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
   const select = useEditorStore((s) => s.select);
   const t = useT();
   if (stack.length === 1 && stack[0].ref.kind === "galaxy") return null;
+  const path = [
+    t("inspector.crumbs.galaxy"),
+    ...stack.filter(({ ref }) => ref.kind !== "galaxy").map(nameOf),
+  ];
   return (
     <div className={siblings === undefined ? "ins-crumbs" : "ins-crumbs stepped"}>
       {stack.length > 1 && (
@@ -105,13 +109,13 @@ export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
           ‹
         </button>
       )}
-      <span className="ins-path">
+      <span className="ins-path" title={siblings === undefined ? undefined : path.join(" › ")}>
         <button type="button" className="link" onClick={() => home() || void select(null)}>
           {t("inspector.crumbs.galaxy")}
         </button>
         {stack.map((entry, i) =>
           entry.ref.kind === "galaxy" ? null : (
-            <span key={`${entry.label}-${i}`}>
+            <span key={`${entry.label}-${i}`} title={nameOf(entry)}>
               <span className="sep">›</span>
               {i === stack.length - 1 ? (
                 <span className="here">{nameOf(entry)}</span>

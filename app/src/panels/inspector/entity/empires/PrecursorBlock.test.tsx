@@ -145,7 +145,7 @@ describe("the empire page's Precursors block", () => {
 
   it("shows None and Add precursor, before the script flags, listing the regions with the refused disabled", () => {
     const html = page(readAs([]));
-    expect(shown(html)).toMatch(/▾ Precursors None .*▸ Script flags/);
+    expect(shown(html)).toMatch(/▾ Precursors None Add .*▸ Script flags/);
     expect(html).toContain('aria-label="Add precursor: Choose a precursor"');
     const field = drawnField(PickerField, "Add precursor");
     expect(field.items.map((item) => [item.label, item.disabledReason])).toEqual([
@@ -345,7 +345,7 @@ describe("the empire page's Precursors block", () => {
     expect(drawnField(PickerField, "Dig site").current.label).toBe("Choose a planet");
     expect(drawnButton("Give Zroni")).toMatchObject({
       disabled: true,
-      title: "Every planet in Zroni's systems has a dig site already",
+      title: "Every planet in the systems of Zroni has a dig site already",
     });
   });
 
