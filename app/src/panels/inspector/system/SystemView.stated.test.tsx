@@ -168,7 +168,7 @@ describe("a rolled scenario system", () => {
     expect(g).toBeLessThan(k);
     expect(k).toBeLessThan(b);
     const rows = poolRows(html);
-    expect(rows.every((r) => /^<span class="pi ghost"/.test(r.icon))).toBe(true);
+    expect(rows.every((r) => /^<span class="pi ghost star-art"/.test(r.icon))).toBe(true);
     const bars = rows.map((r) => [r.width, r.segments[0]?.fill, r.chance]);
     expect(bars).toEqual([
       ["100.0%", "#ffe066", "50%"],

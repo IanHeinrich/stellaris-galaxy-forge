@@ -44,7 +44,7 @@ export function useRegularStar(kind: StarOffer["kind"]): (key: string) => boolea
     (key) => {
       const view = views.get(key);
       if (view?.regular !== true) return false;
-      return kind === "classes" || view.planet_keys.length === 1;
+      return kind === "classes" || kind === "sets" || view.planet_keys.length === 1;
     },
     [views, kind],
   );

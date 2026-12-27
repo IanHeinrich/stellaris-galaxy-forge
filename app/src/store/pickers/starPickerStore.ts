@@ -9,6 +9,8 @@ export type StarOffer =
   | { kind: "rolled" }
   /** These star classes. */
   | { kind: "classes"; keys: readonly string[] }
+  /** These star classes of several stars, each for the stars it has. */
+  | { kind: "sets"; keys: readonly string[] }
   /** These star bodies, by planet class. */
   | { kind: "types"; keys: readonly string[] };
 

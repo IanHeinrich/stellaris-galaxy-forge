@@ -208,24 +208,42 @@ describe("the builder", () => {
     expect(slots()).toEqual(["pc_m_star", "pc_k_star"]);
   });
 
-  it("lists the base game's sets as chips, and leaves a mod's to More stars…, which fills the slots", async () => {
+  it("lists the base game's sets as chips, and leaves a mod's to More sets…, which fills the slots", async () => {
     const { starClasses } = useGameDataStore.getState();
     const modded = starClassView("sc_modded_pair", "pc_a_star", "pc_black_hole");
     useGameDataStore.setState({ starClasses: new Map([...starClasses, [modded.key, modded]]) });
     await openBuilder();
     builder().setLayout(PAIR.layout);
     const chips = [...render().matchAll(/class="sb-chip[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
-    expect(chips).toEqual(["pc_m_star + pc_k_star", "More stars… (1)"]);
+    expect(chips).toEqual(["pc_m_star + pc_k_star", "More sets… (1)"]);
 
-    drawnButton("More stars… (1)").onClick();
+    drawnButton("More sets… (1)").onClick();
     const { picking } = useStarPickerStore.getState();
     if (picking?.kind !== "one") throw new Error("the star picker is not open");
-    expect(picking.offer).toEqual({ kind: "classes", keys: ["sc_pair_mk", "sc_modded_pair"] });
+    expect(picking.offer).toEqual({ kind: "sets", keys: ["sc_pair_mk", "sc_modded_pair"] });
     picking.onPick("sc_modded_pair");
     expect(slots()).toEqual(["pc_a_star", "pc_black_hole"]);
   });
 
-  it("shows on the map as its own stars until a class is chosen, their own class clearing the choice", async () => {
+  it("says what the map shows by itself: its own stars where a class has them all, else the closest class", async () => {
+    mockedIpc.fileStarClass.mockImplementation(([first]) =>
+      Promise.resolve(first === "pc_m_star" ? "sc_pair_mk" : "sc_a"),
+    );
+    await openBuilder();
+    const label = "Shows on the galaxy map as";
+    const first = () => {
+      render();
+      const { items } = lastDrawn(({ props }) => props.label === label && "items" in props, label);
+      return (items as { label: string }[])[0].label;
+    };
+    builder().fillStars(["pc_a_star", "pc_m_star"]);
+    expect(first()).toBe("…");
+    await until(() => expect(first()).toBe("pc_a_star (closest match)"));
+    builder().fillStars(["pc_m_star", "pc_k_star"]);
+    await until(() => expect(first()).toBe("As its own stars"));
+  });
+
+  it("lists the class the stars are filed under until one is chosen, their own class clearing the choice", async () => {
     const { starClasses } = useGameDataStore.getState();
     useGameDataStore.setState({
       starClasses: new Map(
@@ -257,7 +275,11 @@ describe("the builder", () => {
       "sc_pair_mk",
       "sc_trio",
     ]);
-    expect(pick.current).toMatchObject({ key: "__own_stars__", label: "As its own stars" });
+    // A and M are filed under A alone, the class nearest them.
+    expect(pick.current).toMatchObject({
+      key: "__own_stars__",
+      label: "pc_a_star (closest match)",
+    });
     expect(html).not.toContain("Sublight Speed Reduction");
     expect(pick.items.find((i) => i.key === "sc_a")).toHaveProperty("note");
 

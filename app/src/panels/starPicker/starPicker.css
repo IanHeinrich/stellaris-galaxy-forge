@@ -49,26 +49,50 @@
   white-space: nowrap;
 }
 
+.star-picker-picture {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 100vh - 480px, 260px);
+}
+
 /* The still's ground is darker than the window, so only the star's light shows on it, and a light
    longer than the picture fades out towards the edges. */
-.star-picker-picture {
+.star-picker-light {
   --fade: transparent, #000 15%, #000 85%, transparent;
 
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: clamp(140px, 100vh - 480px, 260px);
+  height: 100%;
   overflow: hidden;
   mix-blend-mode: lighten;
   mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
   mask-composite: intersect;
 }
 
-.star-picker-picture > canvas {
+.star-picker-light > canvas {
   flex: none;
   width: calc(100% * var(--closer));
   height: calc(100% * var(--closer));
+}
+
+/* What the light leaves dark shows the window through, so a black hole has black behind it. */
+.star-picker-hole {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.star-picker-hole::before {
+  width: var(--hole);
+  aspect-ratio: 1;
+  content: "";
+  background: #000;
+  border-radius: 50%;
 }
 
 .star-picker-description {

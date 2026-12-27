@@ -1,4 +1,4 @@
-//! The stars of a built system on the real install, which never stand one over the other.
+//! The stars of an added pair or trio on the real install, which keep a gap between them.
 
 use crate::common;
 
@@ -25,37 +25,59 @@ fn star_discs(gd: &GameData, spec: &SystemSpec) -> Vec<((f64, f64), f64)> {
         .collect()
 }
 
+/// The least a gap between two stars of `spec` is wider than the radius of the larger; under zero
+/// where one is narrower.
+fn spare(gd: &GameData, spec: &SystemSpec) -> f64 {
+    let discs = star_discs(gd, spec);
+    let pairs = (0..discs.len()).flat_map(|i| (0..i).map(move |j| (i, j)));
+    pairs
+        .map(|(i, j)| {
+            let ((a, near), (b, far)) = (discs[i], discs[j]);
+            (a.0 - b.0).hypot(a.1 - b.1) - near - far - near.max(far)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+fn built(stars: [&str; 2]) -> Pick {
+    Pick::Built(BuiltSystem {
+        layout: "binary_init_01".to_owned(),
+        stars: stars.map(str::to_owned).to_vec(),
+        star_class: None,
+        planets: true,
+    })
+}
+
 /// The game's close pair leaves its second star's angle to chance, which can put it over the
-/// first. A built pair keeps its two apart at every seed, each copy of a repeated add too.
+/// first or against it. A pair or a trio keeps a gap as wide as its larger star's radius at every
+/// seed, two red giants too, which the layout has no room for, and each copy of a repeated add.
 #[test]
-fn a_built_close_pair_never_has_one_star_over_the_other() {
+fn stars_of_an_added_system_stand_clear_of_each_other() {
     let Some(gd) = INSTALL.as_ref() else {
         return;
     };
     let session = open_4_5();
-    let gap = |spec: &SystemSpec| {
-        let [(a, near), (b, far)] = star_discs(gd, spec)[..] else {
-            panic!("two stars");
-        };
-        (a.0 - b.0).hypot(a.1 - b.1) - near - far
-    };
-    let pick = Pick::Built(BuiltSystem {
-        layout: "binary_init_01".to_owned(),
-        stars: ["pc_m_giant_star", "pc_g_star"].map(str::to_owned).to_vec(),
-        star_class: None,
-        planets: true,
-    });
-    for seed in 0..60 {
-        let spec = for_save(gd, &session, seed, SPOT, &pick).expect("built");
-        assert!(gap(&spec) >= 0.0, "seed {seed}: {} over", -gap(&spec));
-    }
-    let asks: Vec<PickAt> = (0..12)
-        .map(|_| PickAt {
-            at: SPOT,
-            pick: pick.clone(),
-        })
-        .collect();
-    for add in for_save_many(gd, &session, 3, &asks).expect("built") {
-        assert!(gap(&add.spec) >= 0.0, "a copy: {} over", -gap(&add.spec));
+    let picks = [
+        built(["pc_g_star", "pc_k_star"]),
+        built(["pc_m_giant_star", "pc_g_star"]),
+        built(["pc_m_giant_star", "pc_m_giant_star"]),
+        Pick::Stars(2),
+        Pick::Stars(3),
+    ];
+    for pick in &picks {
+        for seed in 0..60 {
+            let spec = for_save(gd, &session, seed, SPOT, pick).expect("built");
+            let spare = spare(gd, &spec);
+            assert!(spare >= 0.0, "{pick:?}, seed {seed}: {spare}");
+        }
+        let asks: Vec<PickAt> = (0..12)
+            .map(|_| PickAt {
+                at: SPOT,
+                pick: pick.clone(),
+            })
+            .collect();
+        for add in for_save_many(gd, &session, 3, &asks).expect("built") {
+            let spare = spare(gd, &add.spec);
+            assert!(spare >= 0.0, "{pick:?}, a copy: {spare}");
+        }
     }
 }

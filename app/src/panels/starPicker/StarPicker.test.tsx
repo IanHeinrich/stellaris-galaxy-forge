@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+const UNMADE = new Set<string>();
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: ([key]: readonly string[]) => key,
+  useFirstMakeable: (keys: readonly string[]) => keys.findIndex((key) => !UNMADE.has(key)),
+}));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
@@ -59,6 +63,12 @@ const openOne = (offer: StarOffer, highlighted: string | null = null) =>
   picker().open({ kind: "one", offer, onPick }, highlighted);
 const ROLLED: StarOffer = { kind: "rolled" };
 const stars = () => useToolStore.getState().shapeMemory.stars;
+/** A system filed under `starClass` that lists `bodies`. */
+const holding = (id: number, starClass: string, ...bodies: string[]) => ({
+  ...placedNode(id, 9 * id, 0),
+  star_class: starClass,
+  bodies: bodies.map((cls) => ({ class: cls, size: 20 })),
+});
 
 /** The install's stars, read by the app and by its generator. */
 function load() {
@@ -133,7 +143,7 @@ describe("the star picker", () => {
   it("gives the highlighted star to whoever opened it, and closes", () => {
     openOne(ROLLED, "sc_o");
     html();
-    drawnButton("Use this star").onClick();
+    drawnButton("Use this class").onClick();
     expect(onPick).toHaveBeenCalledExactlyOnceWith("sc_o");
     expect(html()).toBe("");
   });
@@ -168,9 +178,11 @@ describe("the star picker", () => {
     });
     useGalaxyStore.setState({
       systems: byId(
-        { ...placedNode(1, 0, 0), star_class: "sc_m" },
-        { ...placedNode(2, 9, 0), star_class: "sc_m" },
-        { ...placedNode(3, 18, 0), star_class: "sc_binary_1" },
+        holding(1, "sc_m", "pc_m_star", "pc_barren"),
+        holding(2, "sc_m", "pc_m_star", "pc_m_star"),
+        holding(3, "sc_binary_1", "pc_g_star", "pc_m_star"),
+        // One star was changed, and the class it is filed under was not.
+        holding(4, "sc_g", "pc_m_star"),
       ),
     });
     const types: StarOffer = { kind: "types", keys: ["pc_g_star", "pc_m_star"] };
@@ -182,15 +194,47 @@ describe("the star picker", () => {
       "M Star",
     ]);
     expect(text).toContain('aria-label="What M Star looks like"');
-    // Two with it alone and one with it beside a G star.
-    expect(text).toContain("3 in this galaxy");
-    expect(text).toContain("1 in this galaxy");
-    expect(text).toContain("<span>3 systems</span>");
+    const counts = [...text.matchAll(/star-picker-count muted">([^<]+)</g)].map((m) => m[1]);
+    expect(counts).toEqual(["1 system", "4 systems"]);
+    expect(text).toMatch(/Systems with this star<\/span><span>4 systems</);
     expect(text).toContain("For Kel");
     picker().setQuery("class m");
     expect(rows(html())).toEqual(["pc_m_star"]);
     drawnButton("Use this star").onClick();
     expect(onPick).toHaveBeenCalledExactlyOnceWith("pc_m_star");
+  });
+
+  it("is named for what it chooses: a star, a star class or a set of stars", () => {
+    const titled = (offer: StarOffer) => {
+      openOne(offer);
+      return /aria-label="(Choose [^"]+)"/.exec(html())?.[1];
+    };
+    expect(titled({ kind: "types", keys: ["pc_g_star"] })).toBe("Choose a star");
+    expect(titled(ROLLED)).toBe("Choose a star class");
+    expect(titled({ kind: "classes", keys: ["sc_g"] })).toBe("Choose a star class");
+    expect(titled({ kind: "sets", keys: ["sc_binary_1"] })).toBe("Choose a set of stars");
+    expect(rows(html())).toEqual(["sc_binary_1"]);
+  });
+
+  it("shows a plain star for one with no picture, and for one no class is made of", () => {
+    openOne({ kind: "types", keys: ["pc_g_star", "pc_protostar"] });
+    const icons = () =>
+      [...html().matchAll(/class="star-picker-icon">(.*?)<\/span><span>/g)].map(([, icon]) =>
+        icon.includes("<img") ? "picture" : icon.replace(/<[^>]+>/g, ""),
+      );
+    expect(icons()).toEqual(["picture", "★"]);
+    UNMADE.add("star_class:sc_g");
+    expect(icons()).toEqual(["★", "★"]);
+    UNMADE.clear();
+  });
+
+  it("puts black behind a black hole's picture, whose light alone would leave the window's colour", () => {
+    openOne({ kind: "types", keys: ["pc_g_star", "pc_black_hole"] }, "pc_g_star");
+    const hole = starClassView("sc_black_hole", "pc_black_hole");
+    useGameDataStore.setState({ starClasses: new Map([...VIEWS, hole].map((v) => [v.key, v])) });
+    expect(html()).not.toContain("star-picker-hole");
+    picker().highlight("pc_black_hole");
+    expect(html()).toContain("star-picker-hole");
   });
 
   it("goes back to the builder it was opened from, with nothing picked", () => {
@@ -258,7 +302,7 @@ describe("the star picker", () => {
     mockedIpc.getAddSystemPicks.mockClear();
     for (const reset of GAME_DATA_SCOPED) reset();
     expect(rows(html())).toEqual(["sc_binary_1"]);
-    expect(drawnButton("Use this star").disabled).toBe(false);
+    expect(drawnButton("Use this class").disabled).toBe(false);
     expect(mockedIpc.getAddSystemPicks).toHaveBeenCalledOnce();
     await until(() => expect(useGeneratorStore.getState().picks.kind).not.toBe("waiting"));
 
@@ -267,7 +311,7 @@ describe("the star picker", () => {
     useGameDataStore.setState({ rolledStarClasses: ready(left) });
     picker().setGroup(null);
     expect(rows(html())).toEqual(["sc_g", "sc_m", "sc_o"]);
-    expect(drawnButton("Use this star").disabled).toBe(true);
+    expect(drawnButton("Use this class").disabled).toBe(true);
   });
 
   it("closes once there is no game data to list stars from", () => {

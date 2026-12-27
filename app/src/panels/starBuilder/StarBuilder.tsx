@@ -67,7 +67,7 @@ function GameSets({ count, starTypes }: { count: number; starTypes: readonly Sta
   const pickSet = () =>
     openPicker({
       kind: "one",
-      offer: { kind: "classes", keys: sets.map((view) => view.key) },
+      offer: { kind: "sets", keys: sets.map((view) => view.key) },
       onPick: (key) => fillStars(views.get(key)?.planet_keys ?? []),
     });
   return (
@@ -87,7 +87,7 @@ function GameSets({ count, starTypes }: { count: number; starTypes: readonly Sta
         ))}
         {more > 0 && (
           <button type="button" className="sb-chip" onClick={pickSet}>
-            {t("fields.star_picker.more", { count: more })}
+            {t("fields.star_builder.more_sets", { count: more })}
           </button>
         )}
       </div>
@@ -243,7 +243,7 @@ function Building({ at }: { at: Pt }) {
                 label={t("fields.star_builder.map_icon")}
                 automatic={automatic}
                 chosen={chosenClass(state.starClass, starClasses)}
-                ownStars={t("fields.star_builder.own_stars")}
+                stars={slots}
                 triggerClassName="edit-field"
                 floating
                 onPick={setStarClass}

@@ -18,5 +18,10 @@
 ### Fixed
 
 - Two arrangements in the builder no longer have the same name.
-- The stars of a close pair you build no longer overlap.
+- The stars of a close pair you build no longer overlap or touch, and nor
+  do those of a random binary or trinary.
 - Star pictures no longer sit in black boxes.
+- "Shows on the galaxy map as" in the builder names the closest star class
+  when no class has exactly your stars. It used to say "As its own stars".
+- After you pick a star for an added system, the keyboard focus goes back to
+  the star's field.

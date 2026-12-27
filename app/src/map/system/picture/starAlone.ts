@@ -4,6 +4,7 @@ import { discRadius, type BodyScales } from "../../../lib/details/discs";
 import { starFlare } from "../../../lib/visual/starGlyphs";
 import { keptMount } from "../../still/stillRenderer";
 import { lightReach } from "../layers/starLight";
+import { EDGE_PX } from "./framing";
 import { SystemPicture } from "./SystemPicture";
 
 /** The disc radius the star is given, in save units: well past the least the system view draws. */
@@ -111,6 +112,9 @@ const CLOSE_UP = 4;
 export function closeUp({ starClass }: LoneStar): number {
   return Math.max(1, lightReach(starFlare(starClass)) / CLOSE_UP);
 }
+
+/** How wide the hole of a lone black hole is drawn, as a CSS length inside its picture's container. */
+export const HOLE_WIDTH = `calc((100cqmin - ${2 * EDGE_PX}px) / ${lightReach(null, true)})`;
 
 /** The picture of one star, with layers of its own so that it takes no other window's picture. */
 export const starPicture = keptMount((renderer) => new SystemPicture(renderer));

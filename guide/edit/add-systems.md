@@ -84,7 +84,7 @@ the groups of the "Add a system" window.
 3. Pick each star. Any star type can go in any slot, and you can use one
    more than once. More stars… at the end of a slot's list opens "Choose a
    star", with a large picture of each. "Or use one of the game's" fills
-   the slots with one of the game's own combinations, and More stars…
+   the slots with one of the game's own combinations, and More sets…
    there has the combinations your mods add.
 4. Press Place or <kbd>Enter</kbd>.
 
@@ -96,8 +96,9 @@ Planets suit each star, so a black hole gets few planets and no habitable
 worlds. Tick "No planets" to add the stars alone.
 
 "Shows on the galaxy map as" sets the star class the save records for
-the system. "As its own stars" uses a class that fits your stars, and you
-can pick another. Stellaris shows that class's icon on its galaxy map and
+the system. "As its own stars" means the game has a class with exactly
+your stars. Otherwise the first choice names the closest class, such as
+"Pulsar (closest match)". You can pick another. Stellaris shows that class's icon on its galaxy map and
 gives the system that class's effects, such as a pulsar's on shields.
 
 "Join to nearby systems" connects the new system to its neighbours.

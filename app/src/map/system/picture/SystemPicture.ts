@@ -93,9 +93,9 @@ export class SystemPicture implements StillMount<PlacedSystem> {
     if (this.shown === null) return;
     const { system, frame } = this.shown;
     const { width, height } = frame;
-    const { ctx, scale } = framed(pictured(system), width, height);
+    const { ctx, centre, scale } = framed(pictured(system), width, height);
     this.cam.setViewport(width, height);
-    this.cam.easeTo(0, 0, scale, 0);
+    this.cam.easeTo(centre.x, centre.y, scale, 0);
     for (const layer of this.layers) {
       layer.rebuild(ctx);
       layer.onViewport?.(this.cam);

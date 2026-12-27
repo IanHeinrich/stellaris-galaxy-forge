@@ -60,10 +60,11 @@ function StarTypeField({
     icon: icon(planet.class, StarTriggerIcon),
   };
   const pick = (key: string) => {
-    if (fresh) void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
+    if (fresh && key !== planet.class)
+      void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
   };
-  const offer = { kind: "types", keys: choices } as const;
-  const listed = useShortStarItems(items, null, offer, pick, nodeName(system.name));
+  const offer = { kind: "types", keys: [planet.class, ...choices] } as const;
+  const listed = useShortStarItems(items, planet.class, offer, pick, nodeName(system.name));
   const reason = !gameData
     ? t(STARS_NEED_GAME_DATA)
     : fresh === null

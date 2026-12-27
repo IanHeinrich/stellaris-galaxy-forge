@@ -18,7 +18,7 @@
   min-width: 44px;
 }
 
-.sb-counts > button[aria-pressed="true"] {
+.sb .sb-counts > button[aria-pressed="true"] {
   background: var(--accent-bg);
   border-color: var(--accent);
 }
@@ -44,7 +44,8 @@
   border-radius: 4px;
 }
 
-.sb-tile[aria-pressed="true"] {
+/* The chosen one keeps its border under the pointer too. */
+.sb .sb-tile[aria-pressed="true"] {
   border-color: var(--accent);
 }
 
