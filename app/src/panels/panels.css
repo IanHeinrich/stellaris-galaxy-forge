@@ -54,6 +54,7 @@
   display: block;
   width: 64px;
   height: 32px;
+  object-fit: cover;
 }
 
 .icon-picker-option .icon-picker-icon:has(.pl-landscape) {

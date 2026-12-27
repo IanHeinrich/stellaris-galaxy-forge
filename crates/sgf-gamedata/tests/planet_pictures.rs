@@ -82,6 +82,47 @@ fn a_picture_is_as_large_as_asked_and_as_its_source_can_fill() {
     }
 }
 
+/// The black and clear rows some landscapes have over and under their picture are left out, but
+/// never the whole of one.
+#[test]
+fn a_landscape_has_no_flat_band_at_its_top_or_bottom() {
+    const BLACK: [u8; 4] = [3, 0, 5, 255];
+    const CLEAR: [u8; 4] = [255, 255, 255, 0];
+    let sky = |row: fn(usize) -> [u8; 4], star: Option<usize>| {
+        let mut pixels: Vec<[u8; 4]> = (0..64 * 64).map(|i| row(i / 64)).collect();
+        if let Some(star) = star {
+            pixels[star * 64 + 7] = WHITE;
+        }
+        common::dds(64, &[pixels])
+    };
+    let banded = |row| match row {
+        0..10 | 60.. => BLACK,
+        10..20 => CLEAR,
+        _ => GREEN,
+    };
+    let environments = "gfx/portraits/environments";
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/planet_classes/00.txt", CLASSES.into()),
+        (&format!("{environments}/banded_sky.dds"), sky(banded, None)),
+        (
+            &format!("{environments}/starry_sky.dds"),
+            sky(banded, Some(5)),
+        ),
+        (
+            &format!("{environments}/dark_sky.dds"),
+            sky(|_| BLACK, None),
+        ),
+    ]);
+    for (key, size) in [
+        ("landscape:banded:px64", (64, 40)),
+        ("landscape:banded:px32", (32, 20)),
+        ("landscape:starry:px64", (64, 55)),
+        ("landscape:dark:px64", (64, 64)),
+    ] {
+        assert_eq!(common::bake_disc(&gd, key).dimensions(), size, "{key}");
+    }
+}
+
 #[test]
 fn a_class_shows_the_model_that_is_asked_for() {
     let (_dir, gd) = painted();

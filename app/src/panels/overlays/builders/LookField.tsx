@@ -43,22 +43,23 @@ export function LookField({
   }
   if (current.ring) set.push(t("entity.common.ring"));
   return (
-    <EditRow label={t("entity.look.label")}>
-      <span className="look-set">
-        {set.length === 0 ? t("entity.look.class_own") : listed(set, "comma")}
-      </span>
-      <button
-        type="button"
-        className="edit-field look-edit"
-        aria-haspopup="dialog"
-        title={t(MODEL_TITLE)}
-        onClick={() => open(system, body)}
-      >
-        <span className="edit-field-icon" aria-hidden="true">
-          ✎
-        </span>
-        {t("entity.look.edit")}
-      </button>
-    </EditRow>
+    <>
+      <EditRow label={t("entity.look.label")}>
+        {set.length === 0 && <span className="look-set">{t("entity.look.class_own")}</span>}
+        <button
+          type="button"
+          className="edit-field look-edit"
+          aria-haspopup="dialog"
+          title={t(MODEL_TITLE)}
+          onClick={() => open(system, body)}
+        >
+          <span className="edit-field-icon" aria-hidden="true">
+            ✎
+          </span>
+          {t("entity.look.edit")}
+        </button>
+      </EditRow>
+      {set.length > 0 && <span className="look-set">{listed(set, "comma")}</span>}
+    </>
   );
 }

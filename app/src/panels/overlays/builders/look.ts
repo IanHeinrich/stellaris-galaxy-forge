@@ -26,7 +26,7 @@ export interface PlanetPicture {
   ring: boolean;
 }
 
-/** How wide the planet is in its large picture, a built world in its small one and a landscape. */
+/** How wide a planet is in its large picture, a 3D model in its small one, and a landscape. */
 const PLANET_PX = 512;
 const MODEL_THUMB_PX = 128;
 const LANDSCAPE_PX = 800;
@@ -61,7 +61,7 @@ export function modelThumb(
 ): readonly string[] {
   const look = drawnAs(planet, view, model);
   const art = stepsOf(look, model).map(({ key, of }) =>
-    of === "model" ? `${key}:px${MODEL_THUMB_PX}` : key,
+    of === "model" || of === "namedModel" ? `${key}:px${MODEL_THUMB_PX}` : key,
   );
   return [...art, ...iconOf(view, model)];
 }
@@ -78,8 +78,9 @@ export function planetPictures(
   const look = drawnAs(planet, view, model);
   const dress = `${ring ? ":ring" : ""}:haze:${planet.class}:px${PLANET_PX}`;
   const pictures = stepsOf(look, model).map(({ key, of }): PlanetPicture => {
-    // The system view draws a model alone, with no ring about it.
+    // The system view draws a built world's model alone, with no ring about it.
     if (of === "model") return { key: `${key}:px${PLANET_PX}`, framed: false, ring: false };
+    if (of === "namedModel") return { key: `${key}:px${PLANET_PX}`, framed: false, ring };
     if (of === "class" && look.shattered) return { key, framed: false, ring };
     return { key: `${key}${dress}`, framed: true, ring: false };
   });

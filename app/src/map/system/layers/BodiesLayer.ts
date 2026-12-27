@@ -10,11 +10,11 @@ import type { Atmosphere, SceneBody } from "../bodies";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { isBall } from "../look";
 import {
-  awaitsNamed,
+  awaitedArt,
+  bodyModel,
   bodyTier,
   drawnDisc,
   dressModelSprite,
-  landedModel,
   namedSurface,
   UPRIGHT,
 } from "../geometry";
@@ -102,7 +102,7 @@ interface Drawn {
   rim: Graphics | null;
   glyph: BitmapText | null;
   halo: Graphics | null;
-  /** The sprite of the model a habitat or a ring world segment is drawn from; null for any other body. */
+  /** The sprite of the model it is drawn from in place of a disc; null for a body with none. */
   model: Sprite | null;
   /** Whether the disc was last dressed as large on screen. */
   large: boolean;
@@ -141,8 +141,9 @@ function sized(sprite: Sprite, diameter: number): void {
  * chance is faded. A class with no surface to bake shows its icon unshaded, never wider than
  * `FLAT_BODY_MAX_PX`, in a faint glow of its tint. A shattered class shows its baked shards alone,
  * with no shading over them. A body that names a model is drawn as its class is until the model's
- * surface lands, and then as a round planet with that surface. A body the game may not place has a
- * dashed halo. A body cut to move elsewhere is dimmed, and so are its moons.
+ * surface lands, and then as a round planet with that surface, or as the model in 3D where it has
+ * none. A body the game may not place has a dashed halo. A body cut to move elsewhere is dimmed,
+ * and so are its moons.
  */
 export class BodiesLayer implements SystemLayer {
   readonly container = new Container();
@@ -258,7 +259,7 @@ export class BodiesLayer implements SystemLayer {
     const disc = sprite("disc", this.textures.disc);
     disc.tint = hole ? 0x000000 : tint;
     let model: Sprite | null = null;
-    if (look.model !== null) {
+    if (look.model !== null || look.namedModel !== null) {
       model = sprite("model", Texture.EMPTY);
       model.visible = false;
     }
@@ -356,15 +357,15 @@ export class BodiesLayer implements SystemLayer {
     const { body, art, disc, lit, glow, shade, rim } = drawn;
     const { look } = body;
     if (drawn.ring) this.dressRing(drawn.ring);
-    const awaited = awaitsNamed(look);
-    if (awaited) requestTextures([look.named!]);
-    if (this.dressModel(drawn)) return;
+    const awaited = awaitedArt(look);
+    if (awaited !== null) requestTextures([awaited]);
+    if (this.dressModel(drawn, awaited !== null)) return;
     const named = namedSurface(look);
     if (glow) glow.visible = body.placement.star || named === null;
     if (shade) shade.visible = named !== null || isBall(look);
     if (rim) rim.visible = named !== null || (!look.flat && !look.shattered);
     // Both would land in one answer, so its class's is asked for only where the model has none.
-    const surface = named ?? landed(look.surfaceKeys, !awaited);
+    const surface = named ?? landed(look.surfaceKeys, awaited === null);
     if (lit) {
       lit.texture = surface ?? Texture.EMPTY;
       lit.visible = surface !== null;
@@ -388,31 +389,27 @@ export class BodiesLayer implements SystemLayer {
   }
 
   /**
-   * Shows a habitat's or a ring world segment's model at its own size once it lands, with nothing
-   * else of the body drawn; false, with the model hidden, while it bakes or where it cannot. A body
-   * that waits for its model shows nothing while it bakes. Runs after the ring is dressed, which
-   * shows the ring's parts again.
+   * Shows the model of a habitat, a ring world segment or a planet that names one with no surface
+   * once it lands, with nothing else of the body drawn but the planet's ring; false, with the model
+   * hidden, while it is `baking` or where it cannot be baked. A body that waits for its model shows
+   * nothing while it bakes. Runs after the ring is dressed, which shows the ring's parts again.
    */
-  private dressModel(drawn: Drawn): boolean {
-    const { body, model } = drawn;
-    const key = body.look.model;
-    if (!model || key === null) return false;
-    const texture = getTexture(key);
-    if (texture === undefined) requestTextures([key]);
-    const landed = landedModel(key, 1);
-    const baking = texture === undefined || awaitsNamed(body.look);
-    model.visible = landed !== null;
-    if (!landed && !(baking && body.look.waitsForModel)) return false;
-    if (drawn.ring) {
-      const { back, front, backStrip, frontStrip } = drawn.ring;
-      for (const half of [back, front, backStrip, frontStrip]) half.visible = false;
+  private dressModel(drawn: Drawn, baking: boolean): boolean {
+    const { body, model, ring } = drawn;
+    if (!model) return false;
+    const { look, placement } = body;
+    model.visible = bodyModel(look, placement.disc) !== null;
+    if (!model.visible && !(baking && look.waitsForModel)) return false;
+    if (ring && look.model !== null) {
+      for (const half of [ring.back, ring.front, ring.backStrip, ring.frontStrip]) {
+        half.visible = false;
+      }
     }
-    // The glow, the shading and the haze are sized to the disc, which now reaches as far as the model.
+    // The glow, the shading and the haze are a round disc's.
     const { disc, art, lit, glaze, glow, shade, rim } = drawn;
     for (const part of [disc, art, lit, glaze, glow, shade, rim]) {
       if (part) part.visible = false;
     }
-    if (landed) dressModelSprite(model, landed, UPRIGHT);
     return true;
   }
 
@@ -450,6 +447,8 @@ export class BodiesLayer implements SystemLayer {
       const artWidth = d * artScale(body);
       if (glow) sized(glow, d * (body.look.flat ? FLAT_GLOW_SCALE : GLOW_SCALE));
       sized(disc, d);
+      const landed = drawn.model && bodyModel(body.look, d / 2);
+      if (landed) dressModelSprite(drawn.model!, landed, UPRIGHT);
       if (lit) {
         sized(lit, d);
         // A planet's bake is lit from its left; mirrored, its light lies along +x as the mask's does.

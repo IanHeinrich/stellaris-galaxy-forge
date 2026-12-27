@@ -297,6 +297,7 @@ describe("the bodies of a system", () => {
     expect(look({ entity_name: "wreck_entity" })).toEqual({
       ...look({}),
       named: "planet_model:wreck_entity",
+      namedModel: "model:none:wreck_entity",
     });
   });
 
