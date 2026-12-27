@@ -761,8 +761,9 @@ for planets or deposits.
     on a star of another class. In the `.asset` files these are the star
     models with an `attach`. All five show on a G star, and one or two on
     each of A, B, F, K, M, a pulsar, a neutron star and a black hole. A
-    black hole's model is larger than the star it goes on. I haven't
-    tried any on an Astral Scar (`pc_rift_star`).
+    black hole's model is larger than the star it goes on. On an Astral
+    Scar (`pc_rift_star`) all five show too, in place of its crystals and
+    with a dark or empty middle.
   - Another ordinary star's model changes only the star's size, on a G
     star.
   - A brown dwarf (`pc_t_star`) and a protostar show a planet's model as a
