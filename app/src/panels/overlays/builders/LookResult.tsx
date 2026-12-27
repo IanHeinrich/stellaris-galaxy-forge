@@ -56,7 +56,7 @@ function HalfRing({ far = false }: { far?: boolean }) {
   );
 }
 
-/** The first of `pictures` that can be made, blank until it lands. */
+/** The first of `pictures` that can be made. The one shown before it stays up until it lands. */
 function Picture({
   pictures,
   className,
@@ -71,6 +71,11 @@ function Picture({
   const rested = useRested(keys.join(" "));
   const at = useFirstMakeable(keys);
   const url = useTextureUrl(rested && at >= 0 ? [keys[at]] : []);
+  const landed = rested && at >= 0 && url !== undefined ? { ...pictures[at], url } : null;
+  const [last, setLast] = useState(landed);
+  if (landed !== null && (landed.url !== last?.url || landed.ring !== last.ring)) setLast(landed);
+  // The next choice's picture doesn't follow one that has none.
+  if (at < 0 && last !== null) setLast(null);
   if (at < 0) {
     return (
       <div className={`${className} none`}>
@@ -78,13 +83,13 @@ function Picture({
       </div>
     );
   }
-  const { framed, ring } = pictures[at];
-  const shown = rested && url !== undefined;
+  const shown = landed ?? last;
+  if (shown === null) return <div className={className} />;
   return (
-    <div className={framed ? `${className} framed` : className}>
-      {shown && ring && <HalfRing far />}
-      {shown && <img src={url} alt={alt} />}
-      {shown && ring && <HalfRing />}
+    <div className={shown.framed ? `${className} framed` : className}>
+      {shown.ring && <HalfRing far />}
+      <img src={shown.url} alt={alt} />
+      {shown.ring && <HalfRing />}
     </div>
   );
 }

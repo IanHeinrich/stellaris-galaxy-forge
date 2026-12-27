@@ -55,7 +55,7 @@ pub(crate) use star_disc::{WORLDGFX, Worlds};
 /// Part of every rendered job's cache name, so a change to how any texture is baked (a sphere
 /// disc, a composed flag, a cropped frame) is baked afresh rather than served stale from a
 /// user's disk cache.
-const BAKE: u32 = 7;
+const BAKE: u32 = 8;
 
 impl TextureKey {
     /// Whether a layer of `layout` has the file this key names.

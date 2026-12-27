@@ -1,10 +1,15 @@
-/* A planet page's Look row: what is set, then the button. */
+/* A planet page's Look row: the button, and what is set across the whole block under it. */
 .look-set {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.edit-grid > .look-set {
+  grid-column: 1 / -1;
 }
 
 .edit-cell > .look-edit {
   flex: none;
+  margin-left: auto;
 }
 
 /* The look window's panes each scroll by themselves, side by side, and fill the choices' side. */
@@ -92,10 +97,15 @@
   font-size: var(--text-fine);
 }
 
+/* Two columns at least, however narrow the pane. */
 .look-tiles {
+  --look-gap: 6px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--look-tile), 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--look-tile), 50% - var(--look-gap) / 2), 1fr)
+  );
+  gap: var(--look-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -136,6 +146,19 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Some landscapes are wider than the rest for their height: they fill the frame, less their sides. */
+.look-landscapes .look-thumb img {
+  object-fit: cover;
+}
+
+.look-thumb.none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-fine);
+  text-align: center;
 }
 
 .look-caption {
@@ -215,6 +238,10 @@
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.look-landscape img {
+  object-fit: cover;
 }
 
 /* About the size of the planet in a picture with room for a ring. */

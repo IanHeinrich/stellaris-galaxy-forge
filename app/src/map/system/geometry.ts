@@ -185,29 +185,43 @@ export function dressModelSprite(
 /** What of a body's look says how far it is drawn. */
 export type DrawnLook = Pick<BodyLook, "flat"> & DrawnArt;
 
-/** The first of what a body is drawn from that is not known to fail, where that is `of` it. */
-function stepOf(look: DrawnArt, of: ArtStep["of"]): string | null {
-  const step = drawnFrom(look).find(({ key }) => getTexture(key) !== null);
-  return step?.of === of ? step.key : null;
+/** What a body is drawn from as things stand: the first that is not known to fail. */
+function currentStep(look: DrawnArt): ArtStep | undefined {
+  return drawnFrom(look).find(({ key }) => getTexture(key) !== null);
 }
 
 /** The landed surface of the model a body names, where it is drawn from that; null until it lands. */
 export function namedSurface(look: DrawnArt): Texture | null {
   if (look.named === null) return null;
-  const key = stepOf(look, "named");
-  return key === null ? null : (getTexture(key) ?? null);
+  const step = currentStep(look);
+  return step?.of === "named" ? (getTexture(step.key) ?? null) : null;
 }
 
-/** Whether a body is to be drawn from the surface of the model it names, which has not landed. */
-export function awaitsNamed(look: DrawnArt): boolean {
-  if (look.named === null) return false;
-  const key = stepOf(look, "named");
-  return key !== null && getTexture(key) === undefined;
+/**
+ * The landed model a body with a disc of `disc` is drawn from: its class's own at the model's own
+ * size, and one it names in place of a disc as wide as that disc, since many are far larger than a
+ * planet. Null until it lands, and for a body drawn as a disc.
+ */
+export function bodyModel(look: DrawnArt, disc: number): LandedModel | null {
+  if (look.model === null && look.namedModel === null) return null;
+  const step = currentStep(look);
+  if (step?.of !== "model" && step?.of !== "namedModel") return null;
+  const own = landedModel(step.key, 1);
+  if (own === null || step.of === "model") return own;
+  return landedModel(step.key, disc / own.radius);
+}
+
+/** The texture key a body waits for before it is drawn as more than its class; null for none. */
+export function awaitedArt(look: DrawnArt): string | null {
+  if (look.model === null && look.named === null) return null;
+  const step = currentStep(look);
+  if (step === undefined || step.of === "class") return null;
+  return getTexture(step.key) === undefined ? step.key : null;
 }
 
 /** The texture keys that change how far a body reaches as they land. */
-export function reachKeys({ model, named }: Pick<BodyLook, "model" | "named">): string[] {
-  return [model, named].filter((key) => key !== null);
+export function reachKeys(look: Pick<BodyLook, "model" | "named" | "namedModel">): string[] {
+  return [look.model, look.named, look.namedModel].filter((key) => key !== null);
 }
 
 /**
@@ -226,15 +240,15 @@ export function onBodyModels(
 
 /**
  * A body's drawn disc radius in world units at `scale`: its own, or the screen-pixel floor, and
- * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen until the surface of
- * the model it names lands. A body drawn from its model reaches half the model sprite's longer side
- * once it lands.
+ * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen until the model it
+ * names lands. A body drawn from its class's model reaches half the model sprite's longer side once
+ * it lands.
  */
 export function drawnDisc(disc: number, scale: number, look: DrawnLook): number {
   const floor = (BODY_FLOOR_PX * markerScale(scale)) / scale;
-  const model = landedModel(look.model, 1);
-  if (model !== null) return Math.max(model.radius, floor);
   const r = Math.max(disc, floor);
+  const model = bodyModel(look, r);
+  if (model !== null) return Math.max(model.radius, floor);
   return look.flat && namedSurface(look) === null ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
 }
 
@@ -262,6 +276,7 @@ export const DISC_ONLY: DrawnLook = Object.freeze({
   flat: false,
   model: null,
   named: null,
+  namedModel: null,
   surfaceKeys: [],
 });
 

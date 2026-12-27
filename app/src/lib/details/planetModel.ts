@@ -5,6 +5,7 @@
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
 import { t, type MessageKey } from "../i18n";
 import type { Find } from "../read";
+import { keyWords } from "../text";
 import type { GroupedRow } from "./picker";
 
 /** The row that takes the planet's own model off, back to its class's. */
@@ -17,15 +18,20 @@ export const MODEL_TITLE: MessageKey = "details.model.title";
 /** What stands in the list's place while no game data lists the models. */
 export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data";
 
-/** The label of `current`: its model's, its key where no model matches, or Default. */
+/** `avian_01_habitat_phase_03_entity` as `Avian 1 Habitat Phase 3`, as the game data names others. */
+function modelWords(entity: string): string {
+  return keyWords(entity.replace(/_entity$/, "").replace(/_0+(?=\d)/g, "_"));
+}
+
+/** The label of `current`: its model's, its key's words where no model matches, or Default. */
 export function modelLabel(find: Find<PlanetModelChoice> | null, current: string | null): string {
   if (current === null) return t(DEFAULT_MODEL_LABEL);
-  return find?.((m) => m.entity === current)?.label ?? current;
+  return find?.((m) => m.entity === current)?.label ?? modelWords(current);
 }
 
 /**
  * Default, then the models the game uses on `planetClass` under "Usual for" the class's name, then
- * every other. A model the planet has that `models` lacks is listed with the usual ones, by key.
+ * every other. A model the planet has that `models` lacks is listed with the usual ones, by its key's words.
  */
 export function modelRows(
   models: readonly PlanetModelChoice[],
@@ -42,7 +48,7 @@ export function modelRows(
     else other.push({ ...row, group: t("details.model.other_group") });
   }
   if (current !== null && !models.some((m) => m.entity === current)) {
-    usual.unshift({ key: current, label: current, group: usualGroup });
+    usual.unshift({ key: current, label: modelWords(current), group: usualGroup });
   }
   return [{ key: DEFAULT_MODEL, label: t(DEFAULT_MODEL_LABEL) }, ...usual, ...other];
 }

@@ -6,11 +6,15 @@ vi.mock("../../useTextureUrl", () => ({
   useTextureUrl: (keys: readonly string[]) => {
     asked.push(...keys);
     const key = keys.find((each) => !unmade.has(each));
-    return key && `tex:${key}`;
+    return key && !baking.has(key) ? `tex:${key}` : undefined;
   },
   useFirstMakeable: (keys: readonly string[]) => keys.findIndex((each) => !unmade.has(each)),
 }));
-const { asked, unmade } = vi.hoisted(() => ({ asked: [] as string[], unmade: new Set<string>() }));
+const { asked, unmade, baking } = vi.hoisted(() => ({
+  asked: [] as string[],
+  unmade: new Set<string>(),
+  baking: new Set<string>(),
+}));
 
 import { renderToStaticMarkup } from "react-dom/server";
 import type { PlanetPage } from "../../../generated/PlanetPage";
@@ -51,6 +55,7 @@ beforeEach(async () => {
   resetStores();
   asked.length = 0;
   unmade.clear();
+  baking.clear();
   vi.stubGlobal("document", {
     getElementById: () => null,
     addEventListener: () => undefined,
@@ -280,28 +285,58 @@ describe("the look window", () => {
     expect(useFileSessionStore.getState().kind).toBe("save");
   });
 
-  it("asks for a large picture once a choice rests, and shows no other's meanwhile", async () => {
+  it("keeps the picture before up until that of a rested choice lands, and asks for no other's", async () => {
     const draw = await openedLook();
+    const [planetBefore, landscape] = pictures(draw());
+    const wreck = "planet_model:wreck_entity:haze:pc_arctic:px512";
+    baking.add(wreck).add("landscape:pc_junkheap:px800");
     asked.length = 0;
     choose("Arctic 2");
-    expect(pictures(draw()).map(([, key]) => key)).toEqual(["landscape:pc_arctic:px800"]);
+    expect(pictures(draw())).toEqual([planetBefore, landscape]);
     await vi.advanceTimersByTimeAsync(60);
     choose("Wreck");
     draw();
     await vi.advanceTimersByTimeAsync(60);
-    expect(pictures(draw()).map(([, key]) => key)).toEqual(["landscape:pc_arctic:px800"]);
+    expect(pictures(draw())).toEqual([planetBefore, landscape]);
+    expect(asked.filter((key) => key.endsWith(":px512"))).toEqual([]);
     await vi.advanceTimersByTimeAsync(40);
-    expect(pictures(draw())[0][1]).toBe("planet_model:wreck_entity:haze:pc_arctic:px512");
-    expect([...new Set(asked.filter((key) => key.endsWith(":px512")))]).toEqual([
-      "planet_model:wreck_entity:haze:pc_arctic:px512",
+    choose("Junkheap");
+    expect(pictures(await rested(draw))).toEqual([planetBefore, landscape]);
+    expect(asked).toContain("landscape:pc_junkheap:px800");
+    expect([...new Set(asked.filter((key) => key.endsWith(":px512")))]).toEqual([wreck]);
+
+    baking.clear();
+    expect(pictures(draw())).toEqual([
+      ["look-planet framed", wreck],
+      ["look-landscape", "landscape:pc_junkheap:px800"],
     ]);
   });
 
-  it("says where a model has no picture, in place of its class's", async () => {
-    unmade.add("planet_model:wreck_entity:haze:pc_arctic:px512");
+  it("says where a model has no picture, in its tile and in place of the one before", async () => {
+    unmade.add("planet_model:wreck_entity").add("planet_model:wreck_entity:haze:pc_arctic:px512");
+    unmade.add("model:none:wreck_entity:px128").add("model:none:wreck_entity:px512");
     const draw = await openedLook();
+    expect(/<li [^>]*title="Wreck".*?<\/li>/.exec(draw())?.[0]).toContain("No picture of this one");
     choose("Wreck");
-    expect(await rested(draw)).toContain("No picture of this one");
+    const html = draw();
+    expect(html).toContain('<div class="look-planet none">');
+    expect(pictures(html).map(([className]) => className)).toEqual(["look-landscape"]);
+
+    // The one shown before it doesn't come back under the next.
+    baking.add("planet_model:arctic_02_entity:haze:pc_arctic:px512");
+    choose("Arctic 2");
+    expect(pictures(await rested(draw)).map(([className]) => className)).toEqual([
+      "look-landscape",
+    ]);
+    expect(draw()).not.toContain('<div class="look-planet none">');
+  });
+
+  it("names a habitat's own model in words", async () => {
+    const draw = await openedLook({ entity_name: "humanoid_01_habitat_phase_03_entity" });
+    const html = draw();
+    expect(html).toContain("<h2>Model · Humanoid 1 Habitat Phase 3</h2>");
+    expect(tiles(html)).toContain("Humanoid 1 Habitat Phase 3");
+    expect(lookLine(html)).toBe("Humanoid 1 Habitat Phase 3 model");
   });
 
   it("keeps the choices where the edit is refused, and closes on Cancel", async () => {
@@ -418,6 +453,7 @@ describe("a planet's pictures", () => {
     expect(planetPictures(world, shattered, { ...DEFAULT, ring: false })).toEqual([bare(shards)]);
     expect(planetPictures(world, shattered, WRECK)).toEqual([
       dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
+      bare("model:none:wreck_entity:px512", true),
     ]);
   });
 
@@ -447,6 +483,16 @@ describe("a planet's pictures", () => {
       bare("model:avian_01:wreck_entity:px512"),
       dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
     ]);
+  });
+
+  it("show a model with no surface in 3D, with the planet's ring", () => {
+    expect(modelThumb(world, view, "wreck_entity")).toEqual([
+      "planet_model:wreck_entity",
+      "model:none:wreck_entity:px128",
+    ]);
+    expect(planetPictures(world, view, WRECK)[1]).toEqual(
+      bare("model:none:wreck_entity:px512", true),
+    );
   });
 
   it("show the icon of a class drawn from it", () => {

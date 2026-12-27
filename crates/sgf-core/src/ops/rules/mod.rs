@@ -295,6 +295,13 @@ pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
     })
 }
 
+/// `name` as `names`, the loaded install's text, fills it in, when all of it reads as a name.
+pub(crate) fn filled_name(names: &LocalisedNames, name: &NameTemplate) -> Option<String> {
+    names
+        .filled(name)
+        .filter(|shown| !shown.is_empty() && !shown.contains(['%', '$', '[', ']', '_']))
+}
+
 /// The text of `key` in `names`, when it has one that reads as a name.
 fn installed_name(names: &LocalisedNames, key: &str) -> Option<String> {
     names

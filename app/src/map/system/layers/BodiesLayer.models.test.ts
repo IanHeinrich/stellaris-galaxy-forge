@@ -4,6 +4,7 @@ vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 
 import { planetClassView, saveBody } from "../../../test/builders";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
+import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { clearTextures, getTexture, requestTextures } from "../../../lib/visual/textures";
 import { getTextures, textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
@@ -188,8 +189,12 @@ describe("a body whose save names a model", () => {
   const PARTS = ["glow", "disc", "model", "lit", "art", "shade", "rim"];
 
   /** A body of `view`'s class that names the wreck model, drawn 40 pixels to the unit. */
-  function drawnNamed(view: PlanetClassView) {
-    const body = { ...saveBody(2, view.key, [60, 0], 60, 5, SUN), entity_name: "wreck_entity" };
+  function drawnNamed(view: PlanetClassView, over: Partial<PlanetSummary> = {}) {
+    const body = {
+      ...saveBody(2, view.key, [60, 0], 60, 5, SUN),
+      entity_name: "wreck_entity",
+      ...over,
+    };
     const ctx = classedContext([body], [view]);
     const layer = new BodiesLayer(blankSceneTextures());
     layer.rebuild(ctx);
@@ -199,6 +204,7 @@ describe("a body whose save names a model", () => {
     return {
       ctx,
       layer,
+      holder,
       shown: () => PARTS.filter((label) => part(holder, label)?.visible),
       texture: (label: string) => sprite(holder, label).texture,
       disc: placement.disc,
@@ -249,7 +255,7 @@ describe("a body whose save names a model", () => {
 
       clearTextures();
       textureFetch.mode = "views";
-      textureFetch.fails = (each) => each === NAMED;
+      textureFetch.fails = (each) => each === NAMED || each.startsWith("model:");
       const { ctx, layer, shown, texture, reach } = drawnNamed(view);
       const capped = reach();
       await until(() => expect(shown()).toEqual(own));
@@ -311,6 +317,42 @@ describe("a body whose save names a model", () => {
       await until(() => expect(getTexture("flag:last")).toBeTruthy());
       expect(getTextures.mock.calls.flat(2)).not.toContain(NAMED);
       layer.destroy();
+    },
+  );
+
+  it.each([
+    { name: "a planet", view: WORLD, own: "planet_disc:pc_world" },
+    { name: "a class drawn from its icon", view: FLAT, own: "sprite:GFX_pc_flat" },
+  ])(
+    "draws the 3D model $name names in place of its disc where the model has no surface, with its ring",
+    async ({ view, own }) => {
+      const textureFor = decodeByKey();
+      const WRECK = "model:none:wreck_entity";
+      const ringed = ["ringBack", "ringFront", "ringBackStrip", "ringFrontStrip"];
+      textureFetch.mode = "views";
+      textureFetch.model = (key) => (key.startsWith("model:") ? PLACEMENT : undefined);
+      textureFetch.fails = (key) => key === NAMED;
+      const { layer, shown, texture, disc, reach, holder } = drawnNamed(view, { ring: true });
+      await until(() => expect(shown()).toEqual(["model"]));
+      expect(texture("model")).toBe(textureFor(WRECK));
+      expect(ringed.filter((label) => part(holder, label)?.visible)).toHaveLength(2);
+
+      // As wide as the planet is, whatever the model's own size.
+      const model = sprite(holder, "model");
+      expect(model.scale.x * model.texture.width).toBeCloseTo(2 * disc);
+      expect(model.scale.y * model.texture.height).toBeCloseTo(disc);
+      expect(reach()).toBe(disc);
+      viewport(layer, 0.01);
+      expect(model.scale.x * model.texture.width).toBeGreaterThan(2 * disc);
+      layer.destroy();
+
+      textureFetch.fails = (key) => key === NAMED || key === WRECK;
+      clearTextures();
+      const failed = drawnNamed(view);
+      const label = own.startsWith("sprite:") ? "art" : "lit";
+      await until(() => expect(failed.texture(label)).toBe(textureFor(own)));
+      expect(failed.shown()).not.toContain("model");
+      failed.layer.destroy();
     },
   );
 

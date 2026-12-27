@@ -25,8 +25,10 @@ interface TileRun {
 
 /** The small picture of a tile: the first of `keys` that can be made, asked for in turn. */
 function Thumb({ keys }: { keys: readonly string[] }) {
+  const t = useT();
   const at = useFirstMakeable(keys);
-  return <Icon className="look-thumb" keys={at < 0 ? [] : [keys[at]]} lazy />;
+  if (at < 0) return <span className="look-thumb none muted">{t("entity.look.no_picture")}</span>;
+  return <Icon className="look-thumb" keys={[keys[at]]} lazy />;
 }
 
 /** `tiles` in runs of one heading each. */
