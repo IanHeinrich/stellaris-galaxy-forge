@@ -13,6 +13,7 @@ import {
   run,
   toggleLayerKey,
   type CommandEffects,
+  pressKey,
 } from "./commands";
 import { useDetailsStore } from "./detailsStore";
 import { applyOp } from "./editor/editorEdits";
@@ -88,7 +89,7 @@ const BUTTON = {
 const BODY = {};
 
 function focus(active: object | null): void {
-  vi.stubGlobal("document", { activeElement: active, body: BODY });
+  vi.stubGlobal("document", { activeElement: active, body: BODY, querySelector: () => null });
 }
 
 beforeEach(async () => {
@@ -147,6 +148,18 @@ describe("entering a system", () => {
 
     expect(scene().scene).toEqual(inSystem(1));
     expect(editor().selection).toEqual([1]);
+  });
+
+  it("the repeats of a held Enter enter nothing, as after one that added the system", async () => {
+    await editor().select(2);
+    vi.stubGlobal("HTMLElement", class {});
+    vi.stubGlobal("Element", class {});
+    const enter = { ...press("Enter"), target: null };
+    expect(pressKey({ ...enter, repeat: true }, effects)).toBe(false);
+    expect(scene().scene).toEqual(GALAXY);
+
+    expect(pressKey({ ...enter, repeat: false }, effects)).toBe(true);
+    expect(scene().scene).toEqual(inSystem(2));
   });
 
   it("Enter with one system selected enters it, on a save or a scenario, and does nothing on two", async () => {

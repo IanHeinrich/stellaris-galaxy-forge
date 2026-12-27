@@ -320,7 +320,7 @@
 .browse-note {
   flex: 1;
   min-width: 0;
-  max-height: 5.5em;
+  max-height: 6em;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }

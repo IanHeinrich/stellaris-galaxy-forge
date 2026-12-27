@@ -460,10 +460,12 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
  * press was the app's to keep.
  */
 export function pressKey(
-  e: KeyLike & { target: EventTarget | null },
+  e: KeyLike & { target: EventTarget | null; repeat?: boolean },
   effects: CommandEffects,
 ): boolean {
   if (modalDialogOpen()) return false;
+  // Enter may be held since it closed a dialog, whose edit selects what it added.
+  if (e.repeat && e.key === "Enter") return false;
   const inInput = takesKey(e.target, e);
   const step = radiusStepOf(e, inInput);
   if (step !== null && (resizeBrush(step) || resizeNebula(step))) return true;
