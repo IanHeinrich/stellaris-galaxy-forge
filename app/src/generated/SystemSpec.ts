@@ -10,7 +10,12 @@ export type SystemSpec = {
 /**
  * The system's name key, which its star and planets are named after.
  */
-name: string, x: number, y: number, 
+name: string, 
+/**
+ * `name` is a name as typed, written `literal=yes` in the system's own name and in every
+ * name made from it.
+ */
+literal?: boolean, x: number, y: number, 
 /**
  * `sc_g`, `sc_m`, …
  */

@@ -23,7 +23,7 @@ pub struct SystemEntry<'a> {
     pub id: u32,
     pub x: f64,
     pub y: f64,
-    pub name: &'a str,
+    pub name: &'a NameTemplate,
     /// Every body, star first, in the order the system lists them.
     pub planets: &'a [u32],
     pub star_class: &'a str,
@@ -53,9 +53,8 @@ pub fn system_entry(indent: &[u8], s: &SystemEntry<'_>) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.open(0, &s.id.to_string());
     w.coordinate(1, (s.x, s.y), crate::NULL_ID, Some(DEFAULT_SYSTEM_HEIGHT));
-    w.open(1, keys::NAME);
-    w.pair(2, keys::KEY, &quoted(s.name));
-    w.close(1);
+    w.line(1, &format!("{}=", keys::NAME));
+    w.name(1, s.name);
     w.planets(1, s.planets);
     w.pair(1, keys::STAR_CLASS, &quoted(s.star_class));
     if !s.lanes.is_empty() {
@@ -251,19 +250,36 @@ pub fn wormhole_bypass_entry(indent: &[u8], end: &WormholeEnd, owner_type: &str)
     w.into_bytes()
 }
 
-/// A `timed_modifier` block of `items`, each a modifier and its days (`-1` for one that
-/// never expires), for an entity that has none.
-pub fn timed_modifiers(indent: &[u8], items: &[(&str, i32)]) -> Vec<u8> {
+/// An item of a `timed_modifier` block.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TimedItem<'a> {
+    pub modifier: &'a str,
+    /// `-1` for one that never expires.
+    pub days: i32,
+    pub multiplier: Option<f64>,
+}
+
+impl<'a> TimedItem<'a> {
+    pub fn new(modifier: &'a str, days: i32) -> Self {
+        Self {
+            modifier,
+            days,
+            multiplier: None,
+        }
+    }
+}
+
+/// A `timed_modifier` block of `items`, for an entity that has none.
+pub fn timed_modifiers(indent: &[u8], items: &[TimedItem<'_>]) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.timed_modifiers(0, items);
     w.into_bytes()
 }
 
-/// One modifier lasting `days` as an entry of `timed_modifier.items`, with the separator
-/// line after it.
-pub fn timed_modifier_item(indent: &[u8], modifier: &str, days: i32) -> Vec<u8> {
+/// `item` as an entry of `timed_modifier.items`, with the separator line after it.
+pub fn timed_modifier_item(indent: &[u8], item: TimedItem<'_>) -> Vec<u8> {
     let mut w = Lines::new(indent);
-    w.timed_modifier(0, modifier, days);
+    w.timed_modifier(0, item);
     w.into_bytes()
 }
 
@@ -337,21 +353,24 @@ impl Lines {
         self.close(depth);
     }
 
-    fn timed_modifiers(&mut self, depth: usize, items: &[(&str, i32)]) {
+    fn timed_modifiers(&mut self, depth: usize, items: &[TimedItem<'_>]) {
         self.open(depth, keys::TIMED_MODIFIER);
         self.open(depth + 1, keys::ITEMS);
         self.line(depth + 2, "");
-        for &(modifier, days) in items {
-            self.timed_modifier(depth + 2, modifier, days);
+        for &item in items {
+            self.timed_modifier(depth + 2, item);
         }
         self.close(depth + 1);
         self.close(depth);
     }
 
-    fn timed_modifier(&mut self, depth: usize, modifier: &str, days: i32) {
+    fn timed_modifier(&mut self, depth: usize, item: TimedItem<'_>) {
         self.line(depth, "{");
-        self.pair(depth + 1, keys::MODIFIER, &quoted(modifier));
-        self.pair(depth + 1, keys::DAYS, &days.to_string());
+        if let Some(multiplier) = item.multiplier {
+            self.pair(depth + 1, keys::MULTIPLIER, &coord(multiplier));
+        }
+        self.pair(depth + 1, keys::MODIFIER, &quoted(item.modifier));
+        self.pair(depth + 1, keys::DAYS, &item.days.to_string());
         self.line(depth, "}");
         self.separator();
     }

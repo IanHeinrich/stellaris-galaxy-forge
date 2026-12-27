@@ -1,0 +1,270 @@
+//! A system kept in a file of its own: written, read back, refused when it is not one or would
+//! put text into a save, and the first format's file still opened and added.
+
+use std::collections::BTreeMap;
+
+use serde_json::{Value, json};
+use sgf_core::ops::{BodyKind, BodyName, GivenName};
+use sgf_core::saved_system::{FORMAT, MAX_BYTES, SavedSystem, SavedSystemError};
+use sgf_core::session::Session;
+
+use crate::common;
+use common::edit::ALARI;
+use common::kept::{RING, add, bodies, entry, keep};
+use common::{SAMPLE_4_6_LATE, free_spots, open_4_5};
+
+const FIRST: &[u8] = include_bytes!("../../../testdata/saved-system-1.json");
+
+fn saved() -> SavedSystem {
+    SavedSystem {
+        format: FORMAT,
+        app: "1.0.0".to_owned(),
+        game: "Pegasus v4.5.0".to_owned(),
+        saved: "2026-12-26".to_owned(),
+        mods: BTreeMap::from([("pc_modded".to_owned(), "A \"Mod\"".to_owned())]),
+        system: keep(&open_4_5(), ALARI).system,
+    }
+}
+
+fn edited(edit: impl FnOnce(&mut Value)) -> Result<SavedSystem, SavedSystemError> {
+    let mut json = serde_json::from_slice(FIRST).expect("json");
+    edit(&mut json);
+    SavedSystem::from_json(&serde_json::to_vec(&json).expect("bytes"))
+}
+
+/// Give the field at the path `at` of `json` `value`, whether it was there or not.
+fn set(json: &mut Value, at: &str, value: Value) {
+    let (held, field) = at.rsplit_once('/').expect("a path");
+    let held = json.pointer_mut(held).expect(at);
+    match (held, field.parse::<usize>()) {
+        (Value::Array(items), Ok(index)) => items[index] = value,
+        (held, _) => held[field] = value,
+    }
+}
+
+#[test]
+fn a_saved_system_reads_back_as_it_was_written() {
+    let saved = saved();
+    let json = saved.to_json();
+    assert!(json.contains("\n  \"system\": {\n"), "{json}");
+    assert_eq!(
+        SavedSystem::from_json(json.as_bytes()).expect("read"),
+        saved
+    );
+}
+
+#[test]
+fn a_file_of_a_newer_format_says_so_whatever_else_it_holds() {
+    let newer = format!("{{ \"format\": {}, \"stars\": [] }}", FORMAT + 1);
+    let error = SavedSystem::from_json(newer.as_bytes()).expect_err("newer");
+    assert!(matches!(error, SavedSystemError::Newer), "{error:?}");
+    assert_eq!(
+        error.to_string(),
+        "This system was saved by a newer version of Galaxy Forge."
+    );
+}
+
+#[test]
+fn a_file_that_is_no_saved_system_is_refused() {
+    for junk in [
+        &b""[..],
+        b"PK\x03\x04",
+        b"[]",
+        b"{}",
+        b"{ \"format\": \"1\" }",
+        b"{ \"format\": 0 }",
+        b"{ \"format\": -1 }",
+        b"{ \"format\": 1 }",
+    ] {
+        let error = SavedSystem::from_json(junk).expect_err("junk");
+        assert!(matches!(error, SavedSystemError::NotASystem), "{error:?}");
+        assert_eq!(error.to_string(), "This file isn't a saved system.");
+    }
+    for unknown in ["/system", "/system/star", "/system/planets/0/name"] {
+        let error = edited(|json| {
+            let held = json.pointer_mut(unknown).expect("held");
+            held["later"] = 1.into();
+        })
+        .expect_err("a field this version does not know");
+        assert!(
+            matches!(error, SavedSystemError::NotASystem),
+            "{unknown}: {error:?}"
+        );
+    }
+}
+
+#[test]
+fn a_file_over_the_limit_is_refused_unread() {
+    let mut big = FIRST.to_vec();
+    big.resize(MAX_BYTES + 1, b' ');
+    let error = SavedSystem::from_json(&big).expect_err("too large");
+    assert!(matches!(error, SavedSystemError::TooLarge), "{error:?}");
+    big.pop();
+    SavedSystem::from_json(&big).expect("at the limit");
+}
+
+#[test]
+fn text_that_would_break_out_of_its_place_in_a_save_is_refused() {
+    let breaks = [
+        ("/system/name/Typed", "Reach\" } evil={ \""),
+        ("/system/planets/0/name/name/Typed", "End\nowner=0"),
+        ("/system/star_class", "sc_g}"),
+        ("/system/initializer", "basic { }"),
+        ("/system/star/class", "pc_g_star\""),
+        ("/system/star/deposits/0", "d_energy=5"),
+        ("/system/planets/0/picture", "pc_{"),
+        ("/system/planets/0/modifiers/0/modifier", "a b"),
+        ("/system/planets/0/modifiers/1/feature", "pm_}"),
+        ("/system/planets/2/moons/0/entity_name", "e#"),
+        ("/system/planets/2/moons/0/moons/0/class", "pc_\\"),
+        ("/system/belts/0/kind", "}"),
+        ("/system/name/Typed", "Bell\u{0}"),
+    ];
+    for (at, text) in breaks {
+        let error = edited(|json| *json.pointer_mut(at).expect(at) = text.into())
+            .expect_err("text no save can hold");
+        assert!(
+            matches!(error, SavedSystemError::Contents(_)),
+            "{at}: {error:?}"
+        );
+    }
+    let days = edited(|json| {
+        *json
+            .pointer_mut("/system/planets/0/modifiers/0/days/0")
+            .expect("days") = 0.into();
+    });
+    assert!(
+        matches!(days, Err(SavedSystemError::Contents(_))),
+        "{days:?}"
+    );
+}
+
+#[test]
+fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
+    let long = "x".repeat(257);
+    let planet =
+        json!({ "class": "pc_barren", "size": 9, "orbit": 9.0, "angle": 0.0, "entity": 0 });
+    let belt = json!({ "kind": "rocky_asteroid_belt", "inner_radius": 50.0 });
+    let modifier = |n: usize| json!({ "modifier": format!("m{n}"), "days": [-1] });
+    let far = "can't be further out than 100000";
+    let name = "can't be longer than 256 characters";
+    let much = "than a saved system can hold";
+    let edits = [
+        ("/system/planets/0/orbit", json!(1.7e308), far),
+        ("/system/planets/0/orbit", json!(-100_001.0), far),
+        ("/system/belts/0/inner_radius", json!(100_001.0), far),
+        ("/system/name/Typed", json!(long), name),
+        ("/system/planets/0/name/name/Typed", json!(long), name),
+        (
+            "/system/star_name",
+            json!({ "Named": { "name": { "Typed": long } } }),
+            name,
+        ),
+        ("/system/planets", json!(vec![planet.clone(); 1_000]), much),
+        (
+            "/system/planets/2/moons/0/moons",
+            json!(vec![planet; 1_000]),
+            much,
+        ),
+        ("/system/belts", json!(vec![belt; 101]), much),
+        (
+            "/system/star/deposits",
+            json!(vec!["d_energy_5"; 101]),
+            much,
+        ),
+        (
+            "/system/planets/0/modifiers",
+            json!((0..101).map(modifier).collect::<Vec<_>>()),
+            much,
+        ),
+        (
+            "/system/planets/0/modifiers/0/multiplier",
+            json!(1e300),
+            "multiplier must be between -1000000 and 1000000",
+        ),
+    ];
+    for (at, value, why) in edits {
+        let error = edited(|json| set(json, at, value)).expect_err(at);
+        assert!(error.to_string().contains(why), "{at}: {error}");
+    }
+    // The fixture's star is 1 of 2.
+    let letters = [
+        ("/system/star/star_letter", json!({ "k": 3, "n": 2 })),
+        ("/system/star/star_letter", json!({ "k": 0, "n": 2 })),
+        ("/system/star/star_letter", json!({ "k": 1, "n": 100 })),
+        ("/system/star_name", json!("System")),
+        ("/system/planets/1/star_letter", json!({ "k": 1, "n": 2 })),
+        ("/system/planets/2/star_letter", json!({ "k": 1, "n": 2 })),
+    ];
+    for (at, value) in letters {
+        let error = edited(|json| set(json, at, value)).expect_err(at);
+        assert!(
+            error.to_string().contains("No star here can be star"),
+            "{at}: {error}"
+        );
+    }
+    for (at, value) in [
+        ("/system/planets/0/orbit", json!(-100_000.0)),
+        ("/system/name/Typed", json!("x".repeat(256))),
+    ] {
+        edited(|json| set(json, at, value)).expect(at);
+    }
+}
+
+#[test]
+fn what_no_kept_system_holds_is_refused() {
+    for (at, value) in [
+        ("/system/star/flags", json!(["unique_star"])),
+        ("/system/planets/0/flags", json!(["habitat"])),
+        ("/system/planets/0/class", json!("pc_ringworld_habitable")),
+        ("/system/planets/0/class", json!("pc_habitat")),
+        (
+            "/system/planets/2/moons/0/moons/0/class",
+            json!("pc_habitat"),
+        ),
+    ] {
+        let error = edited(|json| set(json, at, value)).expect_err(at);
+        assert!(
+            error.to_string().contains("can't be saved with a system"),
+            "{at}: {error}"
+        );
+    }
+}
+
+/// The first format's file opens in every later version, and goes into a save.
+#[test]
+fn the_first_formats_file_opens_and_is_added() {
+    let saved = SavedSystem::from_json(FIRST).expect("the first format");
+    assert_eq!(saved.format, 1);
+    let mut session = Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
+    let at = free_spots(&session, 1, 20.0)[0];
+    let id = add(&mut session, saved.system.clone(), at);
+    assert_eq!(keep(&session, id).system, saved.system);
+
+    let [star, planet, asteroid, companion, giant, moon] = bodies(&session, id)[..] else {
+        panic!("six bodies");
+    };
+    assert!(
+        entry(&session, star)
+            .name
+            .contains("key=\"O'Neill's Reach\" literal=yes")
+    );
+    let planet = entry(&session, planet);
+    assert_eq!(planet.name, "{ key=\"New Hope's End\" literal=yes }");
+    assert_eq!(planet.picture.as_deref(), Some("pc_junkheap"));
+    assert_eq!(planet.features, ["pm_atmospheric_hallucinogen"]);
+    assert_eq!(entry(&session, asteroid).deposits, ["d_minerals_3"]);
+    assert_eq!(entry(&session, giant).moon_of, Some(companion));
+    assert_eq!(entry(&session, giant).flags & RING, RING);
+    assert_eq!(entry(&session, moon).moon_of, Some(giant));
+    let companion = &saved.system.planets[2];
+    assert_eq!(companion.kind, BodyKind::Star);
+    assert_eq!(
+        companion.name,
+        Some(GivenName::fixed("NAME_Proxima_Centauri"))
+    );
+    assert_eq!(
+        saved.system.name,
+        BodyName::Typed("O'Neill's Reach".to_owned())
+    );
+}

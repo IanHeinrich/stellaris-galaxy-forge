@@ -4,4 +4,8 @@
  * One modifier of a [`NewBody`], as [`Op::AddBodyModifier`] takes it: a `timed_modifier`
  * item per entry of `days`, and with `feature` a `planet_modifier` line.
  */
-export type NewModifier = { modifier: string, days: Array<number>, feature: string | null, };
+export type NewModifier = { modifier: string, days: Array<number>, 
+/**
+ * How many times over each item holds the modifier, or what part of it.
+ */
+multiplier?: number, feature: string | null, };

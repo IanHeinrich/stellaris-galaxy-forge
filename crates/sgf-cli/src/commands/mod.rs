@@ -16,6 +16,7 @@ pub mod mutate;
 pub mod pre_ftl;
 pub mod prepare;
 pub mod roundtrip;
+pub mod saved_system;
 pub mod shape;
 pub mod special;
 pub mod special_layouts;
@@ -64,6 +65,15 @@ pub fn game_data_or_warn(opts: &LoadOptions, without: &str) -> Option<GameData> 
     game_data(opts)
         .inspect_err(|e| eprintln!("warning: {e}; {without}"))
         .ok()
+}
+
+/// The install `--install` names, an error when it can't be read, else the one found, or `None`
+/// once a warning has said what is done `without` it.
+pub fn named_or_found(opts: &LoadOptions, without: &str) -> Result<Option<GameData>, LoadError> {
+    match &opts.install {
+        Some(_) => game_data(opts).map(Some),
+        None => Ok(game_data_or_warn(opts, without)),
+    }
 }
 
 /// The save or scenario at `path`, fitted to `gd` as the app fits the document it has open.

@@ -62,7 +62,7 @@ pub fn generated(
         };
         println!("{description}");
         for added in ops.iter().filter_map(added_spec) {
-            print_summary(added, seed);
+            print_summary(added, &format!("seed {seed}"));
         }
         let mut issues = mutate::apply(&mut session, vec![op])?;
         remove_added(&mut session, then_remove, &mut issues)?;
@@ -118,7 +118,7 @@ pub fn generated(
         println!("{}", serde_json::to_string_pretty(&spec)?);
         return Ok(Outcome::Ok);
     }
-    print_summary(&spec, seed);
+    print_summary(&spec, &format!("seed {seed}"));
     let op = op.unwrap_or(Op::AddSystemFromSpec { spec });
     let mut issues = mutate::apply(&mut session, vec![op])?;
     if let Some(seed) = generating.then_reroll {
@@ -135,7 +135,7 @@ pub fn generated(
             )?,
         };
         let spec = generate::reroll(&gd, &session, seed, system, &pick)?;
-        print_summary(&spec, seed);
+        print_summary(&spec, &format!("seed {seed}"));
         issues = mutate::apply(
             &mut session,
             vec![Op::ReplaceSystemFromSpec { system, spec }],
@@ -210,7 +210,7 @@ fn for_save_error(error: ForSaveError) -> String {
 }
 
 /// The spec of the first system `op` adds: the op itself, or the first of its batch.
-fn added_spec(op: &Op) -> Option<&SystemSpec> {
+pub(super) fn added_spec(op: &Op) -> Option<&SystemSpec> {
     match op {
         Op::AddSystemFromSpec { spec } => Some(spec),
         Op::Batch { ops, .. } => ops.iter().find_map(added_spec),
@@ -231,7 +231,7 @@ fn last_added(session: &Session) -> u32 {
 }
 
 /// Remove the systems among `ids` this command added, as one step; none of them is refused.
-fn remove_added(
+pub(super) fn remove_added(
     session: &mut Session,
     ids: &[u32],
     issues: &mut Vec<sgf_core::validate::Issue>,
@@ -247,10 +247,11 @@ fn remove_added(
     Ok(())
 }
 
-fn print_summary(spec: &SystemSpec, seed: u64) {
+/// Print what `spec` adds, headed by `from`, what it was made from: `seed 7`.
+pub(super) fn print_summary(spec: &SystemSpec, from: &str) {
     let capped = if spec.capped { ", capped" } else { "" };
     println!(
-        "seed {seed}: {} {} ({}{capped})",
+        "{from}: {} {} ({}{capped})",
         spec.name, spec.star_class, spec.initializer
     );
     for belt in &spec.belts {
@@ -259,7 +260,7 @@ fn print_summary(spec: &SystemSpec, seed: u64) {
     let named = match &spec.star_name {
         PrimaryName::Lettered => String::new(),
         PrimaryName::System => " (named after the system)".to_owned(),
-        PrimaryName::Fixed(name) => format!(" name {name}"),
+        PrimaryName::Named(given) => format!(" name {}", given.name.text()),
     };
     println!("  star {}{named}", body(&spec.star));
     print_satellites(&spec.star);
@@ -291,8 +292,8 @@ fn body(body: &BodySpec) -> String {
         "{} size {} orbit {} angle {}",
         body.class, body.size, body.orbit, body.angle
     );
-    if let Some(name) = &body.name {
-        text.push_str(&format!(" name {name}"));
+    if let Some(given) = &body.name {
+        text.push_str(&format!(" name {}", given.name.text()));
     }
     match body.kind {
         BodyKind::Asteroid => text.push_str(" (asteroid)"),
@@ -306,7 +307,8 @@ fn body(body: &BodySpec) -> String {
         text.push_str(&format!(" entity {entity}"));
     }
     if !body.modifiers.is_empty() {
-        text.push_str(&format!(" modifiers {}", body.modifiers.join(" ")));
+        let modifiers: Vec<&str> = body.modifiers.iter().map(|m| m.modifier.as_str()).collect();
+        text.push_str(&format!(" modifiers {}", modifiers.join(" ")));
     }
     if !body.deposits.is_empty() {
         text.push_str(&format!(" deposits {}", body.deposits.join(" ")));

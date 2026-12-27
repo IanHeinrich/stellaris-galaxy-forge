@@ -5,6 +5,7 @@ use ts_rs::TS;
 
 #[cfg(doc)]
 use crate::ops::Op;
+use crate::projections::name::{NameTemplate, literal};
 use crate::views::OrbitPlacement;
 
 /// One star body's new planet class in [`Op::SetStarClass`].
@@ -68,6 +69,7 @@ pub enum BodyNaming {
 /// A name a body is written with as it is given.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct GivenName {
     pub name: BodyName,
     /// The name is written with the fixed-name bit of `binary_flags`, which the game sets on
@@ -75,6 +77,16 @@ pub struct GivenName {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub fixed: bool,
+}
+
+impl GivenName {
+    /// The localisation key a layout fixes a name with, `NAME_Vermilion`.
+    pub fn fixed(key: impl Into<String>) -> Self {
+        Self {
+            name: BodyName::Fixed(key.into()),
+            fixed: true,
+        }
+    }
 }
 
 /// The name a [`GivenName`] holds.
@@ -87,15 +99,49 @@ pub enum BodyName {
     Fixed(String),
 }
 
+impl BodyName {
+    /// The name or the key.
+    pub fn text(&self) -> &str {
+        match self {
+            Self::Typed(text) | Self::Fixed(text) => text,
+        }
+    }
+
+    /// The name as an entry holds it.
+    pub(crate) fn written(&self) -> NameTemplate {
+        match self {
+            Self::Typed(typed) => literal(typed),
+            Self::Fixed(key) => NameTemplate::plain(key),
+        }
+    }
+}
+
 /// One modifier of a [`NewBody`], as [`Op::AddBodyModifier`] takes it: a `timed_modifier`
 /// item per entry of `days`, and with `feature` a `planet_modifier` line.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct NewModifier {
     pub modifier: String,
     pub days: Vec<i32>,
+    /// How many times over each item holds the modifier, or what part of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub multiplier: Option<f64>,
     #[serde(default)]
     pub feature: Option<String>,
+}
+
+impl NewModifier {
+    /// `modifier` for ever.
+    pub fn permanent(modifier: impl Into<String>) -> Self {
+        Self {
+            modifier: modifier.into(),
+            days: vec![-1],
+            multiplier: None,
+            feature: None,
+        }
+    }
 }
 
 /// A planet flag [`Op::AddBodyModifier`] sets beside its modifier and

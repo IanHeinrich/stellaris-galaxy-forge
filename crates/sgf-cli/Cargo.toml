@@ -17,6 +17,7 @@ serde_json = "1.0.151"
 sgf-core.workspace = true
 sgf-gamedata.workspace = true
 tempfile = "3.27.0"
+time = { version = "0.3.55", features = ["local-offset"] }
 
 [[test]]
 name = "integration"

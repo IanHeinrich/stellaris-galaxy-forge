@@ -6,7 +6,8 @@
 //! `ops_add_special_system_*` files.
 
 use sgf_core::ops::{
-    BeltSpec, BodyKind, BodySpec, Op, PrimaryName, SystemSpec, initializer_counts,
+    BeltSpec, BodyKind, BodySpec, GivenName, NewModifier, Op, PrimaryName, SystemSpec,
+    initializer_counts,
 };
 use sgf_core::session::Session;
 
@@ -27,7 +28,7 @@ pub(crate) fn add(spec: SystemSpec) -> Op {
 
 pub(crate) fn named(name: &str, body: BodySpec) -> BodySpec {
     BodySpec {
-        name: Some(name.to_owned()),
+        name: Some(GivenName::fixed(name)),
         ..body
     }
 }
@@ -61,7 +62,7 @@ pub(crate) fn black_hole(at: &SystemSpec) -> SystemSpec {
 /// system's fixed name, and two terraforming candidates.
 pub(crate) fn trappist(at: &SystemSpec) -> SystemSpec {
     let candidate = |body: BodySpec| BodySpec {
-        modifiers: vec!["terraforming_candidate".to_owned()],
+        modifiers: vec![NewModifier::permanent("terraforming_candidate")],
         ..body
     };
     SystemSpec {
@@ -90,7 +91,7 @@ pub(crate) fn terraformed(at: &SystemSpec) -> SystemSpec {
     let world = BodySpec {
         ring: true,
         entity_name: Some("previously_terraformed_planet_entity".to_owned()),
-        modifiers: vec!["previously_terraformed_planet".to_owned()],
+        modifiers: vec![NewModifier::permanent("previously_terraformed_planet")],
         ..body("pc_continental", 21, 160.0, 1.0, 0)
     };
     let mut barren = body("pc_barren", 12, 180.0, 130.0, 1);
@@ -201,7 +202,7 @@ fn great_wound(at: &SystemSpec) -> SystemSpec {
 /// and no ring.
 pub(crate) fn wenkwort(at: &SystemSpec) -> SystemSpec {
     let mut prime = BodySpec {
-        modifiers: vec!["pm_wenkwort_gardens".to_owned()],
+        modifiers: vec![NewModifier::permanent("pm_wenkwort_gardens")],
         ..body("pc_tropical", 18, 80.0, 60.0, 1)
     };
     prime.moons = vec![

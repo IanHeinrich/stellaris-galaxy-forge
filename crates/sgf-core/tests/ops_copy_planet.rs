@@ -96,11 +96,13 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
             NewModifier {
                 modifier: "harvested_resources_mining".to_owned(),
                 days: vec![360],
+                multiplier: None,
                 feature: None,
             },
             NewModifier {
                 modifier: "extensive_moon_system".to_owned(),
                 days: Vec::new(),
+                multiplier: None,
                 feature: Some("pm_extensive_moon_system".to_owned()),
             },
         ]
@@ -143,6 +145,57 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
     assert_eq!(current(&session), session.doc().original());
     while session.undo().expect("undo").is_some() {}
     assert_eq!(current(&session), session.doc().original());
+}
+
+/// The game can hold a modifier many times over in one item, or a part of it.
+#[test]
+fn a_modifiers_multiplier_is_pasted_with_it() {
+    let item = |multiplier: &str, days: &str| {
+        format!(
+            "\t\t\t\t\t\n\t\t\t\t\t{{\n{multiplier}\t\t\t\t\t\tmodifier=\"drone_deviancy\"\n\t\t\t\t\t\tdays={days}\n\t\t\t\t\t}}\n \n"
+        )
+    };
+    let items = [
+        item("\t\t\t\t\t\tmultiplier=50\n", "-1"),
+        item("\t\t\t\t\t\tmultiplier=0.53846\n", "-1"),
+        item("", "360"),
+    ]
+    .concat()
+    .replace(" \n\t\t\t\t\t\n", " \n");
+    let block = format!(
+        "\t\t\ttimed_modifier=\n\t\t\t{{\n\t\t\t\titems=\n\t\t\t\t{{\n{items}\t\t\t\t}}\n\t\t\t}}\n"
+    );
+    let source = open_4_5_edited(|gamestate| {
+        let at = gamestate.find("\nplanets=\n").expect("the planets");
+        let orbit = "\t\t\torbit=95\n";
+        let at = at + gamestate[at..].find(orbit).expect("planet 4") + orbit.len();
+        gamestate.insert_str(at, &block);
+    });
+    let copies = copy(&source, &[4]);
+    let modifier = |multiplier, days| NewModifier {
+        modifier: "drone_deviancy".to_owned(),
+        days: vec![days],
+        multiplier,
+        feature: None,
+    };
+    let held = [
+        modifier(Some(50.0), -1),
+        modifier(Some(0.53846), -1),
+        modifier(None, 360),
+    ];
+    assert_eq!(copies[0].modifiers, held);
+
+    let mut session = open_4_5();
+    let op = session
+        .save("errors.doing.paste_planets")
+        .expect("a save")
+        .paste_bodies_op(KAZAM, &copies, None)
+        .expect("a paste");
+    let result = session.apply(op).expect("the paste");
+    let id = pasted(&result);
+    let text = common::entity_text(&session, EntityKind::Planet, id);
+    assert!(text.contains(&block), "{text}");
+    reads_back(&session, id, &copies[0]);
 }
 
 #[test]

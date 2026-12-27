@@ -5,6 +5,12 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+/// The key of a planet the game numbers after its star.
+pub(crate) const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
+/// The key of a moon it letters after its planet.
+pub(crate) const MOON_NAME: &str = "SUBPLANET_NAME_FORMAT";
+
+use crate::as_u32;
 use crate::cst::Node;
 use crate::keys;
 use crate::projections::galaxy::display_name;
@@ -180,20 +186,25 @@ pub fn letter(index: usize) -> String {
     }
 }
 
+/// The name key of the `k`th of the `n` stars a system letters.
+pub(crate) fn star_name_key(k: u32, n: u32) -> String {
+    format!("STAR_NAME_{k}_OF_{n}")
+}
+
 /// The name key of each of a system's star bodies, in the order the system lists them,
 /// given whether each has a name of its own: `None` for one that has, and
 /// `STAR_NAME_k_OF_n` for the `k`th of the `n` that have not. The Great Wound's one unnamed
 /// black hole of eleven is `STAR_NAME_1_OF_1`.
 pub fn star_name_keys(named: impl IntoIterator<Item = bool>) -> Vec<Option<String>> {
     let named: Vec<bool> = named.into_iter().collect();
-    let n = named.iter().filter(|&&named| !named).count();
+    let n = as_u32(named.iter().filter(|&&named| !named).count());
     let mut k = 0;
     named
         .into_iter()
         .map(|named| {
             (!named).then(|| {
                 k += 1;
-                format!("STAR_NAME_{k}_OF_{n}")
+                star_name_key(k, n)
             })
         })
         .collect()
