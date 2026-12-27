@@ -301,6 +301,16 @@ button.master.init[aria-pressed="true"] {
   min-height: 0;
 }
 
+/* A script name has no space to break at. */
+.menu-flyout .menu-item > span:not(.count, .eye) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.menu-flyout .menu-item > .eye {
+  flex: none;
+}
+
 .menu-item {
   display: flex;
   align-items: center;
@@ -710,12 +720,12 @@ button.badge.paint-badge:hover {
 }
 
 /* The map's bottom right: the Prepare legend above the Tilt slider, clear of the tool options at the
-   top left, which reach the bottom of a small window. */
+   top left, which reach the bottom of a small window, and under the menus those open. */
 .map-corner {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  z-index: 2;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-end;

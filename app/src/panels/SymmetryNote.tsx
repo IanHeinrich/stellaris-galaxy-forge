@@ -1,11 +1,12 @@
 import type { Pt } from "../lib/geometry/pt";
 import type { MessageKey } from "../lib/i18n";
 import { useT } from "../store/app/languageStore";
-import { useRepeats } from "../store/editor/systemAddEdits";
+import { useRepeats } from "../store/editor/repeats";
 
 /** What each kind of system the symmetry adds once says of it. */
 const UNCOPIED = {
   special: "fields.add_system.symmetry_special",
+  cluster: "fields.add_system.symmetry_cluster",
   saved: "fields.add_system.symmetry_saved",
 } satisfies Record<string, MessageKey>;
 

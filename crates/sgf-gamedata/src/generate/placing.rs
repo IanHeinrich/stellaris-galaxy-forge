@@ -8,8 +8,9 @@ use sgf_core::session::{Session, Trial};
 use sgf_core::views::details::SystemDetails;
 use ts_rs::TS;
 
+use super::example::any_layout;
 use super::save::{ForSaveError, SystemPick, joined_op, special_op};
-use super::{cluster_op, layouts::runs_scripts};
+use super::{GenerateError, cluster_op, layouts::runs_scripts};
 use crate::GameData;
 use crate::scripts::ScenarioSystem;
 use crate::views::SystemRoll;
@@ -34,7 +35,7 @@ pub enum Placing {
 pub struct PlacedSystem {
     pub node: SystemNode,
     pub details: SystemDetails,
-    /// The example roll the system view shows of a system the game rolls; `None` in a save.
+    /// Where a system the game rolls puts its bodies in this example; `None` in a save.
     pub roll: Option<SystemRoll>,
 }
 
@@ -66,7 +67,9 @@ impl Placing {
     }
 
     /// The systems [`Self::op`] adds from the same arguments, a cluster's home first, as the
-    /// document shows each once they are added. Nothing is written.
+    /// document shows each once they are added. In a scenario, whose systems the game rolls, each
+    /// is one roll its initializer can give, and a random pick is of a layout the game can draw.
+    /// Nothing is written.
     pub fn shown(
         &self,
         gd: &GameData,
@@ -75,18 +78,40 @@ impl Placing {
         at: (f64, f64),
         extras: bool,
     ) -> Result<Vec<PlacedSystem>, ForSaveError> {
+        if runs_scripts(session) {
+            let op = self.scripted_op(gd, session, seed, at, extras)?;
+            return Ok(scripted(gd, &session.trial(op)?, seed));
+        }
         let op = self.op(gd, session, seed, at, extras, &[])?;
         Ok(shown(gd, session, op)?)
     }
+
+    /// [`Self::op`] for a document whose systems run their own script, where a random pick
+    /// names the layout `seed` draws.
+    fn scripted_op(
+        &self,
+        gd: &GameData,
+        session: &Session,
+        seed: u64,
+        at: (f64, f64),
+        extras: bool,
+    ) -> Result<Op, ForSaveError> {
+        match self {
+            Self::System {
+                pick: SystemPick::Random,
+            } => {
+                let layout = any_layout(gd, seed).ok_or(GenerateError::NoInitializer)?;
+                special_op(gd, session, seed, at, &layout.name, extras, &[])
+            }
+            _ => self.op(gd, session, seed, at, extras, &[]),
+        }
+    }
 }
 
-/// The systems `op` adds to `session`'s document, in the order it adds them, as the document
-/// shows each once they are added. Nothing is written.
+/// The systems `op` adds to a save, in the order it adds them, as the save shows each once they
+/// are added. Nothing is written.
 pub fn shown(gd: &GameData, session: &Session, op: Op) -> Result<Vec<PlacedSystem>, OpError> {
     let trial = session.trial(op)?;
-    if runs_scripts(session) {
-        return Ok(scripted(gd, &trial));
-    }
     let details = trial.details()?;
     let systems = trial.systems().iter().filter_map(|&id| {
         let node = trial.session().system(id)?.clone();
@@ -100,19 +125,18 @@ pub fn shown(gd: &GameData, session: &Session, op: Op) -> Result<Vec<PlacedSyste
     Ok(systems.collect())
 }
 
-/// The systems `trial` adds to a scenario, as their initializers roll them.
-fn scripted(gd: &GameData, trial: &Trial) -> Vec<PlacedSystem> {
+/// The systems `trial` adds to a scenario, as the roll `seed` of their initializers gives them.
+fn scripted(gd: &GameData, trial: &Trial, seed: u64) -> Vec<PlacedSystem> {
     let session = trial.session();
     let owners = ScenarioSystem::of_session(session, |systems, _| gd.scenario_owners(systems));
     let systems = trial.systems().iter().filter_map(|&id| {
-        let node = session.system(id)?.clone();
-        let details = gd.scenario_system_details(id, &node.initializer, Some(&owners), &[])?;
-        // No layout of the window leaves its planets to the game, which `within` is for.
-        let roll = gd.system_roll(id, &node.initializer, &node.star_class, 0, f64::INFINITY);
+        let mut node = session.system(id)?.clone();
+        let example = gd.example_system(id, &node.initializer, Some(&owners), seed)?;
+        node.star_class = example.star_class;
         Some(PlacedSystem {
             node,
-            details,
-            roll: Some(roll),
+            details: example.details,
+            roll: Some(example.roll),
         })
     });
     systems.collect()

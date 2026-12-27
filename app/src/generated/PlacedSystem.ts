@@ -8,6 +8,6 @@ import type { SystemRoll } from "./SystemRoll";
  */
 export type PlacedSystem = { node: SystemNode, details: SystemDetails, 
 /**
- * The example roll the system view shows of a system the game rolls; `None` in a save.
+ * Where a system the game rolls puts its bodies in this example; `None` in a save.
  */
 roll: SystemRoll | null, };

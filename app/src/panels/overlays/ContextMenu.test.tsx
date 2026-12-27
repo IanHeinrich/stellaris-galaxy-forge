@@ -25,7 +25,8 @@ import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { ContextMenu } from "./ContextMenu";
 import { msg } from "../../lib/i18n";
-import { detail } from "../../test/builders";
+import { detail, initializerView } from "../../test/builders";
+import { ready } from "../../lib/read";
 
 bindStores();
 
@@ -486,18 +487,45 @@ describe("the add system item", () => {
     expect(menu()).not.toContain("Add system here");
   });
 
-  it("on a scenario, opens the window at the special systems", async () => {
+  it("on a scenario, opens the scenario's window, at the special systems when asked", async () => {
     await openWith(SCENARIO_RESULT);
+    vi.mocked(ipc.getInitializers).mockResolvedValue([]);
     vi.mocked(ipc.getSpecialLayouts).mockResolvedValue([]);
     vi.mocked(ipc.getSpecialClusters).mockResolvedValue([]);
-    space(-50, -20);
-    drawnBy(menu);
-    drawnButton("Special systems…").onClick();
+    for (const [entry, group] of [
+      ["More systems…", null],
+      ["Special systems…", SPECIAL_GROUP],
+    ] as const) {
+      space(-50, -20);
+      drawnBy(menu);
+      drawnButton(entry).onClick();
+      expect(useInitializerBrowserStore.getState()).toMatchObject({
+        open: true,
+        mode: "create",
+        pending: { x: -50, y: -20 },
+        group,
+      });
+    }
+    expect(useAddSystemStore.getState().point).toBeNull();
+  });
 
-    const picker = useAddSystemStore.getState();
-    expect(picker.point).toEqual({ x: -50, y: -20 });
-    expect(picker.group).toBe(SPECIAL_GROUP);
-    expect(useInitializerBrowserStore.getState().open).toBe(false);
+  it("on a scenario, leads with a random system, or with the default by its name", async () => {
+    await openWith(SCENARIO_RESULT);
+    space(-50, -20);
+    expect(buttons(menu()).slice(0, 3)).toEqual([
+      "Random system Picked when the game starts",
+      "More systems…",
+      "Special systems…",
+    ]);
+    const label = detail("Sol");
+    useGameDataStore.setState({
+      initializers: ready([initializerView({ name: "sol_system", label })]),
+    });
+    useInitializerBrowserStore.setState({ defaultKey: "sol_system" });
+    expect(buttons(menu()).slice(0, 2)).toEqual([
+      "Sol Your default system",
+      "Random system Picked when the game starts",
+    ]);
   });
 
   it("put Delete system on an added system's menu and on no other save system's", () => {

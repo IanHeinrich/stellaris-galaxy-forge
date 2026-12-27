@@ -11,6 +11,7 @@ import { isOrdinaryStarBody, starCount } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
 import { isRuin } from "./megastructures/megastructureLabels";
 import { specialKey, specialLabel, type SpecialEntry } from "./specialPicks";
+import { searchText } from "./text";
 
 /** One row of the window: a star, a random system of several stars, a special system, or one of My systems. */
 export type AddEntry =
@@ -83,7 +84,7 @@ export function entryName(entry: AddEntry): string {
 }
 
 /** What a search looks through: the row's name and key, its stars, named planets and what it comes with. */
-function searched(entry: AddEntry): string {
+export function searched(entry: AddEntry): string {
   const words = [entryName(entry), entryKey(entry)];
   if (entry.kind !== "star" && entry.kind !== "stars") {
     const { star_classes, named_bodies, notable_classes, comes_with } = entry.pick.summary;
@@ -91,7 +92,7 @@ function searched(entry: AddEntry): string {
       words.push(...list.map((found) => found.name));
     }
   }
-  return words.join("\n").toLowerCase();
+  return searchText(words.join("\n"));
 }
 
 export const SAVED_GROUP = "saved";
@@ -283,6 +284,6 @@ export function visibleEntries(
   query: string,
 ): AddEntry[] {
   const rows = groups.find((group) => group.id === picked)?.entries ?? allEntries(groups);
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   return words === "" ? rows : rows.filter((entry) => searched(entry).includes(words));
 }

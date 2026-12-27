@@ -9,6 +9,7 @@ vi.mock("react", async () => ({
 
 import { drawnBy, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
+import { isSpawnWeight } from "../../../lib/scenario/spawn";
 import { NumberField } from "./NumberField";
 import type { NumberRange } from "./typedInto";
 
@@ -123,6 +124,13 @@ describe("a number field", () => {
     open.type("-1");
     open.blur();
     expect(open.note()).toBe("Enter 0 or more");
+
+    const refusal = "system.spawn.weight_refused";
+    const ruled = fieldOn(1, { min: 0, rule: { takes: isSpawnWeight, refusal } });
+    ruled.type("0");
+    ruled.blur();
+    expect(ruled.note()).toBe("A spawn weight must be more than zero.");
+    expect(onApply).not.toHaveBeenCalled();
   });
 
   it("takes the note away once its value changes some other way", () => {

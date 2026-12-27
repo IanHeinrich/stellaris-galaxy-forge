@@ -1,3 +1,4 @@
+import { searchText } from "../lib/text";
 import type { IconPickerItem } from "./IconPicker";
 import { FILTER_MIN } from "./parts";
 
@@ -17,15 +18,15 @@ export function hasFilter(items: readonly IconPickerItem[]): boolean {
  * case, and any that always shows, so a group shows its header only while it has a match.
  */
 export function iconPickerRows(items: readonly IconPickerItem[], query: string): IconPickerRow[] {
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const shown =
     needle === ""
       ? items
       : items.filter(
           (item) =>
             item.always === true ||
-            item.label.toLowerCase().includes(needle) ||
-            item.key.toLowerCase().includes(needle),
+            searchText(item.label).includes(needle) ||
+            searchText(item.key).includes(needle),
         );
   return headerRows(shown, (item) => item.group);
 }

@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { initializerView } from "../../test/builders";
+import { detail, initializerView, initPlanetView } from "../../test/builders";
 import type { InitializerView } from "../../generated/InitializerView";
-import type { ModRef } from "./initializerGroups";
+import { browserEntries, browserKey } from "./initializerBrowser";
 import { buildIndex, search } from "./initializerSearch";
 
 const INSTALL = "C:/Stellaris";
 const VANILLA = `${INSTALL}/common/solar_system_initializers`;
 const MOD_A = "C:/Users/someone/Documents/Paradox Interactive/Stellaris/mod/more_stars";
-
-const MODS: ModRef[] = [{ name: "More Stars", path: MOD_A }];
 
 const entry = (
   name: string,
@@ -24,7 +22,7 @@ function star(name: string | null) {
     size: null,
     orbit_distance: null,
     has_ring: false,
-    count: 1,
+    count: { min: 1, max: 1 },
     home_planet: false,
     deposits: [],
     moons: [],
@@ -36,44 +34,45 @@ const LIST: InitializerView[] = [
     class: "sc_g",
     usage: "misc_system_init",
     planets: [star("NAME_Sol")],
-    planet_count: 8,
+    planet_span: { min: 8, max: 8 },
   }),
   entry("empire_init_01", `${VANILLA}/empire_initializers.txt`, {
     class: "sc_g",
     usage: "empire_init",
     empire_spawn: true,
     countries: [{ name_key: "SPAWNED_EMPIRE_NAME", country_type: "default", icon: null }],
-    planet_count: 5,
+    planet_span: { min: 5, max: 5 },
   }),
   entry("binary_sol_alt", `${VANILLA}/misc_system_initializers.txt`, {
     class: "sc_binary_1",
     usage: "misc_system_init",
-    planet_count: 4,
+    planet_span: { min: 4, max: 4 },
   }),
   entry("misc_init_03", `${VANILLA}/misc_system_initializers.txt`, {
     usage: "misc_system_init",
     planets: [star("NAME_Solaria")],
-    planet_count: 4,
+    planet_span: { min: 4, max: 4 },
   }),
   entry("fallen_empire_init_01", `${VANILLA}/fallen_empire_initializers.txt`, {
     class: "sc_a",
     usage: "fallen_empire_init",
     flags: ["fallen_empire_system"],
-    planet_count: 12,
+    planet_span: { min: 12, max: 12 },
   }),
   entry("marauder_init_01", `${VANILLA}/marauder_initializers.txt`, {
     usage: "nomad_init",
-    planet_count: 0,
+    planet_span: { min: 0, max: 0 },
   }),
   entry("hostile_init_01", `${VANILLA}/hostile_system_initializers.txt`, {
     usage: "misc_system_init",
     flags: ["hostile_wraith"],
-    planet_count: 3,
+    planet_span: { min: 3, max: 3 },
   }),
   entry("more_stars_init", `${MOD_A}/common/solar_system_initializers/stars.txt`, {
     class: "sc_b",
     usage: "misc_system_init",
-    planet_count: 2,
+    mod_name: "More Stars",
+    planet_span: { min: 2, max: 2 },
   }),
 ];
 
@@ -84,8 +83,8 @@ const NAMES = new Map([
   ["NAME_Solaria", "Solaria"],
 ]);
 
-const INDEX = buildIndex(LIST, MODS, NAMES);
-const hits = (query: string) => search(INDEX, query).map((e) => e.name);
+const INDEX = LIST.flatMap((view) => buildIndex(browserEntries([view], [], false), NAMES));
+const hits = (query: string) => search(INDEX, query).map(browserKey);
 
 describe("search", () => {
   it("returns every entry in input order for an empty query", () => {
@@ -133,6 +132,61 @@ describe("search", () => {
     expect(hits("planets:4")).toEqual(["binary_sol_alt", "misc_init_03"]);
   });
 
+  it("takes a range of planets for any number in it", () => {
+    const [ranged] = buildIndex(
+      browserEntries(
+        [entry("ranged", `${VANILLA}/a.txt`, { planet_span: { min: 3, max: 6 } })],
+        [],
+        false,
+      ),
+      NAMES,
+    );
+    const found = (query: string) => search([ranged], query).length === 1;
+    const queries = ["planets:2", "planets:3", "planets:6", "planets:7"];
+    expect(queries.map(found)).toEqual([false, true, true, false]);
+    expect(["planets:>5", "planets:>6", "planets:<4", "planets:<3"].map(found)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  it("finds a system by its name, first, and by a planet or a moon in it", () => {
+    const list = [
+      entry("b_init", `${VANILLA}/a.txt`, {
+        label: detail("Vault"),
+        planets: [
+          initPlanetView({
+            class: "pc_barren",
+            name: "NAME_Sol",
+            moons: [initPlanetView({ class: "pc_frozen", name: "NAME_Luna" })],
+          }),
+        ],
+      }),
+      entry("a_init", `${VANILLA}/a.txt`, { label: detail("Solace") }),
+    ];
+    const index = buildIndex(
+      browserEntries(list, [], false),
+      new Map([...NAMES, ["NAME_Luna", "Luna"]]),
+    );
+    expect(search(index, "sol").map(browserKey)).toEqual(["a_init", "b_init"]);
+    expect(search(index, "luna").map(browserKey)).toEqual(["b_init"]);
+  });
+
+  it("finds a name typed without its apostrophe or its accents, or with others", () => {
+    const list = [
+      entry("barnard_init", `${VANILLA}/a.txt`, { label: detail("Barnard's Star") }),
+      entry("uber_init", `${VANILLA}/a.txt`, { label: detail("Überlingen") }),
+    ];
+    const index = buildIndex(browserEntries(list, [], false), new Map());
+    const found = (query: string) => search(index, query).map(browserKey);
+    for (const typed of ["barnards star", "Barnard's", "barnard\u2019s star"]) {
+      expect(found(typed), typed).toEqual(["barnard_init"]);
+    }
+    for (const typed of ["uberlingen", "Über"]) expect(found(typed), typed).toEqual(["uber_init"]);
+  });
+
   it("combines a field term with a word", () => {
     expect(hits("usage:misc_system_init sol")).toEqual([
       "sol_system",
@@ -146,7 +200,7 @@ describe("search", () => {
   });
 
   it("stops at the limit it is given", () => {
-    expect(search(INDEX, "", 2).map((e) => e.name)).toEqual(["sol_system", "empire_init_01"]);
-    expect(search(INDEX, "sol", 1).map((e) => e.name)).toEqual(["sol_system"]);
+    expect(search(INDEX, "", 2).map(browserKey)).toEqual(["sol_system", "empire_init_01"]);
+    expect(search(INDEX, "sol", 1).map(browserKey)).toEqual(["sol_system"]);
   });
 });

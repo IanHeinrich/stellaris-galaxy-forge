@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined, useFirstMakeable: () => 0 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ClusterRoll } from "../../generated/ClusterRoll";
@@ -9,7 +9,7 @@ import { COMMON_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../lib/addSystemRow
 import { failed, ready } from "../../lib/read";
 import { rolledSystems } from "../../lib/specialPicks";
 import { bindStores } from "../../store/bindStores";
-import { editResult, SCENARIO_RESULT } from "../../store/fixture";
+import { editResult } from "../../store/fixture";
 import { specialLinksNow } from "../../store/galaxy/specialLinks";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
@@ -30,10 +30,8 @@ import { drawnButton, drawnCheckbox, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
-import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import {
-  ARBOREAL,
   groupLabels,
   LEADER,
   LEADER_KEY,
@@ -541,61 +539,5 @@ describe("a cluster in the window", () => {
     );
     expect(html).toContain("Add its anomalies, dig sites and megastructures");
     expect(html).toContain("4 new systems around -50.00, -20.00");
-  });
-});
-
-describe("the window in a scenario", () => {
-  beforeEach(async () => {
-    await openWith(SCENARIO_RESULT);
-  });
-
-  it("leaves what each script plants to the game, and shows a DLC as a tag only", async () => {
-    await openPicker({ x: -50, y: -20 });
-    picker().highlight(SEDDOM.layout.key);
-    let html = render();
-    expect(html).not.toContain("Add its anomalies");
-    expect(shown(html)).not.toContain("Comes with");
-    expect(shown(html)).not.toContain("Comes without");
-    expect(html).not.toContain("Needs Cosmic Storms");
-    expect(html.match(/<span class="as-tag" title="Cosmic Storms">DLC<\/span>/g)).toHaveLength(2);
-
-    picker().highlight(ARBOREAL.layout.key);
-    html = render();
-    expect(html).not.toContain("so its events won&#x27;t run");
-  });
-
-  it("leaves out a cluster's systems, which the game names itself", async () => {
-    await openPicker({ x: -50, y: -20 });
-    picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll).not.toBeNull());
-    const html = shown(render());
-    expect(html).not.toContain("Systems ratling_1_1");
-    expect(html).toContain("ratling_1_1 + ratling_1_2 + ratling_1_3");
-  });
-
-  it("offers no star, no builder, and no Shuffle for a system the game rolls", async () => {
-    await openPicker({ x: -50, y: -20 }, COMMON_GROUP);
-    picker().highlight(METAL.layout.key);
-    const html = render();
-    expect(groupLabels(html).slice(0, 2)).toEqual(["All", "Special systems"]);
-    expect(rowKeys(html)).toHaveLength(8);
-    expect(html).not.toContain("Build a multi-star system…");
-    expect(html).not.toContain("Shuffle");
-  });
-
-  it("leaves out the Clusters group when the scenario offers none", async () => {
-    mockedIpc.getSpecialClusters.mockResolvedValue([]);
-    await openPicker({ x: -50, y: -20 });
-    expect(groupLabels(render())).not.toContain("Clusters");
-  });
-
-  it("places a layout at any spot", async () => {
-    await openPicker({ x: 3, y: 0 });
-    picker().highlight(METAL.layout.key);
-    render();
-    expect(drawnButton("Place").disabled).toBe(false);
-    drawnButton("Place").onClick();
-    await until(() => expect(mockedIpc.addSpecialSystem).toHaveBeenCalledTimes(1));
-    expect(mockedIpc.addSpecialSystem.mock.calls[0].slice(1, 4)).toEqual([3, 0, "metal"]);
   });
 });

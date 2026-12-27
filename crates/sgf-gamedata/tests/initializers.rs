@@ -224,6 +224,8 @@ fn ranges_and_file_variables_resolve() {
     assert_eq!(broken.class, "pc_broken");
     assert_eq!(broken.size, Some((10, 15)), "a min/max size range");
     assert_eq!(broken.instances(), 1, "the midpoint of a 0-to-1 count");
+    let shown = view(black_hole).planets[1].count;
+    assert_eq!((shown.min, shown.max), (0, 1), "the view keeps the range");
 
     let Some(hauer) = initializer("hauer_system_initializer") else {
         return;

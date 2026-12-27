@@ -129,7 +129,6 @@
   },
   "system.initializer_spawn.home_planet": "home planet",
   "system.initializer_spawn.moon": "moon",
-  "system.initializer_spawn.planets": "Planets · {n}",
   "system.initializer_spawn.ring": "ring",
   "system.initializer_spawn.star": "star",
   "system.kind_hover.line": "{title} — {behind}",

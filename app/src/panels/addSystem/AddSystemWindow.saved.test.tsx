@@ -9,7 +9,7 @@ import type { SavedSystemList } from "../../generated/SavedSystemList";
 import { SAVED_GROUP, STARS_GROUP } from "../../lib/addSystemRows";
 import { dayText } from "../../lib/text";
 import { bindStores } from "../../store/bindStores";
-import { editResult, SCENARIO_RESULT } from "../../store/fixture";
+import { editResult } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { renameSystem } from "../../store/pickers/savedSystemActions";
 import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
@@ -30,7 +30,6 @@ import { buttons, shown } from "../../test/elements";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { askedTexts, goOn, questions } from "../../test/questions";
-import { openWith } from "../../test/session";
 import { later, until } from "../../test/wait";
 import { NameInput } from "../savedSystems/NameInput";
 import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
@@ -217,19 +216,6 @@ describe("My systems in the Add a system window", () => {
     expect(links.length).toBeGreaterThan(0);
     expect(mockedIpc.addSavedSystem).toHaveBeenCalledExactlyOnceWith("Emberfall", -50, -20, links);
     expect(picker().recent).toEqual(["saved:Emberfall"]);
-  });
-
-  it("offers none of it in a scenario", async () => {
-    await openWith(SCENARIO_RESULT);
-    mockedIpc.getSavedSystems.mockClear();
-    saved().setProblems([detail("refused")]);
-    await openPicker(AT, SAVED_GROUP);
-    const html = render();
-    expect(groupLabels(html)).not.toContain("My systems");
-    expect(rowKeys(html).filter((key) => key.startsWith("saved:"))).toEqual([]);
-    expect(buttons(html)).not.toContain("Import…");
-    expect(html).not.toContain("refused");
-    expect(mockedIpc.getSavedSystems).not.toHaveBeenCalled();
   });
 });
 

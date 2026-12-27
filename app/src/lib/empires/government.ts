@@ -150,7 +150,7 @@ export function ethicPickSections(
   rows: readonly EthicPickRow[],
   query: string,
 ): PickerSection<EthicPickRow>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter((row) => row.search.includes(words));
   return matching.length === 0 ? [] : [{ title: "", rows: matching }];
 }

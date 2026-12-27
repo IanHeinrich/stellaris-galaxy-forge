@@ -4,7 +4,7 @@
  */
 import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import { t, type MessageKey } from "../i18n";
-import { keyWords } from "../text";
+import { keyWords, searchText } from "../text";
 
 export const ADD_AMBIENT_OBJECT_HERE_LABEL: MessageKey = "edits.ambient.add_here";
 
@@ -45,10 +45,10 @@ export function matchingAmbientObjects(
   entries: readonly AmbientObjectView[],
   query: string,
 ): readonly AmbientObjectView[] {
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   if (needle === "") return entries;
   return entries.filter(
-    (v) => v.name.toLowerCase().includes(needle) || v.key.toLowerCase().includes(needle),
+    (v) => searchText(v.name).includes(needle) || searchText(v.key).includes(needle),
   );
 }
 
