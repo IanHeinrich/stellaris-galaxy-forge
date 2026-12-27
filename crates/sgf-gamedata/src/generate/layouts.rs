@@ -298,6 +298,12 @@ pub fn converted(init: &Initializer) -> Option<&'static Converted> {
         .find(|layout| layout.key == init.name)
 }
 
+/// The star flags a system built from `init` has.
+pub(crate) fn star_flags(init: &Initializer) -> Vec<String> {
+    let kept = |flag: &&String| converted(init).is_none_or(|layout| layout.keeps(flag));
+    init.flags.iter().filter(kept).cloned().collect()
+}
+
 /// The name of the mod that defines `init`; none for the game's own.
 pub fn defining_mod<'g>(gd: &'g GameData, init: &Initializer) -> Option<&'g str> {
     gd.layout

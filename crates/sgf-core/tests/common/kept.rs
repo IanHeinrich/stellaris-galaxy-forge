@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 
 use sgf_core::cst::{self, Node};
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::{MegastructureDismantle, Op, OpError, SystemAdd, SystemSpec};
-use sgf_core::saved_system::{Kept, KeptSystem, LeftKind};
+use sgf_core::ops::{MegastructureDismantle, Op, OpError, SpecDigSite, SystemAdd, SystemExtras};
+use sgf_core::saved_system::{Kept, KeptDigSite, KeptSystem, LayoutFlags, LeftKind};
 use sgf_core::session::Session;
 
 use super::entity_text;
@@ -22,7 +22,7 @@ pub fn try_keep(
     session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(system, gone)
+        .keep_system(system, gone, &LayoutFlags::default())
 }
 
 #[track_caller]
@@ -43,18 +43,43 @@ pub fn left(kept: &Kept, kind: LeftKind) -> u32 {
     counts.first().copied().unwrap_or(0)
 }
 
-pub fn add_op(session: &Session, specs: Vec<SystemSpec>) -> Result<Op, OpError> {
-    let systems = specs.into_iter().map(SystemAdd::from).collect();
+/// `system` as the add takes it at `at`, each dig site as hard as an install might say.
+fn system_add(system: KeptSystem, at: (f64, f64)) -> SystemAdd {
+    let site = |site: &KeptDigSite| SpecDigSite {
+        body: site.body,
+        site_type: site.site_type.clone(),
+        difficulty: 2,
+        days: None,
+    };
+    SystemAdd {
+        extras: SystemExtras {
+            anomalies: system.anomalies.clone(),
+            dig_sites: system.dig_sites.iter().map(site).collect(),
+            orbit_lines: system.orbit_lines.clone(),
+            inner_radius: system.inner_radius,
+            ..SystemExtras::default()
+        },
+        spec: system.into_spec(at, false),
+    }
+}
+
+pub fn add_op(
+    session: &Session,
+    systems: impl IntoIterator<Item = (KeptSystem, (f64, f64))>,
+) -> Result<Op, OpError> {
+    let systems = systems
+        .into_iter()
+        .map(|(system, at)| system_add(system, at));
     session
         .save("errors.doing.add_systems")
         .expect("a save")
-        .add_systems_op(systems, &[], false, None)
+        .add_systems_op(systems.collect(), &[], true, None)
 }
 
 /// Add `system` at `at` and return its id.
 #[track_caller]
 pub fn add(session: &mut Session, system: KeptSystem, at: (f64, f64)) -> u32 {
-    let op = add_op(session, vec![system.into_spec(at, false)]).expect("an op");
+    let op = add_op(session, [(system, at)]).expect("an op");
     session.apply(op).expect("the add").created.systems[0]
 }
 

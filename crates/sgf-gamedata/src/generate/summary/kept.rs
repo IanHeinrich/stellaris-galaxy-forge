@@ -4,11 +4,11 @@
 use sgf_core::ops::{BodyKind, BodyName, BodySpec};
 use sgf_core::saved_system::KeptSystem;
 
-use super::{Drawn, Feature, PickSummary, Reach, Span, merge_reaches, push};
+use super::{Drawn, Feature, PickSummary, PlantingKind, Reach, Span, merge_reaches, plant, push};
 use crate::GameData;
 use crate::generate::layouts::notable;
 use crate::loc::localisation::Localisation;
-use crate::saved_systems::is_asteroid;
+use crate::saved_systems::{defines_anomaly, is_asteroid};
 
 /// The card of `system`, filed under `star_class`. What the install does not define has its key
 /// made readable for a name, and so has everything without an install.
@@ -70,9 +70,26 @@ pub(crate) fn kept_summary(
         }
         add_modifiers(gd, loc, &mut modifiers, body);
     }
+    let mut comes_with = Vec::new();
+    for anomaly in &system.anomalies {
+        if gd.is_none_or(|gd| defines_anomaly(gd, &anomaly.category)) {
+            plant(
+                &mut comes_with,
+                loc,
+                PlantingKind::Anomaly,
+                &anomaly.category,
+            );
+        }
+    }
+    for site in &system.dig_sites {
+        if gd.is_none_or(|gd| gd.dig_site_start(&site.site_type).is_some()) {
+            plant(&mut comes_with, loc, PlantingKind::DigSite, &site.site_type);
+        }
+    }
     PickSummary {
         named_bodies,
         modifiers,
+        comes_with,
         ..merge_reaches(loc, &[reach], Drawn::One)
     }
 }

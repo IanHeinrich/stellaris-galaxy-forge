@@ -10,7 +10,7 @@ use crate::message::Message;
 use crate::ops::{
     EventTargetOf, LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError, SystemAdd,
 };
-use crate::saved_system::Kept;
+use crate::saved_system::{Kept, LayoutFlags};
 use crate::views::details::ConstructionSite;
 use crate::views::{OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, RingWorldClearing};
 
@@ -172,7 +172,7 @@ impl SaveQueries<'_> {
     /// The op that adds `systems` to the save, the one way a save takes new systems: an
     /// [`Op::AddSystemFromSpec`] per system, the `j`th taking the next system id plus `j`
     /// and its spec's own lanes dropped; then each system's extras, its anomalies and dig
-    /// sites only with `extras` and its global event targets whatever it says, leaving out
+    /// sites, orbit lines and inner radius only with `extras` and its global event targets whatever it says, leaving out
     /// a target whose name the save already holds; then one [`Op::AddLanePairs`] laying
     /// `lanes` between new and held systems. The extras name the ids the new bodies take.
     /// It is one [`Op::Batch`] described as `description`, or by what it adds when that is
@@ -260,9 +260,15 @@ impl SaveQueries<'_> {
     /// Everything of system `system` an add can write again, as it stands with the unsaved edits,
     /// and a count of what is left behind. The modifiers and deposits `gone` lists, which the
     /// system's megastructures put on its bodies, are left off them; its variables are not read.
+    /// Of the flags of the system and its bodies, only those `flags` lists are kept.
     /// Refused when the body at the system's centre can't be written again.
-    pub fn keep_system(&self, system: u32, gone: &MegastructureDismantle) -> Result<Kept, OpError> {
-        keep_system::keep(self.session, system, gone)
+    pub fn keep_system(
+        &self,
+        system: u32,
+        gone: &MegastructureDismantle,
+        flags: &LayoutFlags,
+    ) -> Result<Kept, OpError> {
+        keep_system::keep(self.session, system, gone, flags)
     }
 
     /// The op that pastes `copies` into system `system`: one [`Op::AddBody`] per copy,

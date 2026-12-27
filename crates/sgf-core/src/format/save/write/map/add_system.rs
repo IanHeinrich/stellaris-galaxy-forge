@@ -8,6 +8,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::NULL_ID;
 use crate::document::Document;
 use crate::emit::system::{
     Orbiting, PlanetEntry, SystemEntry, TimedItem, planet_entry, system_entry,
@@ -35,6 +36,7 @@ use crate::ops::rules::systems::{check_place_known, check_reach};
 use crate::ops::rules::{labelled, named, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
+use crate::projections::geometry::{self, SystemRadii, system_reach};
 use crate::projections::name::{
     MOON_NAME, NameTemplate, PLANET_NAME, format, letter, literal, star_name_keys,
 };
@@ -93,7 +95,7 @@ pub(crate) fn add_description(s: &Session, id: u32, spec: &SystemSpec, lanes: us
         )
         .arg("x", coord(x))
         .arg("y", coord(y))
-        .arg("bodies", bodies(spec, order(spec).len()))
+        .arg("bodies", bodies(spec, spec.order().len()))
         .arg("lanes", Message::new("counts.lane").count(lanes));
     with_clauses(added, joins)
 }
@@ -143,7 +145,8 @@ pub(crate) fn write_bodies(
     id: u32,
     spec: &SystemSpec,
 ) -> Result<Written, OpError> {
-    let asteroids = order(spec)
+    let asteroids = spec
+        .order()
         .iter()
         .filter(|(_, body)| body.kind == BodyKind::Asteroid)
         .count();
@@ -187,14 +190,42 @@ pub(crate) fn write_bodies(
     for entry in picks.iter().filter_map(|pick| pick.entry) {
         plan.erase(&s.doc, Subject::Record(entry), entry)?;
     }
-    let reach = layout.iter().map(|b| b.reach).fold(0.0, f64::max);
-    let radii = s.radii();
-    let inner_radius = radii.inner_about(reach);
+    let inner_radius = worked_radius(s.radii(), &layout);
     Ok(Written {
         ids,
         inner_radius,
-        outer_radius: radii.outer(inner_radius),
+        outer_radius: s.radii().outer(inner_radius),
     })
+}
+
+/// The inner radius an add gives a system of the bodies `layout`.
+fn worked_radius(radii: SystemRadii, layout: &[Placed<'_>]) -> f64 {
+    radii.inner_about(layout.iter().map(|b| b.reach).fold(0.0, f64::max))
+}
+
+/// Whether `radius` differs from the inner radius an add gives `spec`, and
+/// [`crate::ops::Op::SetInnerRadius`] takes it for the system once it is added.
+pub(crate) fn takes_inner_radius(s: &Session, spec: &SystemSpec, radius: f64) -> bool {
+    let layout = layout(spec, Vec::new());
+    let id = |place: usize| u32::try_from(place).unwrap_or(NULL_ID);
+    let frame: Vec<geometry::Body> = layout
+        .iter()
+        .enumerate()
+        .map(|(place, body)| geometry::Body {
+            id: id(place),
+            parent: body.parent.map(id),
+            at: (rounded(body.x), rounded(body.y)),
+            orbit: rounded(body.spec.orbit),
+        })
+        .collect();
+    let belts: Vec<f64> = (spec.belts.iter())
+        .map(|belt| rounded(belt.inner_radius))
+        .collect();
+    let worked = worked_radius(s.radii(), &layout);
+    let least = s
+        .radii()
+        .inner_floor(system_reach(&frame, &belts), rounded(worked));
+    coord(radius) != coord(worked) && radius >= least
 }
 
 /// System `id`'s `galactic_object` entry, indented with `indent`, at (`x`, `y`) with
@@ -415,53 +446,14 @@ struct Placed<'a> {
     reach: f64,
 }
 
-/// The spec's bodies in the order the system lists them, which is the order
-/// [`write_bodies`] gives them their slots in: the star followed by its planets, then each
-/// body about the centre followed by what orbits it, each child followed by its own.
-pub(crate) fn order(spec: &SystemSpec) -> Vec<(SpecBody, &BodySpec)> {
-    let mut out = vec![(SpecBody::Star, &spec.star)];
-    satellites(&mut out, SpecStar::Primary, &spec.star);
-    for (of, planet) in spec.planets.iter().enumerate() {
-        out.push((SpecBody::Planet { index: of }, planet));
-        match planet.kind {
-            BodyKind::Star => satellites(&mut out, SpecStar::Companion(of), planet),
-            BodyKind::Planet | BodyKind::Asteroid => {
-                let moons = planet.moons.iter().enumerate();
-                out.extend(moons.map(|(index, moon)| (SpecBody::Moon { of, index }, moon)));
-            }
-        }
-    }
-    out
-}
-
-/// The planets of `star`, each followed by its moons, onto `out`.
-fn satellites<'a>(out: &mut Vec<(SpecBody, &'a BodySpec)>, star: SpecStar, body: &'a BodySpec) {
-    for (index, satellite) in body.moons.iter().enumerate() {
-        out.push((SpecBody::Satellite { star, index }, satellite));
-        out.extend(satellite.moons.iter().enumerate().map(|(moon, body)| {
-            let at = SpecBody::SatelliteMoon {
-                star,
-                satellite: index,
-                index: moon,
-            };
-            (at, body)
-        }));
-    }
-}
-
-/// Where `body` stands in [`order`]; `None` for a body the spec lacks.
-pub(crate) fn body_place(spec: &SystemSpec, body: SpecBody) -> Option<usize> {
-    order(spec).iter().position(|&(at, _)| at == body)
-}
-
 /// The ids [`write_bodies`] gives the bodies of each of `specs`, added one after another to
-/// `doc` as it stands, each in [`order`]: every body takes the next slot of the planet
+/// `doc` as it stands, each in [`SystemSpec::order`]: every body takes the next slot of the planet
 /// table, and nothing else an add writes takes one.
 pub(crate) fn body_ids(doc: &Document, specs: &[&SystemSpec]) -> Result<Vec<Vec<u32>>, OpError> {
     let mut planets = SlotTable::planets(doc)?;
     Ok(specs
         .iter()
-        .map(|spec| order(spec).iter().map(|_| planets.take().id()).collect())
+        .map(|spec| spec.order().iter().map(|_| planets.take().id()).collect())
         .collect())
 }
 
@@ -485,7 +477,7 @@ pub(crate) fn satellite_name(parent: &NameTemplate, of_star: bool, n: usize) -> 
 /// centre without a name of its own is lettered with it; otherwise such a star is numbered as a
 /// planet is, unless it has a letter of its own.
 fn layout(spec: &SystemSpec, asteroid_names: Vec<NameTemplate>) -> Vec<Placed<'_>> {
-    let order = order(spec);
+    let order = spec.order();
     let system = system_name(spec);
     let lettered = spec.star_name == PrimaryName::Lettered;
     // The stars a lettered system names `STAR_NAME_k_OF_n`: its own and those about the centre.

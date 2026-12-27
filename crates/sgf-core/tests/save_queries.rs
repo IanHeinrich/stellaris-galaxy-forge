@@ -3,6 +3,7 @@
 
 use sgf_core::message::Message;
 use sgf_core::ops::{MegastructureDismantle, OpError};
+use sgf_core::saved_system::LayoutFlags;
 use sgf_core::session::{SaveQueries, Session};
 use sgf_core::views::DocumentKind;
 
@@ -58,8 +59,12 @@ const QUERIES: [(&str, &str, Query); 11] = [
         q.paste_bodies_op(4, &[], None).map(drop)
     }),
     ("keep_system", "errors.doing.keep_system", |q| {
-        q.keep_system(4, &MegastructureDismantle::default())
-            .map(drop)
+        q.keep_system(
+            4,
+            &MegastructureDismantle::default(),
+            &LayoutFlags::default(),
+        )
+        .map(drop)
     }),
 ];
 

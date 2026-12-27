@@ -2,12 +2,27 @@
 import type { BeltSpec } from "./BeltSpec";
 import type { BodyName } from "./BodyName";
 import type { BodySpec } from "./BodySpec";
+import type { KeptDigSite } from "./KeptDigSite";
 import type { PrimaryName } from "./PrimaryName";
+import type { SpecAnomaly } from "./SpecAnomaly";
+import type { SpecOrbitLine } from "./SpecOrbitLine";
 
 /**
  * Everything of a system an add can write again, but not where it stands.
  *
- * The system's star flags and its bodies' planet flags are left out: they are the marks of the
- * events, megastructures and layouts of the save it is from.
+ * Of the system's star flags and its bodies' planet flags it holds only those its layout's own
+ * script sets: the others are the marks of the events and megastructures of the save it is from.
  */
-export type KeptSystem = { name: BodyName, star_class: string, initializer: string, star_name: PrimaryName, star: BodySpec, planets: Array<BodySpec>, belts: Array<BeltSpec>, };
+export type KeptSystem = { name: BodyName, star_class: string, initializer: string, star_name: PrimaryName, star: BodySpec, planets: Array<BodySpec>, belts: Array<BeltSpec>, 
+/**
+ * The star flags.
+ */
+flags: Array<string>, 
+/**
+ * One a body at most.
+ */
+anomalies: Array<SpecAnomaly>, 
+/**
+ * One a body at most, and none on a star.
+ */
+dig_sites: Array<KeptDigSite>, orbit_lines: Array<SpecOrbitLine>, inner_radius: number | null, };
