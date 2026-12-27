@@ -58,6 +58,15 @@ impl<'g> ClassDraw<'g> {
             .collect()
     }
 
+    /// The classes whose band has begun at `orbit`, those it ends before with them. Both samples'
+    /// orbital ring systems hold their `random_colonizable` world at 125, past the habitable
+    /// classes' 60 to 100, while `example.txt` says one too near the star fails.
+    pub(crate) fn begun(self, orbit: f64) -> Self {
+        let begun =
+            |class: &PlanetClassDef| class.distance_from_sun.is_none_or(|band| band.min <= orbit);
+        Self(self.0.into_iter().filter(|(c, _)| begun(c)).collect())
+    }
+
     /// The draw at `orbit`, the body's distance from the star: the classes that fit there.
     pub(crate) fn at(&self, orbit: f64) -> Self {
         Self(

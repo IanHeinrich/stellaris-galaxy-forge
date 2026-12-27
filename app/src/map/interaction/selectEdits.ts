@@ -241,8 +241,6 @@ export class SelectEdits implements SelectIntent {
   contextMenu(target: ContextTarget, x: number, y: number): void {
     this.unhover();
     const at = this.cam.screenToWorld(x, y);
-    const one = this.cam.worldToScreen(at.x + 1, at.y + 1);
-    const perUnit = { x: one.x - x, y: one.y - y };
-    useMapChromeStore.getState().openContextMenu({ target, x, y, at, perUnit });
+    useMapChromeStore.getState().openContextMenu({ target, x, y, at });
   }
 }

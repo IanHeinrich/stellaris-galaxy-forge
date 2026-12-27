@@ -21,19 +21,6 @@
   overflow: hidden;
 }
 
-/* Beside a point of the map, smaller and with no scrim, so the map around the point stays in view. */
-.browse.browse-beside {
-  position: absolute;
-  z-index: 5;
-  width: min(680px, calc(100% - 16px));
-  height: min(600px, calc(100% - 16px));
-}
-
-.browse-beside .browse-cols {
-  --groups: 140px;
-  --detail: 280px;
-}
-
 .browse.browse-fill {
   width: 100%;
   height: 100%;
@@ -126,6 +113,25 @@
   border-right: 1px solid var(--border);
 }
 
+/* The groups with something always in view under them. */
+.browse-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.browse-side > .browse-tree {
+  flex: 1;
+  border-right: none;
+}
+
+.browse-side-foot {
+  flex: none;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
 .browse-group {
   display: flex;
   align-items: baseline;
@@ -139,6 +145,10 @@
 
 .browse-group.under {
   padding-left: 22px;
+}
+
+.browse-group.apart {
+  margin-top: 12px;
 }
 
 .browse-group:hover:not(:disabled) {

@@ -173,6 +173,7 @@ fn a_random_binary_or_trinary_has_that_many_stars() {
                 "x": radius + 40.0,
                 "y": y,
                 "pick": { "kind": "stars", "count": count },
+                "links": [],
             }),
         );
         let system = added(&result);
@@ -346,6 +347,7 @@ fn rolling_an_added_system_again_as_it_is_keeps_what_it_is() {
         json!({
             "seed": 3, "x": radius + 40.0, "y": 180.0,
             "pick": { "kind": "class", "star_class": "sc_m" },
+            "links": [],
         }),
     );
     let id = added(&single).id;
@@ -354,7 +356,7 @@ fn rolling_an_added_system_again_as_it_is_keeps_what_it_is() {
     let refused = invoke::<EditResult>(
         &w,
         "add_random_system",
-        json!({ "seed": 3, "x": radius + 40.0, "y": 240.0, "pick": { "kind": "same" } }),
+        json!({ "seed": 3, "x": radius + 40.0, "y": 240.0, "pick": { "kind": "same" }, "links": [] }),
     );
     assert_eq!(
         kind(refused),

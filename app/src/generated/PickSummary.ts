@@ -6,6 +6,7 @@ import type { Named } from "./Named";
 import type { Planting } from "./Planting";
 import type { Presence } from "./Presence";
 import type { Span } from "./Span";
+import type { StoryKept } from "./StoryKept";
 
 export type PickSummary = { star_classes: Array<Named>, 
 /**
@@ -13,7 +14,8 @@ export type PickSummary = { star_classes: Array<Named>,
  */
 star_description: string | null, 
 /**
- * Planets beside the star, asteroids aside.
+ * The fewest and most planets a roll gives about all its stars; a star, a moon or an asteroid
+ * is none. A cluster's are of all its systems.
  */
 planets: Span, 
 /**
@@ -21,7 +23,7 @@ planets: Span,
  */
 max_moons: number, moons: Presence, belts: Span, belt_kinds: Array<Feature>, 
 /**
- * Asteroids on the belts, moons aside.
+ * The fewest and most bodies of an asteroid class, moons aside.
  */
 asteroids: Span, 
 /**
@@ -54,7 +56,7 @@ comes_with?: Array<Planting>,
  */
 comes_without?: Array<LeftOut>, 
 /**
- * A global event target the layout's script saves is one the save holds already, so
- * the add leaves it, and the story it starts, with the system that has it.
+ * Set when a global event target the layout's script saves is one the save holds already,
+ * so the add leaves it, and the story it starts, where it is.
  */
-story_kept_by_existing?: boolean, };
+story_kept?: StoryKept | null, };

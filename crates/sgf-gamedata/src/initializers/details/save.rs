@@ -1,12 +1,26 @@
 //! A save's bodies as game data resolves them: which planet classes are stars, and the star
 //! class each star body is drawn as.
 
+use sgf_core::format::save::details::DetailsProjection;
 use sgf_core::projections::galaxy::StarClasses;
 use sgf_core::views::details::SystemDetails;
 
 use crate::GameData;
 
 impl GameData {
+    /// Save system `id`, of star class `star_class`, as `details` read it, resolved through the
+    /// install; `None` when they do not hold it.
+    pub fn save_system_details(
+        &self,
+        details: &DetailsProjection,
+        id: u32,
+        star_class: &str,
+    ) -> Option<SystemDetails> {
+        let mut resolved = details.resolve(id, self, true)?;
+        self.resolve_save_bodies(&mut resolved, star_class);
+        Some(resolved)
+    }
+
     /// Save system details with the star class each star is drawn as, in a system of star
     /// class `system`, and whether each body's class draws its own orbit line. Which bodies
     /// are stars is the session's to say, from [`Self::session_star_classes`].

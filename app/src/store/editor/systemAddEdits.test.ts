@@ -17,6 +17,7 @@ import { useGameDataStore } from "../gameDataStore";
 import { editResult, saveMeta } from "../fixture";
 import {
   addRandomSystemAt,
+  addRolledSystemAt,
   addSpecialSystemAt,
   addSystemRefusalAt,
   renameAddedSystem,
@@ -39,9 +40,9 @@ describe("adding a system to a save", () => {
 
     expect(await addRandomSystemAt(-50, -20, "sc_m")).toBe(true);
 
-    const [seed, x, y, pick] = addRandomSystem.mock.calls[0];
+    const [seed, x, y, pick, links] = addRandomSystem.mock.calls[0];
     expect(Number.isSafeInteger(seed)).toBe(true);
-    expect([x, y, pick]).toEqual([-50, -20, { kind: "class", star_class: "sc_m" }]);
+    expect([x, y, pick, links]).toEqual([-50, -20, { kind: "class", star_class: "sc_m" }, []]);
     expect(editor().selection).toEqual([6]);
     expect(editor().inspected?.system.id).toBe(6);
   });
@@ -76,6 +77,19 @@ describe("adding a system to a save", () => {
   });
 });
 
+describe("placing a system as the window rolled it", () => {
+  it("sends the seed it was shown from, joined to the systems near it when asked", async () => {
+    addRandomSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
+    const pick = { kind: "stars", count: 2 } as const;
+    await addRolledSystemAt(7, -50, -20, pick, false);
+    await addRolledSystemAt(8, -50, -20, pick, true);
+    const [alone, joined] = addRandomSystem.mock.calls;
+    expect(alone).toEqual([7, -50, -20, pick, []]);
+    expect(joined.slice(0, 4)).toEqual([8, -50, -20, pick]);
+    expect(joined[4].length).toBeGreaterThan(0);
+  });
+});
+
 describe("placing a special layout", () => {
   const trappist = (extra: Partial<SystemNode> = {}) =>
     addedNode(6, -50, -20, { initializer: "trappist_initializer", star_class: "sc_m", ...extra });
@@ -85,11 +99,9 @@ describe("placing a special layout", () => {
     addSpecialSystem.mockResolvedValueOnce(editResult({ delta: { systems: [system] } }));
     mockedIpc.getSystem.mockResolvedValue({ system, neighbours: [], nebula: null });
 
-    expect(await addSpecialSystemAt(-50, -20, "trappist_initializer", false, false)).toBe(true);
+    expect(await addSpecialSystemAt(7, -50, -20, "trappist_initializer", false, false)).toBe(true);
 
-    const [seed, x, y, layout, extras, links] = addSpecialSystem.mock.calls[0];
-    expect(Number.isSafeInteger(seed)).toBe(true);
-    expect([x, y, layout, extras, links]).toEqual([-50, -20, "trappist_initializer", false, []]);
+    expect(addSpecialSystem.mock.calls).toEqual([[7, -50, -20, "trappist_initializer", false, []]]);
     expect(editor().selection).toEqual([6]);
     expect(editor().inspected?.system.id).toBe(6);
     expect(addRandomSystem).not.toHaveBeenCalled();
@@ -111,7 +123,7 @@ describe("placing a special layout", () => {
   });
 
   it("reports a refused spot without asking the core", async () => {
-    expect(await addSpecialSystemAt(0, 0, "trappist_initializer", true, true)).toBe(false);
+    expect(await addSpecialSystemAt(7, 0, 0, "trappist_initializer", true, true)).toBe(false);
     expect(addSpecialSystem).not.toHaveBeenCalled();
     expect(sessionError()).toMatch(/^.+ is already at this point$/);
   });
