@@ -100,6 +100,8 @@ export function followBodyPages(): void {
 
 // An undo or redo can take a fleet to another system while its page stands over the one it leaves.
 // The map goes there with it, as it does for the move itself, and the page and those over it stay up.
+// A page not read since it opened, as after the move, stands over the system its fleet was in: every
+// way to open one there is from that system.
 export function followFleetPages(): void {
   usePageStore.subscribe((state, previous) => {
     if (state.held === previous.held) return;
@@ -108,10 +110,10 @@ export function followFleetPages(): void {
     const ask = { addr: { kind: "fleet" as const, id: page.ref.id }, path: [] };
     const before = lastAnswer(previous.held, "view", ask);
     const now = freshAnswer(state.held, "view", ask);
-    if (before === undefined || now === undefined || before === now) return;
+    if (now === undefined || before === now) return;
+    const stood = before === undefined ? root.ref.id : fleetPlace(before)?.link?.id;
     const to = fleetPlace(now)?.link?.id;
-    if (to === undefined || to === root.ref.id) return;
-    if (fleetPlace(before)?.link?.id === root.ref.id) moveMapTo(to);
+    if (to !== undefined && to !== root.ref.id && stood === root.ref.id) moveMapTo(to);
   });
 }
 

@@ -11,11 +11,18 @@ import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
 import { useModifierPickerStore } from "../../../store/bodies/modifierPickerStore";
 import { ready } from "../../../lib/read";
-import { pickerTarget } from "./bodies/bodyPageFixture";
+import { landPage, pickerTarget, render, WORLD } from "./bodies/bodyPageFixture";
 import { MODIFIER_PICKER } from "./bodies/modifiers/ModifierPicker";
 import { ConfirmLine } from "./ConfirmLine";
+import { SpreadActions } from "./RowParts";
 import { EntityPicker } from "./picker/EntityPicker";
-import { resetStores } from "../../../store/storeFixture";
+import { bindStores } from "../../../store/bindStores";
+import { editResult } from "../../../store/fixture";
+import { mockedIpc } from "../../../test/ipc";
+import type { PlanetPage } from "../../../generated/PlanetPage";
+import { open as openSystem, resetStores } from "../inspectorFixture";
+
+bindStores();
 
 /** As much of an element as giving the focus back asks of one. */
 class Drawn {
@@ -97,6 +104,110 @@ describe("the focus once an edit's warnings are answered", () => {
     await answered(new Drawn("Add"), new Drawn("Deposits"), "Add anyway", move);
     expect(focused()).toBe("Size");
   });
+});
+
+describe("the focus once a removed deposit's row goes", () => {
+  const JUNGLE = { id: 3, kind: "d_dense_jungle", swap_type: null };
+  const ROCKS = { id: 4, kind: "d_minerals_3", swap_type: null };
+  const world = (extra: Partial<PlanetPage>) => planetPage({ id: WORLD, ...extra });
+  const clearing: PlanetPage["clearing"] = [{ deposit: JUNGLE.id, cost: [] }];
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    await openSystem("save");
+    const touched_entities = [{ kind: "planet" as const, id: WORLD }];
+    mockedIpc.applyOp.mockResolvedValue(editResult({ touched_entities }));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** Draws the page, with `row` for the deposit's button and `line` for its warnings. */
+  function drawn(row: Drawn, line: Drawn) {
+    return hookHost(() =>
+      drawnBy(() => {
+        const html = render(WORLD);
+        if (html.includes("Remove d_dense_jungle")) {
+          stand(({ props }) => props["aria-label"] === "Remove d_dense_jungle", row);
+        }
+        if (html.includes("Remove anyway")) stand(({ props }) => props.role === "alert", line);
+        return html;
+      }),
+    );
+  }
+  /** Has the page lose `el` once it is no longer drawn, and the focus with it. */
+  async function takenOff(el: Drawn): Promise<void> {
+    el.isConnected = false;
+    if (page.activeElement === el) page.activeElement = page.body;
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  it.each([
+    ["at once", []],
+    ["after its warnings", clearing],
+  ])("goes to its block, for one taken off %s", async (_, cleared) => {
+    const [block, remove, line] = ["Deposits", "✕", "the warnings"].map((name) => new Drawn(name));
+    remove.parentElement = line.parentElement = block;
+    await landPage(world({ deposits: [JUNGLE, ROCKS], clearing: cleared }));
+    let landed: () => void = () => undefined;
+    mockedIpc.getPlanetPage.mockImplementation(
+      () => new Promise((done) => (landed = () => done(world({ deposits: [ROCKS] })))),
+    );
+    const host = drawn(remove, line);
+    host.render();
+    remove.focus();
+    drawnButton("Remove d_dense_jungle").onClick();
+    const html = host.render();
+    expect(html.includes("Remove anyway")).toBe(cleared.length > 0);
+    if (cleared.length > 0) {
+      page.activeElement = new Drawn("Remove anyway");
+      drawnButton("Remove anyway").onClick();
+      page.activeElement = page.body;
+      expect(host.render()).toContain("Remove d_dense_jungle");
+      await takenOff(line);
+      expect(focused()).toBe("✕");
+    }
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({ type: "RemoveDeposit", deposit: 3 });
+
+    // Only once the page is read again does the row go.
+    expect(host.render()).toContain("Remove d_dense_jungle");
+    expect(focused()).toBe("✕");
+    landed();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.render()).not.toContain("Remove d_dense_jungle");
+    await takenOff(remove);
+    expect(focused()).toBe("Deposits");
+  });
+});
+
+it("goes to the row from a button for several planets that has done all it can", async () => {
+  const [row, add] = [new Drawn("the row"), new Drawn("Add to other 2")];
+  add.parentElement = row;
+  let lacking = 2;
+  const host = hookHost(() => {
+    const html = renderToStaticMarkup(
+      <SpreadActions
+        lacking={lacking}
+        holders={5 - lacking}
+        addTitle="Add one to each"
+        removeTitle="Remove one from each"
+        onAdd={() => undefined}
+        onRemove={() => undefined}
+      />,
+    );
+    if (lacking > 0) stand(({ props }) => props.title === "Add one to each", add);
+    return html;
+  });
+  host.render();
+  add.focus();
+  drawnButton("Add one to each").onClick();
+  host.render();
+  expect(focused()).toBe("Add to other 2");
+  lacking = 0;
+  host.render();
+  add.isConnected = false;
+  page.activeElement = page.body;
+  await Promise.resolve();
+  expect(focused()).toBe("the row");
 });
 
 describe("the focus once a picker closes", () => {

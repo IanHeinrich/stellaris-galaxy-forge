@@ -5,7 +5,7 @@ import type { FieldSchema } from "../../../generated/FieldSchema";
 import type { MessageRef } from "../../../generated/MessageRef";
 import { NULL_ID } from "../../../generated/constants";
 import { messageText } from "../../../lib/i18n";
-import { templateName } from "../../../lib/names";
+import { entityName } from "../../../lib/names";
 import { valueOf } from "../../../lib/read";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -53,7 +53,8 @@ export function useNameOf(addr: EntityAddr, wanted = true): string | null {
   if (read.kind === "waiting") return "";
   const view = valueOf(read);
   if (view?.name == null) return null;
-  return templateName({ name: view.name, name_key: messageText(view.label) });
+  const { kind, id } = addr;
+  return entityName(kind, { id, name: view.name, name_key: messageText(view.label) });
 }
 
 /**

@@ -9,7 +9,7 @@ import {
 } from "../../../../lib/details/starbaseLabels";
 import { capabilityFor } from "../../../../lib/entities";
 import { msg } from "../../../../lib/i18n";
-import { templateName, type Names } from "../../../../lib/names";
+import { type Names, entityName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -58,7 +58,7 @@ export function StationSection({
   const ownerName = useCountryName(starbase.owner);
   const opener = useOpenEntity();
   const owner = starbase.owner === null ? undefined : countries.get(starbase.owner);
-  const name = templateName(starbase);
+  const name = entityName("starbase", starbase);
   const level = starbaseName(starbase.level, levels, names);
   const waystation = isWaystationLevel(starbase.level, levels);
   const network = waystation ? waystationLine(starbase.kind, system, waystations, names, t) : null;

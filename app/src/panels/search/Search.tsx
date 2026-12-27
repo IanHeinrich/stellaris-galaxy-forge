@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "../../api/ipc";
 import type { SearchHit } from "../../generated/SearchHit";
 import { bodyClassName, bypassName } from "../../lib/details/labels";
-import { displayName, displayTemplate, templateName } from "../../lib/names";
+import { displayName, displayTemplate, templateName, entityName } from "../../lib/names";
 import { pinnedEntry, type WatchEntry } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
 import type { DocumentKind } from "../../generated/DocumentKind";
@@ -147,6 +147,22 @@ function starTypeRow(hit: SearchHit, group: string, look: Lookups): Row {
   };
 }
 
+/** What a hit is called: the kind and id of an entity whose name could not be read. */
+function hitName(hit: SearchHit): string {
+  switch (hit.kind) {
+    case "system":
+    case "country":
+    case "planet":
+    case "fleet":
+      return entityName(hit.kind, hit);
+    case "nebula":
+    case "star_type":
+      return templateName(hit);
+    default:
+      return hit.kind satisfies never;
+  }
+}
+
 function hitRow(hit: SearchHit, group: string, look: Lookups): Row {
   if (hit.kind === "star_type") return starTypeRow(hit, group, look);
   const editor = useEditorStore.getState();
@@ -154,7 +170,7 @@ function hitRow(hit: SearchHit, group: string, look: Lookups): Row {
     key: `${hit.kind}.${hit.id}`,
     group,
     icon: hit.kind,
-    name: () => templateName(hit),
+    name: () => hitName(hit),
     subline: subline(hit, look),
     activate: (add) => {
       editor.noteSearchHit(hit);

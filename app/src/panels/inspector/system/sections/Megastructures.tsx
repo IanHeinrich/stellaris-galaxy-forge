@@ -11,7 +11,7 @@ import {
   originOf,
 } from "../../../../lib/megastructures/placedRows";
 import { documentCapabilities, supports } from "../../../../lib/capabilities";
-import { templateName } from "../../../../lib/names";
+import { entityName } from "../../../../lib/names";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCountryName } from "../../../../store/browserRows";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
@@ -79,7 +79,8 @@ function MegastructureRowView({
           {megastructure.planet !== null && (
             <span>
               {t("system.megastructures.around", {
-                name: orbits === undefined ? `#${megastructure.planet}` : templateName(orbits),
+                name:
+                  orbits === undefined ? `#${megastructure.planet}` : entityName("planet", orbits),
               })}
             </span>
           )}

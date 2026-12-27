@@ -18,6 +18,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
 import { holdPage, readPage } from "../../store/pages/pageFixture";
+import { useGameDataStore } from "../../store/gameDataStore";
 import { usePageStore } from "../../store/pages/pageStore";
 import {
   openPlanet,
@@ -27,6 +28,7 @@ import {
 } from "../../store/inspectorStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { detail } from "../../test/builders";
+import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { inSystem, openWith } from "../../test/session";
 import { Breadcrumb, Inspector } from "./Inspector";
@@ -105,6 +107,36 @@ describe("the breadcrumb", () => {
 
     usePageStore.getState().clear();
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Shuckon Ia</span>');
+  });
+});
+
+describe("the breadcrumb of a page whose name has to be read", () => {
+  const variables = [{ name: "NUMERAL", value: { key: "III", literal: true, variables: [] } }];
+  const name = { key: "NAME_FORMAT", literal: false, variables };
+  const NAMED = { name, name_key: name.key };
+  const BODY: Entry = { ref: { kind: "body", system: 1, id: 141 }, label: "Shuckon Ia" };
+  const last = (page: Entry) => {
+    useInspectorStore.setState({ stack: [{ ref: { kind: "system", id: 1 }, label: "Sol" }, page] });
+    return /class="here">(.*?)</.exec(renderToStaticMarkup(<Breadcrumb />))?.[1];
+  };
+
+  it("keeps the label it was opened with while it waits and once the read fails", async () => {
+    await openWith(OPEN_RESULT, { galaxy: { countries: [{ ...EMPIRE, ...NAMED }] } });
+    holdPage("planet", 141, planetPage({ id: 141, ...NAMED }));
+    let fail: () => void = () => undefined;
+    mockedIpc.resolveNames.mockImplementation(
+      () => new Promise((_, no) => (fail = () => no(new Error("the app is closing")))),
+    );
+    useGameDataStore.setState({ status: "ready" });
+    expect(last(PAGE)).toBe("Test Empire");
+    expect(last(BODY)).toBe("Shuckon Ia");
+    expect(last({ ...PAGE, label: "" })).toBe("");
+    await flush();
+    fail();
+    await flush();
+    expect(last(PAGE)).toBe("Test Empire");
+    expect(last(BODY)).toBe("Shuckon Ia");
+    expect(last({ ...PAGE, label: "" })).toBe(`country #${EMPIRE.id}`);
   });
 });
 

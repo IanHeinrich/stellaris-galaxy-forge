@@ -17,6 +17,7 @@ import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 import { useDetailsStore } from "../detailsStore";
+import { applyOp } from "../editor/editorEdits";
 import { editor, openFixtureSave, openFixtureScenario } from "../editorFixture";
 import { editResult, entityView, fact } from "../fixture";
 import { loadGameData } from "../gameDataFixture";
@@ -202,6 +203,29 @@ describe("a fleet's page once an undo or a redo takes the fleet to another syste
     await step(() => editor().redo());
     expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: SYSTEM });
     expect(refs()[0]).toEqual({ kind: "system", id: SYSTEM });
+  });
+
+  it("goes back with an undo pressed before the page is read again after the move", async () => {
+    const unread = vi.fn(() => new Promise<never>(() => undefined));
+    mockedIpc.getEntity.mockImplementation(unread);
+    mockedIpc.applyOp.mockResolvedValue(editResult({ touched_entities: [FLEET] }));
+    await step(() => applyOp({ type: "MoveFleet", fleet: FLEET.id, system: SOL, at: [250, 0] }));
+    // As a move goes with its fleet, whose page then opens anew.
+    void editor().jumpTo(SOL);
+    useInspectorStore.getState().setRoot({ ref: { kind: "system", id: SOL }, label: "Sol" });
+    useInspectorStore.getState().openFromMap(DRAKE);
+    pages().request("view", { addr: FLEET, path: [] });
+    await flush();
+    expect(unread).toHaveBeenCalled();
+    expect(editor().selection).toEqual([SOL]);
+
+    standsIn(SYSTEM);
+    await step(() => editor().undo());
+    // The page drawn asks for what an edit staled.
+    pages().request("view", { addr: FLEET, path: [] });
+    await flush();
+    expect(editor()).toMatchObject({ selection: [SYSTEM], focus: { id: SYSTEM } });
+    expect(refs()).toEqual([{ kind: "system", id: SYSTEM }, DRAKE.ref]);
   });
 
   it("stays where it is for a fleet back in hyperspace, or opened over another system", async () => {

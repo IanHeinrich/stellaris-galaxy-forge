@@ -4,7 +4,7 @@ import { messageText, t } from "../../lib/i18n";
 import { ambientObjectName } from "../../lib/megastructures/ambientObjectAdd";
 import { placedAmbientObject } from "../../lib/megastructures/ambientObjects";
 import { megastructureName } from "../../lib/megastructures/megastructureLabels";
-import { leaderName, speciesName, templateName } from "../../lib/names";
+import { leaderName, speciesName, templateName, kindAndId } from "../../lib/names";
 import { valueOf } from "../../lib/read";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -30,7 +30,7 @@ function inDetails<T>(
 /**
  * What names an entry's page, in the crumbs and over the page: its name as it stands now, since a
  * rename or a change of language happens with the page open, and the label it was opened with where
- * nothing read says better.
+ * nothing read says better, or not yet.
  */
 export function useEntryName(): (entry: Entry) => string {
   useT();
@@ -42,20 +42,21 @@ export function useEntryName(): (entry: Entry) => string {
   const findObject = valueOf(useShownRegistry("ambientObjects", false));
   const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
 
-  function nameNow(ref: EntityRef): string | undefined {
+  /** What `ref` is called now, and `opened` where its name couldn't be read. */
+  function nameNow(ref: EntityRef, opened: string): string | undefined {
     switch (ref.kind) {
       case "bodies":
         if (selectedBodies === 0) return undefined;
         return t("inspector.crumbs.n_selected", { n: selectedBodies });
       case "country": {
         const country = countries.get(ref.id);
-        return country && templateName(country);
+        return country && templateName(country, opened || kindAndId("country", ref.id));
       }
       case "body": {
         const body =
           lastAnswer(held, "planet", ref.id) ??
           details.get(ref.system)?.planets.find(({ id }) => id === ref.id);
-        return body && bodyName(body, names);
+        return body && (templateName(body, opened) || bodyName(body, names));
       }
       case "leader": {
         const leaders = lastAnswer(held, "leaders", ref.country);
@@ -70,13 +71,13 @@ export function useEntryName(): (entry: Entry) => string {
         const fleet = inDetails(details, (system) =>
           system.fleets_present.find(({ id }) => id === ref.id),
         );
-        return fleet && templateName(fleet);
+        return fleet && templateName(fleet, opened || kindAndId("fleet", ref.id));
       }
       case "starbase": {
         const starbase = inDetails(details, (system) =>
           system.starbase?.id === ref.id ? system.starbase : null,
         );
-        return starbase && templateName(starbase);
+        return starbase && templateName(starbase, opened || kindAndId("starbase", ref.id));
       }
       case "megastructure": {
         const megastructure = inDetails(details, (system) =>
@@ -111,6 +112,8 @@ export function useEntryName(): (entry: Entry) => string {
     }
   }
 
-  return ({ ref, label, message }) =>
-    nameNow(ref) ?? (message === undefined ? label : messageText(message));
+  return ({ ref, label, message }) => {
+    const opened = message === undefined ? label : messageText(message);
+    return nameNow(ref, opened) || opened;
+  };
 }
