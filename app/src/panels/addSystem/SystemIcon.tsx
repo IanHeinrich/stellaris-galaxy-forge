@@ -50,7 +50,8 @@ function useIconStars(entry: AddEntry): { view: StarClassView | undefined; stars
       return { view, stars: eachStarKeys(view) };
     }
     case "layout":
-    case "cluster": {
+    case "cluster":
+    case "saved": {
       const view = views.get(entry.pick.summary.star_classes[0]?.key ?? "");
       const drawn = entry.kind === "layout" ? (entry.pick.diagram?.stars.length ?? 1) : 1;
       return { view, stars: drawn > 1 ? specialStars(view, drawn) : eachStarKeys(view) };

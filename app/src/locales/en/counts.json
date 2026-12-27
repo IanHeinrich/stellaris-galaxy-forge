@@ -119,6 +119,10 @@
     "one": "{n} fleet",
     "other": "{n} fleets"
   },
+  "counts.fleet_or_station": {
+    "one": "{n} fleet or station",
+    "other": "{n} fleets and stations"
+  },
   "counts.folder": {
     "one": "{n} folder",
     "other": "{n} folders"
@@ -134,6 +138,10 @@
   "counts.gateway": {
     "one": "{n} gateway",
     "other": "{n} gateways"
+  },
+  "counts.habitat": {
+    "one": "{n} habitat",
+    "other": "{n} habitats"
   },
   "counts.header_key": {
     "one": "{n} header key",
@@ -239,6 +247,10 @@
     "one": "{n} ring world",
     "other": "{n} ring worlds"
   },
+  "counts.ring_world_section": {
+    "one": "{n} ring world section",
+    "other": "{n} ring world sections"
+  },
   "counts.ruined_section": {
     "one": "{n} ruined section",
     "other": "{n} ruined sections"
@@ -291,6 +303,10 @@
     "one": "{n} system",
     "other": "{n} systems"
   },
+  "counts.system_modifier": {
+    "one": "{n} system modifier",
+    "other": "{n} system modifiers"
+  },
   "counts.time": {
     "one": "{n} time",
     "other": "{n} times"
@@ -306,6 +322,10 @@
   "counts.wormhole_pair": {
     "one": "{n} wormhole pair",
     "other": "{n} wormhole pairs"
+  },
+  "counts.wormhole": {
+    "one": "{n} wormhole",
+    "other": "{n} wormholes"
   },
   "counts.zone": {
     "one": "{n} zone",

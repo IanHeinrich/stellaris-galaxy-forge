@@ -82,7 +82,8 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
-it("keeps its layers between pictures, and draws each once", () => {
+/** A picture whose renderer draws nothing, and where it is copied to. */
+function made() {
   const render = vi.fn();
   const renderer = {
     resolution: 1,
@@ -97,7 +98,23 @@ it("keeps its layers between pictures, and draws each once", () => {
     height: 0,
     getContext: () => ({ drawImage: copied }),
   } as unknown as HTMLCanvasElement;
-  const picture = new SystemPicture(renderer);
+  return { picture: new SystemPicture(renderer), render, copied, canvas };
+}
+
+it("draws a system whose star and planet are of classes the install lacks", () => {
+  const sun = saveBody(1, "pc_mod_star", [0, 0], 0, 20);
+  const shown = system(sun, saveBody(2, "pc_mod_world", [200, 0], 200, 12, sun));
+  const { picture, copied, canvas } = made();
+  picture.show(
+    { ...shown, node: { ...shown.node, star_class: "sc_mod" } },
+    { canvas, width: 300, height: 200 },
+  );
+  expect(copied).toHaveBeenCalledTimes(1);
+  expect(drawnIn(sun, saveBody(2, "pc_mod_world", [200, 0], 200, 12, sun))).toHaveLength(2);
+});
+
+it("keeps its layers between pictures, and draws each once", () => {
+  const { picture, render, copied, canvas } = made();
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   expect(render).toHaveBeenCalledTimes(2);

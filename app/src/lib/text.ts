@@ -78,6 +78,22 @@ function shortDate(when: Date): string {
   });
 }
 
+/**
+ * "12 December" or "12 December 2026": the day a `YYYY-MM-DD` names, with its year unless it is this
+ * one and `year` is left to that. Text that names no day stands as it is.
+ */
+export function dayText(day: string, year: "always" | "past"): string {
+  const [y, m, d] = day.split("-").map(Number);
+  // Read by its parts, since `new Date(day)` is midnight in Greenwich and can show the day before.
+  const when = new Date(y, m - 1, d);
+  if (Number.isNaN(when.getTime())) return day;
+  return when.toLocaleDateString(intlLocale(undefined), {
+    day: "numeric",
+    month: "long",
+    year: year === "past" && y === new Date().getFullYear() ? undefined : "numeric",
+  });
+}
+
 const AGO_UNITS: [seconds: number, unit: Intl.RelativeTimeFormatUnit][] = [
   [DAY, "day"],
   [3600, "hour"],

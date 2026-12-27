@@ -127,6 +127,7 @@ describe("the Add a system window", () => {
       "All",
       "Pinned",
       "Recent",
+      "My systems",
       "Special systems",
       "Unique",
       "Clusters",
@@ -351,8 +352,9 @@ describe("a star in the window", () => {
   it("stands with the special systems in one tree, a random system first in its group", async () => {
     await openPicker({ x: -50, y: -20 }, COMMON_GROUP);
     let html = render();
-    expect(groupLabels(html).slice(0, 5)).toEqual([
+    expect(groupLabels(html).slice(0, 6)).toEqual([
       "All",
+      "My systems",
       "Common stars",
       "All stars",
       "One star",

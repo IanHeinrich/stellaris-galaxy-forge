@@ -1,0 +1,54 @@
+/* My systems: the dialogs that save and rename one, and what the "Add a system" window says of them. */
+.dialog.saved-dialog {
+  width: min(460px, 100%);
+}
+
+.dialog-body.saved-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+/* A scrolling column would squeeze what is in it first. */
+.saved-body > * {
+  flex: none;
+  margin: 0;
+}
+
+.saved-name {
+  align-items: center;
+}
+
+.saved-missing {
+  display: block;
+  color: var(--warn);
+}
+
+.saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+/* Under the window's search, in the app's own type and with room for a few files. */
+.saved-problems {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-height: 9em;
+  overflow-y: auto;
+  font-family: var(--font-ui);
+  font-size: var(--text-note);
+}
+
+.saved-problems > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved-problems > button {
+  flex: none;
+}

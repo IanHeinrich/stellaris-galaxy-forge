@@ -20,12 +20,14 @@ import {
   addSpecialClusterAt,
   addSpecialSystemAt,
 } from "../editor/systemAddEdits";
+import { addSavedSystemAt } from "../editor/savedSystemAdd";
 import { canEdit } from "../fileSessionStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
 import { browseSlice, type BrowseState } from "./browseSlice";
 import { heldRead } from "./heldRead";
+import { useSavedSystemsStore } from "./savedSystemsStore";
 
 /** How long a choice rests before its system is rolled, so a held arrow rolls none on its way. */
 export const REST_MS = 100;
@@ -46,7 +48,7 @@ export interface ShownSystems {
 export interface AddSystemState extends BrowseState {
   /** Where the system goes, or a cluster's home; null while the window is closed. */
   point: Pt | null;
-  /** The special systems the open document offers, read each time the window opens. */
+  /** The special systems the open document offers, read each time the window opens, as My systems are. */
   special: Read<SpecialEntry[]>;
   /** Whether a special system comes with its anomalies, dig sites and megastructures; remembered. */
   extras: boolean;
@@ -151,6 +153,10 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     const placing = placingOf(key);
     const gameData = loadedNow();
     let cluster: ClusterRoll | null = null;
+    const show = () =>
+      placing.kind === "saved"
+        ? ipc.showSavedSystem(placing.id, x, y)
+        : ipc.showNewSystems(seed, x, y, placing, extras);
     try {
       if (placing.kind === "cluster") {
         cluster = await ipc.rollSpecialCluster(seed, x, y, placing.cluster);
@@ -161,7 +167,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
           return;
         }
       }
-      const systems = await ipc.showNewSystems(seed, x, y, placing, extras);
+      const systems = await show();
       if (!rolls.is(token)) return;
       set({ shown: { key, seed, extras, gameData, cluster, systems }, failed: null });
       const names = systems.flatMap(({ node, details }) => [
@@ -185,13 +191,25 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
   function add({ x, y }: Pt, { key, seed, extras, cluster }: ShownSystems): Promise<boolean> {
     const { join } = get();
     const placing = placingOf(key);
-    if (placing.kind === "cluster") {
-      const near = join && cluster !== null ? rolledSystems(cluster) : null;
-      return addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
+    switch (placing.kind) {
+      case "saved":
+        return addSavedSystemAt(placing.id, x, y, join);
+      case "cluster": {
+        const near = join && cluster !== null ? rolledSystems(cluster) : null;
+        return addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
+      }
+      case "system":
+        return placing.pick.kind === "layout"
+          ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
+          : addRolledSystemAt(seed, x, y, placing.pick, join);
     }
-    return placing.pick.kind === "layout"
-      ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
-      : addRolledSystemAt(seed, x, y, placing.pick, join);
+  }
+
+  /** Reads what only a save's new system can be: its generated systems, and My systems. */
+  function readForSave() {
+    if (!canEdit("added_systems")) return;
+    useGeneratorStore.getState().refreshPicks();
+    void useSavedSystemsStore.getState().read();
   }
 
   async function readSpecial() {
@@ -236,12 +254,14 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         shown: null,
       });
       rest(get().highlighted);
-      if (canEdit("added_systems")) useGeneratorStore.getState().refreshPicks();
+      useSavedSystemsStore.getState().clear();
+      readForSave();
       void special.read(loadedNow(), true);
     },
 
     close() {
       special.clear();
+      useSavedSystemsStore.getState().cancelRename();
       drop();
       wanted.next();
       set({ point: null, roll: null, shown: null, failed: null });
@@ -257,7 +277,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         get().close();
         return;
       }
-      if (canEdit("added_systems")) useGeneratorStore.getState().refreshPicks();
+      readForSave();
       void readSpecial();
     },
 

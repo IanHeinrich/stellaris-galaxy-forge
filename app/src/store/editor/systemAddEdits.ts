@@ -81,7 +81,7 @@ export function useAddSystemRefusal(x: number, y: number): AddRefusal | null {
 }
 
 /** The existing systems a new system at (x, y) is joined to as the galaxy stands, or none without `join`. */
-function linksAt(x: number, y: number, join: boolean): number[] {
+export function linksAt(x: number, y: number, join: boolean): number[] {
   const here = { places: [{ x, y, star_class: null, refused: null }], lanes: [] };
   return specialLinksNow(join ? here : null).map(([, system]) => system);
 }
@@ -94,7 +94,7 @@ function rerollPick(starClass: string | null | undefined): SystemPick {
 }
 
 /** What goes with an edit adding a system at a spot: the spot's refusal, and the system it adds selected. */
-function spot(x: number, y: number): EditShown {
+export function spot(x: number, y: number): EditShown {
   return { refusal: addSystemRefusalAt(x, y)?.reason ?? null, select: selectAdded(x, y) };
 }
 

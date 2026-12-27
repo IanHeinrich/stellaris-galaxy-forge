@@ -27,8 +27,10 @@ export function useRandomPlanets(entry: AddEntry): Span | null {
   };
 }
 
-/** A special system's stars, planets and belts, or a cluster's systems and planets, as words. */
-export function specialFacts(entry: Extract<AddEntry, { kind: "layout" | "cluster" }>): string[] {
+/** A special or saved system's stars, planets and belts, or a cluster's systems and planets, as words. */
+export function specialFacts(
+  entry: Extract<AddEntry, { kind: "layout" | "cluster" | "saved" }>,
+): string[] {
   const { summary } = entry.pick;
   const belts =
     summary.belts.max > 0 && summary.belts.min === summary.belts.max
@@ -49,7 +51,8 @@ export function useRowFacts(entry: AddEntry, how: LayoutAdd["kind"]): string[] {
     case "stars":
       return random === null ? [] : [planetsText(random)];
     case "layout":
-    case "cluster": {
+    case "cluster":
+    case "saved": {
       const with_ = how === "built" ? (entry.pick.summary.comes_with ?? []) : [];
       return [
         ...specialFacts(entry),

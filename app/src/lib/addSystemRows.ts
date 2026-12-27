@@ -2,6 +2,7 @@
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { PickSummary } from "../generated/PickSummary";
 import type { Placing } from "../generated/Placing";
+import type { SavedSystemPick } from "../generated/SavedSystemPick";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarCount } from "./multiStar";
 import { pickedGroups } from "./browsePicks";
@@ -11,7 +12,7 @@ import { t, type MessageKey } from "./i18n";
 import { isRuin } from "./megastructures/megastructureLabels";
 import { specialKey, specialLabel, type SpecialEntry } from "./specialPicks";
 
-/** One row of the window: a star, a random system of several stars, or a special system. */
+/** One row of the window: a star, a random system of several stars, a special system, or one of My systems. */
 export type AddEntry =
   | {
       kind: "star";
@@ -25,8 +26,20 @@ export type AddEntry =
       crisis: boolean;
     }
   | { kind: "stars"; count: StarCount; name: string }
-  | SpecialEntry;
+  | SpecialEntry
+  | SavedEntry;
 
+/** One of My systems, `name` being its name as the player reads it. */
+export interface SavedEntry {
+  kind: "saved";
+  pick: SavedSystemPick;
+  name: string;
+}
+
+/** What a row places: what the game generates, or the saved system `id`. */
+export type RowPlacing = Placing | { kind: "saved"; id: string };
+
+const SAVED = "saved:";
 const STAR = "star:";
 const STARS = "stars:";
 const CLUSTER = "cluster:";
@@ -41,11 +54,19 @@ export function entryKey(entry: AddEntry): string {
     case "layout":
     case "cluster":
       return specialKey(entry);
+    case "saved":
+      return savedKey(entry.pick.id);
   }
 }
 
+/** The key of the saved system `id`'s row. */
+export function savedKey(id: string): string {
+  return SAVED + id;
+}
+
 /** What the row `key` places. */
-export function placingOf(key: string): Placing {
+export function placingOf(key: string): RowPlacing {
+  if (key.startsWith(SAVED)) return { kind: "saved", id: key.slice(SAVED.length) };
   if (key.startsWith(CLUSTER)) return { kind: "cluster", cluster: key.slice(CLUSTER.length) };
   if (key.startsWith(STAR)) {
     return { kind: "system", pick: { kind: "class", star_class: key.slice(STAR.length) } };
@@ -58,13 +79,13 @@ export function placingOf(key: string): Placing {
 }
 
 export function entryName(entry: AddEntry): string {
-  return entry.kind === "star" || entry.kind === "stars" ? entry.name : specialLabel(entry);
+  return entry.kind === "layout" || entry.kind === "cluster" ? specialLabel(entry) : entry.name;
 }
 
 /** What a search looks through: the row's name and key, its stars, named planets and what it comes with. */
 function searched(entry: AddEntry): string {
   const words = [entryName(entry), entryKey(entry)];
-  if (entry.kind === "layout" || entry.kind === "cluster") {
+  if (entry.kind !== "star" && entry.kind !== "stars") {
     const { star_classes, named_bodies, notable_classes, comes_with } = entry.pick.summary;
     for (const list of [star_classes, named_bodies, notable_classes, comes_with ?? []]) {
       words.push(...list.map((found) => found.name));
@@ -73,6 +94,7 @@ function searched(entry: AddEntry): string {
   return words.join("\n").toLowerCase();
 }
 
+export const SAVED_GROUP = "saved";
 export const COMMON_GROUP = "common";
 export const STARS_GROUP = "stars";
 export const SPECIAL_GROUP = "special";
@@ -116,6 +138,8 @@ function comesRuined(entry: SpecialEntry, types: ReadonlyMap<string, Megastructu
  */
 function groupsOf(entry: AddEntry, types: ReadonlyMap<string, MegastructureView>): string[] {
   switch (entry.kind) {
+    case "saved":
+      return [SAVED_GROUP];
     case "star": {
       const own = starGroup(entry.view, entry.crisis);
       if (own === SCRIPTS) return [own];
@@ -144,7 +168,7 @@ export interface AddGroup {
   entries: AddEntry[];
   /** It is a part of the stars or of the special systems. */
   part?: true;
-  /** It starts the stars or the special systems. */
+  /** It is My systems, or starts the stars or the special systems. */
   apart?: true;
 }
 
@@ -159,6 +183,7 @@ function groupLabel(id: string): string {
 }
 
 const LABELS: Readonly<Record<string, MessageKey>> = {
+  [SAVED_GROUP]: "edits.add_groups.saved",
   [COMMON_GROUP]: "edits.add_groups.common",
   [STARS_GROUP]: "edits.add_groups.stars",
   [EXOTIC]: "edits.add_groups.exotic",
@@ -176,17 +201,19 @@ function byName(a: AddEntry, b: AddEntry): number {
 }
 
 /**
- * The groups the window's tree lists: the pinned and recent rows, then the stars by how many a
- * system has and the special systems by what they are, each left out when empty. The special
- * systems no galaxy places have a group for each mod that defines them.
+ * The groups the window's tree lists: the pinned and recent rows, My systems, then the stars by how
+ * many a system has and the special systems by what they are, each left out when empty. My systems
+ * stands even then where the document takes them, as `takesSaved` says. The special systems no
+ * galaxy places have a group for each mod that defines them.
  */
 export function addGroups(
   entries: readonly AddEntry[],
   pinned: readonly string[],
   recent: readonly string[],
   types: ReadonlyMap<string, MegastructureView>,
+  takesSaved = false,
 ): AddGroup[] {
-  const held = new Map<string, AddEntry[]>();
+  const held = new Map<string, AddEntry[]>(takesSaved ? [[SAVED_GROUP, []]] : []);
   // A random system leads the stars of its count; the rest stand by name.
   const sorted = [...entries].sort(
     (a, b) => Number(b.kind === "stars") - Number(a.kind === "stars") || byName(a, b),
@@ -210,9 +237,20 @@ export function addGroups(
     held.set(STARS_GROUP, inOrder);
   }
 
-  const own = [COMMON_GROUP, STARS_GROUP, ...starParts, SPECIAL_GROUP, ...specialParts];
+  const own = [
+    SAVED_GROUP,
+    COMMON_GROUP,
+    STARS_GROUP,
+    ...starParts,
+    SPECIAL_GROUP,
+    ...specialParts,
+  ];
   const isPart = new Set([...starParts, ...specialParts]);
-  const starts = new Set([held.has(COMMON_GROUP) ? COMMON_GROUP : STARS_GROUP, SPECIAL_GROUP]);
+  const starts = new Set([
+    SAVED_GROUP,
+    held.has(COMMON_GROUP) ? COMMON_GROUP : STARS_GROUP,
+    SPECIAL_GROUP,
+  ]);
   return [
     ...pickedGroups(entries, entryKey, pinned, recent),
     ...own.flatMap((id): AddGroup[] => {
@@ -228,9 +266,9 @@ export function addGroups(
   ];
 }
 
-/** Every row All lists: the stars, then the special systems. */
+/** Every row All lists: My systems, the stars, then the special systems. */
 export function allEntries(groups: readonly AddGroup[]): AddEntry[] {
-  return [STARS_GROUP, SPECIAL_GROUP].flatMap(
+  return [SAVED_GROUP, STARS_GROUP, SPECIAL_GROUP].flatMap(
     (id) => groups.find((group) => group.id === id)?.entries ?? [],
   );
 }

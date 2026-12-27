@@ -1,14 +1,17 @@
 import { useMemo } from "react";
 import type { LayoutAdd } from "../../lib/addSystem";
-import { allEntries, entryKey, visibleEntries } from "../../lib/addSystemRows";
+import { allEntries, entryKey, SAVED_GROUP, visibleEntries } from "../../lib/addSystemRows";
 import type { Pt } from "../../lib/geometry/pt";
 import { clusterRefusal } from "../../lib/specialPicks";
 import { useT } from "../../store/app/languageStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
+import { importSystems } from "../../store/pickers/savedSystemActions";
+import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { ReadLine } from "../ReadLine";
+import { SavedProblems } from "../savedSystems/SavedProblems";
 import { PinButton } from "../specialPicker/Pin";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { AddDetail } from "./AddDetail";
@@ -36,7 +39,11 @@ function Browsing({ at }: { at: Pt }) {
   const how: LayoutAdd["kind"] = useCanEdit("create_systems") ? "script" : "built";
   const refusal = useAddSystemPreview(at.x, at.y);
 
-  const { groups, read, retry } = useAddGroups();
+  const problems = useSavedSystemsStore((s) => s.problems.length > 0);
+
+  const { groups, read, retry, saved, retrySaved } = useAddGroups();
+  const open = groups.find((g) => g.id === group);
+  const mine = open?.id === SAVED_GROUP;
   const tree = useMemo(
     () => groups.map(({ entries, ...shown }) => ({ ...shown, count: entries.length })),
     [groups],
@@ -57,7 +64,8 @@ function Browsing({ at }: { at: Pt }) {
   // A scenario's system is one statement, which the game rolls: another seed changes nothing in it.
   const varies =
     how === "script" ? cluster !== null : entry?.kind !== "layout" || entry.pick.varies;
-  const shuffles = entry !== null && (varies || failed !== null);
+  // What is saved holds nothing random.
+  const shuffles = entry !== null && entry.kind !== "saved" && (varies || failed !== null);
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
   const choose = (repeat = false) => {
     if (canPlace && !repeat) void place();
@@ -71,6 +79,7 @@ function Browsing({ at }: { at: Pt }) {
       searchLabel={t("fields.add_system.search")}
       query={query}
       onQuery={setQuery}
+      hint={how === "built" && problems ? <SavedProblems /> : undefined}
       tree={{
         label: t("fields.add_system.groups"),
         groups: tree,
@@ -79,16 +88,23 @@ function Browsing({ at }: { at: Pt }) {
         onSelect: setGroup,
         under:
           how === "built" ? (
-            <button
-              type="button"
-              className="as-build"
-              onClick={() => {
-                close();
-                openBuilder(at);
-              }}
-            >
-              {t("overlays.menu.build_stars")}
-            </button>
+            <>
+              {mine && (
+                <button type="button" className="as-build" onClick={() => void importSystems()}>
+                  {t("fields.saved_system.import")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="as-build"
+                onClick={() => {
+                  close();
+                  openBuilder(at);
+                }}
+              >
+                {t("overlays.menu.build_stars")}
+              </button>
+            </>
           ) : undefined,
       }}
       keys={keys}
@@ -96,22 +112,28 @@ function Browsing({ at }: { at: Pt }) {
         label: t("fields.add_system.list"),
         idPrefix: "as-row-",
         rowClassName: "as-row",
-        none: t("fields.add_system.nothing_found"),
+        none:
+          mine && open.entries.length === 0
+            ? t("fields.saved_system.none")
+            : t("fields.add_system.nothing_found"),
         renderRow: (key) => {
           const row = byKey.get(key);
           return row === undefined ? null : <AddRow entry={row} how={how} />;
         },
       }}
       unread={
-        read.kind !== "ready" && (
+        read.kind !== "ready" ? (
           <ReadLine read={read} waiting={t("fields.add_system.reading")} onRetry={retry} />
+        ) : (
+          mine &&
+          saved.kind === "failed" && <ReadLine read={saved} waiting="" onRetry={retrySaved} />
         )
       }
       highlighted={lit}
       onHighlight={highlight}
       onChoose={(_keepOpen, repeat) => choose(repeat)}
       onPin={togglePin}
-      detail={<AddDetail entry={entry} at={at} how={how} refused={refused} />}
+      detail={<AddDetail entry={entry} at={at} how={how} keys={keys} refused={refused} />}
       foot={
         <>
           <span className="muted browse-note">

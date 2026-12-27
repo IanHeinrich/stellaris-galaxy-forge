@@ -27,6 +27,8 @@ import { useRecentsStore } from "./file/recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
 import { useAddSystemStore } from "./pickers/addSystemStore";
+import { useSavedSystemsStore } from "./pickers/savedSystemsStore";
+import { useSaveSystemStore } from "./pickers/saveSystemStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useToolStore } from "./toolStore";
 import { useUpdateStore } from "./app/updateStore";
@@ -58,6 +60,8 @@ const STORES: StoreApi<object>[] = [
   useRecentsStore,
   useSceneStore,
   useAddSystemStore,
+  useSavedSystemsStore,
+  useSaveSystemStore,
   useStarBuilderStore,
   useToolStore,
   useUpdateStore,
@@ -98,6 +102,7 @@ export function armSession(): void {
   mockedIpc.editCrashed.mockResolvedValue(false);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
+  mockedIpc.getSavedSystems.mockResolvedValue([]);
 }
 
 /**

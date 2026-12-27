@@ -64,6 +64,11 @@
   "status.open.all_supported": "All supported",
   "status.open.another_opening": "Another document is still opening.",
   "status.paint_mod.saved_into": "Saved into the Paint a Galaxy mod. In Stellaris, start a new game and pick the size {size}.",
+  "status.saved_system.saved": "Saved {name} to My systems.",
+  "status.saved_system.file_type": "Galaxy Forge system",
+  "status.saved_system.delete_title": "Delete {name} from My systems?",
+  "status.saved_system.delete_text": "This can't be undone. Systems you already added from it stay in their saves.",
+  "status.saved_system.delete": "Delete",
   "status.planet_move.unnamed_planet": "a planet",
   "status.remove.many": "Delete {systems}?",
   "status.remove.many_with_lanes": {

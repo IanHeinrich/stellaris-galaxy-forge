@@ -7,6 +7,7 @@ import {
   detail,
   megastructureTypeView,
   pickSummary,
+  savedSystem,
   starClassView,
 } from "../test/builders";
 import {
@@ -50,6 +51,7 @@ const layout = (
   },
 });
 
+const SAVED: AddEntry = { kind: "saved", pick: savedSystem("ash", {}), name: "Ash" };
 const RUIN = { kind: "megastructure", key: "gate_ruined", name: "Ruined Gateway" } as const;
 const TYPES = new Map(
   Object.entries({ gate_ruined: megastructureTypeView("gate_ruined", { variant: "ruined" }) }),
@@ -111,7 +113,8 @@ describe("the rows of the window", () => {
   });
 
   it("each place what their key says", () => {
-    expect([G, RANDOM, CLUSTER, SOL].map((entry) => placingOf(entryKey(entry)))).toEqual([
+    expect([SAVED, G, RANDOM, CLUSTER, SOL].map((entry) => placingOf(entryKey(entry)))).toEqual([
+      { kind: "saved", id: "ash" },
       { kind: "system", pick: { kind: "class", star_class: "sc_g" } },
       { kind: "system", pick: { kind: "stars", count: 2 } },
       { kind: "cluster", cluster: "junk_ratlings" },
