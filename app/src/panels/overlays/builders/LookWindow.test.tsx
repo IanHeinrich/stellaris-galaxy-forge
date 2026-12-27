@@ -312,10 +312,30 @@ describe("the look window", () => {
     ]);
   });
 
-  it("says where a model has no picture, in its tile and in place of the one before", async () => {
+  it("shows a model with no picture of its own as the system view does, as its class", async () => {
+    const asteroid = {
+      ...planetClassView("pc_arctic", false),
+      asteroid: true,
+      icon_sprite: "GFX_asteroid",
+      icon_large_sprite: "GFX_asteroid_big",
+    };
+    useGameDataStore.setState({ planetClasses: new Map([["pc_arctic", asteroid]]) });
+    unmade.add("planet_model:asteroid").add("planet_model:asteroid:haze:pc_arctic:px512");
+    unmade.add("model:none:asteroid:px128").add("model:none:asteroid:px512");
+    const html = (await openedLook({ entity_name: "asteroid" }))();
+    expect(/<li [^>]*title="Asteroid".*?<\/li>/.exec(html)?.[0]).toContain(
+      'src="tex:sprite:GFX_asteroid_big"',
+    );
+    expect(pictures(html)[0]).toEqual(["look-planet", "sprite:GFX_asteroid_big"]);
+    expect(html).not.toContain("No picture of this one");
+  });
+
+  it("says where neither a model nor the class has a picture, in place of the one before", async () => {
     unmade.add("planet_model:wreck_entity").add("planet_model:wreck_entity:haze:pc_arctic:px512");
     unmade.add("model:none:wreck_entity:px128").add("model:none:wreck_entity:px512");
     const draw = await openedLook();
+    expect(pictures(draw())[0][1]).toBe("planet_disc:pc_arctic:haze:pc_arctic:px512");
+    unmade.add("planet_disc:pc_arctic").add("planet_disc:pc_arctic:haze:pc_arctic:px512");
     expect(/<li [^>]*title="Wreck".*?<\/li>/.exec(draw())?.[0]).toContain("No picture of this one");
     choose("Wreck");
     const html = draw();
@@ -454,6 +474,7 @@ describe("a planet's pictures", () => {
     expect(planetPictures(world, shattered, WRECK)).toEqual([
       dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
       bare("model:none:wreck_entity:px512", true),
+      bare(shards, true),
     ]);
   });
 
@@ -485,14 +506,20 @@ describe("a planet's pictures", () => {
     ]);
   });
 
-  it("show a model with no surface in 3D, with the planet's ring", () => {
-    expect(modelThumb(world, view, "wreck_entity")).toEqual([
+  it("show a model with no surface in 3D, with the planet's ring, and one with neither as its class", () => {
+    const iconed = { ...view, icon_sprite: "GFX_x" };
+    expect(modelThumb(world, iconed, "wreck_entity")).toEqual([
       "planet_model:wreck_entity",
       "model:none:wreck_entity:px128",
+      "planet_disc:pc_x",
+      "sprite:GFX_x",
     ]);
-    expect(planetPictures(world, view, WRECK)[1]).toEqual(
+    expect(planetPictures(world, iconed, WRECK)).toEqual([
+      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
       bare("model:none:wreck_entity:px512", true),
-    );
+      dressed("planet_disc:pc_x:ring:haze:pc_x:px512"),
+      bare("sprite:GFX_x", true),
+    ]);
   });
 
   it("show the icon of a class drawn from it", () => {
