@@ -18,6 +18,8 @@ import { useT } from "../../../../../store/app/languageStore";
 import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { Icon } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
+import { InspectorList } from "../../../InspectorList";
+import { byText } from "../../../listFilter";
 import { Section } from "../../../parts";
 import type { HeldDeposit } from "../bodySources";
 import { DEPOSIT_PICKERS } from "./DepositPicker";
@@ -102,8 +104,18 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const { features, blockers } = deposits;
   const totals = ready ? districtTotals([...features, ...blockers]) : [];
   const blocked = blockers.reduce((n, g) => n + g.count, 0);
-  const row = (g: HeldDeposit) => (
-    <DepositRow key={groupKey(g)} group={g} station={deposits.station} removal={removal(g)} />
+  const among = [...features, ...blockers].flatMap((group) =>
+    Array.from({ length: group.count }, () => groupKey(group)),
+  );
+  const list = (id: string, groups: readonly HeldDeposit[]) => (
+    <InspectorList
+      id={id}
+      items={groups}
+      itemKey={groupKey}
+      among={among}
+      filter={{ pick: byText((g) => [g.view?.name ?? g.kind]) }}
+      row={(g) => <DepositRow group={g} station={deposits.station} removal={removal(g)} />}
+    />
   );
   return (
     <Section
@@ -119,7 +131,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
             {note}
           </div>
         ))}
-      {features.map(row)}
+      {list("planet.deposits", features)}
       {stated.notes.map((note) => (
         <div key={note} className="muted ins-hint">
           {note}
@@ -145,7 +157,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
             <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
             {t("entity.deposits.blockers_heading", { count: String(blocked) })}
           </div>
-          {blockers.map(row)}
+          {list("planet.blockers", blockers)}
           {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}
         </>
       )}

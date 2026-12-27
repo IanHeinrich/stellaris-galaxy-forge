@@ -164,7 +164,7 @@ describe("a scenario system's fallen empire zone", () => {
     const html = overview();
     expect(html).not.toContain(t(NEAREST_NOTE));
     expect(html).toMatch(
-      /<button[^>]*>Sol<\/button><button[^>]*aria-label="Unlink Sol"[^>]*>×<\/button>/,
+      /<button[^>]*>Sol<\/button><button[^>]*aria-label="Unlink Sol"[^>]*>✕<\/button>/,
     );
     expect(html).toMatch(/<button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink Sirius"/);
     expect(html.indexOf(">Sol</button>")).toBeLessThan(html.indexOf(">Sirius</button>"));

@@ -21,12 +21,8 @@ import { SwatchField, TextField, ToggleField } from "../../../EditField";
 import { TilePicker } from "../../../TilePicker";
 import { t } from "../../../../lib/i18n";
 import { FLAG_NEEDS_GAME_DATA } from "../../../../lib/empires/empireFlag";
-import {
-  CountryView,
-  FLAG_UNREADABLE,
-  INDEPENDENT_MAP_COLOUR,
-  MAP_COLORS_NEED_4_5,
-} from "./CountryView";
+import { CountryView } from "./CountryView";
+import { FLAG_UNREADABLE, INDEPENDENT_MAP_COLOUR, MAP_COLORS_NEED_4_5 } from "./EmpireFlagBlock";
 import { mockedIpc } from "../../../../test/ipc";
 import { until } from "../../../../test/wait";
 
@@ -133,6 +129,18 @@ describe("an empire's Overview", () => {
     drawnButton("Try again").onClick();
     await pagesSettled();
     expect(shown(page("overview"))).not.toContain("could not be read");
+  });
+
+  it("keeps the Origin row, saying it could not be read, and gives each block its title", async () => {
+    await openSaveWith(EMPIRE);
+    for (const kind of ["stored", "leaders", "government", "empireSpecies"] as const) {
+      refusePage(kind, EMPIRE.id, "disk full");
+    }
+    const text = shown(page("overview"));
+    expect(text).toContain("Origin Could not be read: disk full Try again");
+    for (const title of ["Stored resources", "Leaders", "Government", "Species"]) {
+      expect(text).toMatch(new RegExp(`${title} This empire's \\w+ could not be read`));
+    }
   });
 
   it("lists the species of its pops", async () => {

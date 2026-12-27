@@ -33,9 +33,6 @@ import { SiteSection } from "./sections/Sites";
 import { StationSection } from "./sections/Station";
 import { WormholePairSection } from "./sections/WormholePair";
 
-/** How many hyperlanes the Overview lists before sending the reader to the Lanes tab. */
-const OVERVIEW_LANES = 5;
-
 /** What the closed row says for the count: still reading, unavailable, or what came back. */
 function scriptsCount(read: Read<SystemScripts | null>, t: ReturnType<typeof useT>): string {
   if (read.kind === "failed") return t("system.scripts_row.unavailable");
@@ -68,11 +65,11 @@ export function Scripts({ detail }: OverviewProps) {
 }
 
 export function Lanes({ detail }: OverviewProps) {
-  return <HyperlaneSection detail={detail} limit={OVERVIEW_LANES} />;
+  return <HyperlaneSection detail={detail} />;
 }
 
 export function ClosedLanes({ detail }: OverviewProps) {
-  return <HyperlaneSection detail={detail} limit={OVERVIEW_LANES} startClosed />;
+  return <HyperlaneSection detail={detail} startClosed />;
 }
 
 export function Bypasses({ detail }: OverviewProps) {

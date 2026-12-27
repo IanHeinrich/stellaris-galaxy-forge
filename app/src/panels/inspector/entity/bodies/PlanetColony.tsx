@@ -1,12 +1,14 @@
 import { bodyName } from "../../../../lib/details/labels";
 import { capabilityFor } from "../../../../lib/entities";
 import { msg } from "../../../../lib/i18n";
-import { sharedNames } from "../../../../lib/names";
+import { sharedNames, speciesName } from "../../../../lib/names";
 import { useCountryLabel } from "../../../../store/browserRows";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { usePlanetDataStore } from "../../../../store/bodies/planetDataStore";
 import { Icon } from "../../../parts";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
 import { LinkRow, Properties, PropertyRow, Section } from "../../parts";
 import type { PlanetSectionProps } from "./planetSection";
 import { RemovalAction } from "../RemovalAction";
@@ -52,9 +54,13 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
         )}
         <PropertyRow label={t("core.field.pops")}>
           {t("entity.colony.pop_count", { pops: colony.pops })}
-          {colony.species.map((species) => (
-            <ColonySpecies key={species.id} species={species} shared={shared} />
-          ))}
+          <InspectorList
+            id="planet.species"
+            items={colony.species}
+            itemKey={(species) => species.id}
+            filter={{ pick: byText((species) => [speciesName(species)]) }}
+            row={(species) => <ColonySpecies species={species} shared={shared} />}
+          />
         </PropertyRow>
         <LinkRow
           label={t("entity.colony.title")}

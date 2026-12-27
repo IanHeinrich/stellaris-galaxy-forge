@@ -1,9 +1,8 @@
 import type { SystemNode } from "../../../../generated/SystemNode";
 import { useT } from "../../../../store/app/languageStore";
-import { useFlagFilter, useHiddenContentLines } from "../../flags/flagLists";
+import { flagFilter, useHiddenContentLines } from "../../flags/flagLists";
+import { InspectorList } from "../../InspectorList";
 import { Empty, Section } from "../../parts";
-
-const byName = (flag: string) => flag;
 
 /**
  * The system's flags, led by what galaxy generation hid here; open whenever it hid something.
@@ -18,7 +17,6 @@ export function FlagsSection({
 }) {
   const t = useT();
   const hidden = useHiddenContentLines(system.id);
-  const { field, listed } = useFlagFilter(flags, byName);
   return (
     <Section
       id="system.flags"
@@ -34,14 +32,15 @@ export function FlagsSection({
       {flags.length === 0 ? (
         <Empty>{t("system.flags.none")}</Empty>
       ) : (
-        <>
-          {field}
-          <div className="ins-flags mono">
-            {listed.map((f) => (
-              <div key={f}>{f}</div>
-            ))}
-          </div>
-        </>
+        <div className="ins-flags mono">
+          <InspectorList
+            id="system.flags"
+            items={flags}
+            itemKey={(flag) => flag}
+            filter={flagFilter(flags, (flag) => flag)}
+            row={(flag) => <div>{flag}</div>}
+          />
+        </div>
       )}
     </Section>
   );

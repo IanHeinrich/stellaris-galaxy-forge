@@ -72,6 +72,15 @@ describe("a planet", () => {
     expect(html).toContain("ins-badge");
   });
 
+  it("has a filter over its data from ten rows", () => {
+    const entry: Entry = { ref: { kind: "body", system: 1, id: PLANET.id }, label: "Earth" };
+    const nodes = Array.from({ length: 10 }, (_, i) => entityNode(`key_${i}`, scalar("1", "int")));
+    land(entityView("planet", { nodes: nodes.slice(1) }));
+    expect(show(entry, "data")).not.toContain('type="search"');
+    land(entityView("planet", { nodes }));
+    expect(show(entry, "data")).toContain('type="search"');
+  });
+
   it("says so while the read is still out", () => {
     const html = show(
       { ref: { kind: "body", system: 1, id: PLANET.id }, label: "Earth" },

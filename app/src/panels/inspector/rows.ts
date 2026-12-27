@@ -13,9 +13,6 @@ export const POP_ICON_KEY = "sprite:GFX_pop";
 /** Deposits beyond this many move to a line of their own under the detail line. */
 export const INLINE_RESOURCES = 3;
 
-/** Rows past this many are hidden behind "show N more". */
-export const LIST_LIMIT = 8;
-
 /** `5432` → `5.4K`, `12` → `12`: pop counts as the game writes them. */
 export function formatPops(n: number): string {
   if (n < 1000) return String(Math.round(n));

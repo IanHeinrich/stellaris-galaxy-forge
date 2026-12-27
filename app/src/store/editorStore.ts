@@ -6,6 +6,7 @@ import type { SearchHit } from "../generated/SearchHit";
 import type { SearchResult } from "../generated/SearchResult";
 import type { SystemDetail } from "../generated/SystemDetail";
 import type { Pt } from "../lib/geometry/pt";
+import { sameIds } from "../lib/ids";
 import { redoStep, redoStepsTo, undoStep, undoStepsTo } from "./editor/editorEdits";
 import { searchActions } from "./editor/editorStore.search";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -240,12 +241,6 @@ export function nextRedo(state: EditorState): HistoryEntry | undefined {
 
 function unique(ids: number[]): number[] {
   return [...new Set(ids)];
-}
-
-function sameIds(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false;
-  const set = new Set(a);
-  return b.every((id) => set.has(id));
 }
 
 function isSingle(selection: number[], id: number): boolean {

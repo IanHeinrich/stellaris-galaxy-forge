@@ -12,6 +12,7 @@ import { innerRadiusValue, radiusValue } from "../../../../lib/details/scenarioV
 import { innerOffsetHint } from "../../../../lib/details/spawnFacts";
 import { useT } from "../../../../store/app/languageStore";
 import { LockedRow, Section } from "../../parts";
+import { RemoveButton } from "../../entity/RowParts";
 import { Hinted, StateValue } from "../../states";
 
 const NO_KINDS: readonly Named[] = [];
@@ -91,15 +92,13 @@ function BeltRows({
             value={rounded(radius)}
             onCommit={(to) => send({ kind: "setBeltRadius", system, index, radius: to })}
           />
-          <button
-            type="button"
-            className="link"
-            title={t("system.belts.remove_title")}
-            aria-label={t("system.belts.remove_label", { n })}
-            onClick={() => send({ kind: "removeBelt", system, index })}
-          >
-            ×
-          </button>
+          <RemoveButton
+            remove={{
+              title: t("system.belts.remove_title"),
+              label: t("system.belts.remove_label", { n }),
+              run: () => send({ kind: "removeBelt", system, index }),
+            }}
+          />
         </span>
       </EditRow>
     </>

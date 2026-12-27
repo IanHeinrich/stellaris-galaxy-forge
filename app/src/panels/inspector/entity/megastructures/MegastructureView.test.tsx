@@ -11,6 +11,8 @@ import type { InspectorTab } from "../../../../store/inspectorStore";
 import { bindStores } from "../../../../store/bindStores";
 import { editResult } from "../../../../store/fixture";
 import { drawnBy, drawnField } from "../../../../test/drawn";
+import { SCENARIO_CAPABILITIES } from "../../../../lib/capabilities";
+import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import type { RowOrigin } from "../../../../generated/RowOrigin";
 import { detail, rowOrigin, structureSpawn } from "../../../../test/builders";
@@ -77,6 +79,15 @@ describe("a megastructure's page", () => {
   it("leaves the action off its other tabs", () => {
     expect(render("data")).not.toContain("Delete megastructure");
   });
+});
+
+it("opens a ruin's own page in a document that places structures and has details too", async () => {
+  await open("scenario");
+  await land(
+    details({ megastructures: [megastructureSummary({ id: NEXUS, kind: "think_tank_3" })] }),
+  );
+  useFileSessionStore.setState({ capabilities: { ...SCENARIO_CAPABILITIES, details: true } });
+  expect(render("overview")).toContain("Megastructure in Alpha Centauri");
 });
 
 describe("a megastructure at a point of its own", () => {

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import type { SystemDetails } from "../../../../generated/SystemDetails";
 import type { WormholeSummary } from "../../../../generated/WormholeSummary";
 import { bypassIconKey } from "../../../../lib/details/icons";
 import { bypassName } from "../../../../lib/details/labels";
@@ -10,30 +10,26 @@ import {
 } from "../../../../lib/details/orbitIntent";
 import { rounded } from "../../../../lib/details/orbits";
 import { openSystem } from "../../../../store/commands";
-import { useDetailsStore } from "../../../../store/detailsStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import type { Entry } from "../../../../store/inspectorStore";
 import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { EditKey } from "../../../EditField";
 import { Icon } from "../../../parts";
-import { Empty, LinkRow, Properties, PropertyRow } from "../../parts";
+import { PageHead } from "../../PageHead";
+import { BlockTitle, Empty, LinkRow, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { useGeometryEdit } from "../../useGeometryEdit";
 import { EntityView } from "../EntityView";
 import { PositionBlock } from "../PositionBlock";
+import { ReadPage } from "../ReadPage";
+import { retrySystemContents, useSystemContents } from "../useSystemContents";
 import "../entity.css";
 
-function Head({ hole, name }: { hole: WormholeSummary; name: string }) {
+function HoleIcon({ hole }: { hole: WormholeSummary }) {
   const kinds = useGameDataStore((s) => s.bypasses);
   const key = bypassIconKey(hole.kind, kinds);
-  return (
-    <div className="ins-head">
-      <Icon className="gi" keys={key === null ? [] : [key]} glyph="◎" />
-      <span className="name">{name}</span>
-      <span className="muted mono">#{hole.id}</span>
-    </div>
-  );
+  return <Icon className="gi" keys={key === null ? [] : [key]} glyph="◎" />;
 }
 
 /** Where a natural wormhole stands about the star, as fields; each commit is one move. */
@@ -52,24 +48,26 @@ function WormholePosition({ system, hole }: { system: number; hole: WormholeSumm
 }
 
 /** A save's wormhole or shroud tunnel: its place to edit where it can move, then what it is. */
-function WormholeOverview({ system, id, label }: { system: number; id: number; label: string }) {
-  const request = useDetailsStore((s) => s.request);
-  const version = useDetailsStore((s) => s.version);
+function WormholeOverview({
+  system,
+  id,
+  label,
+  contents,
+}: {
+  system: number;
+  id: number;
+  label: string;
+  contents: SystemDetails;
+}) {
   const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
-  const { frame, editing } = useSystemGeometry(system);
-  useEffect(() => request([system]), [system, request, version]);
-  const hole = frame.details?.wormholes.find((w) => w.id === id);
+  const { editing } = useSystemGeometry(system);
+  const hole = contents.wormholes.find((w) => w.id === id);
   if (!hole) {
     return (
       <>
-        <div className="ins-head">
-          <span className="name">{label}</span>
-          <span className="muted mono">#{id}</span>
-        </div>
-        <Empty>
-          {frame.details ? t("entity.wormhole.not_in_system") : t("entity.wormhole.reading")}
-        </Empty>
+        <PageHead name={label} id={id} />
+        <Empty>{t("entity.wormhole.not_in_system")}</Empty>
       </>
     );
   }
@@ -78,18 +76,12 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
   const partner = hole.partner;
   return (
     <>
-      <Head hole={hole} name={label} />
+      <PageHead name={label} id={id} icon={<HoleIcon hole={hole} />} />
       {movable && <WormholePosition system={system} hole={hole} />}
-      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+      <BlockTitle>{t("entity.common.about")}</BlockTitle>
       <Properties>
         <PropertyRow label={t("core.field.type")}>{bypassName(hole.kind)}</PropertyRow>
-        <LinkRow
-          label={t("core.field.system")}
-          title={t("entity.common.open_system_page")}
-          onOpen={() => openSystem(system)}
-        >
-          {systemName(system)}
-        </LinkRow>
+        <SystemLinkRow system={system} />
         {partner !== null && (
           <LinkRow
             label={t("entity.wormhole.leads_to")}
@@ -117,7 +109,23 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
 
 /** A wormhole: its own Overview page, and the generic entity view on every other tab. */
 export function WormholeView({ entry }: { entry: Entry }) {
-  const tab = useInspectorStore((s) => s.tab);
-  if (tab !== "overview" || entry.ref.kind !== "wormhole") return <EntityView entry={entry} />;
-  return <WormholeOverview system={entry.ref.system} id={entry.ref.id} label={entry.label} />;
+  const { ref } = entry;
+  if (ref.kind !== "wormhole") return <EntityView entry={entry} />;
+  return <WormholePage entry={entry} system={ref.system} id={ref.id} />;
+}
+
+function WormholePage({ entry, system, id }: { entry: Entry; system: number; id: number }) {
+  return (
+    <ReadPage
+      entry={entry}
+      kind="system"
+      read={useSystemContents(system)}
+      head={<PageHead name={entry.label} id={id} />}
+      onRetry={retrySystemContents(system)}
+    >
+      {(contents) => (
+        <WormholeOverview system={system} id={id} label={entry.label} contents={contents} />
+      )}
+    </ReadPage>
+  );
 }

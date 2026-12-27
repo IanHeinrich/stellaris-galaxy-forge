@@ -1,8 +1,6 @@
 import { useMemo } from "react";
 import type { SpeciesEmpire } from "../../../../generated/SpeciesEmpire";
-import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
-import { readableKey, sharedNames } from "../../../../lib/names";
-import { valueOf } from "../../../../lib/read";
+import { readableKey, sharedNames, speciesName } from "../../../../lib/names";
 import {
   isPutBack,
   lacksClimate,
@@ -13,23 +11,26 @@ import { useCountryLabel } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
 import { applyOp } from "../../../../store/editor/editorEdits";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
+import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import type { Entry } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
 import type { SpeciesRead } from "../../../../store/pages/kinds";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { SpeciesTraitTarget } from "../../../../store/leaders/traitPickerStore";
 import { EditBlock, EditKey, EditNote } from "../../../EditField";
 import { useNamed } from "../../../useNamed";
-import { ReadLine } from "../../../ReadLine";
-import { Empty, PageHead } from "../../parts";
+import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { PageHead } from "../../PageHead";
+import { BlockTitle } from "../../parts";
 import { EntityView } from "../EntityView";
-import { FoldedRows } from "../FoldedRows";
 import { EntityPicker } from "../picker/EntityPicker";
+import { ReadPage } from "../ReadPage";
 import { PopsRow, SpeciesRow } from "./SpeciesRow";
 import { SPECIES_TRAIT_PICKER } from "./SpeciesTraitPicker";
 import { speciesTraitCard } from "./traitCard";
-import { TraitRow } from "./TraitRow";
+import { TraitList } from "./TraitList";
 import "../entity.css";
 
 /** The species' card: its face, class and pops, over the background of an official. */
@@ -41,12 +42,17 @@ function Head({ species, name }: { species: SpeciesRead; name: string }) {
     <PageHead
       name={name}
       id={species.id}
-      backdrop={backdrop}
-      portrait={species.face === null ? undefined : { art: species.face.key }}
-    >
-      {species.class !== null && <span>{named(species.class)}</span>}
-      <span>{t("counts.pop", { n: species.pops })}</span>
-    </PageHead>
+      card={{
+        backdrop,
+        portrait: species.face === null ? undefined : { art: species.face.key },
+        lines: (
+          <>
+            {species.class !== null && <span>{named(species.class)}</span>}
+            <span>{t("counts.pop", { n: species.pops })}</span>
+          </>
+        ),
+      }}
+    />
   );
 }
 
@@ -65,20 +71,18 @@ function Traits({ species }: { species: SpeciesRead }) {
   return (
     <EditBlock title={t("entity.species.traits_title", { count: String(traits.length) })}>
       <div className="edit-wide">
-        {traits.length === 0 && <Empty>{t("entity.leader.no_traits")}</Empty>}
-        {traits.map((trait, i) => {
-          const view = views.get(trait);
-          const removable = editable && !isPutBack(view, species);
-          return (
-            <TraitRow
-              key={`${trait}-${i}`}
-              trait={trait}
-              known={view === undefined ? null : { view, card: speciesTraitCard(view) }}
-              notes={notes.get(trait)}
-              onRemove={removable ? () => applyOp(removeSpeciesTraitOp(id, trait)) : null}
-            />
-          );
-        })}
+        <TraitList
+          traits={traits}
+          rowOf={(trait) => {
+            const view = views.get(trait);
+            const removable = editable && !isPutBack(view, species);
+            return {
+              known: view === undefined ? null : { view, card: speciesTraitCard(view) },
+              notes: notes.get(trait),
+              onRemove: removable ? () => applyOp(removeSpeciesTraitOp(id, trait)) : null,
+            };
+          }}
+        />
       </div>
       {lacksClimate(species, views, version) && (
         <EditNote warn>{t("entity.species.no_climate")}</EditNote>
@@ -112,6 +116,7 @@ function EmpireRow({ country, pops }: SpeciesEmpire) {
 function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string }) {
   const t = useT();
   const editable = useCanEdit("species_traits");
+  const countryName = useGalaxyStore((s) => s.countryName);
   const versions = species.relatives.filter(({ pops }) => pops > 0);
   const shared = sharedNames([species, ...versions]);
   return (
@@ -120,21 +125,26 @@ function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string
       <Traits species={species} />
       {species.empires.length > 0 && (
         <>
-          <div className="edit-block-title ins-about">{t("entity.species.pops_by_empire")}</div>
-          <FoldedRows
-            list={species.empires}
-            row={(empire) => <EmpireRow key={empire.country} {...empire} />}
+          <BlockTitle>{t("entity.species.pops_by_empire")}</BlockTitle>
+          <InspectorList
+            id="species.empires"
+            items={species.empires}
+            itemKey={(empire) => empire.country}
+            filter={{ pick: byText(({ country }) => [countryName(country)]) }}
+            row={(empire) => <EmpireRow {...empire} />}
           />
         </>
       )}
       {versions.length > 0 && (
         <>
-          <div className="edit-block-title ins-about">
-            {t("entity.species.other_versions", { name })}
-          </div>
-          <FoldedRows
-            list={versions}
-            row={(version) => <SpeciesRow key={version.id} species={version} shared={shared} />}
+          <BlockTitle>{t("entity.species.other_versions", { name })}</BlockTitle>
+          <InspectorList
+            id="species.versions"
+            items={versions}
+            itemKey={(version) => version.id}
+            limit={TALL_LIST_LIMIT}
+            filter={{ pick: byText((version) => [speciesName(version)]) }}
+            row={(version) => <SpeciesRow species={version} shared={shared} />}
           />
         </>
       )}
@@ -144,23 +154,16 @@ function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string
 }
 
 function SpeciesPage({ entry, id }: { entry: Entry; id: number }) {
-  const t = useT();
-  const tab = useInspectorStore((s) => s.tab);
-  const page = usePage("species", id);
-  const species = valueOf(page);
-  if (tab !== "overview") return <EntityView entry={entry} />;
-  if (species !== null) return <SpeciesOverview key={id} species={species} name={entry.label} />;
   return (
-    <>
-      <PageHead name={entry.label} id={id} />
-      <ReadLine
-        read={page}
-        waiting={t(ENTITY_MESSAGES.reading.species)}
-        failed={(error) => t(ENTITY_MESSAGES.unreadable.species, { error })}
-        className="muted ins-empty"
-        onRetry={retryPage("species", id)}
-      />
-    </>
+    <ReadPage
+      entry={entry}
+      kind="species"
+      read={usePage("species", id)}
+      head={<PageHead name={entry.label} id={id} card={{}} />}
+      onRetry={retryPage("species", id)}
+    >
+      {(species) => <SpeciesOverview key={id} species={species} name={entry.label} />}
+    </ReadPage>
   );
 }
 

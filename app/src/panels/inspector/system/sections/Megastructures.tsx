@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { MegastructureSummary } from "../../../../generated/MegastructureSummary";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
 import {
@@ -21,8 +20,10 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon, OriginMark } from "../../../parts";
-import { DrillRow, Empty, FocusButton, MoreButton, Section, Swatch } from "../../parts";
-import { gatewayActive, LIST_LIMIT } from "../../rows";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillRow, Empty, FocusButton, Section, Swatch } from "../../parts";
+import { gatewayActive } from "../../rows";
 
 function MegastructureRowView({
   megastructure,
@@ -95,23 +96,28 @@ export function MegastructureSection({
   system: number;
 }) {
   const t = useT();
-  const [all, setAll] = useState(false);
+  const names = useGameDataStore((s) => s.names);
+  const types = useGameDataStore((s) => s.megastructureTypes);
   const addable = useFileSessionStore((s) => documentCapabilities(s).add_megastructures !== "none");
   if (megastructures.length === 0 && !addable) return null;
-  const shown = all ? megastructures : megastructures.slice(0, LIST_LIMIT);
   return (
     <Section
       id="system.megastructures"
       title={t("system.megastructures.title")}
       count={megastructures.length}
     >
-      {megastructures.length === 0 && <Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
-      {shown.map((m) => (
-        <MegastructureRowView key={m.id} megastructure={m} system={system} />
-      ))}
-      {!all && megastructures.length > LIST_LIMIT && (
-        <MoreButton count={megastructures.length - LIST_LIMIT} onClick={() => setAll(true)} />
-      )}
+      <InspectorList
+        id="system.megastructures"
+        items={megastructures}
+        itemKey={(megastructure) => megastructure.id}
+        filter={{
+          pick: byText(({ kind }) => [names.get(kind) ?? megastructureParts(kind, types).name]),
+        }}
+        row={(megastructure) => (
+          <MegastructureRowView megastructure={megastructure} system={system} />
+        )}
+        empty={<Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
+      />
     </Section>
   );
 }

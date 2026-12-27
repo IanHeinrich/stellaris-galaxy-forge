@@ -17,8 +17,9 @@ import { valueOf } from "../../../lib/read";
 import { labelled, useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
-import { FILTER_MIN, FilterField } from "../../parts";
+import { FilterField } from "../../parts";
 import { ReadLine } from "../../ReadLine";
+import { LIST_FILTER_FROM } from "../InspectorList";
 import { ChangedBadge, DrillLink, Empty, Properties, PropertyRow } from "../parts";
 import { useEntitySchema, useOpenEntity } from "./useEntity";
 
@@ -149,7 +150,7 @@ export function DataTab({
   const shown = rows.filter((row) => rowMatches(row.label, row.text, needle));
   return (
     <>
-      {rows.length > FILTER_MIN && (
+      {(rows.length >= LIST_FILTER_FROM || query !== "") && (
         <FilterField
           label={t("entity.data.filter", { n: rows.length })}
           value={query}

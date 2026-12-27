@@ -3,7 +3,7 @@ import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
 import { megastructureName } from "../../../../lib/megastructures/megastructureLabels";
 import { editableId, originOf } from "../../../../lib/megastructures/placedRows";
 import { systemOfMegastructure } from "../../../../lib/megastructures/megastructureRemoval";
-import { openSystem } from "../../../../store/commands";
+import { valueOf } from "../../../../lib/read";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -12,12 +12,15 @@ import { useT } from "../../../../store/app/languageStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useMegastructureTypeField } from "../../../../store/megastructures/megastructureType";
 import { Icon } from "../../../parts";
-import { Empty, LinkRow, Properties, PropertyRow } from "../../parts";
+import { PageHead } from "../../PageHead";
+import { BlockTitle, Empty, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { ChildView } from "../ChildView";
 import { EntityView } from "../EntityView";
 import { MegastructurePosition } from "./MegastructurePosition";
 import { MegastructureTypeField } from "./MegastructureTypeField";
 import { RemovalAction } from "../RemovalAction";
+import { SystemContentsLine } from "../SystemContentsLine";
+import { useSystemContents } from "../useSystemContents";
 
 /** The path of a row's `type` among its Overview facts. */
 const TYPE_FACT = "type";
@@ -40,6 +43,8 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
   const field = useMegastructureTypeField(id);
+  const system = useDetailsStore((s) => systemOfMegastructure(s.details, id));
+  const contents = useSystemContents(tab === "overview" ? system : null);
   if (tab !== "overview") return <EntityView entry={entry} />;
   return (
     <>
@@ -49,7 +54,11 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
         fields={
           <>
             {field !== null && <MegastructureTypeField id={id} field={field} />}
-            <MegastructurePosition id={id} />
+            {system !== null && contents.kind === "failed" ? (
+              <SystemContentsLine system={system} read={contents} />
+            ) : (
+              <MegastructurePosition id={id} />
+            )}
           </>
         }
       />
@@ -64,46 +73,39 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
  */
 function ScenarioMegastructure({ id, label }: { id: number; label: string }) {
   const system = useDetailsStore((s) => systemOfMegastructure(s.details, id));
-  const row = useDetailsStore((s) =>
-    system === null ? undefined : s.details.get(system)?.megastructures.find((m) => m.id === id),
-  );
+  const contents = useSystemContents(system);
+  const row = valueOf(contents)?.megastructures.find((m) => m.id === id);
   const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
   const removable = useFileSessionStore(
     (s) => documentCapabilities(s).add_megastructures === "ruins",
   );
-  const head = (
-    <div className="ins-head">
-      <Icon className="gi" keys={[MEGASTRUCTURE_ICON_KEY]} glyph="◈" />
-      <span className="name">{label}</span>
-    </div>
-  );
+  const icon = <Icon className="gi" keys={[MEGASTRUCTURE_ICON_KEY]} glyph="◈" />;
   if (system === null || row === undefined) {
     return (
       <>
-        {head}
-        <Empty>{t("entity.megastructure.not_in_system")}</Empty>
+        <PageHead name={label} icon={icon} />
+        {system !== null && contents.kind === "failed" ? (
+          <SystemContentsLine system={system} read={contents} />
+        ) : (
+          <Empty>{t("entity.megastructure.not_in_system")}</Empty>
+        )}
       </>
     );
   }
   return (
     <>
-      {head}
-      <div className="ins-sub muted">
-        {t("entity.megastructure.in_system", { system: systemName(system) })}
-      </div>
+      <PageHead
+        name={label}
+        icon={icon}
+        sub={t("entity.megastructure.in_system", { system: systemName(system) })}
+      />
       <MegastructurePosition id={id} />
-      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+      <BlockTitle>{t("entity.common.about")}</BlockTitle>
       <Properties>
         <PropertyRow label={t("core.field.type")}>{megastructureName(row.kind, names)}</PropertyRow>
-        <LinkRow
-          label={t("core.field.system")}
-          title={t("entity.common.open_system_page")}
-          onOpen={() => openSystem(system)}
-        >
-          {systemName(system)}
-        </LinkRow>
+        <SystemLinkRow system={system} />
       </Properties>
       {removable && editableId(originOf(row)) !== null && (
         <RemovalAction target={{ kind: "ruin", system, id, name: label }} />
@@ -120,8 +122,9 @@ export function MegastructureView({ entry }: { entry: Entry }) {
   const capabilities = useFileSessionStore(documentCapabilities);
   const ref = entry.ref;
   if (ref.kind !== "megastructure") return <EntityView entry={entry} />;
-  if (capabilities.details) return <SaveMegastructure entry={entry} id={ref.id} />;
-  if (capabilities.place_structures)
+  if (capabilities.place_structures) {
     return <ScenarioMegastructure id={ref.id} label={entry.label} />;
+  }
+  if (capabilities.details) return <SaveMegastructure entry={entry} id={ref.id} />;
   return <ChildView entry={entry} />;
 }

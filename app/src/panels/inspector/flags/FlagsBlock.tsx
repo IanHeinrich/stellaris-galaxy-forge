@@ -13,11 +13,10 @@ import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { RemoveButton } from "../entity/RowParts";
 import { HoverCard } from "../HoverCard";
-import { useHoverCard } from "../useHoverCard";
+import { HoverRow } from "../HoverRow";
+import { InspectorList } from "../InspectorList";
 import { FLAG_PICKER } from "./FlagPicker";
-import { useFlagFilter, useFlagTemplates, useFolded } from "./flagLists";
-
-const byName = (flag: Flag) => flag.name;
+import { flagFilter, useFlagTemplates } from "./flagLists";
 
 /** A flag's name, free to break after each underscore rather than inside a word. */
 export function BreakableName({ name }: { name: string }) {
@@ -114,42 +113,39 @@ function FlagLine({
   onSelect: (() => void) | null;
 }) {
   const t = useT();
-  const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
   const ready = useGameDataStore(hasGameData);
-  const focusable = onRemove === null;
+  const { name } = flag;
   return (
-    <div
-      id={id}
+    <HoverRow
       className="flag-row"
-      role={focusable ? "group" : undefined}
-      aria-label={focusable ? flag.name : undefined}
-      tabIndex={focusable ? 0 : undefined}
-      aria-describedby={focusable ? describedBy : undefined}
-      {...hover}
-      {...focus}
+      label={onRemove === null ? name : undefined}
+      focusable={onRemove === null}
+      card={
+        ready ? (cardId, rowId) => <FlagCard {...{ level, name, template, cardId, rowId }} /> : null
+      }
     >
-      <span className="flag-name mono">
-        <BreakableName name={flag.name} />
-      </span>
-      <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
-        {flagWhen(flag.value, today)}
-        {onSelect !== null && <SelectWithFlag name={flag.name} short onSelect={onSelect} />}
-      </span>
-      {onRemove !== null && (
-        <RemoveButton
-          className="flag-remove"
-          remove={{
-            title: t("flags.row.remove_title"),
-            label: t("flags.row.remove_label", { name: flag.name }),
-            run: onRemove,
-            describedBy,
-          }}
-        />
+      {(describedBy) => (
+        <>
+          <span className="flag-name mono">
+            <BreakableName name={name} />
+          </span>
+          <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
+            {flagWhen(flag.value, today)}
+            {onSelect !== null && <SelectWithFlag name={name} short onSelect={onSelect} />}
+          </span>
+          {onRemove !== null && (
+            <RemoveButton
+              remove={{
+                title: t("flags.row.remove_title"),
+                label: t("flags.row.remove_label", { name }),
+                run: onRemove,
+                describedBy,
+              }}
+            />
+          )}
+        </>
       )}
-      {shown && ready && (
-        <FlagCard level={level} name={flag.name} template={template} cardId={cardId} rowId={id} />
-      )}
-    </div>
+    </HoverRow>
   );
 }
 
@@ -178,8 +174,6 @@ export function FlagsBlock({
   const today = useFileSessionStore((s) => s.meta?.date ?? null);
   const templateOf = useFlagTemplates(level);
   const shown = hidden === undefined ? flags : flags.filter((flag) => !hidden(flag.name));
-  const { field, listed } = useFlagFilter(shown, byName);
-  const { rows, toggle } = useFolded(listed);
   const key = holderKey(holder);
   const heldNames = flags.map((flag) => flag.name).join("\n");
   const target = useMemo(
@@ -204,13 +198,15 @@ export function FlagsBlock({
       }
     >
       {notes}
-      {field !== null && <div className="edit-wide">{field}</div>}
       {shown.length === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
-      {listed.length > 0 && (
-        <div className="flag-list">
-          {rows.map((flag) => (
+      <div className="flag-list">
+        <InspectorList
+          id="flags"
+          items={shown}
+          itemKey={(flag) => flag.name}
+          filter={flagFilter(shown, (flag) => flag.name)}
+          row={(flag) => (
             <FlagLine
-              key={flag.name}
               flag={flag}
               level={level}
               template={templateOf(flag.name)}
@@ -220,15 +216,10 @@ export function FlagsBlock({
                 holder.kind === "system" ? () => void selectSystemsWithFlag(flag.name) : null
               }
             />
-          ))}
-        </div>
-      )}
-      {toggle}
-      {editable && (
-        <div className="edit-wide">
-          <EntityPicker kind={FLAG_PICKER} target={target} />
-        </div>
-      )}
+          )}
+          add={editable && <EntityPicker kind={FLAG_PICKER} target={target} />}
+        />
+      </div>
     </EditBlock>
   );
 }

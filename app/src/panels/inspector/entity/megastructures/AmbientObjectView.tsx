@@ -12,7 +12,6 @@ import {
 import { ambientObjectFieldIntent, type PositionField } from "../../../../lib/details/orbitIntent";
 import { editableId } from "../../../../lib/megastructures/placedRows";
 import { valueOf } from "../../../../lib/read";
-import { openSystem } from "../../../../store/commands";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -21,9 +20,12 @@ import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { requestRegistry, useShownRegistry } from "../../../../store/gameData/registryReads";
 import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { Icon } from "../../../parts";
-import { Empty, LinkRow, Properties, PropertyRow } from "../../parts";
+import { PageHead } from "../../PageHead";
+import { BlockTitle, Empty, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { useGeometryEdit } from "../../useGeometryEdit";
 import { RemovalAction } from "../RemovalAction";
+import { SystemContentsLine } from "../SystemContentsLine";
+import { useSystemContents } from "../useSystemContents";
 import { PositionBlock } from "../PositionBlock";
 import { listed } from "../../../../lib/text";
 import { ReadLine } from "../../../ReadLine";
@@ -62,6 +64,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const ref = entry.ref;
   const system = ref.kind === "ambient_object" ? ref.system : null;
   const id = ref.kind === "ambient_object" ? ref.id : null;
+  const contents = useSystemContents(system);
   const { frame } = useSystemGeometry(system);
   const ready = useGameDataStore(hasGameData);
   const read = useShownRegistry("ambientObjects");
@@ -71,25 +74,21 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const object = id === null ? undefined : placedAmbientObject(frame.details, id);
   const view = object && valueOf(read)?.(({ key }) => key === object.kind);
   const name = entry.label;
-  const head = (
-    <div className="ins-head">
-      <span className="name">{name}</span>
-    </div>
-  );
-  if (system === null || id === null || object === undefined) {
+  if (system === null || id === null || contents.kind === "failed" || object === undefined) {
     return (
       <>
-        {head}
-        <Empty>{t("entity.ambient.not_in_system")}</Empty>
+        <PageHead name={name} />
+        {system !== null && contents.kind !== "ready" ? (
+          <SystemContentsLine system={system} read={contents} />
+        ) : (
+          <Empty>{t("entity.ambient.not_in_system")}</Empty>
+        )}
       </>
     );
   }
   return (
     <>
-      {head}
-      <div className="ins-sub muted">
-        {t("entity.ambient.in_system", { system: systemName(system) })}
-      </div>
+      <PageHead name={name} sub={t("entity.ambient.in_system", { system: systemName(system) })} />
       {view?.portrait != null && <Icon className="ins-ambient-picture" keys={[view.portrait]} />}
       {!ready && <div className="muted">{t(AMBIENT_OBJECTS_NEED_GAME_DATA)}</div>}
       {read.kind === "failed" && (
@@ -101,20 +100,14 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
         />
       )}
       <AmbientObjectPosition system={system} id={id} />
-      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+      <BlockTitle>{t("entity.common.about")}</BlockTitle>
       <Properties>
         {view !== undefined && (
           <PropertyRow label={t("entity.ambient.in_game")}>
             {listed(inGameLines(view), "comma")}
           </PropertyRow>
         )}
-        <LinkRow
-          label={t("core.field.system")}
-          title={t("entity.common.open_system_page")}
-          onOpen={() => openSystem(system)}
-        >
-          {systemName(system)}
-        </LinkRow>
+        <SystemLinkRow system={system} />
       </Properties>
       {removable && editableId(object.origin) !== null && (
         <RemovalAction target={{ kind: "ambientObject", system, id, name }} />

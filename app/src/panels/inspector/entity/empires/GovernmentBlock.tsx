@@ -4,16 +4,14 @@ import type { CivicSeat } from "../../../../generated/CivicSeat";
 import type { GovernmentView } from "../../../../generated/GovernmentView";
 import { ethicCost, governmentLabel, reasonLines } from "../../../../lib/empires/government";
 import type { MessageKey } from "../../../../lib/i18n";
-import { valueOf } from "../../../../lib/read";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { removeCivic, removeEthic } from "../../../../store/empires/governmentEdits";
 import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
 import { useT } from "../../../../store/app/languageStore";
-import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { EditBlock, EditNote, EditRow } from "../../../EditField";
-import { ReadLine } from "../../../ReadLine";
 import { Icon } from "../../../parts";
-import { Empty } from "../../parts";
+import { BlockTitle, Empty } from "../../parts";
+import { PageBlock } from "../PageBlock";
 import { civicCard } from "./civicCard";
 import { CIVIC_PICKER } from "./CivicPicker";
 import { ETHIC_PICKER } from "./EthicPicker";
@@ -65,9 +63,9 @@ function Ethics({ target }: { target: GovernmentTarget }) {
   return (
     <>
       <div className="edit-wide">
-        <div className="edit-block-title ins-about">
+        <BlockTitle>
           {counted ? t("entity.ethics.title_points", points) : t("entity.ethics.title")}
-        </div>
+        </BlockTitle>
         {view.held.ethics.map((ethic) => (
           <EthicRow key={ethic} country={country} ethic={ethic} view={view} />
         ))}
@@ -128,7 +126,7 @@ function Civics({ target }: { target: GovernmentTarget }) {
   );
   return (
     <div className="edit-wide">
-      <div className="edit-block-title ins-about">{t("entity.civics.title")}</div>
+      <BlockTitle>{t("entity.civics.title")}</BlockTitle>
       {held.length === 0 && <Empty>{t("entity.civics.none")}</Empty>}
       {held.map((civic) => (
         <CivicRow key={civic.civic} country={country} held={civic} />
@@ -151,33 +149,30 @@ function Authority({ authority }: { authority: string }) {
   );
 }
 
-/** An empire's authority, ethics and civics; nothing for a country without a government. */
-export function GovernmentBlock({ country }: { country: number }) {
+function Government({ country, view }: { country: number; view: GovernmentView }) {
   const t = useT();
-  const read = usePage("government", country);
-  const view = valueOf(read);
-  const target = useMemo(
-    () => (view === null ? null : { key: `government:${country}`, country, view }),
-    [country, view],
-  );
-  if (read.kind === "failed") {
-    return (
-      <ReadLine
-        read={read}
-        waiting=""
-        failed={(error) => t("entity.government.unreadable", { error })}
-        className="edit-note warn"
-        onRetry={retryPage("government", country)}
-      />
-    );
-  }
-  if (target === null) return null;
-  const { authority } = target.view.held;
+  const target = useMemo(() => ({ key: `government:${country}`, country, view }), [country, view]);
+  const { authority } = view.held;
   return (
     <EditBlock title={t("entity.government.title")}>
       {authority !== null && <Authority authority={authority} />}
       <Ethics target={target} />
       <Civics target={target} />
     </EditBlock>
+  );
+}
+
+/** An empire's authority, ethics and civics; nothing for a country without a government. */
+export function GovernmentBlock({ country }: { country: number }) {
+  const t = useT();
+  return (
+    <PageBlock
+      kind="government"
+      ask={country}
+      title={t("entity.government.title")}
+      failed={(error) => t("entity.government.unreadable", { error })}
+    >
+      {(view) => <Government country={country} view={view} />}
+    </PageBlock>
   );
 }

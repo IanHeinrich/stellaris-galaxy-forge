@@ -49,10 +49,6 @@
   align-items: center;
 }
 
-.ins-about {
-  margin: 10px 0 4px;
-}
-
 .pl-yield,
 .pl-cost,
 .pl-country,
@@ -69,7 +65,21 @@
   margin-top: 3px;
 }
 
-.pl-dep-confirm-actions {
+.confirm-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: var(--text-hint);
+  border-left: 2px solid var(--accent);
+}
+
+.confirm-line.warn {
+  color: var(--warn);
+  border-left-color: var(--warn);
+}
+
+.confirm-line-actions {
   display: flex;
   gap: 6px;
 }

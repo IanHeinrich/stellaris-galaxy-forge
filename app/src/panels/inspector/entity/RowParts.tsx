@@ -17,11 +17,17 @@ export interface RemoveAction {
 }
 
 /** A row's ✕ button, which runs `remove`. */
-export function RemoveButton({ remove, className }: { remove: RemoveAction; className: string }) {
+export function RemoveButton({
+  remove,
+  className = "",
+}: {
+  remove: RemoveAction;
+  className?: string;
+}) {
   return (
     <button
       type="button"
-      className={className}
+      className={`row-remove ${className}`.trimEnd()}
       title={remove.title}
       aria-label={remove.label}
       aria-describedby={remove.describedBy}

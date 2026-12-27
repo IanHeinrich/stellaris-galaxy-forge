@@ -184,13 +184,6 @@
   color: var(--fg-muted);
 }
 
-.ins-spawn-head {
-  padding: 6px 4px 2px;
-  font-size: var(--text-small);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 /* The system's own line: a header band over its bodies, aligned to their grid. */
 .ins-total {
   display: grid;
