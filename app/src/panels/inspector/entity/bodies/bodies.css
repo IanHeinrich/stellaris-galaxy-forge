@@ -196,6 +196,7 @@
 
 .mp-duration {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 2px 0 6px;

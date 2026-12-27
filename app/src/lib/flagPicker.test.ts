@@ -6,7 +6,7 @@ import {
   flagButton,
   flagChips,
   flagPickRows,
-  flagsShownLine,
+  flagSections,
   groupChip,
   groupsByName,
   CHECKING,
@@ -110,9 +110,14 @@ describe("the flag picker's rows", () => {
     }
   });
 
-  it("are cut short past a few hundred, with a line saying so", () => {
-    expect(flagsShownLine(150)).toBeNull();
-    expect(flagsShownLine(6712)).toBe("Showing 200 of 6,712 flags. Search to find the rest.");
+  it("are all listed, however many there are", () => {
+    const rows = flagPickRows(
+      "system",
+      Array.from({ length: 6712 }, (_, i) => row(`flag_${i}`)),
+      at,
+    );
+    expect(flagSections(rows)).toEqual([{ title: "", rows }]);
+    expect(flagSections([])).toEqual([]);
   });
 });
 

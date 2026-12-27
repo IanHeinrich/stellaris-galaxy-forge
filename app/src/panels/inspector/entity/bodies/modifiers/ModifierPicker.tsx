@@ -23,8 +23,21 @@ import { ModifierArt } from "./ModifierArt";
 import type { PickerKind, PickerWords } from "../../picker/EntityPicker";
 import { useT, useTextMemo } from "../../../../../store/app/languageStore";
 
+/** A modifier a planet's picker offers. */
+interface BodyModifierPickRow extends ModifierPickRow {
+  /** It can't be added yet, as the days it is to last are wrong. */
+  waits?: boolean;
+}
+
 /** A row's Add button, for one planet or for several, which says how many it reaches. */
-function modifierButton(row: ModifierPickRow): PickerButton {
+function modifierButton(row: BodyModifierPickRow): PickerButton {
+  const button = heldOrAdd(row);
+  if (row.held || !row.waits) return button;
+  const title = t("entity.modifier_duration.wrong_days");
+  return { ...button, title, disabled: true, saidByField: true };
+}
+
+function heldOrAdd(row: ModifierPickRow): PickerButton {
   if (row.lacking === null) {
     return addButton(row.label, {
       held: row.held ? t("entity.modifier_picker.planet_has_it") : null,
@@ -62,14 +75,15 @@ function modifierItem(row: ModifierPickRow, button: PickerButton): PickerItem {
 function useModifierRows(
   choices: ModifierChoice[] | null,
   target: PickerTarget,
-): ModifierPickRow[] | null {
+): BodyModifierPickRow[] | null {
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const candidates = useGameDataStore((s) => s.terraformCandidates);
   const usual =
     target.planetClass === null
       ? null
       : (planetClasses.get(target.planetClass)?.terraform_candidate ?? null);
-  return useTextMemo(
+  const waits = useModifierPickerStore((s) => s.days === "wrong");
+  const rows = useTextMemo(
     () =>
       choices === null
         ? null
@@ -81,6 +95,10 @@ function useModifierRows(
             target.spread,
           ),
     [choices, target.modifiers, target.spread, usual, candidates],
+  );
+  return useMemo(
+    () => (waits ? (rows?.map((row) => ({ ...row, waits })) ?? null) : rows),
+    [rows, waits],
   );
 }
 
@@ -103,7 +121,7 @@ const MODIFIER_WORDS: PickerWords = {
  * The modifier picker, with the category chips, how long the next add lasts where the body's
  * source can time a modifier, and one row per modifier.
  */
-export const MODIFIER_PICKER: PickerKind<ModifierPickRow, ModifierChip, ModifierChoice> = {
+export const MODIFIER_PICKER: PickerKind<BodyModifierPickRow, ModifierChip, ModifierChoice> = {
   store: useModifierPickerStore,
   window: "stay",
   useTitle: (target) => useBodyTitle(target, "entity.modifier_picker.title"),

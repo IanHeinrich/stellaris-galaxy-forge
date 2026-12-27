@@ -158,10 +158,6 @@
   "edits.flag_picker.mod_any": "Any",
   "edits.flag_picker.chip_all": "All",
   "edits.flag_picker.base_game": "base game",
-  "edits.flag_picker.shown_line": {
-    "one": "Showing {shown} of {n} flag. Search to find the rest.",
-    "other": "Showing {shown} of {n} flags. Search to find the rest."
-  },
   "edits.flag_picker.checking": "Checking the name…",
   "edits.flag_picker.has_it": "Has it",
   "edits.flag_picker.has_it_title": "It has this flag already",

@@ -61,6 +61,11 @@ export interface PickerKind<R, C extends string, T, G extends PickTarget = Picke
   /** The rows `chip` and `query` leave, under their headings. */
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
+  /**
+   * The key of the row's item. A kind of thousands of rows gives it, and `names`, so that a window
+   * makes the items of only the rows it draws.
+   */
+  keyOf?(row: R): string;
   /** The names a search finds a row by, where it has more than its item's label. */
   names?(row: R): readonly string[];
   onAdd(row: R, button: number): void;

@@ -83,12 +83,12 @@ export function BrowseDialog<K extends string>({
   // What the player asked the list for: a group, a search.
   const asked = JSON.stringify([tree?.selected ?? null, query]);
   const [scrolled, setScrolled] = useState({ asked, rows: ROWS_AT_ONCE });
-  // The highlighted row is always drawn, with every row before it.
+  // The highlighted row is always drawn, with every row before it. A list that got shorter as the
+  // highlight went back up would move the row the player is pressing.
   const lit = highlighted === null ? 0 : keys.indexOf(highlighted) + 1;
-  const drawn = Math.max(
-    scrolled.asked === asked ? scrolled.rows : ROWS_AT_ONCE,
-    Math.ceil(lit / ROWS_AT_ONCE) * ROWS_AT_ONCE,
-  );
+  const before = scrolled.asked === asked ? scrolled.rows : ROWS_AT_ONCE;
+  const drawn = Math.max(before, Math.ceil(lit / ROWS_AT_ONCE) * ROWS_AT_ONCE);
+  if (drawn > before) setScrolled({ asked, rows: drawn });
   const shown = useMemo(() => keys.slice(0, drawn), [keys, drawn]);
   const waits = Boolean(unread);
   const choose = (keepOpen: boolean, repeat: boolean) => {

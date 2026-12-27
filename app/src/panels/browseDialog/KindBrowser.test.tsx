@@ -10,6 +10,7 @@ import type { AnomalyChoice } from "../../generated/AnomalyChoice";
 import type { DepositChoice } from "../../generated/DepositChoice";
 import type { FlagRow } from "../../generated/FlagRow";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
+import { modifierPickRows } from "../../lib/details/modifierPicker";
 import type { PickerTarget, PickTarget } from "../../lib/details/picker";
 import { addButton } from "../inspector/entity/picker/pickerItem";
 import { t } from "../../lib/i18n";
@@ -166,6 +167,30 @@ describe("a picker's kind in the browser", () => {
     expect(html(<>{list().foot}</>)).toContain('class="primary" disabled=""');
   });
 
+  it("words only the rows it draws of a list of thousands", async () => {
+    const many = Array.from({ length: 3000 }, (_, i): FlagRow => ({
+      level: "system",
+      name: `flag_${i}`,
+      label: `flag_${i}`,
+      set: true,
+      template: null,
+      sources: ["vanilla"],
+    }));
+    mockedIpc.searchFlags.mockResolvedValue(many);
+    mockedIpc.getFlagGroups.mockResolvedValue([]);
+    const item = vi.fn(FLAG_PICKER.item);
+    const target: FlagPickTarget = { key: "brush", level: "system", choose: () => undefined };
+    const { draw } = await opened({ ...FLAG_PICKER, item }, target, { kind: "stay" });
+    list().onQuery("flag");
+    await until(() => {
+      draw();
+      expect(list().keys, "the typed name, then each flag").toHaveLength(3001);
+    });
+    item.mockClear();
+    draw();
+    expect(item.mock.calls.length).toBeLessThan(10);
+  });
+
   it("adds and stays open until Done", async () => {
     const { target, addModifier } = body();
     const { draw, onClose } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
@@ -234,6 +259,33 @@ describe("a picker's kind in the browser", () => {
     draw();
     expect(list().highlighted).toBe("lush");
     press("Enter", false, field);
+    expect(addModifier.mock.calls).toEqual([[MODIFIERS[0], 90]]);
+  });
+
+  it("adds nothing while the days are no number of them, and says so by the field", async () => {
+    const { target, addModifier } = body();
+    const { draw } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    const type = (value: string) => {
+      details();
+      const days = lastDrawn(({ props }) => props.type === "number", "the days");
+      (days as { onChange(e: unknown): void }).onChange({ target: { value } });
+      draw();
+    };
+    const field = Object.assign(new HTMLElement(), { tagName: "INPUT", type: "number" });
+    const wrong = "Enter a whole number of days, 1 or more";
+    for (const text of ["", "0", "1.5"]) {
+      type(text);
+      press("Enter", false, field);
+      const { detail, rows } = list();
+      expect(html(<>{detail}</>).split(wrong), text).toHaveLength(2);
+      expect(html(<>{rows.renderRow("lush", true)}</>)).toContain(`title="${wrong}"`);
+      draw();
+    }
+    await useModifierPickerStore.getState().add(modifierPickRows(MODIFIERS, [], null, () => "")[0]);
+    expect(addModifier).not.toHaveBeenCalled();
+    type("90");
+    press("Enter", false, field);
+    expect(details()).not.toContain(wrong);
     expect(addModifier.mock.calls).toEqual([[MODIFIERS[0], 90]]);
   });
 

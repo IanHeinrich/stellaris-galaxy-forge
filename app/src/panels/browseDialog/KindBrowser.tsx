@@ -94,8 +94,15 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   const listed = new Map(
     (sections ?? []).flatMap(({ title, rows }) =>
       rows.map((row) => {
-        const item = kind.item(row);
-        return [item.key, { row, item, title }] as const;
+        let item: PickerItem | undefined;
+        const listing = {
+          row,
+          title,
+          get item() {
+            return (item ??= kind.item(row));
+          },
+        };
+        return [kind.keyOf?.(row) ?? listing.item.key, listing] as const;
       }),
     ),
   );

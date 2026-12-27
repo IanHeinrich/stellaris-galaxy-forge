@@ -29,7 +29,7 @@ export function pickerCard(
   button: PickerButton | undefined,
   own = false,
 ): CardItem {
-  if (button?.disabled !== true) return card;
+  if (button?.disabled !== true || button.saidByField === true) return card;
   if (!own) return { ...card, warn: [button.title, ...(card.warn ?? [])] };
   return { ...card, note: [button.title, ...(card.note ? [card.note] : [])].join("\n") };
 }

@@ -180,6 +180,16 @@ describe("a list of more rows than are drawn at first", () => {
     list.step(530);
     expect(list.last()).toBe("row 830");
   });
+
+  it("stays as long as it was when the highlight goes back up, until a new search", () => {
+    const list = long();
+    list.step(830);
+    expect(list.drawn()).toBe(831);
+    list.step(-532);
+    expect(list.drawn()).toBe(831);
+    list.search("poor");
+    expect(list.drawn()).toBe(300);
+  });
 });
 
 it("words the foot's first button and puts others between it and the action", () => {

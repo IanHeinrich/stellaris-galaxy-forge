@@ -54,6 +54,8 @@ export interface PickerButton {
   label: string;
   title: string;
   disabled?: boolean;
+  /** Why it is off stands by the field that turned it off, so the row's card leaves it out. */
+  saidByField?: boolean;
 }
 
 /** What a row shows. */

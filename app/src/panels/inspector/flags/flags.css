@@ -53,8 +53,3 @@
   background: var(--star-ground);
   border-radius: 4px;
 }
-
-.flag-shown-line {
-  padding: 2px 4px;
-  font-size: var(--text-small);
-}

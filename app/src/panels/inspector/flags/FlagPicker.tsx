@@ -1,12 +1,10 @@
 import { useEffect, useMemo } from "react";
 import type { FlagRow } from "../../../generated/FlagRow";
 import {
-  addableFlag,
   flagButton,
   flagChips,
   flagPickRows,
   flagSections,
-  flagsShownLine,
   type FlagChip,
   type FlagGroupKind,
   type FlagPickRow,
@@ -77,13 +75,6 @@ function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPic
 function useFlagChips() {
   const groups = useFlagPickerStore((s) => s.groups);
   return useTextMemo(() => flagChips(valueOf(groups) ?? []), [groups]);
-}
-
-/** The line over a list cut short. */
-function useShownLine() {
-  const count = useFlagPickerStore((s) => valueOf(s.choices)?.filter(addableFlag).length ?? 0);
-  const line = flagsShownLine(count);
-  return line === null ? null : <div className="flag-shown-line muted">{line}</div>;
 }
 
 /** The groups the chips and the rows' own lines name, for the line saying they couldn't be read. */
@@ -186,8 +177,9 @@ export const FLAG_PICKER: FlagPickerKind = {
   useRows: useFlagRows,
   sections: (rows) => flagSections(rows),
   item: flagItem,
+  keyOf: (row) => row.key,
+  names: (row) => [row.name],
   onAdd: (row) => void useFlagPickerStore.getState().add(row),
-  useControls: () => useShownLine(),
   useMore: useGroupReads,
   useCard: useFlagCard,
   useRowControls: (row) => ({

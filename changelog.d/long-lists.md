@@ -24,5 +24,6 @@
 - These lists stay open, with what you typed, when the game data reloads.
 - When an ethic can't be added, its details say why.
 - Long lists in windows show every row as you scroll. They used to stop at 300.
+- Choose a flag lists every flag as you scroll. It used to stop at 200.
 - Add modifier starts at Permanent each time you open it. It used to keep the
   number of days from the last planet.

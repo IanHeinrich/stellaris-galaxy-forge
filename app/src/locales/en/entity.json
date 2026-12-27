@@ -597,6 +597,7 @@
     "other": "For {days} days"
   },
   "entity.modifier_duration.days_field": "Days",
+  "entity.modifier_duration.wrong_days": "Enter a whole number of days, 1 or more",
   "entity.megastructure.title": "Megastructure",
   "entity.megastructure.type_hint": "Change it to another stage of its build chain",
   "entity.megastructure.not_in_system": "This megastructure is not in the system.",

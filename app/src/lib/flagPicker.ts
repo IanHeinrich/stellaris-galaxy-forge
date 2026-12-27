@@ -112,9 +112,6 @@ export function addableFlag(row: FlagRow): boolean {
   return row.template === null;
 }
 
-/** How many rows the picker lists before it asks for a search. */
-export const FLAG_ROWS_SHOWN = 200;
-
 /** Where a flag comes from, as a player names it. */
 function sourceName(source: string): string {
   return source === "vanilla" ? t("edits.flag_picker.base_game") : source;
@@ -191,16 +188,9 @@ export function flagPickRows(
   return [free, ...known];
 }
 
-/** The rows the list shows, as one list: the first `FLAG_ROWS_SHOWN`. */
+/** The rows the list shows, as one list. */
 export function flagSections(rows: readonly FlagPickRow[]): PickerSection<FlagPickRow>[] {
-  return rows.length === 0 ? [] : [{ title: "", rows: rows.slice(0, FLAG_ROWS_SHOWN) }];
-}
-
-/** The line over a list cut short, or `null` for one shown whole. */
-export function flagsShownLine(count: number): string | null {
-  return count > FLAG_ROWS_SHOWN
-    ? t("edits.flag_picker.shown_line", { shown: FLAG_ROWS_SHOWN, n: count })
-    : null;
+  return rows.length === 0 ? [] : [{ title: "", rows: [...rows] }];
 }
 
 export const CHECKING: MessageKey = "edits.flag_picker.checking";
