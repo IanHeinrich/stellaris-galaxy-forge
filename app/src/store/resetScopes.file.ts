@@ -19,6 +19,7 @@ import { useOpCheckStore } from "./app/opCheckStore";
 import { useLeaderEditsStore } from "./leaders/leaderEdits";
 import { useLeaderPickerStore } from "./leaders/leaderPickerStore";
 import { usePageStore } from "./pages/pageStore";
+import { useEmpireLookStore } from "./pickers/empireLookStore";
 import { usePlanetLookStore } from "./pickers/planetLookStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
@@ -69,6 +70,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useLeaderEditsStore.getState().clear(),
   () => useGeneratorStore.getState().clearPicks(),
   () => usePlanetLookStore.getState().close(),
+  () => useEmpireLookStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useInitializerBrowserStore.getState().close(),
   () => useStarBuilderStore.getState().close(),

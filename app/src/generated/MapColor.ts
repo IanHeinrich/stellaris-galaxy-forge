@@ -4,4 +4,9 @@ export type MapColor = { name: string,
 /**
  * `"#rrggbb"`.
  */
-map: string, flag: string, ship: string, };
+map: string, flag: string, ship: string, 
+/**
+ * The game's name for the colour, "Volatile Mote Orange"; `None` for a colour it has no
+ * text for.
+ */
+label?: string, };

@@ -29,6 +29,11 @@ export function searchText(text: string | readonly string[]): string {
   return all.normalize("NFD").replace(ACCENTS, "").replace(APOSTROPHES, "").toLowerCase();
 }
 
+/** `infernal_03` → `Infernal 3`: a key's words, its numbers without the zeros they start with. */
+export function numberedWords(key: string): string {
+  return keyWords(key.replace(/_0+(?=\d)/g, "_"));
+}
+
 /** The number typed as `text`, or null for blank text or text that is no number. */
 export function typedNumber(text: string): number | null {
   const n = Number(text);

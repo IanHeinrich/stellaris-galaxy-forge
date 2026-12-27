@@ -91,7 +91,7 @@ The Issues, Changes and added-system shots show those edits.
 | `edit/empires-tab.png` | `edit/empires.md` | The Empires tab | Open the Empires tab in the dock. |
 | `edit/empire-page.png` | `edit/empires.md` | The player empire's page | Open Test Empire #0 from the Empires tab. Independent map colour is on in this save. |
 | `edit/territory-marks.png` | `edit/empires.md` | The Territory options and the marked systems: six striped green, two striped red | On the 4.5 save, press T and zoom in on the Lishian Shard. Pick Unowned and mark Mizar and Plessis. Pick Test Empire and mark Vinh, Duhr, Crimdor, Aglcilles, Cazzabius and Kongath. Crop the tool strip, the options and the map beside them. |
-| `edit/emblem-picker.png` | `edit/empires.md` | The Emblem list open | On Test Empire's page, click Edit name, flag and colours and open Emblem. It opens on the "pointy 24" category. |
+| `edit/emblem-picker.png` | `edit/empires.md` | The window for an empire's name, flag and colours | On Test Empire's page, click Edit name, flag and colours. Wait for the emblems, the flag and both borders to show, then crop the window. |
 
 ## Inside a system
 

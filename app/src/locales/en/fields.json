@@ -33,7 +33,6 @@
   "fields.star_slot.usual_group": "Usual stars",
   "fields.star_slot.other_group": "Other stars",
   "fields.star_class.show_internal": "Show {classes}",
-  "fields.tile_picker.group_label": "{label} group",
   "fields.initializers.on_map": "{count} on this map",
   "fields.initializers.needs_game_data": "Load game data to choose from the initializers the install and its mods define.",
   "fields.initializers.default": "Default",
