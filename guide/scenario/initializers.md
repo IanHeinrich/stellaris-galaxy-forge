@@ -36,9 +36,9 @@ Scripts block under "Set for all" in the Inspector has it too.
 
 </Annotated>
 
-Under the example are the planets, resources and empires the initializer
-places, how many systems on this map use it, its script name and where
-that is defined.
+Under the example are the resources and empires the initializer places,
+how many systems on this map use it, its script name and where that is
+defined. Click the Planets heading to list each planet and moon it places.
 
 "Random system" is first in the list. It leaves the choice to the game.
 Systems from mods are under "From mods", with a group for each mod.

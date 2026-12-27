@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { InitializerView } from "../../generated/InitializerView";
+import type { PlanetSummary } from "../../generated/PlanetSummary";
+import type { SpecialPick } from "../../generated/SpecialPick";
 import { editResult, gameDataSummary, initializerView, SYSTEMS } from "../../store/fixture";
 
 // The star icons come from the map's texture cache, which no test renderer can fill.
@@ -11,6 +13,7 @@ import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useInspectorStore } from "../../store/inspectorStore";
 import {
   RANDOM_KEY,
   useInitializerBrowserStore,
@@ -18,7 +21,15 @@ import {
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
-import { detail as msgOf } from "../../test/builders";
+import {
+  detail as msgOf,
+  initPlanetView,
+  name as nameOf,
+  placedNode,
+  planetSummary,
+  specialPick,
+  systemDetails,
+} from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";
@@ -416,6 +427,88 @@ describe("what a row and its detail say", () => {
     expect(says(VARIED.name)).toEqual([true, true]);
     expect(says(RANDOM_KEY)).toEqual([true, true]);
     expect(says(SOL.name)).toEqual([false, false]);
+  });
+});
+
+describe("a special system in the browser", () => {
+  const SPAN = { planets: { min: 1, max: 6 } };
+  const planet = (id: number, called: string): PlanetSummary =>
+    planetSummary({
+      id,
+      name: nameOf(called),
+      name_key: called,
+      class: "pc_barren",
+      role: "planet",
+    });
+  const detail = () => shown(render().split('class="browse-detail as-detail"')[1]);
+
+  /** Highlights the special system `pick`, once an example of it with two planets is shown. */
+  async function highlighted(pick: SpecialPick) {
+    mockedIpc.getSpecialLayouts.mockResolvedValue([pick]);
+    mockedIpc.showNewSystems.mockResolvedValue([
+      {
+        node: placedNode(6, 0, 0),
+        details: systemDetails({ planets: [planet(110, "World 1"), planet(111, "World 2")] }),
+        roll: null,
+      },
+    ]);
+    useGameDataStore.setState({ initializers: ready([entry(pick.layout.key)]) });
+    await openToCreate(0, 0);
+    browser().highlight(pick.layout.key);
+    await until(() => expect(browser().shown?.key).toBe(pick.layout.key));
+  }
+
+  it("says how many planets the example has, of how many it could have", async () => {
+    await highlighted(specialPick("ranged", "Ranged", {}, SPAN, true));
+    expect(detail()).toContain("Planets 2, from a possible 1 to 6");
+  });
+
+  it("names the planets of one the game can't change", async () => {
+    await highlighted(specialPick("still", "Still", {}, { planets: { min: 2, max: 2 } }));
+    expect(detail()).toContain("Planets World 1, World 2");
+  });
+
+  it("leaves what its script plants to the game, and shows its DLC as a tag only", async () => {
+    await highlighted(
+      specialPick(
+        "seddom",
+        "Seddom",
+        { dlc: { name: "Cosmic Storms", met: false } },
+        {
+          comes_with: [{ kind: "anomaly", key: "BREACHSEALER_CAT", name: "Breachsealer" }],
+          comes_without: ["ambient_objects"],
+        },
+      ),
+    );
+    const html = render();
+    expect(html).toContain('<span class="as-tag" title="Cosmic Storms">DLC</span>');
+    expect(html).not.toContain("Needs Cosmic Storms");
+    expect(html).not.toContain("Add its anomalies");
+    expect(shown(html)).not.toMatch(/Comes with/);
+  });
+});
+
+describe("the bodies an initializer places", () => {
+  it("are folded under how many there are, and stay open once opened", async () => {
+    useInspectorStore.setState({ sections: {} });
+    const planets = ["pc_arid", "pc_barren", "pc_frozen"].map((c) => initPlanetView({ class: c }));
+    useGameDataStore.setState({
+      initializers: ready([
+        { ...SOL, planets },
+        { ...VARIED, planets: planets.slice(1) },
+      ]),
+    });
+    await openToCreate(0, 0);
+    browser().highlight(SOL.name);
+    const bodies = () => render().match(/class="ins-prow static"/g)?.length ?? 0;
+    expect(shown(render())).toContain("Planets · 3");
+    expect(bodies()).toBe(0);
+
+    useInspectorStore.getState().toggleSection("initializer_bodies", true);
+    expect(bodies()).toBe(3);
+    browser().highlight(VARIED.name);
+    expect(shown(render())).toContain("Planets · 2");
+    expect(bodies()).toBe(2);
   });
 });
 

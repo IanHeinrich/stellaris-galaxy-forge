@@ -1,9 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, vi } from "vitest";
 import type { ClusterRoll } from "../../generated/ClusterRoll";
-import type { PickSummary } from "../../generated/PickSummary";
-import type { SpecialLayout } from "../../generated/SpecialLayout";
-import type { SpecialPick } from "../../generated/SpecialPick";
 import { SPECIAL_GROUP } from "../../lib/addSystemRows";
 import { msg } from "../../lib/i18n";
 import { ready } from "../../lib/read";
@@ -12,7 +9,7 @@ import { specialLinksNow } from "../../store/galaxy/specialLinks";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { clusterMember, clusterPick, detail, pickSummary as summary } from "../../test/builders";
+import { clusterMember, clusterPick, detail, specialPick as layout } from "../../test/builders";
 import { drawnBrowseKeys, drawnBy } from "../../test/drawn";
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
@@ -22,30 +19,6 @@ import { AddSystemWindow } from "./AddSystemWindow";
 
 /** The preferences each test writes. */
 export const stored = new Map<string, string>();
-
-export const layout = (
-  key: string,
-  label: string,
-  extra: Partial<SpecialLayout> = {},
-  card: Partial<PickSummary> = {},
-  varies = false,
-): SpecialPick => ({
-  layout: {
-    key,
-    label: detail(label),
-    unique: false,
-    capped: false,
-    in_galaxy: 0,
-    dlc: null,
-    group: null,
-    ...extra,
-  },
-  summary: summary({
-    ...(extra.capped ? { max_instances: 1, in_galaxy: extra.in_galaxy } : {}),
-    ...card,
-  }),
-  varies,
-});
 
 export const SEDDOM = layout(
   "breachsealer_system",

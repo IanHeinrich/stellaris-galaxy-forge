@@ -106,7 +106,8 @@ the window is drawn from which slice.
 - `pickers/browseSlice.ts` is what every large browse dialog keeps, for
   `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
   `pickers/starPickerStore.ts`. `pickers/shownSystems.ts` is the roll the first
-  two show in their picture, made once the highlight rests.
+  two show in their picture, made once the highlight rests, and their read of
+  the special systems.
   `pickers/starBuilderStore.ts` keeps the stars of
   a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
   would take.

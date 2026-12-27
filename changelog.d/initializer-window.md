@@ -8,6 +8,8 @@
   special systems.
 - The right-click menu on a scenario's empty space has "More systems…" in
   place of "New system from…". "Special systems…" opens the same window.
+- "New system, last used" is no longer in that menu. The systems you used last
+  are under Recent in the window.
 - Join a system you add to a scenario to its neighbours, as in a save.
 
 ### Fixed

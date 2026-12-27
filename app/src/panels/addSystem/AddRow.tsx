@@ -39,15 +39,15 @@ export function SpecialTags({ entry, how }: { entry: Special; how: LayoutAdd["ki
 }
 
 /** Whether the galaxy has a special system, and what sets it apart. */
-function Tags({ entry, how }: { entry: Special; how: LayoutAdd["kind"] }) {
+function Tags({ entry }: { entry: Special }) {
   const t = useT();
   const owner = entry.kind === "layout" ? entry.pick.layout : entry.pick.cluster;
   return (
     <span className="as-tags">
-      {specialMarks(owner, entry.pick.summary, how).inGalaxy && (
+      {specialMarks(owner, entry.pick.summary).inGalaxy && (
         <span className="as-tag warn">{t("fields.special_picker.in_galaxy")}</span>
       )}
-      <SpecialTags entry={entry} how={how} />
+      <SpecialTags entry={entry} how="built" />
     </span>
   );
 }
@@ -56,17 +56,11 @@ function Tags({ entry, how }: { entry: Special; how: LayoutAdd["kind"] }) {
  * One row: its star as on the galaxy map, its name over what it holds, its tags and its pin. It is
  * drawn again only when its own entry changes, as the highlight runs down hundreds of them.
  */
-export const AddRow = memo(function AddRow({
-  entry,
-  how,
-}: {
-  entry: AddEntry;
-  how: LayoutAdd["kind"];
-}) {
+export const AddRow = memo(function AddRow({ entry }: { entry: AddEntry }) {
   useT();
   const key = entryKey(entry);
   const name = entryName(entry);
-  const facts = useRowFacts(entry, how).filter(Boolean);
+  const facts = useRowFacts(entry).filter(Boolean);
   const pinned = useAddSystemStore((s) => s.pinned.includes(key));
   const togglePin = useAddSystemStore((s) => s.togglePin);
   return (
@@ -76,11 +70,7 @@ export const AddRow = memo(function AddRow({
         {name}
         {facts.length > 0 && <span className="muted as-facts">{facts.join(" · ")}</span>}
       </span>
-      {entry.kind === "layout" || entry.kind === "cluster" ? (
-        <Tags entry={entry} how={how} />
-      ) : (
-        <span />
-      )}
+      {entry.kind === "layout" || entry.kind === "cluster" ? <Tags entry={entry} /> : <span />}
       <PinStar name={name} pinned={pinned} onToggle={() => togglePin(key)} />
     </>
   );

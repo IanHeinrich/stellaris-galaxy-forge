@@ -11,16 +11,14 @@ import {
   addSpecialClusterAt,
   addSpecialSystemAt,
 } from "../editor/systemAddEdits";
-import { canEdit } from "../fileSessionStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
-import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
-import { latest } from "../reads";
+import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { browseSlice, type BrowseState } from "./browseSlice";
 import {
   REST_MS,
   shownNow,
   shownRolls,
-  specialRead,
+  specialRows,
   type ShownState,
   type ShownSystems,
 } from "./shownSystems";
@@ -68,21 +66,17 @@ const JOIN = prefField(PREF_KEYS.specialJoin, false, isBoolean);
 const GROUP = prefField(PREF_KEYS.addSystemGroup, COMMON_GROUP, isString);
 
 export const useAddSystemStore = create<AddSystemState>((set, get) => {
-  const special = specialRead((special) => set({ special }));
-  const rolls = shownRolls(() => {
-    const { point, highlighted: key, seed, extras } = get();
-    return point && key !== null ? { key, placing: placingOf(key), point, seed, extras } : null;
-  }, set);
-  const { drop, roll, land } = rolls;
-  const wanted = latest();
+  const rolls = shownRolls(
+    () => {
+      const { point, highlighted: key, seed, extras } = get();
+      return point && key !== null ? { key, placing: placingOf(key), point, seed, extras } : null;
+    },
+    set,
+    () => shownNow(get()),
+  );
+  const special = specialRows(rolls, (special) => set({ special }));
   /** The opening of the window whose system is being added. */
   let adding: Pt | null = null;
-
-  /** Takes the highlighted row as the one to roll, once it has rested. */
-  function rest() {
-    wanted.next();
-    rolls.rest();
-  }
 
   /** Adds `shown` at the point, as it was rolled. */
   function add({ x, y }: Pt, { key, seed, extras, cluster }: ShownSystems): Promise<boolean> {
@@ -95,11 +89,6 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     return placing.pick.kind === "layout"
       ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
       : addRolledSystemAt(seed, x, y, placing.pick, join);
-  }
-
-  async function readSpecial() {
-    await special.read(loadedNow(), true);
-    if (get().point !== null) await roll();
   }
 
   const browse = browseSlice(set, get, {
@@ -126,32 +115,31 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     highlight(key) {
       if (key === get().highlighted) return;
       browse.highlight(key);
-      rest();
+      rolls.rest();
     },
 
     openAt({ x, y }, group = GROUP.read()) {
-      special.clear();
       set({
         point: { x, y },
         seed: newSeed(),
+        join: JOIN.read(),
         group: group === "" ? null : group,
         query: "",
         shown: null,
       });
-      rest();
-      if (canEdit("added_systems")) useGeneratorStore.getState().refreshPicks();
-      void special.read(loadedNow(), true);
+      rolls.rest();
+      useGeneratorStore.getState().refreshPicks();
+      special.open();
     },
 
     close() {
       special.clear();
-      drop();
-      wanted.next();
+      rolls.drop();
       set({ point: null, roll: null, shown: null, failed: null });
     },
 
     readSpecial() {
-      void readSpecial();
+      void special.again();
     },
 
     noteGameData() {
@@ -160,15 +148,14 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         get().close();
         return;
       }
-      if (canEdit("added_systems")) useGeneratorStore.getState().refreshPicks();
-      void readSpecial();
+      useGeneratorStore.getState().refreshPicks();
+      void special.again();
     },
 
     setExtras(extras) {
-      wanted.next();
       set({ extras });
       EXTRAS.save(extras);
-      void roll();
+      void rolls.again();
     },
 
     setJoin(join) {
@@ -178,18 +165,16 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
 
     shuffle() {
       set({ seed: newSeed() });
-      rest();
-      void roll();
+      rolls.rest();
+      void rolls.roll();
     },
 
     async place() {
       const { point, highlighted, roll, failed } = get();
       if (point === null || highlighted === null || adding === point) return false;
       if (failed !== null || (roll !== null && clusterRefusal(roll) !== null)) return false;
-      const want = wanted.next();
-      if (shownNow(get()) === null) await land();
-      const shown = shownNow(get());
-      if (!wanted.is(want) || shown === null) return false;
+      const shown = await rolls.landed();
+      if (shown === null) return false;
       adding = point;
       try {
         if (!(await add(point, shown))) return false;

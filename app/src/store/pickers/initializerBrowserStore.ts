@@ -26,13 +26,14 @@ import { applySymmetric, withTrackedSystems } from "../editor/editorEdits";
 import { addSpecialClusterAt, addSystemAt } from "../editor/systemAddEdits";
 import { useGalaxyStore } from "../galaxyStore";
 import { requestRegistry } from "../gameData/registryReads";
-import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
+import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { useMapChromeStore } from "../mapChromeStore";
+import { latest } from "../reads";
 import { browseSlice, type BrowseState } from "./browseSlice";
 import {
   shownNow,
   shownRolls,
-  specialRead,
+  specialRows,
   type ShownState,
   type ShownSystems,
 } from "./shownSystems";
@@ -185,15 +186,22 @@ const JOIN = prefField(PREF_KEYS.specialJoin, false, isBoolean);
 const GROUP = prefField(PREF_KEYS.initializerGroup, "", isString);
 
 export const useInitializerBrowserStore = create<InitializerBrowserState>((set, get) => {
-  const special = specialRead((special) => set({ special }));
-  const rolls = shownRolls(() => {
-    const { open, highlighted: key, seed } = get();
-    const point = openedAt();
-    if (!open || key === null || point === null) return null;
-    return { key, placing: browserPlacing(key), point, seed, extras: true };
-  }, set);
-  /** Whether an answer is still being written, which a second press would write again. */
-  let writing = false;
+  const rolls = shownRolls(
+    () => {
+      const { open, highlighted: key, seed } = get();
+      const point = openedAt();
+      if (!open || key === null || point === null) return null;
+      return { key, placing: browserPlacing(key), point, seed, extras: true };
+    },
+    set,
+    () => exampleNow(get()),
+  );
+  const special = specialRows(rolls, (special) => set({ special }));
+  const openings = latest();
+  /** The opening an answer being written will close, which a second press would write again. */
+  let closing: number | null = null;
+  /** The answers being written, one after the other. */
+  let written: Promise<unknown> = Promise.resolve();
 
   /** Where the example stands: the new system's point, or the first target. */
   function openedAt(): Pt | null {
@@ -202,45 +210,76 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
   }
 
   function opened(opening: Partial<InitializerBrowserState>) {
-    special.clear();
+    openings.next();
     set({ open: true, query: "", seed: newSeed(), shown: null, join: JOIN.read(), ...opening });
     requestRegistry("initializers");
-    void special.read(loadedNow(), true);
+    special.open();
   }
 
-  async function readSpecial() {
-    await special.read(loadedNow(), true);
-    if (get().open) await rolls.roll();
-  }
-
-  /** Adds the cluster `key` at `point` as it is shown, once it is; false for one that can't stand there. */
-  async function addCluster(key: string, cluster: string, point: Pt): Promise<boolean> {
-    if (exampleNow(get()) === null) await rolls.land();
-    const shown = exampleNow(get());
-    if (shown?.key !== key || shown.cluster === null) return false;
+  /**
+   * Adds the cluster `key` at `point` as it is shown, once it is and what was picked `before` it
+   * is on the map; false for one that can't stand there. `writes` hears that it is being added.
+   */
+  async function addCluster(
+    key: string,
+    cluster: string,
+    point: Pt,
+    before: Promise<unknown>,
+    writes: () => void,
+  ) {
+    const opening = openings.current();
+    await before;
+    if (!openings.is(opening) || get().highlighted !== key) return false;
+    const shown = await rolls.landed();
+    if (shown === null || shown.cluster === null) return false;
+    writes();
     const near = get().join ? rolledSystems(shown.cluster) : null;
     return addSpecialClusterAt(shown.seed, point.x, point.y, cluster, true, near);
   }
 
-  function write(key: string): Promise<boolean> {
+  function write(key: string, before: Promise<unknown>, writes: () => void): Promise<boolean> {
     const { mode, targets, pending, spawnWeight, join } = get();
     const initializer = key === RANDOM_KEY ? null : key;
     if (mode === "create") {
       if (pending === null) return Promise.resolve(false);
       const placing = browserPlacing(key);
-      if (placing.kind === "cluster") return addCluster(key, placing.cluster, pending);
+      if (placing.kind === "cluster") {
+        return addCluster(key, placing.cluster, pending, before, writes);
+      }
+      writes();
       const weight = initializer === null ? null : spawnWeight;
       return addSystemAt(pending.x, pending.y, initializer, weight, join);
     }
     if (targets.length === 0 || browserPlacing(key).kind === "cluster") {
       return Promise.resolve(false);
     }
+    writes();
     return withTrackedSystems(targets, (tracked) =>
       applySymmetric(() => {
         const ids = tracked.flatMap((t) => t.id ?? []);
         return ids.length === 0 ? null : assignOp(ids, initializer);
       }),
     );
+  }
+
+  /** Writes `key`, then closes its window, or shows again what one that is open offers now. */
+  async function answer(key: string, keepOpen: boolean, before: Promise<unknown>) {
+    const opening = openings.current();
+    const writes = () => {
+      if (!keepOpen) closing = opening;
+    };
+    try {
+      if (!(await write(key, before, writes))) return false;
+    } finally {
+      if (closing === opening) closing = null;
+    }
+    if (key !== RANDOM_KEY) get().noteRecent(key);
+    if (!keepOpen && openings.is(opening)) get().close();
+    else if (get().open) {
+      set({ seed: newSeed(), roll: null, failed: null });
+      void special.again();
+    }
+    return true;
   }
 
   const browse = browseSlice(set, get, {
@@ -285,6 +324,7 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
 
     close() {
       if (!get().open) return;
+      openings.next();
       special.clear();
       rolls.drop();
       set({ open: false, roll: null, shown: null, failed: null });
@@ -292,11 +332,11 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
     },
 
     readSpecial() {
-      void readSpecial();
+      void special.again();
     },
 
     noteGameData() {
-      if (get().open && hasGameData(useGameDataStore.getState())) void readSpecial();
+      if (get().open && hasGameData(useGameDataStore.getState())) void special.again();
     },
 
     highlight(highlighted) {
@@ -327,19 +367,15 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
       DEFAULT_KEY.save(key);
     },
 
-    async assign(keepOpen = false) {
+    assign(keepOpen = false) {
       const { highlighted, roll } = get();
-      if (highlighted === null || writing) return false;
-      if (roll !== null && clusterRefusal(roll) !== null) return false;
-      writing = true;
-      try {
-        if (!(await write(highlighted))) return false;
-      } finally {
-        writing = false;
+      const refused = roll !== null && clusterRefusal(roll) !== null;
+      if (highlighted === null || refused || closing === openings.current()) {
+        return Promise.resolve(false);
       }
-      if (highlighted !== RANDOM_KEY) get().noteRecent(highlighted);
-      if (!keepOpen) get().close();
-      return true;
+      const answered = answer(highlighted, keepOpen, written);
+      written = answered.catch(() => false);
+      return answered;
     },
   };
 });

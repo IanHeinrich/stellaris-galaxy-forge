@@ -26,8 +26,16 @@ import {
 } from "./initializerBrowserStore";
 import { REST_MS } from "./shownSystems";
 import { useMapChromeStore } from "../mapChromeStore";
-import { clusterMember, described, detail, placedNode, systemDetails } from "../../test/builders";
+import {
+  clusterMember,
+  described,
+  detail,
+  placedNode,
+  specialPick,
+  systemDetails,
+} from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
 import { ready, WAITING, valueOf } from "../../lib/read";
 
 const mocked = {
@@ -521,6 +529,107 @@ describe("a cluster", () => {
     expect(mockedIpc.addSpecialCluster).not.toHaveBeenCalled();
     expect(browser().open).toBe(true);
   });
+
+  it("lands where it is shown the second time too, once the first is on the map", async () => {
+    const moved = { ...ROLL, members: ROLL.members.map((m) => ({ ...m, x: m.x + 20 })) };
+    mockedIpc.rollSpecialCluster.mockResolvedValueOnce(ROLL).mockResolvedValue(moved);
+    expect(await browser().assign(true)).toBe(true);
+    await until(() => expect(exampleNow(browser())?.cluster).toEqual(moved));
+    expect(await browser().assign()).toBe(true);
+
+    const rolled = mockedIpc.rollSpecialCluster.mock.calls.map(([seed]) => seed);
+    expect(rolled).toHaveLength(2);
+    expect(mockedIpc.addSpecialCluster.mock.calls.map(([seed]) => seed)).toEqual(rolled);
+  });
+
+  it("is not placed as it was shown before the last one, with Place pressed at once", async () => {
+    const twice = [browser().assign(true), browser().assign()];
+    expect(await Promise.all(twice)).toEqual([true, true]);
+    const [first, second] = mockedIpc.addSpecialCluster.mock.calls.map(([seed]) => seed);
+    expect(second).not.toBe(first);
+    const rolled = mockedIpc.rollSpecialCluster.mock.calls.map(([seed]) => seed);
+    expect(new Set(rolled)).toEqual(new Set([first, second]));
+  });
+});
+
+it("places the row moved on to while a cluster's roll was on its way, and not the cluster", async () => {
+  mockedIpc.rollSpecialCluster.mockReturnValue(new Promise(() => undefined));
+  browser().openToCreate(1, 2);
+  browser().highlight("cluster:ratlings");
+  void browser().assign();
+  browser().highlight(SOL.name);
+  expect(await browser().assign()).toBe(true);
+  expect(appliedOps()).toMatchObject([{ type: "AddSystem", initializer: SOL.name }]);
+  expect(mockedIpc.addSpecialCluster).not.toHaveBeenCalled();
+});
+
+describe("an answer still being written", () => {
+  /** The next edit's answer, held until it is let go. */
+  function held() {
+    let land!: () => void;
+    mocked.applyOp.mockReturnValueOnce(
+      new Promise((done) => (land = () => done(editResult({ delta: { systems: [] } })))),
+    );
+    return () => land();
+  }
+  const placed = () =>
+    appliedOps().map((op) => op.type === "AddSystem" && [op.x, op.y, op.initializer]);
+
+  it("doesn't close the window opened since, whose own choice is written after it", async () => {
+    const land = held();
+    browser().openToCreate(1, 2);
+    browser().highlight(SOL.name);
+    const first = browser().assign();
+    browser().close();
+    browser().openToCreate(3, 4);
+    browser().highlight(BASIC.name);
+    const second = browser().assign(true);
+    land();
+    expect(await first).toBe(true);
+    expect(browser()).toMatchObject({ open: true, pending: { x: 3, y: 4 } });
+    expect(await second).toBe(true);
+    expect(placed()).toEqual([
+      [1, 2, SOL.name],
+      [3, 4, BASIC.name],
+    ]);
+  });
+
+  it("is followed by the next choice of a window kept open", async () => {
+    const land = held();
+    browser().openToCreate(1, 2);
+    browser().highlight(SOL.name);
+    const first = browser().assign(true);
+    browser().highlight(BASIC.name);
+    const second = browser().assign();
+    land();
+    expect(await Promise.all([first, second])).toEqual([true, true]);
+    expect(placed()).toEqual([
+      [1, 2, SOL.name],
+      [1, 2, BASIC.name],
+    ]);
+    expect(browser().open).toBe(false);
+  });
+
+  it("is written once however often it is pressed, where it closes the window", async () => {
+    const land = held();
+    browser().openToCreate(1, 2);
+    browser().highlight(SOL.name);
+    const first = browser().assign();
+    expect(await browser().assign()).toBe(false);
+    land();
+    expect(await first).toBe(true);
+    expect(placed()).toEqual([[1, 2, SOL.name]]);
+  });
+});
+
+it("reads the special systems again once a system is added and the window stays", async () => {
+  browser().openToCreate(1, 2);
+  await until(() => expect(browser().special.kind).toBe("ready"));
+  const layout = specialPick("metal", "Metal Planet");
+  mockedIpc.getSpecialLayouts.mockResolvedValue([layout]);
+  browser().highlight(SOL.name);
+  await browser().assign(true);
+  await until(() => expect(browser().special).toEqual(ready([{ kind: "layout", pick: layout }])));
 });
 
 it("opens at the group it was left on, and at the special systems when asked", () => {

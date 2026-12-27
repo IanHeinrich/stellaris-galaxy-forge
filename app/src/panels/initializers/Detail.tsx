@@ -118,7 +118,7 @@ function InitializerFacts({ view }: { view: InitializerView }) {
   useNamed(about.countries.map((country) => country.name_key));
   return (
     <>
-      <InitializerSpawn name={view.name} />
+      <InitializerSpawn name={view.name} fold="initializer_bodies" />
       {totals.length > 0 && (
         <div className="ib-totals">
           <span className="k">{t("fields.initializers.resources")}</span>

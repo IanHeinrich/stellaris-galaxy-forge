@@ -137,7 +137,7 @@ export function SpecialFacts({
   const { summary } = entry.pick;
   const cluster = entry.kind === "cluster" ? entry.pick.cluster : null;
   const keeper = useGalaxyStore((s) => s.systems.get(summary.story_kept?.system ?? -1));
-  // What the game rolls is known only where it can't vary.
+  // The game rolls its own, which has these planets only where their number can't vary.
   const { min, max } = summary.planets;
   const known = how === "built" || min === max ? planets : null;
   const given = givenNamesFrom(system?.details.planets, system?.node.name, names, formats);
@@ -158,7 +158,7 @@ export function SpecialFacts({
         <BrowseFact label={t("edits.pick_card.planets")}>
           {named.length > 0
             ? listed(named, "comma")
-            : rolledPlanets(summary.planets, known?.length ?? null)}
+            : rolledPlanets(summary.planets, planets?.length ?? null)}
         </BrowseFact>
         <Facts lines={card.lines.filter((line) => !said.has(line.label))} />
         {roll !== null && how === "built" && (
@@ -212,12 +212,10 @@ export function WhereMap({
 export function AddDetail({
   entry,
   at,
-  how,
   refused,
 }: {
   entry: AddEntry | null;
   at: Pt;
-  how: LayoutAdd["kind"];
   /** Why it can't go there, or can't be made; a cluster's systems say why each can't. */
   refused: string | null;
 }) {
@@ -265,7 +263,7 @@ export function AddDetail({
             />
             {t("fields.special_picker.join")}
           </label>
-          {how === "built" && (special?.pick.summary.comes_with ?? []).length > 0 && (
+          {(special?.pick.summary.comes_with ?? []).length > 0 && (
             <label className="check-row">
               <input
                 type="checkbox"
@@ -288,7 +286,7 @@ export function AddDetail({
             entry={special}
             system={own?.[0]}
             planets={planets}
-            how={how}
+            how="built"
             extras={extras}
             roll={roll}
           />

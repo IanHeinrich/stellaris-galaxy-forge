@@ -15,6 +15,7 @@ import { Chip, Icon } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";
 import { InspectorList } from "../../../InspectorList";
 import { byText } from "../../../listFilter";
+import { Section } from "../../../parts";
 import { INLINE_RESOURCES } from "../../../rows";
 import { Rolled } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
@@ -74,8 +75,11 @@ function StarRow({ entry }: { entry: InitializerView }) {
   );
 }
 
-/** What the initializer spawns here: its star, then every planet and moon it places. */
-export function InitializerSpawn({ name }: { name: string }) {
+/**
+ * What the initializer spawns here: its star, then every planet and moon it places. With `fold`,
+ * those are a section of that id, closed until the player opens it.
+ */
+export function InitializerSpawn({ name, fold }: { name: string; fold?: string }) {
   const t = useT();
   const read = useShownRegistry("initializers");
   const classes = useGameDataStore((s) => s.planetClasses);
@@ -93,25 +97,34 @@ export function InitializerSpawn({ name }: { name: string }) {
     return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("initializers")} />;
   }
   if (entry === null) return null;
+  const heading = t("system.initializer_spawn.planets", { n: rows.length });
+  const list = (
+    <InspectorList
+      key={name}
+      id={`initializer.${name}`}
+      items={rows}
+      itemKey={(row) => row.id}
+      filter={{
+        label: t("system.initializer_spawn.filter", { n: rows.length }),
+        pick: byText((row) => [row.nameKey ?? "", row.classLabel]),
+      }}
+      row={(row) => <BodyRow row={row} />}
+    />
+  );
   return (
     <>
       <StarRow entry={entry} />
-      {rows.length > 0 && (
-        <div className="muted ins-spawn-head">
-          {t("system.initializer_spawn.planets", { n: rows.length })}
-        </div>
-      )}
-      <InspectorList
-        key={name}
-        id={`initializer.${name}`}
-        items={rows}
-        itemKey={(row) => row.id}
-        filter={{
-          label: t("system.initializer_spawn.filter", { n: rows.length }),
-          pick: byText((row) => [row.nameKey ?? "", row.classLabel]),
-        }}
-        row={(row) => <BodyRow row={row} />}
-      />
+      {rows.length > 0 &&
+        (fold === undefined ? (
+          <>
+            <div className="muted ins-spawn-head">{heading}</div>
+            {list}
+          </>
+        ) : (
+          <Section id={fold} title={heading} startClosed>
+            {list}
+          </Section>
+        ))}
     </>
   );
 }

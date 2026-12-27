@@ -6,22 +6,20 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import type { PlacedSystem } from "../../generated/PlacedSystem";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import { bindStores } from "../../store/bindStores";
-import { SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import {
   name,
   placedNode,
   planetClassView,
   planetSummary,
+  specialPick as layout,
   systemDetails,
 } from "../../test/builders";
 import { drawnButton } from "../../test/drawn";
 import { shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
-import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import {
-  layout,
   METAL,
   openPicker,
   openSave,
@@ -105,20 +103,6 @@ describe("what the window says of a system", () => {
     picker().highlight(RATLINGS_KEY);
     await until(() => expect(shown(render())).toContain("Planets 7, from a possible 5 to 9"));
     expect(shown(render())).toContain("3 systems · 5 to 9 planets");
-  });
-
-  it("gives how many a system the game rolls can have, and names those of one it can't change", async () => {
-    await openWith(SCENARIO_RESULT);
-    const ranged = layout("ranged", "Ranged", {}, SPAN, true);
-    const still = layout("still", "Still", {}, { planets: { min: 2, max: 2 } });
-    mockedIpc.getSpecialLayouts.mockResolvedValue([ranged, still]);
-    mockedIpc.showNewSystems.mockResolvedValue([placed(6, 2)]);
-    await openPicker({ x: -50, y: -20 });
-    picker().highlight("ranged");
-    await until(() => expect(picker().shown?.key).toBe("ranged"));
-    expect(shown(render())).toContain("Planets 1 to 6 planets");
-    picker().highlight("still");
-    await until(() => expect(shown(render())).toContain("Planets World 1, World 2"));
   });
 
   it("doesn't repeat under Notable the planets it names", async () => {

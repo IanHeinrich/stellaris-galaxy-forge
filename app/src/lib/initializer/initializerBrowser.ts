@@ -4,7 +4,7 @@ import type { InitializerView } from "../../generated/InitializerView";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Placing } from "../../generated/Placing";
-import { addGroups, entryKey, placingOf } from "../addSystemRows";
+import { addGroups, entryKey, placingOf, type AddEntry } from "../addSystemRows";
 import { pickedGroups } from "../browsePicks";
 import { messageText, t, type MessageKey } from "../i18n";
 import { compareResources } from "../resources";
@@ -40,9 +40,18 @@ export function browserPlacing(key: string): Placing {
   return key === RANDOM_KEY ? RANDOM_PLACING : placingOf(key);
 }
 
-/** Whether another roll of `entry` can look different; a random system's always can. */
-export function entryVaries(entry: BrowserEntry | null): boolean {
-  return entry?.kind !== "initializer" || entry.view.varies;
+/**
+ * Whether another roll of a row of either window can look different; a random system's, the null
+ * row, always can.
+ */
+export function entryVaries(entry: BrowserEntry | AddEntry | null): boolean {
+  if (entry?.kind === "initializer") return entry.view.varies;
+  return entry?.kind !== "layout" || entry.pick.varies;
+}
+
+/** Whether a row has Shuffle: where another roll can differ, or the last one `failed`. */
+export function offersShuffle(entry: BrowserEntry | AddEntry | null, failed: string | null) {
+  return failed !== null || entryVaries(entry);
 }
 
 /** The row's name, as a player would know the system. */

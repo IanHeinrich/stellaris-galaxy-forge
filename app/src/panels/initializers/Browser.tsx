@@ -3,7 +3,7 @@ import {
   browserKey,
   browserPlacing,
   currentKeys,
-  entryVaries,
+  offersShuffle,
 } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
 import { bodyNameKeys, findsName } from "../../lib/initializer/initializerSearch";
@@ -197,7 +197,7 @@ function Browsing() {
                 : "fields.initializers.set_default",
             )}
           </button>
-          {lit !== null && (entryVaries(entry) || failed !== null) && (
+          {lit !== null && offersShuffle(entry, failed) && (
             <button type="button" onClick={shuffle}>
               {t("fields.special_picker.shuffle")}
             </button>

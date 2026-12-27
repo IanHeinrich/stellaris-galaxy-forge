@@ -7,9 +7,10 @@ import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import type { Read } from "../../lib/read";
 import { clusterRefusal, specialEntries, type SpecialEntry } from "../../lib/specialPicks";
+import { useGalaxyStore } from "../galaxyStore";
 import { loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
-import { heldRead, type HeldRead } from "./heldRead";
+import { heldRead } from "./heldRead";
 
 /** How long a choice rests before its system is rolled, so a held arrow rolls none on its way. */
 export const REST_MS = 100;
@@ -68,27 +69,38 @@ export interface ShownRolls {
   rest(): void;
   /** Rolls what `ask` gives now, dropping an answer a newer roll overtook. */
   roll(): Promise<void>;
-  /** Waits for the systems asked for now, asking for them at once where they still rest. */
-  land(): Promise<void>;
+  /** Rolls what the player changed of the row now, as `roll` does. */
+  again(): Promise<void>;
+  /**
+   * The systems asked for now, once they are here, asking for them at once where they still rest.
+   * Null where they can't be shown, or the player asks for others or closes the window first.
+   */
+  landed(): Promise<ShownSystems | null>;
 }
 
-/** The rolls of one window: `ask` says what is highlighted now, and `set` keeps what comes back. */
+/**
+ * The rolls of one window: `ask` says what is highlighted now, `set` keeps what comes back and
+ * `now` is what is shown of it.
+ */
 export function shownRolls(
   ask: () => RollAsk | null,
   set: (state: Partial<ShownState>) => void,
+  now: () => ShownSystems | null,
 ): ShownRolls {
   const rolls = latest();
+  /** What the player asked for last. */
+  const wanted = latest();
   let resting: ReturnType<typeof setTimeout> | undefined;
   /** The roll last asked for, until it has landed. */
   let rolling: { token: number; landed: Promise<void> } | null = null;
 
-  function drop() {
+  function overtake() {
     clearTimeout(resting);
     rolls.next();
   }
 
   function roll(): Promise<void> {
-    drop();
+    overtake();
     const token = rolls.current();
     const landed = rollAs(token).finally(() => {
       if (rolling?.token === token) rolling = null;
@@ -128,24 +140,55 @@ export function shownRolls(
     }
   }
 
+  /** Waits for the roll asked for now. */
+  async function land() {
+    if (rolling === null || !rolls.is(rolling.token)) void roll();
+    while (rolling !== null && rolls.is(rolling.token)) await rolling.landed;
+  }
+
   return {
-    drop,
+    drop() {
+      wanted.next();
+      overtake();
+    },
     roll,
+    again() {
+      wanted.next();
+      return roll();
+    },
     rest() {
-      drop();
+      wanted.next();
+      overtake();
       set({ roll: null, failed: null });
       if (ask() !== null) resting = setTimeout(() => void roll(), REST_MS);
     },
-    async land() {
-      if (rolling === null || !rolls.is(rolling.token)) void roll();
-      while (rolling !== null && rolls.is(rolling.token)) await rolling.landed;
+    async landed() {
+      const want = wanted.next();
+      // A press right after this one is heard before the check, and takes over.
+      await (now() === null ? land() : undefined);
+      return wanted.is(want) ? now() : null;
     },
   };
 }
 
-/** Reads the special systems the open document offers, asked for by the loaded game data. */
-export function specialRead(land: (read: Read<SpecialEntry[]>) => void): HeldRead<string> {
-  return heldRead<string, SpecialEntry[]>(
+/** The special systems a window lists. */
+export interface SpecialRows {
+  /**
+   * Reads them again where the game data or the galaxy changed since, the old ones staying
+   * meanwhile, then rolls what is highlighted against the galaxy as it is.
+   */
+  again(): Promise<void>;
+  /** Drops what is held and reads them, as a window does on opening. */
+  open(): void;
+  clear(): void;
+}
+
+/** The special systems of a window that shows `rolls`; `land` hears each change of the read. */
+export function specialRows(
+  rolls: ShownRolls,
+  land: (read: Read<SpecialEntry[]>) => void,
+): SpecialRows {
+  const held = heldRead<string, SpecialEntry[]>(
     async () => {
       const [layouts, clusters] = await Promise.all([
         ipc.getSpecialLayouts(),
@@ -156,4 +199,16 @@ export function specialRead(land: (read: Read<SpecialEntry[]>) => void): HeldRea
     String,
     land,
   );
+  const read = () => held.read(`${loadedNow()}@${useGalaxyStore.getState().version}`, true);
+  return {
+    async again() {
+      await read();
+      await rolls.roll();
+    },
+    open() {
+      held.clear();
+      void read();
+    },
+    clear: held.clear,
+  };
 }

@@ -4,6 +4,8 @@ import type { ClusterMember } from "../../generated/ClusterMember";
 import type { ClusterPick } from "../../generated/ClusterPick";
 import type { SpecialCluster } from "../../generated/SpecialCluster";
 import type { PickSummary } from "../../generated/PickSummary";
+import type { SpecialLayout } from "../../generated/SpecialLayout";
+import type { SpecialPick } from "../../generated/SpecialPick";
 import { msg } from "../../lib/i18n";
 import { detail } from "./common";
 
@@ -86,3 +88,28 @@ export function arrangement(
 export function starType(key: string, usual = true): StarType {
   return { key, name: `Named ${key}`, usual, effects: false };
 }
+
+/** The special system `key`, not in the galaxy, of no DLC and from no mod. */
+export const specialPick = (
+  key: string,
+  label: string,
+  extra: Partial<SpecialLayout> = {},
+  card: Partial<PickSummary> = {},
+  varies = false,
+): SpecialPick => ({
+  layout: {
+    key,
+    label: detail(label),
+    unique: false,
+    capped: false,
+    in_galaxy: 0,
+    dlc: null,
+    group: null,
+    ...extra,
+  },
+  summary: pickSummary({
+    ...(extra.capped ? { max_instances: 1, in_galaxy: extra.in_galaxy } : {}),
+    ...card,
+  }),
+  varies,
+});
