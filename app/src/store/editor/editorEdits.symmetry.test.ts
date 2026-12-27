@@ -20,7 +20,7 @@ import {
   sym,
 } from "../symmetryFixture";
 import { addSystemAt } from "./systemAddEdits";
-import { described } from "../../test/builders";
+import { described, placedNode } from "../../test/builders";
 import { askedTexts } from "../../test/questions";
 
 beforeEach(openPlaced);
@@ -113,6 +113,54 @@ describe("adding a system under symmetry", () => {
         },
       ],
     });
+  });
+
+  it("joins each copy to the systems near it as one alone, however close another copy stands to its own", async () => {
+    sym({ kind: "rotate", n: 3 });
+    // The images of (0, 600) are (-519.6, -300) and (519.6, -300), the first 12 from a system.
+    useGalaxyStore.getState().applyDelta({
+      systems: [
+        placedNode(30, 0, 645),
+        placedNode(31, 50, 600),
+        placedNode(32, -519.6, -312),
+        placedNode(33, 579.6, -300),
+      ],
+    });
+    await addSystemAt(0, 600, null, null, true);
+    const op = sent();
+    if (op.type !== "Batch") throw new Error(op.type);
+    const [first, second, third] = [34, 35, 36];
+    expect(op.ops[1]).toEqual({
+      type: "AddLanePairs",
+      lanes: [
+        { a: first, b: 30, bridge: false },
+        { a: first, b: 31, bridge: false },
+        { a: second, b: 32, bridge: false },
+        { a: third, b: 33, bridge: false },
+      ],
+    });
+    expect(op.description).toEqual(described("Added 3 systems and 4 lanes"));
+  });
+
+  it("leaves out a copy that would stand on another system or too near it, and says so", async () => {
+    useGalaxyStore.getState().applyDelta({
+      systems: [placedNode(30, -60, 150.3), placedNode(31, -150, -66)],
+    });
+    sym(QUARTER);
+    await addSystemAt(150, 60, "init_twin");
+    const twin = { initializer: "init_twin" };
+    expect(sent()).toMatchObject({
+      ops: [{ systems: [added(32, 150, 60, twin), added(33, 60, -150, twin)] }],
+    });
+    expect(useFileSessionStore.getState().notice).toBe(
+      "2 copies are left out because they have no room.",
+    );
+  });
+
+  it("says nothing where every copy is added, though none has a system there yet", async () => {
+    sym(QUARTER);
+    await addSystemAt(200, 100, null, null, true);
+    expect(useFileSessionStore.getState().notice).toBeNull();
   });
 
   it("gives each Paint a Galaxy copy a seat of its own id", async () => {

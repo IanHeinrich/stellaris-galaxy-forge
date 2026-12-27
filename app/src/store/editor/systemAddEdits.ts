@@ -6,21 +6,13 @@ import type { SystemPick } from "../../generated/SystemPick";
 import { addSystemRefusal, type AddRefusal } from "../../lib/addSystem";
 import type { Pair } from "../../lib/geometry/pairs";
 import type { Pt } from "../../lib/geometry/pt";
-import { SegmentIndex } from "../../lib/geometry/segments";
-import type { Symmetry } from "../../lib/geometry/symmetry";
-import { insideExtent } from "../../lib/guides";
 import { msg, t } from "../../lib/i18n/index";
-import { blockerWithin } from "../../lib/placement/ground";
 import { provisionalId } from "../../lib/placement/lanes";
-import { placementBounds, type PlacementBounds } from "../../lib/placement/rules";
-import { symmetricCopies } from "../../lib/placement/symmetricCopies";
 import { newSeed } from "../../lib/random";
-import type { SpatialGrid } from "../../lib/spatialGrid";
 import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
 import type { NewSystems } from "../../lib/specialPicks";
 import {
   applyOp,
-  applySymmetric,
   nearestSystem,
   runEdit,
   selectAdded,
@@ -31,10 +23,10 @@ import {
 import { canEdit, getPaintLayer, useCanEdit, useFileSessionStore } from "../fileSessionStore";
 import { systemNameOf, useGalaxyStore, type Systems } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
-import { specialLinksNow } from "../galaxy/specialLinks";
-import { useToolStore } from "../toolStore";
+import { linksOfEach, specialLinksNow } from "../galaxy/specialLinks";
+import { joinedOp } from "./joinedOp";
 import { rolledArgs } from "./placeSystems";
-import { placementBoundsNow } from "./toolStore.shape";
+import { repeatedNow } from "./repeats";
 
 /**
  * What a refusal at a spot reads: the open save, whether game data is loaded and the galaxy, and
@@ -96,66 +88,7 @@ export function useAddSystemRefusal(x: number, y: number): AddRefusal | null {
 
 /** The existing systems a new system at (x, y) is joined to as the galaxy stands, or none without `join`. */
 function linksAt(x: number, y: number, join: boolean): number[] {
-  const here = { places: [{ x, y, star_class: null, refused: null }], lanes: [] };
-  return specialLinksNow(join ? here : null).map(([, system]) => system);
-}
-
-/** Where a system goes under the global symmetry, and how many of its copies had no room. */
-interface Repeats {
-  points: Pt[];
-  leftOut: number;
-}
-
-/**
- * Where a new system at (x, y) goes under `symmetry`: there first, then at each image a shape
- * could place a point at, inside the edge and clear of every other system by the gap.
- */
-function repeatedAt(
-  x: number,
-  y: number,
-  symmetry: Symmetry,
-  grid: SpatialGrid | null,
-  { edge, gap }: PlacementBounds,
-): Repeats {
-  const [asked, ...images] = symmetricCopies([{ x, y }], symmetry, grid ?? undefined).points;
-  const placed = [asked];
-  for (const p of images) {
-    if (edge !== null && !insideExtent(edge, p)) continue;
-    if (grid !== null && blockerWithin(grid, p, gap) !== null) continue;
-    if (placed.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < gap)) continue;
-    placed.push(p);
-  }
-  return { points: placed, leftOut: 1 + images.length - placed.length };
-}
-
-/** What the global symmetry makes of a system added at (x, y): how many, itself included. */
-export function useRepeats(x: number, y: number): { placed: number; leftOut: number } {
-  const symmetry = useToolStore((s) => s.symmetry);
-  const grid = useGalaxyStore((s) => s.grid);
-  const capabilities = useFileSessionStore((s) => s.capabilities);
-  const radius = useGalaxyStore((s) => s.galaxy?.galaxy_radius ?? 0);
-  const bounds = placementBounds(capabilities, radius);
-  const { points, leftOut } = repeatedAt(x, y, symmetry, grid, bounds);
-  return { placed: points.length, leftOut };
-}
-
-/** `repeatedAt` as the open document and the tools stand. */
-function repeatedNow(x: number, y: number): Repeats {
-  const { grid } = useGalaxyStore.getState();
-  return repeatedAt(x, y, useToolStore.getState().symmetry, grid, placementBoundsNow());
-}
-
-/**
- * The lanes joining each of `points`, new systems, to the systems near it as `linksAt` joins one
- * alone; one that would cross a lane of a point before it is left out.
- */
-function linksOfEach(points: readonly Pt[]): Pair[] {
-  const laid = new SegmentIndex();
-  return points.flatMap((p, i) => {
-    const links = linksAt(p.x, p.y, true).filter((id) => !laid.crosses(p, systems().get(id)!));
-    for (const id of links) laid.add(p, systems().get(id)!);
-    return links.map((id): Pair => [provisionalId(i), id]);
-  });
+  return join ? linksOfEach([{ x, y }]).map(([, system]) => system) : [];
 }
 
 /**
@@ -169,7 +102,8 @@ function repeatedAdd(
   join: boolean,
 ): ipc.RandomSystems | null {
   if (points.length === 1) return null;
-  const pairs = join ? linksOfEach(points) : [];
+  const links = join ? linksOfEach(points) : [];
+  const pairs = links.map(([i, system]): Pair => [provisionalId(i), system]);
   const edit = msg("ops.added", { what: msg("counts.system", { n: points.length }) });
   const lanes = msg("counts.lane", { n: pairs.length });
   const description = pairs.length === 0 ? edit : msg("ops.and_lanes", { edit, lanes });
@@ -181,6 +115,11 @@ function rerollPick(starClass: string | null | undefined): SystemPick {
   if (starClass === null) return { kind: "random" };
   if (starClass === undefined) return { kind: "same" };
   return { kind: "class", star_class: starClass };
+}
+
+/** What the status bar says of the copies symmetry left out of an add; null for none. */
+function leftOutNotice(n: number): string | null {
+  return n === 0 ? null : t("fields.add_system.symmetry_left_out", { n });
 }
 
 /** What goes with an edit adding a system at a spot: the spot's refusal, and the system it adds selected. */
@@ -214,34 +153,44 @@ async function addRepeated(
     },
     {
       ...spot(x, y),
-      notice: () =>
-        leftOut === 0 ? null : t("fields.add_system.symmetry_left_out", { n: leftOut }),
+      notice: () => leftOutNotice(leftOut),
     },
   );
   return added !== null;
 }
 
-/** Adds a system at a world point, with the initializer it spawns from, and selects it. */
+/**
+ * Adds a system at a world point, with the initializer it spawns from, and selects it. With
+ * `join`, it and its copies are joined to the systems near them.
+ */
 export function addSystemAt(
   x: number,
   y: number,
   initializer: string | null = null,
   spawnWeight: number | null = null,
+  join = false,
 ): Promise<boolean> {
   // Under the Paint a Galaxy profile the weight is the site's script, keyed to the id the core will give.
   const paint = getPaintLayer() && spawnWeight !== null;
-  return applySymmetric(
-    () => ({
-      type: "AddSystem",
-      system: null,
-      x,
-      y,
-      name: null,
-      initializer,
-      spawn_weight: paint ? null : spawnWeight,
-      spawn_script: paint ? enabledScriptFor(nextSystemId(systems().values())) : null,
-    }),
-    { select: selectAdded(x, y) },
+  let leftOut = 0;
+  return applyOp(
+    () => {
+      leftOut = repeatedNow(x, y).leftOut;
+      return joinedOp(
+        {
+          type: "AddSystem",
+          system: null,
+          x,
+          y,
+          name: null,
+          initializer,
+          spawn_weight: paint ? null : spawnWeight,
+          spawn_script: paint ? enabledScriptFor(nextSystemId(systems().values())) : null,
+        },
+        join,
+      );
+    },
+    { select: selectAdded(x, y), notice: () => leftOutNotice(leftOut) },
   );
 }
 

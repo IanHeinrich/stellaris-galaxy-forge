@@ -43,9 +43,11 @@ function RangeNote({
   const min = shownNumber(range.min, decimals);
   return (
     <span ref={ref} id={id} className="number-field-note warn" role="alert">
-      {range.max === undefined
-        ? t("chrome.number_field.at_least", { min })
-        : t("chrome.number_field.between", { min, max: shownNumber(range.max, decimals) })}
+      {range.rule !== undefined
+        ? t(range.rule.refusal)
+        : range.max === undefined
+          ? t("chrome.number_field.at_least", { min })
+          : t("chrome.number_field.between", { min, max: shownNumber(range.max, decimals) })}
     </span>
   );
 }

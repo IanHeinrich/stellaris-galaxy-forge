@@ -61,7 +61,7 @@ An initializer is a definition, from the game or a mod, of what a
 system spawns: its star, its planets and anything else the game places
 there. You can give a system any initializer from the game or your
 mods. The initializer browser shows the file each one comes from, under
-Source. You can't edit or save initializers yet. See [Initializers](../scenario/initializers.md).
+its script name. You can't edit or save initializers yet. See [Initializers](../scenario/initializers.md).
 
 ## Can I save a system I edited as an initializer?
 

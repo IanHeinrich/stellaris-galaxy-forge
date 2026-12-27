@@ -5,7 +5,7 @@ import { crisisVariantKeys } from "../../lib/details/starClass";
 import { gameStarSets, specialStars } from "../../lib/multiStar";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { StarRowIcon } from "../StarIcon";
+import { OneStarIcon } from "../StarIcon";
 import { useSingleStarClasses } from "../useSingleStarClasses";
 import { useTextureUrl } from "../useTextureUrl";
 
@@ -60,7 +60,11 @@ function useIconStars(entry: AddEntry): { view: StarClassView | undefined; stars
 
 /** A system's star as the galaxy map shows it, or its stars; a cluster's is its home's. */
 export function SystemIcon({ entry }: { entry: AddEntry }) {
-  const { view, stars } = useIconStars(entry);
+  return <StarsIcon {...useIconStars(entry)} />;
+}
+
+/** The star class `view` as the galaxy map shows it, or its `stars` where there are several. */
+export function StarsIcon({ view, stars }: { view: StarClassView | undefined; stars: string[] }) {
   const singles = useSingleStarClasses();
   const places = clusterOffsets(stars.length);
   const each = stars.map((star) => singles.get(star));
@@ -76,7 +80,7 @@ export function SystemIcon({ entry }: { entry: AddEntry }) {
               size={diameter * FOOTPRINT_PX}
             />
           ))
-        : view && <StarRowIcon view={view} />}
+        : view && <OneStarIcon view={view} usual={singles.get(view.planet_keys[0])} />}
     </span>
   );
 }

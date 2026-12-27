@@ -181,14 +181,18 @@ export interface PickKnown {
   storyAt?: string;
   /** Whether the pick is a layout or a cluster, whose count says it is there; a star's is of its class. */
   layout?: boolean;
+  /** How many of the systems that have it are the ones being changed, which are no reason not to. */
+  own?: number;
 }
 
 /**
  * What the galaxy has of a pick; null where there is nothing to say, or its event chain's line says
- * it. The count of a pick with no limit speaks of it only for a `layout`.
+ * it. The count of a pick with no limit speaks of it only for a `layout`, and `own` of the systems
+ * counted aren't spoken of.
  */
-function galaxyNote(summary: PickSummary, layout: boolean): PickCardCopy["unique"] {
-  const here = summary.in_galaxy ?? 0;
+function galaxyNote(summary: PickSummary, layout: boolean, own: number): PickCardCopy["unique"] {
+  const here = (summary.in_galaxy ?? 0) - own;
+  if (own > 0 && here <= 0) return null;
   const cap = summary.max_instances;
   const kept = (summary.story_kept ?? null) !== null;
   if (cap === null) {
@@ -211,7 +215,7 @@ export function pickCard(
   summary: PickSummary,
   name: string | ClusterName,
   how: LayoutAdd = BUILT_WITH_EXTRAS,
-  { planets = [], storyAt, layout = false }: PickKnown = {},
+  { planets = [], storyAt, layout = false, own = 0 }: PickKnown = {},
 ): PickCardCopy {
   const lines: CardLine[] = [];
   const add = (label: string, text: string) => {
@@ -246,7 +250,7 @@ export function pickCard(
   }
   if (summary.dlc) add(t("edits.pick_card.dlc"), summary.dlc.name);
   const kept = (summary.story_kept ?? null) !== null;
-  const unique = galaxyNote(summary, layout);
+  const unique = galaxyNote(summary, layout, own);
   const storyKept = !kept
     ? null
     : storyAt !== undefined

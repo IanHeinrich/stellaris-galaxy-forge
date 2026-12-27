@@ -6,6 +6,7 @@
 //! (`create_fe_citadel = yes`). Anything else an effect hides (`spawn_dreadnought = yes`) is
 //! not resolved, so a system shows what its initializer file writes out and little more.
 
+mod example;
 mod save;
 
 use std::convert::Infallible;
@@ -102,7 +103,7 @@ impl From<ClassRollsError> for SgfError {
 }
 
 /// The classes an empire at the root of the initializer tree decides.
-const IDEAL: [&str; 3] = [
+pub(crate) const IDEAL: [&str; 3] = [
     "ideal_planet_class",
     "ideal_design_class",
     "random_non_ideal",
@@ -145,6 +146,16 @@ impl GameData {
         effect: &[placed::Placed],
     ) -> Option<SystemDetails> {
         let init = self.initializers.get(key)?;
+        Some(self.details_of(id, init, owners, effect))
+    }
+
+    fn details_of(
+        &self,
+        id: u32,
+        init: &Initializer,
+        owners: Option<&ScenarioOwners>,
+        effect: &[placed::Placed],
+    ) -> SystemDetails {
         let Bodies {
             mut planets,
             sites,
@@ -184,7 +195,7 @@ impl GameData {
             .extend(effect.iter().filter_map(effect_ambient_object));
         spawn.modifiers = effect.iter().filter_map(effect_modifier).collect();
         let resources = system_resources(planets.iter().filter(|p| certain(p)));
-        Some(SystemDetails {
+        SystemDetails {
             id,
             resources,
             planets,
@@ -200,7 +211,7 @@ impl GameData {
             wormholes: Vec::new(),
             orbit_lines: Vec::new(),
             spawn: Some(spawn),
-        })
+        }
     }
 
     /// What `init` states of its system beyond a save's fields, `ambient_objects` those its
