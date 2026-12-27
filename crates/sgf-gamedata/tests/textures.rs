@@ -87,6 +87,8 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "sprite:GFX_planet_type#4",
         "empire_flag:00_solid.dds:human/flag_human_9.dds:blue,black,null,null",
         "empire_flag:00_solid.dds::blue,black,null,null",
+        "empire_flag:00_solid.dds:human/flag_human_9.dds:blue,black,null,null:px420",
+        "empire_flag:00_solid.dds::blue,black,null,null:px420",
         "planet_disc:pc_continental",
         "planet_disc_shattered:pc_shattered:42",
         "planet_model:ocean_paradise_planet_01_entity",
@@ -142,6 +144,10 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "sprite:GFX_x#0",
         "sprite:GFX_x#four",
         "empire_flag:bg.dds:human/x.dds:blue,black",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:px0",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:420",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:px420:px420",
+        "empire_flag:bg.dds:human/x.dds:px420",
         "planet:pc_desert",
         "planet_disc:",
         "planet_disc:pc/x",
@@ -384,6 +390,75 @@ fn a_flag_colour_of_six_bytes_but_not_six_hex_digits_is_unknown() {
     );
 }
 
+/// The background's red channel takes the first colour and its green the second, so a background
+/// of a red pixel among green ones shows where it lies.
+#[test]
+fn a_flag_with_a_size_is_the_large_one_scaled_to_it() {
+    let solid = |colour: [u8; 4]| common::dds(4, &[vec![colour; 16]]);
+    let split = |side: usize| {
+        let row = |x: usize| {
+            if x < side / 2 {
+                [255, 0, 0, 255]
+            } else {
+                [0, 255, 0, 255]
+            }
+        };
+        let texels = (0..side * side).map(|i| row(i % side)).collect();
+        common::dds(side as u32, &[texels])
+    };
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/defines/00_fx.txt", Vec::new()),
+        ("flags/backgrounds/bg.dds", split(256)),
+        ("flags/human/x.dds", solid([255, 255, 255, 255])),
+        (
+            "gfx/interface/flags/empire_flag_64_mask.dds",
+            solid([0, 0, 0, 255]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_64_frame.dds",
+            solid([0, 0, 0, 0]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_200_mask.dds",
+            solid([0, 0, 0, 255]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_200_frame.dds",
+            solid([0, 0, 0, 0]),
+        ),
+    ]);
+    let (_cache, textures) = common::temp_textures();
+    let key = "empire_flag:bg.dds:human/x.dds:#0000ff,#ff0000,null,null";
+    let (white, blue, red) = ([255; 4], [0, 0, 255, 255], [255, 0, 0, 255]);
+
+    let sized = decode(&gd, &textures, &format!("{key}:px424"));
+    assert_eq!(sized.dimensions(), (424, 424));
+    // The emblem is at (41, 41), 130 wide, in a flag 212 wide.
+    for (at, colour) in [
+        ((81, 212), blue),
+        ((82, 212), white),
+        ((341, 212), white),
+        ((342, 212), red),
+        ((230, 81), red),
+        ((230, 82), white),
+        ((230, 341), white),
+        ((230, 342), red),
+        ((200, 40), blue),
+        ((224, 40), red),
+    ] {
+        assert_eq!(sized.get_pixel(at.0, at.1).0, colour, "{at:?}");
+    }
+
+    let plain = decode(&gd, &textures, key);
+    assert_eq!(
+        plain.dimensions(),
+        (4, 4),
+        "as large as the small flag's frame"
+    );
+    let cached = fs::read_dir(textures.cache_dir()).unwrap().count();
+    assert_eq!(cached, 2, "each size keeps a picture of its own");
+}
+
 #[test]
 fn second_call_is_served_from_the_cache_file() {
     let gd = common::cached_fixture();
@@ -529,6 +604,17 @@ fn install_empire_flag_composes() {
         "empire_flag:diagonal.dds:human/flag_human_9.dds:#ff0000,#00ff00,null,null",
     );
     assert!(hex.error.is_none(), "{hex:?}");
+
+    let png = gd
+        .texture_png(&textures, &format!("{key}:px420"))
+        .unwrap_or_else(|e| panic!("{key}: {e}"));
+    let large = image::load_from_memory(&png).unwrap();
+    assert_eq!(large.dimensions(), (420, 420));
+    assert_eq!(large.get_pixel(0, 0).0[3], 0, "corner is outside the mask");
+    // The mask of the game's large flag runs from (22, 9) to (190, 202) of 212.
+    for (x, y) in [(60, 210), (210, 24), (360, 210), (210, 394)] {
+        assert_eq!(large.get_pixel(x, y).0[3], 255, "({x}, {y})");
+    }
 
     let key = "empire_flag:00_solid.dds::blue,black,null,null";
     let png = gd

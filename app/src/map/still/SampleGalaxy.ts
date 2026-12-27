@@ -6,6 +6,7 @@ import type { Pt } from "../../lib/geometry/pt";
 import type { Segment } from "../../lib/geometry/segments";
 import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
 import { SpatialGrid } from "../../lib/spatialGrid";
+import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { ACCENT_COLOR } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
 import { Camera } from "../Camera";
@@ -55,6 +56,8 @@ export interface GalaxySample {
   /** The world point in the middle, and the pixels to a world unit. */
   readonly centre: Pt;
   readonly scale: number;
+  /** The world units across that a frame too narrow for them at `scale` shows smaller instead. */
+  readonly across?: number;
 }
 
 const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
@@ -109,6 +112,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
   private readonly planned = new Graphics();
   private readonly marks = new Graphics({ label: "newSystems" });
   private readonly spots = new Graphics({ label: "spots" });
+  /** The empires' names and emblems, over every layer. */
+  private readonly names = new Container({ label: "names" });
   private readonly layers: { id: SampleLayerId; layer: MapLayer }[];
   private shown: StillFrame | null = null;
   private due = false;
@@ -120,7 +125,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       if (id === "systems") this.root.addChild(this.planned, this.marks);
       this.root.addChild(layer.container);
     }
-    for (const { layer } of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
+    for (const { layer } of this.layers) if (layer.overlay) this.names.addChild(layer.overlay);
+    this.root.addChild(this.names);
     this.root.addChild(this.spots);
     // After the layers' own, which dress their systems in the art that landed.
     onTextures(() => this.drawSoon());
@@ -130,7 +136,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     this.shown = frame;
     const { cam } = this;
     cam.setViewport(frame.width, frame.height);
-    cam.easeTo(sample.centre.x, sample.centre.y, sample.scale, 0);
+    const { centre, scale, across } = sample;
+    const fitted = across === undefined ? scale : Math.min(scale, frame.width / across);
+    cam.easeTo(centre.x, centre.y, fitted, 0);
     const ctx = sampleContext(sample);
     for (const { id, layer } of this.layers) {
       const asked = sample.layers.includes(id);
@@ -141,6 +149,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       layer.rebuild(ctx);
       layer.onViewport(cam, ctx);
     }
+    // The map fades them out over a moment, which a still would catch halfway.
+    this.names.visible = cam.scale < EMPIRE_LABEL_MAX_SCALE;
     const px = 1 / cam.scale;
     this.planned.clear();
     for (const { a, b } of sample.planned) {

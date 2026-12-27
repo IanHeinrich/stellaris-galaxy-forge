@@ -1,82 +1,83 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { firstTextureUrl, onTextures } from "../../../lib/visual/textures";
 import { useT } from "../../../store/app/languageStore";
 import { BuilderChoice } from "../../browseDialog/BuilderDialog";
-import { columnsOf, groupedGridStep } from "../../gridKeys";
 import { ENTER } from "../../keys";
 import { FilterField, Icon } from "../../parts";
 import { useFirstMakeable } from "../../useTextureUrl";
+import { TileList, type ListTile } from "./TileList";
 import "../../panels.css";
 import "./builders.css";
 
 /** One choice of a pane: its small picture over its name. */
-export interface Tile {
-  key: string;
-  label: string;
-  /** The heading it is under, the same for every tile of a run. */
-  group?: string;
+export interface Tile extends ListTile {
   /** Its picture's texture keys, the first that renders shown. */
   art: readonly string[];
 }
 
-interface TileRun {
-  group: string | undefined;
-  items: Tile[];
-}
-
-/** The small picture of a tile: the first of `keys` that can be made, asked for in turn. */
+/**
+ * The small picture of a tile: the first of `keys` that can be made, asked for in turn. The one
+ * shown before it stays up until it lands.
+ */
 function Thumb({ keys }: { keys: readonly string[] }) {
   const t = useT();
   const at = useFirstMakeable(keys);
-  if (at < 0) return <span className="look-thumb none muted">{t("entity.look.no_picture")}</span>;
-  return <Icon className="look-thumb" keys={[keys[at]]} lazy />;
-}
-
-/** `tiles` in runs of one heading each. */
-function runsOf(tiles: readonly Tile[]): TileRun[] {
-  const runs: TileRun[] = [];
-  for (const tile of tiles) {
-    const last = runs[runs.length - 1];
-    if (last !== undefined && last.group === tile.group) last.items.push(tile);
-    else runs.push({ group: tile.group, items: [tile] });
+  const key = at < 0 ? null : keys[at];
+  const hasLanded = () => key !== null && firstTextureUrl([key]) !== undefined;
+  const landed = useSyncExternalStore(onTextures, hasLanded, hasLanded);
+  const [last, setLast] = useState(key);
+  if ((landed || key === null) && last !== key) setLast(key);
+  if (key === null) {
+    return <span className="look-thumb none muted">{t("entity.look.no_picture")}</span>;
   }
-  return runs;
+  const shown = landed || last === null || last === key ? [key] : [last, key];
+  return <Icon className="look-thumb" keys={shown} lazy />;
 }
 
 /**
- * A builder's choice made by eye: every tile whose name matches the search, under its heading. A
- * press or an arrow key chooses, and Enter presses the window's button. `name` is what is chosen.
+ * A builder's choice made by eye: every tile whose name matches the search, under its heading.
+ * `name` is what is chosen.
  */
 export function TilePane({
   label,
   search,
+  beside,
   name,
   className,
   tiles,
   chosen,
+  captions,
   note,
   onChoose,
 }: {
   label: string;
   /** The search field's words. */
   search: string;
+  /** What stands beside the search field, such as another way to narrow the tiles. */
+  beside?: ReactNode;
   name: string;
   /** Sets the tiles' width and their pictures' size. */
   className: string;
   tiles: readonly Tile[];
   chosen: string;
+  /** Whether each tile has its name under it. */
+  captions?: boolean;
   /** What stands over the tiles while there are more to read. */
-  note: ReactNode;
+  note?: ReactNode;
   onChoose: (key: string) => void;
 }) {
   const t = useT();
-  const id = useId();
   const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const words = query.trim().toLowerCase();
   const shown = tiles.filter((tile) => tile.label.toLowerCase().includes(words));
-  const runs = runsOf(shown);
-  const inView = shown.some((tile) => tile.key === chosen);
-  const tileId = (key: string) => `${id}-tile-${key}`;
 
   // Scrolls the pane alone: where the panes scroll as one column, that starts at its top.
   useEffect(() => {
@@ -93,59 +94,24 @@ export function TilePane({
     e.preventDefault();
     if (shown.length > 0) list.current?.focus();
   };
-  const onListKey = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key === ENTER) {
-      if (!e.repeat) e.currentTarget.closest("form")?.requestSubmit();
-    } else {
-      const row = list.current?.querySelector<HTMLElement>(".look-tiles");
-      const from = inView ? chosen : (shown[0]?.key ?? "");
-      const step = groupedGridStep(runs, from, e.key, row ? columnsOf(row) : 1);
-      if (step === null) return;
-      const to = inView ? step : from;
-      onChoose(to);
-      document.getElementById(tileId(to))?.scrollIntoView({ block: "nearest" });
-    }
-    e.preventDefault();
-    e.stopPropagation();
-  };
 
   return (
     <div className={`look-pane ${className}`}>
       <BuilderChoice heading={t("entity.look.chosen", { part: label, name })}>
-        <FilterField label={search} value={query} onChange={setQuery} onKeyDown={onSearchKey} />
-        <div className="look-note">{note}</div>
-        <div
-          ref={list}
-          className="look-list"
-          role="listbox"
-          aria-label={label}
-          aria-activedescendant={inView ? tileId(chosen) : undefined}
-          tabIndex={0}
-          onKeyDown={onListKey}
-        >
-          {shown.length === 0 && <div className="muted">{t("browser.dialog.no_matches")}</div>}
-          {runs.map(({ group, items }) => (
-            <div key={items[0].key} role="group" aria-label={group ?? label}>
-              {group !== undefined && <div className="look-group muted">{group}</div>}
-              <ul className="look-tiles" role="presentation">
-                {items.map((tile) => (
-                  <li
-                    key={tile.key}
-                    id={tileId(tile.key)}
-                    role="option"
-                    className="look-tile listbox-option"
-                    aria-selected={tile.key === chosen}
-                    title={tile.label}
-                    onClick={() => onChoose(tile.key)}
-                  >
-                    <Thumb key={tile.art.join(" ")} keys={tile.art} />
-                    <span className="look-caption">{tile.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="look-find">
+          <FilterField label={search} value={query} onChange={setQuery} onKeyDown={onSearchKey} />
+          {beside}
         </div>
+        <div className="look-note">{note}</div>
+        <TileList
+          ref={list}
+          label={label}
+          tiles={shown}
+          chosen={chosen}
+          captions={captions}
+          picture={({ art }) => <Thumb keys={art} />}
+          onChoose={onChoose}
+        />
       </BuilderChoice>
     </div>
   );

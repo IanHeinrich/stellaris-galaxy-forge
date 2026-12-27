@@ -11,6 +11,7 @@ import { useMegastructureAddStore } from "../../store/megastructures/megastructu
 import { useBugReportStore } from "../../store/app/bugReportStore";
 import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
+import { useEmpireLookStore } from "../../store/pickers/empireLookStore";
 import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
@@ -25,6 +26,7 @@ import { InitializerBrowser } from "../initializers/Browser";
 import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { EmpireLookWindow } from "./builders/EmpireLookWindow";
 import { LookWindow } from "./builders/LookWindow";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
@@ -149,6 +151,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: LookWindow,
     useOpen: () => usePlanetLookStore((s) => s.planet),
     close: () => usePlanetLookStore.getState().close(),
+  },
+  {
+    Shown: EmpireLookWindow,
+    useOpen: () => useEmpireLookStore((s) => s.country),
+    close: () => useEmpireLookStore.getState().close(),
   },
   {
     Shown: AddSystemWindow,
