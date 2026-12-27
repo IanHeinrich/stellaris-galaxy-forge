@@ -4,6 +4,7 @@ import { BuilderChoice } from "../../browseDialog/BuilderDialog";
 import { columnsOf, groupedGridStep } from "../../gridKeys";
 import { ENTER } from "../../keys";
 import { FilterField, Icon } from "../../parts";
+import { useFirstMakeable } from "../../useTextureUrl";
 import "../../panels.css";
 import "./builders.css";
 
@@ -20,6 +21,12 @@ export interface Tile {
 interface TileRun {
   group: string | undefined;
   items: Tile[];
+}
+
+/** The small picture of a tile: the first of `keys` that can be made, asked for in turn. */
+function Thumb({ keys }: { keys: readonly string[] }) {
+  const at = useFirstMakeable(keys);
+  return <Icon className="look-thumb" keys={at < 0 ? [] : [keys[at]]} lazy />;
 }
 
 /** `tiles` in runs of one heading each. */
@@ -129,7 +136,7 @@ export function TilePane({
                     title={tile.label}
                     onClick={() => onChoose(tile.key)}
                   >
-                    <Icon key={tile.art.join(" ")} className="look-thumb" keys={tile.art} lazy />
+                    <Thumb key={tile.art.join(" ")} keys={tile.art} />
                     <span className="look-caption">{tile.label}</span>
                   </li>
                 ))}

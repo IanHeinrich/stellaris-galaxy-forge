@@ -2,7 +2,13 @@ import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import type { PlanetLook } from "../../../lib/details/picker";
 import { bodyModelKey } from "../../../lib/megastructures/structures";
-import { planetIconKeys, planetLook, type BodyLook } from "../../../map/system/look";
+import {
+  drawnFrom,
+  planetIconKeys,
+  planetLook,
+  type ArtStep,
+  type BodyLook,
+} from "../../../map/system/look";
 
 /** What a planet's pictures read of it besides its look: its class and what is its own. */
 export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "culture">;
@@ -10,10 +16,10 @@ export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "cultur
 /** Which parts of its look a planet can take. */
 export type LookParts = Readonly<Record<keyof PlanetLook, boolean>>;
 
-/** A picture of a planet. */
+/** A large picture, of a planet or its landscape. */
 export interface PlanetPicture {
-  /** Its texture keys, the first that renders shown. */
-  keys: readonly string[];
+  /** Its texture key. */
+  key: string;
   /** The planet is in the middle with room for a ring about it, where any other fills its picture. */
   framed: boolean;
   /** It has a ring that its texture doesn't show. */
@@ -36,49 +42,51 @@ function drawnAs(
   return planetLook(planet.class, view, { id, entity, model, bodyModel });
 }
 
-/**
- * The texture keys `look` is drawn from, a built world's model at most `px` pixels along its longer
- * side. A `model` chosen shows as itself or not at all, and the class's own falls back on its icon.
- * On a built world a planet's surface comes first, as its model bakes to an empty picture.
- */
-function keysOf(
-  look: BodyLook,
-  view: PlanetClassView | undefined,
-  model: string | null,
-  px: number,
-): string[] {
-  const icon = model === null ? planetIconKeys(view).large : [];
-  if (look.model === null) return [...look.surfaceKeys.slice(0, 1), ...icon];
-  const surface = model === null ? [] : [`planet_model:${model}`];
-  return [...surface, `${look.model}:px${px}`, ...icon];
-}
+/** The keys of a class's icon, for a planet with no `model` chosen, which shows as itself or not. */
+const iconOf = (view: PlanetClassView | undefined, model: string | null): readonly string[] =>
+  model === null ? planetIconKeys(view).large : [];
 
-/** The small picture of `planet` with `model`, or its class's own where it is null. */
+/** What a planet is drawn from as the system view draws it, a chosen `model` with no class behind it. */
+const stepsOf = (look: BodyLook, model: string | null): readonly ArtStep[] =>
+  drawnFrom(look).filter(({ of }) => model === null || of !== "class");
+
+/**
+ * The texture keys of the small picture of `planet` with `model`, or its class's own where it is
+ * null: the first that can be made is shown.
+ */
 export function modelThumb(
   planet: LookPlanet,
   view: PlanetClassView | undefined,
   model: string | null,
 ): readonly string[] {
-  return keysOf(drawnAs(planet, view, model), view, model, MODEL_THUMB_PX);
+  const look = drawnAs(planet, view, model);
+  const art = stepsOf(look, model).map(({ key, of }) =>
+    of === "model" ? `${key}:px${MODEL_THUMB_PX}` : key,
+  );
+  return [...art, ...iconOf(view, model)];
 }
 
-/** The large picture of `planet` with `look`: a disc in its class's atmosphere, or its model. */
-export function planetPicture(
+/**
+ * The large pictures of `planet` with `look`, the first that can be made shown: a built world's
+ * model, a disc in its class's atmosphere, then its icon.
+ */
+export function planetPictures(
   planet: LookPlanet,
   view: PlanetClassView | undefined,
   { model, ring }: Pick<PlanetLook, "model" | "ring">,
-): PlanetPicture {
+): readonly PlanetPicture[] {
   const look = drawnAs(planet, view, model);
-  if (look.model === null && !look.shattered && look.surfaceKeys.length > 0) {
-    const dress = `${ring ? ":ring" : ""}:haze:${planet.class}:px${PLANET_PX}`;
-    return { keys: [`${look.surfaceKeys[0]}${dress}`], framed: true, ring: false };
-  }
-  const keys = keysOf(look, view, model, PLANET_PX);
-  // The system view draws a model alone, with no ring about it.
-  return { keys, framed: false, ring: ring && look.model === null };
+  const dress = `${ring ? ":ring" : ""}:haze:${planet.class}:px${PLANET_PX}`;
+  const pictures = stepsOf(look, model).map(({ key, of }): PlanetPicture => {
+    // The system view draws a model alone, with no ring about it.
+    if (of === "model") return { key: `${key}:px${PLANET_PX}`, framed: false, ring: false };
+    if (of === "class" && look.shattered) return { key, framed: false, ring };
+    return { key: `${key}${dress}`, framed: true, ring: false };
+  });
+  return [...pictures, ...iconOf(view, model).map((key) => ({ key, framed: false, ring }))];
 }
 
 /** The large picture of the landscape whose small one is `art`. */
-export function landscapePicture(art: string): string {
-  return `${art}:px${LANDSCAPE_PX}`;
+export function landscapePicture(art: string): PlanetPicture {
+  return { key: `${art}:px${LANDSCAPE_PX}`, framed: false, ring: false };
 }

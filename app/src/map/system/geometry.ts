@@ -11,7 +11,7 @@ import { dashedCircle } from "../layers/dashes";
 import { markerScale } from "../layers/MapLayer";
 import type { SceneBody } from "./bodies";
 import type { Exit } from "./context";
-import type { BodyLook } from "./look";
+import { drawnFrom, type ArtStep, type BodyLook, type DrawnArt } from "./look";
 
 /** The smallest a body's disc radius is drawn, in screen pixels, before the marker factor. */
 const BODY_FLOOR_PX = 3;
@@ -182,14 +182,37 @@ export function dressModelSprite(
   );
 }
 
-/** Half the longer side of the landed model sprite `key`, in save units; null until it lands. */
-export function modelRadius(key: string): number | null {
-  return landedModel(key, 1)?.radius ?? null;
+/** What of a body's look says how far it is drawn. */
+export type DrawnLook = Pick<BodyLook, "flat"> & DrawnArt;
+
+/** The first of what a body is drawn from that is not known to fail, where that is `of` it. */
+function stepOf(look: DrawnArt, of: ArtStep["of"]): string | null {
+  const step = drawnFrom(look).find(({ key }) => getTexture(key) !== null);
+  return step?.of === of ? step.key : null;
+}
+
+/** The landed surface of the model a body names, where it is drawn from that; null until it lands. */
+export function namedSurface(look: DrawnArt): Texture | null {
+  if (look.named === null) return null;
+  const key = stepOf(look, "named");
+  return key === null ? null : (getTexture(key) ?? null);
+}
+
+/** Whether a body is to be drawn from the surface of the model it names, which has not landed. */
+export function awaitsNamed(look: DrawnArt): boolean {
+  if (look.named === null) return false;
+  const key = stepOf(look, "named");
+  return key !== null && getTexture(key) === undefined;
+}
+
+/** The texture keys that change how far a body reaches as they land. */
+export function reachKeys({ model, named }: Pick<BodyLook, "model" | "named">): string[] {
+  return [model, named].filter((key) => key !== null);
 }
 
 /**
- * Calls `then` whenever the model of one of the bodies `bodies` gives lands or is dropped, which
- * changes how far that body reaches; returns the unsubscribe.
+ * Calls `then` whenever a model or a named surface of one of the bodies `bodies` gives lands or is
+ * dropped, which changes how far that body reaches; returns the unsubscribe.
  */
 export function onBodyModels(
   bodies: () => readonly Pick<SceneBody, "look">[],
@@ -197,25 +220,22 @@ export function onBodyModels(
 ): () => void {
   return onTextures((keys) => {
     const settled = new Set(keys);
-    if (bodies().some((b) => b.look.model !== null && settled.has(b.look.model))) then();
+    if (bodies().some(({ look }) => reachKeys(look).some((key) => settled.has(key)))) then();
   });
 }
 
 /**
  * A body's drawn disc radius in world units at `scale`: its own, or the screen-pixel floor, and
- * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen. A body drawn from
- * its model reaches half the model sprite's longer side once it lands.
+ * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen until the surface of
+ * the model it names lands. A body drawn from its model reaches half the model sprite's longer side
+ * once it lands.
  */
-export function drawnDisc(
-  disc: number,
-  scale: number,
-  look: Pick<BodyLook, "flat" | "model">,
-): number {
+export function drawnDisc(disc: number, scale: number, look: DrawnLook): number {
   const floor = (BODY_FLOOR_PX * markerScale(scale)) / scale;
-  const model = look.model ? modelRadius(look.model) : null;
-  if (model !== null) return Math.max(model, floor);
+  const model = landedModel(look.model, 1);
+  if (model !== null) return Math.max(model.radius, floor);
   const r = Math.max(disc, floor);
-  return look.flat ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
+  return look.flat && namedSurface(look) === null ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
 }
 
 /**
@@ -238,9 +258,11 @@ export function ringRound(
 }
 
 /** The look of a body drawn as a bare disc, with no model and no flat art: a rolled planet's. */
-export const DISC_ONLY: Pick<BodyLook, "flat" | "model"> = Object.freeze({
+export const DISC_ONLY: DrawnLook = Object.freeze({
   flat: false,
   model: null,
+  named: null,
+  surfaceKeys: [],
 });
 
 /** A wormhole's drawn vortex radius in world units at `scale`: its own, or the screen-pixel floor. */

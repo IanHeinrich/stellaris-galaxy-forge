@@ -38,8 +38,15 @@ export interface BodyLook {
   /** The disc's colour until its surface or icon lands, and its glow's, outline's and ring's. */
   readonly tint: number;
   /**
-   * Texture keys for its surface baked as a disc, the first that renders drawn: its model's, then
-   * its class's. None for a black hole, a draw or an irregular body that names no model.
+   * The texture key of the surface of the model its save names, baked as a disc. Once it lands the
+   * body is drawn as that round planet, and all else here says how it is drawn until then or where
+   * the model has no surface. A body with a `model` is drawn so only where that cannot be baked, as
+   * a planet's cannot. Null for a body that names none.
+   */
+  readonly named: string | null;
+  /**
+   * Texture keys for its class's surface baked as a disc, the first that renders drawn: of its own
+   * numbered model, then of the class's first. None for a black hole, a draw or an irregular body.
    */
   readonly surfaceKeys: readonly string[];
   /** Drawn black with its swirl behind it, where every other star shines. */
@@ -117,10 +124,10 @@ export interface LookOf {
 /**
  * How a body of `planetClass` is drawn: a star as `starClass`, a body whose class is left to a
  * draw with no surface of its own, and a `flat` or `hidden` class or an asteroid from its icon
- * alone. A planet whose save names a `model` shows that model's surface whatever its class, and its
- * class's where the install has none for it, unless a `bodyModel` is drawn in place of its disc. A
- * class the install draws broken apart shows its shattered disc, broken as `shatterSeed`, the
- * planet's id, says, so each planet breaks its own way and always the same way.
+ * alone. A planet whose save names a `model` shows that model's surface whatever its class, once
+ * the install gives one, and is drawn as its class where it has none. A `bodyModel` goes before
+ * both. A class the install draws broken apart shows its shattered disc, broken as `shatterSeed`,
+ * the planet's id, says, so each planet breaks its own way and always the same way.
  */
 export function bodyLook({
   planetClass,
@@ -141,29 +148,55 @@ export function bodyLook({
   const planet = starClass === null && !drawn;
   const flatClass = (flat || hidden) && planet && !luminous;
   const shownModel = planet ? bodyModel : null;
-  // A planet that names a model is drawn as that model is, not as its class.
-  const replaced = planet && model !== null && shownModel === null;
   const baked = !blackHole && !drawn && !asteroid && !luminous && !flatClass;
   const seed = planet && baked ? shatterSeed : null;
   const kind = starClass !== null ? "star_disc" : "planet_disc";
-  const numbered = planet && variant > 0 ? `:model${variant + 1}` : "";
-  const classKey =
-    seed !== null ? shatteredDiscKey(planetClass, seed) : `${kind}:${planetClass}${numbered}`;
-  const flatArt = flatClass && !replaced;
+  const first = `${kind}:${planetClass}`;
+  const discs = planet && variant > 0 ? [`${first}:model${variant + 1}`, first] : [first];
+  const classKeys = seed !== null ? [shatteredDiscKey(planetClass, seed)] : discs;
   return {
     tint: classTint(planetClass, starClass, starClasses),
-    surfaceKeys: [...(replaced ? [`planet_model:${model}`] : []), ...(baked ? [classKey] : [])],
+    named: planet && model !== null ? `planet_model:${model}` : null,
+    surfaceKeys: baked ? classKeys : [],
     blackHole,
     flare: starClass !== null ? starFlare(starClass) : null,
-    irregular: !replaced && (asteroid || luminous || flatClass),
-    flat: flatArt,
-    shattered: seed !== null && !replaced,
+    irregular: asteroid || luminous || flatClass,
+    flat: flatClass,
+    shattered: seed !== null,
     luminous,
     gloss: !/gas_giant/.test(planetClass),
     glaze: ASTEROID_GLAZES.find(([pattern]) => pattern.test(planetClass))?.[1] ?? null,
     model: shownModel,
     waitsForModel: shownModel !== null && segment,
   };
+}
+
+/** A picture a body is drawn from: its 3D model, the surface of the model it names, or its class's. */
+export interface ArtStep {
+  readonly key: string;
+  readonly of: "model" | "named" | "class";
+}
+
+/** What `drawnFrom` reads of a look. */
+export type DrawnArt = Pick<BodyLook, "model" | "named" | "surfaceKeys">;
+
+/**
+ * What a body is drawn from, in turn: each only once every one before it is known to fail. Its icon
+ * comes after them all.
+ */
+export function drawnFrom({ model, named, surfaceKeys }: DrawnArt): readonly ArtStep[] {
+  const step = (key: string | null, of: ArtStep["of"]): ArtStep[] =>
+    key === null ? [] : [{ key, of }];
+  return [
+    ...step(model, "model"),
+    ...step(named, "named"),
+    ...surfaceKeys.flatMap((key) => step(key, "class")),
+  ];
+}
+
+/** Whether a body's class is drawn as a ball, with the sphere shading over it. */
+export function isBall(look: Pick<BodyLook, "irregular" | "shattered">): boolean {
+  return !look.irregular && !look.shattered;
 }
 
 /** What a planet's record says of its look, besides its class. */

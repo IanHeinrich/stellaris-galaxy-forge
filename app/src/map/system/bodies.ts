@@ -216,7 +216,7 @@ function freshArt(
     look,
     iconKeys: small,
     largeIconKeys: large,
-    atmosphere: look.shattered ? null : atmosphereOf(view),
+    atmosphere: (look.shattered || look.flat) && look.named === null ? null : atmosphereOf(view),
   };
 }
 

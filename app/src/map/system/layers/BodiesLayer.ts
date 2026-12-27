@@ -8,7 +8,16 @@ import type { Camera } from "../../Camera";
 import { STAR_ART_BLEND } from "../../layers/StarClusters";
 import type { Atmosphere, SceneBody } from "../bodies";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
-import { bodyTier, drawnDisc, dressModelSprite, landedModel, UPRIGHT } from "../geometry";
+import { isBall } from "../look";
+import {
+  awaitsNamed,
+  bodyTier,
+  drawnDisc,
+  dressModelSprite,
+  landedModel,
+  namedSurface,
+  UPRIGHT,
+} from "../geometry";
 import { drawHalo } from "./halo";
 import { RING_TILT, ringStrip, sizeRing, type RingParts } from "./ring";
 import { flareParts, STAR_ART, type FlareShape } from "./starLight";
@@ -131,8 +140,9 @@ function sized(sprite: Sprite, diameter: number): void {
  * behind the disc. A random class shows a question mark in place of the icon, and a ring left to
  * chance is faded. A class with no surface to bake shows its icon unshaded, never wider than
  * `FLAT_BODY_MAX_PX`, in a faint glow of its tint. A shattered class shows its baked shards alone,
- * with no shading over them. A body the game may not place has a dashed halo. A body cut to move
- * elsewhere is dimmed, and so are its moons.
+ * with no shading over them. A body that names a model is drawn as its class is until the model's
+ * surface lands, and then as a round planet with that surface. A body the game may not place has a
+ * dashed halo. A body cut to move elsewhere is dimmed, and so are its moons.
  */
 export class BodiesLayer implements SystemLayer {
   readonly container = new Container();
@@ -253,7 +263,7 @@ export class BodiesLayer implements SystemLayer {
       model.visible = false;
     }
     let lit: Sprite | null = null;
-    if (look.surfaceKeys.length > 0) {
+    if (look.named !== null || look.surfaceKeys.length > 0) {
       lit = sprite("lit", Texture.EMPTY);
       lit.visible = false;
       lit.rotation = placement.light ?? 0;
@@ -287,12 +297,12 @@ export class BodiesLayer implements SystemLayer {
       glaze.alpha = GLAZE_ALPHA;
     }
     let shade: Sprite | null = null;
-    if (!placement.star && !look.irregular && !look.shattered) {
+    if (!placement.star && (look.named !== null || isBall(look))) {
       shade = sprite("shade", look.gloss ? this.textures.gloss : this.textures.shade);
       shade.blendMode = "multiply";
       shade.rotation = placement.light ?? 0;
     }
-    const rim = !placement.star && !look.flat && body.atmosphere ? graphics("rim") : null;
+    const rim = !placement.star && body.atmosphere ? graphics("rim") : null;
     if (rim) rim.blendMode = "add";
     let ring: RingParts | null = null;
     if (back && backStrip) {
@@ -337,15 +347,24 @@ export class BodiesLayer implements SystemLayer {
   /**
    * Shows the lit disc and the icon once their textures have landed, and the tinted disc alone
    * until then; asks for them again after the cache was cleared, as when game data reloads. The
-   * lit disc stands in for the icon, which only marked the surface. A star keeps its art, the
-   * light about it, and shows its surface in place of the tinted disc once that lands. A ring
+   * surface of a model it names goes before its class's, which stands in until then if it is in
+   * hand. The lit disc stands in for the icon, which only marked the surface. A star keeps its art,
+   * the light about it, and shows its surface in place of the tinted disc once that lands. A ring
    * shows the game's texture once it lands, and its baked halves until then.
    */
   private dress(drawn: Drawn): void {
-    const { body, art, disc, lit } = drawn;
+    const { body, art, disc, lit, glow, shade, rim } = drawn;
+    const { look } = body;
     if (drawn.ring) this.dressRing(drawn.ring);
+    const awaited = awaitsNamed(look);
+    if (awaited) requestTextures([look.named!]);
     if (this.dressModel(drawn)) return;
-    const surface = landed(body.look.surfaceKeys, true);
+    const named = namedSurface(look);
+    if (glow) glow.visible = body.placement.star || named === null;
+    if (shade) shade.visible = named !== null || isBall(look);
+    if (rim) rim.visible = named !== null || (!look.flat && !look.shattered);
+    // Both would land in one answer, so its class's is asked for only where the model has none.
+    const surface = named ?? landed(look.surfaceKeys, !awaited);
     if (lit) {
       lit.texture = surface ?? Texture.EMPTY;
       lit.visible = surface !== null;
@@ -370,9 +389,9 @@ export class BodiesLayer implements SystemLayer {
 
   /**
    * Shows a habitat's or a ring world segment's model at its own size once it lands, with nothing
-   * else of the body drawn; false, with the model hidden and the rest shown, while it bakes or
-   * where it cannot. A body that waits for its model shows nothing while it bakes. Runs after the
-   * ring is dressed, which shows the ring's parts again.
+   * else of the body drawn; false, with the model hidden, while it bakes or where it cannot. A body
+   * that waits for its model shows nothing while it bakes. Runs after the ring is dressed, which
+   * shows the ring's parts again.
    */
   private dressModel(drawn: Drawn): boolean {
     const { body, model } = drawn;
@@ -381,19 +400,16 @@ export class BodiesLayer implements SystemLayer {
     const texture = getTexture(key);
     if (texture === undefined) requestTextures([key]);
     const landed = landedModel(key, 1);
-    const shown = landed !== null;
-    const waiting = texture === undefined && body.look.waitsForModel;
-    model.visible = shown;
-    // Each of these is sized to the disc, which now reaches as far as the model.
-    for (const part of [drawn.glow, drawn.shade, drawn.rim]) {
-      if (part) part.visible = !shown && !waiting;
-    }
-    if (!waiting && !landed) return false;
+    const baking = texture === undefined || awaitsNamed(body.look);
+    model.visible = landed !== null;
+    if (!landed && !(baking && body.look.waitsForModel)) return false;
     if (drawn.ring) {
       const { back, front, backStrip, frontStrip } = drawn.ring;
       for (const half of [back, front, backStrip, frontStrip]) half.visible = false;
     }
-    for (const part of [drawn.disc, drawn.art, drawn.lit, drawn.glaze]) {
+    // The glow, the shading and the haze are sized to the disc, which now reaches as far as the model.
+    const { disc, art, lit, glaze, glow, shade, rim } = drawn;
+    for (const part of [disc, art, lit, glaze, glow, shade, rim]) {
       if (part) part.visible = false;
     }
     if (landed) dressModelSprite(model, landed, UPRIGHT);
