@@ -11,7 +11,8 @@
   traits by effect.
 - When you add a leader, the window stays open so you can add more. It used to
   open the leader's page.
-- Choose a flag shows how many systems have each flag.
+- Choose a flag shows how many systems have each flag, and marks them on a small
+  map of the galaxy.
 
 ### Fixed
 

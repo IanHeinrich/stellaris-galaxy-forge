@@ -11,6 +11,10 @@
   "flags.picker.add_button": "Add flag {name}",
   "flags.picker.add_new": "Add “{name}”",
   "flags.picker.chips_name": "Flag groups",
+  "flags.picker.map_picture": {
+    "one": "Galaxy map with {n} system marked",
+    "other": "Galaxy map with {n} systems marked"
+  },
   "flags.picker.name": "Add a flag",
   "flags.picker.none_match": "No flag matches the search.",
   "flags.picker.opener_label": "Add flag…",

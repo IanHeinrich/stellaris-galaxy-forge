@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import type { FlagRow } from "../../../generated/FlagRow";
 import {
   addableFlag,
@@ -32,6 +32,8 @@ import type { CardItem } from "../HoverCard";
 import type { PickerItem } from "../entity/picker/PickerMenu";
 import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
 import { useTextMemo } from "../../../store/app/languageStore";
+import { FlagMap } from "./FlagMap";
+import { useSettled } from "./useSettled";
 import "./flags.css";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
@@ -39,16 +41,6 @@ const CHECK_DELAY_MS = 150;
 
 const NO_GROUPS: ReadonlyMap<string, FlagGroupKind> = new Map();
 const NO_PROBES = { add: null, remove: null };
-
-/** `value`, once it has stayed the same for `ms`. */
-function useSettled(value: string, ms: number): string {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
-}
 
 /** The rows for what the catalogue sent, or the typed name alone until it has. */
 function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPickRow[] | null {
@@ -107,10 +99,12 @@ function useGroupReads(): PickerRead[] {
 function withPlaces(card: CardItem, { systems, from }: FlagPickRow): CardItem {
   const line = (what: MessageKey, names: string) =>
     t("edits.flag_card.effect_line", { what: msg(what), names });
+  const on = () =>
+    systems === 0 ? t("edits.flag_card.on_none") : t("counts.system", { n: systems ?? 0 });
   return {
     ...card,
     effects: [
-      ...(systems === null ? [] : [line("edits.flag_card.on", t("counts.system", { n: systems }))]),
+      ...(systems === null ? [] : [line("edits.flag_card.on", on())]),
       ...card.effects,
       ...(from === "" ? [] : [line("edits.flag_card.from", from)]),
     ],
@@ -196,6 +190,9 @@ export const FLAG_PICKER: FlagPickerKind = {
   useControls: () => useShownLine(),
   useMore: useGroupReads,
   useCard: useFlagCard,
+  useRowControls: (row) => ({
+    underName: row?.systems ? <FlagMap name={row.name} count={row.systems} /> : null,
+  }),
 };
 
 /**

@@ -103,8 +103,9 @@ sweeps. Hold <kbd>Alt</kbd> to remove the flag instead.
 
 Its Flag option starts with the precursor regions of the open save, one
 swatch per precursor. Click a swatch to paint that precursor's region.
-Other flag… opens a window with every system flag. Search for one or type
-a new name, then click Use this flag.
+Other flag… opens a window with every system flag, and a small map marks
+the systems that have the selected one. Search for one or type a new name,
+then click Use this flag.
 
 While the Flag brush paints a precursor's region, the Precursors layer
 shows. The layer goes back to how it was when you pick another tool.
