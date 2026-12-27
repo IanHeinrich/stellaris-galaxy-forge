@@ -1,5 +1,6 @@
 //! Keeps the stars of a new system from standing one over the other or touching, as a layout that
-//! leaves a star's angle to chance can put them.
+//! leaves a star's angle to chance can put them. Every random or built system goes through it; one
+//! asked for by its layout's name stands as the layout puts it.
 
 use sgf_core::ops::{BodyKind, BodySpec, SystemAdd};
 
@@ -9,18 +10,20 @@ use crate::rng::Rng;
 
 /// Separates the seeds tried after a seed's own from every other draw of it.
 const APART_STREAM: u64 = 0x6170_6172;
-/// How many seeds are tried, the first included.
+/// How many rolls are looked at, the first included.
 const TRIES: usize = 32;
 
-/// What `roll` gives from `seed` where its stars stand clear of each other, else from the first of
-/// the seeds drawn from it that parts them. When none does, it is the roll with the widest gaps,
-/// each star that is too near moved straight out from the centre until it stands clear.
+/// `first`, rolled from `seed`, where its stars stand clear of each other, else what `roll` gives
+/// for the first of the seeds drawn from `seed` that parts them. When none does, it is the roll with
+/// the widest gaps, each star that is too near moved straight out from the centre until it stands
+/// clear. A system of one star is always `first`.
 pub(super) fn apart(
     gd: &GameData,
     seed: u64,
+    first: SystemAdd,
     roll: impl Fn(u64) -> Result<SystemAdd, GenerateError>,
 ) -> Result<SystemAdd, GenerateError> {
-    let mut widest = roll(seed)?;
+    let mut widest = first;
     let mut room = least_room(gd, &widest);
     let mut seeds = Rng::new(seed ^ APART_STREAM);
     for _ in 1..TRIES {

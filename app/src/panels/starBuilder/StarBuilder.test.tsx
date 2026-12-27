@@ -238,9 +238,15 @@ describe("the builder", () => {
     };
     builder().fillStars(["pc_a_star", "pc_m_star"]);
     expect(first()).toBe("…");
-    await until(() => expect(first()).toBe("pc_a_star (closest match)"));
+    await until(() => expect(first()).toBe("Closest: pc_a_star"));
     builder().fillStars(["pc_m_star", "pc_k_star"]);
     await until(() => expect(first()).toBe("As its own stars"));
+
+    // A class that lists the stars a system may have has none of them for certain.
+    const { starClasses } = useGameDataStore.getState();
+    const pair = { ...starClasses.get("sc_pair_mk")!, alternatives: true };
+    useGameDataStore.setState({ starClasses: new Map([...starClasses, ["sc_pair_mk", pair]]) });
+    expect(first()).toMatch(/^Closest: /);
   });
 
   it("lists the class the stars are filed under until one is chosen, their own class clearing the choice", async () => {
@@ -278,7 +284,7 @@ describe("the builder", () => {
     // A and M are filed under A alone, the class nearest them.
     expect(pick.current).toMatchObject({
       key: "__own_stars__",
-      label: "pc_a_star (closest match)",
+      label: "Closest: pc_a_star",
     });
     expect(html).not.toContain("Sublight Speed Reduction");
     expect(pick.items.find((i) => i.key === "sc_a")).toHaveProperty("note");

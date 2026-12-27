@@ -62,6 +62,9 @@ fn stars_of_an_added_system_stand_clear_of_each_other() {
         built(["pc_m_giant_star", "pc_m_giant_star"]),
         Pick::Stars(2),
         Pick::Stars(3),
+        Pick::Random(Some("sc_binary_1".to_owned())),
+        Pick::Random(Some("sc_trinary_1".to_owned())),
+        Pick::Random(None),
     ];
     for pick in &picks {
         for seed in 0..60 {

@@ -14,14 +14,14 @@
 - The builder starts with ordinary stars that differ from each other.
 - "Choose a star" and a star's page use the same short star names as the
   builder.
+- The first choice under "Shows on the galaxy map as" in the builder says
+  whether a star class has exactly your stars or is the closest one.
 
 ### Fixed
 
 - Two arrangements in the builder no longer have the same name.
-- The stars of a close pair you build no longer overlap or touch, and nor
-  do those of a random binary or trinary.
+- The stars of a system you build, roll at random or pick by star class no
+  longer overlap or touch. Special systems keep the game's own positions.
 - Star pictures no longer sit in black boxes.
-- "Shows on the galaxy map as" in the builder names the closest star class
-  when no class has exactly your stars. It used to say "As its own stars".
 - After you pick a star for an added system, the keyboard focus goes back to
   the star's field.
