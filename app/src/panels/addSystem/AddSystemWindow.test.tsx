@@ -554,11 +554,13 @@ describe("the window in a scenario", () => {
     expect(html).not.toContain("so its events won&#x27;t run");
   });
 
-  it("names a cluster's systems by their layouts, which the game names itself", async () => {
+  it("leaves out a cluster's systems, which the game names itself", async () => {
     await openPicker({ x: -50, y: -20 });
     picker().highlight(RATLINGS_KEY);
     await until(() => expect(picker().roll).not.toBeNull());
-    expect(shown(render())).toContain("Systems ratling_1_1, ratling_1_2, ratling_1_3");
+    const html = shown(render());
+    expect(html).not.toContain("Systems ratling_1_1");
+    expect(html).toContain("ratling_1_1 + ratling_1_2 + ratling_1_3");
   });
 
   it("offers no star, no builder, and no Shuffle for a system the game rolls", async () => {

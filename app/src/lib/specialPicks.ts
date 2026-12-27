@@ -1,10 +1,7 @@
-import type { ClusterMember } from "../generated/ClusterMember";
 import type { ClusterPick } from "../generated/ClusterPick";
 import type { ClusterRoll } from "../generated/ClusterRoll";
 import type { SpecialPick } from "../generated/SpecialPick";
-import type { LayoutAdd } from "./addSystem";
 import { messageText, t, type MessageRef } from "./i18n";
-import { initializerLabel } from "./initializer/initializerLabels";
 import { FollowGround, type ImageOfNew, type PlacementGround } from "./placement/ground";
 import { placedLanes, provisionalId, provisionalIndex } from "./placement/lanes";
 import { LEAST_SPACING, MOST_SPACING } from "./placement/limits";
@@ -32,14 +29,6 @@ export function specialEntries(
     ...clusters.map((pick) => ({ kind: "cluster" as const, pick })),
     ...layouts.map((pick) => ({ kind: "layout" as const, pick })),
   ];
-}
-
-/**
- * What the window calls a member: the name the add writes, or where the game names the system
- * itself, as a scenario's statement leaves it to, its layout as the initializer browser lists it.
- */
-export function memberName(member: ClusterMember, how: LayoutAdd["kind"]): string {
-  return how === "built" ? member.name : initializerLabel(member.layout);
 }
 
 /** Why the cluster rolled as `roll` cannot be placed: the first refused member, by name; null when it can. */

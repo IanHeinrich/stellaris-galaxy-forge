@@ -3,7 +3,7 @@ import type { PickSummary } from "../../../generated/PickSummary";
 import { pickCard } from "../../../lib/addSystem";
 import { usePlacedBeside } from "../usePlacedBeside";
 import { useStarNamedSummary } from "../../useStarClassLabel";
-import { PickNotes } from "../../specialPicker/PickNotes";
+import { PickNotes, PickWarnings } from "../../specialPicker/PickNotes";
 import { MenuItem } from "./MenuItem";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { MenuSide } from "./menuState";
@@ -23,6 +23,7 @@ export function PickCardBody({ title, summary }: { title: string; summary: PickS
           <span className="map-tooltip-value">{line.text}</span>
         </div>
       ))}
+      <PickWarnings card={copy} />
       <PickNotes card={copy} />
     </>
   );

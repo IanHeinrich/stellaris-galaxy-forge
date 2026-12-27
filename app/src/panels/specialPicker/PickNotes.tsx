@@ -12,18 +12,25 @@ export function BrowseFact({ label, children }: { label: string; children: React
   );
 }
 
-/** What a pick's card says under its lines: whether there can be another, and what is left out. */
-export function PickNotes({ card }: { card: Omit<ReturnType<typeof pickCard>, "lines"> }) {
+type Notes = Omit<ReturnType<typeof pickCard>, "lines">;
+
+/** What a pick's card warns of: that the galaxy has it, or its event chain, already. */
+export function PickWarnings({ card: { unique, storyKept } }: { card: Notes }) {
   return (
     <>
-      {card.unique && (
-        <div className={card.unique.warn ? "pick-note warn" : "pick-note muted"}>
-          {card.unique.text}
-        </div>
-      )}
-      {card.clusterSystems && <div className="pick-note muted">{card.clusterSystems}</div>}
-      {card.storyKept && <div className="pick-note warn">{card.storyKept}</div>}
-      {card.missingDlc && <div className="pick-note muted">{card.missingDlc}</div>}
+      {unique?.warn && <div className="pick-note warn">{unique.text}</div>}
+      {storyKept && <div className="pick-note warn">{storyKept}</div>}
+    </>
+  );
+}
+
+/** What a pick's card says under its lines: whether there can be another, and what is left out. */
+export function PickNotes({ card: { unique, clusterSystems, missingDlc } }: { card: Notes }) {
+  return (
+    <>
+      {unique && !unique.warn && <div className="pick-note muted">{unique.text}</div>}
+      {clusterSystems && <div className="pick-note muted">{clusterSystems}</div>}
+      {missingDlc && <div className="pick-note muted">{missingDlc}</div>}
     </>
   );
 }
