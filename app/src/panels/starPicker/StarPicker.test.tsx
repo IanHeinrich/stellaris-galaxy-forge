@@ -12,7 +12,16 @@ import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useStarPickerStore, type StarOffer } from "../../store/pickers/starPickerStore";
 import { resetStores } from "../../store/storeFixture";
 import { useToolStore } from "../../store/toolStore";
-import { pickSummary, regularStarView, starClassView } from "../../test/builders";
+import { useGalaxyStore } from "../../store/galaxyStore";
+import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
+import {
+  byId,
+  pickSummary,
+  placedNode,
+  regularStarView,
+  starClassView,
+  starType,
+} from "../../test/builders";
 import { drawnBrowseKeys, drawnButton, drawnBy, lastDrawn } from "../../test/drawn";
 import { stubPrefs } from "../../test/prefs";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
@@ -134,6 +143,64 @@ describe("the star picker", () => {
     expect(rows(html())).toEqual(["sc_g", "sc_o"]);
     openOne({ kind: "types", keys: ["pc_o_star", "pc_black_hole", "pc_g_star"] });
     expect(rows(html())).toEqual(["pc_g_star", "pc_o_star", "pc_black_hole"]);
+  });
+
+  it("chooses a star from its short name, with its picture, how many the save has and what the game says", async () => {
+    mockedIpc.getAddSystemPicks.mockResolvedValue({
+      random: pickSummary(),
+      star_classes: [
+        {
+          key: "sc_m",
+          name: "Class M",
+          summary: pickSummary({ star_description: "Small and red." }),
+        },
+      ],
+      special: [],
+      clusters: [],
+    });
+    const names: [string, string][] = [
+      ["pc_g_star", "Class G Star"],
+      ["pc_m_star", "Class M Star"],
+    ];
+    useGameDataStore.setState({
+      names: new Map(names),
+      starTypes: ready(names.map(([key, name]) => ({ ...starType(key), name }))),
+    });
+    useGalaxyStore.setState({
+      systems: byId(
+        { ...placedNode(1, 0, 0), star_class: "sc_m" },
+        { ...placedNode(2, 9, 0), star_class: "sc_m" },
+        { ...placedNode(3, 18, 0), star_class: "sc_binary_1" },
+      ),
+    });
+    const types: StarOffer = { kind: "types", keys: ["pc_g_star", "pc_m_star"] };
+    picker().open({ kind: "one", offer: types, onPick, use: "Kel" }, "pc_m_star");
+    await until(() => expect(html()).toContain("Small and red."));
+    const text = html();
+    expect([...text.matchAll(/<\/span><span>([^<\d]+)<\/span>/g)].map((m) => m[1])).toEqual([
+      "G Star",
+      "M Star",
+    ]);
+    expect(text).toContain('aria-label="What M Star looks like"');
+    expect(text.match(/2 in this galaxy/g)).toHaveLength(1);
+    expect(text).toContain("For Kel");
+    picker().setQuery("class m");
+    expect(rows(html())).toEqual(["pc_m_star"]);
+    drawnButton("Use this star").onClick();
+    expect(onPick).toHaveBeenCalledExactlyOnceWith("pc_m_star");
+  });
+
+  it("goes back to the builder it was opened from, with nothing picked", () => {
+    const types: StarOffer = { kind: "types", keys: ["pc_g_star"] };
+    openOne(types);
+    html();
+    expect(drawnButton("Cancel")).toBeDefined();
+    useStarBuilderStore.setState({ point: { x: 1, y: 2 } });
+    html();
+    drawnButton("Back").onClick();
+    expect(picker().picking).toBeNull();
+    expect(useStarBuilderStore.getState().point).toEqual({ x: 1, y: 2 });
+    expect(onPick).not.toHaveBeenCalled();
   });
 
   it("keeps a mod's script-only classes out of the list until their group is picked", () => {

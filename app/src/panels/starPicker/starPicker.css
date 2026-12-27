@@ -1,12 +1,12 @@
 /* The star picker: a browse dialog, narrower where it has no detail pane, as where it ticks a mix. */
 .browse.star-picker {
-  width: min(840px, 100%);
+  width: min(900px, 100%);
   height: min(640px, 100%);
 }
 
 .star-picker .browse-cols {
   --groups: min(180px, 30%);
-  --detail: min(280px, 40%);
+  --detail: min(320px, 42%);
 }
 
 .browse.star-picker:has(.no-detail) {
@@ -41,4 +41,23 @@
 .star-picker-summary {
   flex: 1;
   min-width: 0;
+}
+
+.star-picker-count {
+  margin-left: auto;
+  font-size: var(--text-note);
+  white-space: nowrap;
+}
+
+/* The still's ground is darker than the window, so only the star's light shows on it. */
+.star-picker-picture {
+  display: block;
+  width: 100%;
+  height: clamp(140px, 100vh - 480px, 260px);
+  mix-blend-mode: lighten;
+}
+
+.star-picker-description {
+  margin: 0;
+  white-space: pre-line;
 }

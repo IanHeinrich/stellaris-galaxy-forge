@@ -14,6 +14,8 @@ import { useStarClassItems } from "./useStarClassItems";
 
 /** The map icon picker's choice while the automatic class is still being asked for. */
 const PENDING: IconPickerItem = { key: "__pending__", label: "…" };
+/** The key of the map icon picker's row for the automatic class, where a caller names it. */
+const OWN_STARS = "__own_stars__";
 const SLOT_ART_PX = 18;
 
 /** A star's row: its short name, its full name kept as the row's hover, and its art. */
@@ -61,7 +63,7 @@ export function StarSlot({
     (): StarOffer => ({ kind: "types", keys: (starTypes ?? []).map((type) => type.key) }),
     [starTypes],
   );
-  const listed = useShortStarItems(items, star, offer, onPick);
+  const listed = useShortStarItems(items, star, offer, onPick, label);
   return (
     <IconPicker
       label={label}
@@ -100,12 +102,14 @@ function shortened(
  * named by their stars, a class with effects tagged with its modifiers' names in the open list
  * only. The class the
  * player chose is selected, else the class `automatic` its stars are filed under, so the choice
- * follows the stars until one is chosen. Picks null for the automatic class, else the class.
+ * follows the stars until one is chosen; `ownStars` lists that as a row of its own, called so.
+ * Picks null for the automatic class, else the class.
  */
 export function MapIconPicker({
   label,
   automatic,
   chosen,
+  ownStars,
   title,
   disabled,
   triggerClassName,
@@ -117,6 +121,7 @@ export function MapIconPicker({
   automatic: string | undefined;
   /** The class the player chose, or null for the automatic one. */
   chosen: string | null;
+  ownStars?: string;
   title?: string;
   disabled?: boolean;
   triggerClassName?: string;
@@ -147,7 +152,9 @@ export function MapIconPicker({
     };
   });
   const shown = chosen ?? automatic;
-  const chosenRow = tagged.find((i) => i.key === shown);
+  const own: IconPickerItem[] = ownStars === undefined ? [] : [{ key: OWN_STARS, label: ownStars }];
+  const chosenRow =
+    chosen === null && own.length > 0 ? own[0] : tagged.find((i) => i.key === shown);
   const current = chosenRow === undefined ? PENDING : { ...chosenRow, note: undefined };
   return (
     <IconPicker
@@ -155,10 +162,10 @@ export function MapIconPicker({
       title={title ?? current.fullLabel ?? current.label}
       disabled={disabled}
       current={current}
-      items={tagged}
+      items={[...own, ...tagged]}
       triggerClassName={triggerClassName}
       floating={floating}
-      onPick={(key) => onPick(key === automatic ? null : key)}
+      onPick={(key) => onPick(key === automatic || key === OWN_STARS ? null : key)}
     />
   );
 }

@@ -4,6 +4,7 @@ import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBody";
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
+import { nodeName } from "../../../../../lib/names";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
@@ -54,9 +55,11 @@ function StarTypeField({
     label: label(planet.class),
     icon: icon(planet.class, StarTriggerIcon),
   };
-  const listed = useShortStarItems(items, null, { kind: "types", keys: choices }, (key) => {
+  const pick = (key: string) => {
     if (fresh) void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
-  });
+  };
+  const offer = { kind: "types", keys: choices } as const;
+  const listed = useShortStarItems(items, null, offer, pick, nodeName(system.name));
   const reason = !gameData
     ? t(STARS_NEED_GAME_DATA)
     : fresh === null

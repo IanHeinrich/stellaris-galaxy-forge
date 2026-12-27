@@ -1,0 +1,20 @@
+### Added
+
+- See a multi-star system before you build it. The builder shows the system
+  with its planets, and a small map of where it goes. Place adds the system
+  in the picture. Shuffle rolls other planets.
+- "Choose a star" shows the highlighted star large, how many systems in the
+  galaxy have it, and the game's description of it.
+
+### Changed
+
+- The multi-star builder asks how many stars first and lists only the
+  arrangements for that many. It offers five and six stars if a mod has
+  arrangements for them.
+- The builder starts with ordinary stars that differ from each other.
+- "Choose a star" uses the same short star names as the lists it opens from.
+
+### Fixed
+
+- Two arrangements in the builder no longer have the same name.
+- Star pictures no longer sit in black boxes.

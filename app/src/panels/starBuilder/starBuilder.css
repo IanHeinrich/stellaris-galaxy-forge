@@ -1,7 +1,31 @@
 /* The builder's own choices and result, inside the shared builder window. */
+.sb .builder-cols {
+  grid-template-columns: minmax(0, 1fr) min(480px, 46%);
+}
+
+/* The choices run down in the order they are made. */
+.sb .builder-flow {
+  columns: 1;
+}
+
+.sb-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sb-counts > button {
+  min-width: 44px;
+}
+
+.sb-counts > button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
 .sb-tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -10,17 +34,22 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   padding: 4px;
   font-size: var(--text-fine);
-  color: var(--fg-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 4px;
 }
 
 .sb-tile[aria-pressed="true"] {
-  color: var(--fg);
   border-color: var(--accent);
+}
+
+.sb-tile-name {
+  color: var(--fg);
 }
 
 /* Every dropdown fills the column whatever it shows; a long name ends in an ellipsis. */
@@ -34,32 +63,21 @@
   min-width: 0;
 }
 
+.sb-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
 .sb-slot {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
   gap: 6px;
-  margin: 4px 0;
 }
 
-/* The unused third slot of a pair keeps the choices' height; it shows what a trio would restore. */
-.sb-slot.off {
-  opacity: 0.45;
-}
-
-/* Both counts' chips share one cell, the one not shown invisible, so the block never changes height. */
-.sb-sets-stack {
-  display: grid;
+.sb-sets {
   margin-top: 8px;
-}
-
-.sb-sets-stack > .sb-sets {
-  grid-area: 1 / 1;
-  margin: 0;
-}
-
-.sb-sets-held {
-  visibility: hidden;
 }
 
 .sb-sets-label {
@@ -92,6 +110,30 @@
   pointer-events: none;
   -webkit-user-drag: none;
   user-select: none;
+}
+
+/* The picture gives way as the window gets shorter, so where the system goes stays in view. */
+.sb .sb-picture {
+  flex: none;
+  height: clamp(130px, 100vh - 500px, 330px);
+  margin-bottom: 0;
+}
+
+.sb .sb-where {
+  width: 100%;
+  margin-top: 0;
+  text-align: left;
+}
+
+.sb-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sb-options > .check-row {
+  margin-top: 2px;
 }
 
 .sb-note {

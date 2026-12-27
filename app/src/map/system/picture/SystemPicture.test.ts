@@ -9,7 +9,7 @@ vi.mock("../layers/textures", async (actual) => ({
 
 import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { bodyScalesOf, useGameDataStore } from "../../../store/gameDataStore";
 import { resetStores } from "../../../store/storeFixture";
 import { placedNode, saveBody, systemDetails } from "../../../test/builders";
 import { sources } from "../contextFixture";
@@ -17,6 +17,7 @@ import { blankSceneTextures, stubTextMeasurement } from "../drawFixture";
 import { hazy } from "../layers/bodiesFixture";
 import { drawnDisc, drawnHaze } from "../geometry";
 import { framed } from "./framing";
+import { starAlone } from "./starAlone";
 import { pictured, SystemPicture } from "./SystemPicture";
 
 stubTextMeasurement();
@@ -80,6 +81,19 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(planet.r).toBeCloseTo(planet.own);
   expect(lone.haze).toBeCloseTo(2);
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
+});
+
+it("shows one star large, with its light inside the picture's edge", () => {
+  const { planetClasses, summary } = useGameDataStore.getState();
+  const lone = (planetClass: string, starClass: string) => {
+    const star = { planetClass, starClass, view: planetClasses.get(planetClass) };
+    const picture = framed(pictured(starAlone(star, bodyScalesOf({ summary }))), 300, 300);
+    const [{ placement, look }] = picture.ctx.bodies;
+    expect(picture.ctx.bodies).toHaveLength(1);
+    return drawnDisc(placement.disc, picture.scale, look) * picture.scale;
+  };
+  expect(lone("pc_g_star", "sc_g")).toBeCloseTo(144 / 1.7);
+  expect(lone("pc_pulsar", "sc_pulsar")).toBeCloseTo(144 / 3);
 });
 
 it("keeps its layers between pictures, and draws each once", () => {

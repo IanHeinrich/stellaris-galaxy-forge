@@ -7,8 +7,8 @@ import { useTextureUrl } from "./useTextureUrl";
 import "./panels.css";
 
 /**
- * The art the galaxy view draws for a star of the planet class `star`, `size` pixels square, on a
- * ground of its own that its texture's black blends into, as the map adds a star's light.
+ * The art the galaxy view draws for a star of the planet class `star`, `size` pixels square, its
+ * texture's black blending into what it sits on.
  */
 export function StarArt({ star, size }: { star: string; size: number }) {
   const starClasses = useGameDataStore((s) => s.starClasses);

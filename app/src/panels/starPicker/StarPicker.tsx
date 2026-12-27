@@ -3,9 +3,14 @@ import type { StarClassView } from "../../generated/StarClassView";
 import { pickCard } from "../../lib/addSystem";
 import { isOrdinaryStarBody, starTypeRows } from "../../lib/details/starBody";
 import { crisisVariantKeys, isInternalStarClass, starClassRows } from "../../lib/details/starClass";
+import { shortStarNames } from "../../lib/multiStar";
 import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
-import { useGameDataStore } from "../../store/gameDataStore";
+import { StillCanvas } from "../../map/still/StillCanvas";
+import { starAlone, starPicture } from "../../map/system/picture/starAlone";
+import { useCanEdit } from "../../store/fileSessionStore";
+import { useGalaxyStore } from "../../store/galaxyStore";
+import { bodyScalesOf, useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useT } from "../../store/app/languageStore";
 import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
@@ -14,9 +19,11 @@ import {
   type StarOffer,
   type StarPicking,
 } from "../../store/pickers/starPickerStore";
+import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";
+import { WindowFoot } from "../browseDialog/WindowFoot";
 import { ReadLine } from "../ReadLine";
 import { BrowseFact } from "../specialPicker/PickNotes";
 import { StarRowIcon } from "../StarIcon";
@@ -30,6 +37,8 @@ import "./starPicker.css";
 interface StarRow {
   key: string;
   label: string;
+  /** Its whole name, where `label` is shorter. */
+  full?: string;
   group?: string;
   groupId: string;
   /** The class whose icon it shows; a star body no class is made of has none. */
@@ -50,12 +59,24 @@ function useClassRows(keys: readonly string[]): StarRow[] {
   }));
 }
 
-/** Star bodies as rows, the ordinary stars before the exotic ones. */
+/** Star bodies as rows by the short names the star slots have, the ordinary stars before the exotic ones. */
 function useTypeRows(keys: readonly string[]): StarRow[] {
   const singles = useSingleStarClasses();
   const named = useNamed(keys);
-  return starTypeRows(keys, named).map((row) => ({
+  const starTypes = valueOf(useGameDataStore((s) => s.starTypes));
+  const short = shortStarNames(
+    starTypes ??
+      keys.map((key) => {
+        const usual = (singles.get(key)?.spawn_odds ?? 0) > 0;
+        return { key, name: named(key), usual, effects: false };
+      }),
+    true,
+  );
+  const known = new Set((starTypes ?? []).map((type) => type.key));
+  const label = (key: string) => (starTypes === null || known.has(key) ? short(key) : named(key));
+  return starTypeRows(keys, label).map((row) => ({
     ...row,
+    full: named(row.key),
     groupId: isOrdinaryStarBody(row.key) ? "stars" : "exotic",
     view: singles.get(row.key),
   }));
@@ -88,7 +109,7 @@ function useStarBrowse(offer: StarOffer) {
   const shown = every.filter(
     (row) =>
       inGroup(row) &&
-      (row.label.toLowerCase().includes(needle) || row.key.toLowerCase().includes(needle)),
+      [row.label, row.key, row.full ?? ""].some((text) => text.toLowerCase().includes(needle)),
   );
   const byKey = new Map(shown.map((row) => [row.key, row]));
   return {
@@ -176,6 +197,82 @@ function StarBrowser({
   );
 }
 
+/** How many systems of the open save have each star alone, by star class; null for a scenario. */
+function useStarCounts(): ReadonlyMap<string, number> | null {
+  const save = useCanEdit("added_systems");
+  const systems = useGalaxyStore((s) => s.systems);
+  return useMemo(() => {
+    if (!save) return null;
+    const counts = new Map<string, number>();
+    for (const { star_class: key } of systems.values()) counts.set(key, (counts.get(key) ?? 0) + 1);
+    return counts;
+  }, [save, systems]);
+}
+
+/** A star body's name, and how many systems of the save it is the star of. */
+function TypeName({ row, count }: { row: StarRow; count: number }) {
+  const t = useT();
+  return (
+    <>
+      <StarName row={row} />
+      {count > 0 && (
+        <span className="star-picker-count muted">
+          {t("fields.star_picker.in_galaxy", { n: count })}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** The highlighted star large, as the system view shows it, how many the save has and what the game says of it. */
+function TypeDetail({ row, count }: { row: StarRow | undefined; count: number | null }) {
+  const t = useT();
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  const summary = useGameDataStore((s) => s.summary);
+  const picks = valueOf(useGeneratorStore((s) => s.picks));
+  const planetClass = row?.key;
+  const starClass = row?.view?.key;
+  const star = useMemo(
+    () =>
+      planetClass === undefined
+        ? null
+        : starAlone(
+            {
+              planetClass,
+              starClass: starClass ?? planetClass,
+              view: planetClasses.get(planetClass),
+            },
+            bodyScalesOf({ summary }),
+          ),
+    [planetClass, starClass, planetClasses, summary],
+  );
+  if (row === undefined) return <div className="browse-detail" />;
+  const description = picks?.star_classes.find((p) => p.key === starClass)?.summary
+    .star_description;
+  return (
+    <div className="browse-detail">
+      <StillCanvas
+        subject={star}
+        mount={starPicture}
+        className="star-picker-picture"
+        label={t("fields.add_system.picture", { name: row.label })}
+      />
+      <div className="browse-detail-head">
+        <div className="browse-detail-name">{row.label}</div>
+        <div className="muted mono">{row.key}</div>
+      </div>
+      {count !== null && (
+        <div className="browse-facts">
+          <BrowseFact label={t("fields.add_system.in_this_galaxy")}>
+            {t("counts.system", { n: count })}
+          </BrowseFact>
+        </div>
+      )}
+      {description && <p className="star-picker-description">{description}</p>}
+    </div>
+  );
+}
+
 /** What a system of the highlighted star holds, as the Add system menu's cards say it. */
 function StarDetail({ row }: { row: StarRow | undefined }) {
   const picks = useGeneratorStore((s) => s.picks);
@@ -203,38 +300,49 @@ function StarDetail({ row }: { row: StarRow | undefined }) {
   );
 }
 
-/** Picks one star: `onPick` takes its key, and the picker closes. */
-function OneStar({
-  browse,
-  title,
-  onPick,
-}: {
-  browse: ReturnType<typeof useStarBrowse>;
-  title: string;
-  onPick: (star: string) => void;
-}) {
+/** Picks one star of those `picking` offers: `onPick` takes its key, and the picker closes. */
+function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }> }) {
   const t = useT();
+  const { offer, onPick, use } = picking;
   const close = useStarPickerStore((s) => s.close);
-  const { offer, row } = browse;
+  // It closes on the builder it was opened from, whose choices are still there.
+  const inBuilder = useStarBuilderStore((s) => s.point !== null);
+  const browse = useStarBrowse(offer);
+  const counts = useStarCounts();
+  const { row } = browse;
+  const countOf = ({ view }: StarRow) => counts?.get(view?.key ?? "") ?? 0;
   const choose = () => {
     if (row === undefined) return;
     close();
     onPick(row.key);
   };
+  const details: Record<StarOffer["kind"], ReactNode> = {
+    rolled: <StarDetail row={row} />,
+    classes: undefined,
+    types: <TypeDetail row={row} count={counts && row ? countOf(row) : null} />,
+  };
   return (
     <StarBrowser
-      title={title}
+      title={t("fields.star_picker.title_one")}
       browse={browse}
-      renderRow={(shown) => <StarName row={shown} />}
+      renderRow={(shown) =>
+        offer.kind === "types" ? (
+          <TypeName row={shown} count={countOf(shown)} />
+        ) : (
+          <StarName row={shown} />
+        )
+      }
       onChoose={choose}
-      detail={offer.kind === "rolled" ? <StarDetail row={row} /> : undefined}
+      detail={details[offer.kind]}
       foot={
-        <>
-          <span className="star-picker-summary muted">{row?.label}</span>
-          <button type="button" className="primary" disabled={row === undefined} onClick={choose}>
-            {t("fields.star_picker.use")}
-          </button>
-        </>
+        <WindowFoot
+          note={use === undefined ? row?.label : t("fields.star_picker.for", { name: use })}
+          cancel={inBuilder ? t("fields.star_picker.back") : undefined}
+          action={t("fields.star_picker.use")}
+          disabled={row === undefined}
+          onCancel={close}
+          onAct={choose}
+        />
       }
     />
   );
@@ -294,19 +402,7 @@ function MixStars() {
   );
 }
 
-/** Picks one star of those `picking` offers, for the field or menu that opened the picker. */
-function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }> }) {
-  const t = useT();
-  return (
-    <OneStar
-      browse={useStarBrowse(picking.offer)}
-      title={t("fields.star_picker.title_one")}
-      onPick={picking.onPick}
-    />
-  );
-}
-
-/** The star picker, over the map: what More stars… opens, wherever the app offers a star. */
+/** "Choose a star", over the map: what More stars… opens, wherever the app offers a star. */
 export function StarPicker() {
   const picking = useStarPickerStore((s) => s.picking);
   switch (picking?.kind) {

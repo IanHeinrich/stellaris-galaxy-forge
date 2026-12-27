@@ -1024,22 +1024,17 @@ button.link.snippet-more .tri {
   opacity: 0.5;
 }
 
-/*
- * A star type's art on its own dark ground, isolated so its texture's black screens into that
- * ground wherever it sits, as the map adds a star's light.
- */
+/* A star type's art, added to whatever it sits on, as the map adds a star's light. */
 .star-art {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  background: var(--star-ground);
-  border-radius: 3px;
-  isolation: isolate;
 }
 
 .star-art img {
   display: block;
   mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
 }
 
 /* A layout's stars alone, each at its place, with a distant companion's path dashed round the centre. */
@@ -1047,9 +1042,6 @@ button.link.snippet-more .tri {
   position: relative;
   display: inline-block;
   flex: none;
-  background: var(--star-ground);
-  border-radius: 4px;
-  isolation: isolate;
 }
 
 .star-diagram svg {
