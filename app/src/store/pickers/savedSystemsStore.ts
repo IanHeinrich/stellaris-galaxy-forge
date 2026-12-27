@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import * as ipc from "../../api/ipc";
 import type { MessageRef } from "../../generated/MessageRef";
-import type { SavedSystemPick } from "../../generated/SavedSystemPick";
+import type { SavedSystemList } from "../../generated/SavedSystemList";
 import { WAITING, type Read } from "../../lib/read";
 import { latest } from "../reads";
 import { heldRead } from "./heldRead";
@@ -15,7 +15,7 @@ export interface Renaming {
 
 /** My systems, as the "Add a system" window and the save dialog list them. */
 export interface SavedSystemsState {
-  list: Read<SavedSystemPick[]>;
+  list: Read<SavedSystemList>;
   /** What couldn't be imported, exported or deleted, until it is dismissed or files are imported again. */
   problems: readonly MessageRef[];
   /** The system whose name the rename dialog asks for; null while that is closed. */
@@ -31,7 +31,7 @@ export interface SavedSystemsState {
 }
 
 export const useSavedSystemsStore = create<SavedSystemsState>((set, get) => {
-  const list = heldRead<number, SavedSystemPick[]>(
+  const list = heldRead<number, SavedSystemList>(
     () => ipc.getSavedSystems(),
     String,
     (list) => set({ list }),

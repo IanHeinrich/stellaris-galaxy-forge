@@ -6,12 +6,13 @@ import { invoke } from "./invoke";
 import type { EditResult } from "../generated/EditResult";
 import type { ImportedSystem } from "../generated/ImportedSystem";
 import type { PlacedSystem } from "../generated/PlacedSystem";
+import type { SavedSystemList } from "../generated/SavedSystemList";
 import type { SavedSystemPick } from "../generated/SavedSystemPick";
 import type { SavedSystemPreview } from "../generated/SavedSystemPreview";
 
-/** Calls `get_saved_systems`: every system the player saved, in no order. */
-export function getSavedSystems(): Promise<SavedSystemPick[]> {
-  return invoke<SavedSystemPick[]>("get_saved_systems");
+/** Calls `get_saved_systems`: every system the player saved, and why each other file there can't be read. */
+export function getSavedSystems(): Promise<SavedSystemList> {
+  return invoke<SavedSystemList>("get_saved_systems");
 }
 
 /**

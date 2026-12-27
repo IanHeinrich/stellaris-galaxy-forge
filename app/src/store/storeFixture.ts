@@ -36,7 +36,7 @@ import { useWatchlistStore } from "./galaxy/watchlistStore";
 import { starClassesOf } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { goOn, questions } from "../test/questions";
-import { detail } from "../test/builders";
+import { detail, savedList } from "../test/builders";
 
 const STORES: StoreApi<object>[] = [
   useEditorStore,
@@ -102,7 +102,7 @@ export function armSession(): void {
   mockedIpc.editCrashed.mockResolvedValue(false);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
-  mockedIpc.getSavedSystems.mockResolvedValue([]);
+  mockedIpc.getSavedSystems.mockResolvedValue(savedList([]));
 }
 
 /**

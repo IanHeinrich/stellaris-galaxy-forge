@@ -52,3 +52,8 @@
 .saved-problems > button {
   flex: none;
 }
+
+.saved-unread {
+  padding: 4px 10px;
+  overflow-wrap: anywhere;
+}

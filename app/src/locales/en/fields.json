@@ -146,6 +146,7 @@
     "one": "{n} copy is left out because it has no room.",
     "other": "{n} copies are left out because they have no room."
   },
+  "fields.add_system.symmetry_saved": "Symmetry doesn't copy saved systems.",
   "fields.add_system.symmetry_special": "Symmetry doesn't copy special systems.",
   "fields.star_picker.more": "More stars… ({count})",
   "fields.star_picker.more_hint": "Choose from every star, with binaries, trinaries and the stars your mods add.",

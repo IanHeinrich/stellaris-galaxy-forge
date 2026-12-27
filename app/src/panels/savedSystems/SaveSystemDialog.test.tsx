@@ -19,6 +19,7 @@ import {
   detail,
   pickSummary,
   planetSummary,
+  savedList,
   savedSystem,
   systemDetails,
 } from "../../test/builders";
@@ -137,7 +138,7 @@ describe("the Save to My systems dialog", () => {
   });
 
   it("offers Keep both and Replace for a taken name, and Enter takes Keep both", async () => {
-    mockedIpc.getSavedSystems.mockResolvedValue([SOL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([SOL]));
     await openDialog();
     type(" sOL");
     const html = render();
@@ -215,11 +216,11 @@ describe("the Save to My systems dialog", () => {
   });
 
   it("offers Save again once the system it was to replace is gone", async () => {
-    mockedIpc.getSavedSystems.mockResolvedValue([SOL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([SOL]));
     await openDialog();
     render();
     mockedIpc.saveSystem.mockRejectedValue({ kind: "op", message: detail("It is gone") });
-    mockedIpc.getSavedSystems.mockResolvedValue([]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([]));
     drawnButton("Replace").onClick();
     await until(() => expect(buttons(render())).toEqual(["Cancel", "Save"]));
     expect(render()).toContain("It is gone");
@@ -227,10 +228,13 @@ describe("the Save to My systems dialog", () => {
 
   it("has My systems list what it saved", async () => {
     await openDialog();
-    mockedIpc.getSavedSystems.mockResolvedValue([SOL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([SOL]));
     submit();
     await until(() =>
-      expect(useSavedSystemsStore.getState().list).toEqual({ kind: "ready", value: [SOL] }),
+      expect(useSavedSystemsStore.getState().list).toEqual({
+        kind: "ready",
+        value: savedList([SOL]),
+      }),
     );
   });
 

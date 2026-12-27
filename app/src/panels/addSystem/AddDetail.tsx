@@ -5,6 +5,7 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
 import { pickCard, type CardLine, type LayoutAdd } from "../../lib/addSystem";
 import { entryKey, entryName, type AddEntry } from "../../lib/addSystemRows";
+import { isAsteroidClass } from "../../lib/details/spawnFacts";
 import { crisisVariantKeys } from "../../lib/details/starClass";
 import type { Pt } from "../../lib/geometry/pt";
 import { t } from "../../lib/i18n";
@@ -42,7 +43,7 @@ function usePlanets(systems: readonly PlacedSystem[] | null): readonly PlanetSum
     () =>
       systems?.flatMap((system) =>
         system.details.planets.filter(
-          (body) => body.role === "planet" && planetClasses.get(body.class)?.asteroid !== true,
+          (body) => body.role === "planet" && !isAsteroidClass(body.class, planetClasses),
         ),
       ) ?? null,
     [systems, planetClasses],
@@ -294,7 +295,11 @@ export function AddDetail({
       </div>
       <div key={entryKey(entry)} className="as-more">
         {refused !== null && <div className="pick-note warn">{refused}</div>}
-        <SymmetryNote at={at} special={special !== null} className="pick-note muted" />
+        <SymmetryNote
+          at={at}
+          uncopied={special !== null ? "special" : entry.kind === "saved" ? "saved" : undefined}
+          className="pick-note muted"
+        />
         {entry.kind === "star" && <StarFacts entry={entry} planets={planets?.length ?? null} />}
         {entry.kind === "stars" && (
           <RandomStarsFacts entry={entry} planets={planets?.length ?? null} />

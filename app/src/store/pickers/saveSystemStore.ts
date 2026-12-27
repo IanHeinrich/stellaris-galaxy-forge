@@ -86,7 +86,7 @@ export const useSaveSystemStore = create<SaveSystemState>((set, get) => {
       kept = failed(ipc.errorMessage(e));
     }
     await listed;
-    const taken = valueOf(useSavedSystemsStore.getState().list) ?? [];
+    const taken = valueOf(useSavedSystemsStore.getState().list)?.systems ?? [];
     const own = valueOf(kept);
     const names = [...(own === null ? [] : [own]), ...taken].map(({ name }) => name);
     // Named first, so the dialog doesn't open on a key or miss that a name is taken.

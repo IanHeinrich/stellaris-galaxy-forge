@@ -100,7 +100,7 @@ function useSpecialEntries(): readonly SpecialEntry[] {
 /** My systems, once read; none where the document doesn't take them. */
 function useSavedEntries(offered: boolean): readonly SavedEntry[] {
   const saved = valueOf(useSavedSystemsStore((s) => s.list));
-  const picks = offered && saved !== null ? saved : NO_SAVED;
+  const picks = offered && saved !== null ? saved.systems : NO_SAVED;
   const keys = useMemo(() => savedNameKeys(picks.map((pick) => pick.name)), [picks]);
   const names = useGameDataStore((s) => s.names);
   useNamed(keys);

@@ -11,7 +11,7 @@ import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { ReadLine } from "../ReadLine";
-import { SavedProblems } from "../savedSystems/SavedProblems";
+import { SavedProblems, UnreadSystems } from "../savedSystems/SavedProblems";
 import { PinButton } from "../specialPicker/Pin";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { AddDetail } from "./AddDetail";
@@ -116,6 +116,7 @@ function Browsing({ at }: { at: Pt }) {
           mine && open.entries.length === 0
             ? t("fields.saved_system.none")
             : t("fields.add_system.nothing_found"),
+        after: mine && <UnreadSystems />,
         renderRow: (key) => {
           const row = byKey.get(key);
           return row === undefined ? null : <AddRow entry={row} how={how} />;

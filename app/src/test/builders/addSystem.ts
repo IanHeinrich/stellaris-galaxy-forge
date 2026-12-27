@@ -4,6 +4,8 @@ import type { ClusterMember } from "../../generated/ClusterMember";
 import type { ClusterPick } from "../../generated/ClusterPick";
 import type { SpecialCluster } from "../../generated/SpecialCluster";
 import type { PickSummary } from "../../generated/PickSummary";
+import type { MessageRef } from "../../generated/MessageRef";
+import type { SavedSystemList } from "../../generated/SavedSystemList";
 import type { SavedSystemPick } from "../../generated/SavedSystemPick";
 import { msg } from "../../lib/i18n";
 import { detail } from "./common";
@@ -70,6 +72,11 @@ export function savedSystem(
     missing: [],
     ...over,
   };
+}
+
+/** My systems holding `systems`, and why each other file there can't be read. */
+export function savedList(systems: SavedSystemPick[], unread: MessageRef[] = []): SavedSystemList {
+  return { systems, unread };
 }
 
 /** An arrangement of the builder: a close pair at the centre unless its stars are given. */

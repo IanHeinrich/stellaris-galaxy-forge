@@ -5,7 +5,7 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { PlacedSystem } from "../../generated/PlacedSystem";
-import type { SavedSystemPick } from "../../generated/SavedSystemPick";
+import type { SavedSystemList } from "../../generated/SavedSystemList";
 import { SAVED_GROUP, STARS_GROUP } from "../../lib/addSystemRows";
 import { dayText } from "../../lib/text";
 import { bindStores } from "../../store/bindStores";
@@ -16,7 +16,15 @@ import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { shownNow } from "../../store/pickers/addSystemStore";
 import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
 import { useToolStore } from "../../store/toolStore";
-import { detail, placedNode, savedSystem, systemDetails } from "../../test/builders";
+import {
+  detail,
+  placedNode,
+  planetClassView,
+  planetSummary,
+  savedList,
+  savedSystem,
+  systemDetails,
+} from "../../test/builders";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../test/drawn";
 import { buttons, shown } from "../../test/elements";
 import { flush } from "../../test/flush";
@@ -62,7 +70,7 @@ async function openSaved(group = SAVED_GROUP) {
 
 beforeEach(async () => {
   await openSave();
-  mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL, PARVUS]);
+  mockedIpc.getSavedSystems.mockResolvedValue(savedList([TWIN, EMBERFALL, PARVUS]));
   mockedIpc.showSavedSystem.mockResolvedValue([]);
   mockedIpc.addSavedSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
   mockedIpc.deleteSavedSystem.mockResolvedValue();
@@ -90,7 +98,7 @@ describe("My systems in the Add a system window", () => {
   });
 
   it("stands with nothing saved, says how to save one, and offers Import", async () => {
-    mockedIpc.getSavedSystems.mockResolvedValue([]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([]));
     await openSaved();
     const html = render();
     expect(groupLabels(html)).toContain("My systems");
@@ -101,8 +109,49 @@ describe("My systems in the Add a system window", () => {
     expect(buttons(render())).not.toContain("Import…");
   });
 
+  it("says in their group why a file there can't be read, below the rows or with none", async () => {
+    const unread = [detail('"broken.json" isn\'t a Galaxy Forge system.')];
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([PARVUS], unread));
+    await openSaved();
+    const html = render();
+    expect(html.indexOf("broken.json")).toBeGreaterThan(html.indexOf("as-row-saved:Parvus"));
+    expect(buttons(html)).not.toContain("Dismiss");
+    picker().setGroup(null);
+    expect(render()).not.toContain("broken.json");
+
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([], unread));
+    await saved().read();
+    picker().setGroup(SAVED_GROUP);
+    expect(shown(render())).toContain("No saved systems yet.");
+    expect(render()).toContain("broken.json");
+  });
+
+  it("counts a planet of an asteroid class the install lacks as the row does", async () => {
+    const body = (id: number, planetClass: string) =>
+      planetSummary({ id, class: planetClass, role: "planet", name_key: `Body ${id}` });
+    useGameDataStore.setState({
+      planetClasses: new Map([["pc_barren", planetClassView("pc_barren", false)]]),
+    });
+    const planets = [body(1, "pc_barren"), body(2, "pc_asteroid_of_a_mod")];
+    mockedIpc.showSavedSystem.mockResolvedValue([
+      { node: placedNode(9, -50, -20), details: systemDetails({ id: 9, planets }), roll: null },
+    ]);
+    await openSaved();
+    picker().highlight("saved:Parvus");
+    await until(() => expect(shown(render())).toContain("Planets Body 1 "));
+    expect(render()).not.toContain("Body 2");
+  });
+
+  it("says that symmetry doesn't copy a saved system", async () => {
+    useToolStore.setState({ symmetry: { kind: "rotate", n: 4 } });
+    await openSaved();
+    picker().highlight("saved:Parvus");
+    expect(shown(render())).toContain("Symmetry doesn't copy saved systems.");
+    expect(shown(render())).not.toContain("Symmetry places");
+  });
+
   it("waits for them in their group alone", async () => {
-    const read = later<SavedSystemPick[]>();
+    const read = later<SavedSystemList>();
     mockedIpc.getSavedSystems.mockReturnValueOnce(read.promise);
     await openPicker(AT, "special");
     expect(rowKeys(render()).length).toBeGreaterThan(0);
@@ -113,7 +162,7 @@ describe("My systems in the Add a system window", () => {
     const html = render();
     expect(html).toContain("Reading the systems…");
     expect(html).not.toContain("No saved systems yet");
-    read.land([PARVUS]);
+    read.land(savedList([PARVUS]));
     await until(() => expect(rowKeys(render())).toEqual(["saved:Parvus"]));
   });
 
@@ -132,7 +181,7 @@ describe("My systems in the Add a system window", () => {
 
   it("reads them again when the game data changes", async () => {
     await openSaved();
-    mockedIpc.getSavedSystems.mockResolvedValue([PARVUS]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([PARVUS]));
     useGameDataStore.setState({ version: 1 });
     await until(() => expect(rowKeys(render())).toEqual(["saved:Parvus"]));
   });
@@ -197,7 +246,7 @@ describe("importing systems", () => {
       },
       { kind: "added", file: "Ash.json", id: "Ash" },
     ]);
-    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, savedSystem("Ash")]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([TWIN, savedSystem("Ash")]));
     press("Import…");
     await until(() => expect(picker().highlighted).toBe("saved:Ash"));
     expect(mockedIpc.importSavedSystems).toHaveBeenCalledWith(["C:/old-home.json", "C:/Ash.json"]);
@@ -236,7 +285,7 @@ describe("one of My systems", () => {
     expect(mockedIpc.deleteSavedSystem).not.toHaveBeenCalled();
 
     questions.mockImplementation(goOn);
-    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([TWIN, EMBERFALL]));
     press("Delete");
     await until(() =>
       expect(rowKeys(render())).toEqual(["saved:Emberfall", "saved:Twin Lanterns"]),
@@ -269,7 +318,7 @@ describe("one of My systems", () => {
     questions.mockImplementation(goOn);
     mockedIpc.saveDialog.mockResolvedValue("C:/Parvus.json");
     command.mockRejectedValue({ kind: "op", message: detail("It is gone") });
-    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([TWIN, EMBERFALL]));
     press(button);
     await until(() => expect(rowKeys(render())).not.toContain("saved:Parvus"));
     expect(render()).toContain("It is gone");
@@ -279,7 +328,7 @@ describe("one of My systems", () => {
     await openSaved();
     saved().startRename("Parvus", "Parvus");
     mockedIpc.renameSavedSystem.mockRejectedValue({ kind: "op", message: detail("It is gone") });
-    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([TWIN, EMBERFALL]));
     await renameSystem("Ash");
     expect(rowKeys(render())).not.toContain("saved:Parvus");
     expect(saved().renaming?.failed).toBe("It is gone");
@@ -356,7 +405,7 @@ describe("one of My systems", () => {
     expect(dialog()).toContain("You already have a system called Emberfall.");
 
     mockedIpc.renameSavedSystem.mockResolvedValue();
-    mockedIpc.getSavedSystems.mockResolvedValue([{ ...PARVUS, name: { Typed: "Ash" } }]);
+    mockedIpc.getSavedSystems.mockResolvedValue(savedList([{ ...PARVUS, name: { Typed: "Ash" } }]));
     await renameSystem(" Ash ");
     expect(mockedIpc.renameSavedSystem).toHaveBeenLastCalledWith("Parvus", "Ash");
     expect(dialog()).toBe("");

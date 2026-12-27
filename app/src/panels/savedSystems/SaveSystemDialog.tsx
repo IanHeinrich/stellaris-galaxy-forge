@@ -82,7 +82,7 @@ function SaveForm() {
   const names = useGameDataStore((s) => s.names);
   const kept = valueOf(read);
   const name = typed ?? (kept === null ? "" : savedName(names, kept.name));
-  const taken = namedAlready(valueOf(list) ?? [], names, name);
+  const taken = namedAlready(valueOf(list)?.systems ?? [], names, name);
   const ready = kept !== null && !saving && name.trim() !== "";
   const problem = failed ?? (read.kind === "failed" ? read.message : null);
   const submit = (e: FormEvent) => {

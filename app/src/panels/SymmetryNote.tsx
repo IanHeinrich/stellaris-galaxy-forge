@@ -1,24 +1,31 @@
 import type { Pt } from "../lib/geometry/pt";
+import type { MessageKey } from "../lib/i18n";
 import { useT } from "../store/app/languageStore";
 import { useRepeats } from "../store/editor/systemAddEdits";
 
+/** What each kind of system the symmetry adds once says of it. */
+const UNCOPIED = {
+  special: "fields.add_system.symmetry_special",
+  saved: "fields.add_system.symmetry_saved",
+} satisfies Record<string, MessageKey>;
+
 /**
  * What the global symmetry does with a system added at `at`: how many it places in all and how many
- * have no room, or that it leaves a `special` one alone. Nothing where it makes no copies.
+ * have no room, or that it adds an `uncopied` kind once. Nothing where it makes no copies.
  */
 export function SymmetryNote({
   at,
-  special = false,
+  uncopied,
   className,
 }: {
   at: Pt;
-  special?: boolean;
+  uncopied?: keyof typeof UNCOPIED;
   className: string;
 }) {
   const t = useT();
   const { placed, leftOut } = useRepeats(at.x, at.y);
   if (placed + leftOut === 1) return null;
-  if (special) return <div className={className}>{t("fields.add_system.symmetry_special")}</div>;
+  if (uncopied !== undefined) return <div className={className}>{t(UNCOPIED[uncopied])}</div>;
   return (
     <>
       {placed > 1 && (

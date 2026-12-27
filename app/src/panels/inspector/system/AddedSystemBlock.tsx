@@ -29,6 +29,7 @@ import {
   rerollSystem,
 } from "../../../store/editor/systemAddEdits";
 import { ReadNote } from "../../ReadLine";
+import { SaveSystemButton } from "./SaveSystemButton";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -73,6 +74,7 @@ function useAddedStars(
 export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const t = useT();
   const deletesHeld = useCanEdit("delete_systems");
+  const canSave = useCanEdit("added_systems");
   const views = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
   const { gameData, picks, stars: classes, ...generator } = useGeneratorData();
@@ -264,6 +266,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             : t("system.added.replaces_bodies")}
       </EditNote>
       <div className="ins-added-actions">
+        {canSave && <SaveSystemButton system={system.id} />}
         <button
           type="button"
           className="ins-danger"
