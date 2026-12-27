@@ -38,6 +38,8 @@ pub enum TextureKey {
         /// The emblem's category and file; `None` draws the background alone.
         icon: Option<(String, String)>,
         colours: [String; 4],
+        /// The flag's side in pixels, composed from the game's large flag art.
+        px: Option<u32>,
     },
     /// A planet class's surface map baked into a lit disc, that of its `model`-th numbered model
     /// counted from 1 as the entity's name counts them; the first without one
@@ -196,7 +198,7 @@ impl FromStr for TextureKey {
                 }
             }
             "empire_flag" => {
-                let mut parts = rest.splitn(3, ':');
+                let mut parts = rest.split(':');
                 let background = parts.next().and_then(component).ok_or_else(bad)?;
                 let icon = match parts.next().ok_or_else(bad)? {
                     "" => None,
@@ -208,10 +210,18 @@ impl FromStr for TextureKey {
                     .split(',')
                     .map(|c| colour_name(c).ok_or_else(bad))
                     .collect::<Result<_, _>>()?;
+                let px = match parts.next() {
+                    None => None,
+                    Some(px) => Some(pixels(px).ok_or_else(bad)?),
+                };
+                if parts.next().is_some() {
+                    return Err(bad());
+                }
                 Self::EmpireFlag {
                     background,
                     icon,
                     colours: colours.try_into().map_err(|_| bad())?,
+                    px,
                 }
             }
             "planet_disc" => {
@@ -333,11 +343,13 @@ impl fmt::Display for TextureKey {
                 background,
                 icon,
                 colours,
+                px,
             } => {
                 let icon = icon.as_ref().map_or(String::new(), |(category, file)| {
                     format!("{category}/{file}")
                 });
-                write!(f, "empire_flag:{background}:{icon}:{}", colours.join(","))
+                write!(f, "empire_flag:{background}:{icon}:{}", colours.join(","))?;
+                size(f, *px)
             }
             Self::PlanetDisc {
                 class,

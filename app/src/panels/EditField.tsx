@@ -145,39 +145,6 @@ export function DialogField({
   );
 }
 
-/** One colour a swatch field offers; one with no `color` is named without a swatch. */
-export interface Swatch {
-  key: string;
-  label: string;
-  color?: string;
-}
-
-function swatchItem(swatch: Swatch): IconPickerItem {
-  return {
-    key: swatch.key,
-    label: swatch.label,
-    icon:
-      swatch.color === undefined ? undefined : (
-        <span className="swatch" style={{ background: swatch.color }} />
-      ),
-  };
-}
-
-/** A colour picked from a palette, shown as its swatch and its name. */
-export function SwatchField({
-  current,
-  swatches,
-  ...rest
-}: FieldBase & {
-  current: Swatch;
-  swatches: readonly Swatch[];
-  title?: string;
-  onOpen?: () => void;
-  onPick: (key: string) => void;
-}) {
-  return <PickerField current={swatchItem(current)} items={swatches.map(swatchItem)} {...rest} />;
-}
-
 /**
  * A yes or no, as a labelled checkbox in the field style. In an edit block it starts at the field
  * column and takes the rest of the row, so a long label wraps after its checkbox. `mixed` shows it

@@ -5,7 +5,7 @@
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
 import { t, type MessageKey } from "../i18n";
 import type { Find } from "../read";
-import { keyWords } from "../text";
+import { numberedWords } from "../text";
 import type { GroupedRow } from "./picker";
 
 /** The row that takes the planet's own model off, back to its class's. */
@@ -20,7 +20,7 @@ export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data"
 
 /** `avian_01_habitat_phase_03_entity` as `Avian 1 Habitat Phase 3`, as the game data names others. */
 function modelWords(entity: string): string {
-  return keyWords(entity.replace(/_entity$/, "").replace(/_0+(?=\d)/g, "_"));
+  return numberedWords(entity.replace(/_entity$/, ""));
 }
 
 /** The label of `current`: its model's, its key's words where no model matches, or `none` for null. */

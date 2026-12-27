@@ -1,8 +1,8 @@
 ### Changed
 
 - An empire's page is shorter and easier to scan.
-  - Its flag is at the top, and "Edit name, flag and colours" opens those
-    fields.
+  - Its flag is at the top, with a button to change its name, flag and
+    colours.
   - Resources are in two columns where their names fit.
   - Precursors, script flags, map knowledge and About start folded.
 - Leaders are listed with their portrait and traits. Renowned and legendary

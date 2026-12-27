@@ -26,7 +26,7 @@ import { SelectField } from "../../chrome/tools/SelectField";
 import { BrowseFact } from "../../specialPicker/PickNotes";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { landscapePicture, planetPictures } from "../builders/look";
-import { Picture } from "../builders/LookResult";
+import { Picture } from "../builders/Picture";
 
 /** The value of the star among the bodies a new one can go round. */
 const STAR = "star";
