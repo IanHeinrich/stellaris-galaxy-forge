@@ -20,8 +20,16 @@ export function addButton(
   };
 }
 
-/** The card of a row, with why `button`, the one the player stands on, is off. */
-export function pickerCard(card: CardItem, button: PickerButton | undefined): CardItem {
+/**
+ * The card of a row, with why `button`, the one the player stands on, is off: a warning, unless it was
+ * the player's `own` add that turned it off.
+ */
+export function pickerCard(
+  card: CardItem,
+  button: PickerButton | undefined,
+  own = false,
+): CardItem {
   if (button?.disabled !== true) return card;
-  return { ...card, warn: [button.title, ...(card.warn ?? [])] };
+  if (!own) return { ...card, warn: [button.title, ...(card.warn ?? [])] };
+  return { ...card, note: [button.title, ...(card.note ? [card.note] : [])].join("\n") };
 }

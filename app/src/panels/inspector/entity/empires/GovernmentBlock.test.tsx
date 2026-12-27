@@ -415,6 +415,29 @@ describe("the Add civic picker", () => {
     expect(html).toContain("<li>+1 Fun</li>");
   });
 
+  it("leaves the civic's own name out of what it needs, and a long list to its details", async () => {
+    const needs = (...names: string[]) =>
+      fits("civic_shop", { fit: "fails", reasons: [{ kind: "needs", names }] });
+    const said = async (civic: ReturnType<typeof fits>) => {
+      await pageWith({ ...VIEW, civics: [civic] });
+      drawnButton("+ Add civic…").onClick();
+      await until(() => expect(page()).toContain("Add Shop"));
+      const html = page();
+      return [
+        html.match(/class="dp-tag">([^<]*)</)?.[1],
+        html.match(/class="dp-card-warn">([^<]*)</)?.[1],
+      ];
+    };
+    expect(await said(needs("Shop", "Guild"))).toEqual(["Needs Guild", "Needs Guild"]);
+    useCivicPickerStore.getState().close();
+    expect(await said(needs("Shop"))).toEqual([undefined, undefined]);
+    useCivicPickerStore.getState().close();
+    expect(await said(needs("Shop", "Guild", "Corporate", "Beacon", "Riddle"))).toEqual([
+      "Needs one of 4",
+      "Needs one of Guild, Corporate, Beacon, Riddle",
+    ]);
+  });
+
   it("finds a civic by an effect its row leaves to the card", async () => {
     await civicPicker();
     useCivicPickerStore.getState().setQuery("+1 fun");

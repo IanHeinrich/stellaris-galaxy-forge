@@ -106,6 +106,8 @@ export const TRAIT_PICKER: PickerKind<TraitPickRow, TraitChip, LeaderTraitView, 
     const notes = [card.note, gain].filter((note) => note !== undefined);
     return {
       ...card,
+      category:
+        row.otherClasses === null ? card.category : `${card.category} · ${row.otherClasses}`,
       warn: row.facts,
       note: notes.length === 0 ? undefined : notes.join("\n"),
     };

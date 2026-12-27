@@ -28,10 +28,15 @@ function pressesOnEnter(target: EventTarget): boolean {
   return Boolean(button) && button?.closest(".browse-tree, .browse-list") === null;
 }
 
+/** Whether `target` is a field of one line, which has no use for Enter itself. */
+const isField = (target: EventTarget | null) =>
+  (target as Partial<Element> | null)?.tagName === "INPUT";
+
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
  * picks and Ctrl+D pins. The search field keeps Home and End, any other control the keys
- * `takesKey` gives it, and a button outside the list and the groups Enter.
+ * `takesKey` gives it, save Enter in a field of one line, and a button outside the list and the
+ * groups Enter.
  */
 export function useBrowserKeys<K extends string>({
   keys,
@@ -45,7 +50,8 @@ export function useBrowserKeys<K extends string>({
 
   const onKeyDown = (e: KeyboardEvent) => {
     const fromSearch = e.target === search.current;
-    if (!fromSearch && takesKey(e.target, e)) return;
+    const picks = e.key === ENTER && isField(e.target);
+    if (!fromSearch && !picks && takesKey(e.target, e)) return;
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() !== "d") return;
       e.preventDefault();

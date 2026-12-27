@@ -1,6 +1,7 @@
 import type { DepositChoice } from "../../../../../generated/DepositChoice";
 import {
   amountText,
+  amountTitle,
   depositCategory,
   depositChips,
   depositRows,
@@ -39,12 +40,12 @@ function depositItem(row: DepositRow): PickerItem {
     ),
     yields: view?.yields.map((y) => <ResourceIcon key={y.resource} amount={y} />),
     buttons: row.amounts.map((amount) => ({
-      text: amountText(amount),
+      text: amountText(amount, row.planets),
       label:
         amount.amount === null
           ? t("entity.picker.add_named", { name: row.label })
           : t("entity.deposit_picker.add_amount", { amount: amountText(amount), name: row.label }),
-      title: amount.title,
+      title: amountTitle(amount, row.planets),
     })),
   };
 }
@@ -92,11 +93,11 @@ export const DEPOSIT_PICKER: PickerKind<DepositRow, DepositChip, DepositChoice> 
   chips: useDepositChips,
   variants: true,
   idPrefix: (target) => `dp-row-${target.key}`,
-  useRows(choices) {
+  useRows(choices, { planets = null }) {
     const views = usePlanetDataStore((s) => s.depositTypes);
     return useTextMemo(
-      () => (choices === null ? null : depositRows(choices, views)),
-      [choices, views],
+      () => (choices === null ? null : depositRows(choices, views, planets)),
+      [choices, views, planets],
     );
   },
   sections: depositSections,
@@ -106,4 +107,5 @@ export const DEPOSIT_PICKER: PickerKind<DepositRow, DepositChip, DepositChoice> 
     if (picked !== undefined) void useDepositPickerStore.getState().add(row, picked);
   },
   useNotice: usePendingConfirm,
+  useTakeBack: () => useDepositPickerStore((s) => (s.pending === null ? undefined : s.cancel)),
 };

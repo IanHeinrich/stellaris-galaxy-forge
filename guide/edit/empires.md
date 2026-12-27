@@ -111,7 +111,8 @@ so the list can be empty until then.
 Paragons lists the named, one-off leaders in the game and your mods. Click
 Add, and they join with their own portrait, level and traits. One who died
 or left can be added again. When a paragon already serves another empire,
-click Move here to bring them over.
+click Move here to bring them over. Legendary and renowned paragons have the
+game's coloured stripe, and their rank stands before their class.
 
 Some paragons start a story when the game hires them. Adding Sero or
 Seralune starts theirs:
@@ -156,9 +157,10 @@ computer didn't pick a form. If the L-Cluster turns out to be empty, the
 game can still bring a second Gray later.
 
 A greyed paragon can't be added, and its row says why. Most of those come
-with a ship of their own. Point at a paragon to read their biography, or at
-one of the icons to see which trait it is and what it does. To list only
-paragons, click Paragons above the list.
+with a ship of their own. Click a paragon's row to read their biography on the
+right, or point at one of the icons to see which trait it is and what it does.
+To list only paragons, pick All paragons, Legendary or Renowned on the left, or
+search for one of those words.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they

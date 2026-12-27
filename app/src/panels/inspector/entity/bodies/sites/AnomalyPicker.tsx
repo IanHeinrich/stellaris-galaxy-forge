@@ -7,7 +7,6 @@ import {
 } from "../../../../../lib/details/anomalyPicker";
 import type { AnomalyChoice } from "../../../../../generated/AnomalyChoice";
 import { useAnomalyPickerStore } from "../../../../../store/bodies/anomalyPickerStore";
-import { Icon } from "../../../../parts";
 import { addButton } from "../../picker/pickerItem";
 import type { PickerItem } from "../../picker/PickerMenu";
 import type { PickerKind } from "../../picker/EntityPicker";
@@ -23,7 +22,6 @@ function anomalyItem(row: AnomalyPickRow): PickerItem {
     tags: row.level === null ? [] : [row.level],
     effects: [],
     description: row.description,
-    art: <Icon keys={[]} glyph="?" />,
     buttons: [addButton(row.label)],
   };
 }

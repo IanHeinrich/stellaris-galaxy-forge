@@ -160,7 +160,7 @@ describe("the dialog", () => {
     expect(render()).toContain("Nothing matches that search.");
   });
 
-  it("caps the list and counts the rows it left out", () => {
+  it("draws the first few hundred of a long list as it opens", () => {
     const long = Array.from({ length: 305 }, (_, i) => entry(`init_${String(i).padStart(3, "0")}`));
     useGameDataStore.setState({ initializers: ready(long) });
     browser().openToCreate(0, 0);
@@ -168,7 +168,6 @@ describe("the dialog", () => {
 
     expect(rowKeys(html)).toHaveLength(300);
     expect(rowKeys(html)[0]).toBe(RANDOM_KEY);
-    expect(html).toContain("6 more — refine the search.");
   });
 });
 

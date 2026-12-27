@@ -326,6 +326,8 @@ export interface PickerTarget<R extends RowRefs = RowRefs> extends PickTarget {
    * so the modifier picker can count the planets an add reaches.
    */
   spread?: readonly (readonly string[])[];
+  /** How many bodies a deposit is added to, on a target of several. */
+  planets?: number;
   /** What the game will take away for a deposit of type `key`, for the player to confirm. */
   addWarnings?(key: string): readonly string[];
   edits: PlanetEditAdapter<R>;

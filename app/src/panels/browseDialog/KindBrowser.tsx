@@ -73,7 +73,7 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const closePicker = usePicker((s) => s.close);
-  const { rows, chips, sections, controls, notice } = usePickerKind(kind, target);
+  const { rows, chips, sections, controls, notice, takeBack } = usePickerKind(kind, target);
   const [cursor, setCursor] = useState<Cursor>(START);
   /** The rows whose button the player pressed, which say Added where that turned it off. */
   const [picked, setPicked] = useState<ReadonlySet<string>>(NONE_PICKED);
@@ -107,6 +107,7 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   const { more, card, rowControls } = usePickerDetail(kind, shown?.row);
   const pointed =
     part?.row === lit ? shown?.item.parts?.find(({ key }) => key === part?.key) : null;
+  const art = pointed ? pointed.art : shown?.item.art;
   const pressed = shown?.item.buttons[button];
   const off = pressed === undefined || pressed.disabled === true;
 
@@ -157,6 +158,7 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
     <BrowseDialog
       title={title}
       onClose={onClose}
+      onEscape={takeBack}
       searchLabel={t(words.searchName)}
       searchPlaceholder={t(words.placeholder)}
       query={query}
@@ -238,8 +240,16 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
           {shown !== undefined && (
             <>
               <HoverCardBody
-                item={pointed?.card ?? pickerCard(card ?? shown.item, pressed)}
-                lead={pointed ? pointed.art : <span className="dp-art">{shown.item.art}</span>}
+                item={
+                  pointed?.card ??
+                  pickerCard(card ?? shown.item, pressed, picked.has(shown.item.key))
+                }
+                lead={
+                  <>
+                    {!pointed && shown.item.mark}
+                    {art !== undefined && <span className="browse-card-art">{art}</span>}
+                  </>
+                }
               >
                 {rowControls.underName}
               </HoverCardBody>

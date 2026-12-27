@@ -69,8 +69,9 @@ days are left. Remove one with the ✕ on its row.
 To add one, click Add modifier under the list. It lists the modifiers
 that act on a planet, its pops or its jobs. Search by name or effect, or
 pick a group: Features, Terraforming, Positive, Negative or Other. Pick
-Permanent or a number of days on the right, then click Add. A timed modifier ends in
-the game after that many days. Adding or removing a timed modifier does
+Permanent or a number of days on the right, then click Add. Each time you
+open the window, it starts at Permanent. A timed modifier ends in the game
+after that many days. Adding or removing a timed modifier does
 what the console's `add_modifier` and `remove_modifier` do. A planet
 feature also has a line of its own, which is added and removed with it.
 

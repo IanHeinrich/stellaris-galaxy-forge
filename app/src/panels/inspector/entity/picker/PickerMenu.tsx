@@ -64,7 +64,10 @@ export interface PickerItem extends CardItem {
   unsure?: boolean;
   /** Said at the end of its name's line, such as its level or what it needs. */
   tags?: readonly string[];
-  art: ReactNode;
+  /** Its picture; a row without one gives its name the room. */
+  art?: ReactNode;
+  /** Drawn behind the row and its card's head, as the game's stripe for a leader's rank is. */
+  mark?: ReactNode;
   /** Added to the art's class. */
   artClass?: string;
   /** Drawn before what it gives. */
@@ -73,6 +76,8 @@ export interface PickerItem extends CardItem {
   line?: ReactNode;
   /** Things it has, an icon each under its lines, whose own card shows while one is pointed at. */
   parts?: readonly PickerPart[];
+  /** What there is to know before adding it, a line each under its parts. */
+  notes?: readonly string[];
   /** The name is a key, set in the code font. */
   mono?: boolean;
   /** More than one makes the row a family, its buttons on a line of their own. */

@@ -9,9 +9,17 @@ import { bindStores } from "../../../../store/bindStores";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
 import { resetStores } from "../../../../store/storeFixture";
-import { leaderTraitView as trait, leaderView } from "../../../../test/builders";
+import {
+  leaderTraitView as trait,
+  leaderView,
+  speciesTraitView,
+  speciesView,
+} from "../../../../test/builders";
+import { traitPickRows } from "../../../../lib/leaders/leaderTraits";
+import { speciesTraitPickRows } from "../../../../lib/leaders/speciesTraits";
 import { hookHost } from "../../../../test/hookHost";
-import { usePickerKind } from "../picker/usePickerKind";
+import { usePickerDetail, usePickerKind } from "../picker/usePickerKind";
+import { SPECIES_TRAIT_PICKER } from "./SpeciesTraitPicker";
 import { TRAIT_PICKER } from "./TraitPicker";
 
 bindStores();
@@ -49,6 +57,18 @@ function rows(...args: Parameters<typeof listed>) {
       add: add.disabled ? add.title : add.label,
     })),
   );
+}
+
+/** What the details say of the row `label` of a commander's list. */
+function card(defs: readonly LeaderTraitView[], label: string) {
+  const row = traitPickRows(
+    defs,
+    leaderView({ class: "commander", traits: [] }),
+    null,
+    new Map(),
+    useTraitPickerStore.getState().levels,
+  ).find((each) => each.label === label);
+  return hookHost(() => usePickerDetail(TRAIT_PICKER, row)).render().card;
 }
 
 beforeEach(() => {
@@ -96,8 +116,29 @@ it("says whose level a row under the leader's own class offers", () => {
     label: "Maniacal",
     tags: ["Scientist", "Levels 1 to 3"],
   });
+  expect(card(MANIACS, "Maniacal")).toMatchObject({
+    category: "Trait · Scientist",
+  });
   useTraitPickerStore.getState().setLevel(MANIACAL, `${MANIACAL}_3`);
+  expect(card(MANIACS, "Maniacal III")).toMatchObject({ category: "Trait" });
   expect(forCommander()).toMatchObject({ label: "Maniacal III", tags: ["Levels 1 to 3"] });
+});
+
+it("says on a species trait's row which of the species' own it clashes with", () => {
+  const defs = [
+    speciesTraitView("slow", "Slow Breeders", { cost: -1 }),
+    speciesTraitView("dull", "Dull"),
+    speciesTraitView("rapid", "Rapid Breeders", {
+      cost: 2,
+      opposites: ["trait_slow", "trait_dull"],
+    }),
+  ];
+  const tags = (traits: string[]) =>
+    speciesTraitPickRows(defs, speciesView({ traits }))
+      .map(SPECIES_TRAIT_PICKER.item)
+      .find(({ label }) => label === "Rapid Breeders")?.tags;
+  expect(tags([])).toEqual(["2 points"]);
+  expect(tags(["trait_slow"])).toEqual(["Excludes Slow Breeders", "2 points"]);
 });
 
 describe("a trait whose levels differ", () => {

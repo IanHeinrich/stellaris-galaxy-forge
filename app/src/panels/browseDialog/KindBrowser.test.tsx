@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,7 @@ import { pickerTarget } from "../../test/pickerTarget";
 import { until } from "../../test/wait";
 import { DEPOSIT_PICKER } from "../inspector/entity/bodies/deposits/DepositPicker";
 import { MODIFIER_PICKER } from "../inspector/entity/bodies/modifiers/ModifierPicker";
+import { Dialog } from "../Dialog";
 import { ANOMALY_PICKER } from "../inspector/entity/bodies/sites/AnomalyPicker";
 import { FLAG_PICKER } from "../inspector/flags/FlagPicker";
 import type { PickerKind } from "../inspector/entity/picker/EntityPicker";
@@ -108,13 +109,29 @@ const list = () =>
     "the window",
   ) as unknown as BrowseDialogProps<string>;
 const details = () => html(<>{list().detail}</>);
-const press = (key: string, repeat = false) =>
-  drawnBrowseKeys()({ key, repeat, preventDefault: () => undefined, target: {} });
+const press = (key: string, repeat = false, target: object = {}) =>
+  drawnBrowseKeys()({ key, repeat, preventDefault: () => undefined, target });
+/** Presses Escape in the window drawn last. */
+function escape() {
+  const props = lastDrawn(({ type }) => type === Dialog, "the dialog");
+  hookHost(() =>
+    drawnBy(() => {
+      run(<Dialog {...(props as unknown as ComponentProps<typeof Dialog>)} />);
+      return "";
+    }),
+  ).render();
+  const window = lastDrawn(({ props }) => props.role === "dialog", "the window");
+  (window as unknown as { onKeyDown(e: unknown): void }).onKeyDown({
+    key: "Escape",
+    stopPropagation: () => undefined,
+  });
+}
 const html = (of: ReactElement) => drawnBy(() => renderToStaticMarkup(of));
 
 beforeEach(() => {
   resetStores();
   vi.stubGlobal("HTMLElement", class {});
+  vi.stubGlobal("document", { activeElement: null, addEventListener: () => undefined });
   mockedIpc.getAnomalyChoices.mockResolvedValue(ANOMALIES);
   mockedIpc.getModifierChoices.mockResolvedValue(MODIFIERS);
 });
@@ -199,6 +216,57 @@ describe("a picker's kind in the browser", () => {
     press("ArrowDown");
     draw();
     expect(details()).toContain('<span class="dp-card-warn">This planet already has it</span>');
+    draw();
+    press("ArrowUp");
+    draw();
+    expect(details(), "no warning after the player's own add").toContain(
+      '<span class="dp-card-note muted">This planet already has it</span>',
+    );
+  });
+
+  it("adds by Enter in the days a modifier lasts, whose arrows stay the field's", async () => {
+    const { target, addModifier } = body();
+    const { draw } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    useModifierPickerStore.getState().setDays(90);
+    draw();
+    const field = Object.assign(new HTMLElement(), { tagName: "INPUT", type: "number" });
+    press("ArrowDown", false, field);
+    draw();
+    expect(list().highlighted).toBe("lush");
+    press("Enter", false, field);
+    expect(addModifier.mock.calls).toEqual([[MODIFIERS[0], 90]]);
+  });
+
+  it("takes back a warning by Escape, and closes by the next", async () => {
+    const { target } = body();
+    mockedIpc.getDepositChoices.mockResolvedValue([
+      {
+        key: "d_energy_1",
+        family: "d_energy_1",
+        amount: null,
+        category: "Energy",
+        usual: true,
+        description: null,
+        event_only: false,
+      },
+    ]);
+    const addWarnings = () => ["The game will remove another"];
+    const { draw, onClose } = await opened(
+      DEPOSIT_PICKER,
+      { ...target, addWarnings },
+      { kind: "stay" },
+    );
+    press("Enter");
+    draw();
+    expect(html(<>{list().foot}</>)).toContain("The game will remove another");
+    draw();
+    escape();
+    draw();
+    expect(html(<>{list().foot}</>)).not.toContain("The game will remove another");
+    expect(onClose).not.toHaveBeenCalled();
+    draw();
+    escape();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("picks one, and closes once it is there", async () => {

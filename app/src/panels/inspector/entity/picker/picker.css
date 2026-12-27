@@ -127,6 +127,20 @@
   border-radius: 3px;
 }
 
+.dp-row.no-art {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* The stripe starts clear of the line down the row the player is on. */
+.dp-row:has(> .rank-mark) {
+  position: relative;
+  isolation: isolate;
+}
+
+.dp-row > .rank-mark {
+  left: 2px;
+}
+
 .dp-row.active {
   background: var(--bg-panel);
 }
@@ -139,12 +153,25 @@
   position: relative;
 }
 
+/* All of a picture shows at its own shape, and a small one no larger than it is. */
 .dp-art img {
   display: block;
   width: 32px;
-  height: 24px;
-  object-fit: cover;
+  height: 32px;
+  object-fit: scale-down;
   border-radius: 2px;
+}
+
+/* As high as a deposit's art is at that width, so a blocker's mark stands in its corner. */
+.dp-art .pl-art img {
+  width: 32px;
+  height: 25px;
+  object-fit: scale-down;
+}
+
+.dp-art .pl-bmark img {
+  width: 100%;
+  height: 100%;
 }
 
 .dp-art .gi {
@@ -154,7 +181,9 @@
 }
 
 .dp-art .gi img {
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: scale-down;
 }
 
 .dp-text {
@@ -193,6 +222,14 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+/* What there is to know of it before an add, under all the rest. */
+.dp-note {
+  margin-top: 2px;
+  font-size: var(--text-hint);
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
 }
 
 .dp-amounts {

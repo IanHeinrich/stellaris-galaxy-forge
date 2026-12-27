@@ -70,6 +70,8 @@ export interface PickerKind<R, C extends string, T, G extends PickTarget = Picke
   useRowControls?(row: R | undefined): RowControls;
   /** Drawn in place of the line saying what was added. */
   useNotice?(): ReactNode;
+  /** Takes back the question the notice asks, which Escape does before it closes the window. */
+  useTakeBack?(): (() => void) | undefined;
   /** The card of the row described, where the kind reads more for it than its row holds. */
   useCard?(row: R | undefined): CardItem | undefined;
 }

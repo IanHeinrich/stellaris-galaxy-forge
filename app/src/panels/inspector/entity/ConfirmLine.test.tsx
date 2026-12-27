@@ -29,6 +29,8 @@ class Drawn {
   isConnected = true;
   tabIndex = 0;
   parentElement: Drawn | null = null;
+  previousElementSibling = null;
+  firstElementChild = null;
   /** Without a `box` of its own, as `display: contents` leaves it, it takes no focus. */
   constructor(
     readonly name: string,

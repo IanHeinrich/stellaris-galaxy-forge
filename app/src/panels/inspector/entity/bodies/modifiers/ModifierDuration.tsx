@@ -41,8 +41,7 @@ export function ModifierDuration() {
                 value={text}
                 onChange={(e) => {
                   setText(e.target.value);
-                  const parsed = parseDays(e.target.value);
-                  if (parsed !== null) setDays(parsed);
+                  setDays(parseDays(e.target.value) ?? DEFAULT_DAYS);
                 }}
                 onFocus={() => {
                   if (days === null) setDays(parseDays(text) ?? DEFAULT_DAYS);

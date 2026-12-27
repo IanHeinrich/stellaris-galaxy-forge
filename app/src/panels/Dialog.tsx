@@ -29,7 +29,7 @@ function submitForm(root: HTMLElement): void {
  * A modal dialog: takes focus itself on open unless a control inside asked for it, so a choice
  * is never outlined before the keyboard reaches it; traps Tab inside it, keeps focus when the
  * control that has it goes, gives it back on close by `focusBack`, and treats Escape as a close
- * request. Enter while it holds focus itself submits its form, as Enter in a field would, but not
+ * request, unless `onEscape` takes it. Enter while it holds focus itself submits its form, as Enter in a field would, but not
  * a held key's repeats, which began before it opened. A dialog that opens without the player
  * asking, such as Update, has no form, so a key meant for the screen under it takes no action.
  * `onKeyDown` takes every other key pressed in it, and Enter on the dialog itself in place of the form.
@@ -40,6 +40,7 @@ export function Dialog({
   scrim = "launch",
   label,
   onClose,
+  onEscape = onClose,
   onDismiss,
   onKeyDown: ownKeys,
   children,
@@ -48,6 +49,7 @@ export function Dialog({
   scrim?: string;
   label: string;
   onClose: () => void;
+  onEscape?: () => void;
   onDismiss?: () => void;
   onKeyDown?: (e: KeyboardEvent) => void;
   children: ReactNode;
@@ -68,7 +70,7 @@ export function Dialog({
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === ESCAPE) {
       e.stopPropagation();
-      onClose();
+      onEscape();
       return;
     }
     if (ownKeys !== undefined && e.key !== "Tab") {

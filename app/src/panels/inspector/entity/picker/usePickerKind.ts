@@ -6,6 +6,7 @@ import type { PickerKind, PickerRead, RowControls } from "./EntityPicker";
 
 const NO_CONTROLS = (): ReactNode => null;
 const NO_NOTICE = (): ReactNode => undefined;
+const NO_QUESTION = (): (() => void) | undefined => undefined;
 const NO_MORE = (): PickerRead[] => [];
 const NO_ROW_CONTROLS = (): RowControls => ({});
 const NO_ROWS: readonly never[] = [];
@@ -26,6 +27,7 @@ export function usePickerKind<R, C extends string, T, G extends PickTarget>(
   const useNotice = kind.useNotice ?? NO_NOTICE;
   const controls = useControls(target);
   const notice = useNotice();
+  const takeBack = (kind.useTakeBack ?? NO_QUESTION)();
   useEffect(() => {
     void kind.store.getState().open(target);
   }, [kind, target]);
@@ -40,6 +42,7 @@ export function usePickerKind<R, C extends string, T, G extends PickTarget>(
     sections: rows === null ? null : nameFirst(kind.sections(rows, chip, query), query, names),
     controls,
     notice,
+    takeBack,
   };
 }
 

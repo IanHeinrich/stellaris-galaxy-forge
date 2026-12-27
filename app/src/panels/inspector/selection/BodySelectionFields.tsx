@@ -483,7 +483,7 @@ function SelectedFields({
     });
     const addWarnings = (kind: string) => addDepositWarnings(bodies, kind);
     return {
-      deposits: { ...target(adapters.deposits), addWarnings },
+      deposits: { ...target(adapters.deposits), planets: bodies.length, addWarnings },
       modifiers: target(adapters.modifiers),
     };
   }, [bodies, adapters, key]);

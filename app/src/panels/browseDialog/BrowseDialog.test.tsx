@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
@@ -8,7 +8,8 @@ vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact()
 import { drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { hookHost } from "../../test/hookHost";
 import { BrowseDialog } from "./BrowseDialog";
-import { ListBox } from "./ListBox";
+import { ListBox, type ListBoxProps } from "./ListBox";
+import type { BrowserKeys } from "./useBrowserKeys";
 import { WindowFoot } from "./WindowFoot";
 
 beforeEach(() => {
@@ -66,16 +67,16 @@ it("takes its list's keys with the focus on the window itself", () => {
   expect(onChoose.mock.calls).toEqual([[false, false]]);
 });
 
-it("scrolls to the highlight as it moves, and not as the same rows are drawn again", () => {
+it("scrolls to the highlight as it moves, and not as the same rows or more are drawn", () => {
   const scrolled = vi.fn();
   let highlighted = "a";
+  let more: string[] = [];
   const host = hookHost(() =>
     ListBox({
       label: "Stars",
       idPrefix: "star-",
-      keys: ["a", "b"],
+      keys: ["a", "b", ...more],
       highlighted,
-      more: 0,
       renderRow: (key) => key,
       onHighlight: () => undefined,
       onChoose: () => undefined,
@@ -84,10 +85,101 @@ it("scrolls to the highlight as it moves, and not as the same rows are drawn aga
   const list = host.render() as ReactElement<{ ref: { current: unknown } }>;
   list.props.ref.current = { querySelector: () => ({ scrollIntoView: scrolled }) };
   host.render();
+  more = ["c"];
+  host.render();
   expect(scrolled).not.toHaveBeenCalled();
   highlighted = "b";
   host.render();
   expect(scrolled).toHaveBeenCalledTimes(1);
+});
+
+describe("a list of more rows than are drawn at first", () => {
+  const ROWS = Array.from({ length: 831 }, (_, i) => `row ${i}`);
+
+  /** The window on `ROWS`: how many of them it draws, and what a player does in it. */
+  function long() {
+    let highlighted: string | null = ROWS[0];
+    let query = "";
+    const host = hookHost(() =>
+      BrowseDialog({
+        title: "Modifiers",
+        onClose: () => undefined,
+        searchLabel: "Search",
+        query,
+        onQuery: () => undefined,
+        keys: ROWS,
+        rows: { label: "Modifiers", idPrefix: "m-", renderRow: (key) => key },
+        highlighted,
+        onHighlight: (key) => (highlighted = key),
+        onChoose: () => undefined,
+        foot: null,
+      }),
+    );
+    const draw = () => {
+      const window = host.render() as ReactElement<{
+        keyboard: { list: BrowserKeys<string> };
+      }>;
+      return {
+        list: lastDrawn(
+          ({ type }) => type === ListBox,
+          "the list",
+        ) as unknown as ListBoxProps<string>,
+        keyboard: window.props.keyboard.list,
+      };
+    };
+    const drawn = () => drawnNow().list.keys.length;
+    const drawnNow = () => {
+      let now!: ReturnType<typeof draw>;
+      drawnBy(() => {
+        now = draw();
+        return "";
+      });
+      return now;
+    };
+    return {
+      drawn,
+      scrollTo(scrollTop: number) {
+        const { list } = drawnNow();
+        const box = hookHost(() => ListBox(list)).render() as ReactElement<{
+          onScroll(e: unknown): void;
+        }>;
+        const scrollHeight = list.keys.length * 30;
+        box.props.onScroll({ currentTarget: { scrollTop, scrollHeight, clientHeight: 600 } });
+      },
+      step(by: number) {
+        const { keyboard } = drawnNow();
+        const at = keyboard.keys.indexOf(highlighted!);
+        highlighted = keyboard.keys[at + by] ?? null;
+      },
+      search(text: string) {
+        query = text;
+      },
+      last: () => drawnNow().list.keys.at(-1),
+    };
+  }
+
+  it("draws more as the player scrolls near the end, down to the last", () => {
+    const list = long();
+    expect(list.drawn()).toBe(300);
+    list.scrollTo(3000);
+    expect(list.drawn()).toBe(300);
+    list.scrollTo(7900);
+    expect(list.drawn()).toBe(600);
+    list.scrollTo(17_000);
+    expect(list.drawn()).toBe(831);
+    expect(list.last()).toBe("row 830");
+    list.search("poor");
+    expect(list.drawn(), "a new search starts short again").toBe(300);
+  });
+
+  it("lets the arrow keys go on past them, every row before the highlight drawn", () => {
+    const list = long();
+    list.step(299);
+    list.step(1);
+    expect(list.drawn()).toBe(600);
+    list.step(530);
+    expect(list.last()).toBe("row 830");
+  });
 });
 
 it("words the foot's first button and puts others between it and the action", () => {

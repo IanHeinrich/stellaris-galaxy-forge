@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GroupTree, type GroupTreeProps } from "./GroupTree";
 import { ListBox, type ListBoxProps } from "./ListBox";
 import { fallbackHighlight } from "./highlight";
 import type { BrowserKeys } from "./useBrowserKeys";
 import { WindowFrame } from "./WindowFrame";
 
-/** How many rows are drawn before the list asks for a narrower search. */
-const MAX_ROWS = 300;
+/** How many rows the list draws as it opens, and how many more as the player nears the last of them. */
+const ROWS_AT_ONCE = 300;
 
 export interface BrowseDialogProps<K extends string> {
   /** What the dialog is called, in its head and to a screen reader. */
@@ -14,6 +14,8 @@ export interface BrowseDialogProps<K extends string> {
   /** A class of the caller's own beside the dialog's. */
   className?: string;
   onClose: () => void;
+  /** What Escape does in place of `onClose`, as to take back a question the browser asks. */
+  onEscape?: () => void;
   /** The search field's label, and its placeholder where `searchPlaceholder` is left out. */
   searchLabel: string;
   searchPlaceholder?: string;
@@ -23,7 +25,7 @@ export interface BrowseDialogProps<K extends string> {
   hint?: ReactNode;
   /** The groups down the left; left out where the rows are all of one. */
   tree?: GroupTreeProps;
-  /** Every row the search and the group leave, in order; the list draws the first few hundred. */
+  /** Every row the search and the group leave, in order; the list draws more of them as it is scrolled. */
   keys: readonly K[];
   /** The rows a search finds, where `keys` lists others beside them: it highlights only these. */
   found?: readonly K[];
@@ -59,6 +61,7 @@ export function BrowseDialog<K extends string>({
   title,
   className,
   onClose,
+  onEscape,
   searchLabel,
   searchPlaceholder,
   query,
@@ -77,12 +80,16 @@ export function BrowseDialog<K extends string>({
   detail,
   foot,
 }: BrowseDialogProps<K>) {
-  // A highlighted row past the first few hundred is drawn after them: a choice is never out of sight.
-  const shown = useMemo(() => {
-    const first = keys.slice(0, MAX_ROWS);
-    return highlighted === null || first.includes(highlighted) ? first : [...first, highlighted];
-  }, [keys, highlighted]);
-  const more = keys.length - shown.length;
+  // What the player asked the list for: a group, a search.
+  const asked = JSON.stringify([tree?.selected ?? null, query]);
+  const [scrolled, setScrolled] = useState({ asked, rows: ROWS_AT_ONCE });
+  // The highlighted row is always drawn, with every row before it.
+  const lit = highlighted === null ? 0 : keys.indexOf(highlighted) + 1;
+  const drawn = Math.max(
+    scrolled.asked === asked ? scrolled.rows : ROWS_AT_ONCE,
+    Math.ceil(lit / ROWS_AT_ONCE) * ROWS_AT_ONCE,
+  );
+  const shown = useMemo(() => keys.slice(0, drawn), [keys, drawn]);
   const waits = Boolean(unread);
   const choose = (keepOpen: boolean, repeat: boolean) => {
     if (highlighted !== null) onChoose(keepOpen, repeat);
@@ -90,7 +97,6 @@ export function BrowseDialog<K extends string>({
 
   // Only the player's own search or group moves the highlight: rows that change under it, as when
   // the game data is read again, would leave a choice highlighted that they never made.
-  const asked = JSON.stringify([tree?.selected ?? null, query]);
   const settled = useRef<string | null>(null);
   useEffect(() => {
     if (waits || keys.length === 0 || settled.current === asked) return;
@@ -116,11 +122,12 @@ export function BrowseDialog<K extends string>({
       className={className}
       place="centre"
       onClose={onClose}
+      onEscape={onEscape}
       search={{ label: searchLabel, placeholder: searchPlaceholder, query, onQuery }}
       hint={hint}
       keyboard={{
         kind: "list",
-        list: { keys: shown, highlighted, onHighlight, onChoose: choose, onStep, onPin },
+        list: { keys, highlighted, onHighlight, onChoose: choose, onStep, onPin },
       }}
       foot={foot}
     >
@@ -133,7 +140,11 @@ export function BrowseDialog<K extends string>({
             {...rows}
             keys={shown}
             highlighted={highlighted}
-            more={more}
+            onNearEnd={
+              shown.length < keys.length
+                ? () => setScrolled({ asked, rows: drawn + ROWS_AT_ONCE })
+                : undefined
+            }
             onHighlight={onHighlight}
             onChoose={() => choose(false, false)}
           />

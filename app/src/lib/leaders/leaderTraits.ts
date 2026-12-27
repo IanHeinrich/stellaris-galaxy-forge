@@ -102,7 +102,9 @@ export interface TraitPickRow extends PickRow {
   source: string | null;
   /** The heading it stands under: its mod, else the leader's class or the others. */
   group: string;
-  /** The classes the level is for, where the leader's isn't one, and the traits they have against it. */
+  /** The classes the level is for, where the leader's isn't one; `null` where it is. */
+  otherClasses: string | null;
+  /** Those classes, and the traits they have against it. */
   tags: string[];
   /** What the card warns of: the level it replaces, every trait it excludes, and its DLC. */
   facts: string[];
@@ -156,8 +158,11 @@ export function traitPickRows(
     const excluded = view.opposites.filter(
       (key) => !views.get(key)?.replaces.some((each) => view.opposites.includes(each)),
     );
+    const otherClasses = view.classes.includes(leader.class)
+      ? null
+      : listed(view.classes.map(classOf), "comma");
     const tags = [
-      view.classes.includes(leader.class) ? "" : listed(view.classes.map(classOf), "comma"),
+      otherClasses ?? "",
       against.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(against) }),
     ];
     const facts = [
@@ -178,6 +183,7 @@ export function traitPickRows(
       group: source ?? (usual ? own : t("entity.trait_picker.other_classes")),
       label: view.name,
       usual,
+      otherClasses,
       tags: tags.filter(Boolean),
       facts: facts.filter(Boolean),
       search: searchText([

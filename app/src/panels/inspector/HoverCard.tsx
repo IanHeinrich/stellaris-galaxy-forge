@@ -32,7 +32,7 @@ export interface CardItem {
   /** What it gives, a line each; empty for nothing. */
   effects: readonly string[];
   /** What kind of thing it is, under its name. */
-  category?: string;
+  category?: ReactNode;
   /** What stands in its way or goes with it, a line each: what it needs, or why it can't be added. */
   warn?: readonly string[];
   /** A line under its effects, such as how long it lasts. */

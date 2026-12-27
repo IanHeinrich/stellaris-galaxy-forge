@@ -4,6 +4,7 @@ import { depositTypeView, modifierLine, resourceAmount } from "../../store/fixtu
 import {
   addedLine,
   amountText,
+  amountTitle,
   depositChips,
   depositRows,
   depositSections,
@@ -75,7 +76,7 @@ describe("the deposit picker's rows", () => {
     const energyRow = row("yields:energy");
     expect(energyRow.label).toBe("Energy");
     expect(energyRow.effects).toEqual(["Energy per month"]);
-    expect(energyRow.amounts.map(amountText)).toEqual(["+1", "+3", "+10"]);
+    expect(energyRow.amounts.map((amount) => amountText(amount))).toEqual(["+1", "+3", "+10"]);
     expect(energyRow.category).toBe("Energy");
     expect(energyRow.usual).toBe(true);
   });
@@ -86,7 +87,7 @@ describe("the deposit picker's rows", () => {
     const alloys = row("d_alloys_gases");
     expect(alloys.label).toBe("Alloys and Exotic Gases");
     expect(alloys.effects).toEqual(["+5 Alloys", "+3 Exotic Gases"]);
-    expect(alloys.amounts.map(amountText)).toEqual(["Add"]);
+    expect(alloys.amounts.map((amount) => amountText(amount))).toEqual(["Add"]);
   });
 
   it("narrows to a chip's category, and to what the search matches", () => {
@@ -246,4 +247,20 @@ describe("the blockers' chips", () => {
     expect(families("SpecialBlockers")).toEqual(["d_rift", "d_pods"]);
     expect(families("Special"), "a deposit's own chip leaves the blockers out").toEqual([]);
   });
+});
+
+it("says on each button how many of several selected planets an add reaches", () => {
+  const buttons = (planets?: number) =>
+    depositRows(CHOICES, VIEWS, planets)
+      .filter(({ label }) => ["Rich Mountains", "Energy"].includes(label))
+      .flatMap(({ amounts, planets: reached }) =>
+        amounts.map((amount) => [amountText(amount, reached), amountTitle(amount, reached)]),
+      );
+  expect(buttons(8)).toEqual([
+    ["+1", "+1 Energy · Add to 8"],
+    ["+3", "+3 Energy · Add to 8"],
+    ["+10", "+10 Energy · Add to 8"],
+    ["Add to 8", "Rich Mountains · Add to 8"],
+  ]);
+  expect(buttons()[3]).toEqual(["Add", "Rich Mountains"]);
 });

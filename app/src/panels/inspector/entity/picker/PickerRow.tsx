@@ -5,7 +5,7 @@ import type { PickerItem } from "./PickerMenu";
 import { pickerRowClass } from "./pickerRowClass";
 
 /** What a row says under its name: its own line, its first effects, or for want of any its description. */
-function RowLine({ line, effects, description, unsure }: PickerItem) {
+function RowLine({ item: { line, effects, description, unsure } }: { item: PickerItem }) {
   if (line !== undefined) return line;
   if (unsure && effects.length === 0 && !description) return null;
   if (effects.length > 0 || !description) return <EffectSummary effects={effects} />;
@@ -31,9 +31,12 @@ export function PickerRowCells({
 }) {
   return (
     <>
-      <span className={`dp-art${item.artClass === undefined ? "" : ` ${item.artClass}`}`}>
-        {item.art}
-      </span>
+      {item.mark}
+      {item.art !== undefined && (
+        <span className={`dp-art${item.artClass === undefined ? "" : ` ${item.artClass}`}`}>
+          {item.art}
+        </span>
+      )}
       <span className="dp-text">
         <span className={item.mono ? "l1 mono" : "l1"}>
           <span>{item.label}</span>
@@ -45,7 +48,7 @@ export function PickerRowCells({
         </span>
         <span className="l2">
           {item.yields}
-          <RowLine {...item} />
+          <RowLine item={item} />
         </span>
         {item.parts !== undefined && item.parts.length > 0 && (
           <span className="dp-parts" onMouseLeave={() => onPart(null)}>
@@ -56,6 +59,11 @@ export function PickerRowCells({
             ))}
           </span>
         )}
+        {item.notes?.map((note) => (
+          <span key={note} className="dp-note">
+            {note}
+          </span>
+        ))}
       </span>
       {buttons !== "none" && (
         <span className="dp-amounts">

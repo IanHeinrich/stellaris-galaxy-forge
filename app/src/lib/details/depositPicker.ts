@@ -82,6 +82,8 @@ export interface DepositRow {
   usual: boolean;
   /** Its types, smallest amount first. */
   amounts: DepositAmount[];
+  /** How many planets an add reaches where several are selected; `null` for one. */
+  planets: number | null;
   /** What the search matches, lower case: name, resources, effects and category. */
   search: string;
 }
@@ -130,10 +132,14 @@ function familyEffects(view: DepositTypeView | undefined): string[] {
   return [t("details.deposit.per_month", { names: yieldNames(view.yields.map((y) => y.name)) })];
 }
 
-/** The offered types as rows, one per family, by name; a family's types by amount. */
+/**
+ * The offered types as rows, one per family, by name; a family's types by amount. `planets` counts
+ * those an add reaches, where several are selected.
+ */
 export function depositRows(
   choices: readonly DepositChoice[],
   views: ReadonlyMap<string, DepositTypeView>,
+  planets: number | null = null,
 ): DepositRow[] {
   const families = new Map<string, DepositChoice[]>();
   for (const choice of choices) {
@@ -172,6 +178,7 @@ export function depositRows(
               : t("details.deposit.title_described", { gives, description: plainGameText(own) }),
         };
       }),
+      planets,
       search: searchText([label, effects.join(", "), category]),
     };
   });
@@ -284,7 +291,15 @@ export function addedName(row: DepositRow, amount: DepositAmount): string {
   return amount.amount === null ? row.label : `${signed(amount.amount)} ${row.label}`;
 }
 
-/** An amount button's text. */
-export function amountText(amount: DepositAmount): string {
-  return amount.amount === null ? t("details.deposit.add") : signed(amount.amount);
+const addTo = (count: number) => t("entity.modifier_picker.add_to_count", { count });
+
+/** An amount button's text, for one planet or the `planets` it adds to. */
+export function amountText(amount: DepositAmount, planets: number | null = null): string {
+  if (amount.amount !== null) return signed(amount.amount);
+  return planets === null ? t("details.deposit.add") : addTo(planets);
+}
+
+/** An amount button's hover text: what it gives, and the `planets` it adds to where several are selected. */
+export function amountTitle({ title }: DepositAmount, planets: number | null): string {
+  return planets === null ? title : `${title} · ${addTo(planets)}`;
 }

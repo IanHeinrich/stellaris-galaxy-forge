@@ -18,9 +18,9 @@ import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";
 
 /** A civic's row: what it does, and what it needs, else that no reform can add it. */
-function civicItem({ def, label, reasons, held }: CivicPickRow): PickerItem {
+function civicItem({ def, label, reasons, brief, held }: CivicPickRow): PickerItem {
   const locked = def.locked ? [t("entity.civic_picker.locked")] : [];
-  const line = reasons.length > 0 ? reasons.join(" · ") : locked[0];
+  const line = brief.length > 0 ? brief.join(" · ") : locked[0];
   return {
     ...civicCard(def),
     key: def.key,

@@ -19,8 +19,8 @@ export interface ListBoxProps<K extends string> {
   after?: ReactNode;
   /** What a row shows. */
   renderRow: (key: K, active: boolean) => ReactNode;
-  /** How many rows the list left out. */
-  more: number;
+  /** The player has scrolled to within a screen of the last row, where there are more to draw. */
+  onNearEnd?: () => void;
   onHighlight: (key: K) => void;
   /** A double click picks the row. */
   onChoose: () => void;
@@ -37,7 +37,7 @@ export function ListBox<K extends string>({
   none,
   after,
   renderRow,
-  more,
+  onNearEnd,
   onHighlight,
   onChoose,
 }: ListBoxProps<K>) {
@@ -48,8 +48,9 @@ export function ListBox<K extends string>({
       .filter(Boolean)
       .join(" ");
 
-  // By what the rows are: a caller may make a new array of the same ones each time it draws.
-  const listed = keys.join("\n");
+  // By what the rows down to it are: a caller may make a new array of the same ones each time it
+  // draws, and more of them at the end leave it where it was.
+  const listed = keys.slice(0, highlighted === null ? 0 : keys.indexOf(highlighted) + 1).join("\n");
   useEffect(() => {
     ref.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [highlighted, listed]);
@@ -62,6 +63,10 @@ export function ListBox<K extends string>({
       aria-label={label}
       aria-activedescendant={highlighted === null ? undefined : idPrefix + highlighted}
       tabIndex={0}
+      onScroll={(e) => {
+        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+        if (scrollHeight - scrollTop - clientHeight < clientHeight) onNearEnd?.();
+      }}
     >
       {keys.length === 0 && (
         <div className="muted browse-empty">{none ?? t("browser.dialog.no_matches")}</div>
@@ -95,11 +100,6 @@ export function ListBox<K extends string>({
           </Fragment>
         );
       })}
-      {more > 0 && (
-        <div className="muted browse-empty">
-          {t("browser.dialog.more", { count: String(more) })}
-        </div>
-      )}
       {after}
     </div>
   );

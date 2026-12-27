@@ -43,7 +43,7 @@ export const SPECIES_TRAIT_PICKER: PickerKind<
   item: (row) => ({
     ...traitItem(row, row.held ? t("entity.species_picker.has_it") : null),
     effects: row.effects,
-    tags: row.cost === null ? [] : [row.cost],
+    tags: [row.clash, row.cost].filter((tag) => tag !== null),
   }),
   onAdd: (row) => void useSpeciesTraitPickerStore.getState().add(row),
   useCard: (row) =>

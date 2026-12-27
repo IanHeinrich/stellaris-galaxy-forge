@@ -19,7 +19,9 @@ import {
   useLeaderPickerStore,
   type LeaderTarget,
 } from "../../../../store/leaders/leaderPickerStore";
+import { Dotted } from "../../parts";
 import { LeaderPickArt } from "./LeaderPickArt";
+import { RankMark, RankWords } from "./LeaderRank";
 import type { PickerButton, PickerItem, PickerPart } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";
 import { traitCard } from "./traitCard";
@@ -60,10 +62,9 @@ function rowKey(pick: LeaderPick): string {
   }
 }
 
-/** What a paragon's card adds: the mod they are from, their notes and their biography. */
+/** What a paragon's card adds: their notes and their biography. */
 function paragonCard({ choice, notes }: ParagonPick) {
   return {
-    category: choice.source ?? undefined,
     note: notes.length === 0 ? undefined : notes.join("\n"),
     description: choice.version.description ?? undefined,
   };
@@ -87,7 +88,7 @@ function traitParts(row: LeaderPickRow): PickerPart[] {
 }
 
 function leaderItem(row: LeaderPickRow): PickerItem {
-  const { pick, label, standing } = row;
+  const { pick, label, rank, role, standing } = row;
   const words = buttonWords(pick);
   const buttons: PickerButton[] = [];
   if (words !== null) {
@@ -96,22 +97,23 @@ function leaderItem(row: LeaderPickRow): PickerItem {
   }
   const paragon = pick.kind === "paragon" ? pick : null;
   const traits = traitViews(row).map(({ name }) => name);
+  const who = [role !== "" && <RankWords rank={rank}>{role}</RankWords>, standing].filter(Boolean);
+  const facts = [...who, paragon?.choice.source].filter(Boolean);
   return {
     ...(paragon !== null && paragonCard(paragon)),
     key: rowKey(pick),
     label,
-    effects: standing === "" ? [] : [standing],
+    category: facts.length === 0 ? undefined : <Dotted parts={facts} />,
+    effects: [],
     sections: traits.length === 0 ? [] : [{ heading: t("entity.leader.traits"), lines: traits }],
     parts: traitParts(row),
     line: (
-      <span className="leader-pick-lines">
-        <span className="muted dp-line">{standing}</span>
-        {paragon?.notes.map((note) => (
-          <span key={note}>{note}</span>
-        ))}
+      <span className="muted dp-line">
+        <Dotted parts={who} />
       </span>
     ),
-    artClass: "pl-mod-icon",
+    notes: paragon?.notes,
+    mark: rank !== null && <RankMark rank={rank} />,
     art: <LeaderPickArt pick={pick} />,
     off: paragon?.act.kind === "refused",
     buttons,
@@ -165,16 +167,18 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, Leader
     const players = useGalaxyStore((s) => s.galaxy?.player_countries ?? NO_PLAYERS);
     const lCluster = useGalaxyStore((s) => s.lgate != null);
     const classes = useGameDataStore((s) => s.leaderClasses);
+    const tiers = useGameDataStore((s) => s.leaderTiers);
     const traits = useGameDataStore((s) => s.leaderTraits);
     const names = useGameDataStore((s) => s.names);
     return useTextMemo(
       () => {
         if (choices === null && !unread) return null;
         const empireName = (id: number) => countryNameIn(countries, id);
+        const kinds = { classes, tiers };
         const place = { country, empire, empireName, players, lCluster };
         return [
-          ...leaderPickRows(choices ?? [], empire, classes, traits),
-          ...paragonPickRows(valueOf(paragons) ?? [], place, classes, traits),
+          ...leaderPickRows(choices ?? [], empire, kinds, traits),
+          ...paragonPickRows(valueOf(paragons) ?? [], place, kinds, traits),
         ];
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
@@ -188,6 +192,7 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, Leader
         players,
         lCluster,
         classes,
+        tiers,
         traits,
         names,
       ],

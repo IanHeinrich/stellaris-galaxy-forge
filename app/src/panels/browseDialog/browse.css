@@ -256,6 +256,49 @@
   gap: 6px;
 }
 
+/* A picture stands over the name at its own size, all of it in view; a mark in its place, beside it. */
+.browse-card-art {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+.browse-card-art:has(img) {
+  display: block;
+  width: fit-content;
+  margin: 0 0 6px;
+}
+
+.browse-card .browse-card-art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(200px, 26vh);
+}
+
+.browse-card .browse-card-art .gi {
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+/* What is drawn over a picture takes its place in it. */
+.browse-card .browse-card-art :is(.pl-bmark, .pl-mod-frame) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The game's stripe for a leader's rank, down the left of their portrait and name. */
+.browse-card > .dp-card-name:has(> .rank-mark) {
+  position: relative;
+  isolation: isolate;
+  padding: 6px 0 6px 12px;
+}
+
 .browse-foot {
   flex: none;
   display: flex;
