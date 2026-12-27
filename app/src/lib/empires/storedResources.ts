@@ -79,7 +79,7 @@ export function fromMod(row: StoredRow): boolean {
 
 export function matchesStored(row: StoredRow, query: string): boolean {
   const search = searchText([row.name, row.resource, row.source ?? ""]);
-  return search.includes(query.trim().toLowerCase());
+  return search.includes(searchText(query.trim()));
 }
 
 /**
@@ -144,7 +144,7 @@ export function resourcePickSections(
   rows: readonly ResourcePickRow[],
   query: string,
 ): PickerSection<ResourcePickRow>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter((row) => row.search.includes(words));
   const base = {
     title: t("entity.resource_picker.base_game"),

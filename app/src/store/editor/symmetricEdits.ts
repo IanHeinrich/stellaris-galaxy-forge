@@ -9,11 +9,11 @@ import { pairOf, PairMap, type Pair } from "../../lib/geometry/pairs";
 import { orbitsOf, type Orbit } from "../../lib/geometry/orbits";
 import { copies, counterpartAt, imageOf, type Symmetry } from "../../lib/geometry/symmetry";
 import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
-import { symmetricCopies } from "../../lib/placement/symmetricCopies";
 import { initializersOp, spawnScriptsOp, spawnWeightsOp } from "../../lib/systemsBatch";
 import { msg, t, type MessageKey, type MessageRef } from "../../lib/i18n/index";
 import { isPrevented, linked, systemLabelOf, useGalaxyStore } from "../galaxyStore";
 import { useToolStore } from "../toolStore";
+import { repeatedNow } from "./repeats";
 
 function symmetry(): Symmetry {
   return useToolStore.getState().symmetry;
@@ -144,6 +144,19 @@ export function sameSeat(
   return { paint_a_galaxy: { ...script.paint_a_galaxy, random_value: own } };
 }
 
+/** Whether `system` is written with `initializer` already, null for none. */
+export function hasInitializer(system: SystemNode, initializer: string | null): boolean {
+  return system.initializer === (initializer ?? "");
+}
+
+/** `initializer` on a counterpart that doesn't have it already. */
+export function sameInitializer(
+  initializer: string | null,
+  counterpart: SystemNode,
+): string | null | undefined {
+  return hasInitializer(counterpart, initializer) ? undefined : initializer;
+}
+
 export const initializers = (all: Array<[number, string | null]>): Op => initializersOp(all);
 export const weights = (all: Array<[number, number | null]>): Op => spawnWeightsOp(all);
 export const scripts = (all: Array<[number, SpawnScript | null]>): Op => spawnScriptsOp(all);
@@ -155,8 +168,8 @@ function widened(op: Op, grew: boolean, wide: Op, description: MessageRef): Op {
 }
 
 export function addSystems(op: Extract<Op, { type: "AddSystem" }>): Op {
-  const { systems: all, grid } = useGalaxyStore.getState();
-  const kept = symmetricCopies([op], symmetry(), grid ?? undefined).points;
+  const { systems: all } = useGalaxyStore.getState();
+  const kept = repeatedNow(op.x, op.y).points;
   if (kept.length === 1) return op;
   const first = op.system ?? nextSystemId(all.values());
   const { name, initializer, spawn_weight, spawn_script } = op;

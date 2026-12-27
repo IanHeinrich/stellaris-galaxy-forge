@@ -1,3 +1,4 @@
+import type { CountRange } from "../../generated/CountRange";
 import type { DepositView } from "../../generated/DepositView";
 import type { InitPlanetView } from "../../generated/InitPlanetView";
 import type { InitializerView } from "../../generated/InitializerView";
@@ -19,7 +20,8 @@ export interface InitializerRow {
   /** The localisation key of the body's own name; null when the initializer leaves it to the game. */
   nameKey: string | null;
   size: string | null;
-  count: number;
+  /** How many the game places. */
+  count: CountRange;
   homePlanet: boolean;
   /** `null` when the game rolls the ring. */
   ring: boolean | null;
@@ -58,6 +60,11 @@ function depositRows(
   return resourceRows(totals, icons);
 }
 
+/** The localisation key of a body's class, or null for the random kinds the game names none of. */
+function classKeyOf(planet: InitPlanetView): string | null {
+  return planet.class.startsWith("pc_") ? planet.class : null;
+}
+
 function bodyRow(
   planet: InitPlanetView,
   id: string,
@@ -70,7 +77,7 @@ function bodyRow(
     id,
     moon,
     planetClass: planet.class,
-    classKey: planet.class.startsWith("pc_") ? planet.class : null,
+    classKey: classKeyOf(planet),
     classLabel: initClassLabel(planet.class),
     sprite: classes.get(planet.class)?.icon_sprite ?? null,
     nameKey: planet.name,
@@ -83,8 +90,9 @@ function bodyRow(
 }
 
 /**
- * Every body the initializer spawns, flattened in file order with each moon after its planet. The
- * body standing in for the system's own star is left out: the Star row already says what it is.
+ * Every planet and moon the initializer spawns, flattened in file order with each moon after its
+ * planet. A star is left out, as the Star row already says what the system's are, and what orbits
+ * one is a planet.
  */
 export function initializerRows(
   view: InitializerView,
@@ -92,26 +100,21 @@ export function initializerRows(
   deposits: ReadonlyMap<string, DepositView>,
   icons: ReadonlyMap<string, string> = new Map(),
 ): InitializerRow[] {
-  const rows: InitializerRow[] = [];
-  view.planets.forEach((planet, i) => {
-    if (planet.class === STAR_BODY_CLASS) return;
-    rows.push(bodyRow(planet, String(i), false, classes, deposits, icons));
-    planet.moons.forEach((moon, m) =>
-      rows.push(bodyRow(moon, `${i}.${m}`, true, classes, deposits, icons)),
-    );
-  });
-  return rows;
+  const rowsOf = (body: InitPlanetView, id: string, moon: boolean): InitializerRow[] => {
+    const star = body.class === STAR_BODY_CLASS || classes.get(body.class)?.star === true;
+    return [
+      ...(star ? [] : [bodyRow(body, id, moon, classes, deposits, icons)]),
+      ...body.moons.flatMap((orbiting, i) => rowsOf(orbiting, `${id}.${i}`, !star)),
+    ];
+  };
+  return view.planets.flatMap((planet, i) => rowsOf(planet, String(i), false));
 }
 
-/** Every localisation key the spawn list shows: the star class, each body's class and name. */
-export function initializerNameKeys(
-  view: InitializerView,
-  rows: readonly InitializerRow[],
-): string[] {
-  const keys = view.class === null ? [] : [view.class];
-  for (const row of rows) {
-    if (row.classKey !== null) keys.push(row.classKey);
-    if (row.nameKey !== null) keys.push(row.nameKey);
-  }
-  return keys;
+/** Every localisation key shown of `view`: its star, its bodies' classes and names and its countries. */
+export function initializerNameKeys(view: InitializerView): string[] {
+  const ofBodies = (bodies: readonly InitPlanetView[]): (string | null)[] =>
+    bodies.flatMap((body) => [classKeyOf(body), body.name, ...ofBodies(body.moons)]);
+  return [view.class, ...ofBodies(view.planets), ...view.countries.map((c) => c.name_key)].filter(
+    (key) => key !== null,
+  );
 }

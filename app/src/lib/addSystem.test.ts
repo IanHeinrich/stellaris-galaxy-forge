@@ -138,6 +138,12 @@ describe("a special layout's card", () => {
     });
     expect(said({ in_galaxy: 0 })).toBeNull();
     expect(said({ in_galaxy: 1, story_kept: { system: 5 } })).toBeNull();
+    // The system being changed is no other one that has it.
+    const others = (over: Partial<PickSummary>, own: number) =>
+      pickCard(pickSummary(over), "Sol", undefined, { layout: true, own }).unique?.text ?? null;
+    expect(others({ in_galaxy: 1 }, 1)).toBeNull();
+    expect(others({ in_galaxy: 3 }, 1)).toBe("Already in this galaxy (2). You can still place it.");
+    expect(others({ in_galaxy: 1, max_instances: 1 }, 1)).toBeNull();
     // A star's count is of every system with that star.
     expect(pickCard(pickSummary({ in_galaxy: 117 }), "Class G Star").unique).toBeNull();
   });

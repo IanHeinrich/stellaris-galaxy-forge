@@ -274,6 +274,15 @@ describe("initializers and spawns under symmetry", () => {
     expect(sent()).toEqual({ type: "SetSpawnScript", system: 21, script: sol });
   });
 
+  it("leave alone a counterpart that has the initializer already", async () => {
+    sym(MIRROR_X);
+    const systems = new Map(useGalaxyStore.getState().systems);
+    systems.set(11, { ...systems.get(11)!, initializer: "init_twin" });
+    useGalaxyStore.setState({ systems });
+    await applySymmetric({ type: "SetInitializer", system: 10, initializer: "init_twin" });
+    expect(sent()).toEqual({ type: "SetInitializer", system: 10, initializer: "init_twin" });
+  });
+
   it("set a system with no counterpart alone", async () => {
     sym(MIRROR_X);
     await applySymmetric({ type: "SetInitializer", system: 13, initializer: "init_twin" });

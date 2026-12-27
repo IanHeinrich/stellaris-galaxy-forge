@@ -28,7 +28,7 @@ draw a [shape](shapes.md#in-a-save).
 With [symmetry](brushes.md#use-symmetry) on, a new system is added in
 every matching place as one edit. Each one gets its own planets and its
 own lanes. A copy that would land within 10 units of another system is
-left out. Special systems and clusters are added once.
+left out. A cluster is added once, and so is a special system in a save.
 
 ### Preview a new system
 
@@ -160,12 +160,13 @@ If the galaxy already has a system with the same events, they stay with
 that one. The pane says which it is, where it can tell.
 
 In a scenario, right-click empty space and select "Special systems…". The
-same window opens with the special systems and clusters. The game builds
-each system from its initializer when the galaxy is made, so the picture
-is an example of what you may get. For the same reason there is no option to leave anything out and no "Comes with" or "Comes without"
-list. A DLC shows as a tag only: the game you start decides. The game
-also names the systems, so the pane lists a cluster's systems by their
-initializers.
+special systems and clusters are a group in
+[the scenario's own list](#add-a-system-to-a-scenario). The game builds
+each one from its initializer when the galaxy is made, so the picture is
+an example of what you may get. For the same reason there is no option to
+leave anything out and no "Comes with" or "Comes without" list. A DLC
+shows as a tag only: the game you start decides. The game also names the
+systems, so the pane lists a cluster's members by their initializers.
 
 ## Systems outside the galaxy edge
 
@@ -222,9 +223,16 @@ picks one when the game starts.
 
 ## Add a system to a scenario <Badge type="info" text="Scenario" />
 
-Right-click empty space to add a system. "Random system" adds one the game
-picks when it starts. "New system from…" adds one that spawns from the
-[initializer](../scenario/initializers.md) you pick.
+Right-click empty space. "Random system" places one the game picks when
+it starts. If you've set a
+[default initializer](../scenario/initializers.md#choose-a-system-s-initializer),
+it is first in the menu.
+
+"More systems…" lists everything the game and your mods define. Click a
+row to see an example, then press Place. "Join to nearby systems" gives
+it lanes to its neighbours. An empire start also has a spawn weight,
+except on a map for Paint a Galaxy.
+
 To add many at once, use the [Paint systems brush](brushes.md#paint-and-erase-systems).
 
 ## Delete systems

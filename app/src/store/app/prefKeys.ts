@@ -20,6 +20,7 @@ export const PREF_KEYS = {
   initializerPins: "sgf.initializers.pinned",
   initializerRecent: "sgf.initializers.recent",
   initializerDefault: "sgf.initializers.default",
+  initializerGroup: "sgf.initializers.group",
   specialPins: "sgf.special.pinned",
   specialRecent: "sgf.special.recent",
   specialExtras: "sgf.special.extras",

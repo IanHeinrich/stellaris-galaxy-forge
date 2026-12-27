@@ -1,10 +1,9 @@
 import { useMemo } from "react";
-import type { LayoutAdd } from "../../lib/addSystem";
 import { allEntries, entryKey, visibleEntries } from "../../lib/addSystemRows";
 import type { Pt } from "../../lib/geometry/pt";
+import { offersShuffle } from "../../lib/initializer/initializerBrowser";
 import { clusterRefusal } from "../../lib/specialPicks";
 import { useT } from "../../store/app/languageStore";
-import { useCanEdit } from "../../store/fileSessionStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
@@ -33,7 +32,6 @@ function Browsing({ at }: { at: Pt }) {
   const roll = useAddSystemStore((s) => s.roll);
   const failed = useAddSystemStore((s) => s.failed);
   const openBuilder = useStarBuilderStore((s) => s.openAt);
-  const how: LayoutAdd["kind"] = useCanEdit("create_systems") ? "script" : "built";
   const refusal = useAddSystemPreview(at.x, at.y);
 
   const { groups, read, retry } = useAddGroups();
@@ -54,10 +52,7 @@ function Browsing({ at }: { at: Pt }) {
   const refused = (cluster ? null : refusal?.reason) ?? failed;
   const blocked = refused ?? (roll && clusterRefusal(roll));
   const canPlace = entry !== null && blocked === null;
-  // A scenario's system is one statement, which the game rolls: another seed changes nothing in it.
-  const varies =
-    how === "script" ? cluster !== null : entry?.kind !== "layout" || entry.pick.varies;
-  const shuffles = entry !== null && (varies || failed !== null);
+  const shuffles = entry !== null && offersShuffle(entry, failed);
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
   const choose = () => {
     if (canPlace) void place();
@@ -77,19 +72,18 @@ function Browsing({ at }: { at: Pt }) {
         total,
         selected: group,
         onSelect: setGroup,
-        under:
-          how === "built" ? (
-            <button
-              type="button"
-              className="as-build"
-              onClick={() => {
-                close();
-                openBuilder(at);
-              }}
-            >
-              {t("overlays.menu.build_stars")}
-            </button>
-          ) : undefined,
+        under: (
+          <button
+            type="button"
+            className="as-build"
+            onClick={() => {
+              close();
+              openBuilder(at);
+            }}
+          >
+            {t("overlays.menu.build_stars")}
+          </button>
+        ),
       }}
       keys={keys}
       rows={{
@@ -99,7 +93,7 @@ function Browsing({ at }: { at: Pt }) {
         none: t("fields.add_system.nothing_found"),
         renderRow: (key) => {
           const row = byKey.get(key);
-          return row === undefined ? null : <AddRow entry={row} how={how} />;
+          return row === undefined ? null : <AddRow entry={row} />;
         },
       }}
       unread={
@@ -111,7 +105,7 @@ function Browsing({ at }: { at: Pt }) {
       onHighlight={highlight}
       onChoose={choose}
       onPin={togglePin}
-      detail={<AddDetail entry={entry} at={at} how={how} refused={refused} />}
+      detail={<AddDetail entry={entry} at={at} refused={refused} />}
       foot={
         <>
           <span className="muted browse-note">

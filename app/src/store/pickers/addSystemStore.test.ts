@@ -9,6 +9,7 @@ import { editResult, OPEN_RESULT } from "../fixture";
 import { useGameDataStore } from "../gameDataStore";
 import { armSession, resetStores } from "../storeFixture";
 import { REST_MS, useAddSystemStore } from "./addSystemStore";
+import { useInitializerBrowserStore } from "./initializerBrowserStore";
 
 const window = () => useAddSystemStore.getState();
 const system = (id: number): PlacedSystem => ({
@@ -122,4 +123,13 @@ it("opens the window at the group it was left on, All too", () => {
     window().openAt({ x: 0, y: 0 });
     expect(window().group).toBe(group);
   }
+});
+
+it("opens with the join last chosen, in the initializer browser too", () => {
+  useInitializerBrowserStore.getState().setJoin(true);
+  window().openAt({ x: 0, y: 0 });
+  expect(window().join).toBe(true);
+  window().setJoin(false);
+  useInitializerBrowserStore.getState().openToCreate(0, 0);
+  expect(useInitializerBrowserStore.getState().join).toBe(false);
 });

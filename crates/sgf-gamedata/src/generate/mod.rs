@@ -27,6 +27,7 @@ pub mod body_effects;
 mod choose;
 mod cluster;
 pub mod deposit_roll;
+pub(crate) mod example;
 pub mod layouts;
 mod megastructure;
 pub mod menu;
@@ -38,7 +39,7 @@ mod roller;
 mod ruin;
 mod save;
 pub mod summary;
-mod varies;
+pub(crate) mod varies;
 mod walker;
 
 pub(crate) use bodies::belt;
@@ -354,16 +355,10 @@ fn build(
         None => roll_star(gd, init, &mut rng)?,
     };
     let mut roller = Roller {
-        gd,
-        star_class,
         stars: draw.stars.map(<[String]>::to_vec),
         stars_only: draw.stars_only,
         shares: draw.stars.map(|_| Vec::new()),
-        about: 0,
-        rng,
-        rings: Rng::new(seed ^ RING_STREAM),
-        star_blocks: 0,
-        star_named_by_class: false,
+        ..Roller::new(gd, star_class, rng, seed)
     };
     let Planets {
         star: rolled_star,

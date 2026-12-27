@@ -5,15 +5,10 @@ import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { nameSpan, type GivenName } from "../../../../lib/details/spawnNames";
 import { boundsText, isUnrolledClass } from "../../../../lib/details/labels";
 import { resourceRows } from "../../../../lib/details/resources";
-import { copiesValue, planetsSummaryValue, rowLabel } from "../../../../lib/details/scenarioValues";
+import { planetsSummaryValue, rowLabel } from "../../../../lib/details/scenarioValues";
 import { isStar } from "../../../../lib/details/starBody";
 import { bodyEditHint } from "../../../../lib/details/planetEdits";
-import {
-  blockCountTitle,
-  blockNoun,
-  bodyBlocks,
-  moonsEach,
-} from "../../../../lib/details/bodyBlocks";
+import { blockNoun, bodyBlocks, moonsEach } from "../../../../lib/details/bodyBlocks";
 import {
   countWords,
   EVERY_BODY_FROM,
@@ -43,7 +38,7 @@ import { openOnOverview } from "../openOnOverview";
 import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";
 import { PlanetIcon } from "../../PlanetIcon";
-import { Pills, PlanetSize } from "./bodies";
+import { BlockCount, Pills, PlanetSize } from "./bodies";
 import {
   depositTitle,
   formatPops,
@@ -69,28 +64,6 @@ function SizeAndPops({ size, pops }: { size: string | number | null; pops: numbe
       {size !== null && <PlanetSize size={size} />}
       {pops > 0 && <Pops pops={pops} />}
     </>
-  );
-}
-
-/** The count at the right of a block's row, rolled where the game draws it, with its sentence in its card. */
-function BlockCount({
-  count,
-  moon,
-  asteroid,
-}: {
-  count: CountRange;
-  moon: boolean;
-  asteroid: boolean;
-}) {
-  const t = useT();
-  return (
-    <Hinted
-      label={t("system.planets.copies")}
-      hint={blockCountTitle(count, moon, asteroid)}
-      focusable={false}
-    >
-      <StateValue className="ins-block-count" value={copiesValue(count)} />
-    </Hinted>
   );
 }
 

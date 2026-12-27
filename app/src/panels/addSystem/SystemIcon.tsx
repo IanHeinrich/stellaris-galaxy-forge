@@ -7,7 +7,7 @@ import { clusterOffsets } from "../../lib/visual/starCluster";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { StarRowIcon } from "../StarIcon";
 import { useSingleStarClasses } from "../useSingleStarClasses";
-import { useTextureUrl } from "../useTextureUrl";
+import { useFirstMakeable, useTextureUrl } from "../useTextureUrl";
 
 /** The side of a system's stars as the icon draws them, in pixels. */
 const FOOTPRINT_PX = 34;
@@ -38,6 +38,13 @@ function ClusterStar({
   );
 }
 
+/** The icon of the class `view`, or its star's `usual` one where the install has no picture of its own. */
+function OneStar({ view, usual }: { view: StarClassView; usual: StarClassView | undefined }) {
+  const looks = [view, usual].filter((look) => look !== undefined && look.placeholder !== true);
+  const look = looks[useFirstMakeable(looks.map((each) => each!.texture_key))];
+  return look === undefined ? <span className="muted">★</span> : <StarRowIcon view={look} />;
+}
+
 /** The class a system of `entry` shows on the galaxy map, and its stars where there are several. */
 function useIconStars(entry: AddEntry): { view: StarClassView | undefined; stars: string[] } {
   const views = useGameDataStore((s) => s.starClasses);
@@ -60,7 +67,11 @@ function useIconStars(entry: AddEntry): { view: StarClassView | undefined; stars
 
 /** A system's star as the galaxy map shows it, or its stars; a cluster's is its home's. */
 export function SystemIcon({ entry }: { entry: AddEntry }) {
-  const { view, stars } = useIconStars(entry);
+  return <StarsIcon {...useIconStars(entry)} />;
+}
+
+/** The star class `view` as the galaxy map shows it, or its `stars` where there are several. */
+export function StarsIcon({ view, stars }: { view: StarClassView | undefined; stars: string[] }) {
   const singles = useSingleStarClasses();
   const places = clusterOffsets(stars.length);
   const each = stars.map((star) => singles.get(star));
@@ -76,7 +87,7 @@ export function SystemIcon({ entry }: { entry: AddEntry }) {
               size={diameter * FOOTPRINT_PX}
             />
           ))
-        : view && <StarRowIcon view={view} />}
+        : view && <OneStar view={view} usual={singles.get(view.planet_keys[0])} />}
     </span>
   );
 }

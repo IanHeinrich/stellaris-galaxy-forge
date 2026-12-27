@@ -5,6 +5,7 @@ import { isOrdinaryStarBody, starTypeRows } from "../../lib/details/starBody";
 import { crisisVariantKeys, isInternalStarClass, starClassRows } from "../../lib/details/starClass";
 import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
+import { searchText } from "../../lib/text";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useT } from "../../store/app/languageStore";
@@ -82,13 +83,13 @@ function useStarBrowse(offer: StarOffer) {
   for (const { groupId: id, group: label = "" } of every) {
     groups.set(id, { id, label, count: (groups.get(id)?.count ?? 0) + 1 });
   }
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const inGroup = (row: StarRow) =>
     group === null ? !isInternal(row.view) : row.groupId === group;
   const shown = every.filter(
     (row) =>
       inGroup(row) &&
-      (row.label.toLowerCase().includes(needle) || row.key.toLowerCase().includes(needle)),
+      (searchText(row.label).includes(needle) || searchText(row.key).includes(needle)),
   );
   const byKey = new Map(shown.map((row) => [row.key, row]));
   return {
