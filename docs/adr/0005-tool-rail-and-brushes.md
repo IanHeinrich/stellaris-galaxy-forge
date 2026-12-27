@@ -55,8 +55,15 @@ model behind the same `MapIntent` interface.
 Symmetry is not a brush option. It is a mode of editing that applies in every tool: adding, moving, deleting
 and isolating systems, adding and cutting lanes, and setting initializers and spawns each reach the counterparts
 at every image in the same op, as every brush stroke does. Its button sits below the tools and opens a flyout
-that picks the kind, and `M` turns it on and off. Its guides show whenever it is on. A save takes no symmetry
-(0.13): its added systems are few and hand-placed.
+that picks the kind, and `Shift+M` turns it on and off. Its guides show whenever it is on. A save and a scenario
+take it alike, and it stays as it was left when another document opens.
+
+A save's galaxy is rarely symmetric, so an image often has no counterpart. A lane goes in at every image that
+has a system at both ends and room for it, rather than only where every image does. An edit that finds no
+system at an image changes the others and says at how many places it found none. In a save, a system added
+under symmetry is rolled again for each image, and a removal reaches only counterparts added this session.
+Deleting a system the save came with, changing a system's owner, and adding a special system or a cluster
+each happen once.
 
 Every single edit goes through one store helper, `symmetricOp`, which widens the op the action built. A seat
 edit goes through `symmetricSeat` instead, which builds each counterpart's seat from that counterpart. A drag

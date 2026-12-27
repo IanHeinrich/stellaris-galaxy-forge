@@ -1,7 +1,7 @@
 /** Hyperlanes among the selected systems and between them and a target: adding, cutting, preventing. */
 import type { Op } from "../../generated/Op";
 import { pairOf, type Pair } from "../../lib/geometry/pairs";
-import { applyOp, applySymmetric, systems, withTrackedSystem } from "./editorEdits";
+import { applyOp, applySymmetric, applyWidened, systems, withTrackedSystem } from "./editorEdits";
 import { useEditorStore } from "../editorStore";
 import { canEdit } from "../fileSessionStore";
 import {
@@ -25,17 +25,17 @@ const selected = () => useEditorStore.getState().selection;
 
 /**
  * Applies what `build` makes of the selection and of `target` as both stand once the edits
- * queued before it have landed, widened under the global symmetry when `symmetric`.
+ * queued before it have landed, widened under the global symmetry by `apply`, or by `build`
+ * itself when `apply` is `applyWidened`.
  */
 function toTarget(
   target: number,
   build: (target: number, selection: number[]) => Op | null,
-  symmetric = true,
+  apply = applySymmetric,
 ): Promise<boolean> {
-  return withTrackedSystem(target, (tracked) => {
-    const op = () => (tracked.id === null ? null : build(tracked.id, selected()));
-    return symmetric ? applySymmetric(op) : applyOp(op);
-  });
+  return withTrackedSystem(target, (tracked) =>
+    apply(() => (tracked.id === null ? null : build(tracked.id, selected()))),
+  );
 }
 
 function addPairs(pairs: readonly Pair[]): Op | null {
@@ -91,7 +91,7 @@ export function cutLanesToSelected(target: number): Promise<boolean> {
  * one edit; a lane standing between any of them is cut first.
  */
 export function preventLanes(pairs: readonly Pair[]): Promise<boolean> {
-  return applyOp(() => preventOp(pairs, true));
+  return applyWidened(() => preventOp(pairs, true));
 }
 
 /** Prevents a lane between `target` and every selected system not kept from it yet. */
@@ -103,7 +103,7 @@ export function preventLanesToSelected(target: number): Promise<boolean> {
         unpreventedTo(systems(), from, selection).map((id) => pairOf(from, id)),
         true,
       ),
-    false,
+    applyWidened,
   );
 }
 
@@ -113,7 +113,7 @@ export function allowLanesToSelected(target: number): Promise<boolean> {
     target,
     (from, selection) =>
       allowOp(preventedTo(systems(), from, selection).map((id) => pairOf(from, id))),
-    false,
+    applyWidened,
   );
 }
 

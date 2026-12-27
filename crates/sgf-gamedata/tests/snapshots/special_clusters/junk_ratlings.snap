@@ -1,6 +1,6 @@
 ---
 source: crates/sgf-gamedata/tests/special_clusters.rs
-assertion_line: 56
+assertion_line: 59
 expression: report
 ---
 Added the Junk Ratlings: 3 systems and 2 lanes
@@ -16,7 +16,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +		}
 +		name=
 +		{
-+			key="Glyderrum"
++			key="Kastaba"
 +		}
 +		planet=16777273
 +		planet=6375
@@ -78,7 +78,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +		}
 +		name=
 +		{
-+			key="Saldar"
++			key="Othriga"
 +		}
 +		planet=6381
 +		planet=6382
@@ -102,8 +102,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			ratling_system=62808000
 +		}
 +		initializer="ratling_1_2"
-+		inner_radius=218.34
-+		outer_radius=318.34
++		inner_radius=218.1
++		outer_radius=318.1
 +		starbases=
 +		{
 +			4294967295 
@@ -124,7 +124,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +		}
 +		name=
 +		{
-+			key="Acahuabene"
++			key="Cursa"
 +		}
 +		planet=6387
 +		planet=6388
@@ -135,6 +135,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +		planet=6393
 +		planet=6394
 +		planet=6395
++		planet=6396
++		planet=6397
 +		star_class="sc_k"
 +		hyperlane=
 +		{
@@ -151,8 +153,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			ratling_system=62808000
 +		}
 +		initializer="ratling_1_3"
-+		inner_radius=302.66
-+		outer_radius=402.66
++		inner_radius=348.92
++		outer_radius=448.92
 +		starbases=
 +		{
 +			4294967295 
@@ -166,7 +168,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +16777273=
 +		{
 +			planet_class="pc_pulsar"
-+			planet_size=32
++			planet_size=29
 +			carrier_binary_flags=3
 +			name=
 +			{
@@ -178,7 +180,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="NAME"
 +						value=
 +						{
-+							key="Glyderrum"
++							key="Kastaba"
 +						}
 +					}
 + 
@@ -205,8 +207,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 @@ line 411931
 +		6375=
 +		{
-+			planet_class="pc_barren"
-+			planet_size=16
++			planet_class="pc_frozen"
++			planet_size=13
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -218,7 +220,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Glyderrum"
++							key="Kastaba"
 +						}
 +					}
 + 
@@ -236,8 +238,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=72
 +			coordinate=
 +			{
-+				x=-16.95053
-+				y=-57.55588
++				x=28.92357
++				y=52.56831
 +				origin=601
 +			}
 +			orbit=60
@@ -251,8 +253,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 @@ line 411931
 +		6376=
 +		{
-+			planet_class="pc_barren"
-+			planet_size=11
++			planet_class="pc_gas_giant"
++			planet_size=10
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -264,7 +266,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Glyderrum"
++							key="Kastaba"
 +						}
 +					}
 + 
@@ -279,11 +281,11 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 + 
 +				}
 +			}
-+			binary_flags=72
++			binary_flags=328
 +			coordinate=
 +			{
-+				x=88.69472
-+				y=15.27242
++				x=-6.74809
++				y=-89.74666
 +				origin=601
 +			}
 +			orbit=90
@@ -293,12 +295,16 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			}
 +			bombardment_damage=0
 +			entity=0
++			deposits=
++			{
++				16777217 
++			}
 +		}
 @@ line 411931
 +		6377=
 +		{
-+			planet_class="pc_barren"
-+			planet_size=10
++			planet_class="pc_gas_giant"
++			planet_size=12
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -310,7 +316,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Glyderrum"
++							key="Kastaba"
 +						}
 +					}
 + 
@@ -325,11 +331,11 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 + 
 +				}
 +			}
-+			binary_flags=72
++			binary_flags=328
 +			coordinate=
 +			{
-+				x=-75.9895
-+				y=92.87409
++				x=12.35594
++				y=119.36218
 +				origin=601
 +			}
 +			orbit=120
@@ -339,12 +345,16 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			}
 +			bombardment_damage=0
 +			entity=0
++			deposits=
++			{
++				16777218 
++			}
 +		}
 @@ line 411931
 +		6378=
 +		{
 +			planet_class="pc_nuked"
-+			planet_size=18
++			planet_size=21
 +			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
@@ -354,8 +364,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=73
 +			coordinate=
 +			{
-+				x=98.70376
-+				y=-125.92683
++				x=85.33108
++				y=-135.34625
 +				origin=601
 +			}
 +			orbit=160
@@ -376,14 +386,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777217 16777218 16777219 16777220 16777221 16777222 16777223 16777224 16777225 16777226 16777227 
++				16777219 16777220 16777221 16777222 16777223 16777224 16777225 16777226 16777227 16777228 
 +			}
 +		}
 @@ line 411931
 +		6379=
 +		{
 +			planet_class="pc_nuked"
-+			planet_size=12
++			planet_size=15
 +			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
@@ -393,8 +403,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=585
 +			coordinate=
 +			{
-+				x=108.1395
-+				y=-114.26635
++				x=98.38384
++				y=-142.73716
 +				origin=601
 +			}
 +			orbit=15
@@ -412,14 +422,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777228 16777229 16777230 16777231 16777232 16777233 16777242 16777243 
++				16777229 16777230 16777231 16777232 16777233 16777242 16777243 16777244 16777245 16777246 16777247 16777248 
 +			}
 +		}
 @@ line 411931
 +		6380=
 +		{
 +			planet_class="pc_gas_giant"
-+			planet_size=22
++			planet_size=17
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -431,7 +441,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Glyderrum"
++							key="Kastaba"
 +						}
 +					}
 + 
@@ -449,8 +459,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=328
 +			coordinate=
 +			{
-+				x=-10.69773
-+				y=209.72734
++				x=-209.49609
++				y=14.53917
 +				origin=601
 +			}
 +			orbit=210
@@ -462,14 +472,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777244 
++				16777249 
 +			}
 +		}
 @@ line 411931
 +		6381=
 +		{
 +			planet_class="pc_m_star"
-+			planet_size=29
++			planet_size=32
 +			carrier_binary_flags=3
 +			name=
 +			{
@@ -481,7 +491,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="NAME"
 +						value=
 +						{
-+							key="Saldar"
++							key="Othriga"
 +						}
 +					}
 + 
@@ -503,14 +513,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777245 
++				16777250 
 +			}
 +		}
 @@ line 411931
 +		6382=
 +		{
-+			planet_class="pc_toxic"
-+			planet_size=12
++			planet_class="pc_barren"
++			planet_size=16
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -522,7 +532,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Saldar"
++							key="Othriga"
 +						}
 +					}
 + 
@@ -540,8 +550,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=72
 +			coordinate=
 +			{
-+				x=29.30814
-+				y=-52.35488
++				x=-16.95053
++				y=-57.55588
 +				origin=602
 +			}
 +			orbit=60
@@ -556,7 +566,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +		6383=
 +		{
 +			planet_class="pc_nuked"
-+			planet_size=18
++			planet_size=19
 +			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
@@ -566,11 +576,11 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=73
 +			coordinate=
 +			{
-+				x=43.13348
-+				y=91.74643
++				x=75.269
++				y=68.03462
 +				origin=602
 +			}
-+			orbit=101.38
++			orbit=101.46
 +			last_bombardment=			"0.01.01"
 +			planet_orbitals=
 +			{
@@ -584,14 +594,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777246 16777247 16777248 16777249 16777250 16777251 16777252 16777253 16777254 16777255 16777256 
++				16777251 16777252 16777253 16777254 16777255 16777256 16777257 16777258 16777259 16777260 
 +			}
 +		}
 @@ line 411931
 +		6384=
 +		{
 +			planet_class="pc_nuked"
-+			planet_size=23
++			planet_size=18
 +			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
@@ -601,11 +611,11 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=73
 +			coordinate=
 +			{
-+				x=115.84674
-+				y=-84.41497
++				x=-85.62025
++				y=-114.65942
 +				origin=602
 +			}
-+			orbit=143.34
++			orbit=143.1
 +			last_bombardment=			"0.01.01"
 +			planet_orbitals=
 +			{
@@ -619,14 +629,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777257 16777258 16777259 16777260 16777269 16777270 16777271 16777272 16777273 16777274 
++				16777269 16777270 16777271 16777272 16777273 16777274 16777275 16777276 16777277 
 +			}
 +		}
 @@ line 411931
 +		6385=
 +		{
 +			planet_class="pc_gas_giant"
-+			planet_size=30
++			planet_size=22
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -638,7 +648,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Saldar"
++							key="Othriga"
 +						}
 +					}
 + 
@@ -653,14 +663,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 + 
 +				}
 +			}
-+			binary_flags=328
++			binary_flags=72
 +			coordinate=
 +			{
-+				x=-44.89292
-+				y=167.42575
++				x=106.45193
++				y=136.49761
 +				origin=602
 +			}
-+			orbit=173.34
++			orbit=173.1
 +			last_bombardment=			"0.01.01"
 +			moons=
 +			{
@@ -671,12 +681,16 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			}
 +			bombardment_damage=0
 +			entity=0
++			deposits=
++			{
++				16777278 
++			}
 +		}
 @@ line 411931
 +		6386=
 +		{
 +			planet_class="pc_nuked"
-+			planet_size=11
++			planet_size=12
 +			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
@@ -686,8 +700,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=585
 +			coordinate=
 +			{
-+				x=-44.81699
-+				y=182.42556
++				x=115.88766
++				y=148.15809
 +				origin=602
 +			}
 +			orbit=15
@@ -705,14 +719,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777275 16777276 16777277 16777278 16777279 16777280 16777285 16777286 16777287 16777288 
++				16777279 16777280 16777285 16777286 16777287 16777288 16777289 16777290 
 +			}
 +		}
 @@ line 411931
 +		6387=
 +		{
 +			planet_class="pc_k_star"
-+			planet_size=30
++			planet_size=29
 +			carrier_binary_flags=3
 +			name=
 +			{
@@ -724,7 +738,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="NAME"
 +						value=
 +						{
-+							key="Acahuabene"
++							key="Cursa"
 +						}
 +					}
 + 
@@ -746,14 +760,14 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +			deposits=
 +			{
-+				16777289 
++				16777291 
 +			}
 +		}
 @@ line 411931
 +		6388=
 +		{
-+			planet_class="pc_toxic"
-+			planet_size=10
++			planet_class="pc_frozen"
++			planet_size=11
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -765,7 +779,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Acahuabene"
++							key="Cursa"
 +						}
 +					}
 + 
@@ -783,8 +797,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=72
 +			coordinate=
 +			{
-+				x=57.88724
-+				y=15.78187
++				x=7.68619
++				y=-59.50565
 +				origin=603
 +			}
 +			orbit=60
@@ -798,43 +812,8 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 @@ line 411931
 +		6389=
 +		{
-+			planet_class="pc_nuked"
-+			planet_size=24
-+			picture="pc_junkheap"
-+			carrier_binary_flags=1
-+			name=
-+			{
-+				key="NAME_Fallen_Outpost"
-+			}
-+			binary_flags=73
-+			coordinate=
-+			{
-+				x=-74.34348
-+				y=70.79634
-+				origin=603
-+			}
-+			orbit=102.66
-+			last_bombardment=			"0.01.01"
-+			planet_orbitals=
-+			{
-+			}
-+			bombardment_damage=0
-+			flags=
-+			{
-+				ratling_planet=62808000
-+				fallen_outpost_planet=62808000
-+			}
-+			entity=0
-+			deposits=
-+			{
-+				16777290 16777291 16777292 16777293 16777294 16777295 16777296 16777297 16777298 16777299 
-+			}
-+		}
-@@ line 411931
-+		6390=
-+		{
-+			planet_class="pc_gas_giant"
-+			planet_size=29
++			planet_class="pc_barren"
++			planet_size=13
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -846,7 +825,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +						key="PARENT"
 +						value=
 +						{
-+							key="Acahuabene"
++							key="Cursa"
 +						}
 +					}
 + 
@@ -864,16 +843,58 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=72
 +			coordinate=
 +			{
-+				x=-78.80947
-+				y=-142.29316
++				x=65.88607
++				y=61.31089
 +				origin=603
 +			}
-+			orbit=162.66
++			orbit=90
 +			last_bombardment=			"0.01.01"
-+			moons=
++			planet_orbitals=
 +			{
-+				6391 
 +			}
++			bombardment_damage=0
++			entity=0
++		}
+@@ line 411931
++		6390=
++		{
++			planet_class="pc_gas_giant"
++			planet_size=14
++			carrier_binary_flags=1
++			name=
++			{
++				key="PLANET_NAME_FORMAT"
++				variables=
++				{
++					
++					{
++						key="PARENT"
++						value=
++						{
++							key="Cursa"
++						}
++					}
++ 
++					{
++						key="NUMERAL"
++						value=
++						{
++							key="III"
++							literal=yes
++						}
++					}
++ 
++				}
++			}
++			binary_flags=328
++			coordinate=
++			{
++				x=63.66134
++				y=-101.72135
++				origin=603
++			}
++			orbit=120
++			last_bombardment=			"0.01.01"
 +			planet_orbitals=
 +			{
 +			}
@@ -883,7 +904,218 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 @@ line 411931
 +		6391=
 +		{
++			planet_class="pc_nuked"
++			planet_size=22
++			picture="pc_junkheap"
++			carrier_binary_flags=1
++			name=
++			{
++				key="NAME_Fallen_Outpost"
++			}
++			binary_flags=329
++			coordinate=
++			{
++				x=-143.6415
++				y=-88.88806
++				origin=603
++			}
++			orbit=168.92
++			last_bombardment=			"0.01.01"
++			planet_orbitals=
++			{
++			}
++			bombardment_damage=0
++			flags=
++			{
++				ratling_planet=62808000
++				fallen_outpost_planet=62808000
++			}
++			entity=0
++			deposits=
++			{
++				16777292 16777293 16777294 16777295 16777296 16777297 16777298 16777299 16777300 16777309 16777310 16777311 16777313 16777315 
++			}
++		}
+@@ line 411931
++		6392=
++		{
++			planet_class="pc_gas_giant"
++			planet_size=22
++			carrier_binary_flags=1
++			name=
++			{
++				key="PLANET_NAME_FORMAT"
++				variables=
++				{
++					
++					{
++						key="PARENT"
++						value=
++						{
++							key="Cursa"
++						}
++					}
++ 
++					{
++						key="NUMERAL"
++						value=
++						{
++							key="IV"
++							literal=yes
++						}
++					}
++ 
++				}
++			}
++			binary_flags=72
++			coordinate=
++			{
++				x=25.55717
++				y=227.48889
++				origin=603
++			}
++			orbit=228.92
++			last_bombardment=			"0.01.01"
++			moons=
++			{
++				6393 
++			}
++			planet_orbitals=
++			{
++			}
++			bombardment_damage=0
++			entity=0
++		}
+@@ line 411931
++		6393=
++		{
 +			planet_class="pc_barren"
++			planet_size=10
++			carrier_binary_flags=1
++			name=
++			{
++				key="SUBPLANET_NAME_FORMAT"
++				variables=
++				{
++					
++					{
++						key="PARENT"
++						value=
++						{
++							key="PLANET_NAME_FORMAT"
++							variables=
++							{
++								
++								{
++									key="PARENT"
++									value=
++									{
++										key="Cursa"
++									}
++								}
++ 
++								{
++									key="NUMERAL"
++									value=
++									{
++										key="IV"
++										literal=yes
++									}
++								}
++ 
++							}
++						}
++					}
++ 
++					{
++						key="NUMERAL"
++						value=
++						{
++							key="a"
++							literal=yes
++						}
++					}
++ 
++				}
++			}
++			binary_flags=576
++			coordinate=
++			{
++				x=31.05226
++				y=241.44612
++				origin=603
++			}
++			orbit=15
++			last_bombardment=			"0.01.01"
++			moon_of=6392
++			planet_orbitals=
++			{
++			}
++			bombardment_damage=0
++			entity=0
++			deposits=
++			{
++				16777325 
++			}
++		}
+@@ line 411931
++		6394=
++		{
++			planet_class="pc_gas_giant"
++			planet_size=21
++			carrier_binary_flags=1
++			name=
++			{
++				key="PLANET_NAME_FORMAT"
++				variables=
++				{
++					
++					{
++						key="PARENT"
++						value=
++						{
++							key="Cursa"
++						}
++					}
++ 
++					{
++						key="NUMERAL"
++						value=
++						{
++							key="V"
++							literal=yes
++						}
++					}
++ 
++				}
++			}
++			binary_flags=328
++			coordinate=
++			{
++				x=-288.65157
++				y=-12.45138
++				origin=603
++			}
++			orbit=288.92
++			last_bombardment=			"0.01.01"
++			moons=
++			{
++				6395 6396 
++			}
++			planet_orbitals=
++			{
++			}
++			bombardment_damage=0
++			entity=0
++			deposits=
++			{
++				16777326 
++			}
++		}
+@@ line 411931
++		6395=
++		{
++			planet_class="pc_frozen"
 +			planet_size=8
 +			carrier_binary_flags=1
 +			name=
@@ -904,7 +1136,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +									key="PARENT"
 +									value=
 +									{
-+										key="Acahuabene"
++										key="Cursa"
 +									}
 +								}
 + 
@@ -912,7 +1144,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +									key="NUMERAL"
 +									value=
 +									{
-+										key="II"
++										key="V"
 +										literal=yes
 +									}
 +								}
@@ -935,13 +1167,13 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=576
 +			coordinate=
 +			{
-+				x=-65.01832
-+				y=-136.39366
++				x=-286.48105
++				y=2.39075
 +				origin=603
 +			}
 +			orbit=15
 +			last_bombardment=			"0.01.01"
-+			moon_of=6390
++			moon_of=6394
 +			planet_orbitals=
 +			{
 +			}
@@ -949,114 +1181,10 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			entity=0
 +		}
 @@ line 411931
-+		6392=
++		6396=
 +		{
-+			planet_class="pc_gas_giant"
-+			planet_size=28
-+			carrier_binary_flags=1
-+			name=
-+			{
-+				key="PLANET_NAME_FORMAT"
-+				variables=
-+				{
-+					
-+					{
-+						key="PARENT"
-+						value=
-+						{
-+							key="Acahuabene"
-+						}
-+					}
-+ 
-+					{
-+						key="NUMERAL"
-+						value=
-+						{
-+							key="III"
-+							literal=yes
-+						}
-+					}
-+ 
-+				}
-+			}
-+			binary_flags=328
-+			coordinate=
-+			{
-+				x=71.09314
-+				y=211.00531
-+				origin=603
-+			}
-+			orbit=222.66
-+			last_bombardment=			"0.01.01"
-+			planet_orbitals=
-+			{
-+			}
-+			bombardment_damage=0
-+			entity=0
-+			deposits=
-+			{
-+				16777300 
-+			}
-+		}
-@@ line 411931
-+		6393=
-+		{
-+			planet_class="pc_gas_giant"
-+			planet_size=19
-+			carrier_binary_flags=1
-+			name=
-+			{
-+				key="PLANET_NAME_FORMAT"
-+				variables=
-+				{
-+					
-+					{
-+						key="PARENT"
-+						value=
-+						{
-+							key="Acahuabene"
-+						}
-+					}
-+ 
-+					{
-+						key="NUMERAL"
-+						value=
-+						{
-+							key="IV"
-+							literal=yes
-+						}
-+					}
-+ 
-+				}
-+			}
-+			binary_flags=328
-+			coordinate=
-+			{
-+				x=190.91618
-+				y=-165.49347
-+				origin=603
-+			}
-+			orbit=252.66
-+			last_bombardment=			"0.01.01"
-+			moons=
-+			{
-+				6394 6395 
-+			}
-+			planet_orbitals=
-+			{
-+			}
-+			bombardment_damage=0
-+			entity=0
-+			deposits=
-+			{
-+				16777309 
-+			}
-+		}
-@@ line 411931
-+		6394=
-+		{
-+			planet_class="pc_frozen"
-+			planet_size=10
++			planet_class="pc_molten"
++			planet_size=12
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -1076,7 +1204,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +									key="PARENT"
 +									value=
 +									{
-+										key="Acahuabene"
++										key="Cursa"
 +									}
 +								}
 + 
@@ -1084,79 +1212,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +									key="NUMERAL"
 +									value=
 +									{
-+										key="IV"
-+										literal=yes
-+									}
-+								}
-+ 
-+							}
-+						}
-+					}
-+ 
-+					{
-+						key="NUMERAL"
-+						value=
-+						{
-+							key="a"
-+							literal=yes
-+						}
-+					}
-+ 
-+				}
-+			}
-+			binary_flags=576
-+			coordinate=
-+			{
-+				x=205.00349
-+				y=-160.34103
-+				origin=603
-+			}
-+			orbit=15
-+			last_bombardment=			"0.01.01"
-+			moon_of=6393
-+			planet_orbitals=
-+			{
-+			}
-+			bombardment_damage=0
-+			entity=0
-+			deposits=
-+			{
-+				16777310 
-+			}
-+		}
-@@ line 411931
-+		6395=
-+		{
-+			planet_class="pc_barren_cold"
-+			planet_size=6
-+			carrier_binary_flags=1
-+			name=
-+			{
-+				key="SUBPLANET_NAME_FORMAT"
-+				variables=
-+				{
-+					
-+					{
-+						key="PARENT"
-+						value=
-+						{
-+							key="PLANET_NAME_FORMAT"
-+							variables=
-+							{
-+								
-+								{
-+									key="PARENT"
-+									value=
-+									{
-+										key="Acahuabene"
-+									}
-+								}
-+ 
-+								{
-+									key="NUMERAL"
-+									value=
-+									{
-+										key="IV"
++										key="V"
 +										literal=yes
 +									}
 +								}
@@ -1179,13 +1235,59 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +			binary_flags=576
 +			coordinate=
 +			{
-+				x=194.89328
-+				y=-185.09405
++				x=-269.65431
++				y=-18.70471
 +				origin=603
 +			}
 +			orbit=20
 +			last_bombardment=			"0.01.01"
-+			moon_of=6393
++			moon_of=6394
++			planet_orbitals=
++			{
++			}
++			bombardment_damage=0
++			entity=0
++		}
+@@ line 411931
++		6397=
++		{
++			planet_class="pc_gas_giant"
++			planet_size=26
++			carrier_binary_flags=1
++			name=
++			{
++				key="PLANET_NAME_FORMAT"
++				variables=
++				{
++					
++					{
++						key="PARENT"
++						value=
++						{
++							key="Cursa"
++						}
++					}
++ 
++					{
++						key="NUMERAL"
++						value=
++						{
++							key="VI"
++							literal=yes
++						}
++					}
++ 
++				}
++			}
++			binary_flags=328
++			coordinate=
++			{
++				x=34.16646
++				y=317.08456
++				origin=603
++			}
++			orbit=318.92
++			last_bombardment=			"0.01.01"
 +			planet_orbitals=
 +			{
 +			}
@@ -1447,22 +1549,22 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -1=none
 +16777217=
 +	{
-+		type="d_lichen_fields"
++		type="d_energy_2"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6378
++			id=6376
 +		}
 +	}
 @@ line 1076225
 -2=none
 +16777218=
 +	{
-+		type="d_ore_rich_caverns"
++		type="d_energy_3"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6378
++			id=6377
 +		}
 +	}
 @@ line 1076226
@@ -1480,7 +1582,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -4=none
 +16777220=
 +	{
-+		type="d_betharian_deposit"
++		type="d_underwater_vent"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1491,7 +1593,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -5=none
 +16777221=
 +	{
-+		type="d_dust_caverns"
++		type="d_radioactive_wasteland"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1502,7 +1604,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -6=none
 +16777222=
 +	{
-+		type="d_radioactive_wasteland"
++		type="d_bubbling_swamp"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1513,7 +1615,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -7=none
 +16777223=
 +	{
-+		type="d_hot_springs"
++		type="d_fungal_caves"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1524,7 +1626,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -8=none
 +16777224=
 +	{
-+		type="d_ore_rich_caverns"
++		type="d_mountain_range"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1535,7 +1637,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -9=none
 +16777225=
 +	{
-+		type="d_junk_wastes"
++		type="d_submerged_ore_veins"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1546,7 +1648,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -10=none
 +16777226=
 +	{
-+		type="d_junk_canals"
++		type="d_junk_wastes"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1557,7 +1659,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -11=none
 +16777227=
 +	{
-+		type="d_junk_hollows"
++		type="d_junk_canals"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1568,18 +1670,18 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -12=none
 +16777228=
 +	{
-+		type="d_veiny_cliffs"
++		type="d_junk_hollows"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6379
++			id=6378
 +		}
 +	}
 @@ line 1076236
 -13=none
 +16777229=
 +	{
-+		type="d_radioactive_wasteland"
++		type="d_bomb_crater"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1590,7 +1692,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -14=none
 +16777230=
 +	{
-+		type="d_veiny_cliffs"
++		type="d_dust_desert"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1601,7 +1703,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -15=none
 +16777231=
 +	{
-+		type="d_mountain_range"
++		type="d_active_volcano"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1612,7 +1714,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -16=none
 +16777232=
 +	{
-+		type="d_active_volcano"
++		type="d_mountain_range"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1623,7 +1725,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -17=none
 +16777233=
 +	{
-+		type="d_junk_wastes"
++		type="d_veiny_cliffs"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1634,7 +1736,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -26=none
 +16777242=
 +	{
-+		type="d_junk_canals"
++		type="d_radioactive_wasteland"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1645,7 +1747,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -27=none
 +16777243=
 +	{
-+		type="d_junk_hollows"
++		type="d_hot_springs"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1656,84 +1758,84 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -28=none
 +16777244=
 +	{
-+		type="d_trade_value_2"
++		type="d_mountain_range"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6380
++			id=6379
 +		}
 +	}
 @@ line 1076316
 -29=none
 +16777245=
 +	{
-+		type="d_energy_3"
++		type="d_crystalline_caverns"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6381
++			id=6379
 +		}
 +	}
 @@ line 1076317
 -30=none
 +16777246=
 +	{
-+		type="d_dust_desert"
++		type="d_junk_wastes"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6383
++			id=6379
 +		}
 +	}
 @@ line 1076318
 -31=none
 +16777247=
 +	{
-+		type="d_underwater_vent"
++		type="d_junk_canals"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6383
++			id=6379
 +		}
 +	}
 @@ line 1076319
 -32=none
 +16777248=
 +	{
-+		type="d_veiny_cliffs"
++		type="d_junk_hollows"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6383
++			id=6379
 +		}
 +	}
 @@ line 1076320
 -33=none
 +16777249=
 +	{
-+		type="d_lichen_fields"
++		type="d_energy_2"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6383
++			id=6380
 +		}
 +	}
 @@ line 1076321
 -34=none
 +16777250=
 +	{
-+		type="d_crystalline_caverns"
++		type="d_energy_4"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6383
++			id=6381
 +		}
 +	}
 @@ line 1076322
 -35=none
 +16777251=
 +	{
-+		type="d_bubbling_swamp"
++		type="d_ore_rich_caverns"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1744,7 +1846,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -36=none
 +16777252=
 +	{
-+		type="d_mountain_range"
++		type="d_lichen_fields"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1755,7 +1857,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -37=none
 +16777253=
 +	{
-+		type="d_veiny_cliffs"
++		type="d_crystalline_caverns"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1766,7 +1868,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -38=none
 +16777254=
 +	{
-+		type="d_junk_wastes"
++		type="d_betharian_deposit"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1777,7 +1879,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -39=none
 +16777255=
 +	{
-+		type="d_junk_canals"
++		type="d_hot_springs"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1788,7 +1890,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -40=none
 +16777256=
 +	{
-+		type="d_junk_hollows"
++		type="d_dust_caverns"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1799,51 +1901,51 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -41=none
 +16777257=
 +	{
-+		type="d_ore_rich_caverns"
++		type="d_radioactive_wasteland"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6384
++			id=6383
 +		}
 +	}
 @@ line 1076329
 -42=none
 +16777258=
 +	{
-+		type="d_lichen_fields"
++		type="d_junk_wastes"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6384
++			id=6383
 +		}
 +	}
 @@ line 1076330
 -43=none
 +16777259=
 +	{
-+		type="d_veiny_cliffs"
++		type="d_junk_canals"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6384
++			id=6383
 +		}
 +	}
 @@ line 1076331
 -44=none
 +16777260=
 +	{
-+		type="d_hot_springs"
++		type="d_junk_hollows"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6384
++			id=6383
 +		}
 +	}
 @@ line 1076404
 -53=none
 +16777269=
 +	{
-+		type="d_lichen_fields"
++		type="d_fungal_caves"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1854,7 +1956,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -54=none
 +16777270=
 +	{
-+		type="d_dangerous_wildlife_blocker"
++		type="d_submerged_ore_veins"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1865,7 +1967,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -55=none
 +16777271=
 +	{
-+		type="d_searing_desert"
++		type="d_radioactive_wasteland"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1876,7 +1978,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -56=none
 +16777272=
 +	{
-+		type="d_junk_wastes"
++		type="d_veiny_cliffs"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1887,7 +1989,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -57=none
 +16777273=
 +	{
-+		type="d_junk_canals"
++		type="d_active_volcano"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1898,7 +2000,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -58=none
 +16777274=
 +	{
-+		type="d_junk_hollows"
++		type="d_dangerous_wildlife_blocker"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1909,51 +2011,51 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -59=none
 +16777275=
 +	{
-+		type="d_active_volcano"
++		type="d_junk_wastes"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6386
++			id=6384
 +		}
 +	}
 @@ line 1076411
 -60=none
 +16777276=
 +	{
-+		type="d_hot_springs"
++		type="d_junk_canals"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6386
++			id=6384
 +		}
 +	}
 @@ line 1076412
 -61=none
 +16777277=
 +	{
-+		type="d_radioactive_wasteland"
++		type="d_junk_hollows"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6386
++			id=6384
 +		}
 +	}
 @@ line 1076413
 -62=none
 +16777278=
 +	{
-+		type="d_lichen_fields"
++		type="d_engineering_3"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6386
++			id=6385
 +		}
 +	}
 @@ line 1076414
 -63=none
 +16777279=
 +	{
-+		type="d_ore_rich_caverns"
++		type="d_hot_springs"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1964,7 +2066,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -64=none
 +16777280=
 +	{
-+		type="d_bomb_crater"
++		type="d_underwater_vent"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1975,7 +2077,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -69=none
 +16777285=
 +	{
-+		type="d_active_volcano"
++		type="d_ore_rich_caverns"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1986,7 +2088,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -70=none
 +16777286=
 +	{
-+		type="d_junk_wastes"
++		type="d_ore_rich_caverns"
 +		deposit_holder=
 +		{
 +			type=0
@@ -1997,7 +2099,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -71=none
 +16777287=
 +	{
-+		type="d_junk_canals"
++		type="d_bomb_crater"
 +		deposit_holder=
 +		{
 +			type=0
@@ -2008,7 +2110,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -72=none
 +16777288=
 +	{
-+		type="d_junk_hollows"
++		type="d_junk_wastes"
 +		deposit_holder=
 +		{
 +			type=0
@@ -2019,162 +2121,217 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 -73=none
 +16777289=
 +	{
-+		type="d_energy_4"
++		type="d_junk_canals"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6387
++			id=6386
 +		}
 +	}
 @@ line 1076457
 -74=none
 +16777290=
 +	{
-+		type="d_hot_springs"
++		type="d_junk_hollows"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6386
 +		}
 +	}
 @@ line 1076458
 -75=none
 +16777291=
 +	{
-+		type="d_submerged_ore_veins"
++		type="d_energy_3"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6387
 +		}
 +	}
 @@ line 1076459
 -76=none
 +16777292=
 +	{
-+		type="d_active_volcano"
++		type="d_dust_desert"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076460
 -77=none
 +16777293=
 +	{
-+		type="d_hot_springs"
++		type="d_veiny_cliffs"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076461
 -78=none
 +16777294=
 +	{
-+		type="d_crystalline_caverns"
++		type="d_lichen_fields"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076462
 -79=none
 +16777295=
 +	{
-+		type="d_underwater_vent"
++		type="d_crystalline_caverns"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076463
 -80=none
 +16777296=
 +	{
-+		type="d_submerged_ore_veins"
++		type="d_lichen_fields"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076464
 -81=none
 +16777297=
 +	{
-+		type="d_junk_wastes"
++		type="d_dust_desert"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076465
 -82=none
 +16777298=
 +	{
-+		type="d_junk_canals"
++		type="d_bubbling_swamp"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076466
 -83=none
 +16777299=
 +	{
-+		type="d_junk_hollows"
++		type="d_dangerous_wildlife_blocker"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6389
++			id=6391
 +		}
 +	}
 @@ line 1076467
 -84=none
 +16777300=
 +	{
-+		type="d_energy_3"
++		type="d_veiny_cliffs"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6392
++			id=6391
 +		}
 +	}
 @@ line 1076540
 -93=none
 +16777309=
 +	{
-+		type="d_society_2"
++		type="d_radioactive_wasteland"
 +		deposit_holder=
 +		{
 +			type=0
-+			id=6393
++			id=6391
 +		}
 +	}
 @@ line 1076541
 -94=none
 +16777310=
 +	{
-+		type="d_rare_crystals_1"
++		type="d_ore_rich_caverns"
++		deposit_holder=
++		{
++			type=0
++			id=6391
++		}
++	}
+@@ line 1076542
+-95=none
++16777311=
++	{
++		type="d_junk_wastes"
++		deposit_holder=
++		{
++			type=0
++			id=6391
++		}
++	}
+@@ line 1076547
+-97=none
++16777313=
++	{
++		type="d_junk_canals"
++		deposit_holder=
++		{
++			type=0
++			id=6391
++		}
++	}
+@@ line 1076557
+-99=none
++16777315=
++	{
++		type="d_junk_hollows"
++		deposit_holder=
++		{
++			type=0
++			id=6391
++		}
++	}
+@@ line 1076639
+-109=none
++16777325=
++	{
++		type="d_minerals_2"
++		deposit_holder=
++		{
++			type=0
++			id=6393
++		}
++	}
+@@ line 1076640
+-110=none
++16777326=
++	{
++		type="d_trade_value_2"
 +		deposit_holder=
 +		{
 +			type=0
 +			id=6394
 +		}
 +	}
-@@ line 1121923
--		"Saldar"
-@@ line 1122075
--		"Glyderrum"
-@@ line 1122213
--		"Acahuabene"
+@@ line 1121662
+-		"Cursa"
+@@ line 1122012
+-		"Kastaba"
+@@ line 1122396
+-		"Othriga"
 @@ line 1140882
 +saved_event_target=
 +{
@@ -2219,7 +2376,7 @@ Added the Junk Ratlings: 3 systems and 2 lanes
 +saved_event_target=
 +{
 +	type=planet
-+	id=6389
++	id=6391
 +	opener_id=4294967295
 +	name="ratling_planet_6_tar"
 +}

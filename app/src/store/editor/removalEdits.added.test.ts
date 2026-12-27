@@ -13,6 +13,7 @@ import {
   withAddedSystems,
 } from "../editorFixture";
 import { loadGameData } from "../gameDataFixture";
+import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { useInspectorStore } from "../inspectorStore";
 import { editResult, historyEntry } from "../fixture";
@@ -20,6 +21,7 @@ import { isolateSelected } from "./laneEdits";
 import { nudgeSelection } from "./positionEdits";
 import { canDelete, removeSystems } from "./removalEdits";
 import { renameAddedSystem, rerollSystem } from "./systemAddEdits";
+import { useToolStore } from "../toolStore";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 import { said } from "../../test/builders";
@@ -154,6 +156,34 @@ describe("deleting several added systems at once", () => {
     await Promise.all([removing, bulk]);
 
     expect(removeAddedSystems).toHaveBeenCalledWith([6, 7]);
+  });
+});
+
+describe("deleting added systems under symmetry", () => {
+  beforeEach(() => {
+    useToolStore.setState({ symmetry: { kind: "rotate", n: 2 } });
+  });
+
+  it("deletes the counterpart added this session too, counting it in the question", async () => {
+    withAddedSystems();
+    removeAddedSystems.mockResolvedValueOnce(editResult());
+
+    expect(await removeSystems([6])).toBe(true);
+
+    expect(askedTexts()).toEqual(["Delete 2 added systems?"]);
+    expect(removeAddedSystems.mock.calls).toEqual([[[6, 7]]]);
+    expect(useFileSessionStore.getState().notice).toBeNull();
+  });
+
+  it("never reaches a counterpart the save came with", async () => {
+    const [, seven] = withAddedSystems();
+    useGalaxyStore.getState().applyDelta({ systems: [{ ...seven, added: false }] });
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+
+    expect(await removeSystems([6])).toBe(true);
+
+    expect(removeAddedSystems).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp.mock.calls).toEqual([[{ type: "RemoveSystem", system: 6 }]]);
   });
 });
 

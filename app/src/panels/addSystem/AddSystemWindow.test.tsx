@@ -14,6 +14,7 @@ import { specialLinksNow } from "../../store/galaxy/specialLinks";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
+import { useToolStore } from "../../store/toolStore";
 import {
   arrangement,
   pickSummary as summary,
@@ -190,6 +191,15 @@ describe("the Add a system window", () => {
     expect(html).toContain('<span class="as-tag" title="Distant Stars">DLC</span>');
     expect(html).toContain('<span class="as-tag" title="Cosmic Storms">DLC</span>');
     expect(html).toContain("Needs Cosmic Storms, which this save doesn&#x27;t have");
+  });
+
+  it("says that symmetry doesn't copy a special system", async () => {
+    useToolStore.setState({ symmetry: { kind: "rotate", n: 4 } });
+    await openPicker({ x: -50, y: -20 });
+    for (const key of [METAL.layout.key, RATLINGS_KEY]) {
+      picker().highlight(key);
+      expect(shown(render())).toContain("Symmetry doesn't copy special systems.");
+    }
   });
 
   it("shows the option only for a layout that comes with something", async () => {
@@ -379,6 +389,21 @@ describe("a star in the window", () => {
     mockedIpc.showNewSystems.mockReturnValueOnce(new Promise(() => {}));
     picker().shuffle();
     expect(shown(render())).toContain("Planets 3 to 8 planets");
+  });
+
+  it("says what symmetry does with it: how many it adds, and nothing on the axis or with it off", async () => {
+    useToolStore.setState({ symmetry: { kind: "rotate", n: 4 } });
+    await openPicker({ x: -50, y: -20 }, COMMON_GROUP);
+    picker().highlight("star:sc_g");
+    expect(shown(render())).toContain("Symmetry adds 4 systems, each rolled on its own.");
+
+    useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
+    await openPicker({ x: 0, y: -20 }, COMMON_GROUP);
+    expect(render()).not.toContain("Symmetry");
+
+    useToolStore.setState({ symmetry: { kind: "off" } });
+    await openPicker({ x: -50, y: -20 }, COMMON_GROUP);
+    expect(render()).not.toContain("Symmetry");
   });
 
   it("is placed as it was shown, and Shuffle shows another", async () => {

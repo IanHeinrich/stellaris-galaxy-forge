@@ -46,7 +46,7 @@ import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sc
 import { placePendingShape } from "./editor/shapeEdits";
 import { nudgeBody } from "./galaxy/systemGeometry";
 import { giveMarkedSystems } from "./empires/systemHandover";
-import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
+import { toolAllowed, useToolStore } from "./toolStore";
 
 export interface CommandEffects {
   focusSearch(): void;
@@ -445,7 +445,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       return true;
     }
     case "toggleSymmetry":
-      if (!symmetryAllowed() || !barShows(currentBarMode(), "symmetry")) return false;
+      if (!barShows(currentBarMode(), "symmetry")) return false;
       useToolStore.getState().toggleSymmetry();
       return true;
   }

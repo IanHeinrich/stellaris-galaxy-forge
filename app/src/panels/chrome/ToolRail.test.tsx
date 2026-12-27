@@ -126,11 +126,11 @@ describe("the tool rail", () => {
     expect(button("Symmetry")).toContain('<span class="symmetry-badge">6</span>');
   });
 
-  it("hides the symmetry control on a save, since symmetry only applies to a scenario", () => {
-    useFileSessionStore.setState({ capabilities: SCENARIO_CAPABILITIES });
-    expect(rail()).toContain('aria-label="Symmetry"');
-    useFileSessionStore.setState({ capabilities: OPEN_RESULT.capabilities });
-    expect(rail()).not.toContain('aria-label="Symmetry"');
+  it("carries the symmetry button on a save as on a scenario", () => {
+    for (const capabilities of [OPEN_RESULT.capabilities, SCENARIO_CAPABILITIES]) {
+      useFileSessionStore.setState({ capabilities });
+      expect(rail()).toContain('aria-label="Symmetry"');
+    }
   });
 
   it("opens the symmetry flyout from its button, marking the setting in force", () => {

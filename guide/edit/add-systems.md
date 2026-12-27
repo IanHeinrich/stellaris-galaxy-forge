@@ -25,6 +25,10 @@ same point. A small dashed ring marks where the system will go.
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
 
+With [symmetry](brushes.md#use-symmetry) on, a new system is added in
+every matching place as one edit. Each one gets its own planets and its
+own lanes. Special systems and clusters are added once.
+
 ### Preview a new system
 
 The menu lists the game's common stars. "More systems…" opens the "Add a

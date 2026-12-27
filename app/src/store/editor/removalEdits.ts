@@ -9,13 +9,22 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { DELETE_SYSTEM, deleteQuestion, deleteSystemOp } from "../../lib/details/systemRemoval";
 import { PairSet } from "../../lib/geometry/pairs";
 import { msg, t, type MessageRef } from "../../lib/i18n/index";
-import { applyOp, applySymmetric, refused, runEdit, settledSystems, systems } from "./editorEdits";
+import {
+  applyOp,
+  applySymmetric,
+  applyWidened,
+  noteUnmatched,
+  refused,
+  runEdit,
+  settledSystems,
+  systems,
+} from "./editorEdits";
 import { useEditorStore, type EditorState, type LaneRef } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { askToGoOn, documentMark } from "../questionStore";
 import { removeNebula } from "./nebulaEdits";
-import { symmetricIds } from "./symmetricEdits";
+import { symmetricIds, unmatchedPlaces } from "./symmetricEdits";
 
 /**
  * What Delete removes: the selected nebula, the selected lane, the selected systems, the
@@ -52,10 +61,11 @@ export async function deleteSelection(): Promise<boolean> {
 
 /**
  * Removes what `deletableSystems` takes of `ids` and every lane touching them in one edit, once
- * the user has confirmed: under the global symmetry their counterparts too, and on a save the
- * ones it added, which the core alone checks when the edit runs. One system a save already had
- * is asked about only once the core would delete it, and its refusal shown. The ids are
- * followed through the edits queued before it, which land before anything is asked.
+ * the user has confirmed: under the global symmetry their counterparts too, and on a save only the
+ * ones added this session, which the core alone checks when the edit runs. One system a save
+ * already had goes alone and is asked about only once the core would delete it, and its refusal
+ * shown. The ids are followed through the edits queued before it, which land before anything is
+ * asked.
  */
 export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   const present = await settledSystems(ids.filter((id) => systems().has(id)));
@@ -63,7 +73,7 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   if (target === null) return false;
   const held = target.kind === "held";
   const save = target.kind !== "systems";
-  const chosen = save ? target.ids : symmetricIds(target.ids);
+  const chosen = repeated(target);
   const one = held || (ids.length === 1 && chosen.length === 1);
   const what = msg("counts.system", { n: chosen.length });
   const mark = documentMark();
@@ -73,11 +83,31 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
   const asking = question(chosen, save, one, described?.question ?? null);
   return askToGoOn(asking, yes, async () => {
-    if (save && !one) return (await runEdit(() => ipc.removeAddedSystems(chosen))) !== null;
     if (held) return applyOp(deleteSystemOp(chosen[0]));
-    if (one) return applyOp({ type: "RemoveSystem", system: chosen[0] });
-    return applyOp(removeAll(chosen, msg("ops.deleted", { what })));
+    if (one) return applyWidened({ type: "RemoveSystem", system: chosen[0] });
+    if (save) return removeAdded(chosen);
+    return applyWidened(removeAll(chosen, msg("ops.deleted", { what })));
   });
+}
+
+/** What `target` deletes under the global symmetry, which never adds a system the save came with. */
+function repeated(target: Extract<Deletable, { ids: number[] }>): number[] {
+  switch (target.kind) {
+    case "systems":
+      return symmetricIds(target.ids);
+    case "added":
+      return addedAmong(systems(), symmetricIds(target.ids));
+    case "held":
+      return target.ids;
+  }
+}
+
+/** Removes the systems `ids`, all added to the save this session. */
+async function removeAdded(ids: number[]): Promise<boolean> {
+  const unmatched = unmatchedPlaces(ids);
+  if ((await runEdit(() => ipc.removeAddedSystems(ids))) === null) return false;
+  noteUnmatched(unmatched);
+  return true;
 }
 
 /**

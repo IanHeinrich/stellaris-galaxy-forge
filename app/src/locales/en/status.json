@@ -89,6 +89,10 @@
   "status.restore.title": "Restore this backup?",
   "status.save.failed": "The last save failed: {why}",
   "status.save_anyway.ok": "Save anyway",
+  "status.symmetry.unmatched": {
+    "one": "No system matches at {n} of the symmetric places, so nothing changed there.",
+    "other": "No system matches at {n} of the symmetric places, so nothing changed there."
+  },
   "status.turned_off.crash": {
     "one": "One of your edits can make the save crash: {titles}.",
     "other": "{n} of your edits can make the save crash: {titles}."

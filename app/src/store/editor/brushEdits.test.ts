@@ -357,7 +357,7 @@ describe("a symmetric paint stroke", () => {
     expectSymmetric(sent, 4, quarterTurn);
   });
 
-  it("links to the systems nearby only where every copy has one at the image", async () => {
+  it("links each copy to the systems near it, though the other copy has none there", async () => {
     // 20 and 21 mirror each other; nothing mirrors 22.
     useGalaxyStore.getState().applyDelta({
       systems: [placedNode(20, 200, 100), placedNode(21, 200, -100), placedNode(22, 300, 100)],
@@ -368,20 +368,15 @@ describe("a symmetric paint stroke", () => {
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
     await paintStroke(painted.points, painted.pairs);
-    const sent = sentPaint();
-    expectSymmetric(
-      sent,
-      2,
-      mirrorX,
-      new Map([
-        [20, 21],
-        [21, 20],
-      ]),
-    );
-    const ends = new Set(sent.lanes.flat());
-    expect(ends.has(20)).toBe(true);
-    expect(ends.has(21)).toBe(true);
-    expect(ends.has(22)).toBe(false);
+    const { systems, lanes } = sentPaint();
+    const below = new Set(systems.filter((s) => s.y < 0).map((s) => s.system));
+    const near = (id: number) =>
+      lanes.filter((lane) => lane.includes(id)).map(([a, b]) => (a === id ? b : a));
+    expect(near(20).length).toBeGreaterThan(0);
+    expect(near(21).length).toBeGreaterThan(0);
+    expect(near(22).length).toBeGreaterThan(0);
+    expect([...near(20), ...near(22)].filter((id) => below.has(id))).toEqual([]);
+    expect(near(21).every((id) => below.has(id))).toBe(true);
   });
 
   it("links to the systems an earlier three-fold stroke left, whose saved images are rounded", async () => {

@@ -12,7 +12,7 @@ import type { Pt } from "../../lib/geometry/pt";
 
 import { newFeZone } from "../../lib/scenario/feZone";
 import { DEFAULT_LAYERS } from "../../lib/visual/layerIds";
-import { applyOp, applySymmetric } from "../../store/editor/editorEdits";
+import { applyOp, applySymmetric, applyWidened } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
@@ -101,7 +101,7 @@ const CASES: DragCase[] = [
 let ops: Op[] = [];
 
 beforeEach(() => {
-  for (const apply of [applyOp, applySymmetric]) {
+  for (const apply of [applyOp, applySymmetric, applyWidened]) {
     vi.mocked(apply)
       .mockReset()
       .mockImplementation(async (source) => {

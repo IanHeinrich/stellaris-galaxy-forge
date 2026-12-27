@@ -9,7 +9,7 @@ vi.mock("../../store/galaxy/systemGeometry", { spy: true });
 
 import { TOOLS, type Tool } from "../../lib/tools";
 import { polarAbout } from "../../lib/details/orbits";
-import { applyOp } from "../../store/editor/editorEdits";
+import { applyWidened } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import { useMapChromeStore } from "../../store/mapChromeStore";
@@ -218,7 +218,7 @@ describe("the pan keys held during a drag", () => {
         x: expect.closeTo(x),
         y: expect.closeTo(y),
       }),
-      () => vi.mocked(applyOp).mock.calls,
+      () => vi.mocked(applyWidened).mock.calls,
       0.01,
     ],
     [
@@ -235,7 +235,7 @@ describe("the pan keys held during a drag", () => {
   ])(
     "keep %s under the pointer, with a grabbing hand, and send what the release says",
     (_, rest, sends, calls, within) => {
-      vi.mocked(applyOp).mockReset().mockResolvedValue(true);
+      vi.mocked(applyWidened).mockReset().mockResolvedValue(true);
       vi.mocked(applyGeometry).mockReset().mockResolvedValue(true);
       const { cam, surface, star, cursor, ghost } = rest();
       const at = { x: star.x + 20, y: star.y };

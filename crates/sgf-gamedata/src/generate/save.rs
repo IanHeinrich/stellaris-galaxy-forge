@@ -461,19 +461,22 @@ pub struct PickAt {
     pub at: (f64, f64),
 }
 
-impl From<&SystemAsk> for PickAt {
-    /// A system rolled around the ask's star class.
-    fn from(ask: &SystemAsk) -> Self {
-        Self {
-            pick: Pick::Random(Some(ask.star_class.clone())),
-            at: (ask.x, ask.y),
-        }
+impl TryFrom<SystemAsk> for PickAt {
+    type Error = ForSaveError;
+
+    /// Refused as [`SystemPick::for_add`] refuses the ask's pick.
+    fn try_from(SystemAsk { x, y, pick }: SystemAsk) -> Result<Self, ForSaveError> {
+        Ok(Self {
+            pick: pick.for_add()?,
+            at: (x, y),
+        })
     }
 }
 
-/// A system for `session`'s save at each of `asks`, as its pick gives it, from a seed of its
-/// own drawn from `seed`, and named from one draw so that no two share a name, with what a
-/// layout's script plants beside its bodies. Refused with [`ForSaveError::NoNames`] when the
+/// A system for `session`'s save at each of `asks`, as its pick gives it, and named from one draw
+/// so that no two share a name, with what a layout's script plants beside its bodies. The first
+/// is rolled from `seed` itself, so it is the system [`for_save`] gives, and each other from a
+/// seed of its own drawn from it. Refused with [`ForSaveError::NoNames`] when the
 /// names run out before the asks do.
 pub fn for_save_many(
     gd: &GameData,
@@ -481,17 +484,19 @@ pub fn for_save_many(
     seed: u64,
     asks: &[PickAt],
 ) -> Result<Vec<SystemAdd>, ForSaveError> {
-    let mut seeds = Rng::new(seed ^ SHAPE_STREAM);
+    let mut drawn = Rng::new(seed ^ SHAPE_STREAM);
+    let seeds = std::iter::once(seed).chain(std::iter::repeat_with(|| drawn.next_u64()));
     let mut draw = NameDraw::new(session);
     asks.iter()
-        .map(|ask| roll(gd, session, &mut draw, seeds.next_u64(), ask.at, &ask.pick))
+        .zip(seeds)
+        .map(|(ask, seed)| roll(gd, session, &mut draw, seed, ask.at, &ask.pick))
         .collect()
 }
 
 /// The op that adds the systems [`for_save_many`] rolls for `asks` to `session`'s save, with
 /// `lanes` between them and the systems it holds, as one step described as `description`.
-/// Refused with nothing applied as [`SaveQueries::add_systems_op`] refuses, and over its cap
-/// before any system is rolled.
+/// Refused with nothing applied as [`SaveQueries::add_systems_op`] refuses, over its cap before
+/// any system is rolled, and as [`SystemPick::for_add`] refuses an ask's pick.
 ///
 /// [`SaveQueries::add_systems_op`]: sgf_core::session::SaveQueries::add_systems_op
 pub fn systems_op(
@@ -510,7 +515,11 @@ pub fn systems_op(
         }
         .into());
     }
-    let asks: Vec<PickAt> = asks.iter().map(PickAt::from).collect();
+    let asks = asks
+        .iter()
+        .cloned()
+        .map(PickAt::try_from)
+        .collect::<Result<Vec<_>, _>>()?;
     let systems = for_save_many(gd, session, seed, &asks)?;
     Ok(save.add_systems_op(systems, lanes, false, Some(description))?)
 }
@@ -535,13 +544,13 @@ fn roll(
     Ok(add)
 }
 
-/// A system asked of a bulk add to a save: where it stands and its star class.
+/// A system asked of a bulk add to a save: where it stands and what it is built from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SystemAsk {
     pub x: f64,
     pub y: f64,
-    pub star_class: String,
+    pub pick: SystemPick,
 }
 
 /// A body asked of a save's system: what is fixed of it, the rest drawn by the roll.

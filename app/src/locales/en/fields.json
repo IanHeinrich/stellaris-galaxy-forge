@@ -118,6 +118,11 @@
   },
   "fields.add_system.planets_rolled": "{count}, from a possible {min} to {max}",
   "fields.add_system.in_this_galaxy": "In this galaxy",
+  "fields.add_system.symmetry_adds": {
+    "one": "Symmetry adds {n} system, each rolled on its own.",
+    "other": "Symmetry adds {n} systems, each rolled on its own."
+  },
+  "fields.add_system.symmetry_special": "Symmetry doesn't copy special systems.",
   "fields.star_picker.more": "More stars… ({count})",
   "fields.star_picker.more_hint": "Choose from every star, with binaries, trinaries and the stars your mods add.",
   "fields.star_picker.title_one": "Choose a star",

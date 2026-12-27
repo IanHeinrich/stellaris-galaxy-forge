@@ -31,7 +31,7 @@ import { latest } from "../reads";
 import { shownPlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
-import { symmetricOp, symmetricSeat } from "./symmetricEdits";
+import { symmetricOp, symmetricSeat, systemsOf, unmatchedPlaces } from "./symmetricEdits";
 import { useWatchlistStore } from "../galaxy/watchlistStore";
 import { listing } from "../../lib/details/listing";
 
@@ -213,9 +213,31 @@ export async function applyOp(source: OpSource, shown?: EditShown): Promise<bool
   return (await runOp(source, shown)) !== null;
 }
 
+/** Says at how many of the global symmetry's places an edit that landed found no system; nothing for none. */
+export function noteUnmatched(places: number): void {
+  if (places > 0) {
+    useFileSessionStore.getState().setNotice(t("status.symmetry.unmatched", { n: places }));
+  }
+}
+
+/**
+ * Applies `source`, an edit already repeated under the global symmetry, and says at how many
+ * places there was no system to repeat it on.
+ */
+export async function applyWidened(source: OpSource, shown?: EditShown): Promise<boolean> {
+  let unmatched = 0;
+  const applied = await applyOp(async () => {
+    const op = await built(source);
+    unmatched = op === null ? 0 : unmatchedPlaces(systemsOf(op));
+    return op;
+  }, shown);
+  if (applied) noteUnmatched(unmatched);
+  return applied;
+}
+
 /** Applies `source` and, under the global symmetry, the same edit to every counterpart, as one edit. */
 export function applySymmetric(source: OpSource, shown?: EditShown): Promise<boolean> {
-  return applyOp(async () => {
+  return applyWidened(async () => {
     const op = await built(source);
     return op && symmetricOp(op);
   }, shown);
@@ -230,7 +252,7 @@ export function setSeat(
   id: number,
   seat: (system: SystemNode) => SpawnScript | null | undefined,
 ): Promise<boolean> {
-  return applyOp(() => {
+  return applyWidened(() => {
     const system = systems().get(id);
     return (system && symmetricSeat(system, seat)) ?? null;
   });

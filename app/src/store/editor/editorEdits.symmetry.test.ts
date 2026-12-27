@@ -262,3 +262,42 @@ describe("deleting systems under symmetry", () => {
     expect(sent()).toEqual({ type: "RemoveSystem", system: 13 });
   });
 });
+
+describe("where symmetry finds no system", () => {
+  const notice = () => useFileSessionStore.getState().notice;
+  const unmatched = (n: number) =>
+    `No system matches at ${n} of the symmetric places, so nothing changed there.`;
+
+  beforeEach(() => useFileSessionStore.getState().setNotice(null));
+
+  it("says at how many places nothing changed, once the edit lands", async () => {
+    sym(QUARTER);
+    await editor().setSelection([13], "replace");
+    await nudgeSelection(1, 1);
+    expect(notice()).toBe(unmatched(3));
+
+    useFileSessionStore.getState().setNotice(null);
+    await removeSystems([13]);
+    expect(notice()).toBe(unmatched(3));
+
+    useFileSessionStore.getState().setNotice(null);
+    sym(MIRROR_X);
+    await applySymmetric({ type: "AddLane", a: 10, b: 13, bridge: false });
+    expect(notice()).toBe(unmatched(1));
+  });
+
+  it("says nothing of a system on the axis, one whose counterparts all moved, or a refused edit", async () => {
+    sym(MIRROR_X);
+    await editor().setSelection([12], "replace");
+    await nudgeSelection(0, 5);
+    expect(notice()).toBeNull();
+
+    sym(QUARTER);
+    await applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
+    expect(notice()).toBeNull();
+
+    mockedIpc.applyOp.mockRejectedValueOnce(new Error("refused"));
+    await applySymmetric({ type: "MoveSystem", system: 13, x: 151, y: 81 });
+    expect(notice()).toBeNull();
+  });
+});

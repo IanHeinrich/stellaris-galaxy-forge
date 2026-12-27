@@ -43,9 +43,9 @@ export class PlacementGround {
 
   /**
    * `pairs`, each mapped onto every copy, a new point's images found by `imageOfNew`. A lane
-   * goes in with all its images or not at all: dropped when an image would cross a lane, would
-   * end at a system the galaxy lacks at that image, or is one `keep` refuses. Shortest first, so
-   * a long lane gives way to a short one.
+   * goes in at each copy with a system at both ends, except where it would cross a lane or is one
+   * `keep` refuses. One whose images would cross each other goes in nowhere. Shortest first, so a
+   * long lane gives way to a short one.
    */
   symmetricLanes(
     pairs: readonly Pair[],
@@ -61,17 +61,16 @@ export class PlacementGround {
     const out: Pair[] = [];
     for (const pair of [...pairs].sort((p, q) => length(p) - length(q))) {
       if (seen.has(...pair)) continue;
-      const orbit = this.orbit(pair, imageOfNew);
-      if (!orbit) continue;
+      const orbit = this.imagesOf(pair, imageOfNew);
       for (const [a, b] of orbit) seen.add(a, b);
-      if (this.takes(orbit, at, lanes, keep)) out.push(...orbit);
+      out.push(...this.taken(orbit, at, lanes, keep));
     }
     return out.sort(comparePairs);
   }
 
   /**
-   * `pair` with all its images, as `symmetricLanes` lays a lane alone against `lanes`, which
-   * takes them; empty when they don't go in.
+   * `pair` and its images, as `symmetricLanes` lays a lane alone against `lanes`, which takes
+   * those that go in.
    */
   symmetricLane(
     pair: Pair,
@@ -80,36 +79,32 @@ export class PlacementGround {
     lanes: SegmentIndex,
     keep: (a: number, b: number) => boolean = () => true,
   ): Pair[] {
-    const orbit = this.orbit(pair, imageOfNew);
-    return orbit && this.takes(orbit, at, lanes, keep) ? orbit.sort(comparePairs) : [];
+    return this.taken(this.imagesOf(pair, imageOfNew), at, lanes, keep).sort(comparePairs);
   }
 
-  /** Whether `orbit` goes in, crossing no lane of `lanes` nor itself, and adds it to `lanes` when it does. */
-  private takes(
+  /** The lanes of `orbit` that go in, which `lanes` takes: none when two of them would cross. */
+  private taken(
     orbit: readonly Pair[],
     at: (id: number) => Pt,
     lanes: SegmentIndex,
     keep: (a: number, b: number) => boolean,
-  ): boolean {
-    if (!orbit.every(([a, b]) => keep(a, b))) return false;
-    const crossing = orbit.some(
-      ([a, b], i) =>
-        lanes.crosses(at(a), at(b)) ||
-        orbit.slice(0, i).some(([c, d]) => segmentsCross(at(a), at(b), at(c), at(d))),
+  ): Pair[] {
+    const open = orbit.filter(([a, b]) => keep(a, b) && !lanes.crosses(at(a), at(b)));
+    const crossing = open.some(([a, b], i) =>
+      open.slice(0, i).some(([c, d]) => segmentsCross(at(a), at(b), at(c), at(d))),
     );
-    if (crossing) return false;
-    for (const [a, b] of orbit) lanes.add(at(a), at(b));
-    return true;
+    if (crossing) return [];
+    for (const [a, b] of open) lanes.add(at(a), at(b));
+    return open;
   }
 
-  /** `pair` and its images, each once; null when some image has no system at one end. */
-  private orbit(pair: Pair, imageOfNew: ImageOfNew): Pair[] | null {
+  /** `pair` and its images, each once, at the copies with a system at both ends. */
+  imagesOf(pair: Pair, imageOfNew: ImageOfNew): Pair[] {
     const found = new PairSet();
     for (let m = 0; m < copies(this.symmetry); m++) {
       const a = this.imageEnd(pair[0], m, imageOfNew);
       const b = this.imageEnd(pair[1], m, imageOfNew);
-      if (a === null || b === null || a === b) return null;
-      found.add(a, b);
+      if (a !== null && b !== null && a !== b) found.add(a, b);
     }
     return [...found.values()];
   }

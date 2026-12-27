@@ -39,6 +39,17 @@ export function symmetricIds(ids: readonly number[]): number[] {
   return [...out];
 }
 
+/** At how many places the symmetry repeats one of `ids` there is no system to change with it. */
+export function unmatchedPlaces(ids: readonly number[]): number {
+  const n = copies(symmetry());
+  // A system on a mirror's axis or at the centre is its own image, so it has fewer places.
+  return movePlan(ids).orbits.reduce(
+    (sum, { fixedBy, members }) =>
+      sum + Math.max(0, Math.round(n / fixedBy.length) - members.length),
+    0,
+  );
+}
+
 /** Which systems a move carries, and by which image of whose displacement. */
 export interface MovePlan {
   readonly symmetry: Symmetry;
@@ -315,7 +326,16 @@ function entriesOp<T>(
   return widened(op, all.length > entries.length, build(all), msg(key, { n: all.length }));
 }
 
-type Widen<T extends Op["type"]> = (op: Extract<Op, { type: T }>) => Op;
+interface Widen<T extends Op["type"]> {
+  /** The systems the op changes; none for one that only adds. */
+  systems(op: Extract<Op, { type: T }>): number[];
+  wide(op: Extract<Op, { type: T }>): Op;
+}
+
+/** The ends of `lanes`. */
+function endsOf(lanes: readonly LanePair[]): number[] {
+  return lanes.flatMap(({ a, b }) => [a, b]);
+}
 
 /**
  * How the global symmetry widens each kind of op: adding, moving, deleting or isolating
@@ -324,35 +344,52 @@ type Widen<T extends Op["type"]> = (op: Extract<Op, { type: T }>) => Op;
  * symmetry leaves as it is.
  */
 const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
-  AddSystem: addSystems,
-  MoveSystem: (op) => plannedMoveOp(movePlan(movedIds(op)), op),
-  MoveSystems: (op) => plannedMoveOp(movePlan(movedIds(op)), op),
+  AddSystem: { systems: () => [], wide: addSystems },
+  MoveSystem: { systems: movedIds, wide: (op) => plannedMoveOp(movePlan(movedIds(op)), op) },
+  MoveSystems: { systems: movedIds, wide: (op) => plannedMoveOp(movePlan(movedIds(op)), op) },
   SwapSystems: null,
-  AddLane: (op) => addLanes(op, [{ a: op.a, b: op.b, bridge: op.bridge }]),
-  AddLanes: (op) =>
-    addLanes(
-      op,
-      op.to.map(([to, bridge]) => ({ a: op.from, b: to, bridge })),
-    ),
-  AddLanePairs: (op) => addLanes(op, op.lanes),
-  RemoveLane: (op) => cutLanes(op, [[op.a, op.b]]),
-  RemoveLanes: (op) =>
-    cutLanes(
-      op,
-      op.to.map((to): Pair => [op.from, to]),
-    ),
-  RemoveLanePairs: (op) => cutLanes(op, op.lanes),
-  IsolateSystem: (op) => isolate(op, [op.system]),
-  IsolateSystems: (op) => isolate(op, op.systems),
-  RemoveSystem: (op) => remove(op, [op.system]),
-  RemoveSystems: (op) => remove(op, op.systems),
+  AddLane: {
+    systems: ({ a, b }) => [a, b],
+    wide: (op) => addLanes(op, [{ a: op.a, b: op.b, bridge: op.bridge }]),
+  },
+  AddLanes: {
+    systems: ({ from, to }) => [from, ...to.map(([id]) => id)],
+    wide: (op) =>
+      addLanes(
+        op,
+        op.to.map(([to, bridge]) => ({ a: op.from, b: to, bridge })),
+      ),
+  },
+  AddLanePairs: { systems: ({ lanes }) => endsOf(lanes), wide: (op) => addLanes(op, op.lanes) },
+  RemoveLane: { systems: ({ a, b }) => [a, b], wide: (op) => cutLanes(op, [[op.a, op.b]]) },
+  RemoveLanes: {
+    systems: ({ from, to }) => [from, ...to],
+    wide: (op) =>
+      cutLanes(
+        op,
+        op.to.map((to): Pair => [op.from, to]),
+      ),
+  },
+  RemoveLanePairs: { systems: ({ lanes }) => lanes.flat(), wide: (op) => cutLanes(op, op.lanes) },
+  IsolateSystem: { systems: ({ system }) => [system], wide: (op) => isolate(op, [op.system]) },
+  IsolateSystems: { systems: ({ systems }) => systems, wide: (op) => isolate(op, op.systems) },
+  RemoveSystem: { systems: ({ system }) => [system], wide: (op) => remove(op, [op.system]) },
+  RemoveSystems: { systems: ({ systems }) => systems, wide: (op) => remove(op, op.systems) },
   DeleteSystem: null,
   SetSystemOwner: null,
-  SetInitializer: (op) =>
-    entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
-  SetSpawnWeight: (op) => entriesOp(op, [[op.system, op.base]], weights, "ops.set_spawn_weights"),
-  SetSpawnScript: (op) =>
-    entriesOp(op, [[op.system, op.script]], scripts, "ops.set_seat_of", sameSeat),
+  SetInitializer: {
+    systems: ({ system }) => [system],
+    wide: (op) =>
+      entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
+  },
+  SetSpawnWeight: {
+    systems: ({ system }) => [system],
+    wide: (op) => entriesOp(op, [[op.system, op.base]], weights, "ops.set_spawn_weights"),
+  },
+  SetSpawnScript: {
+    systems: ({ system }) => [system],
+    wide: (op) => entriesOp(op, [[op.system, op.script]], scripts, "ops.set_seat_of", sameSeat),
+  },
   NormaliseLaneLength: null,
   NormaliseLaneLengths: null,
   MoveNebula: null,
@@ -371,8 +408,11 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetFeLinks: null,
   SetFeLinkFlags: null,
   SetHomeSystem: null,
-  PreventLane: (op) => preventOp([[op.a, op.b]], false) ?? op,
-  AllowLane: (op) => allowOp([[op.a, op.b]]) ?? op,
+  PreventLane: {
+    systems: ({ a, b }) => [a, b],
+    wide: (op) => preventOp([[op.a, op.b]], false) ?? op,
+  },
+  AllowLane: { systems: ({ a, b }) => [a, b], wide: (op) => allowOp([[op.a, op.b]]) ?? op },
   SetLGateOutcome: null,
   SetGalaxySetting: null,
   SetDate: null,
@@ -458,7 +498,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveAmbientObject: null,
   AddSystemModifier: null,
   RemoveSystemModifier: null,
-  Batch: widenBatch,
+  Batch: { systems: ({ ops }) => ops.flatMap(systemsOf), wide: widenBatch },
 };
 
 /**
@@ -489,8 +529,17 @@ function widenBatch(op: Extract<Op, { type: "Batch" }>): Op {
 
 /** `op` as the global symmetry makes it; an op symmetry adds nothing to is returned as it is. */
 export function symmetricOp(op: Op): Op {
-  const widen = WIDEN[op.type] as ((op: Op) => Op) | null;
-  return widen && copies(symmetry()) > 1 ? widen(op) : op;
+  const widen = widening(op);
+  return widen && copies(symmetry()) > 1 ? widen.wide(op) : op;
+}
+
+function widening(op: Op): Widen<Op["type"]> | null {
+  return WIDEN[op.type] as Widen<Op["type"]> | null;
+}
+
+/** The systems `op` changes, of an op symmetry widens; none for any other. */
+export function systemsOf(op: Op): number[] {
+  return widening(op)?.systems(op) ?? [];
 }
 
 /**
