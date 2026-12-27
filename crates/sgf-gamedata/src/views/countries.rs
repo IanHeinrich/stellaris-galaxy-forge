@@ -2,12 +2,12 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::hex;
-use crate::GameData;
 use crate::registries::colors::ColorDef;
 use crate::registries::country_types::CountryType;
 use crate::registries::flags::{EmblemCategory, FlagFile, Flags};
 use crate::registries::ship_sizes::{ShipRole, ShipSizeDef};
 use crate::registries::starbase_levels::StarbaseLevelDef;
+use crate::{GameData, Localisation};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -17,15 +17,23 @@ pub struct MapColor {
     pub map: String,
     pub flag: String,
     pub ship: String,
+    /// The game's name for the colour, "Volatile Mote Orange"; `None` for a colour it has no
+    /// text for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub label: Option<String>,
 }
 
-impl From<&ColorDef> for MapColor {
-    fn from(c: &ColorDef) -> Self {
+impl MapColor {
+    pub fn new(c: &ColorDef, loc: &Localisation) -> Self {
+        let text = loc.name(&format!("FLAG_COLOR_{}", c.name));
         Self {
             name: c.name.clone(),
             map: hex(c.map),
             flag: hex(c.flag),
             ship: hex(c.ship),
+            // The game's text has the colour's code on a second line.
+            label: text.and_then(|text| Some(text.lines().next()?.trim().to_owned())),
         }
     }
 }
