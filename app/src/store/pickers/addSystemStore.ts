@@ -2,7 +2,7 @@ import { create } from "zustand";
 import * as ipc from "../../api/ipc";
 import type { ClusterRoll } from "../../generated/ClusterRoll";
 import type { PlacedSystem } from "../../generated/PlacedSystem";
-import { COMMON_GROUP, placingOf } from "../../lib/addSystemRows";
+import { COMMON_GROUP, placingOf, savedKey } from "../../lib/addSystemRows";
 import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import { newSeed } from "../../lib/random";
@@ -73,6 +73,8 @@ export interface AddSystemState extends BrowseState {
    * staying meanwhile, and closes where there is none left to read.
    */
   noteGameData(): void;
+  /** The saved system `id` changed: a window that shows it shows it as it is now. */
+  noteSaved(id: string): void;
   setExtras(extras: boolean): void;
   setJoin(join: boolean): void;
   /** Rolls the highlighted row again from a new seed. */
@@ -254,7 +256,6 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         shown: null,
       });
       rest(get().highlighted);
-      useSavedSystemsStore.getState().clear();
       readForSave();
       void special.read(loadedNow(), true);
     },
@@ -279,6 +280,12 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
       }
       readForSave();
       void readSpecial();
+    },
+
+    noteSaved(id) {
+      const { point, highlighted, shuffle } = get();
+      // The new seed is what keeps the system shown so far from being placed.
+      if (point !== null && highlighted === savedKey(id)) shuffle();
     },
 
     setExtras(extras) {

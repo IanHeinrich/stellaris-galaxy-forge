@@ -126,7 +126,9 @@ function Browsing({ at }: { at: Pt }) {
           <ReadLine read={read} waiting={t("fields.add_system.reading")} onRetry={retry} />
         ) : (
           mine &&
-          saved.kind === "failed" && <ReadLine read={saved} waiting="" onRetry={retrySaved} />
+          saved.kind !== "ready" && (
+            <ReadLine read={saved} waiting={t("fields.add_system.reading")} onRetry={retrySaved} />
+          )
         )
       }
       highlighted={lit}

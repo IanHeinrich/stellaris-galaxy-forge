@@ -3,13 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import type { EditResult } from "../../generated/EditResult";
 import type { SavedSystemPreview } from "../../generated/SavedSystemPreview";
 import { dayText } from "../../lib/text";
 import { bindStores } from "../../store/bindStores";
+import { runEdit } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
+import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
@@ -23,7 +26,7 @@ import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../test/drawn";
 import { buttons, shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
 import { openWith } from "../../test/session";
-import { until } from "../../test/wait";
+import { later, until } from "../../test/wait";
 import { ContextMenu } from "../overlays/ContextMenu";
 import { NameInput } from "./NameInput";
 import { SaveSystemDialog } from "./SaveSystemDialog";
@@ -50,6 +53,10 @@ const submit = () => {
   };
   form.onSubmit({ preventDefault: vi.fn() });
 };
+
+/** An edit that moved each system as `pairs` say. */
+const removed = (...pairs: [number, number | null][]) =>
+  editResult({ delta: { systems: [], renumbered: pairs } });
 
 /** Opens the dialog for system 1, once its preview is in. */
 async function openDialog(preview: Partial<SavedSystemPreview> = {}) {
@@ -164,6 +171,67 @@ describe("the Save to My systems dialog", () => {
     dialog().openFor(1);
     await until(() => expect(render()).toContain("Too much"));
     expect(drawnButton("Save").disabled).toBe(true);
+  });
+
+  it("saves the system it was opened for, whatever number the edits on their way give it", async () => {
+    const [removal, undo] = [later<EditResult>(), later<EditResult>()];
+    void runEdit(() => removal.promise);
+    mockedIpc.previewSavedSystem.mockResolvedValue(PREVIEW);
+    dialog().openFor(1);
+    removal.land(removed([0, null], [1, 0]));
+    await until(() => expect(dialog().kept.kind).toBe("ready"));
+    expect(mockedIpc.previewSavedSystem).toHaveBeenCalledExactlyOnceWith(0);
+    expect(mockedIpc.getSystemDetails).toHaveBeenLastCalledWith([0]);
+
+    await runEdit(() => Promise.resolve(removed([0, 7])));
+    void runEdit(() => undo.promise);
+    submit();
+    undo.land(removed([7, 1]));
+    await until(() => expect(dialog().system).toBeNull());
+    expect(mockedIpc.saveSystem).toHaveBeenCalledExactlyOnceWith(1, null, null);
+  });
+
+  it("closes when its system is deleted, or the document replaced, before it is read or saved", async () => {
+    const removal = later<EditResult>();
+    void runEdit(() => removal.promise);
+    dialog().openFor(1);
+    removal.land(removed([1, null]));
+    await until(() => expect(dialog().system).toBeNull());
+    expect(mockedIpc.previewSavedSystem).not.toHaveBeenCalled();
+
+    await openDialog();
+    await runEdit(() => Promise.resolve(removed([1, null])));
+    submit();
+    await until(() => expect(dialog().system).toBeNull());
+
+    await openDialog();
+    const edit = later<EditResult>();
+    void runEdit(() => edit.promise);
+    submit();
+    await openWith(OPEN_RESULT);
+    edit.land(editResult({}));
+    await until(() => expect(dialog().system).toBeNull());
+    expect(mockedIpc.saveSystem).not.toHaveBeenCalled();
+  });
+
+  it("offers Save again once the system it was to replace is gone", async () => {
+    mockedIpc.getSavedSystems.mockResolvedValue([SOL]);
+    await openDialog();
+    render();
+    mockedIpc.saveSystem.mockRejectedValue({ kind: "op", message: detail("It is gone") });
+    mockedIpc.getSavedSystems.mockResolvedValue([]);
+    drawnButton("Replace").onClick();
+    await until(() => expect(buttons(render())).toEqual(["Cancel", "Save"]));
+    expect(render()).toContain("It is gone");
+  });
+
+  it("has My systems list what it saved", async () => {
+    await openDialog();
+    mockedIpc.getSavedSystems.mockResolvedValue([SOL]);
+    submit();
+    await until(() =>
+      expect(useSavedSystemsStore.getState().list).toEqual({ kind: "ready", value: [SOL] }),
+    );
   });
 
   it("goes with the file it is about", async () => {

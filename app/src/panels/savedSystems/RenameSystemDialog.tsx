@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useT } from "../../store/app/languageStore";
+import { renameSystem } from "../../store/pickers/savedSystemActions";
 import { useSavedSystemsStore, type Renaming } from "../../store/pickers/savedSystemsStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { NameInput } from "./NameInput";
@@ -16,12 +17,11 @@ export function RenameSystemDialog() {
 function RenameForm({ renaming }: { renaming: Renaming }) {
   const t = useT();
   const cancel = useSavedSystemsStore((s) => s.cancelRename);
-  const rename = useSavedSystemsStore((s) => s.rename);
   const [name, setName] = useState(renaming.name);
   const title = t("fields.saved_system.rename_title", { name: renaming.name });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() !== "") void rename(name);
+    if (name.trim() !== "") void renameSystem(name);
   };
   return (
     <Dialog

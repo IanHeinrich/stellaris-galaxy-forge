@@ -131,8 +131,8 @@ function readSaved() {
 
 /**
  * The window's groups with their rows: a save's own systems, stars and special systems, and a
- * scenario's special systems alone. `read` says whether every list is here, and `retry` asks again
- * for one that isn't. My systems failing to read keeps none of the others: `saved` says so.
+ * scenario's special systems alone. `read` says whether their lists are here, and `retry` asks again
+ * for one that isn't. `saved` says it of My systems, which none of the others wait for.
  */
 export function useAddGroups(): {
   groups: AddGroup[];
@@ -156,10 +156,9 @@ export function useAddGroups(): {
     () => addGroups([...mine, ...stars, ...special], pinned, recent, types, offered),
     [mine, stars, special, pinned, recent, types, offered],
   );
-  const own: Read<unknown> = offered ? bothRead(rolled, read) : read;
   return {
     groups,
-    read: offered && saved.kind === "waiting" ? bothRead(own, saved) : own,
+    read: offered ? bothRead(rolled, read) : read,
     saved,
     retrySaved: readSaved,
     retry: () => {

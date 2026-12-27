@@ -11,14 +11,18 @@ import { useSavedSystemsStore } from "./savedSystemsStore";
 
 const filters = () => [{ name: t("status.saved_system.file_type"), extensions: ["json"] }];
 
-/** Runs `work`, and has the window say why where it fails; answers whether it was done. */
+/**
+ * Runs `work`, and has the window say why where it fails; answers whether it was done. The list is
+ * read again then, as the file of a system may be gone.
+ */
 async function tried(work: () => Promise<void>): Promise<boolean> {
   try {
     await work();
     return true;
   } catch (e) {
-    const { problems, setProblems } = useSavedSystemsStore.getState();
+    const { problems, setProblems, read } = useSavedSystemsStore.getState();
     setProblems([...problems, ipc.errorRef(e)]);
+    await read();
     return false;
   }
 }
@@ -73,11 +77,38 @@ export async function deleteSystem(
   if (answer === null || !(await tried(() => ipc.deleteSavedSystem(pick.id)))) return;
   const key = savedKey(pick.id);
   const window = useAddSystemStore.getState();
-  // A system saved later can get the same id, and would come up pinned.
-  if (window.pinned.includes(key)) window.togglePin(key);
+  // A system saved later can get the same id.
+  window.forget(key);
   if (window.highlighted === key) {
     const at = keys.indexOf(key);
     window.highlight(keys[at + 1] ?? keys[at - 1] ?? null);
   }
   await useSavedSystemsStore.getState().read();
+}
+
+let renaming = false;
+
+/** Names the system the rename dialog asks for `name`, and closes the dialog once it has it. */
+export async function renameSystem(name: string): Promise<void> {
+  const saved = useSavedSystemsStore.getState();
+  const asked = saved.renaming;
+  if (asked === null || renaming) return;
+  const text = name.trim();
+  if (text === asked.name) {
+    saved.cancelRename();
+    return;
+  }
+  renaming = true;
+  let done = false;
+  try {
+    await ipc.renameSavedSystem(asked.id, text);
+    done = true;
+  } catch (e) {
+    saved.refuseRename(asked, ipc.errorMessage(e));
+  } finally {
+    renaming = false;
+  }
+  if (done) useAddSystemStore.getState().noteSaved(asked.id);
+  await saved.read();
+  if (done && useSavedSystemsStore.getState().renaming === asked) saved.cancelRename();
 }

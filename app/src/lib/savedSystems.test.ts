@@ -26,6 +26,7 @@ describe("what a saved system needs", () => {
       ]),
     ).toEqual([
       "Giga, which isn't loaded.",
+      "It may need another mod too, or another version of the game.",
       "The galaxy map will show its star as a brown dwarf.",
       "Some of its planets or stars won't be visible in the game.",
       "Some of its deposits will be missing.",

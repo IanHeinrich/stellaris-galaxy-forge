@@ -103,8 +103,9 @@ const EFFECTS: Record<MissingKind, MessageKey> = {
 };
 
 /**
- * What a system needs that isn't loaded, its mods named where the file says them, then what the
- * player will see without it, a sentence for each kind; nothing where it needs nothing more.
+ * What a system needs that isn't loaded, its mods named where the file says them, and whether that
+ * may not be all; then what the player will see without it, a sentence for each kind. Nothing where
+ * it needs nothing more.
  */
 export function missingLines(missing: readonly MissingContent[]): string[] {
   if (missing.length === 0) return [];
@@ -113,6 +114,8 @@ export function missingLines(missing: readonly MissingContent[]): string[] {
     mods.length === 0
       ? t("edits.saved_system.needs_unknown")
       : t("edits.saved_system.needs_mods", { mods: listed(mods, "and"), n: mods.length });
+  const unsaid = mods.length > 0 && missing.some(({ source }) => source === null);
+  const more = unsaid ? [t("edits.saved_system.needs_more")] : [];
   const kinds = new Set(missing.map(({ kind }) => kind));
-  return [needs, ...[...kinds].map((kind) => t(EFFECTS[kind]))];
+  return [needs, ...more, ...[...kinds].map((kind) => t(EFFECTS[kind]))];
 }

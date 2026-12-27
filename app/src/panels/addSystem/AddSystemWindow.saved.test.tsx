@@ -4,21 +4,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import type { PlacedSystem } from "../../generated/PlacedSystem";
+import type { SavedSystemPick } from "../../generated/SavedSystemPick";
 import { SAVED_GROUP, STARS_GROUP } from "../../lib/addSystemRows";
 import { dayText } from "../../lib/text";
 import { bindStores } from "../../store/bindStores";
 import { editResult, SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { renameSystem } from "../../store/pickers/savedSystemActions";
 import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
+import { shownNow } from "../../store/pickers/addSystemStore";
+import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
 import { useToolStore } from "../../store/toolStore";
-import { detail, savedSystem } from "../../test/builders";
+import { detail, placedNode, savedSystem, systemDetails } from "../../test/builders";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../test/drawn";
 import { buttons, shown } from "../../test/elements";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { askedTexts, goOn, questions } from "../../test/questions";
 import { openWith } from "../../test/session";
-import { until } from "../../test/wait";
+import { later, until } from "../../test/wait";
 import { NameInput } from "../savedSystems/NameInput";
 import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
 import {
@@ -94,6 +99,22 @@ describe("My systems in the Add a system window", () => {
 
     picker().setGroup(STARS_GROUP);
     expect(buttons(render())).not.toContain("Import…");
+  });
+
+  it("waits for them in their group alone", async () => {
+    const read = later<SavedSystemPick[]>();
+    mockedIpc.getSavedSystems.mockReturnValueOnce(read.promise);
+    await openPicker(AT, "special");
+    expect(rowKeys(render()).length).toBeGreaterThan(0);
+    picker().setGroup(null);
+    expect(rowKeys(render()).length).toBeGreaterThan(0);
+
+    picker().setGroup(SAVED_GROUP);
+    const html = render();
+    expect(html).toContain("Reading the systems…");
+    expect(html).not.toContain("No saved systems yet");
+    read.land([PARVUS]);
+    await until(() => expect(rowKeys(render())).toEqual(["saved:Parvus"]));
   });
 
   it("says why they couldn't be read in their group alone, and reads them again", async () => {
@@ -221,7 +242,11 @@ describe("one of My systems", () => {
       expect(rowKeys(render())).toEqual(["saved:Emberfall", "saved:Twin Lanterns"]),
     );
     expect(mockedIpc.deleteSavedSystem).toHaveBeenCalledExactlyOnceWith("Parvus");
-    expect(picker()).toMatchObject({ pinned: [], highlighted: "saved:Twin Lanterns" });
+    expect(picker()).toMatchObject({
+      pinned: [],
+      recent: [],
+      highlighted: "saved:Twin Lanterns",
+    });
     expect(groupLabels(render())).not.toContain("Recent");
   });
 
@@ -233,6 +258,70 @@ describe("one of My systems", () => {
     press("Delete");
     await until(() => expect(render()).toContain("In use"));
     expect(picker().highlighted).toBe("saved:Parvus");
+  });
+
+  it.each([
+    ["Delete", mockedIpc.deleteSavedSystem],
+    ["Export…", mockedIpc.exportSavedSystem],
+  ])("leaves the list when its file is gone and %s is refused", async (button, command) => {
+    await openSaved();
+    picker().highlight("saved:Parvus");
+    questions.mockImplementation(goOn);
+    mockedIpc.saveDialog.mockResolvedValue("C:/Parvus.json");
+    command.mockRejectedValue({ kind: "op", message: detail("It is gone") });
+    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL]);
+    press(button);
+    await until(() => expect(rowKeys(render())).not.toContain("saved:Parvus"));
+    expect(render()).toContain("It is gone");
+  });
+
+  it("leaves the list when its file is gone and its new name is refused", async () => {
+    await openSaved();
+    saved().startRename("Parvus", "Parvus");
+    mockedIpc.renameSavedSystem.mockRejectedValue({ kind: "op", message: detail("It is gone") });
+    mockedIpc.getSavedSystems.mockResolvedValue([TWIN, EMBERFALL]);
+    await renameSystem("Ash");
+    expect(rowKeys(render())).not.toContain("saved:Parvus");
+    expect(saved().renaming?.failed).toBe("It is gone");
+  });
+
+  it("is shown again once it is renamed or replaced, and isn't placed as it was", async () => {
+    const systems = [
+      { node: placedNode(9, -50, -20), details: systemDetails({ id: 9 }), roll: null },
+    ];
+    mockedIpc.showSavedSystem.mockResolvedValue(systems);
+    await openSaved();
+    picker().highlight("saved:Parvus");
+    await until(() => expect(shownNow(picker())).not.toBeNull());
+
+    const again = later<PlacedSystem[]>();
+    mockedIpc.showSavedSystem.mockReturnValueOnce(again.promise);
+    mockedIpc.renameSavedSystem.mockResolvedValue();
+    saved().startRename("Parvus", "Parvus");
+    await renameSystem("Ash");
+    expect(shownNow(picker())).toBeNull();
+    const placed = picker().place();
+    await flush();
+    expect(mockedIpc.addSavedSystem).not.toHaveBeenCalled();
+    again.land(systems);
+    expect(await placed).toBe(true);
+    expect(mockedIpc.showSavedSystem).toHaveBeenCalledTimes(2);
+
+    await openSaved();
+    picker().highlight("saved:Parvus");
+    await until(() => expect(shownNow(picker())).not.toBeNull());
+    mockedIpc.saveSystem.mockResolvedValue(PARVUS);
+    mockedIpc.previewSavedSystem.mockResolvedValue({
+      name: PARVUS.name,
+      summary: PARVUS.summary,
+      left: [],
+    });
+    mockedIpc.getSystemDetails.mockResolvedValue([systemDetails({ id: 1 })]);
+    useSaveSystemStore.getState().openFor(1);
+    await until(() => expect(useSaveSystemStore.getState().kept.kind).toBe("ready"));
+    const seen = mockedIpc.showSavedSystem.mock.calls.length;
+    await useSaveSystemStore.getState().save("Parvus");
+    await until(() => expect(mockedIpc.showSavedSystem).toHaveBeenCalledTimes(seen + 1));
   });
 
   it("is exported under its name", async () => {
@@ -263,12 +352,12 @@ describe("one of My systems", () => {
       kind: "op",
       message: detail("You already have a system called Emberfall."),
     });
-    await saved().rename("Emberfall");
+    await renameSystem("Emberfall");
     expect(dialog()).toContain("You already have a system called Emberfall.");
 
     mockedIpc.renameSavedSystem.mockResolvedValue();
     mockedIpc.getSavedSystems.mockResolvedValue([{ ...PARVUS, name: { Typed: "Ash" } }]);
-    await saved().rename(" Ash ");
+    await renameSystem(" Ash ");
     expect(mockedIpc.renameSavedSystem).toHaveBeenLastCalledWith("Parvus", "Ash");
     expect(dialog()).toBe("");
     expect(shown(render())).toContain("Ash");
