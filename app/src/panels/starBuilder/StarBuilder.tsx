@@ -26,6 +26,7 @@ import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useStarData } from "../useGeneratorData";
 import { ReadLine } from "../ReadLine";
 import { StarDiagram } from "../StarDiagram";
+import { SymmetryNote } from "../SymmetryNote";
 import { useOpenStarPicker } from "../starPicker/useMoreStars";
 import { MapIconPicker, StarSlot } from "../StarPickers";
 import "../panels.css";
@@ -285,6 +286,7 @@ function Building({ at }: { at: Pt }) {
             />
           )}
           <div className="muted sb-note">{t("fields.star_builder.planets_note")}</div>
+          <SymmetryNote at={at} className="muted sb-note" />
           {refusal && <div className="warn sb-note">{refusal.reason}</div>}
         </>
       }

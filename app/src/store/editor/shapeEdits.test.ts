@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EditResult } from "../../generated/EditResult";
 import type { Op } from "../../generated/Op";
+import type { SystemAsk } from "../../generated/SystemAsk";
 import { mockedIpc } from "../../test/ipc";
 import { flush } from "../../test/flush";
 import { paintStroke } from "./brushEdits";
@@ -133,6 +134,8 @@ describe("placing a shape", () => {
 });
 
 describe("placing a shape in a save", () => {
+  const classOf = ({ pick }: SystemAsk) => (pick.kind === "class" ? pick.star_class : pick.kind);
+
   beforeEach(async () => {
     await openFixtureSave();
     await loadGameData();
@@ -145,7 +148,7 @@ describe("placing a shape in a save", () => {
     mockedIpc.addRandomSystems.mockImplementation(async ({ systems }) =>
       editResult({
         delta: {
-          systems: systems.map((s, i) => node(6 + i, "", s.x, s.y, s.star_class, [])),
+          systems: systems.map((s, i) => node(6 + i, "", s.x, s.y, classOf(s), [])),
         },
       }),
     );
@@ -166,7 +169,11 @@ describe("placing a shape in a save", () => {
       id < 0 ? { kind: "new", index: -id - 1 } : { kind: "held", system: id };
     expect(args).toEqual({
       seed: pending.seed,
-      systems: shown.points.map((p, i) => ({ x: p.x, y: p.y, star_class: shown.classes![i] })),
+      systems: shown.points.map((p, i) => ({
+        x: p.x,
+        y: p.y,
+        pick: { kind: "class", star_class: shown.classes![i] },
+      })),
       lanes: shown.pairs.map(([a, b]) => [end(a), end(b)]),
       description: described(
         `Placed a ring of ${shown.points.length} systems and ${shown.pairs.length} lanes`,
@@ -188,7 +195,7 @@ describe("placing a shape in a save", () => {
     expect(args.description).toEqual(
       described(`Placed a swirl of ${n} systems and ${shown.pairs.length} lanes`),
     );
-    expect(args.systems.map((s) => s.star_class)).toEqual(shown.classes);
+    expect(args.systems.map(classOf)).toEqual(shown.classes);
     const added = ids().filter((id) => id >= SYSTEMS.length);
     expect(added).toHaveLength(n);
 

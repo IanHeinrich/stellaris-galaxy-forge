@@ -46,7 +46,7 @@ export function showNewSystems(
   return invoke<PlacedSystem[]>("show_new_systems", { seed, x, y, placing, extras });
 }
 
-/** What `addRandomSystems` sends: each system's place and star class, and the lanes between them. */
+/** What `addRandomSystems` sends: each system's place and pick, and the lanes between them. */
 export interface RandomSystems {
   seed: number;
   systems: SystemAsk[];
@@ -55,7 +55,7 @@ export interface RandomSystems {
 }
 
 /**
- * Calls `add_random_systems`: roll a system at each of `systems` around its star class, all from
+ * Calls `add_random_systems`: roll a system at each of `systems` as its pick says, all from
  * `seed`, and add them with `lanes` as one edit. The command's doc says what it refuses.
  */
 export function addRandomSystems({

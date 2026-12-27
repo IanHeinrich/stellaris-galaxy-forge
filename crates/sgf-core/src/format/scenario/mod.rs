@@ -174,7 +174,6 @@ impl Format for Scenario {
             special: true,
             create_systems: true,
             bulk_add_systems: true,
-            symmetry: true,
             rolled_layout: true,
             structures: true,
             add_megastructures: MegastructureAdds::Ruins,

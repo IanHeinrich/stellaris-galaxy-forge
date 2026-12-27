@@ -191,36 +191,23 @@ describe("the symmetry toggle", () => {
   });
 });
 
-describe("symmetry on a save", () => {
-  it("cannot be turned on", async () => {
+describe("symmetry as documents open", () => {
+  it("turns on and off on a save, from the rail and with Shift+M", async () => {
     await session().openSave(OPEN_RESULT.path);
     tools().setSymmetry({ kind: "rotate", n: 4 });
-    expect(tools().symmetry).toEqual({ kind: "off" });
-  });
-
-  it("is turned off by opening a save without touching the preference, and kept by closing a scenario", async () => {
-    await openScenario();
-    tools().setSymmetry({ kind: "mirror", axis: "x" });
-    const saved = stored.get(PREF_KEYS.symmetry);
-
-    await session().openSave(OPEN_RESULT.path);
-    expect(tools().symmetry).toEqual({ kind: "off" });
-    expect(stored.get(PREF_KEYS.symmetry)).toBe(saved);
-    expect(run("toggleSymmetry", false, effects)).toBe(false);
-    expect(tools().symmetry).toEqual({ kind: "off" });
-
-    await openScenario();
-    tools().setSymmetry({ kind: "rotate", n: 3 });
-    await session().close();
-    expect(tools().symmetry).toEqual({ kind: "rotate", n: 3 });
-  });
-
-  it("is left alone on a scenario", async () => {
-    await openScenario();
-    tools().setSymmetry({ kind: "rotate", n: 6 });
-    expect(tools().symmetry).toEqual({ kind: "rotate", n: 6 });
+    expect(tools().symmetry).toEqual({ kind: "rotate", n: 4 });
     expect(run("toggleSymmetry", false, effects)).toBe(true);
     expect(tools().symmetry).toEqual({ kind: "off" });
+  });
+
+  it("stays as the player left it when a save opens after a scenario, and when it closes", async () => {
+    await openScenario();
+    tools().setSymmetry({ kind: "mirror", axis: "x" });
+
+    await session().openSave(OPEN_RESULT.path);
+    expect(tools().symmetry).toEqual({ kind: "mirror", axis: "x" });
+    await session().close();
+    expect(tools().symmetry).toEqual({ kind: "mirror", axis: "x" });
   });
 });
 

@@ -4,7 +4,7 @@ import { applySymmetric } from "./editorEdits";
 import { editor } from "../editorFixture";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
-import { SCENARIO_RESULT } from "../fixture";
+import { editResult, SCENARIO_RESULT } from "../fixture";
 import { mockedIpc } from "../../test/ipc";
 import { nudgeSelection } from "./positionEdits";
 import { removeSystems } from "./removalEdits";
@@ -260,5 +260,73 @@ describe("deleting systems under symmetry", () => {
     await removeSystems([13]);
     expect(askedTexts()).toEqual(["Delete Lone?"]);
     expect(sent()).toEqual({ type: "RemoveSystem", system: 13 });
+  });
+});
+
+describe("where symmetry finds no system", () => {
+  const notice = () => useFileSessionStore.getState().notice;
+  const unmatched = "No system matches at some of the symmetric places, so nothing changed there.";
+
+  beforeEach(() => useFileSessionStore.getState().setNotice(null));
+
+  it("says that nothing changed there, once the edit lands", async () => {
+    sym(QUARTER);
+    await editor().setSelection([13], "replace");
+    await nudgeSelection(1, 1);
+    expect(notice()).toBe(unmatched);
+
+    useFileSessionStore.getState().setNotice(null);
+    await removeSystems([13]);
+    expect(notice()).toBe(unmatched);
+
+    useFileSessionStore.getState().setNotice(null);
+    sym(MIRROR_X);
+    await applySymmetric({ type: "AddLane", a: 10, b: 13, bridge: false });
+    expect(notice()).toBe(unmatched);
+  });
+
+  it("stops saying so at the next edit, undo or redo", async () => {
+    const lone = async () => {
+      sym(QUARTER);
+      await applySymmetric({ type: "MoveSystem", system: 13, x: 151, y: 81 });
+      expect(notice()).toBe(unmatched);
+    };
+    await lone();
+    sym({ kind: "off" });
+    await applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
+    expect(notice()).toBeNull();
+
+    await lone();
+    mockedIpc.undo.mockResolvedValueOnce(editResult());
+    await editor().undo();
+    expect(notice()).toBeNull();
+
+    await lone();
+    mockedIpc.redo.mockResolvedValueOnce(editResult());
+    await editor().redo();
+    expect(notice()).toBeNull();
+  });
+
+  it("leaves what another part of the app says standing through an edit", async () => {
+    sym(QUARTER);
+    await applySymmetric({ type: "MoveSystem", system: 13, x: 151, y: 81 });
+    useFileSessionStore.getState().setNotice("Saved into the mod.");
+    await applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
+    expect(notice()).toBe("Saved into the mod.");
+  });
+
+  it("says nothing of a system on the axis, one whose counterparts all moved, or a refused edit", async () => {
+    sym(MIRROR_X);
+    await editor().setSelection([12], "replace");
+    await nudgeSelection(0, 5);
+    expect(notice()).toBeNull();
+
+    sym(QUARTER);
+    await applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
+    expect(notice()).toBeNull();
+
+    mockedIpc.applyOp.mockRejectedValueOnce(new Error("refused"));
+    await applySymmetric({ type: "MoveSystem", system: 13, x: 151, y: 81 });
+    expect(notice()).toBeNull();
   });
 });

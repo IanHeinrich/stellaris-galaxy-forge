@@ -154,14 +154,14 @@ export function strokeLanes(input: StrokeLanesInput): Pair[] {
 export interface PlacedLanesInput {
   /** The new points, every copy's, in the order `imageOfNew` numbers them. */
   points: readonly Pt[];
-  /** How many of `points`, from the start, are the first copy's: only they look for nearby systems. */
+  /** How many of `points`, from the start, are the first copy's, whose lanes the others repeat. */
   base: number;
   mode: LaneMode;
   density: number;
   spacing: number;
   ground: PlacementGround;
   imageOfNew: ImageOfNew;
-  /** Which lanes are wanted at all; under symmetry, every image of a lane must be. */
+  /** Which lanes are wanted at all, each image under symmetry asked on its own. */
   keep?: (a: number, b: number) => boolean;
   /** Groups the lanes among new points into islands as the game does, under this seed; null for the even mesh. */
   islandSeed: number | null;
@@ -169,38 +169,52 @@ export interface PlacedLanesInput {
 
 /**
  * The lanes new points add, under their provisional ids: at most `LANE_REACH` spacings long and
- * crossing no existing lane. Under symmetry a lane goes in with all its images or not at all,
- * so islands are grown over every copy, the first copy's lanes are mirrored onto the rest, and
- * `seamJoins` joins the copies again where a join across the seam was dropped.
+ * crossing no existing lane. Under symmetry the first copy's lanes are repeated at every copy with
+ * systems to join, then each other copy adds the lanes the first has no systems for. Islands are
+ * grown over every copy, and `seamJoins` joins the copies again where a join across the seam was
+ * dropped.
  */
 export function placedLanes(input: PlacedLanesInput): Pair[] {
   const { points, base, mode, density, spacing, ground, imageOfNew, keep, islandSeed } = input;
   if (mode === "off" || points.length === 0) return [];
   const maxLength = LANE_REACH * spacing;
   const existing = ground.lanesNear(points, maxLength);
-  const pairs = strokeLanes({
-    added: withProvisionalIds(points),
-    nearby: mode === "nearby" ? ground.systemsNear(points.slice(0, base), maxLength) : [],
-    existing,
-    density,
-    mode,
-    maxLength,
-    keep,
-    islandSeed,
-  }).map(([a, b]) => pairOf(a, b));
+  /** The mesh over every new point and, in "nearby" mode, the systems near `around`. */
+  const meshed = (around: readonly Pt[]) =>
+    strokeLanes({
+      added: withProvisionalIds(points),
+      nearby: mode === "nearby" ? ground.systemsNear(around, maxLength) : [],
+      existing,
+      density,
+      mode,
+      maxLength,
+      keep,
+      islandSeed,
+    }).map(([a, b]) => pairOf(a, b));
+  const pairs = meshed(points.slice(0, base));
   if (!ground.symmetric) return pairs;
   const inFirst = (id: number) => id < 0 && provisionalIndex(id) < base;
   const at = (id: number): Pt => (id < 0 ? points[provisionalIndex(id)] : ground.systems.get(id)!);
+  const touchesFirst = ([a, b]: Pair) => inFirst(a) || inFirst(b);
   const mirrored = ground.symmetricLanes(
-    pairs.filter(([a, b]) => inFirst(a) || inFirst(b)),
+    pairs.filter(touchesFirst),
     imageOfNew,
     at,
     existing,
     keep,
   );
-  if (islandSeed === null) return mirrored;
+  // Meshed apart from the first copy's lanes, so systems near another copy never change those.
+  const own = (mode === "nearby" ? meshed(points) : pairs).filter(
+    (pair) => !ground.imagesOf(pair, imageOfNew).some(touchesFirst),
+  );
+  const segments = mirrored.map(([a, b]) => ({ a: at(a), b: at(b) }));
+  const laid = [
+    ...mirrored,
+    ...ground.symmetricLanes(own, imageOfNew, at, [...existing, ...segments], keep),
+  ].sort(comparePairs);
+  if (islandSeed === null) return laid;
   const seams = { points, base, ground, imageOfNew, at, existing, keep, maxLength };
-  return [...mirrored, ...seamJoins(mirrored, seams)].sort(comparePairs);
+  return [...laid, ...seamJoins(laid, seams)].sort(comparePairs);
 }
 
 interface SeamGround {

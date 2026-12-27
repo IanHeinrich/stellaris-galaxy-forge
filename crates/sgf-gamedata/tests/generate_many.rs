@@ -6,14 +6,15 @@ use crate::common;
 
 use std::collections::{BTreeSet, HashSet};
 
-use sgf_core::ops::{BULK_ADD_CAP, LaneEnd, OpError, SPAWN_BUFFER, SystemSpec};
+use sgf_core::ops::{BULK_ADD_CAP, LaneEnd, Op, OpError, SPAWN_BUFFER, SystemSpec};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::{
-    ForSaveError, PickAt, SystemAsk, for_save_many, star_classes, systems_op,
+    ForSaveError, PickAt, SystemAsk, SystemPick, for_save_many, joined_op, star_classes, systems_op,
 };
 
 use common::INSTALL;
+use common::prepare::current;
 
 #[test]
 fn a_shape_of_systems_takes_distinct_names_none_the_save_holds_and_the_classes_asked() {
@@ -41,7 +42,7 @@ fn a_shape_of_systems_takes_distinct_names_none_the_save_holds_and_the_classes_a
     assert_eq!(names.len(), specs.len(), "no two share a name");
     assert!(names.is_disjoint(&held), "{:?}", names.intersection(&held));
     for (spec, ask) in specs.iter().zip(&asks) {
-        assert_eq!(spec.star_class, ask.star_class);
+        assert_eq!(spec.star_class, class_of(ask));
         assert_eq!((spec.x, spec.y), (ask.x, ask.y));
     }
     assert_eq!(
@@ -126,7 +127,7 @@ fn a_shape_is_added_to_a_save_in_one_step_and_reopens_with_its_findings() {
     assert_eq!(session.graph().systems.len(), systems + BULK_ADD_CAP);
     let asked: BTreeSet<(i64, i64, &str)> = asks
         .iter()
-        .map(|a| (a.x as i64, a.y as i64, a.star_class.as_str()))
+        .map(|a| (a.x as i64, a.y as i64, class_of(a)))
         .collect();
     let placed: BTreeSet<(i64, i64, &str)> = added
         .iter()
@@ -140,6 +141,61 @@ fn a_shape_is_added_to_a_save_in_one_step_and_reopens_with_its_findings() {
     let reopened = Session::open(&path).expect("reopen");
     assert_eq!(reopened.graph().systems.len(), systems + BULK_ADD_CAP);
     assert_eq!(findings(&reopened), before);
+}
+
+#[test]
+fn systems_of_every_pick_go_in_together_the_first_as_the_window_showed_it() {
+    let Some(gd) = INSTALL.as_ref() else {
+        return;
+    };
+    let mut session = common::open_4_5();
+    let picks = [
+        SystemPick::Random,
+        SystemPick::Class {
+            star_class: star_classes(gd)[0].clone(),
+        },
+        SystemPick::Stars {
+            count: 2.try_into().expect("a count of stars"),
+        },
+    ];
+    let asks: Vec<SystemAsk> = free_spots(&session, 3)
+        .into_iter()
+        .zip(picks.clone())
+        .map(|((x, y), pick)| SystemAsk { x, y, pick })
+        .collect();
+    let at = (asks[0].x, asks[0].y);
+    let alone = joined_op(
+        gd,
+        &session,
+        7,
+        at,
+        &picks[0].clone().for_add().expect("a pick"),
+        false,
+        &[],
+    )
+    .expect("the one system's op");
+
+    let op = systems_op(
+        gd,
+        &session,
+        7,
+        &asks,
+        &[],
+        sgf_core::message::Message::new("ops.added").arg("what", "3 systems"),
+    )
+    .expect("the systems' op");
+
+    let specs = specs_in(&op);
+    assert_eq!(specs.len(), 3);
+    assert_eq!(specs[0], specs_in(&alone)[0]);
+    let names: HashSet<&str> = specs.iter().map(|spec| spec.name.as_str()).collect();
+    assert_eq!(names.len(), 3, "{names:?}");
+    assert_eq!(specs[1].star_class, class_of(&asks[1]));
+
+    session.apply(op).expect("the save takes them");
+    assert_ne!(current(&session), session.doc().original());
+    session.undo().expect("undo").expect("the add");
+    assert_eq!(current(&session), session.doc().original());
 }
 
 #[test]
@@ -254,6 +310,15 @@ fn a_hex_lattice_at_the_spawn_buffer_off_a_whole_number_centre_is_added() {
     assert_eq!(added, 19);
 }
 
+/// The spec of each system `op` adds, in order.
+fn specs_in(op: &Op) -> Vec<&SystemSpec> {
+    match op {
+        Op::Batch { ops, .. } => ops.iter().flat_map(specs_in).collect(),
+        Op::AddSystemFromSpec { spec, .. } => vec![spec],
+        _ => Vec::new(),
+    }
+}
+
 /// The specs [`for_save_many`] rolls for `asks`, each around its star class.
 fn many(
     gd: &GameData,
@@ -261,7 +326,11 @@ fn many(
     seed: u64,
     asks: &[SystemAsk],
 ) -> Result<Vec<SystemSpec>, ForSaveError> {
-    let asks: Vec<PickAt> = asks.iter().map(PickAt::from).collect();
+    let asks: Vec<PickAt> = asks
+        .iter()
+        .cloned()
+        .map(PickAt::try_from)
+        .collect::<Result<_, _>>()?;
     let adds = for_save_many(gd, session, seed, &asks)?;
     Ok(adds.into_iter().map(|add| add.spec).collect())
 }
@@ -270,7 +339,17 @@ fn ask(x: f64, y: f64, class: &str) -> SystemAsk {
     SystemAsk {
         x,
         y,
-        star_class: class.to_owned(),
+        pick: SystemPick::Class {
+            star_class: class.to_owned(),
+        },
+    }
+}
+
+/// The star class [`ask`] asked `ask` to be rolled around.
+fn class_of(ask: &SystemAsk) -> &str {
+    match &ask.pick {
+        SystemPick::Class { star_class } => star_class,
+        other => panic!("no star class in {other:?}"),
     }
 }
 

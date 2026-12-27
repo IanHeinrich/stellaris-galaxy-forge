@@ -70,8 +70,6 @@ pub struct Capabilities {
     pub map_colors: bool,
     /// The L-Gate's outcome can be read and set.
     pub lgate: bool,
-    /// An edit can be mirrored across the galaxy's centre.
-    pub symmetry: bool,
     /// A natural wormhole pair can be added between two systems and taken out.
     pub wormhole_pairs: bool,
     /// A system's height above or below the galactic plane can be changed.
