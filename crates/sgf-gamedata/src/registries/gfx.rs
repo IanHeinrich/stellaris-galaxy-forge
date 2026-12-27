@@ -4,15 +4,51 @@
 //! "last key wins" directory parse does not apply; every file is parsed on
 //! its own and sprites are merged into the registry by name, vanilla first
 //! then each mod in load order, so a mod replaces a vanilla sprite by name.
+//! The same files hold the fonts' `textcolors`, the colours of `§X` in a text.
+
+use std::collections::HashMap;
 
 use sgf_core::cst::Node;
 
 use crate::install::layers::Layout;
-use crate::install::script;
+use crate::install::script::{self, find_deep, list_items};
 use crate::registries::registry::Registry;
 use crate::{Diagnostic, Meter};
 
 pub type Sprites = Registry<SpriteDef>;
+
+/// The colour each `§X` gives the text after it, by its letter, whose case matters. They hold for
+/// every font, whichever one lists them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TextColors(HashMap<char, [u8; 3]>);
+
+impl TextColors {
+    /// The colour `text`, with its markup, starts in: its first `§X`.
+    pub fn first_in(&self, text: &str) -> Option<[u8; 3]> {
+        let (_, after) = text.split_once('§')?;
+        self.0.get(&after.chars().next()?).copied()
+    }
+
+    fn read(&mut self, root: &Node, src: &[u8]) {
+        let mut blocks = Vec::new();
+        find_deep(root, "textcolors", src, &mut blocks);
+        for (block, color) in blocks
+            .into_iter()
+            .flat_map(|block| block.children().iter().map(move |color| (block, color)))
+        {
+            let Some(key) = color.key_str(src) else {
+                continue;
+            };
+            let channels: Vec<u8> = list_items(block, key, src)
+                .iter()
+                .filter_map(|channel| channel.parse().ok())
+                .collect();
+            if let (Some(letter), Ok(rgb)) = (key.chars().next(), channels.try_into()) {
+                self.0.insert(letter, rgb);
+            }
+        }
+    }
+}
 
 /// Where the sprites' `.gfx` files are, by path below a layer root.
 pub(crate) const INTERFACE_DIR: &str = "interface";
@@ -57,17 +93,19 @@ pub(crate) fn load(
     layout: &Layout,
     diagnostics: &mut Vec<Diagnostic>,
     meter: &mut Meter<'_>,
-) -> Sprites {
+) -> (Sprites, TextColors) {
     let mut sprites = Sprites::default();
+    let mut text_colors = TextColors::default();
     let files = layout.every_file_under(INTERFACE_DIR, &["gfx"]);
     meter.expect(files.len());
     for file in &files {
         if let Some((root, src)) = script::parse_graphics_file(file, diagnostics) {
             read_sprite_types(&root, &src, &mut sprites);
+            text_colors.read(&root, &src);
         }
         meter.tick();
     }
-    sprites
+    (sprites, text_colors)
 }
 
 fn read_sprite_types(root: &Node, src: &[u8], sprites: &mut Sprites) {

@@ -13,6 +13,7 @@ import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
+import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { useUpdateStore } from "../../store/app/updateStore";
@@ -27,6 +28,7 @@ import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
 import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { LookWindow } from "./builders/LookWindow";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
 import { AskedDialog } from "./AskedDialog";
@@ -145,6 +147,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: InitializerBrowser,
     useOpen: () => useInitializerBrowserStore((s) => s.open),
     close: () => useInitializerBrowserStore.getState().close(),
+  },
+  {
+    Shown: LookWindow,
+    useOpen: () => usePlanetLookStore((s) => s.planet),
+    close: () => usePlanetLookStore.getState().close(),
   },
   {
     Shown: AddSystemWindow,

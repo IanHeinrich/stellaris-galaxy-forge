@@ -21,6 +21,8 @@ import { useInspectorStore, type Entry } from "../../../../store/inspectorStore"
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { governmentView } from "../../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
+import { shown } from "../../../../test/elements";
+import { openGroups } from "../../../../test/groups";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
@@ -210,8 +212,9 @@ describe("an empire's government", () => {
     for (const name of ["Militarist", "Xenophile", "Egalitarian", "Beacon", "Technocracy"]) {
       expect(html).toContain(`aria-label="Remove ${name}"`);
     }
-    expect(html.indexOf("About")).toBeLessThan(html.indexOf("Prosperous Unification"));
     expect(html).not.toContain("Stellaris expects");
+    openGroups("country.about");
+    expect(shown(page())).toMatch(/About Capital .*Origin Prosperous Unification/);
   });
 
   it("says why a civic is inactive, and only of one that surely is", async () => {
@@ -297,7 +300,9 @@ describe("an empire's government", () => {
       authorities: new Map(),
       countryTypes: new Map(),
     });
-    const html = await pageWith(holding({ origin: "origin_lost_colony" }));
+    await pageWith(holding({ origin: "origin_lost_colony" }));
+    openGroups("country.about");
+    const html = page();
     expect(html).toContain("Lost Colony");
     expect(html).not.toContain("points");
     expect(drawnButton("+ Add ethic…").disabled).toBe(true);

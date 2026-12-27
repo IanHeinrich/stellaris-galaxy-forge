@@ -490,14 +490,31 @@ fn a_planet_a_model_is_built_round_is_left_clear_and_its_atmosphere_is_not_drawn
     // The planet is 1.6 units across and the atmosphere 3.
     assert!(placement.width < 2.0, "{placement:?}");
 
-    let (alone, _) = sprite(&gd, &textures, "model:mammalian_01:ball_entity");
-    assert!(alone.pixels().all(|p| p.0[3] == 0));
-
     let (moon, _) = sprite(&gd, &textures, "model:mammalian_01:moon_entity");
     assert!(
         moon.pixels().any(|p| p.0[3] == 255),
         "a ball away from the model's origin is drawn"
     );
+}
+
+#[test]
+fn a_model_that_is_nothing_but_a_planet_is_a_miss_and_is_not_cached() {
+    let (_dir, gd) = boxes();
+    let (_cache, textures) = common::temp_textures();
+    for key in [
+        "model:mammalian_01:ball_entity",
+        "model:mammalian_01:ball_entity:px512",
+    ] {
+        let view = gd.texture(&textures, key);
+        assert_eq!(
+            view.error.as_deref(),
+            Some("the model `ball_entity` has nothing to draw"),
+            "{key}"
+        );
+        assert!(view.png_base64.is_none() && view.model.is_none(), "{key}");
+    }
+    let cached = std::fs::read_dir(textures.cache_dir()).map_or(0, Iterator::count);
+    assert_eq!(cached, 0);
 }
 
 #[test]

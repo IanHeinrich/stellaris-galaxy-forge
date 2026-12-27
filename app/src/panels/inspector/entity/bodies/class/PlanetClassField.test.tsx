@@ -11,16 +11,14 @@ import type { PlanetPage } from "../../../../../generated/PlanetPage";
 import { bindStores } from "../../../../../store/bindStores";
 import { planetClassView, editResult, name, planetPage } from "../../../../../store/fixture";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { land, open, resetStores } from "../../../inspectorFixture";
+import { open, resetStores } from "../../../inspectorFixture";
 import { escaped as escapedText } from "../../../../../test/elements";
 import { drawnBy, drawnField, lastDrawn } from "../../../../../test/drawn";
 import { Icon } from "../../../../parts";
 import { mockedIpc } from "../../../../../test/ipc";
 import { PickerField } from "../../../../EditField";
-import { MODEL_TITLE } from "../../../../../lib/details/planetModel";
 import { CLASS_FIXED, CLASS_LOOK_NOTE } from "../../../../../lib/details/planetClass";
-import { STAR, WORLD, EMPIRE, armStarClasses, stars, landPage, render } from "../bodyPageFixture";
-import { ready } from "../../../../../lib/read";
+import { WORLD, EMPIRE, landPage, render } from "../bodyPageFixture";
 
 bindStores();
 
@@ -32,75 +30,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   resetStores();
-});
-
-describe("a planet's model", () => {
-  const MODELS = [
-    { entity: "ocean_paradise_planet_01_entity", label: "Ocean Paradise", classes: ["pc_ocean"] },
-    { entity: "arctic_planet_earth_entity", label: "Earth", classes: ["pc_arctic"] },
-  ];
-  const MODEL = '<span class="edit-label">Model</span>';
-
-  async function arm(over: Partial<PlanetPage> = {}): Promise<void> {
-    await open("save");
-    useGameDataStore.setState({
-      planetModels: ready(MODELS),
-      names: new Map([["pc_arctic", "Arctic World"]]),
-    });
-    await landPage(planetPage({ id: WORLD, class: "pc_arctic", ...over }));
-  }
-
-  it("offers Default, then the class's usual models, then the others, and a pick sends it", async () => {
-    await arm();
-    const html = drawnBy(() => render(WORLD));
-    expect(html).toContain(MODEL);
-    expect(html).toContain(escapedText(t(MODEL_TITLE)));
-    const field = drawnField(PickerField, "Model");
-    expect(field.current.label).toBe("Default");
-    expect(field.items.map((item) => [item.label, item.group])).toEqual([
-      ["Default", undefined],
-      ["Earth", "Usual for Arctic World"],
-      ["Ocean Paradise", "Other models"],
-    ]);
-
-    mockedIpc.applyOp.mockResolvedValue(editResult());
-    field.onPick("ocean_paradise_planet_01_entity");
-    await vi.advanceTimersByTimeAsync(0);
-    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
-      type: "SetBodyModel",
-      body: WORLD,
-      entity: "ocean_paradise_planet_01_entity",
-    });
-  });
-
-  it("shows the model a planet has, and Default takes it off", async () => {
-    await arm({ entity_name: "ocean_paradise_planet_01_entity" });
-    drawnBy(() => render(WORLD));
-    const field = drawnField(PickerField, "Model");
-    expect(field.current.label).toBe("Ocean Paradise");
-
-    mockedIpc.applyOp.mockResolvedValue(editResult());
-    field.onPick("");
-    await vi.advanceTimersByTimeAsync(0);
-    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
-      type: "SetBodyModel",
-      body: WORLD,
-      entity: null,
-    });
-  });
-
-  it("offers no model to a star or on a scenario", async () => {
-    armStarClasses();
-    await open("save");
-    await land(stars());
-    await landPage(planetPage({ id: STAR, class: "pc_a_star", size: 30 }));
-    expect(render(STAR)).toContain("Star type");
-    expect(render(STAR)).not.toContain(MODEL);
-
-    await open("scenario");
-    await landPage(planetPage({ id: WORLD, class: "pc_arctic" }));
-    expect(render(WORLD)).not.toContain(MODEL);
-  });
 });
 
 describe("a planet's class", () => {

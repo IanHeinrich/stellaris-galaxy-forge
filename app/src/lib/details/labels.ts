@@ -7,7 +7,7 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { WormholeSummary } from "../../generated/WormholeSummary";
 import type { MapTooltipText } from "../../store/mapChromeStore";
-import { templateKeys, templateName, type Names } from "../names";
+import { isAwaited, templateKeys, templateName, type Names } from "../names";
 import { canonicalResource } from "../resources";
 import type { GivenName } from "./spawnNames";
 import { wholeTurn } from "./orbits";
@@ -144,13 +144,13 @@ export function bodyClassName(planetClass: string, names: Names, moon = false): 
     : initClassLabel(planetClass);
 }
 
-/** A body's name: its own, else its class's, capitalised. */
+/** A body's name: its own, else its class's, capitalised. Empty while its own is on its way. */
 export function bodyName(
   planet: Pick<PlanetSummary, "name" | "name_key" | "class"> & { moon?: boolean },
   names: Names,
 ): string {
   const named = templateName(planet);
-  if (named !== "") return named;
+  if (named !== "" || isAwaited(planet.name)) return named;
   return capitalised(bodyClassName(planet.class, names, planet.moon));
 }
 

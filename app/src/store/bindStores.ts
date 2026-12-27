@@ -16,7 +16,6 @@ import {
   followLocks,
   followPlanetMove,
   followScene,
-  followSymmetry,
   followTerritory,
   followTool,
 } from "./follow/map";
@@ -24,6 +23,7 @@ import {
   followBodyPages,
   followBodySelectionPage,
   followCountryPages,
+  followFleetPages,
   followLeaderPages,
   followListedPages,
   followPlacedRows,
@@ -66,11 +66,11 @@ export function bindStores(): void {
   followTool();
   followTerritory();
   followScene();
-  followSymmetry();
   followWatchlist();
   followPlanetMove();
   followBodySelectionPage();
   followBodyPages();
+  followFleetPages();
   followLeaderPages();
   followReadPages();
   followStaleDetails();

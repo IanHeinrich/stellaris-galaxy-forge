@@ -205,14 +205,20 @@ export function whereText(spot: MegastructureSpot, bodyName: string | undefined)
 /** One type a megastructure may change to, as its Type field lists it. */
 export interface TypeChoice {
   key: string;
+  /** What it is on its own: `Dyson Sphere — Stage 3 of 6: Initial`. */
   label: string;
+  /** What it is in the list: `Stage 3 of 6: Initial`. */
+  line: string;
+  /** The heading it stands under; none where all are of one megastructure. */
+  group?: string;
 }
 
 /**
  * The types a megastructure of type `current` may change to, `kinds`, in the order the Add
  * megastructure dialog lists them: `current`'s megastructure first, then the others, each row by
  * row and stage by stage, named as the dialog names a stage (`Dyson Sphere — Stage 3 of 6:
- * Initial`). A type the dialog lists under no megastructure follows, by its name.
+ * Initial`). A type the dialog lists under no megastructure follows, by its name. Where there are
+ * several megastructures, each has a heading, and those of none share the last.
  */
 export function typeChoices(
   kinds: readonly string[],
@@ -224,26 +230,31 @@ export function typeChoices(
   const entries = megastructureEntries(types, names, offered);
   const own = entries.filter((entry) => entryStages(entry).some((stage) => stage.key === current));
   const ordered = [...own, ...entries.filter((entry) => !own.includes(entry))];
-  const choices: TypeChoice[] = ordered.flatMap((entry) =>
+  const choices = ordered.flatMap((entry) =>
     entry.chains.flatMap((chain) =>
       chain.stages
         .filter((stage) => !stage.ring && kinds.includes(stage.key))
         .map((stage) => {
-          const line = stageLine(stage, chain);
-          return {
-            key: stage.key,
-            label:
-              line === null
-                ? stage.label
-                : t("megastructures.type_choice", { entry: entry.label, stage: line }),
-          };
+          const place = stageLine(stage, chain);
+          const label =
+            place === null
+              ? stage.label
+              : t("megastructures.type_choice", { entry: entry.label, stage: place });
+          return { key: stage.key, label, line: place ?? stage.label, group: entry.label };
         }),
     ),
   );
   const listed = new Set(choices.map((choice) => choice.key));
   const rest = kinds
     .filter((kind) => !listed.has(kind))
-    .map((kind) => ({ key: kind, label: megastructureName(kind, names) }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-  return [...choices, ...rest];
+    .map((kind) => ({ key: kind, name: megastructureName(kind, names) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(({ key, name }) => ({
+      key,
+      label: name,
+      line: name,
+      group: t("megastructures.type_group_other"),
+    }));
+  const headed = new Set(choices.map((choice) => choice.group)).size > 1;
+  return [...choices, ...rest].map((choice) => (headed ? choice : { ...choice, group: undefined }));
 }

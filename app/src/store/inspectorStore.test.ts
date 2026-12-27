@@ -233,7 +233,7 @@ describe("tabs", () => {
 
     inspector().setTab("data");
     inspector().back();
-    expect(inspector().tab).toBe("data");
+    expect(inspector().tab, "the tab the system was left on").toBe("lanes");
 
     expect(tabsFor({ kind: "galaxy" })).toEqual(["overview"]);
     expect(tabsFor({ kind: "selection" })).toEqual(["overview"]);

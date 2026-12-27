@@ -3,6 +3,7 @@
 
 use crate::common;
 
+use sgf_core::ops::Op;
 use sgf_core::validate::{IssueCode, validate};
 
 /// Kazam (216) on the 4.5 sample is named `SPEC_Kazam_system`, which the game shows as "Kaz".
@@ -74,4 +75,40 @@ fn a_damaged_empire_is_called_what_the_install_makes_of_its_name() {
     let damaged = issues.iter().filter(|i| i.code == IssueCode::EntrySkipped);
     let said: Vec<String> = damaged.map(|issue| issue.message.to_string()).collect();
     assert_eq!(said, ["Nagyar Allied Union #1 is damaged"]);
+}
+
+/// What a planet's edit calls it with `texts` as the whole of the install's localisation.
+fn called(planet: u32, texts: &str) -> String {
+    let (_dir, gd) = common::hand_written(&[
+        ("common/defines/00_defines.txt", ""),
+        (
+            "localisation/english/names_l_english.yml",
+            &format!("l_english:\n{texts}"),
+        ),
+    ]);
+    let mut session = common::open_4_5();
+    session.set_names(gd.session_names());
+    let entity = Some("continental_planet_earth_entity".to_owned());
+    let op = Op::SetBodyModel {
+        body: planet,
+        entity,
+    };
+    let said = session.describe_op(&op).expect("a description").to_string();
+    let name = said.strip_prefix("Gave ").expect("the planet");
+    let (name, _) = name.split_once(" the model ").expect("the model");
+    name.to_owned()
+}
+
+/// Planet 585 of the 4.5 sample is `PLANET_NAME_FORMAT` over the key `Xu_Nur` and a literal `I`,
+/// and planet 3 is `HUM1_PLANET_LastargavinsShelter` alone.
+#[test]
+fn an_edit_names_a_planet_by_the_install_only_where_it_has_every_text_the_name_needs() {
+    const FORMAT: &str = " PLANET_NAME_FORMAT:0 \"$NUMERAL$ of $PARENT$\"\n";
+    const PARENT: &str = " Xu_Nur:0 \"Xu'Nur\"\n";
+    const SHELTER: &str = " HUM1_PLANET_LastargavinsShelter:0 \"Lastargavin's Shelter\"\n";
+    assert_eq!(called(585, &[FORMAT, PARENT].concat()), "I of Xu'Nur #585");
+    assert_eq!(called(585, FORMAT), "Xu Nur I #585");
+    assert_eq!(called(585, PARENT), "Xu Nur I #585");
+    assert_eq!(called(3, SHELTER), "Lastargavin's Shelter #3");
+    assert_eq!(called(3, FORMAT), "planet #3");
 }

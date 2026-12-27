@@ -48,8 +48,9 @@ shape, and <kbd>Esc</kbd> again to go back to the Select tool.
 ## In a save <Badge type="tip" text="Save" />
 
 A shape adds up to 200 systems to a save. How many depends on its
-points. It is meant for clusters, not whole galaxies. In a scenario the
-limit is 1,000.
+points. With [symmetry](#use-symmetry-with-a-shape) on, the 200 covers
+every copy. It is meant for clusters, not whole galaxies. In a scenario
+the limit is 1,000.
 
 - Galaxy Forge keeps new systems at least 10 units from every other system,
   the spacing the game spawns systems at. Points closer than that are always left out,
@@ -128,7 +129,7 @@ Shuffle rolls a new layout.
 A galaxy's systems always join up into one network, unless Lanes is Off.
 With New and nearby, a part linked to existing systems counts as joined
 through them. With symmetry on, a part can stay apart where no lane can
-join it in every copy.
+reach it without crossing another.
 
 The game builds its galaxy shapes itself, so these are look-alikes,
 modelled on galaxies Stellaris 4.5 generated.
@@ -262,6 +263,9 @@ the galaxy or mirrors it. Copies that land on each other become one, so a
 circle centred on the pivot isn't doubled. While symmetry is on, the
 options show a Symmetry line with the choice and how many copies it makes.
 
+With Lanes on New and nearby, each copy joins the systems around it, so
+the lanes out of each copy can differ.
+
 Each copy of the shape gets its own gaps. A ring centred on the pivot
 gets the gaps of every copy, so choose a number of gaps the copies divide.
 With four copies, 4 or 8 gaps stay as you set them.
@@ -275,9 +279,8 @@ Arrange moves systems you already have onto a shape, such as a ring of
 systems you painted by hand.
 
 1. Select the systems.
-2. Right-click one of them and pick Arrange…. The Inspector has the same
-   action as "Arrange in a shape…" in the Shape block of its Position
-   section.
+2. Right-click one of them and pick Arrange…. You can also open Position
+   in the Inspector and click "Arrange in a shape…" in its Shape block.
 3. Adjust the shape. It starts centred where you right-clicked and sized
    to fit the selection. The first time it is a circle. After that it is
    the last shape you arranged into.

@@ -1,10 +1,12 @@
+import type { MapKnowledge } from "../../../../generated/MapKnowledge";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useT } from "../../../../store/app/languageStore";
-import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { revealGalaxy, surveyGalaxy } from "../../../../store/empires/surveys";
 import { CountedButton } from "../../../BulkActions";
-import { EditBlock, EditRow } from "../../../EditField";
-import { KnowledgeNote } from "../KnowledgeNote";
+import { EditRow } from "../../../EditField";
+import { FoldBlock } from "../../FoldBlock";
+import { AnomaliesNote } from "../KnowledgeNote";
+import { PageBlock } from "../PageBlock";
 
 /** How much of the galaxy save empire `country` knows, and the buttons that show it the rest. */
 export function MapKnowledgeBlock({ country }: { country: number }) {
@@ -13,31 +15,36 @@ export function MapKnowledgeBlock({ country }: { country: number }) {
   const reveals = useCanEdit("reveal_systems");
   if (!surveys && !reveals) return null;
   return (
-    <EditBlock title={t("entity.knowledge.title")}>
-      <Knowledge country={country} surveys={surveys} reveals={reveals} />
-    </EditBlock>
+    <PageBlock
+      kind="knowledge"
+      ask={{ country, systems: null }}
+      title={t("entity.knowledge.title")}
+      failed={(error) => t("entity.knowledge.unreadable", { error })}
+    >
+      {(knowledge) => (
+        <Knowledge country={country} knowledge={knowledge} surveys={surveys} reveals={reveals} />
+      )}
+    </PageBlock>
   );
 }
 
 function Knowledge({
   country,
+  knowledge,
   surveys,
   reveals,
 }: {
   country: number;
+  knowledge: MapKnowledge;
   surveys: boolean;
   reveals: boolean;
 }) {
   const t = useT();
-  const read = usePage("knowledge", { country, systems: null });
-  const retry = retryPage("knowledge", { country, systems: null });
-  if (read.kind !== "ready") return <KnowledgeNote read={read} surveys={surveys} onRetry={retry} />;
-  const { systems_visited, systems, bodies_surveyed, bodies } = read.value;
+  const { systems_visited, systems, bodies_surveyed, bodies, anomalies_waiting } = knowledge;
+  const known = t("entity.knowledge.systems_known", { known: systems_visited, total: systems });
   return (
-    <>
-      <EditRow label={t("entity.knowledge.systems")}>
-        {t("entity.knowledge.systems_known", { known: systems_visited, total: systems })}
-      </EditRow>
+    <FoldBlock id="country.knowledge" title={t("entity.knowledge.title")} tail={known} folded>
+      <EditRow label={t("entity.knowledge.systems")}>{known}</EditRow>
       {surveys && (
         <EditRow label={t("entity.knowledge.bodies")}>
           {t("entity.knowledge.bodies_surveyed", { known: bodies_surveyed, total: bodies })}
@@ -59,7 +66,7 @@ function Knowledge({
           run={() => revealGalaxy(country)}
         />
       )}
-      <KnowledgeNote read={read} surveys={surveys} onRetry={retry} />
-    </>
+      {surveys && <AnomaliesNote waiting={anomalies_waiting} />}
+    </FoldBlock>
   );
 }

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { SpeciesEmpire } from "../../../../generated/SpeciesEmpire";
-import { readableKey, sharedNames, speciesName } from "../../../../lib/names";
+import { readableKey } from "../../../../lib/names";
 import {
   isPutBack,
   lacksClimate,
@@ -20,15 +20,16 @@ import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { SpeciesTraitTarget } from "../../../../store/leaders/traitPickerStore";
 import { EditBlock, EditKey, EditNote } from "../../../EditField";
 import { useNamed } from "../../../useNamed";
-import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
+import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { PageHead } from "../../PageHead";
 import { BlockTitle } from "../../parts";
 import { EntityView } from "../EntityView";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ReadPage } from "../ReadPage";
-import { PopsRow, SpeciesRow } from "./SpeciesRow";
+import { PopsRow } from "./SpeciesRow";
 import { SPECIES_TRAIT_PICKER } from "./SpeciesTraitPicker";
+import { SpeciesVersions } from "./SpeciesVersions";
 import { speciesTraitCard } from "./traitCard";
 import { TraitList } from "./TraitList";
 import "../entity.css";
@@ -117,8 +118,9 @@ function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string
   const t = useT();
   const editable = useCanEdit("species_traits");
   const countryName = useGalaxyStore((s) => s.countryName);
-  const versions = species.relatives.filter(({ pops }) => pops > 0);
-  const shared = sharedNames([species, ...versions]);
+  const { relatives } = species;
+  const versions = useMemo(() => relatives.filter(({ pops }) => pops > 0), [relatives]);
+  const base = species.base ?? species.id;
   return (
     <>
       <Head species={species} name={name} />
@@ -138,13 +140,11 @@ function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string
       {versions.length > 0 && (
         <>
           <BlockTitle>{t("entity.species.other_versions", { name })}</BlockTitle>
-          <InspectorList
+          <SpeciesVersions
             id="species.versions"
-            items={versions}
-            itemKey={(version) => version.id}
-            limit={TALL_LIST_LIMIT}
-            filter={{ pick: byText((version) => [speciesName(version)]) }}
-            row={(version) => <SpeciesRow species={version} shared={shared} />}
+            members={versions}
+            base={base}
+            compared={base === species.id || relatives.some(({ id }) => id === base)}
           />
         </>
       )}

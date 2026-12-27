@@ -2,6 +2,7 @@
  * A save's row of `PLANET_EDITS`: the save's own op for each field of a body, and its removals.
  * A save takes no ranges.
  */
+import type { Op } from "../../generated/Op";
 import type { PlanetFlag } from "../../generated/PlanetFlag";
 import type { PlanetPageDeposit } from "../../generated/PlanetPageDeposit";
 import * as ipc from "../../api/ipc";
@@ -9,10 +10,11 @@ import { removalFlags } from "../../lib/details/bodiesEdit";
 import { classRule } from "../../lib/details/planetClass";
 import { PERMANENT } from "../../lib/details/planetEdits";
 import { DEFAULT_LANDSCAPE } from "../../lib/details/planetLandscape";
-import { DEFAULT_MODEL } from "../../lib/details/planetModel";
 import { heldModifiers, type ModifierRow } from "../../lib/details/planetPage";
 import { keptLineOp } from "../../lib/details/orbitLines";
 import { classForBodies } from "../../lib/details/starBody";
+import { msg } from "../../lib/i18n";
+import { oneStep } from "../../lib/systemsBatch";
 import type { BodyOps } from "./planetEditAdapter";
 import { deletePlanet, removeColony } from "./planetRemoval";
 
@@ -46,17 +48,22 @@ export const SAVE_BODY_OPS: BodyOps<SaveRowRefs> = {
     if (from === undefined || to === undefined || key === current) return null;
     return { type: "SetBodyClass", body, from: classRule(from), to: classRule(to) };
   },
-  setModel(body, key, current) {
-    const entity = key === DEFAULT_MODEL ? null : key;
-    if (entity === current) return null;
-    return { type: "SetBodyModel", body, entity };
+  setLook(body, name, { model, landscape, ring }, current) {
+    const ops: Op[] = [];
+    if (model !== undefined && model !== current.model) {
+      ops.push({ type: "SetBodyModel", body, entity: model });
+    }
+    if (landscape !== undefined && landscape !== current.landscape) {
+      ops.push({ type: "SetBodyLandscape", body, landscape });
+    }
+    if (ring !== undefined && ring !== current.ring) ops.push({ type: "SetBodyRing", body, ring });
+    return ops.length === 0 ? null : oneStep(ops, msg("ops.changed_look", { body: name }));
   },
   setLandscape(body, key, current) {
     const landscape = key === DEFAULT_LANDSCAPE ? null : key;
     if (landscape === current) return null;
     return { type: "SetBodyLandscape", body, landscape };
   },
-  setRing: (body, ring) => ({ type: "SetBodyRing", body, ring }),
   setKeptLine: keptLineOp,
   setStarType(body, planetClass, system, starClasses) {
     const next = system.bodies.map((b) => (b.id === body ? planetClass : b.class));

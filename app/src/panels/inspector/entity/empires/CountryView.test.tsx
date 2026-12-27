@@ -16,11 +16,13 @@ import { armSession, resetStores } from "../../../../store/storeFixture";
 import { empireSpecies } from "../../../../test/builders";
 import { shown } from "../../../../test/elements";
 import { openWith } from "../../../../test/session";
-import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
+import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../../test/drawn";
 import { SwatchField, TextField, ToggleField } from "../../../EditField";
+import { Icon } from "../../../parts";
 import { TilePicker } from "../../../TilePicker";
 import { t } from "../../../../lib/i18n";
 import { FLAG_NEEDS_GAME_DATA } from "../../../../lib/empires/empireFlag";
+import { openPageFold } from "../../usePageFold";
 import { CountryView } from "./CountryView";
 import { FLAG_UNREADABLE, INDEPENDENT_MAP_COLOUR, MAP_COLORS_NEED_4_5 } from "./EmpireFlagBlock";
 import { mockedIpc } from "../../../../test/ipc";
@@ -85,17 +87,24 @@ const flagWith = (change: object) => ({
   },
 });
 
+/** The name, flag and colour fields, and About. */
+const FOLDS = ["country.look", "country.about"];
+
 const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const openSaveWith = (country: CountryNode) =>
   openWith(OPEN_RESULT, { galaxy: { countries: [country] } });
 
-/** The country's page on `tab`, drilled onto from a system as the stack always has one under it. */
-function page(tab: InspectorTab): string {
+/**
+ * The country's page on `tab`, drilled onto from a system as the stack always has one under it,
+ * with its folded parts `open`.
+ */
+function page(tab: InspectorTab, open: readonly string[] = FOLDS): string {
   useInspectorStore.setState({
     stack: [{ ref: { kind: "system", id: 1 }, label: "Sol" }, PAGE],
     tab,
   });
+  open.forEach(openPageFold);
   return renderToStaticMarkup(<CountryView entry={PAGE} />);
 }
 
@@ -148,6 +157,32 @@ describe("an empire's Overview", () => {
     const korinth = empireSpecies({ pops: 30 });
     holdPage("empireSpecies", EMPIRE.id, [korinth]);
     expect(shown(page("overview"))).toContain("Species · 1 Korinth Founder species 30 pops");
+  });
+
+  it("heads with the flag, the name and what the empire is, over a button for the fields", async () => {
+    await openSaveWith(FLAGGED);
+    const flag = "empire_flag:flag_bg_plain.dds:pointy/flag_pointy_2.dds";
+    const head = () => shown(drawnBy(() => page("overview", []))).split(" ▸ ")[0];
+    expect(head()).toBe("Test Empire 2 systems · #7 Edit name, flag and colours");
+    const icon = lastDrawn(({ type }) => type === Icon, "the flag");
+    expect(icon.keys).toEqual([`${flag}:intense_red,light_pink,intense_red,light_pink`]);
+
+    drawnButton("Edit name, flag and colours").onClick();
+    expect(head()).toMatch(/Edit name, flag and colours Empire Name .*Flag Emblem .*Map colours /);
+    drawnButton("Edit name, flag and colours").onClick();
+    expect(head()).toBe("Test Empire 2 systems · #7 Edit name, flag and colours");
+  });
+
+  it("folds the rare sections, each saying what it holds", async () => {
+    await openSaveWith({
+      ...EMPIRE,
+      flags: [{ name: "story_started", value: { kind: "plain", date: 0 } }],
+    });
+    const folded = shown(page("overview", []));
+    expect(folded).toMatch(/▸ Script flags 1 ▸ About Capital .* editable/);
+    expect(folded).not.toContain("story_started");
+    const open = shown(page("overview", ["country.flags"]));
+    expect(open).toContain("▾ Script flags 1 story_ started");
   });
 
   it("opens with the map colour fields, then what the empire is", async () => {

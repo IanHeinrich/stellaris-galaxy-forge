@@ -2,7 +2,6 @@
 import type { DocumentKind } from "../generated/DocumentKind";
 import { documentCapabilities } from "../lib/capabilities";
 import {
-  isEditableTarget,
   isToolAction,
   keyAction,
   layerKeyOf,
@@ -10,6 +9,7 @@ import {
   nudgeOf,
   orbitNudge,
   radiusStepOf,
+  takesKey,
   toolOfAction,
   type KeyAction,
   type KeyLike,
@@ -46,7 +46,7 @@ import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sc
 import { placePendingShape } from "./editor/shapeEdits";
 import { nudgeBody } from "./galaxy/systemGeometry";
 import { giveMarkedSystems } from "./empires/systemHandover";
-import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
+import { toolAllowed, useToolStore } from "./toolStore";
 
 export interface CommandEffects {
   focusSearch(): void;
@@ -445,7 +445,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       return true;
     }
     case "toggleSymmetry":
-      if (!symmetryAllowed() || !barShows(currentBarMode(), "symmetry")) return false;
+      if (!barShows(currentBarMode(), "symmetry")) return false;
       useToolStore.getState().toggleSymmetry();
       return true;
   }
@@ -461,7 +461,7 @@ export function pressKey(
   effects: CommandEffects,
 ): boolean {
   if (modalDialogOpen()) return false;
-  const inInput = isEditableTarget(e.target);
+  const inInput = takesKey(e.target, e);
   const step = radiusStepOf(e, inInput);
   if (step !== null && (resizeBrush(step) || resizeNebula(step))) return true;
   const nudge = nudgeOf(e, inInput);

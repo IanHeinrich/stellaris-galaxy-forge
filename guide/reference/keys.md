@@ -56,7 +56,7 @@ for clicks and drags too. <kbd>Option</kbd> is <kbd>Alt</kbd>.
 | <kbd>R</kbd> | Spread systems |
 | <kbd>G</kbd> | Flag brush, in a save |
 | <kbd>T</kbd> | Territory, in a save. <kbd>Enter</kbd> gives the marked systems away, and <kbd>Esc</kbd> clears the marks |
-| <kbd>Shift</kbd>+<kbd>M</kbd> | Symmetry on or off, in a scenario |
+| <kbd>Shift</kbd>+<kbd>M</kbd> | Symmetry on or off |
 | <kbd>[</kbd> <kbd>]</kbd> | Brush size, the pending shape's size, or nebula radius by 1 |
 | <kbd>Shift</kbd>+<kbd>[</kbd> <kbd>]</kbd> | Nebula radius by 5 |
 | <kbd>Alt</kbd> | While held, switches Connect and Cut, or Paint and Erase. Erase set to lanes becomes Connect. On the Height brush, Raise lowers and Ripple swaps crests and troughs. Spread systems becomes Gather. The Flag brush removes its flag |

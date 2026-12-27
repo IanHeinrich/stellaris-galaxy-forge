@@ -9,9 +9,10 @@ use crate::format::save::read_spec::bodies;
 use crate::format::save::{HABITAT, planet_entity, planet_system, ring_world};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{BodyWord, named_as, named_body};
+use crate::ops::rules::{BodyWord, filled_name, named_as, named_body};
 use crate::ops::{OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
+use crate::projections::name::literal;
 use crate::projections::read;
 use crate::session::Session;
 
@@ -51,12 +52,14 @@ impl<'s> PlanetEntry<'s> {
     }
 }
 
-/// What a description calls body `id`: [`named_body`] over the name the save holds, or
-/// [`named_as`] a star for a star, whose name is often its system's.
+/// What a description calls body `id`: [`named_body`] over its name as the loaded install fills
+/// it in, else as the save holds it, or [`named_as`] a star for a star, whose name is often its
+/// system's.
 pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let primary = bodies(&s.doc, system)?.first() == Some(&id);
-    let name = read::name(&node, src);
+    let held = read::name(&node, src);
+    let name = filled_name(&s.graph.names, &held).map_or(held, |shown| literal(&shown));
     Ok(
         match is_star(role(&s.doc, &node, src, primary, s.star_classes())) {
             true => named_as(BodyWord::Star, &name, id),

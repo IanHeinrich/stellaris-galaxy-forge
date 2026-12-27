@@ -11,6 +11,7 @@ import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
 import { LeaderView } from "./leaders/LeaderView";
 import { MegastructureView } from "./megastructures/MegastructureView";
 import { PlanetView } from "./bodies/PlanetView";
+import { StarbaseView } from "./megastructures/StarbaseView";
 import { SpeciesView } from "./leaders/SpeciesView";
 import { WormholeView } from "./megastructures/WormholeView";
 import { GalaxyView } from "../galaxy/GalaxyView";
@@ -42,7 +43,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   colony: entity("colony"),
   fleet: entity("fleet", FleetView),
   ship: entity("ship"),
-  starbase: entity("starbase"),
+  starbase: entity("starbase", StarbaseView),
   // A scenario's own ruins open it too, so the page says what the document can show.
   megastructure: { component: MegastructureView },
   country: entity("country", CountryView),

@@ -10,7 +10,7 @@ import { HoverCard } from "./HoverCard";
 
 beforeEach(() => {
   resetStores();
-  useDetailsStore.setState({ resourceIcons: new Map([["energy", "GFX_energy"]]) });
+  useDetailsStore.setState({ resourceIcons: new Map([["energy", "sprite:GFX_energy"]]) });
 });
 
 describe("a hover card", () => {

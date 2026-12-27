@@ -13,10 +13,11 @@ import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { countryNode, editResult, name, planetPage } from "../../../../store/fixture";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
-import { escaped } from "../../../../test/elements";
+import { useInspectorStore } from "../../../../store/inspectorStore";
+import { drawnBy, drawnField } from "../../../../test/drawn";
+import { escaped, shown } from "../../../../test/elements";
 import { mockedIpc } from "../../../../test/ipc";
-import { ComboField } from "../../../ComboField";
+import { ToggleField } from "../../../EditField";
 import { open, patchSystem, resetStores, SYSTEM } from "../../inspectorFixture";
 import { landPage, render, WORLD } from "./bodyPageFixture";
 
@@ -52,8 +53,18 @@ async function openWorld(over: Partial<PlanetPage>): Promise<string> {
 }
 
 const draw = () => drawnBy(() => render(WORLD));
-const picker = () => drawnField(ComboField, t("entity.surveys.add"));
-const removal = (empire: string) => t("entity.surveys.remove_label", { name: empire });
+/** The checkbox of `empire`, in the open section. */
+const tick = (empire: string) => drawnField(ToggleField, empire);
+/** The empires listed with a checkbox, each after `+ ` where it is ticked. */
+const ticks = (html: string) =>
+  [
+    ...html.matchAll(
+      /class="pl-surveyor"><label[^>]*><input type="checkbox"( checked="")?.*?([^>]+)<\/label>/g,
+    ),
+  ].map(([, checked, empire]) => (checked === undefined ? empire : `+ ${empire}`));
+
+/** Opens the section, as a click on its heading does. */
+const openSection = () => useInspectorStore.setState({ sections: { "planet.surveyors": false } });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -62,17 +73,16 @@ beforeEach(() => {
 });
 
 describe("Surveyed by on a save body's page", () => {
-  it("lists each empire with its remove button and offers the others, the player's first", async () => {
-    const html = await openWorld({ surveyed_by: 1, surveyors: [1] });
-    expect(html).toContain('aria-label="Surveyed by"');
-    expect(html).toContain(">Tzynn Empire ›</button>");
-    expect(picker().items.map((item) => item.label)).toEqual([
-      "Terran Federation",
-      "Blorg Commonality",
-    ]);
+  it("is one line that says how many empires did, and opens to a checkbox for each", async () => {
+    const closed = await openWorld({ surveyed_by: 1, surveyors: [1] });
+    expect(shown(closed)).toContain("Surveyed by · 1 of 3 empires");
+    expect(ticks(closed)).toEqual([]);
+
+    openSection();
+    expect(ticks(draw())).toEqual(["+ Tzynn Empire", "Terran Federation", "Blorg Commonality"]);
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    drawnButton(removal("Tzynn Empire")).onClick();
+    tick("Tzynn Empire").onChange(false);
     await vi.advanceTimersByTimeAsync(0);
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
       type: "SetSurveyed",
@@ -82,8 +92,21 @@ describe("Surveyed by on a save body's page", () => {
     });
   });
 
-  it("shows the empire a pick adds, though the edit names only that empire, and drops it on undo", async () => {
+  it("lists a surveyor the empire list leaves out, so its survey can be taken off", async () => {
+    await openWorld({ surveyed_by: 1, surveyors: [40, 1] });
+    openSection();
+    expect(ticks(draw())).toEqual([
+      "+ Tzynn Empire",
+      "+ #40",
+      "Terran Federation",
+      "Blorg Commonality",
+    ]);
+  });
+
+  it("ticks the empire an edit adds, though the edit names only that empire, and unticks it on undo", async () => {
     await openWorld({ surveyed_by: 1, surveyors: [1] });
+    openSection();
+    draw();
     const page = lastAnswer(usePageStore.getState().held, "planet", WORLD)!;
     const touched = editResult({ touched_entities: [{ kind: "country", id: PLAYER }] });
     // The open page reads itself again as soon as the edit lands.
@@ -92,7 +115,7 @@ describe("Surveyed by on a save body's page", () => {
 
     mockedIpc.applyOp.mockResolvedValue(touched);
     answers([PLAYER, 1]);
-    picker().onPick(String(PLAYER));
+    tick("Terran Federation").onChange(true);
     await vi.advanceTimersByTimeAsync(0);
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
       type: "SetSurveyed",
@@ -100,17 +123,18 @@ describe("Surveyed by on a save body's page", () => {
       body: WORLD,
       surveyed: true,
     });
-    expect(draw()).toContain(removal("Terran Federation"));
+    expect(ticks(draw())).toContain("+ Terran Federation");
 
     mockedIpc.undo.mockResolvedValue(touched);
     answers([1]);
     await useEditorStore.getState().undo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(draw()).not.toContain(removal("Terran Federation"));
+    expect(ticks(draw())).toContain("Terran Federation");
   });
 
   it("says an owned system counts as surveyed, and that adding finds no waiting anomaly", async () => {
     const waiting = { category: "burning_world_cat", found_by: [] };
+    openSection();
     const html = await openWorld({ surveyors: [], anomaly: waiting });
     expect(html).not.toContain(OWNED);
     expect(html).toContain(WAITS);
@@ -133,7 +157,7 @@ describe("Surveyed by on a save body's page", () => {
     useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, surveys: false } });
     const html = draw();
     expect(html).toMatch(/<span class="k">Surveyed by<\/span>.*Tzynn Empire/);
-    expect(html).not.toContain('aria-label="Surveyed by"');
+    expect(html).not.toContain('ins-sec-title">Surveyed by');
 
     resetStores();
     await open("scenario");

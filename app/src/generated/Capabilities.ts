@@ -110,10 +110,6 @@ map_colors: boolean,
  */
 lgate: boolean, 
 /**
- * An edit can be mirrored across the galaxy's centre.
- */
-symmetry: boolean, 
-/**
  * A natural wormhole pair can be added between two systems and taken out.
  */
 wormhole_pairs: boolean, 

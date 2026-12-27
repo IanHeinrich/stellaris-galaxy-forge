@@ -25,6 +25,11 @@ same point. A small dashed ring marks where the system will go.
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
 
+With [symmetry](brushes.md#use-symmetry) on, a new system is added in
+every matching place as one edit. Each one gets its own planets and its
+own lanes. A copy that would land within 10 units of another system is
+left out. Special systems and clusters are added once.
+
 ### Preview a new system
 
 The menu lists the game's common stars. "More systems…" opens the "Add a
@@ -208,7 +213,8 @@ page. Changing one builds the system again around your choice. Pick
 
 ## Rename a system
 
-In a save, you can rename a system you added this session. Type a new
+In a save, you can rename a system you added this session, but not one
+that was already in the save. Type a new
 name in the Name field on its page. Its star and planets take the new
 name.
 

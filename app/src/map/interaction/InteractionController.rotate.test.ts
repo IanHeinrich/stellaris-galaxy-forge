@@ -9,7 +9,7 @@ import type { Op } from "../../generated/Op";
 import { rotateAbout } from "../../lib/geometry/rotate";
 import { rotationPreview } from "../../lib/rotation";
 import { cutLanes } from "../../store/editor/brushEdits";
-import { applyOp } from "../../store/editor/editorEdits";
+import { applyOp, applyWidened } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useToolStore } from "../../store/toolStore";
@@ -32,13 +32,15 @@ const SYSTEMS = [
  */
 function selected(selection: number[], systems = SYSTEMS) {
   const ops: Op[] = [];
-  vi.mocked(applyOp)
-    .mockReset()
-    .mockImplementation(async (source) => {
-      const op = typeof source === "function" ? await source() : source;
-      if (op) ops.push(op);
-      return true;
-    });
+  for (const apply of [applyOp, applyWidened]) {
+    vi.mocked(apply)
+      .mockReset()
+      .mockImplementation(async (source) => {
+        const op = typeof source === "function" ? await source() : source;
+        if (op) ops.push(op);
+        return true;
+      });
+  }
   vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
   const drags: Array<DragState | null> = [];
   const { cam, surface, positions } = mapOver(systems);

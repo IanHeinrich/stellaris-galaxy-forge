@@ -292,7 +292,10 @@ impl GameData {
             out.flat_art = Arc::default();
             out.shattered = Arc::default();
             replaced.insert(RegistryKind::Graphics);
-            let built = gfx::load(&self.layout, &mut fresh, &mut Meter::silent());
+            let (built, text_colors) = gfx::load(&self.layout, &mut fresh, &mut Meter::silent());
+            if !built.is_empty() {
+                out.text_colors = Arc::new(text_colors);
+            }
             out.sprites = kept(
                 RegistryKind::Graphics,
                 &self.sprites,

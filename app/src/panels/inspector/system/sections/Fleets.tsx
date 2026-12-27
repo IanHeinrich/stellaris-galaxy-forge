@@ -1,7 +1,7 @@
 import type { FleetSummary } from "../../../../generated/FleetSummary";
 import { fleetPowerClause, standsAlone } from "../../../../lib/details/fleets";
 import { capabilityFor, orderLabel } from "../../../../lib/entities";
-import { templateName } from "../../../../lib/names";
+import { entityName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
@@ -14,6 +14,7 @@ import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { DrillRow, FocusButton, Section, Swatch } from "../../parts";
 import { fleetGlyph, fleetIconKeys, shipRole, shipSizeChips } from "../../rows";
+import { openOnOverview } from "../openOnOverview";
 import { openRowMenu } from "../rowMenu";
 
 function FleetIcon({ fleet }: { fleet: FleetSummary }) {
@@ -34,7 +35,7 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
   const names = useGameDataStore((s) => s.names);
   const opener = useOpenEntity();
   const editable = useCanEdit("edit_fleets") && standsAlone(fleet);
-  const name = templateName(fleet);
+  const name = entityName("fleet", fleet);
   const detail = fleet.military
     ? t("system.fleets.military_detail", {
         n: fleet.ships,
@@ -44,7 +45,7 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
   return (
     <DrillRow
       requires={capabilityFor("fleet")}
-      onOpen={() => opener.open({ kind: "fleet", id: fleet.id }, name)}
+      onOpen={() => openOnOverview(() => opener.open({ kind: "fleet", id: fleet.id }, name))}
       onContextMenu={
         editable ? (e) => openRowMenu(e, { kind: "fleetRow", system, id: fleet.id }) : undefined
       }
@@ -89,7 +90,7 @@ export function FleetSection({
         filter={{
           label: t("system.fleets.filter"),
           pick: byText((fleet) => [
-            templateName(fleet),
+            entityName("fleet", fleet),
             ...(fleet.owner === null ? [] : [countryName(fleet.owner)]),
           ]),
         }}

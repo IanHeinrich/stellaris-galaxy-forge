@@ -3,8 +3,7 @@ import { polar, polarAbout, wrapDegrees } from "../../lib/details/orbits";
 import { t, type MessageKey } from "../../lib/i18n";
 import type { Pt } from "../../lib/geometry/pt";
 import type { SystemContext } from "./context";
-import { drawnDisc } from "./geometry";
-import type { BodyLook } from "./look";
+import { drawnDisc, type DrawnLook } from "./geometry";
 
 /** Within this many screen pixels of another ring about the same centre, a drag takes its radius. */
 export const SHARED_SNAP_PX = 6;
@@ -207,11 +206,7 @@ export function pixelsFromPointer(pointer: DragPointer, at: Pt): number {
 }
 
 /** How near, in screen pixels, the pointer must come for a body of `disc` and `look` to take a dragged thing. */
-export function captureReach(
-  disc: number,
-  look: Pick<BodyLook, "flat" | "model">,
-  scale: number,
-): number {
+export function captureReach(disc: number, look: DrawnLook, scale: number): number {
   return Math.max(CAPTURE_MIN_PX, drawnDisc(disc, scale, look) * scale + CAPTURE_PAST_PX);
 }
 

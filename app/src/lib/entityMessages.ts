@@ -38,6 +38,23 @@ export const ENTITY_MESSAGES = {
     leader: "entity.data.unreadable.leader",
     species: "entity.data.unreadable.species",
   },
+  /** Its kind and id, for one whose name can't be told. */
+  hash: {
+    system: "core.entity_hash.system",
+    planet: "core.entity_hash.planet",
+    colony: "core.entity_hash.colony",
+    fleet: "core.entity_hash.fleet",
+    ship: "core.entity_hash.ship",
+    starbase: "core.entity_hash.starbase",
+    megastructure: "core.entity_hash.megastructure",
+    country: "core.entity_hash.country",
+    pop_group: "core.entity_hash.pop_group",
+    sector: "core.entity_hash.sector",
+    deposit: "core.entity_hash.deposit",
+    wormhole: "core.entity_hash.wormhole",
+    leader: "core.entity_hash.leader",
+    species: "core.entity_hash.species",
+  },
   reading: {
     system: "entity.data.reading.system",
     planet: "entity.data.reading.planet",

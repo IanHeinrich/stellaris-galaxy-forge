@@ -4,7 +4,18 @@ import type { SaveMeta } from "../../generated/SaveMeta";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SystemPick } from "../../generated/SystemPick";
 import { addSystemRefusal, type AddRefusal } from "../../lib/addSystem";
+import type { Pair } from "../../lib/geometry/pairs";
+import type { Pt } from "../../lib/geometry/pt";
+import { SegmentIndex } from "../../lib/geometry/segments";
+import type { Symmetry } from "../../lib/geometry/symmetry";
+import { insideExtent } from "../../lib/guides";
+import { msg, t } from "../../lib/i18n/index";
+import { blockerWithin } from "../../lib/placement/ground";
+import { provisionalId } from "../../lib/placement/lanes";
+import { placementBounds, type PlacementBounds } from "../../lib/placement/rules";
+import { symmetricCopies } from "../../lib/placement/symmetricCopies";
 import { newSeed } from "../../lib/random";
+import type { SpatialGrid } from "../../lib/spatialGrid";
 import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
 import type { NewSystems } from "../../lib/specialPicks";
 import {
@@ -21,6 +32,9 @@ import { canEdit, getPaintLayer, useCanEdit, useFileSessionStore } from "../file
 import { systemNameOf, useGalaxyStore, type Systems } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 import { specialLinksNow } from "../galaxy/specialLinks";
+import { useToolStore } from "../toolStore";
+import { rolledArgs } from "./placeSystems";
+import { placementBoundsNow } from "./toolStore.shape";
 
 /**
  * What a refusal at a spot reads: the open save, whether game data is loaded and the galaxy, and
@@ -86,6 +100,82 @@ export function linksAt(x: number, y: number, join: boolean): number[] {
   return specialLinksNow(join ? here : null).map(([, system]) => system);
 }
 
+/** Where a system goes under the global symmetry, and how many of its copies had no room. */
+interface Repeats {
+  points: Pt[];
+  leftOut: number;
+}
+
+/**
+ * Where a new system at (x, y) goes under `symmetry`: there first, then at each image a shape
+ * could place a point at, inside the edge and clear of every other system by the gap.
+ */
+function repeatedAt(
+  x: number,
+  y: number,
+  symmetry: Symmetry,
+  grid: SpatialGrid | null,
+  { edge, gap }: PlacementBounds,
+): Repeats {
+  const [asked, ...images] = symmetricCopies([{ x, y }], symmetry, grid ?? undefined).points;
+  const placed = [asked];
+  for (const p of images) {
+    if (edge !== null && !insideExtent(edge, p)) continue;
+    if (grid !== null && blockerWithin(grid, p, gap) !== null) continue;
+    if (placed.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < gap)) continue;
+    placed.push(p);
+  }
+  return { points: placed, leftOut: 1 + images.length - placed.length };
+}
+
+/** What the global symmetry makes of a system added at (x, y): how many, itself included. */
+export function useRepeats(x: number, y: number): { placed: number; leftOut: number } {
+  const symmetry = useToolStore((s) => s.symmetry);
+  const grid = useGalaxyStore((s) => s.grid);
+  const capabilities = useFileSessionStore((s) => s.capabilities);
+  const radius = useGalaxyStore((s) => s.galaxy?.galaxy_radius ?? 0);
+  const bounds = placementBounds(capabilities, radius);
+  const { points, leftOut } = repeatedAt(x, y, symmetry, grid, bounds);
+  return { placed: points.length, leftOut };
+}
+
+/** `repeatedAt` as the open document and the tools stand. */
+function repeatedNow(x: number, y: number): Repeats {
+  const { grid } = useGalaxyStore.getState();
+  return repeatedAt(x, y, useToolStore.getState().symmetry, grid, placementBoundsNow());
+}
+
+/**
+ * The lanes joining each of `points`, new systems, to the systems near it as `linksAt` joins one
+ * alone; one that would cross a lane of a point before it is left out.
+ */
+function linksOfEach(points: readonly Pt[]): Pair[] {
+  const laid = new SegmentIndex();
+  return points.flatMap((p, i) => {
+    const links = linksAt(p.x, p.y, true).filter((id) => !laid.crosses(p, systems().get(id)!));
+    for (const id of links) laid.add(p, systems().get(id)!);
+    return links.map((id): Pair => [provisionalId(i), id]);
+  });
+}
+
+/**
+ * What adds a system of `pick` at each of `points`, a place and its images under the global
+ * symmetry, each from its own roll of `seed`; null for a place alone.
+ */
+function repeatedAdd(
+  seed: number,
+  points: readonly Pt[],
+  pick: SystemPick,
+  join: boolean,
+): ipc.RandomSystems | null {
+  if (points.length === 1) return null;
+  const pairs = join ? linksOfEach(points) : [];
+  const edit = msg("ops.added", { what: msg("counts.system", { n: points.length }) });
+  const lanes = msg("counts.lane", { n: pairs.length });
+  const description = pairs.length === 0 ? edit : msg("ops.and_lanes", { edit, lanes });
+  return rolledArgs({ points, pairs }, () => pick, seed, description);
+}
+
 /** What a reroll around `starClass` asks for: a random class for null, the system as it is built when left out. */
 function rerollPick(starClass: string | null | undefined): SystemPick {
   if (starClass === null) return { kind: "random" };
@@ -96,6 +186,39 @@ function rerollPick(starClass: string | null | undefined): SystemPick {
 /** What goes with an edit adding a system at a spot: the spot's refusal, and the system it adds selected. */
 export function spot(x: number, y: number): EditShown {
   return { refusal: addSystemRefusalAt(x, y)?.reason ?? null, select: selectAdded(x, y) };
+}
+
+/**
+ * Adds a system of `pick`, or of the stars `built`, at a world point of the open save and its
+ * images under the global symmetry in one edit, and says so when some had no room.
+ */
+async function addRepeated(
+  seed: number,
+  x: number,
+  y: number,
+  pick: SystemPick,
+  join: boolean,
+  built: ipc.BuiltStars | null = null,
+): Promise<boolean> {
+  let leftOut = 0;
+  const added = await runEdit(
+    () => {
+      const repeats = repeatedNow(x, y);
+      leftOut = repeats.leftOut;
+      const repeated = repeatedAdd(seed, repeats.points, pick, join);
+      if (repeated !== null) return ipc.addRandomSystems(repeated);
+      const links = linksAt(x, y, join);
+      return built === null
+        ? ipc.addRandomSystem(seed, x, y, pick, links)
+        : ipc.addBuiltSystem(seed, x, y, built, links);
+    },
+    {
+      ...spot(x, y),
+      notice: () =>
+        leftOut === 0 ? null : t("fields.add_system.symmetry_left_out", { n: leftOut }),
+    },
+  );
+  return added !== null;
 }
 
 /** Adds a system at a world point, with the initializer it spawns from, and selects it. */
@@ -124,7 +247,8 @@ export function addSystemAt(
 
 /**
  * Rolls a system at a world point of the open save, around `starClass` when given, in one edit,
- * and selects it. A spot the core would refuse is reported without asking it.
+ * repeated under the global symmetry, and selects it. A spot the core would refuse is reported
+ * without asking it.
  */
 export async function addRandomSystemAt(
   x: number,
@@ -147,11 +271,7 @@ export async function addRolledSystemAt(
   pick: SystemPick,
   join: boolean,
 ): Promise<boolean> {
-  const added = await runEdit(
-    () => ipc.addRandomSystem(seed, x, y, pick, linksAt(x, y, join)),
-    spot(x, y),
-  );
-  return added !== null;
+  return addRepeated(seed, x, y, pick, join);
 }
 
 /**
@@ -164,17 +284,15 @@ export async function addBuiltSystemAt(
   built: ipc.BuiltStars,
   join: boolean,
 ): Promise<boolean> {
-  const added = await runEdit(
-    () => ipc.addBuiltSystem(newSeed(), x, y, built, linksAt(x, y, join)),
-    spot(x, y),
-  );
-  return added !== null;
+  const { layout, stars, starClass, planets } = built;
+  const pick: SystemPick = { kind: "built", layout, stars, star_class: starClass, planets };
+  return addRepeated(newSeed(), x, y, pick, join, built);
 }
 
 /**
  * Builds a system of the special layout `layout` from `seed` at a world point of the open document
  * in one edit, with its anomalies and dig sites when `extras`, joined to the systems near it when
- * `join`, and selects it, as `addRandomSystemAt` does.
+ * `join`, and selects it. It goes in once, whatever the global symmetry.
  */
 export async function addSpecialSystemAt(
   seed: number,
@@ -194,7 +312,8 @@ export async function addSpecialSystemAt(
 /**
  * Adds the Special menu's cluster `cluster` with its home at a world point of the open document,
  * as rolled from `seed`, in one edit, and selects its home, as `addSpecialSystemAt` does. With
- * `join`, the cluster as rolled, its systems are joined to the systems near them.
+ * `join`, the cluster as rolled, its systems are joined to the systems near them. It goes in
+ * once, whatever the global symmetry.
  */
 export async function addSpecialClusterAt(
   seed: number,
