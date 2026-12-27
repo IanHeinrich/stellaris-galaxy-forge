@@ -399,10 +399,15 @@ describe("a star in the window", () => {
     expect(shown(render())).toContain("Symmetry places 4 systems in all, each rolled on its own.");
     useGalaxyStore.getState().applyDelta({ systems: [placedNode(40, 20, -52)] });
     expect(shown(render())).toContain("Symmetry places 3 systems in all, each rolled on its own.");
+    expect(shown(render())).toContain("1 copy is left out because it has no room.");
 
     useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
+    await openPicker({ x: 4, y: -40 }, COMMON_GROUP);
+    expect(render()).not.toContain("Symmetry");
+    expect(shown(render())).toContain("1 copy is left out because it has no room.");
     await openPicker({ x: 0, y: -20 }, COMMON_GROUP);
     expect(render()).not.toContain("Symmetry");
+    expect(render()).not.toContain("left out");
 
     useToolStore.setState({ symmetry: { kind: "off" } });
     await openPicker({ x: -50, y: -20 }, COMMON_GROUP);

@@ -1,5 +1,6 @@
 /** Adding systems to the open document, and changing the ones added this session. */
 import * as ipc from "../../api/ipc";
+import type { EditResult } from "../../generated/EditResult";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SystemPick } from "../../generated/SystemPick";
@@ -9,7 +10,7 @@ import type { Pt } from "../../lib/geometry/pt";
 import { SegmentIndex } from "../../lib/geometry/segments";
 import type { Symmetry } from "../../lib/geometry/symmetry";
 import { insideExtent } from "../../lib/guides";
-import { msg } from "../../lib/i18n/index";
+import { msg, t } from "../../lib/i18n/index";
 import { blockerWithin } from "../../lib/placement/ground";
 import { provisionalId } from "../../lib/placement/lanes";
 import { placementBounds, type PlacementBounds } from "../../lib/placement/rules";
@@ -100,6 +101,12 @@ function linksAt(x: number, y: number, join: boolean): number[] {
   return specialLinksNow(join ? here : null).map(([, system]) => system);
 }
 
+/** Where a system goes under the global symmetry, and how many of its copies had no room. */
+interface Repeats {
+  points: Pt[];
+  leftOut: number;
+}
+
 /**
  * Where a new system at (x, y) goes under `symmetry`: there first, then at each image a shape
  * could place a point at, inside the edge and clear of every other system by the gap.
@@ -110,7 +117,7 @@ function repeatedAt(
   symmetry: Symmetry,
   grid: SpatialGrid | null,
   { edge, gap }: PlacementBounds,
-): Pt[] {
+): Repeats {
   const [asked, ...images] = symmetricCopies([{ x, y }], symmetry, grid ?? undefined).points;
   const placed = [asked];
   for (const p of images) {
@@ -119,16 +126,24 @@ function repeatedAt(
     if (placed.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < gap)) continue;
     placed.push(p);
   }
-  return placed;
+  return { points: placed, leftOut: 1 + images.length - placed.length };
 }
 
-/** How many systems the global symmetry makes of one added at (x, y), itself included. */
-export function useRepeats(x: number, y: number): number {
+/** What the global symmetry makes of a system added at (x, y): how many, itself included. */
+export function useRepeats(x: number, y: number): { placed: number; leftOut: number } {
   const symmetry = useToolStore((s) => s.symmetry);
   const grid = useGalaxyStore((s) => s.grid);
   const capabilities = useFileSessionStore((s) => s.capabilities);
   const radius = useGalaxyStore((s) => s.galaxy?.galaxy_radius ?? 0);
-  return repeatedAt(x, y, symmetry, grid, placementBounds(capabilities, radius)).length;
+  const bounds = placementBounds(capabilities, radius);
+  const { points, leftOut } = repeatedAt(x, y, symmetry, grid, bounds);
+  return { placed: points.length, leftOut };
+}
+
+/** `repeatedAt` as the open document and the tools stand. */
+function repeatedNow(x: number, y: number): Repeats {
+  const { grid } = useGalaxyStore.getState();
+  return repeatedAt(x, y, useToolStore.getState().symmetry, grid, placementBoundsNow());
 }
 
 /**
@@ -145,18 +160,15 @@ function linksOfEach(points: readonly Pt[]): Pair[] {
 }
 
 /**
- * What adds a system of `pick` at a world point of the open save and at each of its images under
- * the global symmetry, each from its own roll of `seed`; null where it makes no copies.
+ * What adds a system of `pick` at each of `points`, a place and its images under the global
+ * symmetry, each from its own roll of `seed`; null for a place alone.
  */
 function repeatedAdd(
   seed: number,
-  x: number,
-  y: number,
+  points: readonly Pt[],
   pick: SystemPick,
   join: boolean,
 ): ipc.RandomSystems | null {
-  const { grid } = useGalaxyStore.getState();
-  const points = repeatedAt(x, y, useToolStore.getState().symmetry, grid, placementBoundsNow());
   if (points.length === 1) return null;
   const pairs = join ? linksOfEach(points) : [];
   const edit = msg("ops.added", { what: msg("counts.system", { n: points.length }) });
@@ -175,6 +187,35 @@ function rerollPick(starClass: string | null | undefined): SystemPick {
 /** What goes with an edit adding a system at a spot: the spot's refusal, and the system it adds selected. */
 function spot(x: number, y: number): EditShown {
   return { refusal: addSystemRefusalAt(x, y)?.reason ?? null, select: selectAdded(x, y) };
+}
+
+/**
+ * Adds a system of `pick` at a world point of the open save and its images under the global
+ * symmetry in one edit, by `alone` where it makes no copies, and says so when some had no room.
+ */
+async function addRepeated(
+  seed: number,
+  x: number,
+  y: number,
+  pick: SystemPick,
+  join: boolean,
+  alone: () => Promise<EditResult>,
+): Promise<boolean> {
+  let leftOut = 0;
+  const added = await runEdit(
+    () => {
+      const repeats = repeatedNow(x, y);
+      leftOut = repeats.leftOut;
+      const repeated = repeatedAdd(seed, repeats.points, pick, join);
+      return repeated === null ? alone() : ipc.addRandomSystems(repeated);
+    },
+    {
+      ...spot(x, y),
+      notice: () =>
+        leftOut === 0 ? null : t("fields.add_system.symmetry_left_out", { n: leftOut }),
+    },
+  );
+  return added !== null;
 }
 
 /** Adds a system at a world point, with the initializer it spawns from, and selects it. */
@@ -227,16 +268,9 @@ export async function addRolledSystemAt(
   pick: SystemPick,
   join: boolean,
 ): Promise<boolean> {
-  const added = await runEdit(
-    () => {
-      const repeated = repeatedAdd(seed, x, y, pick, join);
-      return repeated === null
-        ? ipc.addRandomSystem(seed, x, y, pick, linksAt(x, y, join))
-        : ipc.addRandomSystems(repeated);
-    },
-    spot(x, y),
+  return addRepeated(seed, x, y, pick, join, () =>
+    ipc.addRandomSystem(seed, x, y, pick, linksAt(x, y, join)),
   );
-  return added !== null;
 }
 
 /**
@@ -252,16 +286,9 @@ export async function addBuiltSystemAt(
   const seed = newSeed();
   const { layout, stars, starClass, planets } = built;
   const pick: SystemPick = { kind: "built", layout, stars, star_class: starClass, planets };
-  const added = await runEdit(
-    () => {
-      const repeated = repeatedAdd(seed, x, y, pick, join);
-      return repeated === null
-        ? ipc.addBuiltSystem(seed, x, y, built, linksAt(x, y, join))
-        : ipc.addRandomSystems(repeated);
-    },
-    spot(x, y),
+  return addRepeated(seed, x, y, pick, join, () =>
+    ipc.addBuiltSystem(seed, x, y, built, linksAt(x, y, join)),
   );
-  return added !== null;
 }
 
 /**

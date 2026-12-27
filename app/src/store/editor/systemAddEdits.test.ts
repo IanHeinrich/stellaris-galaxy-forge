@@ -186,9 +186,15 @@ describe("adding a system to a save under symmetry", () => {
         [-20, 50],
       ],
     ]);
+    expect(useFileSessionStore.getState().notice).toBe(
+      "2 copies are left out because they have no room.",
+    );
 
     useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
     await addRolledSystemAt(8, 4, 40, { kind: "random" }, false);
+    expect(useFileSessionStore.getState().notice).toBe(
+      "1 copy is left out because it has no room.",
+    );
     expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
     expect(addRandomSystem.mock.calls).toEqual([[8, 4, 40, { kind: "random" }, []]]);
   });

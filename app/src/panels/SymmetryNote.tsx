@@ -3,8 +3,8 @@ import { useT } from "../store/app/languageStore";
 import { useRepeats } from "../store/editor/systemAddEdits";
 
 /**
- * What the global symmetry does with a system added at `at`: how many it places in all, or that it leaves a
- * `special` one alone. Nothing where it makes no copies.
+ * What the global symmetry does with a system added at `at`: how many it places in all and how many
+ * have no room, or that it leaves a `special` one alone. Nothing where it makes no copies.
  */
 export function SymmetryNote({
   at,
@@ -16,13 +16,17 @@ export function SymmetryNote({
   className: string;
 }) {
   const t = useT();
-  const n = useRepeats(at.x, at.y);
-  if (n === 1) return null;
+  const { placed, leftOut } = useRepeats(at.x, at.y);
+  if (placed + leftOut === 1) return null;
+  if (special) return <div className={className}>{t("fields.add_system.symmetry_special")}</div>;
   return (
-    <div className={className}>
-      {special
-        ? t("fields.add_system.symmetry_special")
-        : t("fields.add_system.symmetry_adds", { n })}
-    </div>
+    <>
+      {placed > 1 && (
+        <div className={className}>{t("fields.add_system.symmetry_adds", { n: placed })}</div>
+      )}
+      {leftOut > 0 && (
+        <div className={className}>{t("fields.add_system.symmetry_left_out", { n: leftOut })}</div>
+      )}
+    </>
   );
 }
