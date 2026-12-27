@@ -14,7 +14,7 @@ import { gameStarSets, randomStarsCard } from "../../lib/multiStar";
 import { placesOf } from "../../lib/placedSystems";
 import { nodeName } from "../../lib/names";
 import { valueOf } from "../../lib/read";
-import { memberName, type SpecialEntry } from "../../lib/specialPicks";
+import { type SpecialEntry } from "../../lib/specialPicks";
 import { listed } from "../../lib/text";
 import { sampleGalaxy } from "../../map/still/SampleGalaxy";
 import { StillCanvas } from "../../map/still/StillCanvas";
@@ -27,7 +27,7 @@ import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { shownNow, useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { ReadLine } from "../ReadLine";
-import { BrowseFact, PickNotes } from "../specialPicker/PickNotes";
+import { BrowseFact, PickNotes, PickWarnings } from "../specialPicker/PickNotes";
 import { useNameFormats } from "../useBodyName";
 import { planetsText, specialFacts, useRandomPlanets } from "./rowFacts";
 
@@ -169,13 +169,14 @@ function SpecialFacts({
     summary,
     cluster ? { storyKept: cluster.story_kept } : entryName(entry),
     how === "built" ? { kind: "built", extras } : { kind: "script" },
-    { planets: named, storyAt: keeper && nodeName(keeper.name) },
+    { planets: named, storyAt: keeper && nodeName(keeper.name), layout: true },
   );
   // The star of one system stands under its name, and its planets by name once it is rolled.
   const said = new Set([t("edits.pick_card.star"), t("edits.pick_card.planets")]);
   return (
     <>
       {roll !== null && <ClusterRefusals roll={roll} />}
+      <PickWarnings card={card} />
       <div className="browse-facts">
         <BrowseFact label={t("edits.pick_card.planets")}>
           {named.length > 0
@@ -183,10 +184,10 @@ function SpecialFacts({
             : rolledPlanets(summary.planets, known?.length ?? null)}
         </BrowseFact>
         <Facts lines={card.lines.filter((line) => !said.has(line.label))} />
-        {roll !== null && (
+        {roll !== null && how === "built" && (
           <BrowseFact label={t("fields.special_picker.systems")}>
             {listed(
-              roll.members.map((m) => memberName(m, how)),
+              roll.members.map((m) => m.name),
               "comma",
             )}
           </BrowseFact>

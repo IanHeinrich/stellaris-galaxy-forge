@@ -93,7 +93,7 @@ export interface CardLine {
 /** What a pick's hover card says: what it can produce, then how this galaxy and save stand with it. */
 export interface PickCardCopy {
   lines: CardLine[];
-  /** A unique layout's closing line, in the warning colour once the galaxy has one; null for others. */
+  /** What the galaxy has of a layout, in the warning colour once it has all the game gives; null for others. */
   unique: { text: string; warn: boolean } | null;
   /** The warning that the save's own copy keeps the layout's event chain; null when it has no copy. */
   storyKept: string | null;
@@ -179,6 +179,27 @@ export interface PickKnown {
   planets?: readonly string[];
   /** The system that has the layout's event chain already, as the map names it. */
   storyAt?: string;
+  /** Whether the pick is a layout or a cluster, whose count says it is there; a star's is of its class. */
+  layout?: boolean;
+}
+
+/**
+ * What the galaxy has of a pick; null where there is nothing to say, or its event chain's line says
+ * it. The count of a pick with no limit speaks of it only for a `layout`.
+ */
+function galaxyNote(summary: PickSummary, layout: boolean): PickCardCopy["unique"] {
+  const here = summary.in_galaxy ?? 0;
+  const cap = summary.max_instances;
+  const kept = (summary.story_kept ?? null) !== null;
+  if (cap === null) {
+    if (!layout || here === 0 || kept) return null;
+    return { text: t("edits.pick_card.already_here", { here }), warn: true };
+  }
+  if (here >= cap)
+    return { text: t("edits.pick_card.unique_already", { n: cap, here }), warn: true };
+  if (here > 0) return { text: t("edits.pick_card.unique_so_far", { n: cap, here }), warn: false };
+  // Another layout's system can hold the story, so "not in this galaxy yet" would deny the line on it.
+  return kept ? null : { text: t("edits.pick_card.unique_none", { n: cap }), warn: false };
 }
 
 /**
@@ -190,7 +211,7 @@ export function pickCard(
   summary: PickSummary,
   name: string | ClusterName,
   how: LayoutAdd = BUILT_WITH_EXTRAS,
-  { planets = [], storyAt }: PickKnown = {},
+  { planets = [], storyAt, layout = false }: PickKnown = {},
 ): PickCardCopy {
   const lines: CardLine[] = [];
   const add = (label: string, text: string) => {
@@ -224,22 +245,8 @@ export function pickCard(
     );
   }
   if (summary.dlc) add(t("edits.pick_card.dlc"), summary.dlc.name);
-  const inGalaxy = summary.in_galaxy ?? 0;
-  const cap = summary.max_instances;
   const kept = (summary.story_kept ?? null) !== null;
-  // Another layout's system can hold the story, so "not in this galaxy yet" would deny the line under it.
-  const unique =
-    cap === null || (kept && inGalaxy === 0)
-      ? null
-      : inGalaxy >= cap
-        ? { text: t("edits.pick_card.unique_already", { n: cap, here: inGalaxy }), warn: true }
-        : {
-            text:
-              inGalaxy === 0
-                ? t("edits.pick_card.unique_none", { n: cap })
-                : t("edits.pick_card.unique_so_far", { n: cap, here: inGalaxy }),
-            warn: false,
-          };
+  const unique = galaxyNote(summary, layout);
   const storyKept = !kept
     ? null
     : storyAt !== undefined
@@ -274,7 +281,7 @@ export function specialMarks(
   how: LayoutAdd["kind"] = "built",
 ): SpecialMarks {
   return {
-    inGalaxy: (cap !== null && pick.in_galaxy >= cap) || (story_kept ?? null) !== null,
+    inGalaxy: pick.in_galaxy >= (cap ?? 1) || (story_kept ?? null) !== null,
     dlc: pick.dlc === null ? null : pick.dlc.met || how === "script" ? "tag" : "lock",
   };
 }

@@ -115,17 +115,31 @@ describe("a special layout's card", () => {
     const pick = { in_galaxy: 0, dlc: null };
     const marked = (over: Partial<PickSummary>) => {
       const summary = pickSummary(over);
-      const card = pickCard(summary, "Sol");
+      const card = pickCard(summary, "Sol", undefined, { layout: true });
       const said = card.unique?.warn === true || card.storyKept !== null;
       const { inGalaxy } = specialMarks({ ...pick, in_galaxy: over.in_galaxy ?? 0 }, summary);
       expect(inGalaxy).toBe(said);
       return inGalaxy;
     };
     expect(marked({})).toBe(false);
+    expect(marked({ in_galaxy: 1 })).toBe(true);
     expect(marked({ max_instances: 2, in_galaxy: 1 })).toBe(false);
     expect(marked({ max_instances: 1, in_galaxy: 1 })).toBe(true);
     expect(marked({ in_galaxy: 0, story_kept: { system: 5 } })).toBe(true);
     expect(marked({ max_instances: 1, in_galaxy: 0, story_kept: { system: 5 } })).toBe(true);
+  });
+
+  it("says a layout with no limit is in the galaxy, unless its event chain says so", () => {
+    const said = (over: Partial<PickSummary>) =>
+      pickCard(pickSummary(over), "Sol", undefined, { layout: true }).unique;
+    expect(said({ in_galaxy: 1 })).toEqual({
+      text: "Already in this galaxy (1). You can still place it.",
+      warn: true,
+    });
+    expect(said({ in_galaxy: 0 })).toBeNull();
+    expect(said({ in_galaxy: 1, story_kept: { system: 5 } })).toBeNull();
+    // A star's count is of every system with that star.
+    expect(pickCard(pickSummary({ in_galaxy: 117 }), "Class G Star").unique).toBeNull();
   });
 
   const feature = (name: string, every = true): Feature => ({ key: name, name, every });

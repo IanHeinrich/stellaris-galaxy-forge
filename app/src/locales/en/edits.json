@@ -77,6 +77,7 @@
   "edits.pick_card.comes_with": "Comes with",
   "edits.pick_card.comes_without": "Comes without",
   "edits.pick_card.dlc": "DLC",
+  "edits.pick_card.already_here": "Already in this galaxy ({here}). You can still place it.",
   "edits.pick_card.unique_already": {
     "one": "One per galaxy. Already in this galaxy ({here}). You can still place it.",
     "other": "Up to {n} per galaxy. Already in this galaxy ({here}). You can still place it."

@@ -110,9 +110,8 @@ They have these groups:
 
 Some rows have a tag:
 
-- "In this galaxy" means the galaxy already has that system and the game
-  normally places only one, or that another system there already has its
-  events. You can still add another.
+- "In this galaxy" means the galaxy already has that system, or that
+  another system there already has its events. You can still add another.
 - "DLC" is for a system that belongs to a DLC. Hover it to see which.
 - A lock means the save doesn't have the DLC the system belongs to. You
   can still add the system, but its events won't run.
