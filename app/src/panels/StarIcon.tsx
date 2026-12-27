@@ -1,5 +1,5 @@
 import type { StarClassView } from "../generated/StarClassView";
-import { useTextureUrl } from "./useTextureUrl";
+import { useFirstMakeable, useTextureUrl } from "./useTextureUrl";
 import "./panels.css";
 
 /** A star icon's side in pixels at `icon_scale` 1, and the most any scale may make it. */
@@ -18,6 +18,22 @@ function StarIcon({ view, size }: { view: StarClassView; size: { base: number; m
 /** The icon a star class picker's row shows for `view`. */
 export function StarRowIcon({ view }: { view: StarClassView }) {
   return <StarIcon view={view} size={ROW_ICON} />;
+}
+
+/**
+ * The row icon of the class `view`, or its star's `usual` one where the install has no picture of its
+ * own, or a plain star for neither.
+ */
+export function OneStarIcon({
+  view,
+  usual,
+}: {
+  view: StarClassView | undefined;
+  usual?: StarClassView;
+}) {
+  const looks = [view, usual].filter((look) => look !== undefined && look.placeholder !== true);
+  const look = looks[useFirstMakeable(looks.map((each) => each!.texture_key))];
+  return look === undefined ? <span className="muted">★</span> : <StarRowIcon view={look} />;
 }
 
 /** The icon a star class picker's button shows for `view`. */

@@ -26,7 +26,7 @@ export const PREF_KEYS = {
   specialExtras: "sgf.special.extras",
   specialJoin: "sgf.special.join",
   addSystemGroup: "sgf.addSystem.group",
-  starBuilderLast: "sgf.starBuilder.last",
+  starBuilderLast: "sgf.starBuilder.chosen",
   starBuilderNoPlanets: "sgf.starBuilder.noPlanets",
   nebulaRadius: "sgf.nebula.radius",
   /** Read only to carry a setting from before `laneDensity` over. */

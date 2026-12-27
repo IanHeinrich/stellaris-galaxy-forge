@@ -5,9 +5,9 @@ import { crisisVariantKeys } from "../../lib/details/starClass";
 import { gameStarSets, specialStars } from "../../lib/multiStar";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { StarRowIcon } from "../StarIcon";
+import { OneStarIcon } from "../StarIcon";
 import { useSingleStarClasses } from "../useSingleStarClasses";
-import { useFirstMakeable, useTextureUrl } from "../useTextureUrl";
+import { useTextureUrl } from "../useTextureUrl";
 
 /** The side of a system's stars as the icon draws them, in pixels. */
 const FOOTPRINT_PX = 34;
@@ -36,13 +36,6 @@ function ClusterStar({
       style={{ left: `calc(50% + ${x - px / 2}px)`, top: `calc(50% + ${y - px / 2}px)` }}
     />
   );
-}
-
-/** The icon of the class `view`, or its star's `usual` one where the install has no picture of its own. */
-function OneStar({ view, usual }: { view: StarClassView; usual: StarClassView | undefined }) {
-  const looks = [view, usual].filter((look) => look !== undefined && look.placeholder !== true);
-  const look = looks[useFirstMakeable(looks.map((each) => each!.texture_key))];
-  return look === undefined ? <span className="muted">★</span> : <StarRowIcon view={look} />;
 }
 
 /** The class a system of `entry` shows on the galaxy map, and its stars where there are several. */
@@ -88,7 +81,7 @@ export function StarsIcon({ view, stars }: { view: StarClassView | undefined; st
               size={diameter * FOOTPRINT_PX}
             />
           ))
-        : view && <OneStar view={view} usual={singles.get(view.planet_keys[0])} />}
+        : view && <OneStarIcon view={view} usual={singles.get(view.planet_keys[0])} />}
     </span>
   );
 }

@@ -109,9 +109,9 @@ the window is drawn from which slice.
   `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
   `pickers/starPickerStore.ts`. `pickers/shownSystems.ts` is the roll the first
   two show in their picture, made once the highlight rests, and their read of
-  the special systems.
-  `pickers/starBuilderStore.ts` keeps the stars of
-  a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
+  the special systems. `pickers/starBuilderStore.ts` keeps the choices of
+  a multi-star system and the roll of it shown, `pickers/restedRoll.ts` rolls a choice
+  once it has rested, and `galaxy/specialLinks.ts` the lanes a special system
   would take. `pickers/savedSystemsStore.ts` lists My systems for that window,
   `pickers/savedSystemActions.ts` is what the window does to one, and
   `pickers/saveSystemStore.ts` keeps the dialog that saves one.

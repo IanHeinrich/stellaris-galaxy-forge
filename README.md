@@ -82,7 +82,7 @@ to continue the same campaign.
 
 ![The Special list with Federation's End selected, showing its star, planets and what it comes without](docs/media/special-picker.png)
 
-![Build a binary or trinary: the four arrangements, a star for each slot and the game's trios](docs/media/star-builder.png)
+![Building a multi-star system: the number of stars, an arrangement and a star for each slot on the left, and the system they make on the right](docs/media/star-builder.png)
 
 ![The Height brush on a tilted map, raising one group of systems above the galaxy plane and sinking another below it](docs/media/heights.gif)
 

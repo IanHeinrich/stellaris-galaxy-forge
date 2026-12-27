@@ -17,7 +17,6 @@ import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { browseSlice, type BrowseState } from "./browseSlice";
 import { useSavedSystemsStore } from "./savedSystemsStore";
 import {
-  REST_MS,
   shownNow,
   shownRolls,
   specialRows,
@@ -25,7 +24,7 @@ import {
   type ShownSystems,
 } from "./shownSystems";
 
-export { REST_MS, shownNow };
+export { shownNow };
 
 /** The "Add a system" window, whose `highlighted` is a row's `entryKey`. */
 export interface AddSystemState extends BrowseState, ShownState {

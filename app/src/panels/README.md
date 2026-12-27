@@ -11,8 +11,8 @@ right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `savedSystems/` (My systems: the dialogs that save and rename one, and what the "Add a system"
 window says of them), `search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
 pick, which several browse dialogs show), `starBuilder/` (the choices and the
-result of the builder of a multi-star system) and `starPicker/` (every star class
-a shape can roll, in a browse dialog). A file more than one
+result of the builder of a multi-star system) and `starPicker/` ("Choose a star": every star a
+star slot or a shape can take, in a browse dialog). A file more than one
 folder uses sits at the root of `panels/`. `ScriptSnippet` there shows every
 piece of script text the app shows: the Initializer sections' groups and the
 Inspector's Source tab. `ChangeList` is the numbered list of edits in the Changes

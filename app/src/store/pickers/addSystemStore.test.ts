@@ -8,7 +8,8 @@ import { openWith } from "../../test/session";
 import { editResult, OPEN_RESULT } from "../fixture";
 import { useGameDataStore } from "../gameDataStore";
 import { armSession, resetStores } from "../storeFixture";
-import { REST_MS, useAddSystemStore } from "./addSystemStore";
+import { useAddSystemStore } from "./addSystemStore";
+import { REST_MS } from "./restedRoll";
 import { useInitializerBrowserStore } from "./initializerBrowserStore";
 
 const window = () => useAddSystemStore.getState();

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useGeneratorStore } from "../gameData/generatorStore";
+import { canEdit } from "../fileSessionStore";
 import { hasGameData, useGameDataStore } from "../gameDataStore";
 
 /** The stars the star picker lists. */
@@ -8,13 +9,15 @@ export type StarOffer =
   | { kind: "rolled" }
   /** These star classes. */
   | { kind: "classes"; keys: readonly string[] }
+  /** These star classes of several stars, each for the stars it has. */
+  | { kind: "sets"; keys: readonly string[] }
   /** These star bodies, by planet class. */
   | { kind: "types"; keys: readonly string[] };
 
 /** What the star picker picks for. */
 export type StarPicking =
-  /** One star of `offer`, which `onPick` takes by its key. */
-  | { kind: "one"; offer: StarOffer; onPick: (key: string) => void }
+  /** One star of `offer`, which `onPick` takes by its key; `use` names what it is picked for. */
+  | { kind: "one"; offer: StarOffer; onPick: (key: string) => void; use?: string }
   /** The stars a shape's mix rolls among. */
   | { kind: "mix" };
 
@@ -36,6 +39,13 @@ export interface StarPickerState {
   highlight(key: string | null): void;
 }
 
+/** Whether `picking` says what the galaxy holds of each star, which the generator's picks give for a save. */
+function readsPicks(picking: StarPicking): boolean {
+  if (picking.kind !== "one") return false;
+  const { kind } = picking.offer;
+  return kind === "rolled" || (kind === "types" && canEdit("added_systems"));
+}
+
 export const useStarPickerStore = create<StarPickerState>((set, get) => ({
   picking: null,
   query: "",
@@ -44,17 +54,14 @@ export const useStarPickerStore = create<StarPickerState>((set, get) => ({
   open(picking, highlighted = null) {
     set({ picking, highlighted, query: "", group: null });
     // An add changes what the galaxy holds.
-    if (picking.kind === "one" && picking.offer.kind === "rolled") {
-      useGeneratorStore.getState().refreshPicks();
-    }
+    if (readsPicks(picking)) useGeneratorStore.getState().refreshPicks();
   },
   close: () => set({ picking: null }),
   noteGameData() {
     const { picking, close } = get();
     if (picking === null) return;
     if (!hasGameData(useGameDataStore.getState())) close();
-    else if (picking.kind === "one" && picking.offer.kind === "rolled")
-      useGeneratorStore.getState().refreshPicks();
+    else if (readsPicks(picking)) useGeneratorStore.getState().refreshPicks();
   },
   setQuery: (query) => set({ query }),
   setGroup: (group) => set({ group }),

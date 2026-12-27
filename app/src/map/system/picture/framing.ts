@@ -1,4 +1,6 @@
+import type { Bounds } from "../../../generated/Bounds";
 import { WORMHOLE_RADIUS } from "../../../lib/details/discs";
+import type { Pt } from "../../../lib/geometry/pt";
 import type { SceneBody } from "../bodies";
 import { fitScale } from "../camera";
 import type { SystemContext } from "../context";
@@ -12,30 +14,64 @@ import {
   leastDisc,
   shownModel,
 } from "../geometry";
+import { lightReach } from "../layers/starLight";
 
 /** What is kept clear round the system in its picture, in pixels. */
-const EDGE_PX = 6;
+export const EDGE_PX = 6;
 /** What is kept clear between two bodies that would touch at the least size the system view draws, in pixels. */
 const GAP_PX = 2;
 
+/** A round thing drawn, in save units. */
+interface Drawn {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+/** The box round everything drawn, in save units. */
+interface Box {
+  across: Bounds;
+  down: Bounds;
+}
+
 /**
- * How far from the centre anything of `ctx` is drawn at camera scale `scale`, in save units. A model
- * larger than the system, such as a cloud round it, counts no further than the system view fits.
+ * The box round everything of `ctx` drawn at camera scale `scale`. A model larger than the system,
+ * such as a cloud round it, counts no further than the system view fits. A star counts to the end
+ * of its light, so none is cut off.
  */
-function drawnReach(ctx: SystemContext, scale: number): number {
-  const reach = Math.max(
-    ...ctx.bodies.map(
-      ({ placement: { x, y, disc }, look }) => Math.hypot(x, y) + drawnDisc(disc, scale, look),
-    ),
-    ...drawnRings(ctx.layout, 1 / scale).map(({ cx, cy, radius }) => Math.hypot(cx, cy) + radius),
-    ...ctx.belts.map((belt) => belt.outer),
-    ...ctx.wormholes.map(({ x, y }) => Math.hypot(x, y) + WORMHOLE_RADIUS),
-    ...ctx.structures.map((structure) => {
-      const { x, y } = drawnPoint(structure, scale);
-      return Math.hypot(x, y) + (shownModel(structure, scale)?.radius ?? 0);
-    }),
-  );
-  return reach > 0 ? Math.min(reach, ctx.viewRadius) : ctx.viewRadius;
+function drawnBox(ctx: SystemContext, scale: number): Box {
+  const drawn: Drawn[] = [
+    ...ctx.bodies.map(({ placement: { x, y, disc }, look }) => ({
+      x,
+      y,
+      radius: drawnDisc(disc, scale, look),
+    })),
+    ...drawnRings(ctx.layout, 1 / scale).map(({ cx: x, cy: y, radius }) => ({ x, y, radius })),
+    ...ctx.belts.map(({ outer: radius }) => ({ x: 0, y: 0, radius })),
+    ...ctx.wormholes.map(({ x, y }) => ({ x, y, radius: WORMHOLE_RADIUS })),
+    ...ctx.structures.map((structure) => ({
+      ...drawnPoint(structure, scale),
+      radius: shownModel(structure, scale)?.radius ?? 0,
+    })),
+  ];
+  const lights: Drawn[] = ctx.bodies
+    .filter(({ placement }) => placement.star)
+    .map(({ placement: { x, y, disc }, look }) => ({
+      x,
+      y,
+      radius: lightReach(look.flare, look.blackHole) * drawnDisc(disc, scale, look),
+    }));
+  const whole = { x: 0, y: 0, radius: ctx.viewRadius };
+  const ends = (discs: readonly Drawn[], at: "x" | "y", most: number): Bounds => ({
+    min: Math.max(-most, Math.min(...discs.map((disc) => disc[at] - disc.radius))),
+    max: Math.min(most, Math.max(...discs.map((disc) => disc[at] + disc.radius))),
+  });
+  const span = (at: "x" | "y"): Bounds => {
+    const things = ends(drawn.length > 0 ? drawn : [whole], at, ctx.viewRadius);
+    const light = ends(lights, at, Infinity);
+    return { min: Math.min(things.min, light.min), max: Math.max(things.max, light.max) };
+  };
+  return { across: span("x"), down: span("y") };
 }
 
 /**
@@ -77,17 +113,24 @@ function keptApart(ctx: SystemContext, scale: number): SceneBody[] {
   });
 }
 
+const middle = ({ min, max }: Bounds) => (min + max) / 2;
+const length = ({ min, max }: Bounds) => Math.max(max - min, 2);
+
 /**
- * `ctx` as its picture of `width` by `height` shows it, and the camera scale that brings what it
- * draws to the edges: the bodies in true proportion, without the dashed border far outside them.
+ * `ctx` as its picture of `width` by `height` shows it, with the camera that brings what it draws
+ * to the edges, the point it looks at and its scale: the bodies in true proportion, without the
+ * dashed border far outside them.
  */
 export function framed(
   ctx: SystemContext,
   width: number,
   height: number,
-): { ctx: SystemContext; scale: number } {
-  const reach = drawnReach(ctx, fitScale(ctx.viewRadius, width, height));
-  const scale = fitScale(reach, width - 2 * EDGE_PX, height - 2 * EDGE_PX);
+): { ctx: SystemContext; centre: Pt; scale: number } {
+  const { across, down } = drawnBox(ctx, fitScale(ctx.viewRadius, width, height));
+  const scale = Math.min(
+    (width - 2 * EDGE_PX) / length(across),
+    (height - 2 * EDGE_PX) / length(down),
+  );
   const bodies = keptApart(ctx, scale);
   return {
     ctx: {
@@ -96,6 +139,7 @@ export function framed(
       bodies,
       bodyById: new Map(bodies.map((body) => [body.placement.id, body])),
     },
+    centre: { x: middle(across), y: middle(down) },
     scale,
   };
 }

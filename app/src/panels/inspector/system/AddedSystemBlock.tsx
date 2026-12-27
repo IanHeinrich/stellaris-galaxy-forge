@@ -8,7 +8,8 @@ import {
 } from "../../../lib/addSystem";
 import { isStarBody, singleStarClasses } from "../../../lib/details/starBody";
 import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
-import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
+import { arrangementNames } from "../../../lib/arrangements";
+import { arrangementOf, fitSlots } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
@@ -122,9 +123,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
       rebuild(layout, stars, built ? override : null);
     }
   };
+  const called = arrangementNames(arrangements ?? []);
   const arrangementItems: IconPickerItem[] = [
     { key: ONE_STAR, label: t("system.added.one_star") },
-    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: shapeName(a.shape) })),
+    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: called.get(a.layout) ?? "" })),
   ];
 
   const icon = (key: string, Icon: typeof StarRowIcon) => {
@@ -172,7 +174,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             disabledReason={builtReason}
             current={
               built
-                ? { key: built.layout, label: built.name }
+                ? { key: built.layout, label: called.get(built.layout) ?? built.name }
                 : { key: ONE_STAR, label: t("system.added.one_star") }
             }
             items={arrangementItems}

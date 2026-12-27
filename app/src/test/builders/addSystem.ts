@@ -89,6 +89,7 @@ export function arrangement(
   share: number,
   over: Partial<Arrangement> = {},
 ): Arrangement {
+  const distant = (i: number) => over.shape === "distant_companion" && i === stars - 1;
   return {
     layout,
     stars,
@@ -99,10 +100,10 @@ export function arrangement(
     planets: { min: 3, max: 11 },
     diagram: {
       stars: Array.from({ length: stars }, (_, i) => ({
-        x: i * 10 - 10,
+        x: distant(i) ? 120 : i * 10 - 10,
         y: 0,
-        orbit: 10,
-        distant: false,
+        orbit: distant(i) ? 120 : 10,
+        distant: distant(i),
       })),
     },
     ...over,

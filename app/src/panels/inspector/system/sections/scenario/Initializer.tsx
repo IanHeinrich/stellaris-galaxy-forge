@@ -71,7 +71,7 @@ function StarRow({ entry }: { entry: InitializerView }) {
   const texture = entry.class === null ? undefined : starClasses.get(entry.class)?.texture_key;
   return (
     <div className="ins-prow static wide">
-      <Icon className="pi ghost" keys={texture ? [texture] : []} glyph="★" />
+      <Icon className="pi ghost star-art" keys={texture ? [texture] : []} glyph="★" />
       <span>
         <span className="l1">{starClassLabel(entry.class, names)}</span>
         <span className="l2">{t("system.initializer_spawn.star")}</span>

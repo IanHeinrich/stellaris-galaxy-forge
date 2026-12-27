@@ -11,9 +11,7 @@ import { useGalaxyStore } from "../galaxyStore";
 import { loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
 import { heldRead } from "./heldRead";
-
-/** How long a choice rests before its system is rolled, so a held arrow rolls none on its way. */
-export const REST_MS = 100;
+import { restedRoll } from "./restedRoll";
 
 /** The systems a row would add, as they would stand once added. */
 export interface ShownSystems {
@@ -87,29 +85,10 @@ export function shownRolls(
   set: (state: Partial<ShownState>) => void,
   now: () => ShownSystems | null,
 ): ShownRolls {
-  const rolls = latest();
   /** What the player asked for last. */
   const wanted = latest();
-  let resting: ReturnType<typeof setTimeout> | undefined;
-  /** The roll last asked for, until it has landed. */
-  let rolling: { token: number; landed: Promise<void> } | null = null;
 
-  function overtake() {
-    clearTimeout(resting);
-    rolls.next();
-  }
-
-  function roll(): Promise<void> {
-    overtake();
-    const token = rolls.current();
-    const landed = rollAs(token).finally(() => {
-      if (rolling?.token === token) rolling = null;
-    });
-    rolling = { token, landed };
-    return landed;
-  }
-
-  async function rollAs(token: number) {
+  const rolls = restedRoll(async (current) => {
     const asked = ask();
     if (asked === null) return;
     const { key, placing, point, seed, extras } = asked;
@@ -119,7 +98,7 @@ export function shownRolls(
     try {
       if (placing.kind === "cluster") {
         cluster = await ipc.rollSpecialCluster(seed, x, y, placing.cluster);
-        if (!rolls.is(token)) return;
+        if (!current()) return;
         set({ roll: cluster });
         if (clusterRefusal(cluster) !== null) {
           set({ shown: null });
@@ -130,7 +109,7 @@ export function shownRolls(
         placing.kind === "saved"
           ? await ipc.showSavedSystem(placing.id, x, y)
           : await ipc.showNewSystems(seed, x, y, placing, extras);
-      if (!rolls.is(token)) return;
+      if (!current()) return;
       set({ shown: { key, seed, extras, gameData, cluster, systems }, failed: null });
       const names = systems.flatMap(({ node, details }) => [
         ...(node.name.literal ? [] : [node.name.key]),
@@ -138,37 +117,31 @@ export function shownRolls(
       ]);
       void useGameDataStore.getState().fetchNames(names);
     } catch (e) {
-      if (!rolls.is(token)) return;
+      if (!current()) return;
       set({ shown: null, failed: ipc.errorMessage(e) });
     }
-  }
-
-  /** Waits for the roll asked for now. */
-  async function land() {
-    if (rolling === null || !rolls.is(rolling.token)) void roll();
-    while (rolling !== null && rolls.is(rolling.token)) await rolling.landed;
-  }
+  });
 
   return {
     drop() {
       wanted.next();
-      overtake();
+      rolls.drop();
     },
-    roll,
+    roll: rolls.now,
     again() {
       wanted.next();
-      return roll();
+      return rolls.now();
     },
     rest() {
       wanted.next();
-      overtake();
+      rolls.drop();
       set({ roll: null, failed: null });
-      if (ask() !== null) resting = setTimeout(() => void roll(), REST_MS);
+      if (ask() !== null) rolls.rest();
     },
     async landed() {
       const want = wanted.next();
       // A press right after this one is heard before the check, and takes over.
-      await (now() === null ? land() : undefined);
+      await (now() === null ? rolls.land() : undefined);
       return wanted.is(want) ? now() : null;
     },
   };

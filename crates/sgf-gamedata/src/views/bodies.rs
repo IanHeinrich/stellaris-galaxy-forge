@@ -276,7 +276,7 @@ impl GameData {
     /// sphere (an asteroid, a habitat, a ring world segment, a class drawn from its icon or in
     /// pieces), for a class drawn at a fixed scale, and for one that names no `entity_scale` or
     /// no model the install defines.
-    fn disc_scale(&self, class: &PlanetClassDef) -> Option<f64> {
+    pub(crate) fn disc_scale(&self, class: &PlanetClassDef) -> Option<f64> {
         let not_a_sphere = class.asteroid
             || class.habitat
             || class.ringworld

@@ -75,6 +75,7 @@ mod model_sprites_install;
 mod model_sprites_surfaces;
 mod model_thumbnails;
 mod multi_star;
+mod multi_star_apart;
 mod multi_star_builder;
 mod naming;
 mod orbitals;
