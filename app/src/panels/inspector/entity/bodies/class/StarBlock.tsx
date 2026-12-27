@@ -16,6 +16,7 @@ import { useNamed } from "../../../../useNamed";
 import { PlanetLandscapeField } from "./PlanetLandscapeField";
 import { SizeField } from "./SizeField";
 import { useShortStarItems } from "../../../../starPicker/useMoreStars";
+import { useShortStarNames } from "../../../../starPicker/useShortStarNames";
 import { useSingleStarClasses } from "../../../../useSingleStarClasses";
 
 /**
@@ -40,7 +41,8 @@ function StarTypeField({
   const read = useDetailsStore((s) => s.details.get(system.id));
   const fresh = currentStarBodies(read, stale, planetClasses, starClasses);
   const choices = starTypeChoices(planet.class, planetClasses);
-  const label = useNamed([planet.class, ...choices]);
+  const named = useNamed([planet.class, ...choices]);
+  const label = useShortStarNames([planet.class, ...choices], named);
 
   const icon = (key: string, Icon: typeof StarRowIcon) => {
     const view = singles.get(key);
@@ -48,11 +50,13 @@ function StarTypeField({
   };
   const items: IconPickerItem[] = starTypeRows(choices, label).map((row) => ({
     ...row,
+    fullLabel: named(row.key),
     icon: icon(row.key, StarRowIcon),
   }));
   const current: IconPickerItem = {
     key: planet.class,
     label: label(planet.class),
+    fullLabel: named(planet.class),
     icon: icon(planet.class, StarTriggerIcon),
   };
   const pick = (key: string) => {

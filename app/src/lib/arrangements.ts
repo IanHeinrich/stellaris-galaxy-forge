@@ -1,11 +1,8 @@
 /** The builder's arrangements: how many stars they have, their names, and the stars they start with. */
 import type { Arrangement } from "../generated/Arrangement";
 import type { LayoutDiagram } from "../generated/LayoutDiagram";
-import type { PlacedSystem } from "../generated/PlacedSystem";
-import type { PlanetClassView } from "../generated/PlanetClassView";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
-import { discRadius, type BodyScales } from "./details/discs";
 import { isOrdinaryStarBody, singleStarClasses } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
 import { slotsFor } from "./multiStar";
@@ -122,25 +119,4 @@ export function builderSlots(
   const kept = stars.filter((star) => offered.has(star)).slice(0, count);
   const fresh = ordinary.filter((star) => !kept.includes(star));
   return slotsFor([...kept, ...fresh], count, kept[0] ?? starTypes[0]?.key);
-}
-
-/** Whether two stars of `system` overlap, as the system view draws them. */
-export function starsTouch(
-  system: PlacedSystem,
-  planetClasses: ReadonlyMap<string, PlanetClassView>,
-  scales: BodyScales,
-): boolean {
-  const discs = system.details.planets.flatMap(({ role, class: key, size, layout }) =>
-    (role === "primary" || role === "star") && layout?.at
-      ? [
-          {
-            at: layout.at,
-            r: discRadius(size, { star: true, view: planetClasses.get(key), scales }),
-          },
-        ]
-      : [],
-  );
-  return discs.some((a, i) =>
-    discs.slice(0, i).some((b) => Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) < a.r + b.r),
-  );
 }

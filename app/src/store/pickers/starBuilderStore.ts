@@ -5,13 +5,13 @@ import type { PlacedSystem } from "../../generated/PlacedSystem";
 import type { StarClassView } from "../../generated/StarClassView";
 import type { StarType } from "../../generated/StarType";
 import type { SystemPick } from "../../generated/SystemPick";
-import { builderSlots, ordinaryStars, starsTouch } from "../../lib/arrangements";
+import { builderSlots, ordinaryStars } from "../../lib/arrangements";
 import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import { arrangementOf, arrangementsOf, fitSlots } from "../../lib/multiStar";
 import { newSeed } from "../../lib/random";
 import { valueOf } from "../../lib/read";
-import { bodyScalesOf, hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
+import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, prefField } from "../app/prefs";
@@ -40,9 +40,6 @@ const LAST = prefField<LastBuilt | null>(
   (value): value is LastBuilt | null => value === null || isLastBuilt(value),
 );
 const NO_PLANETS = prefField(PREF_KEYS.starBuilderNoPlanets, false, isBoolean);
-
-/** How many seeds are tried for a system whose stars don't overlap, as the game's own can. */
-const TRIES = 8;
 
 /** The system the builder would add, as it would stand once added. */
 export interface ShownBuild {
@@ -197,32 +194,20 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
     rolls.rest();
   }
 
-  /**
-   * Rolls what is chosen at the point. A pair can be rolled one over the other, as in the game, so
-   * such a roll is passed over for another seed's, which is then the one placed.
-   */
+  /** Rolls what is chosen at the point. */
   async function roll(asked: () => boolean) {
-    const { point } = get();
+    const { point, seed } = get();
     const pick = pickOf(get());
     if (point === null || pick === null) return;
     const gameData = loadedNow();
-    let { seed } = get();
     try {
-      for (let left = TRIES - 1; ; left--) {
-        const placing = { kind: "system", pick } as const;
-        const [system] = await ipc.showNewSystems(seed, point.x, point.y, placing, false);
-        if (!asked()) return;
-        const data = useGameDataStore.getState();
-        if (left > 0 && starsTouch(system, data.planetClasses, bodyScalesOf(data))) {
-          seed = newSeed();
-          continue;
-        }
-        set({ seed, shown: { key: JSON.stringify(pick), seed, gameData, system }, failed: null });
-        const { node, details } = system;
-        const named = node.name.literal ? [] : [node.name.key];
-        void data.fetchNames([...named, ...detailNameKeys(details)]);
-        return;
-      }
+      const placing = { kind: "system", pick } as const;
+      const [system] = await ipc.showNewSystems(seed, point.x, point.y, placing, false);
+      if (!asked()) return;
+      set({ shown: { key: JSON.stringify(pick), seed, gameData, system }, failed: null });
+      const { node, details } = system;
+      const named = node.name.literal ? [] : [node.name.key];
+      void useGameDataStore.getState().fetchNames([...named, ...detailNameKeys(details)]);
     } catch (e) {
       if (asked()) set({ shown: null, failed: ipc.errorMessage(e) });
     }

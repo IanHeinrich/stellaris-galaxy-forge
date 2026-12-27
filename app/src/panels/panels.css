@@ -278,6 +278,11 @@
   border-color: var(--accent);
 }
 
+/* Greyed, a field blends within itself, so the star art in it needs a ground there to add to. */
+.icon-picker-trigger.edit-field:disabled {
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+}
+
 .icon-picker-trigger.edit-field .icon-picker-caret {
   margin-left: 2px;
   color: var(--accent);

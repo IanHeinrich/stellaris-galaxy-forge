@@ -4,7 +4,6 @@ import { ready } from "../../lib/read";
 import {
   arrangement,
   placedNode,
-  saveBody,
   starClassesOf,
   starType,
   systemDetails,
@@ -21,16 +20,9 @@ import { useStarBuilderStore } from "./starBuilderStore";
 const PAIR = arrangement("binary_1", 2, "Close pair", 1);
 const TRIO = arrangement("trinary_1", 3, "Close trio", 1);
 const builder = () => useStarBuilderStore.getState();
-/** A system of two stars `apart` from each other. */
-const system = (id: number, apart = 100): PlacedSystem => ({
+const system = (id: number): PlacedSystem => ({
   node: placedNode(id, -50, -20),
-  details: systemDetails({
-    id,
-    planets: [
-      saveBody(1, "pc_g_star", [0, 0], 0, 20),
-      saveBody(2, "pc_m_star", [apart, 0], apart, 20),
-    ],
-  }),
+  details: systemDetails({ id }),
   roll: null,
 });
 const rolled = () => mockedIpc.showNewSystems.mock.calls.map(([seed]) => seed);
@@ -102,25 +94,6 @@ describe("the builder's system", () => {
     expect(rolled()).toHaveLength(2);
     await builder().place();
     expect(mockedIpc.addBuiltSystem.mock.calls[0][0]).toBe(second);
-  });
-
-  it("is rolled again while its stars overlap, and placed from the seed that parted them", async () => {
-    mockedIpc.showNewSystems
-      .mockResolvedValueOnce([system(6, 1)])
-      .mockResolvedValueOnce([system(7, 1)])
-      .mockResolvedValueOnce([system(8)]);
-    await rest();
-    expect(new Set(rolled()).size).toBe(3);
-    expect(builder().shown?.system).toEqual(system(8));
-    await builder().place();
-    expect(mockedIpc.addBuiltSystem.mock.calls[0][0]).toBe(rolled()[2]);
-  });
-
-  it("is shown with its stars overlapping where no seed parts them", async () => {
-    mockedIpc.showNewSystems.mockResolvedValue([system(6, 1)]);
-    await rest();
-    expect(rolled()).toHaveLength(8);
-    expect(builder().shown).toMatchObject({ seed: rolled()[7], system: system(6, 1) });
   });
 
   it("stays until the next is here, and a roll that answers late is dropped", async () => {

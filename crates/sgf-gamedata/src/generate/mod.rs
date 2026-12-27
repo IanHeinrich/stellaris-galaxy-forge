@@ -22,6 +22,7 @@ use choose::roll_star;
 use roller::Roller;
 use walker::Planets;
 
+mod apart;
 mod bodies;
 pub mod body_effects;
 mod choose;
@@ -245,7 +246,7 @@ fn draw_among(
 /// else the one [`file_star_class`] files the stars under. Without `built.planets` it holds its
 /// stars alone; with them, each star keeps as many of its planets as its own class's range draws
 /// and draws their classes at that class's odds. Each star rolls its deposits as its
-/// own class. Refused for a layout that is not plain, a count of stars other than its star blocks, and as [`file_star_class`] refuses.
+/// own class. No star stands over another where another roll from `seed` parts them. Refused for a layout that is not plain, a count of stars other than its star blocks, and as [`file_star_class`] refuses.
 pub fn generate_built(
     gd: &GameData,
     seed: u64,
@@ -270,15 +271,17 @@ pub fn generate_built(
         });
     }
     let filed = file_star_class(gd, &built.stars, built.star_class.as_deref())?;
-    let draw = Draw {
-        seed,
-        star_class: Some(&filed.class),
-        stars: Some(&built.stars),
-        stars_only: !built.planets,
-        abundance,
-        save: None,
-    };
-    let add = build(gd, init, Rng::new(seed), &draw, name, at)?;
+    let add = apart::apart(gd, seed, |seed| {
+        let draw = Draw {
+            seed,
+            star_class: Some(&filed.class),
+            stars: Some(&built.stars),
+            stars_only: !built.planets,
+            abundance,
+            save: None,
+        };
+        build(gd, init, Rng::new(seed), &draw, name, at)
+    })?;
     Ok((add, filed))
 }
 

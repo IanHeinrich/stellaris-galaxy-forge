@@ -71,7 +71,9 @@ describe("a save star body's page", () => {
     expect(html).toContain('<span class="name">Alpha</span>');
     expect(html).toContain("#101");
     expect(html).toContain('<span class="edit-label">Star type</span>');
+    // Shown by the short name that "Choose a star" lists it by.
     expect(html).toContain('aria-label="Star type: Class A Star"');
+    expect(html).toContain('<span class="icon-picker-label">A Star</span>');
     expect(html.match(PICKER)?.[0]).not.toContain("disabled");
     expect(html).toContain('<span class="edit-label">Size</span>');
     expect(html).toMatch(/<input type="number"[^>]*aria-label="Size"[^>]*value="30"/);

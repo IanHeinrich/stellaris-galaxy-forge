@@ -163,7 +163,7 @@ describe("the builder", () => {
 
     builder().setLayout(COMPANION.layout);
     expect(slots().slice(0, 2)).toEqual(["pc_black_hole", "pc_m_star"]);
-    expect(JSON.parse(stored.get("sgf.starBuilder.last") ?? "null")).toEqual({
+    expect(JSON.parse(stored.get("sgf.starBuilder.chosen") ?? "null")).toEqual({
       layout: COMPANION.layout,
       stars: ["pc_black_hole", "pc_m_star", "pc_k_star"],
     });

@@ -1,4 +1,4 @@
-import type { Renderer } from "pixi.js";
+import { Sprite, type Renderer } from "pixi.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
@@ -9,11 +9,13 @@ vi.mock("../layers/textures", async (actual) => ({
 
 import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
-import { bodyScalesOf, useGameDataStore } from "../../../store/gameDataStore";
+import { VANILLA_BODY_SCALES } from "../../../lib/details/discs";
+import { useGameDataStore } from "../../../store/gameDataStore";
 import { resetStores } from "../../../store/storeFixture";
 import { placedNode, saveBody, systemDetails } from "../../../test/builders";
 import { sources } from "../contextFixture";
-import { blankSceneTextures, stubTextMeasurement } from "../drawFixture";
+import { blankSceneTextures, stubTextMeasurement, viewport } from "../drawFixture";
+import { BodiesLayer } from "../layers/BodiesLayer";
 import { hazy } from "../layers/bodiesFixture";
 import { drawnDisc, drawnHaze } from "../geometry";
 import { framed } from "./framing";
@@ -83,17 +85,42 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
-it("shows one star large, with its light inside the picture's edge", () => {
-  const { planetClasses, summary } = useGameDataStore.getState();
-  const lone = (planetClass: string, starClass: string) => {
-    const star = { planetClass, starClass, view: planetClasses.get(planetClass) };
-    const picture = framed(pictured(starAlone(star, bodyScalesOf({ summary }))), 300, 300);
-    const [{ placement, look }] = picture.ctx.bodies;
-    expect(picture.ctx.bodies).toHaveLength(1);
-    return drawnDisc(placement.disc, picture.scale, look) * picture.scale;
+/** How far from the middle each star's own light is drawn in the picture of `system`, in pixels. */
+const lightIn = (placed: PlacedSystem) => {
+  const { ctx, scale } = framed(pictured(placed), 300, 300);
+  const layer = new BodiesLayer(blankSceneTextures());
+  layer.rebuild(ctx);
+  viewport(layer, scale);
+  const ends = layer.container.children.map((holder) =>
+    Math.max(
+      ...holder.children
+        .filter((part) => part instanceof Sprite)
+        .map((part) => Math.hypot(part.x, part.y) + Math.max(part.width, part.height) / 2),
+    ),
+  );
+  layer.destroy();
+  return ctx.bodies.map(({ placement: { x, y } }, i) => (Math.hypot(x, y) + ends[i]) * scale);
+};
+const lone = (planetClass: string, starClass: string) =>
+  starAlone({ planetClass, starClass, view: undefined }, VANILLA_BODY_SCALES);
+
+it.each([
+  ["pc_g_star", "sc_g"],
+  ["pc_black_hole", "sc_black_hole"],
+  ["pc_pulsar", "sc_pulsar"],
+  ["pc_neutron_star", "sc_neutron_star"],
+])("shows %s alone with all of its light, out to the picture's edge", (planetClass, starClass) => {
+  const [light] = lightIn(lone(planetClass, starClass));
+  expect(light).toBeCloseTo(144);
+});
+
+it("keeps the light of a star far out in the picture", () => {
+  const pulsar = {
+    ...saveBody(2, "pc_pulsar", [200, 0], 200, 20, SUN),
+    star_class: "sc_pulsar",
   };
-  expect(lone("pc_g_star", "sc_g")).toBeCloseTo(144 / 1.7);
-  expect(lone("pc_pulsar", "sc_pulsar")).toBeCloseTo(144 / 3);
+  const [, light] = lightIn(system(SUN, pulsar));
+  expect(light).toBeLessThanOrEqual(144.001);
 });
 
 it("keeps its layers between pictures, and draws each once", () => {

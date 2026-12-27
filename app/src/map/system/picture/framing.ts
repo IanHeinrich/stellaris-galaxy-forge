@@ -12,6 +12,7 @@ import {
   leastDisc,
   shownModel,
 } from "../geometry";
+import { lightReach } from "../layers/starLight";
 
 /** What is kept clear round the system in its picture, in pixels. */
 const EDGE_PX = 6;
@@ -19,27 +20,15 @@ const EDGE_PX = 6;
 const GAP_PX = 2;
 
 /**
- * How far a star's own light is kept in view, in disc radii: a pulsar's beams and a neutron star's
- * jets reach further than the glow of any other.
- */
-const LIGHT_REACH = 1.7;
-const FLARE_REACH = 3;
-
-function lightReach({ placement: { star }, look }: SceneBody): number {
-  if (!star) return 1;
-  return look.flare === null ? LIGHT_REACH : FLARE_REACH;
-}
-
-/**
  * How far from the centre anything of `ctx` is drawn at camera scale `scale`, in save units. A model
- * larger than the system, such as a cloud round it, counts no further than the system view fits.
+ * larger than the system, such as a cloud round it, counts no further than the system view fits. A
+ * star counts to the end of its light, so none is cut off.
  */
 function drawnReach(ctx: SystemContext, scale: number): number {
   const reach = Math.max(
-    ...ctx.bodies.map((body) => {
-      const { x, y, disc } = body.placement;
-      return Math.hypot(x, y) + lightReach(body) * drawnDisc(disc, scale, body.look);
-    }),
+    ...ctx.bodies.map(
+      ({ placement: { x, y, disc }, look }) => Math.hypot(x, y) + drawnDisc(disc, scale, look),
+    ),
     ...drawnRings(ctx.layout, 1 / scale).map(({ cx, cy, radius }) => Math.hypot(cx, cy) + radius),
     ...ctx.belts.map((belt) => belt.outer),
     ...ctx.wormholes.map(({ x, y }) => Math.hypot(x, y) + WORMHOLE_RADIUS),
@@ -48,7 +37,16 @@ function drawnReach(ctx: SystemContext, scale: number): number {
       return Math.hypot(x, y) + (shownModel(structure, scale)?.radius ?? 0);
     }),
   );
-  return reach > 0 ? Math.min(reach, ctx.viewRadius) : ctx.viewRadius;
+  const light = Math.max(
+    0,
+    ...ctx.bodies
+      .filter(({ placement }) => placement.star)
+      .map(({ placement: { x, y, disc }, look }) => {
+        const reach = lightReach(look.flare, look.blackHole);
+        return Math.hypot(x, y) + reach * drawnDisc(disc, scale, look);
+      }),
+  );
+  return Math.max(light, reach > 0 ? Math.min(reach, ctx.viewRadius) : ctx.viewRadius);
 }
 
 /**

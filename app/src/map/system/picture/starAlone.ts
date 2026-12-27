@@ -1,7 +1,9 @@
 import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import { discRadius, type BodyScales } from "../../../lib/details/discs";
+import { starFlare } from "../../../lib/visual/starGlyphs";
 import { keptMount } from "../../still/stillRenderer";
+import { lightReach } from "../layers/starLight";
 import { SystemPicture } from "./SystemPicture";
 
 /** The disc radius the star is given, in save units: well past the least the system view draws. */
@@ -100,6 +102,14 @@ export function starAlone(star: LoneStar, scales: BodyScales): PlacedSystem {
     },
     roll: null,
   };
+}
+
+/** The disc radii a close-up keeps in view to each side; a longer light fades out before its end. */
+const CLOSE_UP = 4;
+
+/** How many times larger than its whole light `star` is shown, so one with long jets isn't a dot. */
+export function closeUp({ starClass }: LoneStar): number {
+  return Math.max(1, lightReach(starFlare(starClass)) / CLOSE_UP);
 }
 
 /** The picture of one star, with layers of its own so that it takes no other window's picture. */

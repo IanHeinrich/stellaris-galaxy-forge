@@ -49,12 +49,26 @@
   white-space: nowrap;
 }
 
-/* The still's ground is darker than the window, so only the star's light shows on it. */
+/* The still's ground is darker than the window, so only the star's light shows on it, and a light
+   longer than the picture fades out towards the edges. */
 .star-picker-picture {
-  display: block;
+  --fade: transparent, #000 15%, #000 85%, transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: clamp(140px, 100vh - 480px, 260px);
+  overflow: hidden;
   mix-blend-mode: lighten;
+  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+  mask-composite: intersect;
+}
+
+.star-picker-picture > canvas {
+  flex: none;
+  width: calc(100% * var(--closer));
+  height: calc(100% * var(--closer));
 }
 
 .star-picker-description {

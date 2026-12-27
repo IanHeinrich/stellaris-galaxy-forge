@@ -12,9 +12,11 @@
   arrangements for that many. It offers five and six stars if a mod has
   arrangements for them.
 - The builder starts with ordinary stars that differ from each other.
-- "Choose a star" uses the same short star names as the lists it opens from.
+- "Choose a star" and a star's page use the same short star names as the
+  builder.
 
 ### Fixed
 
 - Two arrangements in the builder no longer have the same name.
+- The stars of a close pair you build no longer overlap.
 - Star pictures no longer sit in black boxes.

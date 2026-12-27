@@ -1,24 +1,8 @@
 import { expect, it } from "vitest";
 import type { Arrangement } from "../generated/Arrangement";
-import type { PlacedSystem } from "../generated/PlacedSystem";
 import type { StarClassView } from "../generated/StarClassView";
-import {
-  arrangement,
-  placedNode,
-  regularStarView,
-  saveBody,
-  starClassView,
-  starType,
-  systemDetails,
-} from "../test/builders";
-import {
-  arrangementNames,
-  builderSlots,
-  ordinaryStars,
-  starCounts,
-  starsTouch,
-} from "./arrangements";
-import { VANILLA_BODY_SCALES } from "./details/discs";
+import { arrangement, regularStarView, starClassView, starType } from "../test/builders";
+import { arrangementNames, builderSlots, ordinaryStars, starCounts } from "./arrangements";
 
 /** An arrangement of `middle` stars at the centre and one star far out at each angle of `far`. */
 function standing(layout: string, middle: number, ...far: number[]): Arrangement {
@@ -115,17 +99,4 @@ it("fills an empty slot with an ordinary star no other slot has, and keeps those
     "pc_modded_star",
     "pc_black_hole",
   ]);
-});
-
-it("finds two stars that overlap, and not a planet beside its star", () => {
-  const sun = saveBody(1, "pc_g_star", [0, 0], 0, 20);
-  const placed = (...planets: PlacedSystem["details"]["planets"]): PlacedSystem => ({
-    node: placedNode(6, 0, 0),
-    details: systemDetails({ id: 6, planets }),
-    roll: null,
-  });
-  const touch = (system: PlacedSystem) => starsTouch(system, new Map(), VANILLA_BODY_SCALES);
-  expect(touch(placed(sun, saveBody(2, "pc_m_star", [3, 0], 3, 20)))).toBe(true);
-  expect(touch(placed(sun, saveBody(2, "pc_m_star", [300, 0], 300, 20)))).toBe(false);
-  expect(touch(placed(sun, saveBody(2, "pc_barren", [3, 0], 3, 20, sun)))).toBe(false);
 });

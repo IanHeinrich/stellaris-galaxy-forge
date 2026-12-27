@@ -182,7 +182,10 @@ describe("the star picker", () => {
       "M Star",
     ]);
     expect(text).toContain('aria-label="What M Star looks like"');
-    expect(text.match(/2 in this galaxy/g)).toHaveLength(1);
+    // Two with it alone and one with it beside a G star.
+    expect(text).toContain("3 in this galaxy");
+    expect(text).toContain("1 in this galaxy");
+    expect(text).toContain("<span>3 systems</span>");
     expect(text).toContain("For Kel");
     picker().setQuery("class m");
     expect(rows(html())).toEqual(["pc_m_star"]);

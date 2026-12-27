@@ -1,13 +1,12 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { StarClassView } from "../../generated/StarClassView";
 import { pickCard } from "../../lib/addSystem";
 import { isOrdinaryStarBody, starTypeRows } from "../../lib/details/starBody";
 import { crisisVariantKeys, isInternalStarClass, starClassRows } from "../../lib/details/starClass";
-import { shortStarNames } from "../../lib/multiStar";
 import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
 import { StillCanvas } from "../../map/still/StillCanvas";
-import { starAlone, starPicture } from "../../map/system/picture/starAlone";
+import { closeUp, starAlone, starPicture } from "../../map/system/picture/starAlone";
 import { useCanEdit } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { bodyScalesOf, useGameDataStore } from "../../store/gameDataStore";
@@ -28,6 +27,7 @@ import { ReadLine } from "../ReadLine";
 import { BrowseFact } from "../specialPicker/PickNotes";
 import { StarRowIcon } from "../StarIcon";
 import { useNamed } from "../useNamed";
+import { useShortStarNames } from "./useShortStarNames";
 import { useSingleStarClasses } from "../useSingleStarClasses";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import { useStarNames } from "./useStarNames";
@@ -63,18 +63,7 @@ function useClassRows(keys: readonly string[]): StarRow[] {
 function useTypeRows(keys: readonly string[]): StarRow[] {
   const singles = useSingleStarClasses();
   const named = useNamed(keys);
-  const starTypes = valueOf(useGameDataStore((s) => s.starTypes));
-  const short = shortStarNames(
-    starTypes ??
-      keys.map((key) => {
-        const usual = (singles.get(key)?.spawn_odds ?? 0) > 0;
-        return { key, name: named(key), usual, effects: false };
-      }),
-    true,
-  );
-  const known = new Set((starTypes ?? []).map((type) => type.key));
-  const label = (key: string) => (starTypes === null || known.has(key) ? short(key) : named(key));
-  return starTypeRows(keys, label).map((row) => ({
+  return starTypeRows(keys, useShortStarNames(keys, named)).map((row) => ({
     ...row,
     full: named(row.key),
     groupId: isOrdinaryStarBody(row.key) ? "stars" : "exotic",
@@ -197,19 +186,25 @@ function StarBrowser({
   );
 }
 
-/** How many systems of the open save have each star alone, by star class; null for a scenario. */
+/** How many systems of the open save have each star body, by itself or among others; null for a scenario. */
 function useStarCounts(): ReadonlyMap<string, number> | null {
   const save = useCanEdit("added_systems");
   const systems = useGalaxyStore((s) => s.systems);
+  const views = useGameDataStore((s) => s.starClasses);
   return useMemo(() => {
     if (!save) return null;
     const counts = new Map<string, number>();
-    for (const { star_class: key } of systems.values()) counts.set(key, (counts.get(key) ?? 0) + 1);
+    for (const { star_class: key } of systems.values()) {
+      const view = views.get(key);
+      // A list of alternatives says which stars a system may have, not which it has.
+      if (view === undefined || view.alternatives === true) continue;
+      for (const star of new Set(view.planet_keys)) counts.set(star, (counts.get(star) ?? 0) + 1);
+    }
     return counts;
-  }, [save, systems]);
+  }, [save, systems, views]);
 }
 
-/** A star body's name, and how many systems of the save it is the star of. */
+/** A star body's name, and how many systems of the save have it. */
 function TypeName({ row, count }: { row: StarRow; count: number }) {
   const t = useT();
   return (
@@ -236,27 +231,27 @@ function TypeDetail({ row, count }: { row: StarRow | undefined; count: number | 
     () =>
       planetClass === undefined
         ? null
-        : starAlone(
-            {
-              planetClass,
-              starClass: starClass ?? planetClass,
-              view: planetClasses.get(planetClass),
-            },
-            bodyScalesOf({ summary }),
-          ),
-    [planetClass, starClass, planetClasses, summary],
+        : {
+            planetClass,
+            starClass: starClass ?? planetClass,
+            view: planetClasses.get(planetClass),
+          },
+    [planetClass, starClass, planetClasses],
   );
-  if (row === undefined) return <div className="browse-detail" />;
+  const system = useMemo(() => star && starAlone(star, bodyScalesOf({ summary })), [star, summary]);
+  if (row === undefined || star === null) return <div className="browse-detail" />;
   const description = picks?.star_classes.find((p) => p.key === starClass)?.summary
     .star_description;
   return (
     <div className="browse-detail">
-      <StillCanvas
-        subject={star}
-        mount={starPicture}
-        className="star-picker-picture"
-        label={t("fields.add_system.picture", { name: row.label })}
-      />
+      <div className="star-picker-picture" style={{ "--closer": closeUp(star) } as CSSProperties}>
+        <StillCanvas
+          subject={system}
+          mount={starPicture}
+          className="star-picker-still"
+          label={t("fields.add_system.picture", { name: row.label })}
+        />
+      </div>
       <div className="browse-detail-head">
         <div className="browse-detail-name">{row.label}</div>
         <div className="muted mono">{row.key}</div>
@@ -310,7 +305,7 @@ function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }
   const browse = useStarBrowse(offer);
   const counts = useStarCounts();
   const { row } = browse;
-  const countOf = ({ view }: StarRow) => counts?.get(view?.key ?? "") ?? 0;
+  const countOf = ({ key }: StarRow) => counts?.get(key) ?? 0;
   const choose = () => {
     if (row === undefined) return;
     close();
