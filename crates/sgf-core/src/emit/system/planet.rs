@@ -1,6 +1,7 @@
 //! A body's `planets.planet` entry, laid out or spawned, and the flags it carries.
 
 use super::super::{Lines, NULL_DATE, coord, quoted};
+use super::TimedItem;
 use crate::keys;
 use crate::projections::name::NameTemplate;
 
@@ -73,8 +74,8 @@ pub struct PlanetEntry<'a> {
     /// The name is the layout's own rather than one built from the system's.
     pub fixed_name: bool,
     pub ring: bool,
-    /// Timed modifiers with their days, `-1` for one that never expires.
-    pub modifiers: &'a [(&'a str, i32)],
+    /// Timed modifiers.
+    pub modifiers: &'a [TimedItem<'a>],
     /// Planet features, each a `planet_modifier` line.
     pub features: &'a [&'a str],
     pub entity: u32,
@@ -112,8 +113,8 @@ pub struct SpawnedEntry<'a> {
     pub flag_date: &'a str,
     pub entity_name: Option<&'a str>,
     pub megastructure_icon: bool,
-    /// Timed modifiers, each with its days.
-    pub modifiers: &'a [(&'a str, i32)],
+    /// Timed modifiers.
+    pub modifiers: &'a [TimedItem<'a>],
 }
 
 pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
@@ -152,7 +153,7 @@ struct Entry<'a> {
     binary_flags: u32,
     moon_of: Option<u32>,
     moons: &'a [u32],
-    modifiers: &'a [(&'a str, i32)],
+    modifiers: &'a [TimedItem<'a>],
     features: &'a [&'a str],
     /// Planet flags, each dated `flag_date`.
     flags: &'a [String],

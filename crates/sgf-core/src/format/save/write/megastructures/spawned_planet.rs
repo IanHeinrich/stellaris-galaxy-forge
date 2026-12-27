@@ -9,7 +9,7 @@
 //! [`Op::AddMegastructure`]: crate::ops::Op::AddMegastructure
 
 use crate::document::Document;
-use crate::emit::system::{SpawnedEntry, spawned_entry};
+use crate::emit::system::{SpawnedEntry, TimedItem, spawned_entry};
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::planet_entity;
 use crate::format::save::read::bodies::Stored;
@@ -103,11 +103,11 @@ pub(crate) fn write(
 ) -> Result<Body, OpError> {
     let slot = planets.take();
     let id = slot.id();
-    let modifiers: Vec<(&str, i32)> = spawned
+    let modifiers: Vec<TimedItem<'_>> = spawned
         .planet
         .modifiers
         .iter()
-        .map(|m| (m.modifier.as_str(), m.written_days()))
+        .map(|m| TimedItem::new(&m.modifier, m.written_days()))
         .collect();
     let entry = SpawnedEntry {
         id,

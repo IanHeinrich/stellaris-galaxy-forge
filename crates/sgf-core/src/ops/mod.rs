@@ -42,8 +42,8 @@ pub use crate::format::save::read::precursors::{
 };
 pub use crate::format::save::system_spec::{
     BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite, SpecEventTarget,
-    SpecMegastructure, SpecMegastructurePlace, SpecStar, SpecTarget, SystemAdd, SystemExtras,
-    SystemSpec,
+    SpecMegastructure, SpecMegastructurePlace, SpecStar, SpecTarget, StarLetter, SystemAdd,
+    SystemExtras, SystemSpec,
 };
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
 pub use crate::projections::geometry::{

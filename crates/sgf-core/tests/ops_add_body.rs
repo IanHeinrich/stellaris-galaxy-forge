@@ -233,6 +233,7 @@ fn adds_and_removals_are_refused() {
     let mined = NewModifier {
         modifier: "harvested_resources_mining".to_owned(),
         days: vec![360],
+        multiplier: None,
         feature: None,
     };
     let mut session = open_4_5();

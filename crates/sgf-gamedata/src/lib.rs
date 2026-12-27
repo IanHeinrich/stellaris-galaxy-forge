@@ -26,6 +26,7 @@ pub(crate) mod reload;
 pub mod report;
 pub(crate) mod resolver;
 pub mod rng;
+pub mod saved_systems;
 pub mod scripts;
 pub mod special;
 pub mod textures;

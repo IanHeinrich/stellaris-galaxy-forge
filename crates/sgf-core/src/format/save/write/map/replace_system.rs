@@ -17,17 +17,18 @@ use crate::emit::quoted;
 use crate::emit::system::{belts_block, flags_block, planet_lines};
 use crate::format::save::check_version;
 use crate::format::save::read_spec::bodies as listed;
+use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{SystemSpec, polar};
 use crate::format::save::write::bodies::orbital_lines::remove_lines;
 use crate::format::save::write::map::add_system::{
-    self, Written, bodies, check_capped, check_contents, count_layout, flag_date, write_bodies,
+    self, Written, bodies, check_capped, count_layout, flag_date, write_bodies,
 };
 use crate::format::save::write::map::added_contents::{self, Taken};
 use crate::format::save::write::map::footprint::Footprints;
 use crate::format::save::write::map::remove_system::{
     check_added, check_outpost, check_own_bodies, return_asteroid_names, uncount,
 };
-use crate::format::save::write::map::rename_system::swap_name;
+use crate::format::save::write::map::rename_system::{swap_name, write_system_name};
 use crate::format::save::write::table_rows::Gone;
 use crate::keys;
 use crate::message::{Message, MessageList};
@@ -128,7 +129,7 @@ fn respec(
         edit.require_alone_on_line(*span, "a statement a reroll rewrites")?;
     }
 
-    edit.set_scalar(&[keys::NAME, keys::KEY], quoted(&spec.name))?;
+    write_system_name(edit, &spec.name, spec.literal)?;
     let indent = edit.indent(first.start);
     edit.insert(
         edit.line_start(first.start),

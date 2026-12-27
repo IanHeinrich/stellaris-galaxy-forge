@@ -382,13 +382,14 @@ fn build(
     let (star, planets) = deposits.give(rolled_star, rolled_planets);
     let spec = SystemSpec {
         name: init.display_name.as_deref().unwrap_or(name).to_owned(),
+        literal: false,
         x,
         y,
         star_class: star_class.key.clone(),
         initializer: init.name.clone(),
         capped: init.max_instances.is_some(),
         star_name: match (star_name, roller.star_named_by_class) {
-            (Some(name), _) => PrimaryName::Fixed(name),
+            (Some(name), _) => PrimaryName::Named(name),
             (None, true) => PrimaryName::System,
             (None, false) => PrimaryName::Lettered,
         },

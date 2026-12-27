@@ -6,7 +6,7 @@ use crate::document::Document;
 use crate::entity::facts::planet::{self, BodyRole};
 use crate::format::save::read::bodies::Stored;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::{planet_entity, planet_system, ring_world};
+use crate::format::save::{HABITAT, planet_entity, planet_system, ring_world};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{BodyWord, filled_name, named_as, named_body};
@@ -15,6 +15,9 @@ use crate::projections::galaxy::StarClasses;
 use crate::projections::name::literal;
 use crate::projections::read;
 use crate::session::Session;
+
+/// The class of a habitat.
+const PC_HABITAT: &str = "pc_habitat";
 
 /// A planet's entity as it stands now, and the system it stands in.
 pub(crate) struct PlanetEntry<'s> {
@@ -153,4 +156,14 @@ pub(crate) fn check_segment_stays(node: &Node, src: &[u8], body: u32) -> Result<
         ));
     }
     Ok(())
+}
+
+/// Whether planet `node` is a habitat: by its class, or the flag the game sets on one.
+pub(crate) fn is_habitat(node: &Node, src: &[u8]) -> bool {
+    is_habitat_class(&read::text(node, keys::PLANET_CLASS, src))
+        || read::has_flag(node, src, HABITAT)
+}
+
+pub(crate) fn is_habitat_class(class: &str) -> bool {
+    class == PC_HABITAT
 }

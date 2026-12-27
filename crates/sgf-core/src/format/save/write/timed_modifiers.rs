@@ -4,7 +4,7 @@
 //! planet's modifiers live there.
 
 use crate::emit::inline;
-use crate::emit::system::{timed_modifier_item, timed_modifiers};
+use crate::emit::system::{TimedItem, timed_modifier_item, timed_modifiers};
 use crate::format::save::write::place::{Place, insert_key};
 use crate::keys;
 use crate::ops::{Edit, OpError};
@@ -75,7 +75,8 @@ pub(crate) fn set_items(
         return Ok(false);
     }
     let (Some(block), Some(items)) = (block, items.filter(|i| !i.children().is_empty())) else {
-        let items: Vec<(&str, i32)> = adding.iter().map(|&(m, _, days)| (m, days)).collect();
+        let items = adding.iter().map(|&(m, _, days)| TimedItem::new(m, days));
+        let items: Vec<TimedItem<'_>> = items.collect();
         let text = |indent: &[u8]| timed_modifiers(indent, &items);
         match block {
             Some(block) => {
@@ -105,7 +106,10 @@ pub(crate) fn set_items(
             End::First => edit.line_start(first),
             End::Last => at_close,
         };
-        edit.insert(at, timed_modifier_item(&indent, modifier, days));
+        edit.insert(
+            at,
+            timed_modifier_item(&indent, TimedItem::new(modifier, days)),
+        );
     }
     Ok(true)
 }
