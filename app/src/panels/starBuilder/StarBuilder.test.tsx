@@ -23,6 +23,7 @@ import { until } from "../../test/wait";
 import { StarDiagram } from "../StarDiagram";
 import { StarBuilder } from "./StarBuilder";
 import { requestRegistry } from "../../store/gameData/registryReads";
+import { useToolStore } from "../../store/toolStore";
 
 bindStores();
 
@@ -108,6 +109,12 @@ describe("the builder", () => {
     );
     expect(numbers).toEqual(["1", "2"]);
     expect(html).not.toContain("browse-detail-name");
+  });
+
+  it("says how many systems symmetry adds", async () => {
+    useToolStore.setState({ symmetry: { kind: "rotate", n: 2 } });
+    await openBuilder();
+    expect(render()).toContain("Symmetry places 2 systems in all, each rolled on its own.");
   });
 
   it("gives the arrangement as many slots as it has stars, keeping the first two from a trio", async () => {

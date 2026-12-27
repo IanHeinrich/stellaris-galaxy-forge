@@ -1,5 +1,5 @@
 import { rotationPreview } from "../../lib/rotation";
-import { applyOp } from "../../store/editor/editorEdits";
+import { applyWidened } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { rotateSelection } from "../../store/editor/positionEdits";
@@ -118,7 +118,7 @@ export class MoveDrag {
   private commit(op: MoveOp): void {
     const planned = plannedMoveOp(this.planFor(movedIds(op)), op);
     this.plan = null;
-    this.preview.settle(applyOp(planned));
+    this.preview.settle(applyWidened(planned));
   }
 
   private show(ghosts: MoveGhost[], turn: number | null = null): void {

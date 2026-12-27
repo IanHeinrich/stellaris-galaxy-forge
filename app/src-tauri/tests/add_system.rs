@@ -604,7 +604,7 @@ fn adding_systems_together_names_them_apart_and_undoes_in_one_step() {
     for class in ["sc_g", "sc_m", "sc_k"] {
         let (x, y) = free_spot_beside(&opened.galaxy, 12.0, &taken);
         taken.push((x, y));
-        asks.push(json!({ "x": x, "y": y, "star_class": class }));
+        asks.push(json!({ "x": x, "y": y, "pick": { "kind": "class", "star_class": class } }));
     }
     let (x, y) = taken[0];
     let (near, _) = opened
@@ -661,7 +661,7 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     let w = webview();
     let args = json!({
         "seed": 1,
-        "systems": [{ "x": 0.0, "y": 0.0, "star_class": "sc_g" }],
+        "systems": [{ "x": 0.0, "y": 0.0, "pick": { "kind": "class", "star_class": "sc_g" } }],
         "lanes": [],
         "description": { "key": "ops.added_systems", "args": { "n": 1 } },
     });

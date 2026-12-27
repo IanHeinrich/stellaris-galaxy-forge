@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../store/editor/brushEdits", { spy: true });
 vi.mock("../../store/editor/editorEdits", { spy: true });
 vi.mock("../../store/editor/positionEdits", { spy: true });
-import { applyOp } from "../../store/editor/editorEdits";
+import { applyOp, applyWidened } from "../../store/editor/editorEdits";
 import { connectStroke, cutLanes } from "../../store/editor/brushEdits";
 import { editResult } from "../../store/fixture";
 import { systemNode } from "../../test/builders";
@@ -78,7 +78,7 @@ describe("the tilted map", () => {
   });
 
   it("moves a dragged lifted system by the pointer's travel on the plane, its ghost where it draws", () => {
-    vi.mocked(applyOp).mockReset().mockResolvedValue(true);
+    vi.mocked(applyWidened).mockReset().mockResolvedValue(true);
     const { cam, surface, drawn: from, positions, lifted } = leaning();
     const lift = positions.y(lifted);
     const to = cam.worldToScreen(60, lift + 10);
@@ -89,8 +89,8 @@ describe("the tilted map", () => {
     expect(ghost).toEqual({ id: 1, x: expect.closeTo(60), y: expect.closeTo(lift + 10) });
     surface.fire("pointerup", to.x, to.y);
 
-    expect(applyOp).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(applyOp).mock.calls[0]).toEqual([
+    expect(applyWidened).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(applyWidened).mock.calls[0]).toEqual([
       { type: "MoveSystem", system: 1, x: expect.closeTo(60), y: expect.closeTo(10) },
     ]);
   });

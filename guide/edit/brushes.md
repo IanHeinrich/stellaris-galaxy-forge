@@ -118,14 +118,34 @@ outlines change when you let go.
 To add or remove a flag on one system, use its page in the Inspector, as
 [Flags](flags.md) explains.
 
-## Use symmetry <Badge type="info" text="Scenario" />
+## Use symmetry <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
-In a scenario, symmetry mirrors your edits around the centre of the
-galaxy or repeats them around it. Click the Symmetry button under the
-tools and pick "Mirror left–right", "Mirror top–bottom", or a 2-, 3-,
-4-, 6- or 8-fold rotation. <kbd>Shift</kbd>+<kbd>M</kbd> turns symmetry
-off, and on again with the last choice. Saves have no symmetry.
+Symmetry mirrors your edits around the centre of the galaxy or repeats
+them around it. Click the Symmetry button under the tools and pick
+"Mirror left–right", "Mirror top–bottom", or a 2-, 3-, 4-, 6- or 8-fold
+rotation. <kbd>Shift</kbd>+<kbd>M</kbd> turns symmetry off, and on again
+with the last choice. Symmetry stays as you left it when you open another
+file.
 
 ![The Symmetry menu, with Off, the two Mirror buttons and the Rotate choices](../images/edit/symmetry-control.png)
 
 ![A scenario with 6-fold rotation on, its six guide lines meeting at the centre of the galaxy](../images/edit/symmetry-6-fold.png)
+
+These edits repeat:
+
+- moving systems
+- adding and cutting lanes
+- every brush stroke, and [shapes](shapes.md#use-symmetry-with-a-shape)
+- [adding a system](add-systems.md), except a special system or a cluster
+- deleting systems. In a save, only the systems you added since you opened
+  the file are deleted with the one you picked.
+- in a scenario, setting initializers and spawn points
+
+Other edits change only what you picked. That includes heights you type,
+turning a selection, giving systems to another empire and everything
+inside a system.
+
+A move or a cut needs a system in the matching place on the other side. In
+a save there often isn't one, because the game's galaxies aren't
+symmetric. The edit then changes only the systems it finds, and a message
+says that some places had none.

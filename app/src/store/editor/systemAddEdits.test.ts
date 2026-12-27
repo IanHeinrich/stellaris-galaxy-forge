@@ -16,6 +16,7 @@ import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 import { editResult, saveMeta } from "../fixture";
 import {
+  addBuiltSystemAt,
   addRandomSystemAt,
   addRolledSystemAt,
   addSpecialSystemAt,
@@ -23,6 +24,8 @@ import {
   renameAddedSystem,
   rerollSystem,
 } from "./systemAddEdits";
+import { useToolStore } from "../toolStore";
+import { described, placedNode } from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
 
 const addRandomSystem = mockedIpc.addRandomSystem;
@@ -87,6 +90,121 @@ describe("placing a system as the window rolled it", () => {
     expect(alone).toEqual([7, -50, -20, pick, []]);
     expect(joined.slice(0, 4)).toEqual([8, -50, -20, pick]);
     expect(joined[4].length).toBeGreaterThan(0);
+  });
+});
+
+describe("adding a system to a save under symmetry", () => {
+  const added = () => mockedIpc.addRandomSystems.mock.calls.map(([args]) => args);
+  const turn = (n: 2 | 4) => useToolStore.setState({ symmetry: { kind: "rotate", n } });
+
+  beforeEach(() => {
+    addRandomSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
+    mockedIpc.addRandomSystems.mockResolvedValue(editResult({ delta: { systems: [] } }));
+  });
+
+  it("rolls one at each image in one edit, each from its own roll", async () => {
+    turn(4);
+    expect(await addRolledSystemAt(7, -50, -20, { kind: "random" }, false)).toBe(true);
+    const pick = { kind: "random" };
+    expect(added()).toEqual([
+      {
+        seed: 7,
+        systems: [
+          { x: -50, y: -20, pick },
+          { x: 20, y: -50, pick },
+          { x: 50, y: 20, pick },
+          { x: -20, y: 50, pick },
+        ],
+        lanes: [],
+        description: described("Added 4 systems"),
+      },
+    ]);
+    expect(addRandomSystem).not.toHaveBeenCalled();
+  });
+
+  it("builds the player's own stars at each image too", async () => {
+    turn(2);
+    const built = { layout: "pair", stars: ["pc_g_star", "pc_m_star"], starClass: null };
+    expect(await addBuiltSystemAt(-50, -20, { ...built, planets: false }, false)).toBe(true);
+    const pick = {
+      kind: "built",
+      layout: "pair",
+      stars: built.stars,
+      star_class: null,
+      planets: false,
+    };
+    expect(added().map(({ systems }) => systems)).toEqual([
+      [
+        { x: -50, y: -20, pick },
+        { x: 50, y: 20, pick },
+      ],
+    ]);
+    expect(mockedIpc.addBuiltSystem).not.toHaveBeenCalled();
+  });
+
+  it("joins each to the systems near it", async () => {
+    const { applyDelta } = useGalaxyStore.getState();
+    applyDelta({ systems: [placedNode(20, 60, 45), placedNode(21, -60, -45)] });
+    turn(2);
+    await addRolledSystemAt(7, 55, 60, { kind: "random" }, true);
+    const [{ lanes, description }] = added();
+    const ends = lanes.map(([a, b]) => [
+      a.kind === "new" ? a.index : null,
+      b.kind === "held" ? b.system : null,
+    ]);
+    expect(ends).toContainEqual([0, 20]);
+    expect(ends).toContainEqual([1, 21]);
+    expect(description).toEqual(described(`Added 2 systems and ${lanes.length} lanes`));
+  });
+
+  it("leaves out a copy where a system stands, and the copies one on the axis would make", async () => {
+    withAddedSystems();
+    turn(4);
+    await addRolledSystemAt(7, -20, 50, { kind: "random" }, false);
+    expect(added().map(({ systems }) => systems.map(({ x, y }) => [x, y]))).toEqual([
+      [
+        [-20, 50],
+        [20, -50],
+      ],
+    ]);
+
+    useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
+    await addRolledSystemAt(8, 0.1, 40, { kind: "random" }, false);
+    expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
+    expect(addRandomSystem.mock.calls).toEqual([[8, 0.1, 40, { kind: "random" }, []]]);
+  });
+
+  it("keeps a copy the shape's gap from other systems, the one pointed at going where it was put", async () => {
+    useGalaxyStore.getState().applyDelta({
+      systems: [placedNode(20, 20.5, -50.5), placedNode(21, 50, 29), placedNode(22, -50.7, -20)],
+    });
+    turn(4);
+    await addRolledSystemAt(7, -50, -20, { kind: "random" }, false);
+    expect(added().map(({ systems }) => systems.map(({ x, y }) => [x, y]))).toEqual([
+      [
+        [-50, -20],
+        [-20, 50],
+      ],
+    ]);
+    expect(useFileSessionStore.getState().notice).toBe(
+      "2 copies are left out because they have no room.",
+    );
+
+    useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
+    await addRolledSystemAt(8, 4, 40, { kind: "random" }, false);
+    expect(useFileSessionStore.getState().notice).toBe(
+      "1 copy is left out because it has no room.",
+    );
+    expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
+    expect(addRandomSystem.mock.calls).toEqual([[8, 4, 40, { kind: "random" }, []]]);
+  });
+
+  it("adds a special system once", async () => {
+    addSpecialSystem.mockResolvedValueOnce(editResult({ delta: { systems: [] } }));
+    turn(4);
+    expect(await addSpecialSystemAt(7, -50, -20, "trappist_initializer", false, false)).toBe(true);
+    expect(addSpecialSystem).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.addRandomSystems).not.toHaveBeenCalled();
   });
 });
 

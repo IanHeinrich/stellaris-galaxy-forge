@@ -31,7 +31,8 @@ import { latest } from "../reads";
 import { shownPlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
-import { symmetricOp, symmetricSeat } from "./symmetricEdits";
+import { symmetricSeat, unmatchedNotice } from "./symmetricEdits";
+import { symmetricOp, systemsOf } from "./symmetricOps";
 import { useWatchlistStore } from "../galaxy/watchlistStore";
 import { listing } from "../../lib/details/listing";
 
@@ -57,6 +58,8 @@ export interface EditShown {
    * Null, as without one, keeps the selection.
    */
   select?(result: EditResult, held: ReadonlySet<number>): Selected | null;
+  /** What the status bar says of the landed edit until the next edit, undo or redo; null for nothing. */
+  notice?(): string | null;
 }
 
 /** Each restore puts another version in place of the open document. */
@@ -173,7 +176,11 @@ export async function runEdit(
     if (shown.select) held = new Set(systems().keys());
     try {
       const answer = await edit();
-      if (answer !== null) applyEdit(answer);
+      if (answer !== null) {
+        applyEdit(answer);
+        const notice = shown.notice?.() ?? null;
+        if (notice !== null) useFileSessionStore.getState().setEditNotice(notice);
+      }
       if (answer?.warning) useKnownProblemsStore.getState().tell(answer.warning);
       return answer;
     } catch (e) {
@@ -213,9 +220,25 @@ export async function applyOp(source: OpSource, shown?: EditShown): Promise<bool
   return (await runOp(source, shown)) !== null;
 }
 
+/**
+ * Applies `source`, an edit already repeated under the global symmetry, and says so when some
+ * place had no system to repeat it on.
+ */
+export function applyWidened(source: OpSource, shown?: EditShown): Promise<boolean> {
+  let notice: string | null = null;
+  return applyOp(
+    async () => {
+      const op = await built(source);
+      notice = op && unmatchedNotice(systemsOf(op));
+      return op;
+    },
+    { ...shown, notice: () => notice },
+  );
+}
+
 /** Applies `source` and, under the global symmetry, the same edit to every counterpart, as one edit. */
 export function applySymmetric(source: OpSource, shown?: EditShown): Promise<boolean> {
-  return applyOp(async () => {
+  return applyWidened(async () => {
     const op = await built(source);
     return op && symmetricOp(op);
   }, shown);
@@ -230,7 +253,7 @@ export function setSeat(
   id: number,
   seat: (system: SystemNode) => SpawnScript | null | undefined,
 ): Promise<boolean> {
-  return applyOp(() => {
+  return applyWidened(() => {
     const system = systems().get(id);
     return (system && symmetricSeat(system, seat)) ?? null;
   });

@@ -20,7 +20,7 @@ import { TOOL_ENTRY, toolTakes, type Tool } from "../lib/tools";
 import { barShows, type BarMode } from "../lib/visual/barMode";
 import { clampTilt } from "../lib/visual/tilt";
 import { documentCapabilities } from "../lib/capabilities";
-import { canEdit, useFileSessionStore } from "./fileSessionStore";
+import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { openedPrecursors } from "./precursors";
@@ -101,7 +101,7 @@ export function spacingOfSlider(v: number): number {
 }
 
 const ERASE_TARGETS: readonly EraseTarget[] = ["systems", "lanes"];
-export const SYMMETRY_OFF: Symmetry = { kind: "off" };
+const SYMMETRY_OFF: Symmetry = { kind: "off" };
 
 export interface ToolState extends ShapeState, TerritoryState {
   tool: Tool;
@@ -245,11 +245,6 @@ function documentTakes(tool: Tool): boolean {
   return session.status === "ready" && toolTakes(documentCapabilities(session), tool);
 }
 
-/** Whether the open document can take symmetry. */
-export function symmetryAllowed(): boolean {
-  return canEdit("symmetry");
-}
-
 export const useToolStore = create<ToolState>((set, get) => ({
   tool: "select",
   size: storedNumber(SIZE, SIZE_RANGE),
@@ -328,7 +323,6 @@ export const useToolStore = create<ToolState>((set, get) => ({
   },
 
   setSymmetry(symmetry) {
-    if (symmetry.kind !== "off" && !symmetryAllowed()) return;
     set({ symmetry });
     SYMMETRY.save(symmetry);
     if (symmetry.kind === "off") return;

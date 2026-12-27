@@ -14,7 +14,7 @@ vi.mock("../../lib/random", async (actual) => ({
 import type { Pt } from "../../lib/geometry/pt";
 import type { Tool } from "../../lib/tools";
 import * as brushEdits from "../../store/editor/brushEdits";
-import { applyOp, applySymmetric } from "../../store/editor/editorEdits";
+import { applyOp, applySymmetric, applyWidened } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useDetailsStore } from "../../store/detailsStore";
 import { OPEN_RESULT } from "../../store/fixture";
@@ -140,7 +140,7 @@ function recordEdits(): void {
   vi.mocked(applyGeometry)
     .mockReset()
     .mockImplementation((intent) => log(intent.kind)());
-  for (const apply of [applyOp, applySymmetric]) {
+  for (const apply of [applyOp, applySymmetric, applyWidened]) {
     vi.mocked(apply)
       .mockReset()
       .mockImplementation(async (source) => {
