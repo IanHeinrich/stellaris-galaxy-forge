@@ -21,9 +21,14 @@ import { openPageFold } from "../../usePageFold";
 import { PageBlock } from "../PageBlock";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
+import { AmountGrid } from "./AmountGrid";
 import { RESOURCE_PICKER } from "./ResourcePicker";
 
 const MOD_GROUP = "country.mod_resources";
+
+/** The list a row stands in: the base game's, or its mod's. */
+const listOf = (row: StoredRow) =>
+  fromMod(row) ? `${MOD_GROUP}.${row.source ?? ""}` : "country.resources";
 
 /** An amount as the game's top bar shows it; the save keeps a fraction. */
 const whole = (amount: number) => Math.round(amount) || 0;
@@ -46,7 +51,9 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
         setPicked((before) => [...before, resource]);
         setAsked(resource);
         const added = storedRows([], defs, [resource]).find((row) => row.resource === resource);
-        if (added !== undefined && fromMod(added)) {
+        if (added === undefined) return;
+        openPageFold(`${listOf(added)}.rows`);
+        if (fromMod(added)) {
           openPageFold(MOD_GROUP);
           setQuery((typed) => (matchesStored(added, typed) ? typed : ""));
         }
@@ -61,7 +68,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     }
   };
   const field = (row: StoredRow) => (
-    <EditRow key={row.resource} label={row.name} lead={<ResourceIcon amount={row} />}>
+    <EditRow label={row.name} lead={<ResourceIcon amount={row} />}>
       <TextField
         kind="number"
         label={row.name}
@@ -75,7 +82,9 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
   );
   return (
     <FoldBlock id="country.resources" title={t("entity.stored.title")}>
-      <div className="edit-wide edit-grid amounts">{base.map(field)}</div>
+      <div className="edit-wide">
+        <AmountGrid id="country.resources" rows={base} row={field} />
+      </div>
       {fromMods > 0 && (
         <div className="edit-wide">
           <Group id={MOD_GROUP} title={t("entity.stored.from_mods")} tail={String(fromMods)} folded>
@@ -91,7 +100,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
                     count: String(section.rows.length),
                   })}
                 </div>
-                <div className="edit-grid amounts">{section.rows.map(field)}</div>
+                <AmountGrid id={listOf(section.rows[0])} rows={section.rows} row={field} />
               </div>
             ))}
           </Group>

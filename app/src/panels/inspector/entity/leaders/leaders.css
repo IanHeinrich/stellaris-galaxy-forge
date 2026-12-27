@@ -1,5 +1,7 @@
+/* Its line is as high as its letters, whose tails it would cut. */
 .ins-leader-name {
   min-width: 0;
+  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -59,9 +61,12 @@
   border-left: 1px solid var(--border);
 }
 
+/* Kept in one piece until it is wider than its line. */
 .trait-gained,
 .trait-lost {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .trait-gained {
