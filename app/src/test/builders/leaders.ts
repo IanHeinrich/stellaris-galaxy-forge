@@ -51,7 +51,7 @@ export function leaderTierView(
   };
 }
 
-/** The trait `leader_trait_<key>`, a scientist's that does nothing. */
+/** The trait `leader_trait_<key>`, a scientist's that does nothing, of the lowest it replaces. */
 export function leaderTraitView(
   key: string,
   label: string,
@@ -65,6 +65,7 @@ export function leaderTraitView(
     kind: "basic",
     tier: null,
     replaces: [],
+    family: over.replaces?.at(-1) ?? `leader_trait_${key}`,
     opposites: [],
     dlcs: [],
     effects: [],

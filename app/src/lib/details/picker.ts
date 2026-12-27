@@ -7,6 +7,7 @@ import type { Bounds } from "../../generated/Bounds";
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
+import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { t, wordingText, type MessageKey, type Wording } from "../i18n";
 import { EDGE_PX, type Rect } from "../menuAim";
@@ -182,6 +183,26 @@ export function pickerSections<R extends PickRow, C extends string>(
   return left.length === 0 ? [] : [{ title: "", rows: left }];
 }
 
+/**
+ * `sections` with the rows `query` finds in one of their names first, each under its own heading, then those
+ * it finds by anything else under one. As they were where the search finds only one of the two.
+ */
+export function nameFirst<R>(
+  sections: readonly PickerSection<R>[],
+  query: string,
+  namesOf: (row: R) => readonly string[],
+): readonly PickerSection<R>[] {
+  const words = query.trim().toLowerCase();
+  if (words === "") return sections;
+  const named = (row: R) => namesOf(row).some((name) => name.toLowerCase().includes(words));
+  const first = sections
+    .map(({ title, rows }) => ({ title, rows: rows.filter(named) }))
+    .filter(({ rows }) => rows.length > 0);
+  const others = sections.flatMap(({ rows }) => rows.filter((row) => !named(row)));
+  if (first.length === 0 || others.length === 0) return sections;
+  return [...first, { title: t("details.picker.other_matches"), rows: others }];
+}
+
 /** A field's row: its key, its label and the header it sits under, where it has one. */
 export interface GroupedRow {
   key: string;
@@ -287,6 +308,8 @@ export interface PickTarget {
 
 /** The body a picker adds to: what its choices are read for, and how it is edited. */
 export interface PickerTarget<R extends RowRefs = RowRefs> extends PickTarget {
+  /** What names the body; without it, the target is several. */
+  body?: Pick<PlanetSummary, "name" | "name_key" | "class" | "moon">;
   planetClass: string | null;
   size: number | null;
   moon: boolean;
@@ -301,5 +324,9 @@ export interface PickerTarget<R extends RowRefs = RowRefs> extends PickTarget {
    * so the modifier picker can count the planets an add reaches.
    */
   spread?: readonly (readonly string[])[];
+  /** How many bodies a deposit is added to, on a target of several. */
+  planets?: number;
+  /** What the game will take away for a deposit of type `key`, for the player to confirm. */
+  addWarnings?(key: string): readonly string[];
   edits: PlanetEditAdapter<R>;
 }

@@ -3,7 +3,6 @@
   "browser.dialog.close": "Close",
   "browser.dialog.all": "All",
   "browser.dialog.no_matches": "Nothing matches that search.",
-  "browser.dialog.more": "{count} more — refine the search.",
   "browser.kind.enter_adds": "Enter adds the one you're on.",
   "browser.kind.added": "✓ {added}",
   "browser.kind.done": "Done",

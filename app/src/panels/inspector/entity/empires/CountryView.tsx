@@ -148,6 +148,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       <PrecursorBlock country={country} />
       <FlagsBlock
         holder={{ kind: "country", country: country.id }}
+        name={entityName("country", country)}
         flags={country.flags}
         system={null}
         section="country.flags"

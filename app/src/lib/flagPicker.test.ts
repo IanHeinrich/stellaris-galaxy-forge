@@ -6,7 +6,7 @@ import {
   flagButton,
   flagChips,
   flagPickRows,
-  flagsShownLine,
+  flagSections,
   groupChip,
   groupsByName,
   CHECKING,
@@ -28,6 +28,7 @@ const at = {
   query: "",
   chip: "All" as const,
   regions: new Map([["precursor_1", 0]]),
+  systems: null,
   groups: groupsByName(
     new Map<FlagGroupKind, string[]>([
       ["precursor_regions", ["precursor_1"]],
@@ -109,9 +110,14 @@ describe("the flag picker's rows", () => {
     }
   });
 
-  it("are cut short past a few hundred, with a line saying so", () => {
-    expect(flagsShownLine(150)).toBeNull();
-    expect(flagsShownLine(6712)).toBe("Showing 200 of 6,712 flags. Search to find the rest.");
+  it("are all listed, however many there are", () => {
+    const rows = flagPickRows(
+      "system",
+      Array.from({ length: 6712 }, (_, i) => row(`flag_${i}`)),
+      at,
+    );
+    expect(flagSections(rows)).toEqual([{ title: "", rows }]);
+    expect(flagSections([])).toEqual([]);
   });
 });
 
@@ -131,5 +137,20 @@ describe("the flag picker's chips", () => {
       name: "Giga",
     });
     expect(chipGroup("All")).toBeNull();
+  });
+
+  it("count the systems with a system's flag, none of them for a flag of anything else", () => {
+    const systems = new Map([["guardian", 4]]);
+    const rows = [row("guardian"), row("precursor_1")];
+    const counts = (of: Map<string, number> | null) =>
+      flagPickRows("system", rows, { ...at, systems: of }).map((each) => [each.name, each.systems]);
+    expect(counts(systems)).toEqual([
+      ["guardian", 4],
+      ["precursor_1", 0],
+    ]);
+    expect(counts(null)).toEqual([
+      ["guardian", null],
+      ["precursor_1", null],
+    ]);
   });
 });

@@ -9,8 +9,8 @@ import { openWith } from "../../test/session";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { lanesTo, name, placedNode } from "../../test/builders";
-import { ALLOWED_COLOR } from "../../lib/visual/style";
-import { childByLabel, drawnText, strokes, stubTextMeasurement } from "../layers/fixture";
+import { ACCENT_COLOR, ALLOWED_COLOR } from "../../lib/visual/style";
+import { childByLabel, drawnText, drawOps, strokes, stubTextMeasurement } from "../layers/fixture";
 import { SampleGalaxy, type GalaxySample } from "./SampleGalaxy";
 import type { StillFrame } from "./stillRenderer";
 
@@ -107,6 +107,23 @@ it("rings each point marked, in place of the last sample's", () => {
   expect(rings()).toEqual([ALLOWED_COLOR]);
   still.show(MADE_UP, frame);
   expect(rings()).toEqual([]);
+});
+
+it("spots each point over the stars, in place of the last sample's", () => {
+  const { still, frame, render } = mounted();
+  const spots = () => childByLabel(render.mock.lastCall![0].container, "spots") as Graphics;
+  const spotted = [
+    { x: 0, y: 0 },
+    { x: 60, y: 0 },
+  ];
+  still.show({ ...MADE_UP, spots: spotted, scale: 4 }, frame);
+  const { container } = render.mock.lastCall![0];
+  expect(drawOps(spots())).toMatchObject([
+    { action: "fill", color: ACCENT_COLOR, segments: [[0, 0, 1, 60, 0, 1]] },
+  ]);
+  expect(container.children.at(-1)).toBe(spots());
+  still.show(MADE_UP, frame);
+  expect(drawOps(spots())).toEqual([]);
 });
 
 it("draws an empire whose id is that of one the map has hidden", () => {

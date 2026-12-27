@@ -175,16 +175,15 @@ describe("the highlight as the player searches", () => {
     expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
   });
 
-  it("lists a highlighted row the first few hundred leave out", async () => {
+  it("lists every row before a highlighted one past the first few hundred", async () => {
     const many = Array.from({ length: 400 }, (_, i) => initializerView({ name: `sys_${i}` }));
     useGameDataStore.setState({ initializers: ready(many) });
     browser().highlight("sys_350");
     const { draw } = opened();
     browser().setQuery("sys");
     draw();
-    const { keys, more } = lastDrawn(({ type }) => type === ListBox, "the list");
-    expect((keys as string[]).slice(-2)).toEqual(["sys_298", "sys_350"]);
-    expect(more).toBe(100);
+    const { keys } = lastDrawn(({ type }) => type === ListBox, "the list");
+    expect(keys).toEqual([RANDOM_KEY, ...many.map(({ name }) => name)]);
     expect(choice()).toEqual({ row: "sys_350", assign: true });
     press("Enter");
     expect(await sentInitializer()).toBe("sys_350");

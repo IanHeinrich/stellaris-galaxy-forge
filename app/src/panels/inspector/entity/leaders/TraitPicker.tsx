@@ -1,27 +1,32 @@
 import type { LeaderTraitView } from "../../../../generated/LeaderTraitView";
-import { t } from "../../../../lib/i18n";
+import { plainGameText } from "../../../../lib/gameText";
+import { t, type MessageKey } from "../../../../lib/i18n";
 import {
   TRAIT_CHIPS,
+  traitLevelBy,
   traitPickRows,
   traitPickSections,
   type TraitChip,
   type TraitPickRow,
 } from "../../../../lib/leaders/leaderTraits";
+import { leaderName } from "../../../../lib/names";
+import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useTextMemo } from "../../../../store/app/languageStore";
+import { useT, useTextMemo } from "../../../../store/app/languageStore";
 import { useTraitPickerStore, type TraitTarget } from "../../../../store/leaders/traitPickerStore";
+import { addButton } from "../picker/pickerItem";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind, PickerWords } from "../picker/EntityPicker";
 import { TraitIcon } from "./TraitIcon";
+import { TraitLevels } from "./TraitLevels";
 import { traitCard } from "./traitCard";
 import { useEmpireKind } from "../useEntity";
 
-/** A trait's row in a picker, its icon and Add button; what stands under its name is the picker's own. */
-export function traitItem(row: {
-  label: string;
-  view: Pick<LeaderTraitView, "key" | "description" | "icon">;
-}): PickerItem {
-  const add = t("entity.picker.add_named", { name: row.label });
+/** A trait's row in a picker, its icon and Add button; `held` says who has it already. */
+export function traitItem(
+  row: { label: string; view: Pick<LeaderTraitView, "key" | "description" | "icon"> },
+  held: string | null,
+): PickerItem {
   return {
     key: row.view.key,
     label: row.label,
@@ -29,7 +34,7 @@ export function traitItem(row: {
     description: row.view.description,
     artClass: "pl-mod-icon",
     art: <TraitIcon view={row.view} lazy />,
-    buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
+    buttons: [addButton(row.label, { held })],
   };
 }
 
@@ -48,31 +53,57 @@ export const TRAIT_WORDS: PickerWords = {
   },
 };
 
+const NO_DLCS: readonly string[] = [];
+
+const HELD: Readonly<Record<"this" | "higher", MessageKey>> = {
+  this: "entity.trait_picker.has_it",
+  higher: "entity.trait_picker.has_higher",
+};
+
+/** A trait's row: what the level picked does, how many levels it has and what is against it. */
+function leaderTraitItem(row: TraitPickRow): PickerItem {
+  const { levels, view, held, tags } = row;
+  const { sections = [] } = traitCard(view, row.leaderClass, row.empire);
+  const last = String(levels.length);
+  return {
+    ...traitItem(row, held === null ? null : t(HELD[held])),
+    key: row.family,
+    unsure: true,
+    effects: sections.flatMap(({ lines }) => lines.map(plainGameText)),
+    tags: levels.length === 1 ? tags : [...tags, t("entity.trait_picker.levels", { last })],
+  };
+}
+
 /** The Add trait picker: every trait a leader can be given, their class's first. */
-export const TRAIT_PICKER: PickerKind<
-  TraitPickRow,
-  TraitChip,
-  LeaderTraitView,
-  undefined,
-  TraitTarget
-> = {
+export const TRAIT_PICKER: PickerKind<TraitPickRow, TraitChip, LeaderTraitView, TraitTarget> = {
   store: useTraitPickerStore,
+  window: "stay",
+  useTitle: ({ leader }) => useT()("entity.trait_picker.title", { name: leaderName(leader) }),
   words: TRAIT_WORDS,
   chips: TRAIT_CHIPS,
   idPrefix: (target) => `trait-pick-${target.key}`,
-  useIsOpen: (target) => useTraitPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useTraitPickerStore.getState().open(target),
   useRows(choices, { leader, country }) {
     const empire = useEmpireKind(country);
     const classes = useGameDataStore((s) => s.leaderClasses);
+    const levels = useTraitPickerStore((s) => s.levels);
+    const dlcs = useFileSessionStore((s) => s.meta?.required_dlcs ?? NO_DLCS);
     return useTextMemo(
-      () => (choices === null ? null : traitPickRows(choices, leader, empire, classes)),
-      [choices, leader, empire, classes],
+      () =>
+        choices === null ? null : traitPickRows(choices, leader, empire, classes, levels, dlcs),
+      [choices, leader, empire, classes, levels, dlcs],
     );
   },
   sections: traitPickSections,
-  item: (row) => ({ ...traitItem(row), line: <span className="muted">{row.line}</span> }),
+  item: leaderTraitItem,
+  names: ({ levels }) => levels.map((level) => level.name),
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
+  step(row, by) {
+    const key = traitLevelBy(row, by);
+    if (key !== null) useTraitPickerStore.getState().setLevel(row.family, key);
+  },
+  useRowControls: (row) => ({
+    underName: row !== undefined && row.levels.length > 1 && <TraitLevels row={row} />,
+  }),
   useCard: (row) => {
     if (row === undefined) return undefined;
     const card = traitCard(row.view, row.leaderClass, row.empire);
@@ -80,7 +111,9 @@ export const TRAIT_PICKER: PickerKind<
     const notes = [card.note, gain].filter((note) => note !== undefined);
     return {
       ...card,
-      effects: row.facts,
+      category:
+        row.otherClasses === null ? card.category : `${card.category} · ${row.otherClasses}`,
+      warn: row.facts,
       note: notes.length === 0 ? undefined : notes.join("\n"),
     };
   },

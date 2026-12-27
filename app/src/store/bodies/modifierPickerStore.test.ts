@@ -49,4 +49,20 @@ describe("the modifier picker", () => {
       "Added Mineral Poor for 360 days",
     ]);
   });
+
+  it("starts each opening with adds that last for good", () => {
+    const { open, close, setDays } = useModifierPickerStore.getState();
+    const days = () => useModifierPickerStore.getState().days;
+    void open(TARGET);
+    setDays(100);
+    void open({ ...TARGET });
+    expect(days(), "the page read again").toBe(100);
+    close();
+    expect(days()).toBeNull();
+
+    void open(TARGET);
+    setDays(100);
+    void open(pickerTarget(planetPage({ id: 41 })));
+    expect(days()).toBeNull();
+  });
 });

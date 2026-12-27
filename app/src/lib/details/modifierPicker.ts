@@ -130,8 +130,22 @@ export function addedModifierLine(row: ModifierPickRow, days: number | null): st
     : t("details.modifier.added_for", { name: row.label, days: msg("counts.day", { n: days }) });
 }
 
-/** A days field's text as days, or `null` for anything but a whole number above zero. */
-export function parseDays(text: string): number | null {
+/** The most days the game counts to. */
+const MOST_DAYS = 2 ** 31 - 1;
+
+/** What is wrong with the days typed: no whole number above zero, or more than the game counts to. */
+export type DaysFault = "wrong" | "too_many";
+
+/** A days field's text as days, or what is wrong with it. */
+export function parseDays(text: string): number | DaysFault {
   const n = Number(text.trim());
-  return Number.isInteger(n) && n > 0 && n <= 2 ** 31 - 1 ? n : null;
+  if (!Number.isInteger(n) || n <= 0) return "wrong";
+  return n <= MOST_DAYS ? n : "too_many";
+}
+
+/** What to say of a fault in the days typed. */
+export function daysFaultText(fault: DaysFault): string {
+  return fault === "wrong"
+    ? t("entity.modifier_duration.wrong_days")
+    : t("entity.modifier_duration.too_many_days", { n: String(MOST_DAYS) });
 }

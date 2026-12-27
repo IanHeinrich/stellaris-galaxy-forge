@@ -20,6 +20,7 @@ import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/in
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
+import { PickerWindows } from "../../../../test/pickerWindows";
 import { governmentView, leaderTraitView, leaderView, name } from "../../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
@@ -27,7 +28,7 @@ import { hover } from "../../../../test/hoverCard";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
-import { HoverCard, type CardItem } from "../../HoverCard";
+import { HoverCard, HoverCardBody, type CardItem } from "../../HoverCard";
 import { Inspector } from "../../Inspector";
 import type { PickerPart } from "../picker/PickerMenu";
 import { ready } from "../../../../lib/read";
@@ -81,7 +82,15 @@ const EVERY_KIND = [
 ];
 const REGULAR = [{ heading: "Council Effects", lines: ["+1 Trade"] }];
 
-const draw = () => drawnBy(() => renderToStaticMarkup(<Inspector />));
+const draw = () =>
+  drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <Inspector />
+        <PickerWindows />
+      </>,
+    ),
+  );
 const settled = () => pagesSettled();
 
 /** Opens `stack` in an empire of `kind`, whose leaders are `leaders`. */
@@ -165,7 +174,8 @@ describe("a trait's card", () => {
     drawnButton("+ Add trait…").onClick();
     await until(() => expect(useTraitPickerStore.getState().choices.kind).toBe("ready"));
     draw();
-    expect(lastCard()).toMatchObject({ label: "Thrifty", sections: REGULAR });
+    const { item } = lastDrawn((el) => el.type === HoverCardBody, "the row's card");
+    expect(item).toMatchObject({ label: "Thrifty", sections: REGULAR });
   });
 
   it("goes by the empire a leader would join in the leader picker", async () => {

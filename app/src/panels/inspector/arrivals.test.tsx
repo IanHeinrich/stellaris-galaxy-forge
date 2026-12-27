@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact("place"));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 
 import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { EditResult } from "../../generated/EditResult";
@@ -13,6 +16,10 @@ import { runOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { depositTypeView, editResult, planetPage } from "../../store/fixture";
 import { useInspectorStore } from "../../store/inspectorStore";
+import { useLeaderPickerStore } from "../../store/leaders/leaderPickerStore";
+import { leaderView, name } from "../../test/builders";
+import type { LeaderPick, LeaderPickRow } from "../../lib/leaders/leaderRoster";
+import { LeadersBlock } from "./entity/leaders/LeadersBlock";
 import { useSceneStore } from "../../store/sceneStore";
 import { hookHost, scrolledTo } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
@@ -132,6 +139,66 @@ describe.each(PAGES)("%s", (_, opened) => {
     types.land(blockers(9).map(blocker));
     expect(await settle()).toEqual("1 2 3 4 5 6 7 8 Show 1 more, 1 blocker");
   });
+});
+
+it("a leader added or moved from the window over the page shows on it and comes into view", async () => {
+  const EMPIRE = 1;
+  const leader = (id: number) => leaderView({ id, name: name(`Leader ${id}`) });
+  let held = Array.from({ length: 7 }, (_, i) => leader(i + 1));
+  mockedIpc.getLeaders.mockImplementation(async () => held);
+  mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [], rolled: null });
+  mockedIpc.getParagons.mockResolvedValue([]);
+  mockedIpc.rollNewLeader.mockResolvedValue({
+    class: "scientist",
+    species: 1,
+    portrait: "human",
+    name: name("Leader 8"),
+    age: 31,
+    level: 1,
+  });
+  useInspectorStore.setState({
+    stack: [{ ref: { kind: "country", id: EMPIRE }, label: "" }],
+    tab: "overview",
+  });
+  const host = hookHost(() => renderToStaticMarkup(<LeadersBlock country={EMPIRE} />));
+  const settle = async () => {
+    for (let i = 0; i < 4; i++) {
+      host.render();
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    const rows = /(<span hidden=""><\/span>)|title="[^"]*Leader (\d+)"|Show \d+ more/g;
+    return [...host.render().matchAll(rows)]
+      .map(([all, mark, id]) => (mark ? "+" : (id ?? all)))
+      .join(" ")
+      .replace(/\+ (\d+)/g, "[$1]");
+  };
+  expect(await settle()).toBe("1 2 3 4 5 Show 2 more");
+
+  const { open, add } = useLeaderPickerStore.getState();
+  void open({ key: `leaders:${EMPIRE}`, country: EMPIRE, edits: 0 });
+  await settle();
+  const pick = async (id: number, what: unknown) => {
+    mockedIpc.applyOp.mockImplementationOnce(async () => {
+      held = [...held, leader(id)];
+      return editResult({
+        touched_entities: [
+          { kind: "country", id: EMPIRE },
+          { kind: "leader", id },
+        ],
+      });
+    });
+    void add({ label: `Leader ${id}`, pick: what as LeaderPick } as LeaderPickRow);
+  };
+  scrolledTo.mockClear();
+  await pick(8, { kind: "new", view: { key: "scientist" } });
+  expect(await settle()).toBe("1 2 3 4 5 [8] Show 2 more");
+  expect(scrolledTo).toHaveBeenCalledTimes(1);
+
+  await pick(9, { kind: "paragon", act: { kind: "move", leader: leader(9) } });
+  expect(await settle()).toBe("1 2 3 4 5 [8] [9] Show 2 more");
+  expect(scrolledTo).toHaveBeenCalledTimes(2);
+  expect(useLeaderPickerStore.getState().target, "the window stays open").not.toBeNull();
+  expect(useInspectorStore.getState().stack).toHaveLength(1);
 });
 
 it("a system's bodies are a list started afresh once an edit gives it others", async () => {

@@ -163,6 +163,13 @@ export async function readLoaded(): Promise<LoadedRegistries> {
   return Object.fromEntries(read) as LoadedRegistries;
 }
 
+/** Whether `now` holds another reading of a registry of `LOADED` than `before`. */
+export function loadedAnew(now: LoadedRegistries, before: LoadedRegistries): boolean {
+  return (Object.keys(LOADED) as (keyof LoadedRegistries)[]).some(
+    (row) => now[row] !== before[row],
+  );
+}
+
 /** Reads the registry `row` of `FIRST_USE` as the field it lands in. */
 export async function readFirstUse(row: FirstUse): Promise<Partial<FirstUseRegistries>> {
   const value = await readRow(FIRST_USE[row] as FirstUseRow<unknown, unknown>);

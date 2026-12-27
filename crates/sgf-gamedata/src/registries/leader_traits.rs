@@ -1,5 +1,6 @@
 //! The traits of `common/traits` a leader can have, which are the ones with a `leader_class`.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -152,6 +153,20 @@ fn needed_dlcs(potential: &Condition, triggers: &ScriptedTriggers) -> Vec<String
     dlcs
 }
 
+/// The next level of each leader trait that has one, both by key.
+pub struct NextLevels<'a>(HashMap<&'a str, &'a str>);
+
+impl NextLevels<'_> {
+    /// The lowest trait the first of `chain` is a level of, given its [`LeaderTraits::chain`].
+    pub fn lowest<'a>(&self, chain: &[&'a LeaderTraitDef]) -> &'a str {
+        let goes_on = |pair: &&[&LeaderTraitDef]| {
+            self.0.get(pair[1].key.as_str()) == Some(&pair[0].key.as_str())
+        };
+        let levels = chain.windows(2).take_while(goes_on).count();
+        chain.get(levels).map_or("", |def| &def.key)
+    }
+}
+
 /// A leader of a game without one DLC, of whom nothing else is known.
 struct Without<'a> {
     dlc: &'a str,
@@ -198,6 +213,29 @@ impl LeaderTraits {
             }
         }
         found.split_off(1)
+    }
+
+    /// Which trait is the next level of each that another replaces. Of several that replace one,
+    /// it is the one with the most levels above it, and the first defined of those with as many.
+    pub fn next_levels(&self) -> NextLevels<'_> {
+        let mut above: HashMap<&str, usize> = HashMap::new();
+        for def in self.iter() {
+            for (levels, lower) in self.chain(&def.key).into_iter().enumerate() {
+                let most = above.entry(&lower.key).or_default();
+                *most = levels.max(*most);
+            }
+        }
+        let mut next: HashMap<&str, &str> = HashMap::new();
+        for def in self.iter() {
+            let Some(lower) = def.replaces.first() else {
+                continue;
+            };
+            let level = next.entry(lower).or_insert(&def.key);
+            if above[def.key.as_str()] > above[*level] {
+                *level = &def.key;
+            }
+        }
+        NextLevels(next)
     }
 
     /// The tier `def`'s icon is marked with, else its place in its [`Self::chain`]; `None` for

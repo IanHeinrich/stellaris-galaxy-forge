@@ -78,6 +78,10 @@ interface Picker {
   add(): Promise<void>;
   state(): {
     target: PickerTarget | null;
+    query: string;
+    chip: string;
+    setQuery(query: string): void;
+    setChip(chip: string): void;
     added: string | null;
     choices: Read<unknown[]>;
     readChoices(): void;
@@ -102,10 +106,10 @@ const PICKERS: Picker[] = [
     list: DEPOSITS,
     perBody: true,
     closesOnAdd: false,
-    open: (t) => useDepositPickerStore.getState().open(t, "deposits"),
+    open: (t) => useDepositPickerStore.getState().open(t),
     close: () => useDepositPickerStore.getState().close(),
     add: () => {
-      const [row] = depositRows(DEPOSITS, new Map(), "deposits");
+      const [row] = depositRows(DEPOSITS, new Map());
       return useDepositPickerStore.getState().add(row, row.amounts[0]);
     },
     state: () => useDepositPickerStore.getState(),
@@ -192,6 +196,28 @@ describe.each(PICKERS)("the $name picker", (picker) => {
     expect(picker.state().choices).toEqual(WAITING);
     await until(() => expect(shown(picker)).toEqual(picker.list));
     expect(picker.ask).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays open through a reload of the game data, with what was typed", async () => {
+    await loadGameData();
+    picker.open(A);
+    picker.state().setQuery("min");
+    picker.state().setChip("Usual");
+    await until(() => expect(shown(picker)).toEqual(picker.list));
+    const { version, watching, watchReason: reason } = useGameDataStore.getState();
+    listeners.changed!({
+      registries: ["deposits"],
+      version: version + 1,
+      watch: { watching, paused: false, reason },
+      hot_file: null,
+      hot_count: 0,
+    });
+    await until(() => expect(picker.ask).toHaveBeenCalledTimes(2));
+    expect(picker.state()).toMatchObject({ target: A, query: "min", chip: "Usual" });
+    expect(shown(picker), "the last list stays until the new one lands").toEqual(picker.list);
+
+    useGameDataStore.setState({ status: "idle", summary: null });
+    expect(picker.state().target, "there is nothing to pick from without game data").toBeNull();
   });
 
   it("drops a list that lands after the picker closed, and reads it again on opening", async () => {
