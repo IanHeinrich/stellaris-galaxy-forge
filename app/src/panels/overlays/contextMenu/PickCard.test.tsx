@@ -99,7 +99,7 @@ describe("the cards", () => {
     expect(html).toContain("Tiyanki Graveyard");
     expect(html).toContain("fleets and guardians, debris, wrecks and storms");
     expect(html).toContain(
-      '<div class="pick-note warn">Tiyun Ort already has this event chain, so it stays there.</div>',
+      '<div class="pick-note warn">This galaxy already has this event chain, so it stays where it is.</div>',
     );
   });
 });

@@ -90,6 +90,7 @@
     "other": "Up to {n} per galaxy. {here} so far."
   },
   "edits.pick_card.story_kept": "{name} already has this event chain, so it stays there.",
+  "edits.pick_card.story_kept_somewhere": "This galaxy already has this event chain, so it stays where it is.",
   "edits.pick_card.missing_dlc": "This save doesn't have {dlc}, so its events won't run.",
   "edits.special.leviathan.label": "Leviathan",
   "edits.special.leviathan.description": "A guardian holds this system: a lone, very powerful creature or machine.",

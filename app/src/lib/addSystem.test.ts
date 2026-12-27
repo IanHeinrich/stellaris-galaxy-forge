@@ -105,7 +105,9 @@ describe("a special layout's card", () => {
     expect(card.storyKept).toBe("Helios already has this event chain, so it stays there.");
     expect(card.unique).toBeNull();
     const unplaced = pickCard(pickSummary({ story_kept: { system: null } }), "Tiyun Ort");
-    expect(unplaced.storyKept).toBe("Tiyun Ort already has this event chain, so it stays there.");
+    expect(unplaced.storyKept).toBe(
+      "This galaxy already has this event chain, so it stays where it is.",
+    );
     expect(pickCard(pickSummary(), "Tiyun Ort").storyKept).toBeNull();
   });
 

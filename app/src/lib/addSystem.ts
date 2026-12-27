@@ -240,13 +240,12 @@ export function pickCard(
                 : t("edits.pick_card.unique_so_far", { n: cap, here: inGalaxy }),
             warn: false,
           };
-  const staysWith = (system: string) => t("edits.pick_card.story_kept", { name: system });
   const storyKept = !kept
     ? null
     : storyAt !== undefined
-      ? staysWith(storyAt)
+      ? t("edits.pick_card.story_kept", { name: storyAt })
       : typeof name === "string"
-        ? staysWith(name)
+        ? t("edits.pick_card.story_kept_somewhere")
         : messageText(name.storyKept);
   const dlc = summary.dlc;
   const missingDlc =
