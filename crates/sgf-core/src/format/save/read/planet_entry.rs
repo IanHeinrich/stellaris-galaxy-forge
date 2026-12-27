@@ -59,11 +59,14 @@ pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let primary = bodies(&s.doc, system)?.first() == Some(&id);
     let held = read::name(&node, src);
-    let name = filled_name(&s.graph.names, &held).map_or(held, |shown| literal(&shown));
+    let names = &s.graph.names;
     Ok(
         match is_star(role(&s.doc, &node, src, primary, s.star_classes())) {
-            true => named_as(BodyWord::Star, &name, id),
-            false => named_body(&name, id),
+            true => named_as(names, BodyWord::Star, &held, id),
+            false => {
+                let name = filled_name(names, &held).map_or(held, |shown| literal(&shown));
+                named_body(&name, id)
+            }
         },
     )
 }
@@ -113,9 +116,9 @@ pub(crate) fn star_refused(node: &Node, src: &[u8], id: u32, edit: StarEdit) -> 
 }
 
 /// [`named_planet`] for a body of kind `kind` ("moon Lachium I a #2448").
-pub(crate) fn named_planet_as(doc: &Document, kind: BodyWord, id: u32) -> Result<Message, OpError> {
-    let (node, src) = planet_entity(doc, id)?;
-    Ok(named_as(kind, &read::name(&node, src), id))
+pub(crate) fn named_planet_as(s: &Session, kind: BodyWord, id: u32) -> Result<Message, OpError> {
+    let (node, src) = planet_entity(&s.doc, id)?;
+    Ok(named_as(&s.graph.names, kind, &read::name(&node, src), id))
 }
 
 /// What the body whose entity is `node` is in its system, `primary` saying whether the

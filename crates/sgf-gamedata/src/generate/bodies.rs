@@ -271,15 +271,21 @@ impl Deposits<'_> {
     }
 }
 
-/// A body of `class` as `block` writes it: its fixed name and model, and whether the
-/// install makes its class a star. An asteroid with no fixed name is named from the save's
-/// pool, unless it is a moon, which is lettered after its planet.
+/// Whether a body of `class` takes its name from the save's pool of asteroid names: an asteroid
+/// with no name of its own, unless it is a moon, which is lettered after its planet.
+pub(super) fn named_from_pool(class: &PlanetClassDef, named: bool, moon: bool) -> bool {
+    class.asteroid && !named && !moon
+}
+
+/// A body of `class`, a `moon` or not, as `block` writes it: its fixed name and model, whether
+/// the install makes its class a star, and whether it is [`named_from_pool`].
 pub(super) fn body(
     class: &PlanetClassDef,
     size: u32,
     orbit: f64,
     angle: f64,
     block: &InitPlanet,
+    moon: bool,
 ) -> BodySpec {
     let name = fixed_name(block).map(GivenName::fixed);
     BodySpec {
@@ -288,7 +294,7 @@ pub(super) fn body(
         orbit,
         angle: (angle.rem_euclid(360.0) * 100.0).round() / 100.0,
         entity: 0,
-        kind: match (class.star, class.asteroid && name.is_none()) {
+        kind: match (class.star, named_from_pool(class, name.is_some(), moon)) {
             (true, _) => BodyKind::Star,
             (false, true) => BodyKind::Asteroid,
             (false, false) => BodyKind::Planet,

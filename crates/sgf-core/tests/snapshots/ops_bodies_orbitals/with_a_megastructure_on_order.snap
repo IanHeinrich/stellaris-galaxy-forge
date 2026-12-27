@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Moved planet B12- #937 from orbit 145.11 at 250° to orbit 145.11 at 300°
+Moved asteroid B12-H45 #937 from orbit 145.11 at 250° to orbit 145.11 at 300°
 
 --- gamestate
 +++ gamestate

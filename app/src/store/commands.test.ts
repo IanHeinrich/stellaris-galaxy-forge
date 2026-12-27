@@ -10,6 +10,7 @@ import { useEditorStore } from "./editorStore";
 import { editResult, OPEN_RESULT, orbitClasses, orbitSystem } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useGalaxyStore } from "./galaxyStore";
+import { useAddBodyStore } from "./pickers/addBodyStore";
 import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { bodyEntry, useInspectorStore, type Entry } from "./inspectorStore";
 import { useLayoutStore } from "./app/layoutStore";
@@ -165,6 +166,20 @@ describe("clearSelection", () => {
 
     esc();
     await until(() => expect(useEditorStore.getState().selection).toEqual([]));
+  });
+
+  it("drops a planet waiting for its place before anything else in the system view", () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    useSceneStore.getState().enterSystem(1);
+    useInspectorStore.getState().setRoot(SOL);
+    useInspectorStore.getState().open(EARTH);
+    useAddBodyStore.setState({ waiting: { ask: { system: 1 } } as never });
+    esc();
+    expect(useAddBodyStore.getState().waiting).toBeNull();
+    expect(useInspectorStore.getState().stack.map((e) => e.label)).toEqual(["Sol", "Earth"]);
+    expect(mockedIpc.addBody).not.toHaveBeenCalled();
+    esc();
+    expect(useInspectorStore.getState().stack.map((e) => e.label)).toEqual(["Sol"]);
   });
 
   it("clears the rings a star type left on the map before the selection", async () => {

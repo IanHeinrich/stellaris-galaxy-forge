@@ -61,6 +61,17 @@ describe("SystemGestureModel", () => {
     ]);
   });
 
+  it("only says where a waiting planet goes on a click, whatever is under it", () => {
+    const model = new SystemGestureModel();
+    const intent = recorder();
+    tap(model, intent, 1000, { placing: true, wx: 12.5, wy: -4, target: over("body", 3) });
+    tap(model, intent, 2000, { placing: true, target: over("exit", NEIGHBOUR) });
+    expect(without(intent.calls, "hover")).toEqual([
+      ["place", 12.5, -4],
+      ["place", 10, 10],
+    ]);
+  });
+
   it("pans on a drag from empty space", () => {
     const model = new SystemGestureModel();
     const intent = recorder();

@@ -9,6 +9,10 @@ use ts_rs::TS;
 pub(crate) const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
 /// The key of a moon it letters after its planet.
 pub(crate) const MOON_NAME: &str = "SUBPLANET_NAME_FORMAT";
+/// The key of an asteroid it names from the save's pool, a prefix and a suffix written as one word.
+pub(crate) const ASTEROID_NAME: &str = "ASTEROID_NAME_FORMAT";
+pub(crate) const ASTEROID_PREFIX_VAR: &str = "prefix";
+pub(crate) const ASTEROID_SUFFIX_VAR: &str = "suffix";
 
 use crate::as_u32;
 use crate::cst::Node;
@@ -52,6 +56,9 @@ impl NameTemplate {
         if self.literal {
             return self.key.clone();
         }
+        if let Some((prefix, suffix)) = self.asteroid_parts() {
+            return format!("{prefix}{suffix}");
+        }
         let own = display_name(&self.key);
         if !own.is_empty() && !own.split(' ').any(looks_like_key) {
             return own;
@@ -63,6 +70,21 @@ impl NameTemplate {
             .filter(|shown| !shown.is_empty())
             .collect();
         parts.join(" ")
+    }
+
+    /// The prefix and suffix an asteroid's name holds; `None` for any other name.
+    pub(crate) fn asteroid_parts(&self) -> Option<(&str, &str)> {
+        if self.literal || self.key != ASTEROID_NAME {
+            return None;
+        }
+        let variable = |wanted: &str| {
+            let held = self.variables.iter().find(|v| v.name == wanted)?;
+            Some(held.value.key.as_str())
+        };
+        Some((
+            variable(ASTEROID_PREFIX_VAR)?,
+            variable(ASTEROID_SUFFIX_VAR)?,
+        ))
     }
 
     /// `name` is the `name=` node: a `{ key=… literal=… variables={…} }` block or a scalar.

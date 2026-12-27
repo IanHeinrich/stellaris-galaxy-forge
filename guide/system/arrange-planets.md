@@ -90,8 +90,11 @@ a moon, right-click a planet and select Add moon. The moon goes on the
 next free moon orbit of its planet.
 
 Select Random or one of the classes you added last to add it at once.
-Select Choose a planet… or Choose a moon… to see every class first. Add planet on a system's page does the same, with the planet on the next
-free orbit.
+Select Choose a planet… or Choose a moon… to see every class first.
+
+Add planet on a system's page opens the same list. Select Place on the
+map there, then click where the planet goes in the system view. Press
+<kbd>Esc</kbd> to cancel.
 
 The highlighted class is shown as it would be placed: a large picture of
 it, and under that a small one of where it goes, with its orbit marked.

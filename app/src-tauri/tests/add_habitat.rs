@@ -38,7 +38,9 @@ fn a_habitat_is_added_round_a_planet_and_a_star_and_undone() {
     assert_eq!(added.planets, [id]);
     assert_eq!(
         added.edit.entry.description.to_string(),
-        format!("Added habitat Alari system #{id} round planet #4 in Alar #169")
+        format!(
+            "Added habitat Habitat Complex Alar #{id} round planet Mondak's Retreat #4 in Alar #169"
+        )
     );
     assert!(
         added

@@ -6,7 +6,6 @@ use crate::document::Document;
 use crate::emit::system::{FIXED_NAME_FLAG, MOON_FLAG, RING_FLAG};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::row;
-use crate::format::save::read::asteroid_names;
 use crate::format::save::read::bodies::{frame, placement};
 use crate::format::save::read::megastructures::check_planet;
 use crate::format::save::read::planet_entry::{
@@ -122,7 +121,7 @@ pub(crate) fn spec_of(
     let flags = read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0);
     let name = read::name(node, src);
     let naming = match body_name(name.clone()) {
-        _ if asteroid_names::parts(&name).is_some() => BodyNaming::Asteroid,
+        _ if name.asteroid_parts().is_some() => BodyNaming::Asteroid,
         Some(name) => BodyNaming::Named(GivenName {
             name,
             fixed: flags & FIXED_NAME_FLAG != 0,

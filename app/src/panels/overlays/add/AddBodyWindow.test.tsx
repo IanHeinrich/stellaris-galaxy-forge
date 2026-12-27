@@ -233,7 +233,7 @@ it("chooses a look on a second page, which Back leaves unchanged and Confirm loo
 });
 
 it("moves with the arrows and places with Enter, but not with a held key's repeats", async () => {
-  window().openAt(0);
+  window().openAt(0, { at: { radius: 148, angle: 0 } });
   await settled();
   press("ArrowDown");
   expect(window().highlighted).toBe("pc_desert");
@@ -251,8 +251,30 @@ it("says why a body can't be placed there, and turns Place off", async () => {
     kind: "op",
     message: { key: "ops.refused", args: {}, text: "Nothing fits there." } as never,
   });
-  window().openAt(0);
+  window().openAt(0, { at: { radius: 148, angle: 0 } });
   await until(() => expect(window().failed).not.toBeNull());
   draw();
   expect(drawnButton("Place").disabled).toBe(true);
+});
+
+it("says a planet with no place goes where the map is clicked, and a moon where it goes", async () => {
+  window().openAt(0);
+  await settled();
+  const html = draw();
+  expect(html).toContain("Place it, then click where it goes in the system view.");
+  expect(html).not.toContain('aria-label="Where it goes in the system"');
+  expect(html).not.toMatch(/Orbit \d+ around/);
+  window().setAround(PLANET);
+  await settled();
+  const moon = draw();
+  expect(moon).not.toContain("then click where it goes");
+  expect(moon).toContain('aria-label="Where it goes in the system"');
+  expect(drawnButton("Place").disabled).toBe(false);
+  window().setAround(null);
+  await settled();
+  draw();
+  drawnButton("Place on the map").onClick();
+  await until(() => expect(window().waiting).not.toBeNull());
+  expect(draw()).toBe("");
+  expect(mockedIpc.addBody).not.toHaveBeenCalled();
 });

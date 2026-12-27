@@ -100,6 +100,45 @@ fn a_planet_added_to_an_unowned_system_takes_the_next_numeral() {
     assert_eq!(numerals(&entry), ["V"]);
 }
 
+/// An asteroid is called one, by both halves of the name it takes from the save's pool, and so
+/// are its move and its deletion.
+#[test]
+fn an_asteroid_is_described_by_its_whole_name() {
+    let mut session = open_4_5();
+    let spec = NewBody {
+        naming: BodyNaming::Asteroid,
+        ..body("pc_asteroid", 5)
+    };
+    let result = session
+        .apply(add(408, spec, 90.0, 10.0))
+        .expect("an asteroid");
+    let id = added(&result);
+    assert_eq!(
+        result.entry.description.to_string(),
+        format!(
+            "Added asteroid LR-9-Y71 #{id} to Meissa #408 (pc_asteroid, size 5) at orbit 90 at 10°"
+        )
+    );
+    let moved = session
+        .apply(Op::MoveBody {
+            system: 408,
+            body: id,
+            radius: 95.0,
+            angle: 10.0,
+        })
+        .expect("moved");
+    let moved = moved.entry.description.to_string();
+    assert!(
+        moved.starts_with(&format!("Moved asteroid LR-9-Y71 #{id} ")),
+        "{moved}"
+    );
+    let deleted = session.apply(Op::DeleteBody { body: id }).expect("deleted");
+    assert_eq!(
+        deleted.entry.description.to_string(),
+        format!("Deleted asteroid LR-9-Y71 #{id}")
+    );
+}
+
 /// Meissa IV (138) has no moons. Its first is Meissa IV a, with the moon bit and `moon_of`,
 /// and Meissa IV gains a `moons` list; the second is Meissa IV b. The first reaches 160, past
 /// Meissa IV but inside the inner radius of 175, so the radii stay. The second takes a slot past

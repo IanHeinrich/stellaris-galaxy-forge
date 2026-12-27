@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from "react";
 import { bodyGroups, bodyRows, RANDOM_ROW } from "../../../lib/addBodyRows";
 import { valueOf } from "../../../lib/read";
-import { useT } from "../../../store/app/languageStore";
+import { useT, useTextMemo } from "../../../store/app/languageStore";
 import { useSystemNames } from "../../../store/browserRows";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { requestRegistry, useRegistry } from "../../../store/gameData/registryReads";
+import { useRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
+import { classesRound, placedLater, useAddBodyStore } from "../../../store/pickers/addBodyStore";
 import { BrowseDialog } from "../../browseDialog/BrowseDialog";
 import { WindowFoot } from "../../browseDialog/WindowFoot";
 import { ReadLine } from "../../ReadLine";
@@ -19,13 +19,15 @@ import "../../panels.css";
 import "../builders/builders.css";
 import "./add.css";
 
-/** Where the body goes, in words. */
+/** Where the body goes, in words, where that is known. */
 function Where({ system }: { system: number }) {
   const t = useT();
   const around = useAddBodyStore((s) => s.around);
+  const later = useAddBodyStore(placedLater);
   const { radius } = useAddBodyStore((s) => s.at);
   const [name] = useSystemNames([system]);
   const nameOf = useSystemBodyNamer(system);
+  if (later) return null;
   return around === null
     ? t("edits.add_body.orbit_note", { radius: String(Math.round(radius)), name })
     : t("edits.add_body.moon_note", { name: nameOf(around) ?? `#${around}` });
@@ -41,21 +43,23 @@ function Browsing({ system }: { system: number }) {
   const highlighted = useAddBodyStore((s) => s.highlighted);
   const highlight = useAddBodyStore((s) => s.highlight);
   const recent = useAddBodyStore((s) => s.recent);
-  const moon = useAddBodyStore((s) => s.around !== null);
+  const around = useAddBodyStore((s) => s.around);
+  const moon = around !== null;
+  const later = useAddBodyStore(placedLater);
   const failed = useAddBodyStore((s) => s.failed);
   const draft = useAddBodyStore((s) => s.draft);
   const shuffle = useAddBodyStore((s) => s.shuffle);
   const place = useAddBodyStore((s) => s.place);
+  const readClasses = useAddBodyStore((s) => s.readClasses);
   const noteSystem = useAddBodyStore((s) => s.noteSystem);
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const details = useDetailsStore((s) => s.details.get(system));
   const here = useGalaxyStore((s) => s.systems.has(system));
   useEffect(noteSystem, [noteSystem, details, here]);
 
-  const registry = moon ? "addedMoonClasses" : "addedPlanetClasses";
-  const read = useRegistry(registry);
+  const read = useRegistry(classesRound(around));
   const picks = useMemo(() => valueOf(read) ?? [], [read]);
-  const groups = useMemo(
+  const groups = useTextMemo(
     () => bodyGroups(picks, planetClasses, recent),
     [picks, planetClasses, recent],
   );
@@ -100,7 +104,7 @@ function Browsing({ system }: { system: number }) {
             <ReadLine
               read={read}
               waiting={t("overlays.menu.reading_classes")}
-              onRetry={() => requestRegistry(registry)}
+              onRetry={readClasses}
             />
           )
         }
@@ -121,7 +125,7 @@ function Browsing({ system }: { system: number }) {
         foot={
           <WindowFoot
             note={lit !== null && <Where system={system} />}
-            action={t("fields.special_picker.place")}
+            action={t(later ? "browser.kind.place" : "fields.special_picker.place")}
             disabled={!canPlace}
             blocked={failed}
             onCancel={close}

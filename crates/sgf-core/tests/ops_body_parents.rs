@@ -344,11 +344,11 @@ fn what_a_star_parent_refuses() {
         [
             (
                 set_parent(76, 1271, None, 40.0, 0.0),
-                "No need to change what QI778- 66 #1271 orbits, because it's already that way.",
+                "No need to change what QI778-66 #1271 orbits, because it's already that way.",
             ),
             (
                 orbit_star(76, 1271, 1270, 40.0, 0.0),
-                "Can't make QI778- 66 #1271 a moon of star Mesembria #1270, which the whole system orbits. Make it a planet instead.",
+                "Can't make QI778-66 #1271 a moon of star Mesembria #1270, which the whole system orbits. Make it a planet instead.",
             ),
         ],
     );

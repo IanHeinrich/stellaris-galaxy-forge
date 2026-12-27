@@ -10,15 +10,14 @@ use crate::format::save::read::name_pool::name_lists;
 use crate::keys;
 use crate::lexer::scalar_text;
 use crate::overlay::Anchor;
-use crate::projections::name::{NameTemplate, NameVariable};
+use crate::projections::name::{
+    ASTEROID_NAME, ASTEROID_PREFIX_VAR, ASTEROID_SUFFIX_VAR, NameTemplate, format,
+};
 use crate::rng::{GOLDEN, mix};
 use crate::span::Span;
 
-pub(crate) const FORMAT: &str = "ASTEROID_NAME_FORMAT";
 /// What the game calls any asteroid, for one no pool names.
 const PLAIN: &str = "pc_asteroid";
-const PREFIX_VAR: &str = "prefix";
-const SUFFIX_VAR: &str = "suffix";
 
 /// One asteroid's name, and the pool entry it took when a free one was left.
 pub(crate) struct Pick {
@@ -109,30 +108,12 @@ impl Pool {
     }
 }
 
-/// The prefix and suffix an asteroid's name holds; `None` for any other name.
-pub(crate) fn parts(name: &NameTemplate) -> Option<(&str, &str)> {
-    if name.key != FORMAT {
-        return None;
-    }
-    let variable = |wanted: &str| {
-        name.variables
-            .iter()
-            .find(|v| v.name == wanted)
-            .map(|v| v.value.key.as_str())
-    };
-    Some((variable(PREFIX_VAR)?, variable(SUFFIX_VAR)?))
-}
-
 fn name(prefix: &str, suffix: &str) -> NameTemplate {
-    let variable = |name: &str, value: &str| NameVariable {
-        name: name.to_owned(),
-        value: NameTemplate::plain(value),
-    };
-    NameTemplate {
-        key: FORMAT.to_owned(),
-        literal: false,
-        variables: vec![variable(PREFIX_VAR, prefix), variable(SUFFIX_VAR, suffix)],
-    }
+    let parts = vec![
+        (ASTEROID_PREFIX_VAR, NameTemplate::plain(prefix)),
+        (ASTEROID_SUFFIX_VAR, NameTemplate::plain(suffix)),
+    ];
+    format(ASTEROID_NAME, parts)
 }
 
 fn text(src: &[u8], span: Span) -> String {

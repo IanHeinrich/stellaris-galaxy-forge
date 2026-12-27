@@ -114,3 +114,11 @@
   background: var(--star-ground);
   border-radius: 4px;
 }
+
+.ab-map.ab-later {
+  display: grid;
+  place-content: center;
+  background: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

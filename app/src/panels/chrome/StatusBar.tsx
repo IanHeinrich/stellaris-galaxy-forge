@@ -30,7 +30,7 @@ import { useSystemGeometry } from "../../store/galaxy/systemGeometry";
 import { useToolStore } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
 import { useGivenNames } from "../useBodyName";
-import { useClipboard, type Clipboard } from "../useCut";
+import { useClipboard, useWaitingName, type Clipboard } from "../useCut";
 import { GameDataPanel } from "./GameDataPanel";
 
 const DOCUMENT_KIND: Record<DocumentKind, MessageKey> = {
@@ -289,8 +289,8 @@ function bodyReadout(
 }
 
 /**
- * The system view's hint: what the scene says (a clicked lane, a drag), else how to paste while
- * planets are cut, else the page's body where it is one of the system's, with how to move it
+ * The system view's hint: what the scene says (a clicked lane, a drag), else how to place the
+ * planet that waits for a click, else how to paste while planets are cut, else the page's body where it is one of the system's, with how to move it
  * where it can move, else the way out.
  */
 function SceneHint({ system }: { system: number }) {
@@ -304,12 +304,17 @@ function SceneHint({ system }: { system: number }) {
   const given = useGivenNames(details);
   const sceneHint = useMapChromeStore((s) => s.sceneHint);
   const { layout, editing } = useSystemGeometry(system);
+  const waiting = useWaitingName();
   const clipboard = useClipboard();
   const selected = useSceneStore((s) =>
     s.bodySelection !== null && s.bodySelection.system === system ? s.bodySelection.ids.length : 0,
   );
   if (reading) return <span className="muted">{t("chrome.status.reading_system")}</span>;
   if (sceneHint !== null) return <span className="muted">{sceneHint}</span>;
+  if (waiting !== null) {
+    const key = shortcutLabel("clearSelection");
+    return <span className="muted">{t("chrome.cut_bar.place_line", { what: waiting, key })}</span>;
+  }
   if (clipboard !== null) return <ClipboardHint clipboard={clipboard} />;
   if (selected > 1) {
     return <span className="muted">{selectedHint(selected, shortcutLabel("clearSelection"))}</span>;

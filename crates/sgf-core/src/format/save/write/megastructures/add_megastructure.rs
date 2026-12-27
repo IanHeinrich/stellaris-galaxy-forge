@@ -285,9 +285,9 @@ pub(crate) fn plan_add(
         .collect();
     with.extend(new.construction.as_ref().and_then(|c| listed(counts(c))));
     with.extend(
-        spawned
-            .as_ref()
-            .map(|(planet, name, _)| named_as(BodyWord::Planet, name, *planet).into()),
+        spawned.as_ref().map(|(planet, name, _)| {
+            named_as(&s.graph.names, BodyWord::Planet, name, *planet).into()
+        }),
     );
     let added = Message::new("ops.added_megastructure")
         .arg("id", id.to_string())

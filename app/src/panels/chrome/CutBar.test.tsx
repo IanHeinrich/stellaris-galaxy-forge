@@ -8,6 +8,7 @@ import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
 import { OPEN_RESULT, name, planetSummary, systemDetails } from "../../store/fixture";
 import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { shown } from "../../test/elements";
@@ -79,6 +80,20 @@ describe("the cut bar", () => {
     expect(shown(renderToStaticMarkup(<CutBar />))).toContain("Luna copied as a planet");
     moves().clearClipboard();
     expect(renderToStaticMarkup(<CutBar />)).toBe("");
+  });
+
+  it("says how to place a planet that waits for a click, until the map shows something else", async () => {
+    await cut(EARTH);
+    useSceneStore.getState().enterSystem(SOL);
+    const planets = [planetSummary({ id: 20, class: "pc_barren" })];
+    const placed = { body: 20, system: { details: systemDetails({ id: SOL, planets }) } };
+    useAddBodyStore.setState({ waiting: { ask: { system: SOL }, placed } as never });
+    const line = "Barren · click where it goes · Esc cancels";
+    expect(shown(renderToStaticMarkup(<CutBar />))).toBe(line);
+    expect(renderToStaticMarkup(<StatusBar />)).toContain(`<span class="muted">${line}</span>`);
+    useSceneStore.getState().exitScene();
+    expect(useAddBodyStore.getState().waiting).toBeNull();
+    expect(shown(renderToStaticMarkup(<CutBar />))).toContain("Moving Earth from Sol");
   });
 
   it("puts the paste hint and the count in the status bar in either view", async () => {

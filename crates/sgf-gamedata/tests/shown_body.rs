@@ -3,6 +3,7 @@
 
 use crate::common;
 
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_core::views::OrbitPlacement;
 use sgf_core::views::details::PlanetSummary;
@@ -154,6 +155,79 @@ fn a_planet_a_moon_and_an_asteroid_are_placed_as_they_were_shown() {
     }
 }
 
+/// An asteroid class may be asked for round a planet, where the body is a moon like any other.
+#[test]
+fn an_asteroid_class_round_a_planet_is_lettered_as_a_moon() {
+    let (_dir, gd) = common::generate::hand_written();
+    let session = told(&gd);
+    let named = |ask: BodyAsk| {
+        let sized = BodyAsk {
+            size: Some(4),
+            ..ask
+        };
+        let shown = body_shown(&gd, &session, 13, sized).expect("shown");
+        let mut planets = shown.system.details.planets.into_iter();
+        let body = planets.find(|p| p.id == shown.body).expect("the new body");
+        body.name.key
+    };
+    assert_eq!(named(moon("pc_boulder")), "SUBPLANET_NAME_FORMAT");
+    assert_eq!(named(planet("pc_boulder")), "ASTEROID_NAME_FORMAT");
+}
+
+/// Sorus's name is a key only the install has the text of, and its moon's holds it. The game writes
+/// the letter straight after it.
+#[test]
+fn a_moon_s_sentence_has_its_whole_name() {
+    let Some(gd) = INSTALL.as_ref() else { return };
+    let mut session = told(gd);
+    session.set_names(gd.session_names());
+    let ask = BodyAsk {
+        system: 216,
+        parent: Some(35),
+        size: Some(4),
+        ..moon("pc_barren")
+    };
+    let op = body_for_save(gd, &session, 3, ask).expect("the op");
+    let result = session.apply(op).expect("the moon is added");
+    let id = result.created.planets[0];
+    assert_eq!(
+        result.entry.description.to_string(),
+        format!(
+            "Added moon Sorusa #{id} of Sorus #35 in Kaz #216 (pc_barren, size 4) at orbit 15 at 90°"
+        )
+    );
+}
+
+/// A body whose class was drawn at one orbit is the same one at any other, asked for by the class
+/// and size it was shown with.
+#[test]
+fn a_drawn_body_is_the_same_at_another_orbit_by_its_class_and_size() {
+    let gd = INSTALL.as_ref().unwrap_or_else(|| common::sample_install());
+    let session = told(gd);
+    let spec = |seed, ask: BodyAsk| match body_for_save(gd, &session, seed, ask).expect("an op") {
+        Op::AddBody { spec, .. } => spec,
+        op => panic!("{op:?}"),
+    };
+    for seed in 0..40 {
+        let drawn = spec(
+            seed,
+            BodyAsk {
+                class: None,
+                ..planet("")
+            },
+        );
+        let elsewhere = BodyAsk {
+            size: Some(drawn.size),
+            at: OrbitPlacement {
+                radius: 40.0,
+                angle: 10.0,
+            },
+            ..planet(&drawn.class)
+        };
+        assert_eq!(spec(seed, elsewhere), drawn, "seed {seed}");
+    }
+}
+
 #[test]
 fn a_planet_is_placed_as_it_was_shown_without_an_install() {
     let gd = common::sample_install();
@@ -173,7 +247,7 @@ fn a_random_model_is_one_of_the_class_s_own() {
     let Some(gd) = INSTALL.as_ref() else { return };
     let session = told(gd);
     let model = |seed, ask: BodyAsk| match body_for_save(gd, &session, seed, ask).expect("an op") {
-        sgf_core::ops::Op::AddBody { spec, .. } => spec.entity,
+        Op::AddBody { spec, .. } => spec.entity,
         op => panic!("{op:?}"),
     };
     let models: std::collections::BTreeSet<Option<u32>> = (0..60)

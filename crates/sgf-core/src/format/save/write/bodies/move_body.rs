@@ -66,7 +66,7 @@ pub(crate) fn plan_move(
     let from = where_it_was(&before, &old);
     let label = label_of(&stored, body);
     let moved = Message::new("ops.moved_body_in_system")
-        .arg("body", named_planet_as(&s.doc, label, body)?)
+        .arg("body", named_planet_as(s, label, body)?)
         .arg("from", from)
         .arg("radius", number(radius))
         .arg("angle", number(normalised(angle)));
@@ -123,13 +123,13 @@ pub(crate) fn plan_parent(
     let kind = kind_of(&stored, body);
     let made = match parent {
         Some(parent) if star => Message::new("ops.made_planet_of")
-            .arg("parent", named_planet_as(&s.doc, BodyWord::Star, parent)?),
+            .arg("parent", named_planet_as(s, BodyWord::Star, parent)?),
         Some(parent) => Message::new("ops.made_moon_of").arg("parent", named_planet(s, parent)?),
         None if kind == "moon" => Message::new("ops.made_planet"),
         None => Message::new("ops.made_planet_of_centre"),
     };
     let label = label_of(&stored, body);
-    let made = made.arg("body", named_planet_as(&s.doc, label, body)?);
+    let made = made.arg("body", named_planet_as(s, label, body)?);
     let (description, _) = carrying(s, &before, body, label, made)?;
     let reach = moved_reach(&after, body);
     grow(plan, s, system, &before, reach, description)

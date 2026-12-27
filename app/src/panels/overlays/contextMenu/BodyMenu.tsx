@@ -1,4 +1,4 @@
-import { ADD_MOON_LABEL, takesMoons } from "../../../lib/addBody";
+import { ADD_MOON_LABEL, moonHosts } from "../../../lib/addBody";
 import { lockedToName } from "../../../lib/details/orbitIntent";
 import { nextMoonRing, orbitParent } from "../../../lib/details/orbitReach";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
@@ -59,16 +59,9 @@ export function BodyMenu({
   const offers = planetPageOffers(capabilities, {
     star,
     ringable: false,
-    moonHost:
-      planet !== undefined &&
-      takesMoons(
-        planet,
-        details?.planets.find((p) => p.id === planet.parent),
-        {
-          star,
-          asteroid: planetClasses.get(planet.class)?.asteroid === true,
-        },
-      ),
+    moonHost: moonHosts(details?.planets ?? [], { planetClasses, starClasses }).some(
+      ({ id }) => id === target.id,
+    ),
   });
   const addMoon = (planetClass: string | null) =>
     addBodyAt(

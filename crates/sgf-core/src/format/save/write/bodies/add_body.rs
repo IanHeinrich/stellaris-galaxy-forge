@@ -171,13 +171,13 @@ pub(crate) fn plan_add(
         .iter()
         .map(|body| reach(&after, body))
         .fold(0.0, f64::max);
+    let names = &s.graph.names;
     let added = match spec.moon_of {
         Some(parent) => Message::new("ops.added_moon")
-            .arg("moon", named_as(BodyWord::Moon, &name, id))
+            .arg("moon", named_as(names, BodyWord::Moon, &name, id))
             .arg("planet", named_planet(s, parent)?),
-        None => {
-            Message::new("ops.added_planet").arg("planet", named_as(BodyWord::Planet, &name, id))
-        }
+        None => Message::new("ops.added_planet")
+            .arg("planet", named_as(names, BodyWord::Planet, &name, id)),
     };
     let added = added
         .arg("system", named(&s.graph, system))
@@ -374,7 +374,7 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
         || stored
             .iter()
             .any(|b| b.body.parent == Some(parent) && !b.moon);
-    if asteroid_names::parts(&read::name(&node, src)).is_some() {
+    if read::name(&node, src).asteroid_parts().is_some() {
         return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     }
     let reason = if star {

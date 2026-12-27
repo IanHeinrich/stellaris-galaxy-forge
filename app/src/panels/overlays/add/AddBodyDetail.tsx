@@ -15,6 +15,7 @@ import { useDetailsStore } from "../../../store/detailsStore";
 import { useShownRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import {
+  placedLater,
   shownPlanet,
   sizeWithin,
   takesRing,
@@ -160,7 +161,7 @@ function ChosenLandscape({ planetClass, landscape }: { planetClass: string; land
 
 /**
  * The highlighted class, or a random one for null, as the body would be placed: a large picture,
- * what can be chosen of it, and where it goes in the system.
+ * what can be chosen of it, and where it goes in the system, or that a click will say.
  */
 export function AddBodyDetail({
   system,
@@ -175,6 +176,7 @@ export function AddBodyDetail({
   const t = useT();
   const shown = useAddBodyStore((s) => s.shown);
   const around = useAddBodyStore((s) => s.around);
+  const later = useAddBodyStore(placedLater);
   const ring = useAddBodyStore((s) => s.ring);
   const setRing = useAddBodyStore((s) => s.setRing);
   const landscape = useAddBodyStore((s) => s.look.landscape);
@@ -224,12 +226,16 @@ export function AddBodyDetail({
         )}
       </div>
       <div className="ab-where">
-        <StillCanvas
-          subject={shown?.placed ?? null}
-          mount={systemPicture}
-          className="ab-map"
-          label={t("edits.add_body.where")}
-        />
+        {later ? (
+          <div className="ab-map ab-later muted">{t("edits.add_body.place_later")}</div>
+        ) : (
+          <StillCanvas
+            subject={shown?.placed ?? null}
+            mount={systemPicture}
+            className="ab-map"
+            label={t("edits.add_body.where")}
+          />
+        )}
         {pick !== null && landscape !== null && (
           <ChosenLandscape planetClass={pick.key} landscape={landscape} />
         )}

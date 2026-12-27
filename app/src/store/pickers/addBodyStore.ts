@@ -10,6 +10,7 @@ import { moonHosts } from "../../lib/addBody";
 import { RANDOM_ROW } from "../../lib/addBodyRows";
 import { notedRecent } from "../../lib/browsePicks";
 import { detailNameKeys } from "../../lib/details/labels";
+import { hasRingCheckbox } from "../../lib/details/ring";
 import { nextMoonRing, nextStarRing } from "../../lib/details/orbitReach";
 import type { PlanetLook } from "../../lib/details/picker";
 import { newSeed } from "../../lib/random";
@@ -20,14 +21,18 @@ import { addBody } from "../bodies/bodyEdits";
 import { useDetailsStore } from "../detailsStore";
 import { systemGeometry } from "../galaxy/systemGeometry";
 import { useGalaxyStore } from "../galaxyStore";
+import { registry, requestRegistry } from "../gameData/registryReads";
 import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
+import { sceneSystem, useSceneStore } from "../sceneStore";
 import { restedRoll } from "./restedRoll";
 
 /** The model and the landscape chosen for a new body; null for a random model and the class's own landscape. */
 export type ChosenLook = Pick<PlanetLook, "model" | "landscape">;
 
 const RANDOM_LOOK: ChosenLook = Object.freeze({ model: null, landscape: null });
+/** A random body, which has no look to choose. */
+const RANDOM = Object.freeze({ highlighted: RANDOM_ROW, look: RANDOM_LOOK, draft: null });
 
 /** The system as it would stand with the body `ask` adds. */
 export interface ShownBody {
@@ -42,11 +47,11 @@ export interface ShownBody {
 export interface AddBodyState {
   /** The system it goes into; null while the window is closed. */
   system: number | null;
-  /** Where a planet goes about the star. */
-  spot: OrbitPlacement;
+  /** Where a planet goes about the star; null where a click on the map is to say, once it is placed. */
+  spot: OrbitPlacement | null;
   /** The planet a moon goes round; null for a planet. */
   around: number | null;
-  /** Where it goes about what it orbits. */
+  /** Where it is rolled for about what it orbits, which is where it goes but for a planet with no `spot`. */
   at: OrbitPlacement;
   query: string;
   /** The group being listed, null for all of them. */
@@ -67,10 +72,12 @@ export interface AddBodyState {
   shown: ShownBody | null;
   /** Why the highlighted row can't be added. */
   failed: string | null;
+  /** The planet a click on the map is to place, once the window has closed on it. */
+  waiting: ShownBody | null;
 
   /**
    * Opens the window for system `system`: for a moon of `around`, or for a planet at `at` about the
-   * star, or on the next free orbit where none is given.
+   * star, or where a click on the map says when neither is given.
    */
   openAt(system: number, where?: { at?: OrbitPlacement; around?: number }): void;
   close(): void;
@@ -92,17 +99,27 @@ export interface AddBodyState {
   noteSystem(): void;
   /** The game data changed: an open window rolls it again, and closes where there is none left. */
   noteGameData(): void;
+  /** Reads the classes the window lists again, where they couldn't be read, and rolls one. */
+  readClasses(): void;
+  /** The map shows something else: a planet waiting to be placed in the system it showed is dropped. */
+  noteScene(): void;
   /** Notes `key` as the class last added. */
   noteRecent(key: string): void;
   /**
    * Adds the body as it is shown, and closes; false when nothing was added. With its roll still on
-   * the way, it is added once that is shown, unless the player asks for another first.
+   * the way, it is added once that is shown, unless the player asks for another first. A planet
+   * with no `spot` waits for a click in the system's view instead, which opens.
    */
   place(): Promise<boolean>;
+  /** Adds the planet waiting for a click on the map at `at` about the star. It waits on if refused. */
+  placeAt(at: OrbitPlacement): Promise<boolean>;
+  /** Drops the planet waiting for a click on the map, and says whether there was one. */
+  dropWaiting(): boolean;
 }
 
 const RECENT = prefField(PREF_KEYS.addBodyRecent, [], isStringArray);
-const NO_SPOT: OrbitPlacement = Object.freeze({ radius: 0, angle: 0 });
+const NOWHERE: OrbitPlacement = Object.freeze({ radius: 0, angle: 0 });
+const CLOSED = { system: null, draft: null, shown: null, failed: null, waiting: null } as const;
 
 const detailsOf = (system: number) => useDetailsStore.getState().details.get(system);
 
@@ -111,20 +128,35 @@ export function sizeWithin({ min_size, max_size }: BodyClassPick, size: number):
   return Math.min(Math.max(Math.round(size), min_size), max_size);
 }
 
-/** Whether a body of `planetClass` round `around` can have a ring: a planet, but not an asteroid. */
+/** The list of classes a body round `around`, or round the star for null, can be. */
+export const classesRound = (around: number | null) =>
+  around === null ? "addedPlanetClasses" : "addedMoonClasses";
+
+/** The classes a body round `around` can be, once they are read. */
+const picksRound = (around: number | null) =>
+  valueOf(useGameDataStore.getState()[classesRound(around)]);
+
+const isAmong = (picks: readonly BodyClassPick[], highlighted: string) =>
+  highlighted === RANDOM_ROW || picks.some((pick) => pick.key === highlighted);
+
+/** Whether a new body of `planetClass` round `around` can be given a ring. */
 export function takesRing(planetClass: string, around: number | null): boolean {
-  const view = useGameDataStore.getState().planetClasses.get(planetClass);
-  return around === null && view?.asteroid !== true;
+  const { planetClasses, starClasses } = useGameDataStore.getState();
+  const body = { class: planetClass, moon: around !== null, ring: false };
+  return hasRingCheckbox(body, planetClasses, starClasses);
 }
 
-/** What `state` asks for; null while the window is closed. */
+/** Whether a planet round the star is still to be given its place, by a click on the map. */
+export const placedLater = ({ around, spot }: Pick<AddBodyState, "around" | "spot">): boolean =>
+  around === null && spot === null;
+
+/** What `state` asks for; null while the window is closed or the classes are still to be read. */
 function askOf(state: AddBodyState): BodyAsk | null {
   const { system, around, at, highlighted, size, ring, seed } = state;
   const look = state.draft ?? state.look;
-  if (system === null) return null;
-  const { addedMoonClasses, addedPlanetClasses } = useGameDataStore.getState();
-  const picks = valueOf(around === null ? addedPlanetClasses : addedMoonClasses);
-  const pick = picks?.find((p) => p.key === highlighted);
+  const picks = picksRound(around);
+  if (system === null || picks === null) return null;
+  const pick = picks.find((p) => p.key === highlighted);
   const random = highlighted === RANDOM_ROW;
   return {
     system,
@@ -155,11 +187,24 @@ export function shownPlanet({ placed }: ShownBody): PlanetSummary | undefined {
   return placed.system.details.planets.find((planet) => planet.id === placed.body);
 }
 
+/** What adds the body shown at `at`: a class drawn for one orbit would be another's at the next. */
+function askedAt(shown: ShownBody, at: OrbitPlacement): BodyAsk {
+  const drawn = shown.ask.class === null ? shownPlanet(shown) : undefined;
+  return {
+    ...shown.ask,
+    ...(drawn && { class: drawn.class, size: drawn.size }),
+    radius: at.radius,
+    angle: at.angle,
+  };
+}
+
 export const useAddBodyStore = create<AddBodyState>((set, get) => {
   const rolls = restedRoll(roll);
   const wanted = latest();
-  /** The opening of the window whose body is being added. */
-  let adding: OrbitPlacement | null = null;
+  /** Counts the openings of the window. */
+  let opening = 0;
+  /** The opening whose body is being added. */
+  let adding: number | null = null;
 
   /** Takes `choice` as what to roll, once it has rested. */
   function rest(choice: Partial<AddBodyState>) {
@@ -170,6 +215,12 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
   }
 
   async function roll(asked: () => boolean) {
+    const classes = classesRound(get().around);
+    // Where the list couldn't be read the window says why, with a way to read it again.
+    if (useGameDataStore.getState()[classes].kind === "failed") return;
+    const picks = await registry(classes).catch(() => null);
+    if (!asked() || picks === null) return;
+    if (!isAmong(picks, get().highlighted)) set(RANDOM);
     const ask = askOf(get());
     if (ask === null) return;
     const gameData = loadedNow();
@@ -185,17 +236,35 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     }
   }
 
-  /** Where a new body goes about `around` in system `system`, or about the star at `spot`. */
-  const placeAbout = (system: number, around: number | null, spot: OrbitPlacement) =>
-    around === null
-      ? spot
-      : { radius: nextMoonRing(systemGeometry(system).frame, around), angle: 0 };
+  /**
+   * Where a new body goes about `around` in system `system`, or about the star at `spot`: on the
+   * next free orbit where no place is given.
+   */
+  function placeAbout(system: number, around: number | null, spot: OrbitPlacement | null) {
+    if (around === null && spot !== null) return spot;
+    const { frame } = systemGeometry(system);
+    const next = around === null ? nextStarRing(frame, null) : nextMoonRing(frame, around);
+    return { radius: next, angle: 0 };
+  }
+
+  /** Adds `ask`'s body for the window's `mine`th opening, once at a time, noting its `picked` class. */
+  async function add(mine: number, ask: BodyAsk, picked: string | null): Promise<boolean> {
+    adding = mine;
+    try {
+      if (!(await addBody(ask))) return false;
+    } finally {
+      if (adding === mine) adding = null;
+    }
+    if (picked !== null) get().noteRecent(picked);
+    if (opening === mine) get().close();
+    return true;
+  }
 
   return {
-    system: null,
-    spot: NO_SPOT,
+    ...CLOSED,
+    spot: null,
     around: null,
-    at: NO_SPOT,
+    at: NOWHERE,
     query: "",
     group: null,
     highlighted: RANDOM_ROW,
@@ -203,15 +272,13 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     size: null,
     ring: null,
     look: RANDOM_LOOK,
-    draft: null,
     seed: 0,
-    shown: null,
-    failed: null,
 
     openAt(system, where = {}) {
-      const around = where.around ?? null;
-      const { frame } = systemGeometry(system);
-      const spot = { ...(where.at ?? { radius: nextStarRing(frame, null), angle: 0 }) };
+      const { around = null, at: spot = null } = where;
+      opening += 1;
+      requestRegistry("addedPlanetClasses");
+      requestRegistry("addedMoonClasses");
       rest({
         system,
         spot,
@@ -226,13 +293,14 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
         draft: null,
         seed: newSeed(),
         shown: null,
+        waiting: null,
       });
     },
 
     close() {
       rolls.drop();
       wanted.next();
-      set({ system: null, draft: null, shown: null, failed: null });
+      set(CLOSED);
     },
 
     setQuery: (query) => set({ query }),
@@ -246,14 +314,11 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     setAround(around) {
       const { system, spot, highlighted } = get();
       if (system === null || around === get().around) return;
-      const { addedMoonClasses, addedPlanetClasses } = useGameDataStore.getState();
-      const picks = valueOf(around === null ? addedPlanetClasses : addedMoonClasses);
-      const kept =
-        highlighted === RANDOM_ROW || picks?.some((p) => p.key === highlighted) !== false;
+      const picks = picksRound(around);
       rest({
         around,
         at: placeAbout(system, around, spot),
-        ...(kept ? {} : { highlighted: RANDOM_ROW, look: RANDOM_LOOK }),
+        ...(picks !== null && !isAmong(picks, highlighted) && RANDOM),
       });
     },
 
@@ -290,9 +355,20 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     },
 
     noteGameData() {
+      get().dropWaiting();
       if (get().system === null) return;
       if (hasGameData(useGameDataStore.getState())) rest({});
       else get().close();
+    },
+
+    readClasses() {
+      requestRegistry(classesRound(get().around));
+      rest({});
+    },
+
+    noteScene() {
+      const { waiting } = get();
+      if (waiting !== null && sceneSystem() !== waiting.ask.system) set({ waiting: null });
     },
 
     noteRecent(key) {
@@ -302,20 +378,28 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     },
 
     async place() {
-      const { system, spot, failed } = get();
-      if (system === null || failed !== null || adding === spot) return false;
+      const { system, failed } = get();
+      if (system === null || failed !== null || adding === opening) return false;
       const want = wanted.next();
       if (shownNow(get()) === null) await rolls.land();
       const shown = shownNow(get());
       if (!wanted.is(want) || shown === null) return false;
-      adding = spot;
-      try {
-        if (!(await addBody(shown.ask))) return false;
-      } finally {
-        adding = null;
-      }
-      if (shown.ask.class !== null) get().noteRecent(shown.ask.class);
-      if (get().spot === spot) get().close();
+      if (!placedLater(get())) return add(opening, shown.ask, shown.ask.class);
+      if (sceneSystem() !== system) useSceneStore.getState().enterSystem(system);
+      get().close();
+      set({ waiting: shown });
+      return true;
+    },
+
+    async placeAt(at) {
+      const { waiting } = get();
+      if (waiting === null || at.radius <= 0 || adding === opening) return false;
+      return add(opening, askedAt(waiting, at), waiting.ask.class);
+    },
+
+    dropWaiting() {
+      if (get().waiting === null) return false;
+      set({ waiting: null });
       return true;
     },
   };

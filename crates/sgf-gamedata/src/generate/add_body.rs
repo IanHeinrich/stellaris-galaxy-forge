@@ -7,6 +7,7 @@ use sgf_core::session::Session;
 use sgf_core::views::OrbitPlacement;
 use ts_rs::TS;
 
+use super::bodies::named_from_pool;
 use super::placing::PlacedSystem;
 use super::save::ForSaveError;
 use super::{BodyRoll, roll_body};
@@ -82,8 +83,9 @@ pub fn body_for_save(
         abundance: gd.deposit_defines.abundance(session.resource_abundance()),
     };
     let body = roll_body(gd, seed, &roll)?;
-    let asteroid = gd.planet_classes.get(&body.class);
-    let asteroid = asteroid.is_some_and(|class| class.asteroid);
+    let class = gd.planet_classes.get(&body.class);
+    let pooled =
+        class.is_some_and(|class| named_from_pool(class, ask.name.is_some(), ask.parent.is_some()));
     let mut spec = NewBody {
         class: body.class,
         size: body.size,
@@ -93,7 +95,7 @@ pub fn body_for_save(
                 name: BodyName::Typed(name),
                 fixed: false,
             }),
-            None if asteroid => BodyNaming::Asteroid,
+            None if pooled => BodyNaming::Asteroid,
             None => BodyNaming::Numbered,
         },
         deposits: body.deposits,

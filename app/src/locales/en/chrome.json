@@ -58,6 +58,7 @@
   "chrome.copy.close": "Close copy",
   "chrome.cut_bar.copy_line": "{what} · right-click a system to paste · {key} clears",
   "chrome.cut_bar.cut_line": "{what} · right-click a system to paste · {key} cancels",
+  "chrome.cut_bar.place_line": "{what} · click where it goes · {key} cancels",
   "chrome.disk_change.drops_edits": "{what} Reloading drops your unsaved changes and their undo history.",
   "chrome.disk_change.reload": "Reload",
   "chrome.disk_change.keep_changes": "Keep my changes",

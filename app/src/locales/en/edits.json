@@ -281,6 +281,7 @@
   "edits.add_body.look_back": "Back",
   "edits.add_body.confirm_look": "Confirm look",
   "edits.add_body.orbit_note": "Orbit {radius} around {name}",
+  "edits.add_body.place_later": "Place it, then click where it goes in the system view.",
   "edits.add_body.moon_note": "Moon of {name}",
   "edits.fe_zone.direction_e": "East",
   "edits.fe_zone.direction_se": "South-east",

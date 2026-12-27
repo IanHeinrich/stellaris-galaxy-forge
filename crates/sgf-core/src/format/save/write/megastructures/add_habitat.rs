@@ -122,9 +122,10 @@ pub(crate) fn plan_add(
     } else {
         BodyWord::Planet
     };
+    let names = &s.graph.names;
     let added = Message::new("ops.added_planet_round")
-        .arg("planet", named_as(BodyWord::Habitat, &name, id))
-        .arg("body", named_as(kind, &read::name(&node, src), body))
+        .arg("planet", named_as(names, BodyWord::Habitat, &name, id))
+        .arg("body", named_as(names, kind, &read::name(&node, src), body))
         .arg("system", named(&s.graph, system));
     let with =
         orbital.map(|orbital| Message::new("ops.orbital").arg("orbital", format!("#{orbital}")));

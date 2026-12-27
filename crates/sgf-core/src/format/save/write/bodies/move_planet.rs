@@ -196,7 +196,7 @@ pub(crate) fn plan_move(
         true => (BodyWord::Moon, Message::new("ops.moved_moon_to_system")),
         false => (BodyWord::Planet, Message::new("ops.moved_planet_to_system")),
     };
-    let subject = and_its_moons(named_planet_as(&s.doc, label, planet)?.into(), moons.len());
+    let subject = and_its_moons(named_planet_as(s, label, planet)?.into(), moons.len());
     let (subject, counted_stations): (MessageArg, _) = match (stations.len(), moons.is_empty()) {
         (0, _) => (subject, None),
         (1, true) => {

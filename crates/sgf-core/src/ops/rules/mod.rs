@@ -391,19 +391,32 @@ pub(crate) enum BodyWord {
     Moon,
     Star,
     Habitat,
+    Asteroid,
 }
 
 /// [`named_body`] for a body of kind `kind` ("star Alari #0"), or the kind and id alone
-/// ("star #0") when no word of its name reads as a name.
-pub(crate) fn named_as(kind: BodyWord, name: &NameTemplate, body: u32) -> Message {
+/// ("star #0") when no word of its name reads as a name. A planet named as the game names
+/// asteroids is called one ("asteroid 47-H45 #9"). `names`, the loaded install's text, fills the
+/// name in where it can: a moon's holds its planet's, which may be a key only the install has.
+pub(crate) fn named_as(
+    names: &LocalisedNames,
+    kind: BodyWord,
+    name: &NameTemplate,
+    body: u32,
+) -> Message {
+    let kind = match kind {
+        BodyWord::Planet if name.asteroid_parts().is_some() => BodyWord::Asteroid,
+        kind => kind,
+    };
     let (with_name, bare) = match kind {
         BodyWord::Planet => ("core.body.planet_named", "core.entity_hash.planet"),
         BodyWord::Moon => ("core.body.moon_named", "core.body.moon"),
         BodyWord::Star => ("core.body.star_named", "core.body.star"),
         BodyWord::Habitat => ("core.body.habitat_named", "core.body.habitat"),
+        BodyWord::Asteroid => ("core.body.asteroid_named", "core.body.asteroid"),
     };
     let id = body.to_string();
-    match name.shown() {
+    match filled_name(names, name).unwrap_or_else(|| name.shown()) {
         shown if shown.is_empty() => Message::new(bare).arg("id", id),
         shown => Message::new(with_name).arg("name", shown).arg("id", id),
     }

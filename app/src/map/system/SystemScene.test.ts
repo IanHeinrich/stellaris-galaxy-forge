@@ -18,6 +18,7 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import {
@@ -260,6 +261,26 @@ describe("the system scene's name plates", () => {
     fire("pointerup", earth.x, earth.y + dy);
     const { stack } = useInspectorStore.getState();
     expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: SYSTEM, id: EARTH.id });
+  });
+});
+
+describe("a planet waiting for its place in the system scene", () => {
+  afterEach(() => useAddBodyStore.setState(useAddBodyStore.getInitialState()));
+
+  it("goes on the orbit clicked, on a body too, which neither opens nor moves", () => {
+    const placeAt = vi.fn(() => Promise.resolve(true));
+    useSceneStore.getState().clearBodies();
+    useAddBodyStore.setState({ waiting: { ask: { system: SYSTEM } } as never, placeAt });
+    detailsLand(SYSTEM);
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const earth = zoomedOnEarth(shown);
+    canvas.fire("pointermove", earth.x, earth.y);
+    expect(canvas.style.cursor).toBe("crosshair");
+    canvas.fire("pointerdown", earth.x, earth.y);
+    canvas.fire("pointerup", earth.x, earth.y);
+    expect(placeAt.mock.calls).toEqual([[{ radius: 90, angle: 0 }]]);
+    expect(useSceneStore.getState().bodySelection).toBeNull();
   });
 });
 

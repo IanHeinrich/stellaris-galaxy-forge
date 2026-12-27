@@ -7,7 +7,8 @@
 - Choose the size, ring, model and landscape of a planet as you add it, and
   what it orbits.
 - Add asteroids to a system.
-- Add a planet from a system's page.
+- Add a planet from a system's page. Choose it, then click where it goes in the
+  system view.
 
 ### Changed
 
