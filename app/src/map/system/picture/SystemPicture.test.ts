@@ -82,6 +82,36 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
+/** The picture of the place of `body`, among `planets`, as the window that adds one draws it. */
+const placeOf = (body: number, ...planets: PlanetSummary[]) =>
+  framed(pictured({ system: system(...planets), body }), 150, 132);
+
+const MOON = { ...saveBody(3, "pc_barren", [200, 8], 8, 4, FAR), moon: true };
+const NEW = saveBody(9, "pc_barren", [0, 100], 100, 12, SUN);
+
+it("shows where a new planet goes among the system's others, without their moons, its orbit marked", () => {
+  const { ctx } = placeOf(9, SUN, FAR, MOON, NEW);
+  expect(ctx.bodies.map((b) => b.placement.id)).toEqual([1, 2, 9]);
+  expect(ctx.drag).toMatchObject({ body: 9, tone: "own" });
+  expect(ctx.bodyById.get(9)?.placement.ring).toEqual({ cx: 0, cy: 0, radius: 100 });
+});
+
+it("shows where a new moon goes about its planet, in the middle and large enough to tell them apart", () => {
+  const added = { ...saveBody(9, "pc_barren", [200, -14], 14, 6, FAR), moon: true };
+  const { ctx, scale } = placeOf(9, SUN, FAR, MOON, added);
+  expect(ctx.bodies.map((b) => b.placement.id)).toEqual([2, 3, 9]);
+  const [planet, , moon] = ctx.bodies.map(({ placement: { x, y, disc }, look }) => ({
+    x: x * scale,
+    y: y * scale,
+    r: drawnDisc(disc, scale, look) * scale,
+  }));
+  expect([planet.x, planet.y]).toEqual([0, 0]);
+  expect(ctx.bodyById.get(9)?.placement.ring).toEqual({ cx: 0, cy: 0, radius: 14 });
+  expect(gap(planet, moon)).toBeGreaterThanOrEqual(2);
+  expect(Math.hypot(moon.x, moon.y) + moon.r).toBeGreaterThan(50);
+  expect(ctx.belts).toEqual([]);
+});
+
 it("keeps its layers between pictures, and draws each once", () => {
   const render = vi.fn();
   const renderer = {

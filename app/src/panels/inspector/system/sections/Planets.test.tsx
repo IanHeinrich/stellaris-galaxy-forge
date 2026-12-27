@@ -72,11 +72,13 @@ describe("the Planets section", () => {
     await land(details({ planets: [planet(100, "Tarkin")] }));
     expect(overview()).toContain(add);
     expect(overview()).not.toContain(decided);
+    expect(overview()).toContain(">Add planet</button>");
 
     await open("scenario");
     await land(details({ planets: [planet(100, "Tarkin")] }));
     expect(overview()).toContain(decided);
     expect(overview()).not.toContain(add);
+    expect(overview()).not.toContain(">Add planet</button>");
 
     await open("scenario");
     expect(overview()).not.toContain(decided);

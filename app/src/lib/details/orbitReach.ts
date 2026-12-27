@@ -47,18 +47,22 @@ export function nextMoonRing(
   return Math.max(...moons.map((b) => storedRadius(frame, b))) + MOON_RING_STEP;
 }
 
-/** The orbit a new planet of a star off the centre takes when none orbits it yet. */
+/** The orbit a new planet of a star takes when none orbits it yet. */
 const STAR_RING_FIRST = 30;
 
 /** How much further out than a star's outermost planet a new one of it goes. */
 const STAR_RING_STEP = 25;
 
-/** The orbit a new planet of `star` takes: the first star ring, or one step past its outermost planet. */
+/**
+ * The orbit a new planet of `star`, or of the star at the centre for null, takes: the first star
+ * ring, or one step past its outermost planet.
+ */
 export function nextStarRing(
   frame: Pick<GeometryFrame, "layout" | "details">,
-  star: number,
+  star: number | null,
 ): number {
-  const planets = frame.layout.bodies.filter((b) => b.parent === star && b.ring);
+  const { layout } = frame;
+  const planets = layout.bodies.filter((b) => orbitParent(layout, b) === star && b.ring);
   if (planets.length === 0) return STAR_RING_FIRST;
   return Math.max(...planets.map((b) => storedRadius(frame, b))) + STAR_RING_STEP;
 }

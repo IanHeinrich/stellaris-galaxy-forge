@@ -5,6 +5,7 @@ use std::sync::Arc;
 use super::journal::Journal;
 use super::{Origin, Session};
 use crate::format::save::details::DetailsProjection;
+use crate::format::save::read_spec::bodies;
 use crate::ops::history::History;
 use crate::ops::{self, Op, OpError};
 use crate::projections::galaxy::ProjectionError;
@@ -15,7 +16,7 @@ use crate::projections::galaxy::ProjectionError;
 pub struct Trial {
     session: Session,
     systems: Vec<u32>,
-    planets: HashSet<u32>,
+    planets: Vec<u32>,
     /// The document's own details as far as they are built, which say what its countries are.
     before: Option<Arc<DetailsProjection>>,
 }
@@ -46,7 +47,7 @@ impl Session {
         Ok(Trial {
             session,
             systems: applied.created.systems,
-            planets: applied.created.planets.into_iter().collect(),
+            planets: applied.created.planets,
             before: self.built_details(),
         })
     }
@@ -63,8 +64,27 @@ impl Trial {
         &self.systems
     }
 
+    /// The planets and moons the op added, in the order it wrote them.
+    pub fn planets(&self) -> &[u32] {
+        &self.planets
+    }
+
     /// The details of the systems the op added, and of no other.
     pub fn details(&self) -> Result<DetailsProjection, ProjectionError> {
+        self.details_of(&self.systems, self.planets.iter().copied().collect())
+    }
+
+    /// The details of the save's system `id` as the op leaves it, and of no other.
+    pub fn system_details(&self, id: u32) -> Result<DetailsProjection, OpError> {
+        let planets = bodies(&self.session.doc, id)?;
+        Ok(self.details_of(&[id], planets.into_iter().collect())?)
+    }
+
+    fn details_of(
+        &self,
+        systems: &[u32],
+        planets: HashSet<u32>,
+    ) -> Result<DetailsProjection, ProjectionError> {
         let Session {
             doc, graph, stars, ..
         } = &self.session;
@@ -73,8 +93,8 @@ impl Trial {
             graph,
             Arc::clone(stars),
             self.before.as_deref(),
-            &self.systems,
-            &self.planets,
+            systems,
+            &planets,
         )
     }
 }

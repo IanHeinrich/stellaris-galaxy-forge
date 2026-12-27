@@ -45,10 +45,11 @@ pub(super) fn rolled_belt(belt: &InitAsteroidBelt, rng: &mut Rng) -> Option<Belt
 }
 
 /// The classes a body added to a save may be, as a moon or as a planet, by key: every class a
-/// random draw can give one, and every class but an asteroid a planet's class could be changed
-/// to, each with a size for one.
+/// random draw can give one and every class a planet's class could be changed to, each with a
+/// size for one. An asteroid is no moon.
 pub fn body_classes(gd: &GameData, moon: bool) -> Vec<&PlanetClassDef> {
-    let offered = |c: &PlanetClassDef| c.can_be_drawn() || (!c.asteroid && !c.change().is_fixed());
+    let offered =
+        |c: &PlanetClassDef| c.can_be_drawn() || !(c.change().is_fixed() || (moon && c.asteroid));
     gd.planet_classes
         .iter()
         .filter(|c| offered(c) && can_be(c, moon))

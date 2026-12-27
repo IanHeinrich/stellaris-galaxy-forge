@@ -1,0 +1,116 @@
+/* The "Add a planet" window's rows, picture and choices, inside the browse dialog. */
+.ab-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 2px 10px 2px 6px;
+}
+
+.ab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ab-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ab-random {
+  color: var(--fg-muted);
+  border: 1px dashed var(--border);
+}
+
+.ab-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-line {
+  display: block;
+  font-size: var(--text-note);
+}
+
+/* The large picture gives way as the window gets shorter, so where the body goes stays in view. */
+.ab-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.ab-detail > * {
+  flex: none;
+}
+
+.ab-picture {
+  flex: 1 1 0;
+  min-height: 110px;
+  max-height: 340px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+.ab-scaled {
+  height: 100%;
+}
+
+.ab-scaled > .look-planet {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: visible;
+  background: none;
+  border: none;
+}
+
+.ab-fields {
+  gap: 6px;
+}
+
+.ab-fields > .browse-fact {
+  align-items: baseline;
+}
+
+.ab-fields > .tool-option {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 8px;
+  font-size: inherit;
+  color: var(--fg-muted);
+}
+
+.ab-fields > .tool-option > input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.ab-look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.ab-where {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.ab-map {
+  display: block;
+  width: 150px;
+  height: 132px;
+  background: var(--star-ground);
+  border-radius: 4px;
+}

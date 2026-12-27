@@ -57,7 +57,7 @@ function HalfRing({ far = false }: { far?: boolean }) {
 }
 
 /** The first of `pictures` that can be made. The one shown before it stays up until it lands. */
-function Picture({
+export function Picture({
   pictures,
   className,
   alt,

@@ -38,6 +38,8 @@ pub struct PlanetClassDef {
     /// not at all.
     pub atmosphere: Option<Atmosphere>,
     pub colonizable: bool,
+    /// `initial = yes`: a species may start on it.
+    pub initial: bool,
     pub star: bool,
     /// `asteroid = yes`: named outside the planet numbering and never given moons.
     pub asteroid: bool,
@@ -213,6 +215,7 @@ impl FromDef for PlanetClassDef {
             fixed_entity_scale: def.flag("fixed_entity_scale"),
             atmosphere,
             colonizable: def.flag("colonizable"),
+            initial: def.flag("initial"),
             star: def.flag("star"),
             asteroid: def.flag("asteroid"),
             ringworld: def.flag("ringworld"),

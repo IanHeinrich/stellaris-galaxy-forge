@@ -15,6 +15,7 @@ import { bodyEntry, useInspectorStore } from "../../../store/inspectorStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { useSystemGeometry } from "../../../store/galaxy/systemGeometry";
+import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
 import { useSystemBodyNames } from "../../useBodyName";
 import { AddBodyItems } from "./AddBodyItems";
 import { BodyMegastructureItem } from "./AddMegastructureItem";
@@ -100,7 +101,14 @@ export function BodyMenu({
               : t("overlays.menu.lock_to", { name: lockTo })}
           </MenuItem>
         ))}
-      {offers.addMoon && <AddBodyItems label={t(ADD_MOON_LABEL)} moon add={addMoon} />}
+      {offers.addMoon && (
+        <AddBodyItems
+          label={t(ADD_MOON_LABEL)}
+          moon
+          add={addMoon}
+          choose={() => useAddBodyStore.getState().openAt(target.system, { around: target.id })}
+        />
+      )}
       <BodyMegastructureItem system={target.system} body={target.id} />
       {offers.deleteBody && name !== undefined && planet !== undefined && (
         <DeleteItem

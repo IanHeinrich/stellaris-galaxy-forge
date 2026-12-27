@@ -221,6 +221,7 @@ fn run(cli: Cli) -> commands::Run {
                 size,
                 at: OrbitPlacement { radius, angle },
                 name,
+                look: None,
             },
             seed,
             &install.options(),

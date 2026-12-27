@@ -1,7 +1,7 @@
 ---
 title: Arrange planets and moons
 description: Move planets, moons and stars inside a system, and add new planets and moons.
-aliases: [move planet, drag planet, orbit, make moon, add planet, add moon, new planet, lock orbit, binary system, trinary, inner radius, move orbital ring, move station, mining station, research station]
+aliases: [move planet, drag planet, orbit, make moon, add planet, add moon, add asteroid, new planet, choose a look, lock orbit, binary system, trinary, inner radius, move orbital ring, move station, mining station, research station]
 ---
 # Arrange planets and moons <Badge type="tip" text="Save" />
 
@@ -85,12 +85,27 @@ mods.
 ## Add planets and moons
 
 In a Stellaris 4.x save, right-click empty space in the system view and
-select Add planet here. Select Random, or a planet class from the list.
-Each class shows the sizes it comes in. The planet goes where you
-right-clicked.
+select Add planet here. The planet goes where you right-clicked. To add
+a moon, right-click a planet and select Add moon. The moon goes on the
+next free moon orbit of its planet.
 
-To add a moon, right-click a planet and select Add moon. The moon goes
-on the next free moon orbit of its planet.
+Select Random or one of the classes you added last to add it at once.
+Select Choose a planet… or Choose a moon… to see every class first. Add planet on a system's page does the same, with the planet on the next
+free orbit.
+
+The highlighted class is shown as it would be placed: a large picture of
+it, and under that a small one of where it goes, with its orbit marked.
+
+- Around puts it around the star, or around a planet as a moon. The list
+  leaves out the classes a moon can't have.
+- Size takes any size the class comes in.
+- Give it a ring adds a ring to a planet or takes it away.
+- Choose look… opens a second page with every model and landscape, as
+  [Edit look](planet-pages.md) does for a planet that is already there.
+  Confirm look keeps what you chose and Back drops it. A look changes
+  nothing else about the planet.
+
+Shuffle rolls another one, and Place adds the one in the picture.
 
 Galaxy Forge rolls the rest by the game's rules, read from your install.
 Random picks a class that suits the orbit. The size comes from the
@@ -101,6 +116,7 @@ and deposits. Adding it is one edit, so one undo takes it away.
 - A new planet takes the numeral after the system's highest, so a planet
   added to Meissa after Meissa IV is Meissa V. A moon takes the letter
   after its planet's moons, so the first moon of Meissa IV is Meissa IV a.
+  An asteroid gets a name like the game's other asteroids.
 - Stars, moons and asteroids can't be given a moon.
 - Adding a planet or moon needs game data loaded.
 - If a new planet or moon sits past the system's inner radius, the inner

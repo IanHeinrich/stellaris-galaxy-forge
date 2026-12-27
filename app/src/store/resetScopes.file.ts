@@ -24,6 +24,7 @@ import { usePlanetMoveStore } from "./bodies/planetMoveStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
+import { useAddBodyStore } from "./pickers/addBodyStore";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
@@ -68,6 +69,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useLeaderEditsStore.getState().clear(),
   () => useGeneratorStore.getState().clearPicks(),
   () => usePlanetLookStore.getState().close(),
+  () => useAddBodyStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
   () => useStarPickerStore.getState().close(),

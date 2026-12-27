@@ -49,8 +49,11 @@ fn the_body_class_menu_offers_every_class_a_planet_can_change_to() {
         for key in ["pc_shrouded", "pc_shattered", "pc_broken", "pc_barren"] {
             assert!(offered(key), "{key}, moon {moon}");
         }
-        for kept_out in ["pc_g_star", "pc_habitat", "pc_asteroid", "pc_egg_cracked"] {
+        for kept_out in ["pc_g_star", "pc_habitat", "pc_egg_cracked"] {
             assert!(!offered(kept_out), "{kept_out}, moon {moon}");
+        }
+        for asteroid in ["pc_asteroid", "pc_ice_asteroid"] {
+            assert_eq!(offered(asteroid), !moon, "{asteroid}, moon {moon}");
         }
     }
     assert!(
@@ -58,4 +61,23 @@ fn the_body_class_menu_offers_every_class_a_planet_can_change_to() {
             .iter()
             .any(|c| c.key == "pc_astral_scar")
     );
+}
+
+/// The special worlds are the ones a colony can settle that no species starts on.
+#[test]
+fn a_special_world_is_told_from_the_habitable_ones_a_species_starts_on() {
+    let Some(gd) = INSTALL.as_ref() else {
+        return;
+    };
+    let picks = gd.body_class_picks(false);
+    let special = |key: &str| {
+        let pick = picks.iter().find(|c| c.key == key);
+        pick.expect(key).special
+    };
+    for key in ["pc_gaia", "pc_nuked", "pc_relic", "pc_city", "pc_hive"] {
+        assert_eq!(special(key), Some(true), "{key}");
+    }
+    for key in ["pc_desert", "pc_volcanic", "pc_barren", "pc_asteroid"] {
+        assert_eq!(special(key), None, "{key}");
+    }
 }

@@ -25,6 +25,7 @@ export const PREF_KEYS = {
   specialExtras: "sgf.special.extras",
   specialJoin: "sgf.special.join",
   addSystemGroup: "sgf.addSystem.group",
+  addBodyRecent: "sgf.addBody.recent",
   starBuilderLast: "sgf.starBuilder.last",
   starBuilderNoPlanets: "sgf.starBuilder.noPlanets",
   nebulaRadius: "sgf.nebula.radius",

@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import type { BodyAsk } from "../../api/bodies";
 import * as ipc from "../../api/ipc";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
@@ -50,8 +53,10 @@ import { FleetMenu } from "./contextMenu/FleetMenu";
 import { MegastructureMenu } from "./contextMenu/MegastructureMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { MenuItem } from "./contextMenu/MenuItem";
+import { Submenu } from "./contextMenu/Submenu";
 import type { BodyClassPick } from "../../generated/BodyClassPick";
 import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
 import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import {
   ADD_MEGASTRUCTURE_HERE_LABEL,
@@ -362,6 +367,8 @@ describe("adding a planet or moon in the system view", () => {
   const space = { kind: "systemSpace", system: 0, x: 90, y: -120 } as const;
   const body = (id: number) => ({ kind: "body", system: 0, id }) as const;
   const desert: BodyClassPick = { key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 };
+  const molten: BodyClassPick = { key: "pc_molten", name: "Molten", min_size: 8, max_size: 20 };
+  const frozen: BodyClassPick = { key: "pc_frozen", name: "Frozen", min_size: 8, max_size: 20 };
   const barren: BodyClassPick = { key: "pc_barren", name: "Barren", min_size: 5, max_size: 5 };
 
   beforeEach(() => {
@@ -369,9 +376,10 @@ describe("adding a planet or moon in the system view", () => {
     useGameDataStore.setState({
       status: "ready",
       planetClasses: orbitClasses(),
-      addedPlanetClasses: ready([desert]),
+      addedPlanetClasses: ready([desert, barren, molten, frozen]),
       addedMoonClasses: ready([barren]),
     });
+    useAddBodyStore.setState({ recent: ["pc_desert", "pc_gone", "pc_molten", "pc_barren"] });
     vi.mocked(ipc.addBody).mockResolvedValue({
       edit: editResult({ details_stale: [0] }),
       planets: [20],
@@ -384,6 +392,17 @@ describe("adding a planet or moon in the system view", () => {
     useMapChromeStore.getState().openContextMenu({ target, x: 0, y: 0 });
     return menu();
   };
+  const asked = (over: Partial<BodyAsk>): BodyAsk => ({
+    system: 0,
+    parent: null,
+    class: null,
+    size: null,
+    radius: 150,
+    angle: 307,
+    seed: expect.any(Number) as number,
+    look: null,
+    ...over,
+  });
 
   /** The row of the class list named `label` that the last render drew. */
   const row = (label: string) =>
@@ -401,15 +420,7 @@ describe("adding a planet or moon in the system view", () => {
     expect(html).not.toMatch(/aria-haspopup="menu"[^>]*disabled=""/);
 
     await row("Desert").run();
-    expect(ipc.addBody).toHaveBeenCalledWith(
-      0,
-      null,
-      "pc_desert",
-      null,
-      150,
-      307,
-      expect.any(Number),
-    );
+    expect(ipc.addBody).toHaveBeenCalledWith(asked({ class: "pc_desert" }));
     const { stack } = useInspectorStore.getState();
     expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: 0, id: 20 });
 
@@ -421,10 +432,49 @@ describe("adding a planet or moon in the system view", () => {
     expect(useSceneStore.getState().bodySelection).toEqual({ system: 0, ids: [20] });
   });
 
+  it("lists Random, the last three classes and the window that has every one", () => {
+    useAddBodyStore.setState({ recent: ["pc_frozen", "pc_desert", "pc_molten", "pc_barren"] });
+    drawnBy(() => menuOn(space));
+    const { children } = lastDrawn(
+      ({ type, props }) => type === Submenu && props.label === "Add planet here",
+      "the submenu",
+    );
+    const html = renderToStaticMarkup(<>{children as ReactNode}</>);
+    const at = ["Random", "Frozen", "Desert", "Molten", "Choose a planet…"].map((label) =>
+      html.indexOf(label),
+    );
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect(html).not.toContain("Barren");
+
+    expect(row("Choose a planet…").run()).toBeUndefined();
+    expect(useAddBodyStore.getState()).toMatchObject({
+      system: 0,
+      around: null,
+      at: { radius: 150, angle: 307 },
+    });
+  });
+
+  it("puts the class added from the menu first among the last ones", async () => {
+    drawnBy(() => menuOn(space));
+    await row("Molten").run();
+    expect(useAddBodyStore.getState().recent.slice(0, 2)).toEqual(["pc_molten", "pc_desert"]);
+  });
+
+  it("opens the window for a moon of the planet pressed", () => {
+    drawnBy(() => menuOn(body(2)));
+    row("Choose a moon…").run();
+    expect(useAddBodyStore.getState()).toMatchObject({
+      system: 0,
+      around: 2,
+      at: { radius: 25, angle: 0 },
+    });
+  });
+
   it("rolls a random planet, of no class asked for", async () => {
     drawnBy(() => menuOn(space));
     await row("Random").run();
-    expect(ipc.addBody).toHaveBeenCalledWith(0, null, null, null, 150, 307, expect.any(Number));
+    expect(ipc.addBody).toHaveBeenCalledWith(asked({ class: null }));
   });
 
   it("stays without game data, disabled, with the reason under it", () => {
@@ -438,7 +488,9 @@ describe("adding a planet or moon in the system view", () => {
     const html = drawnBy(() => menuOn(body(2)));
     expect(buttons(html)).toContain("Add moon ▸");
     await row("Barren").run();
-    expect(ipc.addBody).toHaveBeenCalledWith(0, 2, "pc_barren", null, 25, 0, expect.any(Number));
+    expect(ipc.addBody).toHaveBeenCalledWith(
+      asked({ parent: 2, class: "pc_barren", radius: 25, angle: 0 }),
+    );
 
     for (const id of [1, 3, 6]) expect(menuOn(body(id))).not.toContain("Add moon");
   });

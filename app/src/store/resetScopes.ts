@@ -7,6 +7,7 @@ import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePrepareStore } from "./prepareStore";
 import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
+import { useAddBodyStore } from "./pickers/addBodyStore";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
@@ -33,6 +34,7 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
 export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => usePlanetDataStore.getState().noteGameData(),
   () => useGeneratorStore.getState().clear(),
+  () => useAddBodyStore.getState().noteGameData(),
   () => useAddSystemStore.getState().noteGameData(),
   () => useStarBuilderStore.getState().noteGameData(),
   () => useStarPickerStore.getState().noteGameData(),
