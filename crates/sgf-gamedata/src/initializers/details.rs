@@ -6,6 +6,7 @@
 //! (`create_fe_citadel = yes`). Anything else an effect hides (`spawn_dreadnought = yes`) is
 //! not resolved, so a system shows what its initializer file writes out and little more.
 
+mod example;
 mod save;
 
 use std::convert::Infallible;
@@ -102,7 +103,7 @@ impl From<ClassRollsError> for SgfError {
 }
 
 /// The classes an empire at the root of the initializer tree decides.
-const IDEAL: [&str; 3] = [
+pub(crate) const IDEAL: [&str; 3] = [
     "ideal_planet_class",
     "ideal_design_class",
     "random_non_ideal",

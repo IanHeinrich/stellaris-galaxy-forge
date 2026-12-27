@@ -1,28 +1,43 @@
 import { useMemo } from "react";
-import { currentKeys } from "../../lib/initializer/initializerBrowser";
+import {
+  browserKey,
+  browserPlacing,
+  currentKeys,
+  entryVaries,
+} from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
-import { findsName } from "../../lib/initializer/initializerSearch";
-import { valueOf } from "../../lib/read";
+import { bodyNameKeys, findsName } from "../../lib/initializer/initializerSearch";
+import { bothRead, valueOf } from "../../lib/read";
+import { clusterRefusal } from "../../lib/specialPicks";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useT } from "../../store/app/languageStore";
 import {
   RANDOM_KEY,
+  useBrowserEntries,
   useBrowserGroups,
   useInitializerBrowserStore,
   useVisibleEntries,
 } from "../../store/pickers/initializerBrowserStore";
 import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
+import { useSpecialEntries } from "../addSystem/useAddEntries";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { shownHighlight } from "../browseDialog/highlight";
 import { HelpLink } from "../HelpLink";
 import { ReadLine } from "../ReadLine";
 import { PinButton } from "../specialPicker/Pin";
+import { useNamed } from "../useNamed";
+import "../addSystem/addSystem.css";
 import "./browser.css";
 import { Detail } from "./Detail";
 import { Row } from "./Row";
 
-const PREFIX_HINT = "usage: · mod: · class: · flag: · planets:>5";
+/** What the search looks a body up by, named as the window opens. */
+function useBodyNames() {
+  const list = valueOf(useRegistry("initializers"));
+  const keys = useMemo(() => [...new Set(list?.flatMap(bodyNameKeys))], [list]);
+  useNamed(keys);
+}
 
 function Browsing() {
   const t = useT();
@@ -35,32 +50,48 @@ function Browsing() {
   const highlight = useInitializerBrowserStore((s) => s.highlight);
   const togglePin = useInitializerBrowserStore((s) => s.togglePin);
   const assign = useInitializerBrowserStore((s) => s.assign);
+  const shuffle = useInitializerBrowserStore((s) => s.shuffle);
   const targets = useInitializerBrowserStore((s) => s.targets);
   const mode = useInitializerBrowserStore((s) => s.mode);
   const pending = useInitializerBrowserStore((s) => s.pending);
   const defaultKey = useInitializerBrowserStore((s) => s.defaultKey);
   const setDefault = useInitializerBrowserStore((s) => s.setDefault);
   const pinnedKeys = useInitializerBrowserStore((s) => s.pinned);
+  const readSpecial = useInitializerBrowserStore((s) => s.readSpecial);
+  const specialRead = useInitializerBrowserStore((s) => s.special);
+  const roll = useInitializerBrowserStore((s) => s.roll);
+  const failed = useInitializerBrowserStore((s) => s.failed);
 
-  const read = useRegistry("initializers");
+  const initializers = useRegistry("initializers");
+  const read = bothRead(initializers, specialRead);
+  const retry = () => {
+    if (initializers.kind === "failed") requestRegistry("initializers");
+    if (specialRead.kind === "failed") readSpecial();
+  };
   const systems = useGalaxyStore((s) => s.systems);
   const targetNames = useSystemNames(targets);
+  useBodyNames();
 
-  const tree = useBrowserGroups();
+  const entries = useBrowserEntries(useSpecialEntries(specialRead));
+  const tree = useBrowserGroups(entries);
   const groups = useMemo(
-    () => tree.map((g) => ({ id: g.id, label: g.label, count: g.entries.length })),
+    () => tree.map(({ entries, ...shown }) => ({ ...shown, count: entries.length })),
     [tree],
   );
-  const entries = useVisibleEntries(tree);
-  const byKey = useMemo(() => new Map(entries.map((entry) => [entry.name, entry])), [entries]);
-  const listed = useMemo(() => entries.map((entry) => entry.name), [entries]);
-  const keys = useMemo(() => (group === null ? [RANDOM_KEY, ...listed] : listed), [listed, group]);
+  const visible = useVisibleEntries(entries, tree);
+  const byKey = useMemo(() => new Map(visible.map((e) => [browserKey(e), e])), [visible]);
+  const listed = useMemo(() => [...byKey.keys()], [byKey]);
+  // Random leads all of them, as it does for a group that holds nothing to list.
+  const all = !tree.some((g) => g.id === group);
+  const keys = useMemo(() => (all ? [RANDOM_KEY, ...listed] : listed), [listed, all]);
   // Random is listed whatever is typed. Picking it takes a system's initializer away, so a search
   // goes to it by its own name alone, and only where it finds no initializer.
-  const searched = listed.length > 0 || !findsName(t("fields.initializers.random"), query);
+  const searched = listed.length > 0 || !findsName(t("overlays.menu.random"), query);
   const found = query.trim() !== "" && searched ? listed : keys;
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
+  const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
+  const cluster = entry?.kind === "cluster" ? entry.special.pick.cluster : null;
   const isDefault = lit !== null && lit === (defaultKey ?? RANDOM_KEY);
   const clearsDefault = lit === RANDOM_KEY || isDefault;
 
@@ -68,86 +99,95 @@ function Browsing() {
     () => new Map(initializerCounts(systems.values()).map((c) => [c.key, c.count])),
     [systems],
   );
+  const usesOf = (key: string) => {
+    const placed = browserPlacing(key);
+    if (placed.kind !== "cluster") return uses.get(key === RANDOM_KEY ? "" : key) ?? 0;
+    const held = byKey.get(key);
+    return held?.kind === "cluster" ? held.special.pick.cluster.in_galaxy : 0;
+  };
   const current = useMemo(() => currentKeys(targets, systems), [targets, systems]);
-  const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
 
+  const blocked = cluster === null ? null : (failed ?? (roll && clusterRefusal(roll)));
   const pin = (key: string) => {
     if (key !== RANDOM_KEY) togglePin(key);
   };
+  const choose = (keepOpen = false) => {
+    if (lit !== null && blocked === null) void assign(keepOpen);
+  };
 
   const creating = mode === "create";
-  const at = pending === null ? "" : `${pending.x.toFixed(2)}, ${pending.y.toFixed(2)}`;
-  const summary = creating
-    ? t("fields.initializers.new_system_at", { at })
+  const spot = pending === null ? "" : `${pending.x.toFixed(2)}, ${pending.y.toFixed(2)}`;
+  const title = creating
+    ? t("fields.add_system.title")
     : targets.length === 1
-      ? t("fields.initializers.assign_to", { name: targetNames[0] })
-      : t("fields.initializers.assign_to_many", { n: targets.length });
+      ? t("fields.initializers.change", { name: targetNames[0] })
+      : t("fields.initializers.change_many", { n: targets.length });
 
   return (
     <BrowseDialog
-      title={t("fields.initializers.dialog_label")}
-      className="ib"
+      title={title}
+      className="as ib"
       onClose={close}
       searchLabel={t("fields.initializers.search")}
       query={query}
       onQuery={setQuery}
       hint={
-        <>
-          {PREFIX_HINT}{" "}
-          <HelpLink place="initializers" topic={t("fields.initializers.help_topic")} />
-        </>
+        <HelpLink
+          place="initializers"
+          anchor="filter-the-list"
+          topic={t("fields.initializers.help_topic")}
+        />
       }
       tree={{
-        label: t("fields.initializers.groups"),
+        label: t("fields.add_system.groups"),
         groups,
-        total: valueOf(read)?.length ?? 0,
+        total: entries.length,
         selected: group,
         onSelect: setGroup,
       }}
       keys={keys}
       found={found}
       rows={{
-        label: t("fields.initializers.list"),
+        label: t("fields.add_system.list"),
         idPrefix: "ib-row-",
-        rowClassName: "ib-row",
+        rowClassName: "as-row",
+        none: t("fields.add_system.nothing_found"),
         renderRow: (key) => (
-          <Row
-            entry={byKey.get(key) ?? null}
-            used={uses.get(key === RANDOM_KEY ? "" : key) ?? 0}
-            current={current.has(key)}
-          />
+          <Row entry={byKey.get(key) ?? null} used={usesOf(key)} current={current.has(key)} />
         ),
       }}
       unread={
         read.kind !== "ready" && (
-          <ReadLine
-            read={read}
-            waiting={t("fields.initializers.reading")}
-            onRetry={() => requestRegistry("initializers")}
-          />
+          <ReadLine read={read} waiting={t("fields.add_system.reading")} onRetry={retry} />
         )
       }
       highlighted={lit}
       onHighlight={highlight}
-      onChoose={(keepOpen) => void assign(keepOpen)}
+      onChoose={(keepOpen, repeat) => {
+        if (!repeat) choose(keepOpen);
+      }}
       onPin={pin}
       detail={
         lit === null ? (
-          <div className="browse-detail" />
+          <div className="browse-detail muted">
+            {t("fields.special_picker.nothing_highlighted")}
+          </div>
         ) : (
-          <Detail entry={entry} uses={entry === null ? 0 : (uses.get(entry.name) ?? 0)} />
+          <Detail entry={entry} uses={usesOf(lit)} at={creating ? pending : null} />
         )
       }
       foot={
         <>
-          <span className="ib-summary">{summary}</span>
-          <span className="muted ib-hints">
-            {t(creating ? "fields.initializers.hints_create" : "fields.initializers.hints_assign")}
+          <span className="muted browse-note">
+            {!creating || lit === null
+              ? ""
+              : cluster
+                ? t("fields.special_picker.new_systems_around", { n: cluster.layouts.length, spot })
+                : t("fields.special_picker.new_system_at", { spot })}
           </span>
           <button
             type="button"
-            className={`ib-default-button${isDefault ? " on" : ""}`}
-            disabled={lit === null || (clearsDefault && defaultKey === null)}
+            disabled={lit === null || cluster !== null || (clearsDefault && defaultKey === null)}
             title={t("fields.initializers.default_title")}
             onClick={() => setDefault(clearsDefault ? null : lit)}
           >
@@ -157,17 +197,23 @@ function Browsing() {
                 : "fields.initializers.set_default",
             )}
           </button>
+          {lit !== null && (entryVaries(entry) || failed !== null) && (
+            <button type="button" onClick={shuffle}>
+              {t("fields.special_picker.shuffle")}
+            </button>
+          )}
           <PinButton
             pinned={pinnedNow}
             onToggle={lit === null || lit === RANDOM_KEY ? null : () => pin(lit)}
           />
           <button
             type="button"
-            className="ib-assign primary"
-            disabled={lit === null}
-            onClick={() => void assign()}
+            className="primary"
+            disabled={lit === null || blocked !== null}
+            title={blocked ?? undefined}
+            onClick={() => choose()}
           >
-            {t(creating ? "fields.initializers.create" : "fields.initializers.assign")}
+            {t(creating ? "fields.special_picker.place" : "fields.initializers.use")}
           </button>
         </>
       }
@@ -175,7 +221,10 @@ function Browsing() {
   );
 }
 
-/** The initializer browser: a large overlay for choosing what a scenario's systems spawn. */
+/**
+ * The initializer browser: the "Add a system" window of a scenario, whose systems the game makes
+ * from their initializers, for a new system or for the ones it was opened over.
+ */
 export function InitializerBrowser() {
   const open = useInitializerBrowserStore((s) => s.open);
   return open ? <Browsing /> : null;

@@ -1,18 +1,9 @@
 import { create } from "zustand";
-import * as ipc from "../../api/ipc";
-import type { ClusterRoll } from "../../generated/ClusterRoll";
-import type { PlacedSystem } from "../../generated/PlacedSystem";
 import { COMMON_GROUP, placingOf } from "../../lib/addSystemRows";
-import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import { newSeed } from "../../lib/random";
 import { WAITING, type Read } from "../../lib/read";
-import {
-  clusterRefusal,
-  rolledSystems,
-  specialEntries,
-  type SpecialEntry,
-} from "../../lib/specialPicks";
+import { clusterRefusal, rolledSystems, type SpecialEntry } from "../../lib/specialPicks";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, isString, prefField } from "../app/prefs";
 import {
@@ -25,25 +16,19 @@ import { useGeneratorStore } from "../gameData/generatorStore";
 import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
 import { browseSlice, type BrowseState } from "./browseSlice";
-import { heldRead } from "./heldRead";
+import {
+  REST_MS,
+  shownNow,
+  shownRolls,
+  specialRead,
+  type ShownState,
+  type ShownSystems,
+} from "./shownSystems";
 
-/** How long a choice rests before its system is rolled, so a held arrow rolls none on its way. */
-export const REST_MS = 100;
-
-/** The systems a row would add, as they would stand once added. */
-export interface ShownSystems {
-  /** The row they are of, and what else they were rolled from. */
-  key: string;
-  seed: number;
-  extras: boolean;
-  gameData: string;
-  /** The places and lanes of a cluster's systems; null for one system. */
-  cluster: ClusterRoll | null;
-  systems: PlacedSystem[];
-}
+export { REST_MS, shownNow };
 
 /** The "Add a system" window, whose `highlighted` is a row's `entryKey`. */
-export interface AddSystemState extends BrowseState {
+export interface AddSystemState extends BrowseState, ShownState {
   /** Where the system goes, or a cluster's home; null while the window is closed. */
   point: Pt | null;
   /** The special systems the open document offers, read each time the window opens. */
@@ -54,12 +39,6 @@ export interface AddSystemState extends BrowseState {
   join: boolean;
   /** What the shown system is rolled from, and the placed one: a new one on opening and on Shuffle. */
   seed: number;
-  /** The highlighted cluster rolled at the point from `seed`; null until it is, and for one system. */
-  roll: ClusterRoll | null;
-  /** The systems last rolled, which stay until the next ones are here. */
-  shown: ShownSystems | null;
-  /** Why the highlighted row can't be added, as rolled from `seed`. */
-  failed: string | null;
 
   /** Opens the window for the world point `at`, on `group` or on the one last picked in it. */
   openAt(at: Pt, group?: string): void;
@@ -88,97 +67,21 @@ const JOIN = prefField(PREF_KEYS.specialJoin, false, isBoolean);
 /** "" for All, which is no group. */
 const GROUP = prefField(PREF_KEYS.addSystemGroup, COMMON_GROUP, isString);
 
-/** The systems shown, where they are the ones asked for now and not the last ones asked for. */
-export function shownNow(state: AddSystemState): ShownSystems | null {
-  const { shown, highlighted, seed, extras } = state;
-  return shown?.key === highlighted &&
-    shown.seed === seed &&
-    shown.extras === extras &&
-    shown.gameData === loadedNow()
-    ? shown
-    : null;
-}
-
 export const useAddSystemStore = create<AddSystemState>((set, get) => {
-  const special = heldRead<string, SpecialEntry[]>(
-    async () => {
-      const [layouts, clusters] = await Promise.all([
-        ipc.getSpecialLayouts(),
-        ipc.getSpecialClusters(),
-      ]);
-      return specialEntries(layouts, clusters);
-    },
-    String,
-    (special) => set({ special }),
-  );
-  const rolls = latest();
-  let resting: ReturnType<typeof setTimeout> | undefined;
-  /** The roll last asked for, until it has landed. */
-  let rolling: { token: number; landed: Promise<void> } | null = null;
+  const special = specialRead((special) => set({ special }));
+  const rolls = shownRolls(() => {
+    const { point, highlighted: key, seed, extras } = get();
+    return point && key !== null ? { key, placing: placingOf(key), point, seed, extras } : null;
+  }, set);
+  const { drop, roll, land } = rolls;
   const wanted = latest();
   /** The opening of the window whose system is being added. */
   let adding: Pt | null = null;
 
-  /** Drops the roll on its way or still to be asked for. */
-  function drop() {
-    clearTimeout(resting);
-    rolls.next();
-  }
-
-  /** Takes `key` as the row to roll, once it has rested. */
-  function rest(key: string | null) {
-    drop();
+  /** Takes the highlighted row as the one to roll, once it has rested. */
+  function rest() {
     wanted.next();
-    set({ roll: null, failed: null });
-    if (key !== null) resting = setTimeout(() => void roll(), REST_MS);
-  }
-
-  /** Rolls the highlighted row at the point, dropping an answer a newer roll overtook. */
-  function roll(): Promise<void> {
-    drop();
-    const token = rolls.current();
-    const landed = rollAs(token).finally(() => {
-      if (rolling?.token === token) rolling = null;
-    });
-    rolling = { token, landed };
-    return landed;
-  }
-
-  async function rollAs(token: number) {
-    const { point, seed, highlighted: key, extras } = get();
-    if (point === null || key === null) return;
-    const { x, y } = point;
-    const placing = placingOf(key);
-    const gameData = loadedNow();
-    let cluster: ClusterRoll | null = null;
-    try {
-      if (placing.kind === "cluster") {
-        cluster = await ipc.rollSpecialCluster(seed, x, y, placing.cluster);
-        if (!rolls.is(token)) return;
-        set({ roll: cluster });
-        if (clusterRefusal(cluster) !== null) {
-          set({ shown: null });
-          return;
-        }
-      }
-      const systems = await ipc.showNewSystems(seed, x, y, placing, extras);
-      if (!rolls.is(token)) return;
-      set({ shown: { key, seed, extras, gameData, cluster, systems }, failed: null });
-      const names = systems.flatMap(({ node, details }) => [
-        ...(node.name.literal ? [] : [node.name.key]),
-        ...detailNameKeys(details),
-      ]);
-      void useGameDataStore.getState().fetchNames(names);
-    } catch (e) {
-      if (!rolls.is(token)) return;
-      set({ shown: null, failed: ipc.errorMessage(e) });
-    }
-  }
-
-  /** Waits for the systems asked for now, asking for them at once where they still rest. */
-  async function land() {
-    if (rolling === null || !rolls.is(rolling.token)) void roll();
-    while (rolling !== null && rolls.is(rolling.token)) await rolling.landed;
+    rolls.rest();
   }
 
   /** Adds `shown` at the point, as it was rolled. */
@@ -223,7 +126,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     highlight(key) {
       if (key === get().highlighted) return;
       browse.highlight(key);
-      rest(key);
+      rest();
     },
 
     openAt({ x, y }, group = GROUP.read()) {
@@ -235,7 +138,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         query: "",
         shown: null,
       });
-      rest(get().highlighted);
+      rest();
       if (canEdit("added_systems")) useGeneratorStore.getState().refreshPicks();
       void special.read(loadedNow(), true);
     },
@@ -274,9 +177,8 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     },
 
     shuffle() {
-      const { highlighted } = get();
       set({ seed: newSeed() });
-      rest(highlighted);
+      rest();
       void roll();
     },
 

@@ -1,5 +1,6 @@
 import { SPECIAL_GROUP } from "../../../lib/addSystemRows";
-import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
+import { messageText } from "../../../lib/i18n";
+import { valueOf } from "../../../lib/read";
 import { feZoneRefusalAt } from "../../../lib/scenario/feZone";
 import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
@@ -7,17 +8,16 @@ import { nearestSystem } from "../../../store/editor/editorEdits";
 import { addFeZoneAt, NEEDS_A_SYSTEM } from "../../../store/editor/feZoneEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/app/languageStore";
 import {
-  lastUsed,
   spawnWeightFor,
   useInitializerBrowserStore,
 } from "../../../store/pickers/initializerBrowserStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { addMarauderClanAt } from "../../../store/editor/marauderEdits";
 import { addNebulaAt } from "../../../store/editor/nebulaEdits";
-import { useAddSystemStore } from "../../../store/pickers/addSystemStore";
 import { addSystemAt } from "../../../store/editor/systemAddEdits";
 import { createSystemFrom, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { focusNebulaRadius } from "../../nebula";
@@ -45,8 +45,8 @@ export function SpaceMenu({
   const [anchorName] = useSystemNames(anchor ? [anchor.id] : NO_SYSTEMS);
   const gameData = useGameDataStore((s) => s.status === "ready");
   const defaultKey = useInitializerBrowserStore((s) => s.defaultKey);
-  const openWindow = useAddSystemStore((s) => s.openAt);
-  useInitializerBrowserStore((s) => s.recent);
+  const initializers = valueOf(useRegistry("initializers", canCreate && defaultKey !== null));
+  const standing = initializers?.find((entry) => entry.name === defaultKey);
 
   if (!canCreate && !canNebulae && !canAdd) return null;
   const zoneRefusal =
@@ -57,26 +57,32 @@ export function SpaceMenu({
   return (
     <MenuFrame {...frame} label={t("overlays.menu.empty_space")}>
       {canAdd && <AddSystemItems x={target.x} y={target.y} />}
-      {canCreate &&
-        newSystemRows(defaultKey, lastUsed()).map((row) => (
-          <MenuItem
-            key={row.label}
-            className="menu-item"
-            hint={row.key === null ? row.detail : undefined}
-            run={() => addSystemAt(target.x, target.y, row.key, spawnWeightFor(row.key))}
-          >
-            {row.label}
-            {row.key !== null && <span className="count">{row.detail}</span>}
-          </MenuItem>
-        ))}
+      {canCreate && defaultKey !== null && (
+        <MenuItem
+          className="menu-item"
+          hint={t("overlays.menu.default_system")}
+          run={() => addSystemAt(target.x, target.y, defaultKey, spawnWeightFor(defaultKey))}
+        >
+          {standing === undefined ? defaultKey : messageText(standing.label)}
+        </MenuItem>
+      )}
       {canCreate && (
         <MenuItem
           className="menu-item"
+          hint={t("overlays.menu.random_at_start")}
+          run={() => addSystemAt(target.x, target.y)}
+        >
+          {t("overlays.menu.random")}
+        </MenuItem>
+      )}
+      {canCreate && (
+        <MenuItem
+          className="menu-item context-menu-separated"
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
           run={() => createSystemFrom(target.x, target.y)}
         >
-          {t("overlays.menu.new_system_from")}
+          {t("overlays.menu.more_systems")}
         </MenuItem>
       )}
       {canCreate && (
@@ -84,7 +90,7 @@ export function SpaceMenu({
           className="menu-item"
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
-          run={() => openWindow({ x: target.x, y: target.y }, SPECIAL_GROUP)}
+          run={() => createSystemFrom(target.x, target.y, SPECIAL_GROUP)}
         >
           {t("overlays.menu.special")}
         </MenuItem>

@@ -2,9 +2,9 @@
 
 use sgf_core::ops::{BodyKind, BodySpec};
 
-use super::GenerateError;
 use super::bodies::body;
 use super::walker::{Moons, Planets, Satellites, Walker};
+use super::{GenerateError, RING_STREAM};
 use crate::GameData;
 use crate::generate::multi_star::own_class;
 use crate::initializers::orbit_walk::{self, Placed};
@@ -84,6 +84,22 @@ pub(super) enum Orbiter<'g> {
 }
 
 impl<'g> Roller<'g> {
+    /// A roller of a whole system of `star_class` from `rng`, its rings drawn from `seed`.
+    pub(super) fn new(gd: &'g GameData, star_class: &'g StarClass, rng: Rng, seed: u64) -> Self {
+        Self {
+            gd,
+            star_class,
+            stars: None,
+            stars_only: false,
+            shares: None,
+            about: 0,
+            rng,
+            rings: Rng::new(seed ^ RING_STREAM),
+            star_blocks: 0,
+            star_named_by_class: false,
+        }
+    }
+
     pub(super) fn bodies(
         &mut self,
         blocks: &'g [InitPlanet],

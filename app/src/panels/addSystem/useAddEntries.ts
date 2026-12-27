@@ -72,8 +72,8 @@ function useStarEntries(offered: boolean): readonly AddEntry[] {
 }
 
 /** The special systems, once read. */
-function useSpecialEntries(): readonly SpecialEntry[] {
-  const entries = valueOf(useAddSystemStore((s) => s.special)) ?? NO_SPECIAL;
+export function useSpecialEntries(read: Read<SpecialEntry[]>): readonly SpecialEntry[] {
+  const entries = valueOf(read) ?? NO_SPECIAL;
   const keys = useMemo(
     () => [...new Set(entries.flatMap((e) => e.pick.summary.star_classes.map((c) => c.key)))],
     [entries],
@@ -95,9 +95,9 @@ function useSpecialEntries(): readonly SpecialEntry[] {
 export function useAddGroups(): { groups: AddGroup[]; read: Read<unknown>; retry: () => void } {
   const offered = useCanEdit("added_systems");
   const stars = useStarEntries(offered);
-  const special = useSpecialEntries();
-  const rolled = useRegistry("rolledStarClasses", offered);
   const read = useAddSystemStore((s) => s.special);
+  const special = useSpecialEntries(read);
+  const rolled = useRegistry("rolledStarClasses", offered);
   const readSpecial = useAddSystemStore((s) => s.readSpecial);
   const pinned = useAddSystemStore((s) => s.pinned);
   const recent = useAddSystemStore((s) => s.recent);

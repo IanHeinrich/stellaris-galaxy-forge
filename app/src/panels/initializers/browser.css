@@ -1,88 +1,26 @@
-/* The initializer browser's rows, detail pane and actions, inside the browse dialog. */
+/* What the initializer browser has beside the "Add a system" window's rows and detail. */
 .ib {
   --ins-rule: #1a2436;
 }
 
-.ib-badge {
+/* Only the help button stands where a window's hint does, so it goes in the head's own line. */
+.ib .browse-hint {
   flex: none;
-  color: var(--fg-muted);
-  font-size: var(--text-small);
+  order: 1;
 }
 
-.ib-row {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto auto 22px;
-  align-items: center;
-  column-gap: 8px;
-  padding: 3px 10px;
-}
-
-.ib-star {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  font-size: var(--text-control);
-  color: var(--fg-muted);
-  overflow: hidden;
-}
-
-.ib-star img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.ib-names {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ib-key {
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ib-label {
-  min-width: 0;
-  color: var(--fg-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ib-badges {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.ib-badge.kind {
-  color: var(--accent-dim);
+.ib .browse-close {
+  order: 2;
+  margin-left: 0;
 }
 
 .ib-current {
   color: var(--accent);
-  font-size: var(--text-small);
 }
 
-.ib-default {
-  color: var(--fg-muted);
-  font-size: var(--text-small);
-}
-
-.ib-default-button.on {
-  color: var(--accent);
-}
-
-.ib-default-button {
-  flex: none;
+.ib-example {
+  margin-top: 4px;
+  font-size: var(--text-note);
 }
 
 .ib-totals {
@@ -107,22 +45,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin-top: 8px;
   padding: 8px;
   font-size: var(--text-note);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-
-.ib-hints {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--text-small);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ib-assign {
-  flex: none;
 }

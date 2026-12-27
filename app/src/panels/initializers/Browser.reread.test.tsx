@@ -55,10 +55,10 @@ function opened() {
   return { draw };
 }
 
-/** The row the list shows as highlighted, and whether Assign can be pressed. */
-function choice(): { row: unknown; assign: boolean } {
+/** The row the list shows as highlighted, and whether its button can be pressed. */
+function choice(): { row: unknown; use: boolean } {
   const { highlighted } = lastDrawn(({ type }) => type === ListBox, "the list");
-  return { row: highlighted, assign: drawnButton("Assign").disabled !== true };
+  return { row: highlighted, use: drawnButton("Use this system").disabled !== true };
 }
 
 /** The initializer the op sent writes. */
@@ -73,34 +73,38 @@ function press(key: string): void {
   drawnBrowseKeys()({ key, target: {}, preventDefault: () => undefined });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   stubPrefs();
   vi.stubGlobal("HTMLElement", class {});
   mockedIpc.applyOp.mockResolvedValue(editResult());
+  mockedIpc.getSpecialLayouts.mockResolvedValue([]);
+  mockedIpc.getSpecialClusters.mockResolvedValue([]);
+  mockedIpc.showNewSystems.mockResolvedValue([]);
   useGameDataStore.setState({ status: "ready", initializers: ready(LIST), names: new Map() });
   const systems = new Map(SYSTEMS.map((s) => [s.id, s]));
   systems.set(2, { ...systems.get(2)!, initializer: SOL.name });
   useGalaxyStore.setState({ galaxy: null, systems });
   useInitializerBrowserStore.setState({ query: "", group: null, highlighted: null });
   browser().openFor([2]);
+  await until(() => expect(browser().special.kind).toBe("ready"));
 });
 
 describe("the initializers read again with the browser open", () => {
-  it("leave the highlight where it is, with Assign off until they are here", () => {
+  it("leave the highlight where it is, with its button off until they are here", () => {
     const { draw } = opened();
-    expect(choice()).toEqual({ row: SOL.name, assign: true });
+    expect(choice()).toEqual({ row: SOL.name, use: true });
 
     useGameDataStore.setState({ status: "loading", initializers: WAITING });
     draw();
     expect(browser().highlighted).toBe(SOL.name);
-    expect(drawnButton("Assign").disabled).toBe(true);
+    expect(drawnButton("Use this system").disabled).toBe(true);
     press("Enter");
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
 
     useGameDataStore.setState({ status: "ready", initializers: ready([...LIST]) });
     draw();
-    expect(choice()).toEqual({ row: SOL.name, assign: true });
+    expect(choice()).toEqual({ row: SOL.name, use: true });
   });
 
   it("highlight nothing once the row is gone, until the player picks one", () => {
@@ -110,24 +114,24 @@ describe("the initializers read again with the browser open", () => {
     useGameDataStore.setState({ initializers: ready([HOME]) });
     draw();
     draw();
-    expect(choice()).toEqual({ row: null, assign: false });
+    expect(choice()).toEqual({ row: null, use: false });
     press("Enter");
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
 
     press("ArrowDown");
     draw();
-    expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
+    expect(choice()).toEqual({ row: RANDOM_KEY, use: true });
   });
 
   it("highlight nothing where the search no longer finds the row by its name", () => {
     useGameDataStore.setState({ names: new Map([["NAME_Sol", "Home of man"]]) });
     browser().setQuery("home of man");
     const { draw } = opened();
-    expect(choice()).toEqual({ row: SOL.name, assign: true });
+    expect(choice()).toEqual({ row: SOL.name, use: true });
 
     useGameDataStore.setState({ names: new Map([["NAME_Sol", "Heimat"]]) });
     draw();
-    expect(choice()).toEqual({ row: null, assign: false });
+    expect(choice()).toEqual({ row: null, use: false });
   });
 });
 
@@ -136,7 +140,7 @@ describe("the highlight as the player searches", () => {
     const { draw } = opened();
     browser().setQuery("empire_init");
     draw();
-    expect(choice()).toEqual({ row: HOME.name, assign: true });
+    expect(choice()).toEqual({ row: HOME.name, use: true });
     press("Enter");
     expect(await sentInitializer()).toBe(HOME.name);
   });
@@ -144,15 +148,15 @@ describe("the highlight as the player searches", () => {
   it("leaves Random for the first initializer found, or for nothing", () => {
     browser().highlight(RANDOM_KEY);
     const { draw } = opened();
-    expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
+    expect(choice()).toEqual({ row: RANDOM_KEY, use: true });
     browser().setQuery("sol");
     draw();
-    expect(choice()).toEqual({ row: SOL.name, assign: true });
+    expect(choice()).toEqual({ row: SOL.name, use: true });
 
     browser().highlight(RANDOM_KEY);
     browser().setQuery("no such name");
     draw();
-    expect(choice()).toEqual({ row: null, assign: false });
+    expect(choice()).toEqual({ row: null, use: false });
     expect(lastDrawn(({ type }) => type === ListBox, "the list").keys).toEqual([RANDOM_KEY]);
     press("Enter");
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
@@ -165,18 +169,20 @@ describe("the highlight as the player searches", () => {
     const { draw } = opened();
     browser().setQuery("random");
     draw();
-    expect(choice()).toEqual({ row: "sys_random", assign: true });
+    expect(choice()).toEqual({ row: "sys_random", use: true });
   });
 
   it("goes to Random only for its own name", () => {
     const { draw } = opened();
     browser().setQuery(" Rand");
     draw();
-    expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
+    expect(choice()).toEqual({ row: RANDOM_KEY, use: true });
   });
 
   it("lists a highlighted row the first few hundred leave out", async () => {
-    const many = Array.from({ length: 400 }, (_, i) => initializerView({ name: `sys_${i}` }));
+    const many = Array.from({ length: 400 }, (_, i) =>
+      initializerView({ name: `sys_${String(i).padStart(3, "0")}` }),
+    );
     useGameDataStore.setState({ initializers: ready(many) });
     browser().highlight("sys_350");
     const { draw } = opened();
@@ -185,7 +191,7 @@ describe("the highlight as the player searches", () => {
     const { keys, more } = lastDrawn(({ type }) => type === ListBox, "the list");
     expect((keys as string[]).slice(-2)).toEqual(["sys_298", "sys_350"]);
     expect(more).toBe(100);
-    expect(choice()).toEqual({ row: "sys_350", assign: true });
+    expect(choice()).toEqual({ row: "sys_350", use: true });
     press("Enter");
     expect(await sentInitializer()).toBe("sys_350");
   });

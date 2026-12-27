@@ -46,7 +46,7 @@ export function describeInitializer(entry: InitializerView): InitializerDescript
 }
 
 /** The defining file without its extension: `misc_system_initializers.txt` → `misc_system_initializers`. */
-function fileStem(source: string): string {
+export function fileStem(source: string): string {
   return lastSegment(source).replace(/\.[^.]*$/, "");
 }
 
@@ -110,7 +110,14 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-function stemLabel(stem: string): string {
+/** The category that owns the entry, or null for one filed by its mod or its file. */
+export function categoryOf(entry: InitializerView): string | null {
+  const stem = fileStem(entry.source);
+  return CATEGORIES.find((category) => category.match(entry, stem))?.id ?? null;
+}
+
+/** A file's name as words, without what every initializer file ends in. */
+export function stemLabel(stem: string): string {
   const base = stem
     .replace(/_?(solar_)?system_initializers$/, "")
     .replace(/_?initializers$/, "")

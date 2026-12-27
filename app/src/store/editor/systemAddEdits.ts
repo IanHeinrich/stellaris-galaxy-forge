@@ -9,7 +9,6 @@ import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
 import type { NewSystems } from "../../lib/specialPicks";
 import {
   applyOp,
-  applySymmetric,
   nearestSystem,
   runEdit,
   selectAdded,
@@ -21,6 +20,7 @@ import { canEdit, getPaintLayer, useCanEdit, useFileSessionStore } from "../file
 import { systemNameOf, useGalaxyStore, type Systems } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 import { specialLinksNow } from "../galaxy/specialLinks";
+import { joinedOp } from "./joinedOp";
 
 /**
  * What a refusal at a spot reads: the open save, whether game data is loaded and the galaxy, and
@@ -98,26 +98,34 @@ function spot(x: number, y: number): EditShown {
   return { refusal: addSystemRefusalAt(x, y)?.reason ?? null, select: selectAdded(x, y) };
 }
 
-/** Adds a system at a world point, with the initializer it spawns from, and selects it. */
+/**
+ * Adds a system at a world point, with the initializer it spawns from, and selects it. With
+ * `join`, it and its copies are joined to the systems near them.
+ */
 export function addSystemAt(
   x: number,
   y: number,
   initializer: string | null = null,
   spawnWeight: number | null = null,
+  join = false,
 ): Promise<boolean> {
   // Under the Paint a Galaxy profile the weight is the site's script, keyed to the id the core will give.
   const paint = getPaintLayer() && spawnWeight !== null;
-  return applySymmetric(
-    () => ({
-      type: "AddSystem",
-      system: null,
-      x,
-      y,
-      name: null,
-      initializer,
-      spawn_weight: paint ? null : spawnWeight,
-      spawn_script: paint ? enabledScriptFor(nextSystemId(systems().values())) : null,
-    }),
+  return applyOp(
+    () =>
+      joinedOp(
+        {
+          type: "AddSystem",
+          system: null,
+          x,
+          y,
+          name: null,
+          initializer,
+          spawn_weight: paint ? null : spawnWeight,
+          spawn_script: paint ? enabledScriptFor(nextSystemId(systems().values())) : null,
+        },
+        join,
+      ),
     { select: selectAdded(x, y) },
   );
 }

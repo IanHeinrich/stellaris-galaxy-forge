@@ -10,8 +10,12 @@ use crate::registries::planet_classes::PlanetClassDef;
 /// Whether two seeds can give `init` another name or star, or a body another class, size, place
 /// or ring, or a belt another place. The deposits every body rolls don't count.
 pub(super) fn varies(gd: &GameData, init: &Initializer) -> bool {
-    init.display_name.is_none()
-        || layout_stars(gd, init).len() > 1
+    init.display_name.is_none() || looks_vary(gd, init)
+}
+
+/// Whether two seeds can give `init` another look: all [`varies`] counts but the name.
+pub(crate) fn looks_vary(gd: &GameData, init: &Initializer) -> bool {
+    layout_stars(gd, init).len() > 1
         || init
             .asteroid_belts
             .iter()

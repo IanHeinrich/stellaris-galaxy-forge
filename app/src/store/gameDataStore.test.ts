@@ -28,7 +28,7 @@ import { clearTextures } from "../lib/visual/textures";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
-import { detail } from "../test/builders";
+import { detail, initializerView } from "../test/builders";
 import { ready, WAITING, failed } from "../lib/read";
 
 beforeEach(armGameData);
@@ -305,36 +305,16 @@ describe("names the game data no longer wants", () => {
 
 describe("initializers", () => {
   const INITIALIZERS = [
-    {
+    initializerView({
       name: "sol_system",
       source: "C:/Stellaris/common/solar_system_initializers/sol_initializers.txt",
-      display_name: null,
       class: "rl_starting_stars",
-      star_class: "sc_g",
-      usage: "misc_system_init",
-      empire_spawn: false,
-      max_instances: null,
-      flags: [],
-      countries: [],
-      spawns: [],
-      planets: [],
-      planet_count: 0,
-    },
-    {
+    }),
+    initializerView({
       name: "hole_init",
       source: "C:/Stellaris/common/solar_system_initializers/distant_stars_initializers.txt",
-      display_name: null,
       class: "sc_black_hole",
-      star_class: "sc_black_hole",
-      usage: "misc_system_init",
-      empire_spawn: false,
-      max_instances: null,
-      flags: [],
-      countries: [],
-      spawns: [],
-      planets: [],
-      planet_count: 0,
-    },
+    }),
   ];
 
   it("is a no-op without game data", async () => {

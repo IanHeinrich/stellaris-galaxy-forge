@@ -62,7 +62,7 @@ export function entryName(entry: AddEntry): string {
 }
 
 /** What a search looks through: the row's name and key, its stars, named planets and what it comes with. */
-function searched(entry: AddEntry): string {
+export function searched(entry: AddEntry): string {
   const words = [entryName(entry), entryKey(entry)];
   if (entry.kind === "layout" || entry.kind === "cluster") {
     const { star_classes, named_bodies, notable_classes, comes_with } = entry.pick.summary;

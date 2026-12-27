@@ -9,7 +9,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useGalaxyStore } from "../../store/galaxyStore";
+import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import {
   RANDOM_KEY,
@@ -18,6 +18,7 @@ import {
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
+import { detail as msgOf } from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";
@@ -32,10 +33,21 @@ const entry = (name: string, rest: Partial<InitializerView> = {}): InitializerVi
 const HOME = entry("empire_init_01", { usage: "empire_init", empire_spawn: true });
 const SOL = entry("sol_system", { usage: "misc_system_init" });
 const BASIC = entry("basic_init_01");
+const VARIED = entry("varied_init", { varies: true, planet_span: { min: 2, max: 5 }, belts: 1 });
 const MANY = Array.from({ length: 14 }, (_, i) => entry(`zz_init_${String(i).padStart(2, "0")}`));
-const LIST = [HOME, SOL, BASIC, ...MANY];
+const LIST = [HOME, SOL, BASIC, VARIED, ...MANY.slice(1)];
 
 const browser = () => useInitializerBrowserStore.getState();
+
+const read = () => until(() => expect(browser().special.kind).toBe("ready"));
+async function openFor(targets: number[]) {
+  browser().openFor(targets);
+  await read();
+}
+async function openToCreate(x: number, y: number) {
+  browser().openToCreate(x, y);
+  await read();
+}
 
 const render = () => drawnBy(() => renderToStaticMarkup(<InitializerBrowser />));
 
@@ -69,6 +81,9 @@ beforeEach(() => {
   vi.stubGlobal("HTMLElement", class {});
   vi.stubGlobal("document", { activeElement: null });
   mockedIpc.applyOp.mockResolvedValue(editResult());
+  mockedIpc.getSpecialLayouts.mockResolvedValue([]);
+  mockedIpc.getSpecialClusters.mockResolvedValue([]);
+  mockedIpc.showNewSystems.mockResolvedValue([]);
   useGameDataStore.setState({
     status: "ready",
     summary: gameDataSummary({ install: "C:/Stellaris", mods: [] }),
@@ -94,76 +109,82 @@ beforeEach(() => {
 });
 
 describe("the dialog", () => {
-  it("offers a spawn weight only where it is written: a new system of a plain scenario", () => {
+  it("offers a spawn weight only where it is written: a new system of a plain scenario", async () => {
     const WEIGHT = 'aria-label="Spawn weight"';
-    const shownFor = (paint: boolean, open: () => void) => {
+    const shownFor = async (paint: boolean, open: () => Promise<void>) => {
       useFileSessionStore.setState({
         kind: "scenario",
         capabilities: SCENARIO_CAPABILITIES,
         painted: paint,
       });
-      open();
+      await open();
       browser().highlight(HOME.name);
       return render().includes(WEIGHT);
     };
-    expect(shownFor(false, () => browser().openToCreate(0, 0))).toBe(true);
-    expect(shownFor(true, () => browser().openToCreate(0, 0))).toBe(false);
-    expect(shownFor(false, () => browser().openFor([0]))).toBe(false);
+    expect(await shownFor(false, () => openToCreate(0, 0))).toBe(true);
+    expect(await shownFor(true, () => openToCreate(0, 0))).toBe(false);
+    expect(await shownFor(false, () => openFor([0]))).toBe(false);
   });
 
   it("draws nothing while closed", () => {
     expect(render()).toBe("");
   });
 
-  it("holds the search, the groups, the list, the detail and the foot", () => {
-    browser().openFor([0, 2, 3]);
+  it("holds the search, the groups, the list, the detail and the foot", async () => {
+    await openFor([0, 2, 3]);
     const html = render();
 
     expect(html).toContain('role="dialog"');
-    expect(html).toContain('aria-label="Choose an initializer"');
+    expect(html).toContain('aria-label="Change 3 systems"');
     expect(html).toContain('type="search"');
-    expect(html).toContain('aria-label="Search initializers"');
-    expect(html).toContain('placeholder="Search initializers"');
-    expect(html).toContain("usage: · mod: · class: · flag: · planets:&gt;5");
-    expect(html).toContain('aria-label="Help: Initializers"');
-    expect(html).toContain('aria-label="Initializer groups"');
+    expect(html).toContain('placeholder="Search name, planet, script name or file"');
+    expect(html).toContain('aria-label="Help: What you can search for"');
+    expect(html).toContain('aria-label="Groups of systems"');
     expect(shown(html)).toContain("All 17");
-    expect(html).toContain('role="listbox" aria-label="Initializers"');
-    expect(html).toContain('class="browse-detail"');
-    expect(html).toContain("Assign to 3 systems");
-    expect(html).toContain(
-      "Up/Down move · Enter assign · Shift+Enter assign and keep open · Ctrl+D pin · Esc close",
-    );
+    expect(html).toContain('role="listbox" aria-label="Systems"');
     expect(html.indexOf("Set as default")).toBeLessThan(html.indexOf("☆ Pin"));
-    expect(html.indexOf("☆ Pin")).toBeLessThan(html.lastIndexOf(">Assign</button>"));
+    expect(html.indexOf("☆ Pin")).toBeLessThan(html.lastIndexOf(">Use this system</button>"));
   });
 
-  it("names the point and the Create action in create mode", () => {
-    browser().openToCreate(1, -2.5);
+  it("names the system it changes", async () => {
+    await openFor([2]);
+    expect(render()).toContain(
+      `aria-label="Change ${systemNameOf(useGalaxyStore.getState().systems, new Map(), 2)}"`,
+    );
+  });
+
+  it("names the point and says Place for a new system", async () => {
+    await openToCreate(1, -2.5);
+    browser().highlight(SOL.name);
     const html = render();
 
+    expect(html).toContain('aria-label="Add a system"');
     expect(html).toContain("New system at 1.00, -2.50");
-    expect(html).toContain("Enter create · Shift+Enter create and keep open");
-    expect(html).toContain(">Create</button>");
+    expect(html).toContain(">Place</button>");
   });
 
-  it("says it is reading until the initializers land", () => {
+  it("says it is reading until the initializers and the special systems land", async () => {
+    mockedIpc.getInitializers.mockReturnValue(new Promise(() => undefined));
     useGameDataStore.setState({ initializers: WAITING });
+    await openToCreate(0, 0);
+    expect(render()).toContain("Reading the systems…");
+    useGameDataStore.setState({ initializers: ready(LIST) });
+    expect(render()).not.toContain("Reading the systems…");
     browser().openToCreate(0, 0);
-    expect(render()).toContain("Reading the initializers…");
+    expect(render()).toContain("Reading the systems…");
   });
 
-  it("says so when the search matches nothing", () => {
-    browser().openToCreate(0, 0);
+  it("says so when the search matches nothing", async () => {
+    await openToCreate(0, 0);
     browser().setQuery("no_such_thing");
     browser().setGroup("empire");
-    expect(render()).toContain("Nothing matches that search.");
+    expect(render()).toContain("Nothing found.");
   });
 
-  it("caps the list and counts the rows it left out", () => {
+  it("caps the list and counts the rows it left out", async () => {
     const long = Array.from({ length: 305 }, (_, i) => entry(`init_${String(i).padStart(3, "0")}`));
     useGameDataStore.setState({ initializers: ready(long) });
-    browser().openToCreate(0, 0);
+    await openToCreate(0, 0);
     const html = render();
 
     expect(rowKeys(html)).toHaveLength(300);
@@ -175,8 +196,8 @@ describe("the dialog", () => {
 describe("the keys", () => {
   let keys: string[];
 
-  beforeEach(() => {
-    browser().openToCreate(0, 0);
+  beforeEach(async () => {
+    await openToCreate(0, 0);
     keys = rowKeys(render());
     expect(keys).toHaveLength(LIST.length + 1);
     browser().highlight(keys[0]);
@@ -258,11 +279,11 @@ describe("the keys", () => {
 });
 
 describe("the buttons", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     const systems = new Map(useGalaxyStore.getState().systems);
     systems.set(2, { ...systems.get(2)!, initializer: SOL.name });
     useGalaxyStore.setState({ systems });
-    browser().openFor([2]);
+    await openFor([2]);
     expect(browser().highlighted).toBe(SOL.name);
   });
 
@@ -288,7 +309,7 @@ describe("the buttons", () => {
 
   it("assign the highlighted row", async () => {
     render();
-    drawnButton("Assign").onClick();
+    drawnButton("Use this system").onClick();
     await until(() =>
       expect(mockedIpc.applyOp).toHaveBeenCalledWith({
         type: "SetInitializer",
@@ -312,8 +333,8 @@ describe("the rows and the search", () => {
       `row ${key}`,
     ) as { onMouseDown(e: unknown): void; onDoubleClick(): void };
 
-  beforeEach(() => {
-    browser().openFor([2]);
+  beforeEach(async () => {
+    await openFor([2]);
     browser().highlight(RANDOM_KEY);
   });
 
@@ -350,15 +371,79 @@ describe("the rows and the search", () => {
   });
 });
 
+describe("what a row and its detail say", () => {
+  /** The words of the row `key`, and of the detail pane. */
+  const words = (key: string) => {
+    const html = render();
+    const [, row] = html.split(`id="ib-row-${key}"`);
+    return shown(`<div ${row.split('role="option"')[1]}`);
+  };
+  const detail = () => shown(render().split('class="browse-detail as-detail"')[1]);
+
+  it("give its name, what it holds, how many the map has and where it stands", async () => {
+    const systems = new Map(useGalaxyStore.getState().systems);
+    for (const id of [1, 2]) systems.set(id, { ...systems.get(id)!, initializer: SOL.name });
+    useGalaxyStore.setState({ systems });
+    const named = (label: string, mod_name: string | null = null) => ({
+      label: msgOf(label),
+      mod_name,
+    });
+    useGameDataStore.setState({
+      initializers: ready([
+        { ...SOL, ...named("Sol"), planet_span: { min: 8, max: 8 }, belts: 1 },
+        { ...VARIED, ...named("Arcadia", "More Stars") },
+      ]),
+    });
+    browser().setDefault(VARIED.name);
+    await openFor([2]);
+    expect(words(SOL.name)).toContain("Sol 8 planets · 1 belt Current 2 on this map");
+    expect(words(VARIED.name)).toContain("Arcadia 2 to 5 planets · 1 belt · More Stars Default");
+    expect(words(RANDOM_KEY)).toContain("Random system Picked when the game starts");
+    expect(detail()).toContain(
+      "sol_system common/solar_system_initializers/misc_system_initializers.txt",
+    );
+    expect(detail()).toContain("On this map 2 systems");
+  });
+
+  it("offer Shuffle, and say the picture is an example, only where another roll can differ", async () => {
+    const EXAMPLE = "This is an example. The game rolls its own when it creates the galaxy.";
+    await openToCreate(0, 0);
+    const says = (key: string) => {
+      browser().highlight(key);
+      const html = render();
+      return [html.includes(EXAMPLE), html.includes(">Shuffle</button>")];
+    };
+    expect(says(VARIED.name)).toEqual([true, true]);
+    expect(says(RANDOM_KEY)).toEqual([true, true]);
+    expect(says(SOL.name)).toEqual([false, false]);
+  });
+});
+
+describe("a held Enter", () => {
+  it("places one system", async () => {
+    await openToCreate(0, 0);
+    browser().highlight(SOL.name);
+    render();
+    const onKeyDown = drawnBrowseKeys();
+    const down = (repeat: boolean) =>
+      onKeyDown({ key: "Enter", repeat, shiftKey: true, target: {}, preventDefault: vi.fn() });
+    down(false);
+    await until(() => expect(browser().recent).toEqual([SOL.name]));
+    down(true);
+    down(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("the group tree", () => {
   const tree = () =>
     lastDrawn(
-      ({ props }) => props.role === "listbox" && props["aria-label"] === "Initializer groups",
+      ({ props }) => props.role === "listbox" && props["aria-label"] === "Groups of systems",
       "the group tree",
     ) as { onKeyDown: KeyHandler };
 
-  it("selects a group by its button and moves between them with the arrows", () => {
-    browser().openToCreate(0, 0);
+  it("selects a group by its button and moves between them with the arrows", async () => {
+    await openToCreate(0, 0);
     render();
     tree().onKeyDown({ key: "ArrowDown", preventDefault: vi.fn(), stopPropagation: vi.fn() });
     const first = browser().group;

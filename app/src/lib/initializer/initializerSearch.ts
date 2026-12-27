@@ -1,14 +1,16 @@
 import type { InitializerView } from "../../generated/InitializerView";
-import { type ModRef } from "./initializerGroups";
-import { fileName, isUnder, normalise } from "../paths";
+import type { InitPlanetView } from "../../generated/InitPlanetView";
+import type { Span } from "../../generated/Span";
+import { searched } from "../addSystemRows";
+import { fileName } from "../paths";
+import { browserKey, browserLabel, type BrowserEntry } from "./initializerBrowser";
 
-/** One initializer reduced to the lowercase text the browser's filter matches against. */
+/** One row reduced to the lowercase text the browser's filter matches against. */
 export interface SearchEntry {
-  entry: InitializerView;
-  /** Input order, so ties keep the order the caller supplied. */
-  order: number;
-  /** `entry.name`, lowercase: what a key prefix or substring is ranked on. */
+  entry: BrowserEntry;
+  /** Its key and its name, lowercase: what a prefix or substring is ranked on. */
   key: string;
+  label: string;
   /** Every searchable field of the entry joined, lowercase. */
   haystack: string;
   usage: string;
@@ -17,73 +19,84 @@ export interface SearchEntry {
   /** The star class as the file writes it and as the game localises it. */
   starClass: string;
   flags: string;
-  planets: number;
-}
-
-/** The mod whose folder holds the file, the deepest one when several nest. */
-function owningMod(source: string, mods: readonly ModRef[]): ModRef | null {
-  let owner: ModRef | null = null;
-  let depth = 0;
-  for (const mod of mods) {
-    const base = normalise(mod.path);
-    if (!isUnder(source, base) || base.length < depth) continue;
-    owner = mod;
-    depth = base.length;
-  }
-  return owner;
+  /** How many planets it can have, as its row says. */
+  planets: Span;
 }
 
 /**
- * Where the entry comes from: the mod that holds it and the file it is written in. The folders
- * between them are left out: `solar_system_initializers` would match half the words a user types.
+ * Where the initializer comes from: the mod that holds it and the file it is written in. The
+ * folders between them are left out: `solar_system_initializers` would match half the words a
+ * user types.
  */
-function sourceLabel(entry: InitializerView, mods: readonly ModRef[]): string {
-  const mod = owningMod(entry.source, mods);
-  const file = fileName(entry.source);
-  return mod === null ? file : `${mod.name} ${file}`;
+function sourceLabel(view: InitializerView): string {
+  const file = fileName(view.source);
+  return view.mod_name === null ? file : `${view.mod_name} ${file}`;
 }
 
-/** The localisation key of the initializer's own name, which the star body carries when it has one. */
-function nameKey(entry: InitializerView): string | null {
-  return entry.planets[0]?.name ?? null;
+/** The name of every body of `bodies`, moons included, that `names` has. */
+function bodyNames(
+  bodies: readonly InitPlanetView[],
+  names: ReadonlyMap<string, string>,
+): string[] {
+  return bodies.flatMap((body) => [
+    (body.name !== null && names.get(body.name)) || "",
+    ...bodyNames(body.moons, names),
+  ]);
 }
 
-function localised(key: string | null, names: ReadonlyMap<string, string>): string {
-  if (key === null || key === "") return "";
-  return names.get(key) ?? "";
+/** The localisation key of every body `view` names, its moons included. */
+export function bodyNameKeys(view: InitializerView): string[] {
+  const keys = (bodies: readonly InitPlanetView[]): string[] =>
+    bodies.flatMap((body) => [...(body.name === null ? [] : [body.name]), ...keys(body.moons)]);
+  return keys(view.planets);
 }
 
 /**
- * One lowercase haystack per initializer, built once so filtering a few hundred entries on every
+ * One lowercase haystack per row, built once so filtering a few hundred of them on every
  * keystroke only scans strings.
  */
 export function buildIndex(
-  list: readonly InitializerView[],
-  mods: readonly ModRef[],
+  entries: readonly BrowserEntry[],
   names: ReadonlyMap<string, string>,
 ): SearchEntry[] {
-  return list.map((entry, order) => {
-    const key = entry.name.toLowerCase();
-    const label = (localised(nameKey(entry), names) || entry.name).toLowerCase();
-    const raw = entry.class ?? "";
-    const starClass = `${raw} ${localised(raw, names)}`.trim().toLowerCase();
-    const usage = (entry.usage ?? "").toLowerCase();
-    const source = sourceLabel(entry, mods).toLowerCase();
-    const flags = entry.flags.join(" ").toLowerCase();
-    const countries = entry.countries
-      .map((c) => c.name_key)
-      .join(" ")
-      .toLowerCase();
+  return entries.map((entry) => {
+    const key = browserKey(entry).toLowerCase();
+    const label = browserLabel(entry).toLowerCase();
+    const special = entry.special === null ? "" : searched(entry.special);
+    if (entry.kind === "cluster") {
+      const { planets } = entry.special.pick.summary;
+      const words = `${label} ${special}`;
+      return {
+        entry,
+        key,
+        label,
+        haystack: words,
+        usage: "",
+        source: "",
+        starClass: "",
+        flags: "",
+        planets,
+      };
+    }
+    const { view } = entry;
+    const raw = view.class ?? "";
+    const starClass = `${raw} ${names.get(raw) ?? ""}`.trim().toLowerCase();
+    const usage = (view.usage ?? "").toLowerCase();
+    const source = sourceLabel(view).toLowerCase();
+    const flags = view.flags.join(" ").toLowerCase();
+    const countries = view.countries.map((c) => c.name_key).join(" ");
+    const bodies = bodyNames(view.planets, names).join(" ");
+    const rest = `${bodies} ${countries}`.toLowerCase();
     return {
       entry,
-      order,
       key,
-      haystack: `${key} ${label} ${starClass} ${usage} ${source} ${flags} ${countries}`,
+      label,
+      haystack: `${key} ${label} ${starClass} ${usage} ${source} ${flags} ${rest} ${special}`,
       usage,
       source,
       starClass,
       flags,
-      planets: entry.planet_count,
+      planets: view.planet_span,
     };
   });
 }
@@ -136,9 +149,10 @@ export function parseTerms(query: string): Term[] {
 function matches(entry: SearchEntry, term: Term): boolean {
   if (term.kind === "text") return entry.haystack.includes(term.text);
   if (term.kind === "field") return FIELDS[term.field](entry).includes(term.text);
-  if (term.op === ">") return entry.planets > term.count;
-  if (term.op === "<") return entry.planets < term.count;
-  return entry.planets === term.count;
+  const { min, max } = entry.planets;
+  if (term.op === ">") return max > term.count;
+  if (term.op === "<") return min < term.count;
+  return min <= term.count && term.count <= max;
 }
 
 /** Whether `query` finds `name`, which is all there is to search by. */
@@ -147,32 +161,33 @@ export function findsName(name: string, query: string): boolean {
   return parseTerms(query).every((term) => term.kind === "text" && text.includes(term.text));
 }
 
-/** 0 for a key the query opens, 1 for a key it appears inside, 2 for a hit on any other field. */
+/** 0 for a name or key the query opens, 1 for one it appears inside, 2 for a hit on any other field. */
 function rank(entry: SearchEntry, terms: readonly Term[]): number {
   let best = 2;
   for (const term of terms) {
     if (term.kind !== "text") continue;
-    if (entry.key.startsWith(term.text)) return 0;
-    if (entry.key.includes(term.text)) best = 1;
+    const own = [entry.label, entry.key];
+    if (own.some((name) => name.startsWith(term.text))) return 0;
+    if (own.some((name) => name.includes(term.text))) best = 1;
   }
   return best;
 }
 
 /**
- * Every entry whose haystack satisfies all of the query's terms, key matches first and input
- * order within each rank. An empty query is every entry, unranked.
+ * Every entry whose haystack satisfies all of the query's terms, those it finds by name first and
+ * input order within each rank. An empty query is every entry, unranked.
  */
 export function search(
   index: readonly SearchEntry[],
   query: string,
   limit = Number.POSITIVE_INFINITY,
-): InitializerView[] {
+): BrowserEntry[] {
   const terms = parseTerms(query);
   if (terms.length === 0) return index.slice(0, limit).map((e) => e.entry);
-  const buckets: InitializerView[][] = [[], [], []];
+  const buckets: BrowserEntry[][] = [[], [], []];
   for (const entry of index) {
     if (!terms.every((term) => matches(entry, term))) continue;
     buckets[rank(entry, terms)].push(entry.entry);
   }
-  return buckets[0].concat(buckets[1], buckets[2]).slice(0, limit);
+  return buckets.flat().slice(0, limit);
 }

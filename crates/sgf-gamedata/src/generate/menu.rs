@@ -1,7 +1,7 @@
 //! The Special menu of Add system: the special layouts a user picks by name, less those a
 //! star-class pick already draws, each with a label no other entry shares.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::message::{Message, MessageList};
@@ -218,8 +218,46 @@ fn labels(gd: &GameData, layouts: &[&Initializer]) -> Vec<Message> {
     labels
 }
 
+/// A name for each initializer of the install, by its key: the Special menu's for one it offers,
+/// else the fixed name of the system, or of its star. The key made readable stands in for one
+/// that has neither, and for one whose name another has too.
+pub fn initializer_labels(gd: &GameData) -> HashMap<&str, Message> {
+    let offered = menu_initializers(gd);
+    let special: HashMap<&str, Message> = offered
+        .iter()
+        .map(|init| init.name.as_str())
+        .zip(labels(gd, &offered))
+        .collect();
+    let named = |init: &Initializer| {
+        let star = || init.planets.iter().find(|b| star_body(gd, &b.class));
+        let key = init
+            .display_name
+            .as_deref()
+            .or_else(|| star()?.name.as_deref())?;
+        Some(Message::text(gd.loc.name_or_readable(key)))
+    };
+    let mut shared: HashMap<String, usize> = HashMap::new();
+    let mut own: Vec<(&Initializer, Message)> = Vec::new();
+    for init in gd.initializers.iter() {
+        let label = special
+            .get(init.name.as_str())
+            .cloned()
+            .or_else(|| named(init))
+            .unwrap_or_else(|| readable(init));
+        *shared.entry(label.to_string()).or_default() += 1;
+        own.push((init, label));
+    }
+    own.into_iter()
+        .map(|(init, label)| {
+            let key = init.name.as_str();
+            let repeats = shared[&label.to_string()] > 1 && !special.contains_key(key);
+            (key, if repeats { readable(init) } else { label })
+        })
+        .collect()
+}
+
 /// The layout's key made readable, for one nothing else names.
-fn readable(init: &Initializer) -> Message {
+pub(crate) fn readable(init: &Initializer) -> Message {
     Message::text(Localisation::readable(&init.name))
 }
 

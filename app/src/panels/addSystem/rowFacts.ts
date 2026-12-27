@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import type { PlacedSystem } from "../../generated/PlacedSystem";
+import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
 import { starText, type LayoutAdd } from "../../lib/addSystem";
 import type { AddEntry } from "../../lib/addSystemRows";
@@ -60,4 +63,30 @@ export function useRowFacts(entry: AddEntry, how: LayoutAdd["kind"]): string[] {
       ];
     }
   }
+}
+
+/** The planets of `systems`, none of their stars, moons or asteroids; null before they are known. */
+export function usePlanets(
+  systems: readonly PlacedSystem[] | null,
+): readonly PlanetSummary[] | null {
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  return useMemo(
+    () =>
+      systems?.flatMap((system) =>
+        system.details.planets.filter(
+          (body) => body.role === "planet" && planetClasses.get(body.class)?.asteroid !== true,
+        ),
+      ) ?? null,
+    [systems, planetClasses],
+  );
+}
+
+/** "6, from a possible 3 to 8" once a system is rolled, else how many it can have. */
+export function rolledPlanets(span: Span, rolled: number | null): string {
+  if (rolled === null || span.min === span.max) return planetsText(span);
+  return t("fields.add_system.planets_rolled", {
+    count: rolled,
+    min: String(span.min),
+    max: String(span.max),
+  });
 }

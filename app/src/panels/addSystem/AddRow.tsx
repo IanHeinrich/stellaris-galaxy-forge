@@ -8,23 +8,16 @@ import { PinStar } from "../specialPicker/Pin";
 import { useRowFacts } from "./rowFacts";
 import { SystemIcon } from "./SystemIcon";
 
-/** What sets a special system apart: whether the galaxy has it, whether it is unique, and its DLC. */
-function Tags({
-  entry,
-  how,
-}: {
-  entry: Extract<AddEntry, { kind: "layout" | "cluster" }>;
-  how: LayoutAdd["kind"];
-}) {
+type Special = Extract<AddEntry, { kind: "layout" | "cluster" }>;
+
+/** What sets a special system apart in any galaxy: whether it is unique, and its DLC. */
+export function SpecialTags({ entry, how }: { entry: Special; how: LayoutAdd["kind"] }) {
   const t = useT();
   const owner = entry.kind === "layout" ? entry.pick.layout : entry.pick.cluster;
   const marks = specialMarks(owner, entry.pick.summary, how);
   const dlc = owner.dlc?.name ?? "";
   return (
-    <span className="as-tags">
-      {marks.inGalaxy && (
-        <span className="as-tag warn">{t("fields.special_picker.in_galaxy")}</span>
-      )}
+    <>
       {entry.kind === "layout" && entry.pick.layout.unique && (
         <span className="as-tag">{t("fields.add_system.unique")}</span>
       )}
@@ -41,6 +34,20 @@ function Tags({
           title={t("fields.special_picker.needs_dlc", { dlc })}
         />
       )}
+    </>
+  );
+}
+
+/** Whether the galaxy has a special system, and what sets it apart. */
+function Tags({ entry, how }: { entry: Special; how: LayoutAdd["kind"] }) {
+  const t = useT();
+  const owner = entry.kind === "layout" ? entry.pick.layout : entry.pick.cluster;
+  return (
+    <span className="as-tags">
+      {specialMarks(owner, entry.pick.summary, how).inGalaxy && (
+        <span className="as-tag warn">{t("fields.special_picker.in_galaxy")}</span>
+      )}
+      <SpecialTags entry={entry} how={how} />
     </span>
   );
 }
