@@ -3,7 +3,6 @@
 //! spec [`sgf_core::ops::Op::AddSystemFromSpec`] writes. The same seed, star class or layout,
 //! abundance and install give the same spec.
 
-use sgf_core::message::Message;
 use sgf_core::ops::{
     PrimaryName, SpecAnomaly, SpecBody, SpecDigSite, SpecEventTarget, SpecTarget, SystemAdd,
     SystemExtras, SystemSpec,
@@ -12,7 +11,7 @@ use sgf_core::ops::{
 use crate::GameData;
 use crate::generate::body_effects::Planted;
 use crate::generate::layouts::{
-    Eligibility, SaveFacts, USAGE, Unsupported, converted, eligibility, star_blocks,
+    Eligibility, SaveFacts, Unsupported, converted, eligibility, star_blocks,
 };
 use crate::generate::multi_star::{Filed, file_star_class};
 use crate::initializers::Initializer;
@@ -22,11 +21,13 @@ use choose::roll_star;
 use roller::Roller;
 use walker::Planets;
 
+mod apart;
 mod bodies;
 pub mod body_effects;
 mod choose;
 mod cluster;
 pub mod deposit_roll;
+mod error;
 pub(crate) mod example;
 pub mod layouts;
 mod megastructure;
@@ -47,6 +48,7 @@ pub use bodies::{BodyRoll, DEPOSIT_EFFECTS, body_classes, roll_body};
 pub(crate) use choose::{layouts_for, star_pick_layouts};
 pub use choose::{star_class_odds, star_classes};
 pub use cluster::{ClusterMember, ClusterRoll, RolledCluster, cluster_op, roll_cluster};
+pub use error::GenerateError;
 pub use megastructure::{
     AddSpot, HostMoons, HostMoonsFit, MegastructureFit, Planned, Refusal, habitat_op,
     megastructure_fits, megastructure_op, ring_world_op,
@@ -72,91 +74,6 @@ const BELT_STREAM: u64 = 0x6265_6C74;
 /// The `class` of the star classes the game names from its black hole names.
 const BLACK_HOLE: &str = "black_hole";
 
-#[derive(Debug, Clone, PartialEq, thiserror::Error)]
-pub enum GenerateError {
-    NoInitializer,
-    NoLayoutFor(String),
-    UnknownLayout(String),
-    Unsupported(String, Unsupported),
-    NotPlain(String),
-    UnknownStar(String),
-    NoStar(String),
-    NoStarBody(String),
-    UnknownPlanetClass(String),
-    NoPlanetClass(f64),
-    NoSize(String),
-    NoStars,
-    NotAStar(String),
-    NoClassFor(usize),
-    NotFileable(String),
-    StarCount {
-        layout: String,
-        blocks: usize,
-        stars: usize,
-    },
-    NoArrangement(usize),
-}
-
-impl GenerateError {
-    /// Why no system could be rolled, as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        match self {
-            Self::NoInitializer => {
-                Message::new("errors.generate.no_initializer").arg("usage", USAGE)
-            }
-            Self::NoLayoutFor(class) => Message::new("errors.generate.no_layout_for")
-                .arg("usage", USAGE)
-                .arg("class", class),
-            Self::UnknownLayout(layout) => {
-                Message::new("errors.generate.unknown_layout").arg("layout", layout)
-            }
-            Self::Unsupported(layout, why) => Message::new("errors.generate.unsupported")
-                .arg("layout", layout)
-                .arg("why", why.message()),
-            Self::NotPlain(layout) => {
-                Message::new("errors.generate.not_plain").arg("layout", layout)
-            }
-            Self::UnknownStar(star) => {
-                Message::new("errors.generate.unknown_star").arg("star", star)
-            }
-            Self::NoStar(list) => Message::new("errors.generate.no_star").arg("list", list),
-            Self::NoStarBody(class) => {
-                Message::new("errors.generate.no_star_body").arg("class", class)
-            }
-            Self::UnknownPlanetClass(class) => {
-                Message::new("errors.generate.unknown_planet_class").arg("class", class)
-            }
-            Self::NoPlanetClass(orbit) => {
-                Message::new("errors.generate.no_planet_class").arg("orbit", orbit.to_string())
-            }
-            Self::NoSize(class) => Message::new("errors.generate.no_size").arg("class", class),
-            Self::NoStars => Message::new("errors.generate.no_stars"),
-            Self::NotAStar(class) => Message::new("errors.generate.not_a_star").arg("class", class),
-            Self::NoClassFor(n) => Message::new("errors.generate.no_class_for").count(*n),
-            Self::NotFileable(class) => {
-                Message::new("errors.generate.not_fileable").arg("class", class)
-            }
-            Self::StarCount {
-                layout,
-                blocks,
-                stars,
-            } => Message::new("errors.generate.star_count")
-                .arg("layout", layout)
-                .count(*blocks)
-                .arg("stars", *stars),
-            Self::NoArrangement(n) => Message::new("errors.generate.no_arrangement")
-                .arg("usage", USAGE)
-                .count(*n),
-        }
-    }
-}
-
-impl std::fmt::Display for GenerateError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
-}
-
 /// A system named `name` at (`x`, `y`) with no lanes, rolled from `seed`. Without a
 /// `star_class` it is drawn from the plain layouts. With one, the star is that class and
 /// each layout that makes it is drawn as often as it would roll it: its odds times the
@@ -167,6 +84,7 @@ impl std::fmt::Display for GenerateError {
 /// rolls its deposits at `abundance`, the save's Resource Abundance, and then runs its
 /// layout's deposit effects.
 /// A layout with a fixed system name gives the system that name in place of `name`.
+/// No star stands over another or against it.
 pub fn generate(
     gd: &GameData,
     seed: u64,
@@ -197,7 +115,7 @@ pub fn generate(
 
 /// A system of `stars` stars named `name` at `at`, rolled from `seed` as [`generate`] rolls one
 /// of no class, drawn among the plain layouts that place that many stars at their odds, its
-/// class drawn from the layout's list.
+/// class drawn from the layout's list. No star stands over another or against it.
 pub fn generate_stars(
     gd: &GameData,
     seed: u64,
@@ -206,7 +124,7 @@ pub fn generate_stars(
     stars: usize,
     abundance: f64,
 ) -> Result<SystemAdd, GenerateError> {
-    let layouts = layouts_for(gd, None)
+    let layouts: Vec<_> = layouts_for(gd, None)
         .into_iter()
         .filter(|(init, _)| star_blocks(init) == stars)
         .collect();
@@ -224,7 +142,8 @@ pub fn generate_stars(
 }
 
 /// A system built from one of `layouts`, drawn by weight from `draw`'s seed; `missing` when
-/// there is none to draw.
+/// there is none to draw. Its layout and star class are drawn once, so parting its stars leaves
+/// the odds of both as they are.
 fn draw_among(
     gd: &GameData,
     layouts: Vec<(&Initializer, f64)>,
@@ -237,7 +156,16 @@ fn draw_among(
     let Some(&init) = rng.weighted(&layouts) else {
         return Err(missing());
     };
-    build(gd, init, rng, draw, name, at)
+    let first = build(gd, init, rng, draw, name, at)?;
+    let class = first.spec.star_class.clone();
+    apart::apart(gd, draw.seed, first, |seed| {
+        let again = Draw {
+            seed,
+            star_class: Some(&class),
+            ..*draw
+        };
+        build(gd, init, Rng::new(seed), &again, name, at)
+    })
 }
 
 /// A system the builder makes: the plain layout `built.layout` with the planet classes
@@ -246,7 +174,8 @@ fn draw_among(
 /// else the one [`file_star_class`] files the stars under. Without `built.planets` it holds its
 /// stars alone; with them, each star keeps as many of its planets as its own class's range draws
 /// and draws their classes at that class's odds. Each star rolls its deposits as its
-/// own class. Refused for a layout that is not plain, a count of stars other than its star blocks, and as [`file_star_class`] refuses.
+/// own class. No star stands over another or against it. Refused for a layout that is not plain, a
+/// count of stars other than its star blocks, and as [`file_star_class`] refuses.
 pub fn generate_built(
     gd: &GameData,
     seed: u64,
@@ -271,15 +200,18 @@ pub fn generate_built(
         });
     }
     let filed = file_star_class(gd, &built.stars, built.star_class.as_deref())?;
-    let draw = Draw {
-        seed,
-        star_class: Some(&filed.class),
-        stars: Some(&built.stars),
-        stars_only: !built.planets,
-        abundance,
-        save: None,
+    let roll = |seed| {
+        let draw = Draw {
+            seed,
+            star_class: Some(&filed.class),
+            stars: Some(&built.stars),
+            stars_only: !built.planets,
+            abundance,
+            save: None,
+        };
+        build(gd, init, Rng::new(seed), &draw, name, at)
     };
-    let add = build(gd, init, Rng::new(seed), &draw, name, at)?;
+    let add = apart::apart(gd, seed, roll(seed)?, roll)?;
     Ok((add, filed))
 }
 

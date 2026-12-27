@@ -24,6 +24,10 @@ import {
   PICKER,
 } from "../bodyPageFixture";
 
+import { useStarPickerStore } from "../../../../../store/pickers/starPickerStore";
+import { lastDrawn } from "../../../../../test/drawn";
+import { mockedIpc } from "../../../../../test/ipc";
+
 bindStores();
 
 afterEach(() => {
@@ -71,7 +75,9 @@ describe("a save star body's page", () => {
     expect(html).toContain('<span class="name">Alpha</span>');
     expect(html).toContain("#101");
     expect(html).toContain('<span class="edit-label">Star type</span>');
+    // Shown by the short name that "Choose a star" lists it by.
     expect(html).toContain('aria-label="Star type: Class A Star"');
+    expect(html).toContain('<span class="icon-picker-label">A Star</span>');
     expect(html.match(PICKER)?.[0]).not.toContain("disabled");
     expect(html).toContain('<span class="edit-label">Size</span>');
     expect(html).toMatch(/<input type="number"[^>]*aria-label="Size"[^>]*value="30"/);
@@ -82,6 +88,29 @@ describe("a save star body's page", () => {
     expect(html).toContain('title="Open the system&#x27;s page"');
     expect(html).toContain("editable · plain text is information");
     expect(html).not.toContain("Archaeological site");
+  });
+
+  it("opens Choose a star on the star it is", async () => {
+    armStarClasses();
+    const { starClasses } = useGameDataStore.getState();
+    const regular = { ...starClasses.get("sc_g")!, regular: true };
+    useGameDataStore.setState({ starClasses: new Map([...starClasses, ["sc_g", regular]]) });
+    await open("save");
+    await land(stars());
+    await armStar();
+    render(STAR);
+    const field = lastDrawn(({ props }) => props.label === "Star type" && "items" in props, "it");
+    const { items, onPick } = field as {
+      items: { key: string; label: string }[];
+      onPick(key: string): void;
+    };
+    onPick(items.find(({ label }) => label.startsWith("More stars…"))!.key);
+    const { picking, highlighted } = useStarPickerStore.getState();
+    if (picking?.kind !== "one" || picking.offer.kind !== "types") throw new Error("not open");
+    expect(highlighted).toBe("pc_a_star");
+    expect(picking.offer.keys).toContain("pc_a_star");
+    picking.onPick("pc_a_star");
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
   it("waits, disabled, while an edit has left the system's details stale", async () => {

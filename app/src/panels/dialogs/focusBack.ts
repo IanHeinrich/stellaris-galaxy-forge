@@ -1,3 +1,4 @@
+import { useEffect, type RefObject } from "react";
 import { focusLeft, type Place } from "../focusLeft";
 import { dropHeldKey } from "../keys";
 
@@ -62,6 +63,9 @@ export function openerNow(): HTMLElement | null {
   return active === null || active === document.body ? last : active;
 }
 
+/** Whether `el` is turned off, which the page's `activeElement` hears of only later. */
+const isOff = (el: HTMLElement) => (el as HTMLButtonElement).disabled === true;
+
 /** Gives `el` the focus, and says whether it took it. */
 function give(el: HTMLElement): boolean {
   returning = true;
@@ -70,7 +74,17 @@ function give(el: HTMLElement): boolean {
   } finally {
     returning = false;
   }
-  return document.activeElement === el;
+  return document.activeElement === el && !isOff(el);
+}
+
+/**
+ * Keeps the focus of the control in `ref` through a spell of being `off`, as while the change it
+ * made is worked out: it has it again once it is on, unless the player has gone elsewhere.
+ */
+export function useFocusThroughOff(ref: RefObject<HTMLElement | null>, off: boolean): void {
+  useEffect(() => {
+    if (off && ref.current !== null && last === ref.current) focusBack(ref.current);
+  }, [ref, off]);
 }
 
 /**

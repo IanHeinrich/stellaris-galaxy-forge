@@ -1,0 +1,14 @@
+---
+source: crates/sgf-gamedata/tests/generate_pinned.rs
+expression: out
+---
+Gen at -292.23404 -137.62265 sc_g basic_init_03
+pc_g_star 30 orbit 0 angle 181 deposits ["d_energy_2"] star
+  pc_gas_giant 25 orbit 105 angle 333.39
+    pc_barren 17 orbit 16 angle 43.04
+    pc_barren_cold 12 orbit 22 angle 194.14
+    pc_toxic 19 orbit 28 angle 351.43 deposits ["d_exotic_gases_1"]
+  pc_gas_giant 25 orbit 165 angle 99.42 deposits ["d_energy_2"]
+    pc_barren 11 orbit 16 angle 338.01 deposits ["d_minerals_2"]
+  pc_frozen 14 orbit 205 angle 258
+  pc_frozen 10 orbit 225 angle 121.24

@@ -11,7 +11,7 @@ use sgf_core::session::Session;
 use sgf_core::views::details::BodyRole;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::menu::{document_clusters, special_layouts};
-use sgf_gamedata::generate::multi_star::arrangements;
+use sgf_gamedata::generate::multi_star::{arrangements, star_types};
 use sgf_gamedata::generate::{PlacedSystem, Placing, StarCount, SystemPick, star_classes};
 use sgf_gamedata::views::InitializerView;
 
@@ -44,6 +44,30 @@ fn stars(gd: &GameData) -> Vec<Placing> {
     std::iter::once(SystemPick::Random)
         .chain(classes.map(|star_class| SystemPick::Class { star_class }))
         .chain(counts.map(|count| SystemPick::Stars { count }))
+        .map(|pick| Placing::System { pick })
+        .collect()
+}
+
+/// Every arrangement of the builder, filled with the install's first stars: with planets and filed
+/// by its own stars, then without planets and filed under a class of the player's.
+fn built(gd: &GameData) -> Vec<Placing> {
+    let types = star_types(gd);
+    let own = [None, star_classes(gd).into_iter().next()];
+    arrangements(gd)
+        .iter()
+        .flat_map(|arrangement| {
+            let stars: Vec<String> = types
+                .iter()
+                .take(arrangement.stars as usize)
+                .map(|star| star.key.clone())
+                .collect();
+            own.iter().map(move |star_class| SystemPick::Built {
+                layout: arrangement.layout.clone(),
+                stars: stars.clone(),
+                star_class: star_class.clone(),
+                planets: star_class.is_none(),
+            })
+        })
         .map(|pick| Placing::System { pick })
         .collect()
 }
@@ -325,4 +349,13 @@ fn a_scenario_shows_every_system_of_a_cluster_and_a_random_pick() {
         .collect();
     assert_eq!(usages, [Some("misc_system_init"); 20]);
     assert!(picked.iter().any(|key| *key != picked[0]), "{picked:?}");
+}
+
+#[test]
+fn what_the_builder_shows_is_what_it_places() {
+    let Some(gd) = INSTALL.as_ref() else { return };
+    let session = told(open_4_6(), gd);
+    let choices = built(gd);
+    assert!(!choices.is_empty(), "the install has arrangements");
+    assert_shown_as_placed(gd, &session, &choices);
 }

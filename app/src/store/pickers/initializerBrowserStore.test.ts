@@ -24,7 +24,7 @@ import {
   useInitializerBrowserStore,
   visibleEntriesOf,
 } from "./initializerBrowserStore";
-import { REST_MS } from "./shownSystems";
+import { REST_MS } from "./restedRoll";
 import { useMapChromeStore } from "../mapChromeStore";
 import {
   clusterMember,

@@ -162,6 +162,10 @@ fn the_real_install_rolls_the_same_bodies_for_a_seed_as_before() {
     }
     let spec = generate(gd, 1, "Gen", SPOT, Some("sc_pulsar"), ABUNDANCE).unwrap();
     pinned("pulsar_1", &spec);
+    for seed in 1..=3 {
+        let spec = generate(gd, seed, "Gen", SPOT, Some("sc_g"), ABUNDANCE).unwrap();
+        pinned(&format!("one_star_{seed}"), &spec);
+    }
     for (layout, seed) in [
         ("trappist_initializer", 1),
         ("previously_terraformed_planet_system_initializer", 1),

@@ -224,10 +224,11 @@ export async function addRolledSystemAt(
 }
 
 /**
- * Builds a system of `built`'s stars at a world point of the open save in one edit, joined to the
+ * Builds a system of `built`'s stars from `seed` at a world point of the open save in one edit, joined to the
  * systems near it when `join`, and selects it, as `addRandomSystemAt` does.
  */
 export async function addBuiltSystemAt(
+  seed: number,
   x: number,
   y: number,
   built: ipc.BuiltStars,
@@ -235,7 +236,7 @@ export async function addBuiltSystemAt(
 ): Promise<boolean> {
   const { layout, stars, starClass, planets } = built;
   const pick: SystemPick = { kind: "built", layout, stars, star_class: starClass, planets };
-  return addRepeated(newSeed(), x, y, pick, join, built);
+  return addRepeated(seed, x, y, pick, join, built);
 }
 
 /**
