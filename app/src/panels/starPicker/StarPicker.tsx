@@ -6,6 +6,7 @@ import { crisisVariantKeys, isInternalStarClass, starClassRows } from "../../lib
 import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
 import type { MessageKey } from "../../lib/i18n";
+import { searchText } from "../../lib/text";
 import { starGlyph } from "../../lib/visual/starGlyphs";
 import { StillCanvas } from "../../map/still/StillCanvas";
 import { closeUp, HOLE_WIDTH, starAlone, starPicture } from "../../map/system/picture/starAlone";
@@ -27,11 +28,10 @@ import type { TreeGroup } from "../browseDialog/GroupTree";
 import { WindowFoot } from "../browseDialog/WindowFoot";
 import { ReadLine } from "../ReadLine";
 import { BrowseFact } from "../specialPicker/PickNotes";
-import { StarRowIcon } from "../StarIcon";
+import { OneStarIcon } from "../StarIcon";
 import { useNamed } from "../useNamed";
 import { useShortStarNames } from "./useShortStarNames";
 import { useSingleStarClasses } from "../useSingleStarClasses";
-import { useFirstMakeable } from "../useTextureUrl";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import { useStarNames } from "./useStarNames";
 import "./starPicker.css";
@@ -95,13 +95,13 @@ function useStarBrowse(offer: StarOffer) {
   for (const { groupId: id, group: label = "" } of every) {
     groups.set(id, { id, label, count: (groups.get(id)?.count ?? 0) + 1 });
   }
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const inGroup = (row: StarRow) =>
     group === null ? !isInternal(row.view) : row.groupId === group;
   const shown = every.filter(
     (row) =>
       inGroup(row) &&
-      [row.label, row.key, row.full ?? ""].some((text) => text.toLowerCase().includes(needle)),
+      [row.label, row.key, row.full ?? ""].some((text) => searchText(text).includes(needle)),
   );
   const byKey = new Map(shown.map((row) => [row.key, row]));
   return {
@@ -119,21 +119,11 @@ function isInternal(view: StarClassView | undefined): boolean {
   return view !== undefined && isInternalStarClass(view);
 }
 
-/** The icon of the class `view`, or a plain star for one with no picture or no class. */
-function RowIcon({ view }: { view: StarClassView | undefined }) {
-  const made = useFirstMakeable(view === undefined ? NO_KEYS : [view.texture_key]) === 0;
-  return view !== undefined && made ? (
-    <StarRowIcon view={view} />
-  ) : (
-    <span className="muted">★</span>
-  );
-}
-
 function StarName({ row }: { row: StarRow }) {
   return (
     <>
       <span className="star-picker-icon">
-        <RowIcon view={row.view} />
+        <OneStarIcon view={row.view} />
       </span>
       <span>{row.label}</span>
     </>

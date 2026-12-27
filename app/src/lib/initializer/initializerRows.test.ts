@@ -4,7 +4,7 @@ import type { DepositView } from "../../generated/DepositView";
 import type { InitializerView } from "../../generated/InitializerView";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import { initClassLabel } from "../details/labels";
-import { initializerRows, starClassLabel } from "./initializerRows";
+import { initializerNameKeys, initializerRows, starClassLabel } from "./initializerRows";
 
 const CLASSES = new Map<string, PlanetClassView>([
   [
@@ -45,7 +45,7 @@ const VIEW: InitializerView = initializerView({
   planet_count: 5,
   planets: [
     initPlanetView({ class: "star", size: [20, 30] }),
-    initPlanetView({ class: "pc_barren", count: 3, size: [10, 20] }),
+    initPlanetView({ class: "pc_barren", count: { min: 3, max: 3 }, size: [10, 20] }),
     initPlanetView({
       name: "NAME_Earth",
       class: "pc_continental",
@@ -72,6 +72,33 @@ describe("initializerRows", () => {
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
   });
 
+  it("leaves out every star, however it is written, and lists its planets", () => {
+    const classes = new Map([
+      ...CLASSES,
+      ["pc_m_star", planetClassView("pc_m_star")] as const,
+      ["pc_f_star", planetClassView("pc_f_star")] as const,
+    ]);
+    const planets = [
+      initPlanetView({ class: "pc_m_star" }),
+      initPlanetView({
+        class: "pc_f_star",
+        moons: [
+          initPlanetView({
+            class: "pc_continental",
+            moons: [initPlanetView({ class: "pc_barren" })],
+          }),
+        ],
+      }),
+      initPlanetView({ class: "star", moons: [initPlanetView({ class: "pc_barren" })] }),
+    ];
+    const listed = initializerRows(initializerView({ planets }), classes, DEPOSITS);
+    expect(listed.map((r) => [r.id, r.planetClass, r.moon])).toEqual([
+      ["1.0", "pc_continental", false],
+      ["1.0.0", "pc_barren", true],
+      ["2.0", "pc_barren", false],
+    ]);
+  });
+
   it("shows a rolled size as a range and a fixed one as the number", () => {
     expect(rows.map((r) => r.size)).toEqual(["10–20", "16", "6", null]);
   });
@@ -89,9 +116,9 @@ describe("initializerRows", () => {
   });
 
   it("carries the count, the home planet and the ring", () => {
-    expect(rows[0].count).toBe(3);
+    expect(rows[0].count).toEqual({ min: 3, max: 3 });
     expect(rows[1]).toMatchObject({
-      count: 1,
+      count: { min: 1, max: 1 },
       homePlanet: true,
       ring: true,
       nameKey: "NAME_Earth",
@@ -128,6 +155,26 @@ describe("initializerRows", () => {
     expect(initializerRows(view, CLASSES, DEPOSITS).length).toBe(1);
     expect(initializerRows(view, CLASSES, DEPOSITS)[0].resources).toEqual([]);
   });
+});
+
+it("asks for every name the list of bodies shows, the moons' and the star's included", () => {
+  const earth = VIEW.planets[2];
+  const mars = initPlanetView({ name: "NAME_Mars", class: "pc_arid", moons: [earth] });
+  const view = { ...VIEW, planets: [...VIEW.planets, mars] };
+  const keys = initializerNameKeys(view);
+  for (const row of initializerRows(view, CLASSES, DEPOSITS)) {
+    if (row.classKey !== null) expect(keys).toContain(row.classKey);
+    if (row.nameKey !== null) expect(keys).toContain(row.nameKey);
+  }
+  expect([...new Set(keys)]).toEqual([
+    "sc_g",
+    "pc_barren",
+    "pc_continental",
+    "NAME_Earth",
+    "NAME_Luna",
+    "pc_arid",
+    "NAME_Mars",
+  ]);
 });
 
 describe("initClassLabel", () => {

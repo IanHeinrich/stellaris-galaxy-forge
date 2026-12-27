@@ -5,7 +5,8 @@ and the pictures, facts and options of the one highlighted), `browser/` (the doc
 (the frames of the large windows over the map), `chrome/`
 (the top bar, its menus, the dock frame, the status bar and the map's tool
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
-browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
+browser, which picks a scenario system's initializer or adds one, with the rows, pictures and facts
+of `addSystem/`), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
 pick, which several browse dialogs show), `starBuilder/` (the choices and the

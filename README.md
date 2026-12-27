@@ -152,13 +152,13 @@ unchanged.
 Systems, hyperlanes and nebulae work the same way as they do when editing
 a save. Scenarios also let you:
 
-- Add systems by right-clicking. "Special systems…" opens the same list
-  as in a save, clusters included.
+- Add systems by right-clicking. "More systems…" lists every system, and
+  "Special systems…" the special ones, clusters included.
 - See in the system view what each system's initializer places and what
   the game can roll for its planets.
 - Choose what each system spawns using the initializer browser. It lists
   everything defined by your Stellaris installation and enabled mods, and
-  shows what each initializer places.
+  shows an example of each system.
 - Add ruined megastructures, ambient objects such as derelict ships, and
   system modifiers to a system. Drag a ruin or an ambient object to move
   it, or type its Distance and Angle.

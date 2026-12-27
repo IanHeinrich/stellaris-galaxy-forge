@@ -1,8 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sgf_core::views::details::SourceLine;
+use sgf_core::message::Message;
+use sgf_core::views::details::{CountRange, SourceLine};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::generate::menu::{initializer_labels, readable};
+use crate::generate::summary::Span;
+use crate::generate::varies::looks_vary;
+use crate::initializers::spawn_rolls::BodySpans;
 use crate::initializers::{
     BodyClass, InitPlanet, Initializer, SpawnedCountry, body_size, details, source_line,
 };
@@ -19,7 +24,8 @@ pub struct InitPlanetView {
     pub orbit_distance: Option<f64>,
     /// `None` when the game rolls the ring: the block states none and its class can roll one.
     pub has_ring: Option<bool>,
-    pub count: u32,
+    /// How many the game can place.
+    pub count: CountRange,
     pub home_planet: bool,
     pub deposits: Vec<String>,
     pub moons: Vec<InitPlanetView>,
@@ -37,7 +43,7 @@ impl InitPlanetView {
             size: body_size(Some(p), class, moon).map(|range| (whole(range.min), whole(range.max))),
             orbit_distance: p.orbit(),
             has_ring: gd.ring(p, moon),
-            count: p.instances(),
+            count: p.copies(),
             home_planet: p.home_planet,
             deposits: p.deposits.clone(),
             moons: bodies(&p.moons).map(|m| Self::new(m, true, gd)).collect(),
@@ -69,11 +75,42 @@ pub struct InitializerView {
     pub planets: Vec<InitPlanetView>,
     /// Every body `planets` spawns, moons included.
     pub planet_count: u32,
+    /// Its name as a player would know it, as [`initializer_labels`] gives it.
+    pub label: Message,
+    /// The mod whose file defines it; `None` for the game's own.
+    pub mod_name: Option<String>,
+    /// How many planets and how many asteroids it can spawn, its stars and moons aside.
+    pub planet_span: Span,
+    pub asteroid_span: Span,
+    pub belts: u32,
+    /// Whether another roll of it can look different.
+    pub varies: bool,
 }
 
 impl InitializerView {
+    /// Every initializer of the install, each named apart from the others.
+    pub fn all(gd: &GameData) -> Vec<Self> {
+        let mut labels = initializer_labels(gd);
+        let view = |i: &Initializer| {
+            let mut view = Self::new(i, gd);
+            if let Some(label) = labels.remove(i.name.as_str()) {
+                view.label = label;
+            }
+            view
+        };
+        gd.initializers.iter().map(view).collect()
+    }
+
+    /// `i` with its key made readable as its name.
     pub fn new(i: &Initializer, gd: &GameData) -> Self {
+        let BodySpans { planets, asteroids } = gd.body_spans(i);
         Self {
+            label: readable(i),
+            mod_name: gd.initializer_source(&i.name),
+            planet_span: planets,
+            asteroid_span: asteroids,
+            belts: i.asteroid_belts.len() as u32,
+            varies: looks_vary(gd, i),
             name: i.name.clone(),
             source: i.source.display().to_string(),
             display_name: i.display_name.clone(),

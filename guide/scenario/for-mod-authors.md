@@ -99,7 +99,7 @@ Open list skips them.
   the shortest lanes that cross no others.
 - Mark lanes the game must never generate with
   ["Cut and prevent"](../edit/hyperlanes.md#prevent-a-lane).
-- [Assign one initializer](initializers.md#choose-a-systems-initializer)
+- [Assign one initializer](initializers.md#choose-a-system-s-initializer)
   to every selected system.
 - Type an initializer's key into [search](../map/search.md) to find the
   systems that use it. The

@@ -133,6 +133,11 @@
   min-width: 0;
 }
 
+/* The names of three stars take a second line in a small window. */
+.sb-options .icon-picker-trigger.edit-field .icon-picker-label {
+  white-space: normal;
+}
+
 .sb-options > .check-row {
   margin-top: 2px;
 }

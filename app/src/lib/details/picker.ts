@@ -11,7 +11,9 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { t, wordingText, type MessageKey, type Wording } from "../i18n";
 import { EDGE_PX, type Rect } from "../menuAim";
-import { listed } from "../text";
+import { listed, searchText } from "../text";
+
+export { searchText };
 
 /** The chips every picker starts with: every row, and the rows usual for the planet. */
 export type CommonChip = "All" | "Usual";
@@ -144,11 +146,6 @@ export function visibleSpan(row: Span, clips: readonly Span[]): Span | null {
   return bottom > top ? { top, bottom } : null;
 }
 
-/** What the search matches of a row: `parts`, lower case. */
-export function searchText(parts: readonly string[]): string {
-  return parts.join(" ").toLowerCase();
-}
-
 /** `rows` sorted by name, in place. */
 export function byLabel<R extends PickRow>(rows: R[]): R[] {
   return rows.sort((a, b) => a.label.localeCompare(b.label));
@@ -167,7 +164,7 @@ export function pickerSections<R extends PickRow, C extends string>(
   inChip: (row: R, chip: C) => boolean,
   restAlone: string,
 ): PickerSection<R>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter((row) => words === "" || row.search.includes(words));
   if (chip === "All") {
     const usual = matching.filter((row) => row.usual);
@@ -192,9 +189,9 @@ export function nameFirst<R>(
   query: string,
   namesOf: (row: R) => readonly string[],
 ): readonly PickerSection<R>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   if (words === "") return sections;
-  const named = (row: R) => namesOf(row).some((name) => name.toLowerCase().includes(words));
+  const named = (row: R) => namesOf(row).some((name) => searchText(name).includes(words));
   const first = sections
     .map(({ title, rows }) => ({ title, rows: rows.filter(named) }))
     .filter(({ rows }) => rows.length > 0);

@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+import type { PlacedSystem } from "../../generated/PlacedSystem";
+import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
-import { starText, type LayoutAdd } from "../../lib/addSystem";
+import { starText } from "../../lib/addSystem";
 import type { AddEntry } from "../../lib/addSystemRows";
 import { t } from "../../lib/i18n";
 import { arrangementsOf } from "../../lib/multiStar";
@@ -41,7 +44,7 @@ export function specialFacts(entry: Extract<AddEntry, { kind: "layout" | "cluste
 }
 
 /** The line under a row's name. */
-export function useRowFacts(entry: AddEntry, how: LayoutAdd["kind"]): string[] {
+export function useRowFacts(entry: AddEntry): string[] {
   const random = useRandomPlanets(entry);
   switch (entry.kind) {
     case "star":
@@ -50,7 +53,7 @@ export function useRowFacts(entry: AddEntry, how: LayoutAdd["kind"]): string[] {
       return random === null ? [] : [planetsText(random)];
     case "layout":
     case "cluster": {
-      const with_ = how === "built" ? (entry.pick.summary.comes_with ?? []) : [];
+      const with_ = entry.pick.summary.comes_with ?? [];
       return [
         ...specialFacts(entry),
         listed(
@@ -60,4 +63,30 @@ export function useRowFacts(entry: AddEntry, how: LayoutAdd["kind"]): string[] {
       ];
     }
   }
+}
+
+/** The planets of `systems`, none of their stars, moons or asteroids; null before they are known. */
+export function usePlanets(
+  systems: readonly PlacedSystem[] | null,
+): readonly PlanetSummary[] | null {
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  return useMemo(
+    () =>
+      systems?.flatMap((system) =>
+        system.details.planets.filter(
+          (body) => body.role === "planet" && planetClasses.get(body.class)?.asteroid !== true,
+        ),
+      ) ?? null,
+    [systems, planetClasses],
+  );
+}
+
+/** "6, from a possible 3 to 8" once a system is rolled, else how many it can have. */
+export function rolledPlanets(span: Span, rolled: number | null): string {
+  if (rolled === null || span.min === span.max) return planetsText(span);
+  return t("fields.add_system.planets_rolled", {
+    count: rolled,
+    min: String(span.min),
+    max: String(span.max),
+  });
 }
