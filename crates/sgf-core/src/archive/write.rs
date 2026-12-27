@@ -8,8 +8,8 @@ use zip::result::ZipError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
 
-use super::replace::{persist, temp_beside};
-use super::{Error, Place, STEP, Written, clear_left_behind, not_saved, zip_io};
+use super::replace::persist;
+use super::{Error, Place, STEP, Written, clear_left_behind, not_saved, temp_beside, zip_io};
 use crate::message::Message;
 
 /// The share of the progress a write reports for writing; reading the file back takes the

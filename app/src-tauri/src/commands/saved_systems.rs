@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use sgf_core::message::Message;
 use sgf_core::ops::{BodyName, LaneEnd, Op, OpError};
-use sgf_core::saved_system::library::{Library, LibraryError, file_name};
+use sgf_core::saved_system::library::{Library, LibraryError, Skipped, file_name};
 use sgf_core::saved_system::{LeftBehind, SavedSystem, today};
 use sgf_core::session::Session;
 use sgf_core::views::{EditResult, ErrorKind, SgfError};
@@ -19,7 +19,7 @@ use super::{applied, blocking, game_data, require, with_capable, with_open, with
 use crate::log;
 use crate::state::game_data::GameDataState;
 use crate::state::saved_systems::SavedSystems;
-use crate::views::{ImportedSystem, SavedSystemPreview};
+use crate::views::{ImportedSystem, SavedSystemList, SavedSystemPreview};
 
 const ADD_A_SYSTEM: &str = "errors.action.add_system";
 const NO_SAVED_SYSTEMS: &str = "errors.app.no_saved_systems";
@@ -54,23 +54,23 @@ async fn with_list<R: Runtime, T: Send + 'static>(
     Ok(blocking(move || f(&list)).await??)
 }
 
-/// Every system the player saved, in no order. A file that holds none is logged and left alone.
+/// Every system the player saved, and why each file that can't be read is not among them. Such a
+/// file is left alone, and logged once a run for each reason.
 /// Without game data, none has anything missing and each class reads as its key.
 #[tauri::command]
-pub async fn get_saved_systems<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<SavedSystemPick>, SgfError> {
-    let (picks, skipped) = with_list(&app, |list| {
+pub async fn get_saved_systems<R: Runtime>(app: AppHandle<R>) -> Result<SavedSystemList, SgfError> {
+    let (systems, skipped) = with_list(&app, |list| {
         let listing = list.library.list()?;
         let systems = listing.systems.into_iter();
         let picks = systems.map(|system| list.pick(system.id, &system.saved));
         Ok((picks.collect(), listing.skipped))
     })
     .await?;
-    for why in skipped {
-        log::note(&app, &format!("My systems: {}", why.message()));
+    for new in app.state::<SavedSystems>().newly_skipped(&skipped) {
+        log::note(&app, &format!("My systems: {}", new.message()));
     }
-    Ok(picks)
+    let unread = skipped.iter().map(Skipped::message).collect();
+    Ok(SavedSystemList { systems, unread })
 }
 
 /// System `system` of the open save, with its unsaved edits, as a file keeps it, and what the
@@ -111,7 +111,7 @@ pub async fn preview_saved_system<R: Runtime>(
 /// Save system `system` of the open save, with its unsaved edits, to the player's list, named
 /// `name` when given, in place of the saved system `replace` when given. When another saved
 /// system has its name, it gets the next number. Refused as `preview_saved_system` refuses, for a
-/// name no system can have, and when `replace` is gone.
+/// name no system can have, and when `replace` is gone or its file can no longer be read.
 #[tauri::command]
 pub async fn save_system<R: Runtime>(
     app: AppHandle<R>,
@@ -142,7 +142,7 @@ pub async fn rename_saved_system<R: Runtime>(
     .await
 }
 
-/// Delete the saved system `id` and its file.
+/// Delete the saved system `id` and its file, refused when that can no longer be read.
 #[tauri::command]
 pub async fn delete_saved_system<R: Runtime>(
     app: AppHandle<R>,
@@ -152,6 +152,7 @@ pub async fn delete_saved_system<R: Runtime>(
 }
 
 /// Write the saved system `id` to the file the player picked at `path`, over one already there.
+/// Refused in the folder of the list.
 #[tauri::command]
 pub async fn export_saved_system<R: Runtime>(
     app: AppHandle<R>,

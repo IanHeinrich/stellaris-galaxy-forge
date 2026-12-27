@@ -9,7 +9,7 @@ use sgf_gamedata::GameData;
 use sgf_gamedata::generate::multi_star::file_star_class;
 use sgf_gamedata::generate::summary::{Feature, Presence, Span};
 use sgf_gamedata::saved_systems::{
-    MissingContent, MissingKind, add_op, keep, megastructures_left, missing, summary,
+    MissingContent, MissingKind, add_op, keep, megastructures_left, missing, name_text, summary,
 };
 
 use crate::common::{self, INSTALL, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, SPOT, open_4_5, open_4_6};
@@ -228,6 +228,17 @@ fn a_star_class_the_install_lacks_gives_way_to_the_one_its_stars_have() {
     assert_eq!(card.star_classes[0].key, filed);
     assert_eq!(card.notable_classes, [], "its class says it has both stars");
     assert_eq!(added(None, &saved, None).star_class, "sc_not_here");
+}
+
+#[test]
+fn a_name_reads_as_the_app_shows_it() {
+    let key = |key: &str| BodyName::Fixed(key.to_owned());
+    let typed = BodyName::Typed("NAME_Sol".to_owned());
+    for gd in [None, INSTALL.as_ref()] {
+        assert_eq!(name_text(gd, &key("NAME_Sol")), "Sol");
+        assert_eq!(name_text(gd, &key("NAME_Not_Here")), "Not Here");
+        assert_eq!(name_text(gd, &typed), "NAME_Sol");
+    }
 }
 
 #[test]

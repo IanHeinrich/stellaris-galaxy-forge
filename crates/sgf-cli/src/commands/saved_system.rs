@@ -6,6 +6,7 @@ use std::path::Path;
 use sgf_core::ops::{BodyKind, BodySpec, LaneEnd};
 use sgf_core::saved_system::{KeptSystem, LeftBehind, LeftKind, SavedSystem, today};
 use sgf_core::session::Session;
+use sgf_core::whole_file;
 use sgf_gamedata::saved_systems::{self, MissingContent, MissingKind, is_asteroid};
 use sgf_gamedata::{GameData, LoadOptions};
 
@@ -24,7 +25,8 @@ pub fn save(sav: &Path, system: u32, out: &Path, opts: &LoadOptions) -> Run {
     )?;
     GameData::fit(gd.as_ref(), &mut session);
     let (saved, left) = saved_systems::keep(gd.as_ref(), &session, system, today())?;
-    std::fs::write(out, saved.to_json()).map_err(|e| format!("{}: {e}", out.display()))?;
+    whole_file::write_out(out, saved.to_json().as_bytes())
+        .map_err(|e| format!("{}: {e}", out.display()))?;
     println!("kept {}", contents(&saved.system, gd.as_ref()));
     for left in &left {
         println!("left behind: {}", left_line(left));

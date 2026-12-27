@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 use sgf_app_lib::log::{Log, start_in};
 use sgf_app_lib::state::saved_systems::SavedSystems;
-use sgf_app_lib::views::ImportedSystem;
+use sgf_app_lib::views::{ImportedSystem, SavedSystemList};
 use sgf_core::ops::BodyName;
 use sgf_core::views::{EditResult, ErrorKind};
 use sgf_gamedata::saved_systems::SavedSystemPick;
@@ -27,10 +27,17 @@ fn listed_in(w: &Window) -> TempDir {
 }
 
 fn list(w: &Window) -> Vec<SavedSystemPick> {
-    let mut picks: Vec<SavedSystemPick> =
-        invoke(w, "get_saved_systems", json!({})).expect("the list");
-    picks.sort_by(|a, b| a.id.cmp(&b.id));
-    picks
+    let mut list: SavedSystemList = invoke(w, "get_saved_systems", json!({})).expect("the list");
+    list.systems.sort_by(|a, b| a.id.cmp(&b.id));
+    list.systems
+}
+
+/// Why each file that can't be read is not in the list, sorted.
+fn unread(w: &Window) -> Vec<String> {
+    let list: SavedSystemList = invoke(w, "get_saved_systems", json!({})).expect("the list");
+    let mut unread: Vec<String> = list.unread.iter().map(ToString::to_string).collect();
+    unread.sort();
+    unread
 }
 
 fn names(w: &Window) -> Vec<(String, String)> {
@@ -195,16 +202,27 @@ fn the_list_is_kept_without_game_data() {
     assert_eq!(names(&w), left);
 
     start_in(w.app_handle(), dir.path().join("logs"), None);
+    assert_eq!(unread(&w), Vec::<String>::new());
     let broken = folder.join("broken.json");
     std::fs::write(&broken, "not json").expect("write");
+    std::fs::write(folder.join("other.json"), "{}").expect("write");
+    let [junk, other, newer] = [
+        "\"broken.json\" isn't a Galaxy Forge system.",
+        "\"other.json\" isn't a Galaxy Forge system.",
+        "\"broken.json\" was saved by a newer version of Galaxy Forge. Update the app to use it.",
+    ];
     assert_eq!(names(&w), left);
+    assert_eq!(unread(&w), [junk, other]);
     assert_eq!(std::fs::read_to_string(&broken).expect("read"), "not json");
+    std::fs::write(&broken, "{ \"format\": 999 }").expect("write");
+    assert_eq!(names(&w), left);
+    assert_eq!(unread(&w), [newer, other]);
     let log = w.state::<Log>().recent();
-    let entry = log.last().expect("an entry");
-    assert!(
-        entry.ends_with("My systems: \"broken.json\" isn't a Galaxy Forge system."),
-        "{log:?}"
-    );
+    for why in [junk, other, newer] {
+        let entry = format!("My systems: {why}");
+        let logged = log.iter().filter(|e| e.ends_with(&entry)).count();
+        assert_eq!(logged, 1, "{why}: {log:?}");
+    }
 
     let add = json!({ "id": "Cinder 2", "x": 0.0, "y": 0.0, "links": [] });
     let refused = invoke::<EditResult>(&w, "add_saved_system", add).expect_err("no game data");

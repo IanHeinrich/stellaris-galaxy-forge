@@ -12,7 +12,7 @@ use std::io::{self, Read};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use time::OffsetDateTime;
+use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
 use crate::format::save::read::planet_entry::is_habitat_class;
@@ -31,6 +31,9 @@ pub const FORMAT: u32 = 1;
 /// The most bytes a saved system's file may have.
 pub const MAX_BYTES: usize = 1024 * 1024;
 
+/// What the key of an asteroid's planet class starts with, to tell one the install lacks.
+pub const ASTEROID_CLASS_PREFIX: &str = "pc_asteroid";
+
 /// The most a [`KeptSystem`] holds, so that a small file can't make a huge save. Modded systems
 /// hold a few dozen of each.
 pub(crate) const MAX_BODIES: usize = 1_000;
@@ -39,8 +42,27 @@ pub(crate) const MAX_BELTS: usize = 100;
 pub(crate) const MAX_DEPOSITS: usize = 100;
 /// Of one body.
 pub(crate) const MAX_MODIFIERS: usize = 100;
+/// Each body's class, the star class and the layout.
+const MAX_MODS: usize = MAX_BODIES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
+
+/// Whether `text` is no longer than a name, on one line.
+fn is_plain(text: &str) -> bool {
+    text.chars().count() <= MAX_NAME && !text.contains(char::is_control)
+}
+
+/// Whether `text` is a day as [`today`] writes it.
+fn is_day(text: &str) -> bool {
+    let mut parts = text.splitn(3, '-');
+    let mut number = || parts.next()?.parse::<u16>().ok();
+    let mut day = || {
+        let (year, month, day) = (number()?, number()?, number()?);
+        let month = Month::try_from(u8::try_from(month).ok()?).ok()?;
+        Date::from_calendar_date(year.into(), month, u8::try_from(day).ok()?).ok()
+    };
+    day().is_some_and(|day| day.to_string() == text)
+}
 
 /// Refuse a name no saved system holds.
 pub(crate) fn check_kept_name(name: &str) -> Result<(), OpError> {
@@ -263,6 +285,39 @@ pub fn today() -> String {
 }
 
 impl SavedSystem {
+    /// `system`, of a save the game version `game` wrote, saved on the day `saved`. What of
+    /// `game` and `mods` a file may not hold is left out.
+    pub fn new(
+        system: KeptSystem,
+        game: &str,
+        saved: String,
+        mods: BTreeMap<String, String>,
+    ) -> Self {
+        let plain = |text: &str| -> String {
+            let shown = text.chars().filter(|c| !c.is_control());
+            shown.take(MAX_NAME).collect()
+        };
+        let mods = mods.into_iter().filter(|(key, _)| is_plain(key));
+        Self {
+            format: FORMAT,
+            app: crate::VERSION.to_owned(),
+            game: plain(game),
+            saved,
+            mods: mods.map(|(key, name)| (key, plain(&name))).collect(),
+            system,
+        }
+    }
+
+    /// Whether what the file says beside the system is what the app writes there.
+    fn is_labelled(&self) -> bool {
+        let mut mods = self.mods.iter();
+        is_day(&self.saved)
+            && is_plain(&self.app)
+            && is_plain(&self.game)
+            && mods.len() <= MAX_MODS
+            && mods.all(|(key, name)| is_plain(key) && is_plain(name))
+    }
+
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("every key is text")
     }
@@ -301,6 +356,9 @@ impl SavedSystem {
             return Err(SavedSystemError::Newer);
         }
         let saved: Self = serde_json::from_slice(bytes).map_err(not_a_system)?;
+        if !saved.is_labelled() {
+            return Err(SavedSystemError::NotASystem);
+        }
         (saved.system.check()).map_err(|e| SavedSystemError::Contents(e.message()))?;
         Ok(saved)
     }

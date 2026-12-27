@@ -17,6 +17,7 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{EditResult, OpenResult};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorOffer, TakenPrecursor};
 use sgf_gamedata::generate::summary::PickSummary;
+use sgf_gamedata::saved_systems::SavedSystemPick;
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::special::SpecialSystem;
 use ts_rs::TS;
@@ -346,6 +347,15 @@ pub struct EmpirePrecursors {
     /// Each precursor kept to one empire that the galaxy has given, in definition order;
     /// empty without game data.
     pub taken: Vec<TakenPrecursor>,
+}
+
+/// My systems, in no order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SavedSystemList {
+    pub systems: Vec<SavedSystemPick>,
+    /// Why each file there that can't be read is not among them.
+    pub unread: Vec<Message>,
 }
 
 /// What saving a system of the open save to My systems would keep.

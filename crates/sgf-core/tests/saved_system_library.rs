@@ -2,7 +2,10 @@
 //! names are taken, and what no id, name or file can do.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
 
 use sgf_core::ops::{BodyName, GivenName, PrimaryName};
 use sgf_core::saved_system::library::{Library, LibraryError};
@@ -101,7 +104,7 @@ fn a_system_is_saved_read_renamed_exported_and_deleted() {
         .expect("rename");
     assert_eq!(list.names(), [pair("Emberfall", "Cinder")]);
 
-    let out = list.dir.path().join("out/shared.json");
+    let out = list.dir.path().join("shared.json");
     list.library.export(&id, &out).expect("export");
     list.library.export(&id, &out).expect("export over it");
     assert_eq!(
@@ -321,10 +324,7 @@ fn a_file_that_holds_no_system_is_passed_over_and_left_alone() {
     let listing = list.library.list().expect("list");
     assert_eq!(listing.systems.len(), 1);
     let mut why: Vec<(&str, &SavedSystemError)> = (listing.skipped.iter())
-        .map(|skipped| match skipped {
-            LibraryError::File { file, why } => (file.as_str(), why),
-            other => panic!("{other:?}"),
-        })
+        .map(|skipped| (skipped.file.as_str(), &skipped.why))
         .collect();
     why.sort_by_key(|(file, _)| *file);
     assert!(
@@ -350,4 +350,169 @@ fn a_file_that_holds_no_system_is_passed_over_and_left_alone() {
         "\"old-home.json\" isn't a Galaxy Forge system."
     );
     assert_eq!(list.names(), [pair("Emberfall", "Emberfall")]);
+}
+
+#[test]
+fn an_export_into_the_lists_own_folder_is_refused() {
+    let list = List::new();
+    let (id, _) = list.save(typed("Emberfall"));
+    list.save(typed("Cinder"));
+    let folder = list.folder();
+    fs::create_dir(folder.join("sub")).expect("a folder");
+    let roundabout = list.dir.path().join("app/my-systems/sub/../Cinder.json");
+    for to in [
+        folder.join("Cinder.json"),
+        folder.join("Emberfall.json"),
+        folder.join("New.json"),
+        folder.join("sub/New.json"),
+        roundabout,
+    ] {
+        let refused = list.library.export(&id, &to).expect_err("its own folder");
+        assert_eq!(
+            refused.message().to_string(),
+            "Galaxy Forge keeps My systems in this folder. Pick another folder."
+        );
+    }
+    assert_eq!(list.files(), ["Cinder.json", "Emberfall.json", "sub"]);
+    let both = [pair("Cinder", "Cinder"), pair("Emberfall", "Emberfall")];
+    assert_eq!(list.names(), both);
+    let beside = list.dir.path().join("app/my-systems-2.json");
+    list.library.export(&id, &beside).expect("beside it");
+}
+
+#[test]
+fn a_file_that_cant_be_read_is_neither_replaced_nor_deleted() {
+    let list = List::new();
+    let (id, _) = list.save(typed("Emberfall"));
+    let path = list.folder().join("Emberfall.json");
+    let newer = format!("{{ \"format\": {} }}", FORMAT + 1);
+    fs::write(&path, &newer).expect("write");
+    for refused in [
+        (list
+            .library
+            .save(named(typed("Ash")), None, Some(&id), reads))
+        .map(drop),
+        list.library.delete(&id),
+        list.library.rename(&id, "Ash", reads),
+    ] {
+        let why = match refused {
+            Err(LibraryError::File { why, .. }) => why,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(why, SavedSystemError::Newer);
+        assert_eq!(fs::read_to_string(&path).expect("read"), newer);
+    }
+    assert_eq!(list.files(), ["Emberfall.json"]);
+}
+
+/// Make `link` a link to the folder `to`, which Windows lets anyone do with a junction.
+fn link_folder(link: &Path, to: &Path) {
+    #[cfg(windows)]
+    {
+        let args = ["/C", "mklink", "/J"];
+        let made = std::process::Command::new("cmd")
+            .args(args)
+            .arg(link)
+            .arg(to)
+            .output();
+        assert!(made.expect("cmd").status.success(), "a junction");
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(to, link).expect("a link");
+}
+
+#[test]
+fn a_folder_that_is_a_broken_link_is_an_error() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let (link, gone) = (dir.path().join("my-systems"), dir.path().join("gone"));
+    fs::create_dir(&gone).expect("a folder");
+    link_folder(&link, &gone);
+    fs::remove_dir(&gone).expect("remove it");
+    let (send, answer) = mpsc::channel();
+    thread::spawn(move || {
+        let saved = Library::new(link).save(named(typed("Emberfall")), None, None, reads);
+        let _ = send.send(saved.map(drop));
+    });
+    let answer = answer.recv_timeout(Duration::from_secs(20));
+    let refused = answer.expect("an answer").expect_err("no folder");
+    assert!(
+        matches!(refused, LibraryError::NotWritten { .. }),
+        "{refused:?}"
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn a_file_another_program_has_open_is_waited_for() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const SHARE_READ: u32 = 1;
+    let list = List::new();
+    let (id, _) = list.save(typed("Emberfall"));
+    let mut options = fs::OpenOptions::new();
+    let held = options.read(true).share_mode(SHARE_READ);
+    let held = held.open(list.folder().join("Emberfall.json"));
+    let held = held.expect("open it");
+    let holder = thread::spawn(move || {
+        thread::sleep(Duration::from_millis(300));
+        drop(held);
+    });
+    list.library.rename(&id, "Cinder", reads).expect("rename");
+    holder.join().expect("the holder");
+    assert_eq!(list.names(), [pair("Emberfall", "Cinder")]);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_exported_file_has_the_mode_of_any_other() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let list = List::new();
+    let (id, _) = list.save(typed("Emberfall"));
+    let mode = |path: &Path| {
+        let meta = fs::metadata(path).expect("the file");
+        meta.permissions().mode() & 0o777
+    };
+    let (other, out) = (list.dir.path().join("other"), list.dir.path().join("out"));
+    fs::write(&other, "").expect("write");
+    list.library.export(&id, &out).expect("export");
+    assert_eq!(mode(&out), mode(&other));
+    fs::set_permissions(&out, fs::Permissions::from_mode(0o640)).expect("a mode");
+    list.library.export(&id, &out).expect("export over it");
+    assert_eq!(mode(&out), 0o640);
+}
+
+/// Two file names that read the same once what isn't Unicode is replaced.
+#[cfg(any(windows, target_os = "linux"))]
+fn not_unicode() -> [std::ffi::OsString; 2] {
+    #[cfg(windows)]
+    let name = |odd: u16| {
+        use std::os::windows::ffi::OsStringExt;
+        let wide: Vec<u16> = "a?.json".encode_utf16().collect();
+        std::ffi::OsString::from_wide(&[&wide[..1], &[odd], &wide[2..]].concat())
+    };
+    #[cfg(windows)]
+    let odd = [0xD800, 0xD801];
+    #[cfg(not(windows))]
+    let name = |odd: u8| {
+        use std::os::unix::ffi::OsStringExt;
+        std::ffi::OsString::from_vec([b"a", &[odd][..], b".json"].concat())
+    };
+    #[cfg(not(windows))]
+    let odd = [0xFE, 0xFF];
+    odd.map(name)
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+#[test]
+fn a_file_whose_name_is_not_unicode_is_left_out() {
+    let list = List::new();
+    list.save(typed("Emberfall"));
+    for name in not_unicode() {
+        assert_eq!(name.to_string_lossy(), "a\u{fffd}.json");
+        fs::write(list.folder().join(name), FIRST).expect("write");
+    }
+    assert_eq!(list.names(), [pair("Emberfall", "Emberfall")]);
+    let gone = list.library.delete("a\u{fffd}");
+    assert!(matches!(gone, Err(LibraryError::Gone)), "{gone:?}");
 }

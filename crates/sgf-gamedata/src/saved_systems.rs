@@ -10,8 +10,9 @@ use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
     BodyKind, BodyName, BodySpec, LaneEnd, MegastructureDismantle, Op, OpError, SystemAdd,
 };
+use sgf_core::projections::galaxy::display_name;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::saved_system::{FORMAT, KeptSystem, LeftBehind, SavedSystem};
+use sgf_core::saved_system::{ASTEROID_CLASS_PREFIX, KeptSystem, LeftBehind, SavedSystem};
 use sgf_core::session::Session;
 use ts_rs::TS;
 
@@ -84,19 +85,19 @@ pub fn summary(gd: Option<&GameData>, system: &KeptSystem) -> PickSummary {
     kept_summary(gd, star_class, system)
 }
 
-/// `name` as the player reads it; a key stands for itself without an install.
+/// `name` as the app shows it, with or without an install.
 pub fn name_text(gd: Option<&GameData>, name: &BodyName) -> String {
     match (name, gd) {
         (BodyName::Typed(name), _) => name.clone(),
         (BodyName::Fixed(key), Some(gd)) => gd.loc.resolve_template(&NameTemplate::plain(key)),
-        (BodyName::Fixed(key), None) => NameTemplate::plain(key).stand_in(),
+        (BodyName::Fixed(key), None) => display_name(key),
     }
 }
 
 /// Whether the install makes planet class `class` an asteroid, or by its key where it can't say.
 pub fn is_asteroid(gd: Option<&GameData>, class: &str) -> bool {
     gd.and_then(|gd| gd.planet_classes.get(class))
-        .map_or(class.starts_with("pc_asteroid"), |def| def.asteroid)
+        .map_or(class.starts_with(ASTEROID_CLASS_PREFIX), |def| def.asteroid)
 }
 
 /// What the megastructures standing in `system` left on its bodies: the modifiers and deposits
@@ -177,15 +178,8 @@ pub fn keep(
     let game = archive::parse_meta(session.doc().meta())
         .map(|meta| meta.version)
         .unwrap_or_default();
-    let file = SavedSystem {
-        format: FORMAT,
-        app: sgf_core::VERSION.to_owned(),
-        game,
-        saved,
-        mods: gd.map_or_else(BTreeMap::new, |gd| sources(gd, &kept.system)),
-        system: kept.system,
-    };
-    Ok((file, kept.left))
+    let mods = gd.map_or_else(BTreeMap::new, |gd| sources(gd, &kept.system));
+    Ok((SavedSystem::new(kept.system, &game, saved, mods), kept.left))
 }
 
 /// The mod each class and the layout of `system` come from, by key; the base game's are left out.

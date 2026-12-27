@@ -1,5 +1,5 @@
-//! Putting a finished file in place of the player's: the temp file it is built in, the backup
-//! of what stood there, the swap, and why one did not happen.
+//! Putting a finished file in place of the player's: the backup of what stood there, the swap,
+//! and why one did not happen.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read, Write};
@@ -7,20 +7,11 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-use tempfile::{Builder, NamedTempFile};
+use tempfile::{NamedTempFile, PersistError};
 
-use super::{Error, STEP, Stopped};
+use super::{Error, STEP, Stopped, temp_beside};
 use crate::backup;
 use crate::paths::folder_of;
-
-/// What the name of every temp file made here starts with, before [`TEMP_RANDOM`] letters and
-/// digits. A crash leaves the file behind, and [`clear_left_behind`] knows it by this name.
-const TEMP_PREFIX: &str = ".galaxy-forge-tmp-";
-
-const TEMP_RANDOM: usize = 6;
-
-/// How long a temp file stands before it is taken for one a crash left. No save runs as long.
-const LEFT_BEHIND: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// How long a step is tried again for while another program has the file open.
 const PATIENCE: Duration = Duration::from_secs(2);
@@ -52,53 +43,6 @@ impl DiskStamp {
             modified: meta.modified()?,
         })
     }
-}
-
-/// An empty temp file beside `path`, deleted when it drops.
-pub(super) fn temp_beside(path: &Path) -> io::Result<NamedTempFile> {
-    let mut code = None;
-    // Opened here because the crate marks its own as temporary, which the swap would keep, and
-    // names the temp file in what it says went wrong.
-    let made = Builder::new()
-        .prefix(TEMP_PREFIX)
-        .rand_bytes(TEMP_RANDOM)
-        .make_in(folder_of(path), |at| {
-            let mut options = OpenOptions::new();
-            options.read(true).write(true).create_new(true);
-            #[cfg(unix)]
-            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-            options.open(at).inspect_err(|e| code = e.raw_os_error())
-        });
-    made.map_err(|e| code.map_or(e, io::Error::from_raw_os_error))
-}
-
-/// Delete the temp files that crashes left in the folder of `path`; best effort. Only a file
-/// named exactly as [`temp_beside`] names one, and last written over a day ago, is deleted.
-pub(crate) fn clear_left_behind(path: &Path) {
-    let Ok(entries) = fs::read_dir(folder_of(path)) else {
-        return;
-    };
-    for entry in entries.filter_map(Result::ok) {
-        let name = entry.file_name();
-        if !name.to_str().is_some_and(is_temp_name) {
-            continue;
-        }
-        let path = entry.path();
-        // The folder's own listing can hold an old time for a file still being written.
-        let old = fs::symlink_metadata(&path).is_ok_and(|meta| {
-            let age = meta.modified().map(|at| at.elapsed().unwrap_or_default());
-            meta.is_file() && age.is_ok_and(|age| age > LEFT_BEHIND)
-        });
-        if old {
-            let _ = fs::remove_file(path);
-        }
-    }
-}
-
-fn is_temp_name(name: &str) -> bool {
-    name.strip_prefix(TEMP_PREFIX).is_some_and(|random| {
-        random.len() == TEMP_RANDOM && random.bytes().all(|b| b.is_ascii_alphanumeric())
-    })
 }
 
 /// Where a new file goes, and what must not be lost when it takes its place.
@@ -264,11 +208,22 @@ fn move_over(path: &Path, tmp: &Path, stood: Option<DiskStamp>) -> io::Result<bo
 }
 
 /// `step`, tried again for a while when it fails as a file another program has open does.
-fn patiently<T>(mut step: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+pub(crate) fn patiently<T>(mut step: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     let mut patience = Patience::default();
     loop {
         match step() {
             Err(e) if patience.waits_after(&e) => {}
+            done => return done,
+        }
+    }
+}
+
+/// Give `file` the name `to`, which no file may have yet, as [`patiently`] does a step.
+pub(crate) fn persist_new(mut file: NamedTempFile, to: &Path) -> Result<File, PersistError> {
+    let mut patience = Patience::default();
+    loop {
+        match file.persist_noclobber(to) {
+            Err(e) if patience.waits_after(&e.error) => file = e.file,
             done => return done,
         }
     }
@@ -334,7 +289,7 @@ fn what_stopped(path: &Path, ours: Option<&Path>, source: &io::Error) -> Stopped
 
 /// Whether the file at `path` is marked read-only, which on Windows keeps it from being
 /// replaced. Elsewhere the folder's permissions decide that.
-fn refuses_replacing(path: &Path) -> bool {
+pub(crate) fn refuses_replacing(path: &Path) -> bool {
     cfg!(windows)
         && fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.permissions().readonly())
 }
@@ -430,17 +385,15 @@ fn named_as_backup(
     mut copy: NamedTempFile,
     modified: SystemTime,
 ) -> Result<PathBuf, Error> {
-    let mut patience = Patience::default();
     loop {
         let to = backup::path_for(path);
         // Another writer may take the name between the check and the rename.
-        match copy.persist_noclobber(&to) {
+        match persist_new(copy, &to) {
             Ok(file) => {
                 let _ = file.set_modified(modified);
                 return Ok(to);
             }
             Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => copy = e.file,
-            Err(e) if patience.waits_after(&e.error) => copy = e.file,
             Err(e) => return Err(not_replaced(path, e.file.path(), e.error)),
         }
     }
