@@ -44,6 +44,8 @@ your mods add and the [special systems](#add-a-special-system).
 small map shows the lanes it would get. The window remembers your choice,
 and the group you were in.
 
+The window also lists the systems you saved to [My systems](my-systems.md).
+
 Press <kbd>Ctrl</kbd>+<kbd>D</kbd> or the star on a row to pin it. Pinned
 and Recent then have groups of their own.
 
