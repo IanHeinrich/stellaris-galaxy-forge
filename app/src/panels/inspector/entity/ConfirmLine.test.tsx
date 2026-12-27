@@ -9,10 +9,10 @@ vi.mock("react", async () => (await import("../../../test/hookHost")).hostedReac
 import { planetPage } from "../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
-import { useModifierPickerStore } from "../../../store/bodies/modifierPickerStore";
+import { useResourcePickerStore } from "../../../store/empires/resourcePickerStore";
 import { ready } from "../../../lib/read";
-import { landPage, pickerTarget, render, WORLD } from "./bodies/bodyPageFixture";
-import { MODIFIER_PICKER } from "./bodies/modifiers/ModifierPicker";
+import { landPage, render, WORLD } from "./bodies/bodyPageFixture";
+import { RESOURCE_PICKER } from "./empires/ResourcePicker";
 import { ConfirmLine } from "./ConfirmLine";
 import { SpreadActions } from "./RowParts";
 import { EntityPicker } from "./picker/EntityPicker";
@@ -211,7 +211,7 @@ it("goes to the row from a button for several planets that has done all it can",
 });
 
 describe("the focus once a picker closes", () => {
-  const TARGET = pickerTarget(planetPage({ id: 40, class: "pc_barren", size: 12 }));
+  const TARGET = { key: "resources:0", shown: [], choose: () => undefined };
   const escape = () => {
     const menu = lastDrawn(({ props }) => "onKeyDown" in props, "the menu");
     const event = { target: new Drawn("the search"), preventDefault: vi.fn() };
@@ -219,15 +219,15 @@ describe("the focus once a picker closes", () => {
   };
 
   it.each([
-    ["to its button on Escape", escape, "Add modifier"],
-    ["to its button on Done", () => drawnButton("Done").onClick(), "Add modifier"],
-    ["nowhere on a press outside it", () => useModifierPickerStore.getState().close(), "the page"],
+    ["to its button on Escape", escape, "Add resource"],
+    ["to its button on Done", () => drawnButton("Done").onClick(), "Add resource"],
+    ["nowhere on a press outside it", () => useResourcePickerStore.getState().close(), "the page"],
   ])("goes %s", (_, close, to) => {
-    useModifierPickerStore.setState({ target: TARGET, choices: ready([]) });
-    const opener = new Drawn("Add modifier");
+    useResourcePickerStore.setState({ target: TARGET, choices: ready([]) });
+    const opener = new Drawn("Add resource");
     const host = hookHost(() =>
       drawnBy(() => {
-        const html = renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />);
+        const html = renderToStaticMarkup(<EntityPicker kind={RESOURCE_PICKER} target={TARGET} />);
         if (!html.includes("dp-open")) return html;
         stand(({ props }) => String(props.className).includes("dp-open"), opener);
         return html;
@@ -236,7 +236,7 @@ describe("the focus once a picker closes", () => {
     expect(host.render()).toContain("Done");
     close();
     page.activeElement = page.body;
-    expect(host.render()).toContain("+ Add modifier");
+    expect(host.render()).toContain("+ Add resource");
     expect(focused()).toBe(to);
   });
 });

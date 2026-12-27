@@ -35,10 +35,13 @@ import {
 import { useSpeciesTraitPickerStore, useTraitPickerStore } from "./leaders/traitPickerStore";
 import { useUnfamiliarSaveStore } from "./file/unfamiliarSaveStore";
 
-/** The pages' pickers: what each read and where each is open. */
-export const PICKERS: readonly {
+/**
+ * The pages' pickers: what each read and where each is open. A list made on asking, because the
+ * stores import each other and one may not be here yet as this file loads.
+ */
+export const pickers = (): readonly {
   getState(): Pick<PickerState<string, unknown>, "reset" | "noteGameData">;
-}[] = [
+}[] => [
   useAnomalyPickerStore,
   useCivicPickerStore,
   useDepositPickerStore,
@@ -81,5 +84,5 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   forgetReclassify,
   forgetPlanetOpens,
   forgetShownSystemModifiers,
-  ...PICKERS.map((picker) => () => picker.getState().reset()),
+  () => pickers().forEach((picker) => picker.getState().reset()),
 ];

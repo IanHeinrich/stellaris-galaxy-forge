@@ -12,7 +12,7 @@ import { loadedAnew } from "../gameData/gameDataStore.registries";
 import { noteInitializerLimits } from "../issueNotes";
 import { issuesDocument, useIssuesStore } from "../issuesStore";
 import { GAME_DATA_SCOPED } from "../resetScopes";
-import { PICKERS } from "../resetScopes.file";
+import { pickers } from "../resetScopes.file";
 
 /**
  * Runs `then` once each time the core has come to answer from other game data, or from none. While
@@ -43,7 +43,7 @@ export function followGameData(): void {
 export function followRegistries(): void {
   useGameDataStore.subscribe((state, previous) => {
     if (!loadedAnew(state, previous)) return;
-    for (const picker of PICKERS) picker.getState().noteGameData();
+    for (const picker of pickers()) picker.getState().noteGameData();
   });
 }
 

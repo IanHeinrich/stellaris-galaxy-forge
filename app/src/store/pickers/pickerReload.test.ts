@@ -32,7 +32,7 @@ import { listeners, loadGameData } from "../gameDataFixture";
 import { useGameDataStore } from "../gameDataStore";
 import { useLeaderPickerStore } from "../leaders/leaderPickerStore";
 import { useSpeciesTraitPickerStore, useTraitPickerStore } from "../leaders/traitPickerStore";
-import { PICKERS } from "../resetScopes.file";
+import { pickers } from "../resetScopes.file";
 import { resetStores } from "../storeFixture";
 import { useFlagPickerStore } from "./flagPickerStore";
 import type { PickerState } from "./pickerSlice";
@@ -246,7 +246,7 @@ beforeEach(() => {
 });
 
 it("has a case here for every picker of a page", () => {
-  expect(new Set(CASES.map(({ store }) => store))).toEqual(new Set(PICKERS));
+  expect(new Set(CASES.map(({ store }) => store))).toEqual(new Set(pickers()));
 });
 
 describe.each(CASES)("the $picker picker", ({ store, open, offer, listed }) => {

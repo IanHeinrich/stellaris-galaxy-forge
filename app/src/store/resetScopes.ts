@@ -6,7 +6,7 @@ import { useLandedEdits } from "./pages/landedEditsStore";
 import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePrepareStore } from "./prepareStore";
-import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
+import { FILE_SCOPED, pickers } from "./resetScopes.file";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
@@ -40,5 +40,5 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),
   () => usePageStore.getState().noteGameData(),
-  ...PICKERS.map((picker) => () => picker.getState().noteGameData()),
+  () => pickers().forEach((picker) => picker.getState().noteGameData()),
 ];
