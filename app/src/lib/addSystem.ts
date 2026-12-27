@@ -93,7 +93,7 @@ export interface CardLine {
 /** What a pick's hover card says: what it can produce, then how this galaxy and save stand with it. */
 export interface PickCardCopy {
   lines: CardLine[];
-  /** What the galaxy has of a layout, in the warning colour once it has all the game gives; null for others. */
+  /** What the galaxy has of a layout, in the warning colour once it has all the game places, or any of one with no limit; null for others. */
   unique: { text: string; warn: boolean } | null;
   /** The warning that the save's own copy keeps the layout's event chain; null when it has no copy. */
   storyKept: string | null;
@@ -265,7 +265,7 @@ export function pickCard(
 
 /** The tags the row of a special system carries. */
 export interface SpecialMarks {
-  /** The galaxy already holds as many as the game places, or has the layout's event chain. */
+  /** The galaxy holds as many as the game places, or any of one with no limit, or has its event chain. */
   inGalaxy: boolean;
   /** The layout's DLC: a tag when the save has it, a lock when it doesn't. */
   dlc: "tag" | "lock" | null;

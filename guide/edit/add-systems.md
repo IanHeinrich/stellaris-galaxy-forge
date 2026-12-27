@@ -152,7 +152,7 @@ Some of what the game gives a special system is missing:
   Huanghun. The pane lists these as "some of its planets".
 
 If the galaxy already has a system with the same events, they stay with
-that one. The pane names it.
+that one. The pane says which it is, where it can tell.
 
 In a scenario, right-click empty space and select "Special systems…". The
 same window opens with the special systems and clusters. The game builds
