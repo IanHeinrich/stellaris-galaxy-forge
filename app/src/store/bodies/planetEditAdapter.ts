@@ -72,7 +72,6 @@ export interface BodyOps<R extends RowRefs = RowRefs> {
     look: Partial<PlanetLook>,
     current: Partial<PlanetLook>,
   ): Op | null;
-  setLandscape(body: number, key: string, current: string | null): Op | null;
   setKeptLine(system: number, body: LineBody, keep: boolean): Op | null;
   setStarType(
     body: number,
@@ -121,7 +120,6 @@ const NO_BODY_OPS: BodyOps = {
   setSize: NO_OP,
   setClass: NO_OP,
   setLook: NO_OP,
-  setLandscape: NO_OP,
   setKeptLine: NO_OP,
   setStarType: NO_OP,
   addDeposit: NO_OP,
@@ -172,7 +170,6 @@ function editsOf<R extends RowRefs>(
     setSize: (size, current) => apply(ops.setSize(id, size, current)),
     setClass: (key, current, planetClasses) => apply(ops.setClass(id, key, current, planetClasses)),
     setLook: (name, look, current) => apply(ops.setLook(id, name, look, current)),
-    setLandscape: (key, current) => apply(ops.setLandscape(id, key, current)),
     setKeptLine: (keep) =>
       apply(system === null || line === undefined ? null : ops.setKeptLine(system, line, keep)),
     setStarType: (planetClass, system, starClasses) =>

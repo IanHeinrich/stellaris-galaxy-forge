@@ -442,9 +442,11 @@ pub enum Op {
     /// A save body's model: `entity_name="<entity>"` written on the line after its `entity=N`,
     /// which stays, or rewritten in place, or removed with the `binary_flags` bit an initializer's
     /// model sets when `None`. A star takes one as any body does and keeps its class's colour and
-    /// light. The model is written as given, on any class: one that is not an identifier, a model
-    /// already as asked and one the install gives planets, on a star that would vanish with it, are
-    /// refused. A class change drops the model. Stellaris 4.x save documents only.
+    /// light. The model is written as given, on any class: one that is not an identifier and a
+    /// model already as asked are refused, and so is one the install gives planets, on a star the
+    /// install says would vanish with it. With no install, or on a star of a class it lacks, that
+    /// is not known and no such model is refused. A class change drops the model. Stellaris 4.x
+    /// save documents only.
     SetBodyModel {
         body: u32,
         entity: Option<String>,

@@ -90,6 +90,12 @@ it("leaves a star with nothing about it room for its light, and a neutron star f
   expect(neutron.r).toBeCloseTo(144 / 6);
 });
 
+it("keeps the light of a star far out in the picture", () => {
+  const jets = saveBody(2, "pc_neutron_star", [200, 0], 200, 20, SUN);
+  const [, neutron] = drawnIn(SUN, { ...jets, star_class: "sc_neutron_star" });
+  expect(neutron.x + 6 * neutron.r).toBeCloseTo(144);
+});
+
 it("keeps its layers between pictures, and draws each once", () => {
   const render = vi.fn();
   const renderer = {

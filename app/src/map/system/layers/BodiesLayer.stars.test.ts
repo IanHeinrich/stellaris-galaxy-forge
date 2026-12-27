@@ -261,6 +261,15 @@ describe("the stars of the system scene's bodies layer", () => {
     layer.destroy();
   });
 
+  it.each([
+    ["shows a pulsar's model on a star whose class the install lacks", "pulsar_entity", ["beams"]],
+    ["leaves such a star as it is with a model it lacks too", "from_a_mod", []],
+  ])("%s", async (_, model, lights) => {
+    const { layer, labels } = await modelledStar("pc_of_a_mod_off", "sc_g", model);
+    expect(labels.filter((label) => label === "beams")).toEqual(lights);
+    layer.destroy();
+  });
+
   it("draws a brown dwarf with a planet's model as that planet", async () => {
     const { layer, labelled, textureFor } = await modelledStar("pc_t_star", "sc_t", "ocean_entity");
     await until(() =>

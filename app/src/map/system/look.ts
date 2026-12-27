@@ -281,10 +281,17 @@ function starOfModel(
   return singleStarClasses(starClasses).get(owner.key)?.key ?? null;
 }
 
+/** Whether a star shows what the star model `model` adds to it: a hole, or a flare. */
+export function showsStarModel(model: string, { planetClasses, starClasses }: StarFacts): boolean {
+  const star = starOfModel(model, planetClasses, starClasses);
+  return star !== null && (starGlyph(star, starClasses).ring || starFlare(star) !== null);
+}
+
 /**
  * How a star of planet class `planetClass`, drawn as `starClass`, looks with the `model` its save
  * names, null for its class's own: a brown dwarf takes a planet's as a planet does, and any other
- * star keeps its surface and has the hole or the flare of the star the model is of.
+ * star keeps its surface and has the hole or the flare of the star the model is of. Where the install
+ * knows neither the star's class nor the model, the star looks as its star class does.
  */
 export function starLook(
   {
@@ -296,11 +303,11 @@ export function starLook(
 ): { look: BodyLook; artClass: string } {
   const view = planetClasses.get(planetClass);
   const star = { planetClass, starClass, starClasses, drawn: false };
-  if (model === null || view === undefined || view.star_model === model) {
-    return { look: bodyLook(star), artClass: starClass };
-  }
+  const own = { look: bodyLook(star), artClass: starClass };
+  if (model === null || view?.star_model === model) return own;
   const modelStar = starOfModel(model, planetClasses, starClasses);
-  if (modelStar === null && view.draws_as_planet === true) {
+  if (modelStar === null && view === undefined) return own;
+  if (modelStar === null && view?.draws_as_planet === true) {
     return { look: bodyLook({ ...star, model }), artClass: starClass };
   }
   return { look: bodyLook({ ...star, modelStar }), artClass: modelStar ?? starClass };

@@ -11,6 +11,7 @@ import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers"
 import { useListed } from "../../inspector/entity/bodies/useListed";
 import { LookPanes } from "./LookPanes";
 import { LookResult } from "./LookResult";
+import { RaysNote } from "./RaysNote";
 import { StarPicture } from "./StarPicture";
 
 /** `draft` with `part` chosen, less what is as `current` has it. */
@@ -51,17 +52,19 @@ function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
     value: { ...current, ...draft },
     onChange: (part: Partial<PlanetLook>) => setDraft((held) => chosen(held, part, current)),
   };
+  const { model } = shown.value;
   const picture = star ? (
-    <StarPicture details={read.details} star={read.summary} model={shown.value.model} />
+    <StarPicture details={read.details} star={read.summary} model={model} />
   ) : undefined;
+  const note = star ? <RaysNote planetClass={read.summary.class} model={model} /> : undefined;
   return (
     <BuilderDialog
       title={t("entity.look.title", { name })}
       className="look-window"
       onClose={onClose}
       onSubmit={() => void save()}
-      choices={<LookPanes {...shown} own={current} />}
-      result={<LookResult {...shown} picture={picture} />}
+      choices={<LookPanes {...shown} star={star} own={current} />}
+      result={<LookResult {...shown} picture={picture} note={note} />}
       foot={
         <WindowFoot
           action={t("entity.look.save")}

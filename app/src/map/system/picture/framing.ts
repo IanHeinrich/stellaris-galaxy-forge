@@ -22,14 +22,12 @@ const GAP_PX = 2;
 /**
  * How far from the centre anything of `ctx` is drawn at camera scale `scale`, in save units. A model
  * larger than the system, such as a cloud round it, counts no further than the system view fits. A
- * star with nothing about it counts to the end of its light, which planets otherwise stand in.
+ * star counts to the end of its light, so none is cut off.
  */
 function drawnReach(ctx: SystemContext, scale: number): number {
-  const lone = ctx.bodies.length === 1 && ctx.bodies[0].placement.star;
   const reach = Math.max(
     ...ctx.bodies.map(
-      ({ placement: { x, y, disc }, look }) =>
-        Math.hypot(x, y) + drawnDisc(disc, scale, look) * (lone ? lightReach(look.flare) : 1),
+      ({ placement: { x, y, disc }, look }) => Math.hypot(x, y) + drawnDisc(disc, scale, look),
     ),
     ...drawnRings(ctx.layout, 1 / scale).map(({ cx, cy, radius }) => Math.hypot(cx, cy) + radius),
     ...ctx.belts.map((belt) => belt.outer),
@@ -39,7 +37,16 @@ function drawnReach(ctx: SystemContext, scale: number): number {
       return Math.hypot(x, y) + (shownModel(structure, scale)?.radius ?? 0);
     }),
   );
-  return reach > 0 ? Math.min(reach, ctx.viewRadius) : ctx.viewRadius;
+  const light = Math.max(
+    0,
+    ...ctx.bodies
+      .filter(({ placement }) => placement.star)
+      .map(({ placement: { x, y, disc }, look }) => {
+        const reach = lightReach(look.flare, look.blackHole);
+        return Math.hypot(x, y) + reach * drawnDisc(disc, scale, look);
+      }),
+  );
+  return Math.max(light, reach > 0 ? Math.min(reach, ctx.viewRadius) : ctx.viewRadius);
 }
 
 /**

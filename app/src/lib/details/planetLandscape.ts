@@ -1,4 +1,4 @@
-/** The Landscape field of a save body's page: the picture shown behind it in the planet view. */
+/** The landscapes a save body can take: the picture shown behind it in the planet view. */
 import type { PlanetLandscapeChoice } from "../../generated/PlanetLandscapeChoice";
 import { t, type MessageKey } from "../i18n";
 import type { Find } from "../read";
@@ -6,13 +6,10 @@ import type { Find } from "../read";
 /** The row that takes the body's own landscape off, back to its class's. */
 export const DEFAULT_LANDSCAPE = "";
 
-/** The Landscape field's hover text. */
-export const LANDSCAPE_TITLE: MessageKey = "details.landscape.title";
-
-/** The Landscape field's hover text while no game data lists the landscapes. */
+/** What stands in the list's place while no game data lists the landscapes. */
 export const LANDSCAPES_NEED_GAME_DATA: MessageKey = "details.landscape.needs_game_data";
 
-/** One landscape the field offers, and the texture key of its picture. */
+/** One landscape on offer, and the texture key of its picture. */
 export interface LandscapeRow {
   key: string;
   label: string;

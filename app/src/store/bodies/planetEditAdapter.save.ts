@@ -9,7 +9,6 @@ import * as ipc from "../../api/ipc";
 import { removalFlags } from "../../lib/details/bodiesEdit";
 import { classRule } from "../../lib/details/planetClass";
 import { PERMANENT } from "../../lib/details/planetEdits";
-import { DEFAULT_LANDSCAPE } from "../../lib/details/planetLandscape";
 import { heldModifiers, type ModifierRow } from "../../lib/details/planetPage";
 import { keptLineOp } from "../../lib/details/orbitLines";
 import { classForBodies } from "../../lib/details/starBody";
@@ -58,11 +57,6 @@ export const SAVE_BODY_OPS: BodyOps<SaveRowRefs> = {
     }
     if (ring !== undefined && ring !== current.ring) ops.push({ type: "SetBodyRing", body, ring });
     return ops.length === 0 ? null : oneStep(ops, msg("ops.changed_look", { body: name }));
-  },
-  setLandscape(body, key, current) {
-    const landscape = key === DEFAULT_LANDSCAPE ? null : key;
-    if (landscape === current) return null;
-    return { type: "SetBodyLandscape", body, landscape };
   },
   setKeptLine: keptLineOp,
   setStarType(body, planetClass, system, starClasses) {

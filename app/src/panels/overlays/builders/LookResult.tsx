@@ -100,6 +100,7 @@ export function LookResult({
   parts,
   value,
   picture,
+  note,
   onChange,
 }: {
   planet: LookPlanet;
@@ -107,6 +108,8 @@ export function LookResult({
   value: PlanetLook;
   /** A star's large picture, shown in place of a planet's. */
   picture?: ReactNode;
+  /** What the large picture leaves out. */
+  note?: ReactNode;
   onChange: (part: Partial<PlanetLook>) => void;
 }) {
   const t = useT();
@@ -127,6 +130,7 @@ export function LookResult({
       )}
       <div className="look-under">
         <span className="muted">{t("entity.look.in_system_view")}</span>
+        {note}
         {parts.ring && (
           <label title={t("entity.body_page.ring_hint")}>
             <input

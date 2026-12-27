@@ -31,22 +31,25 @@ export function modelLabel(find: Find<PlanetModelChoice> | null, current: string
   return find?.((m) => m.entity === current)?.label ?? modelWords(current);
 }
 
-/** Whether `view` is a star's class but a brown dwarf's, which takes a planet's models. */
-export function isOrdinaryStar(view: PlanetClassView | undefined): boolean {
-  return view?.star === true && view.draws_as_planet !== true;
+/**
+ * Whether a body of the class `view`, a `star` or not, takes a star's models: every star but a brown
+ * dwarf, one of a class the install lacks among them.
+ */
+export function takesStarModels(star: boolean, view: PlanetClassView | undefined): boolean {
+  return star && view?.draws_as_planet !== true;
 }
 
 /**
- * Those of `models` a body of the class `view` shows: a star's on a star, less its class's own,
- * which Default stands for, and a planet's on anything else, a brown dwarf among them.
+ * Those of `models` a body of the class `view` shows: a star's where `ofStar`, less its class's own,
+ * which Default stands for, else a planet's.
  */
 export function modelsFor(
   models: readonly PlanetModelChoice[],
   view: PlanetClassView | undefined,
+  ofStar: boolean,
 ): PlanetModelChoice[] {
-  const star = isOrdinaryStar(view);
   return models.filter(
-    (model) => (model.star === true) === star && !(star && model.entity === view?.star_model),
+    (model) => (model.star === true) === ofStar && !(ofStar && model.entity === view?.star_model),
   );
 }
 

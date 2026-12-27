@@ -528,6 +528,7 @@
   "entity.look.search_models": "Search models",
   "entity.look.search_landscapes": "Search landscapes",
   "entity.look.in_system_view": "In the system view",
+  "entity.look.rays_in_game": "This model's rays are only visible in the game.",
   "entity.look.on_planet_screen": "Landscape on the planet's screen",
   "entity.look.on_star_screen": "Landscape on the star's screen",
   "entity.look.no_picture": "No picture of this one",

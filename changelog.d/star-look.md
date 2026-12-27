@@ -8,6 +8,8 @@
 ### Changed
 
 - A star's landscape is chosen in the same window.
+- "Add a system" shows a system with one star and nothing else a little
+  smaller, so the star's light fits in the picture.
 
 ### Fixed
 

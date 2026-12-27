@@ -5,8 +5,15 @@ import type { SystemDetails } from "../../../generated/SystemDetails";
 import type { SystemNode } from "../../../generated/SystemNode";
 import type { PlanetLook } from "../../../lib/details/picker";
 import { classOfStarModel } from "../../../lib/details/planetModel";
+import type { StarFacts } from "../../../lib/details/starBody";
 import { bodyModelKey } from "../../../lib/megastructures/structures";
-import { drawnFrom, planetIconKeys, planetLook, type BodyLook } from "../../../map/system/look";
+import {
+  drawnFrom,
+  planetIconKeys,
+  planetLook,
+  showsStarModel,
+  type BodyLook,
+} from "../../../map/system/look";
 
 /** What a planet's pictures read of it besides its look: its class and what is its own. */
 export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "culture">;
@@ -58,15 +65,17 @@ export function modelThumb(
 
 /**
  * The small picture of a star of class `planetClass` with the star `model`, or its class's own
- * where that is null: the icon of the class the model is of. A model of no class has none.
+ * where that is null: the icon of the class the model is of. A model whose rays the large picture
+ * leaves out has none.
  */
 export function starThumb(
   planetClass: string,
   model: string | null,
-  classes: ReadonlyMap<string, PlanetClassView>,
+  facts: StarFacts,
 ): readonly string[] {
-  const view = model === null ? classes.get(planetClass) : classOfStarModel(model, classes);
-  return planetIconKeys(view).large;
+  if (model === null) return planetIconKeys(facts.planetClasses.get(planetClass)).large;
+  if (!showsStarModel(model, facts)) return [];
+  return planetIconKeys(classOfStarModel(model, facts.planetClasses)).large;
 }
 
 /**

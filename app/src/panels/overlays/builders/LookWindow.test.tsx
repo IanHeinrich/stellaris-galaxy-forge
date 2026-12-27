@@ -37,16 +37,12 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { type Entry, useInspectorStore } from "../../../store/inspectorStore";
 import { usePageStore } from "../../../store/pages/pageStore";
 import { usePlanetLookStore } from "../../../store/pickers/planetLookStore";
+import { armStarClasses } from "../../../store/storeFixture";
 import { drawnBy, drawnButton, drawnCheckbox, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { details, land, open, planet, resetStores, SYSTEM } from "../../inspector/inspectorFixture";
-import {
-  armStarClasses,
-  landPage,
-  STAR,
-  WORLD,
-} from "../../inspector/entity/bodies/bodyPageFixture";
+import { landPage, STAR, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
 import { modelThumb, planetPictures } from "./look";
 import { LookWindow } from "./LookWindow";
@@ -460,6 +456,7 @@ describe("a star's look window", () => {
   const STAR_MODELS = [
     { entity: "hole_entity", label: "Black Hole", classes: ["pc_black_hole"], star: true },
     { entity: "crisis_star_entity", label: "Crisis Star", classes: [], star: true },
+    { entity: "ringing_entity", label: "Ringing", classes: ["pc_ringing_star"], star: true },
   ];
   const starView = (key: string, over: Partial<PlanetClassView> = {}) => ({
     ...planetClassView(key, false),
@@ -473,13 +470,18 @@ describe("a star's look window", () => {
     planetClass: string,
     over: Partial<PlanetPage> = {},
   ): Promise<() => string> {
-    armStarClasses();
+    armStarClasses({
+      sc_a: ["pc_a_star"],
+      sc_black_hole: ["pc_black_hole"],
+      sc_ringing: ["pc_ringing_star"],
+    });
     useGameDataStore.setState({
       planetModels: ready([...MODELS, ...STAR_MODELS]),
       planetClasses: new Map([
         ["pc_a_star", starView("pc_a_star")],
         ["pc_t_star", starView("pc_t_star", { draws_as_planet: true })],
         ["pc_black_hole", starView("pc_black_hole", { star_model: "hole_entity" })],
+        ["pc_ringing_star", starView("pc_ringing_star", { star_model: "ringing_entity" })],
       ]),
       names: new Map([
         ["pc_a_star", "Class A Star"],
@@ -493,6 +495,7 @@ describe("a star's look window", () => {
         planets: [
           planet(STAR, "Alpha", {
             class: planetClass,
+            star_class: "sc_a",
             size: 30,
             entity_name: over.entity_name ?? undefined,
           }),
@@ -518,12 +521,13 @@ describe("a star's look window", () => {
     expect(html).toContain(
       "This only changes how it looks. Its class stays Class A Star and still sets its colour and light.",
     );
-    expect(models(html)).toEqual(["Default", "Black Hole", "Crisis Star"]);
+    expect(models(html)).toEqual(["Default", "Black Hole", "Crisis Star", "Ringing"]);
     const tile = (label: string) =>
       new RegExp(`<li [^>]*title="${label}".*?</li>`).exec(html)?.[0] ?? "";
     expect(tile("Default")).toContain('src="tex:sprite:GFX_pc_a_star"');
     expect(tile("Black Hole")).toContain('src="tex:sprite:GFX_pc_black_hole"');
     expect(tile("Crisis Star")).toContain("No picture of this one");
+    expect(tile("Ringing")).toContain("No picture of this one");
     expect(html).not.toContain('type="checkbox"');
     expect(html).toContain("Landscape on the star&#x27;s screen");
   });
@@ -555,7 +559,25 @@ describe("a star's look window", () => {
 
   it("leaves out the model a star's class has already", async () => {
     const draw = await openedStar("pc_black_hole");
-    expect(models(draw())).toEqual(["Default", "Crisis Star"]);
+    expect(models(draw())).toEqual(["Default", "Crisis Star", "Ringing"]);
+  });
+
+  it("offers a star whose class the install lacks the star models, and never the planets'", async () => {
+    const html = (await openedStar("pc_of_a_mod_off"))();
+    expect(models(html)).toEqual(["Default", "Black Hole", "Crisis Star", "Ringing"]);
+    expect(html).toContain("still sets its colour and light");
+  });
+
+  it.each([
+    ["pc_a_star", "Crisis Star", true],
+    ["pc_a_star", "Black Hole", false],
+    ["pc_a_star", "Ringing", true],
+    ["pc_a_star", null, false],
+    ["pc_ringing_star", null, true],
+  ])("says whether the picture of a %s with %s leaves rays out: %s", async (star, model, left) => {
+    const draw = await openedStar(star);
+    if (model !== null) choose(model);
+    expect(draw().includes("This model&#x27;s rays are only visible in the game.")).toBe(left);
   });
 
   it("names a model from elsewhere, and Default takes it off", async () => {

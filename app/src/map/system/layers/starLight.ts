@@ -343,8 +343,12 @@ export function flareParts(flare: StarFlare | null, lent = false): readonly Flar
   return lent ? STAR_FLARES[flare].filter((part) => part !== WASHED) : STAR_FLARES[flare];
 }
 
+/** A black hole's swirl, in disc diameters. */
+export const HOLE_ART_SCALE = 2.6;
+
 /** How far from its centre a star of `flare` is seen, with its art and its lights, in disc radii. */
-export function lightReach(flare: StarFlare | null): number {
+export function lightReach(flare: StarFlare | null, blackHole = false): number {
+  if (blackHole) return HOLE_ART_SCALE;
   return Math.max(
     STAR_ART[flare ?? "star"].scale,
     ...flareParts(flare).map(({ shape }) => shape.length),

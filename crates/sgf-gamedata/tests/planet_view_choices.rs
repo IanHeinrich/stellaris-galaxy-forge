@@ -465,6 +465,7 @@ fn install_star_models_are_those_that_show_on_a_star() {
     ] {
         assert!(stars.vanishes("pc_g_star", hiding), "{hiding}");
         assert!(!stars.vanishes("pc_t_star", hiding), "{hiding}");
+        assert!(!stars.vanishes("pc_of_a_mod_off", hiding), "{hiding}");
     }
     for shown in ["pulsar_entity", "m_star_class_star_entity", "from_a_mod"] {
         assert!(!stars.vanishes("pc_g_star", shown), "{shown}");

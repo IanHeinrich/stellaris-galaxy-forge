@@ -98,6 +98,23 @@ fn a_brown_dwarf_takes_a_planets_model() {
     assert_eq!(model(&session, 1392).as_deref(), Some(PARADISE));
 }
 
+/// With no install nothing says which models hide a star, so none is refused, and neither is
+/// one on a star of a class the install lacks.
+#[test]
+fn a_star_not_known_to_vanish_takes_any_model() {
+    let lacks_its_class = StarClasses {
+        ordinary: ["pc_a_star".to_owned()].into(),
+        ..hides_g_stars()
+    };
+    for facts in [StarClasses::default(), lacks_its_class] {
+        let mut session = open_4_5();
+        session.set_star_classes(facts);
+        let given = session.apply(set(584, Some(PARADISE)));
+        given.expect("give the star a planet's model");
+        assert_eq!(model(&session, 584).as_deref(), Some(PARADISE));
+    }
+}
+
 /// Planet 3318 holds Previously Terraformed from its initializer, with bit 2: the model is
 /// rewritten in place and the bit stays.
 #[test]
