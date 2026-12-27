@@ -184,7 +184,6 @@ export function nameActions(
           // What shows these names is drawn again without them, which asks for them again. A second
           // failure changes nothing it shows, so it isn't.
           if (keys.some((key) => !before?.has(key))) set({ names: new Map(get().names) });
-          return;
         }
       }
     },

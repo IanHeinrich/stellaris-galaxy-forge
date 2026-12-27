@@ -74,6 +74,18 @@ describe("a name whose text couldn't be read", () => {
     await until(() => expect(seen).toEqual(["", "fleet #12", "PLANET_NAME_FORMAT (english)"]));
     stop();
   });
+
+  it("doesn't keep the names asked for after it from being read", async () => {
+    const names = Array.from({ length: 501 }, (_, n) => ({
+      key: `EMPIRE_${n}`,
+      literal: false,
+      variables: [],
+    }));
+    mockedIpc.resolveNames.mockRejectedValueOnce(new Error("too many"));
+    await data().resolveNames(names);
+    expect(data().names.has("EMPIRE_0")).toBe(false);
+    expect(data().names.get(templateKey(names[500]))).toBe("EMPIRE_500 (english)");
+  });
 });
 
 describe("the names shown while the game data is read again", () => {
