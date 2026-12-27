@@ -15,15 +15,15 @@ use crate::format::save::read::megastructures::check_planet;
 use crate::format::save::read::planet_entry::{
     body_is_star, named_entity, named_planet, planet_kept, refused_on,
 };
-use crate::format::save::system_spec::{BodyKind, BodySpec};
+use crate::format::save::spec_checks::check_body;
+use crate::format::save::system_spec::body_spec;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::bodies::orbital_lines::remove_lines;
 use crate::format::save::write::bodies::planet_entry::{list_moon, unlist_moon};
-use crate::format::save::write::bodies::planet_modifier;
 use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{list_planets, unlist_planets};
 use crate::format::save::write::map::add_system::{
-    self, MOON_NAME, NUMERAL_VAR, PARENT_VAR, PLANET_NAME, check_body, satellite_name, write_body,
+    self, NUMERAL_VAR, PARENT_VAR, satellite_name, write_body,
 };
 use crate::format::save::write::map::added_contents::free_added_bodies;
 use crate::format::save::write::map::remove_system::return_asteroid_names_of;
@@ -33,16 +33,13 @@ use crate::format::save::{planet_entity, planet_system};
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_placement;
-use crate::ops::rules::check_name;
-use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{BodyWord, named, named_as, with_parts};
-use crate::ops::{
-    BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, OpError, Plan, Subject,
-};
+use crate::ops::{BodyNaming, MoonSpec, NewBody, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, normalised, point, reach};
-use crate::projections::name::{NameTemplate, NameVariable};
-use crate::projections::name::{format, letter, literal};
+use crate::projections::name::{
+    MOON_NAME, NameTemplate, NameVariable, PLANET_NAME, format, letter, literal,
+};
 use crate::projections::read;
 use crate::session::Session;
 use crate::views::OrbitPlacement;
@@ -92,7 +89,7 @@ pub(crate) fn plan_add(
             let pick = asteroid_name(s, system);
             (pick.name.clone(), Some(pick))
         }
-        BodyNaming::Named(given) => (written_name(&given.name), None),
+        BodyNaming::Named(given) => (given.name.written(), None),
         BodyNaming::Numbered => (numbered(s, system, &stored, spec.moon_of)?, None),
     };
 
@@ -132,7 +129,7 @@ pub(crate) fn plan_add(
         let moon_angle = normalised(moon.at.angle);
         let moon_at = point((x, y), moon.at.radius, moon_angle);
         let moon_name = match &moon.spec.name {
-            Some(given) => written_name(&given.name),
+            Some(given) => given.name.written(),
             None => {
                 letters += 1;
                 satellite_name(&name, false, letters)
@@ -237,19 +234,16 @@ fn write_new(
     slot: Slot,
     tables: &mut Tables<'_>,
 ) -> Result<(), OpError> {
-    let (timed, features) = modifier_lines(&new.spec.modifiers);
     let spec = body_spec(new.spec, new.orbit, new.angle);
     let body = add_system::Body {
         spec: &spec,
         star: false,
         name: new.name,
-        fixed_name: spec.name.is_some(),
+        fixed_name: spec.name.as_ref().is_some_and(|given| given.fixed),
         x: new.at.0,
         y: new.at.1,
         moon_of: new.moon_of.map(Orbiting::Planet),
         moons: new.moons.clone(),
-        timed,
-        features,
     };
     write_body(
         plan,
@@ -260,65 +254,6 @@ fn write_new(
         tables.planets,
         tables.deposits.as_deref_mut(),
     )
-}
-
-/// A body's `timed_modifier` items as (modifier, days), and its `planet_modifier` lines.
-type ModifierLines<'a> = (Vec<(&'a str, i32)>, Vec<&'a str>);
-
-/// The `timed_modifier` items and `planet_modifier` lines a body is written with.
-fn modifier_lines(modifiers: &[NewModifier]) -> ModifierLines<'_> {
-    let timed = modifiers
-        .iter()
-        .flat_map(|m| m.days.iter().map(|&days| (m.modifier.as_str(), days)))
-        .collect();
-    let features = modifiers
-        .iter()
-        .filter_map(|m| m.feature.as_deref())
-        .collect();
-    (timed, features)
-}
-
-/// Refuse body modifiers that list a modifier with days, or a feature, twice.
-fn check_listed_once(modifiers: &[NewModifier]) -> Result<(), OpError> {
-    let timed: Vec<&str> = modifiers
-        .iter()
-        .filter(|m| !m.days.is_empty())
-        .map(|m| m.modifier.as_str())
-        .collect();
-    listed_once("errors.what.modifier", &timed, |m| (*m).to_owned())?;
-    let features: Vec<&str> = modifiers
-        .iter()
-        .filter_map(|m| m.feature.as_deref())
-        .collect();
-    listed_once("errors.what.planet_feature", &features, |f| (*f).to_owned())
-}
-
-/// What the add-system writer takes of `spec`, standing at `orbit` and `angle`. A fixed name
-/// takes the fixed-name bit when the spec says so.
-fn body_spec(spec: &NewBody, orbit: f64, angle: f64) -> BodySpec {
-    BodySpec {
-        class: spec.class.clone(),
-        size: spec.size,
-        orbit,
-        angle,
-        entity: spec.entity.unwrap_or(0),
-        deposits: spec.deposits.clone(),
-        entity_name: spec.entity_name.clone(),
-        picture: spec.picture.clone(),
-        ring: spec.ring,
-        kind: match spec.naming {
-            BodyNaming::Asteroid => BodyKind::Asteroid,
-            _ => BodyKind::Planet,
-        },
-        name: match &spec.naming {
-            BodyNaming::Named(GivenName {
-                name: BodyName::Typed(name) | BodyName::Fixed(name),
-                fixed: true,
-            }) => Some(name.clone()),
-            _ => None,
-        },
-        ..BodySpec::default()
-    }
 }
 
 /// A moon's spec as the body the add writes for it, about its planet.
@@ -336,16 +271,6 @@ fn moon_body(moon: &MoonSpec) -> NewBody {
         picture: moon.picture.clone(),
         modifiers: moon.modifiers.clone(),
         ..NewBody::default()
-    }
-}
-
-fn written_name(name: &BodyName) -> NameTemplate {
-    match name {
-        BodyName::Typed(typed) => NameTemplate {
-            literal: true,
-            ..NameTemplate::plain(typed)
-        },
-        BodyName::Fixed(key) => NameTemplate::plain(key),
     }
 }
 
@@ -410,7 +335,7 @@ fn name_of(s: &Session, id: u32) -> Result<NameTemplate, OpError> {
 /// Refuse a spec whose body or moons [`check_body`] refuses, or whose moons break the rules
 /// `AddBody` states.
 fn check_spec(spec: &NewBody) -> Result<(), OpError> {
-    check_one(spec)?;
+    check_body(&body_spec(spec, 0.0, 0.0))?;
     if spec.naming == BodyNaming::Asteroid {
         if !spec.moons.is_empty() {
             return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
@@ -428,30 +353,9 @@ fn check_spec(spec: &NewBody) -> Result<(), OpError> {
         }
     }
     for moon in &spec.moons {
-        check_one(&moon_body(&moon.spec))?;
+        check_body(&body_spec(&moon_body(&moon.spec), 0.0, 0.0))?;
     }
     Ok(())
-}
-
-/// One body of a spec, its moons aside: what [`check_body`] refuses, its name and its
-/// modifiers.
-fn check_one(spec: &NewBody) -> Result<(), OpError> {
-    check_body(&body_spec(spec, 0.0, 0.0))?;
-    if let BodyNaming::Named(GivenName {
-        name: BodyName::Typed(name) | BodyName::Fixed(name),
-        ..
-    }) = &spec.naming
-    {
-        check_name(name)?;
-    }
-    for modifier in &spec.modifiers {
-        planet_modifier::check_new(
-            &modifier.modifier,
-            &modifier.days,
-            modifier.feature.as_deref(),
-        )?;
-    }
-    check_listed_once(&spec.modifiers)
 }
 
 /// Body `parent` of the system, refused as a moon's parent when it is a star, a moon or an

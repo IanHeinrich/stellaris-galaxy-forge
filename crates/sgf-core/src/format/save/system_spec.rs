@@ -4,7 +4,8 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ops::NewRingWorld;
+use crate::ops::{BodyNaming, GivenName, NewBody, NewModifier, NewRingWorld};
+use crate::projections::name::star_name_key;
 
 /// One star system to add to a save.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
@@ -13,6 +14,11 @@ use crate::ops::NewRingWorld;
 pub struct SystemSpec {
     /// The system's name key, which its star and planets are named after.
     pub name: String,
+    /// `name` is a name as typed, written `literal=yes` in the system's own name and in every
+    /// name made from it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub literal: bool,
     pub x: f64,
     pub y: f64,
     /// `sc_g`, `sc_m`, …
@@ -54,11 +60,44 @@ pub enum PrimaryName {
     /// of their own (see [`crate::projections::name::star_name_keys`]).
     #[default]
     Lettered,
-    /// The system's name key itself, as the game names a star its layout writes as a class
+    /// The system's name itself, as the game names a star its layout writes as a class
     /// (`class = pc_m_star`).
     System,
-    /// A fixed name key, `NAME_Alpha_Centauri_A`, written with the fixed-name bit.
-    Fixed(String),
+    /// A name of its own: a fixed one, `NAME_Alpha_Centauri_A`, or one as typed.
+    Named(GivenName),
+}
+
+/// Which of the stars its system letters a star is: the `k`th of `n`, as the
+/// `STAR_NAME_k_OF_n` it is named with says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub struct StarLetter {
+    pub k: u32,
+    pub n: u32,
+}
+
+impl StarLetter {
+    /// The most stars a letter counts.
+    const MOST: u32 = 99;
+
+    /// The letter the name key `key` gives, when a spec can hold it.
+    pub(crate) fn parse(key: &str) -> Option<Self> {
+        let (k, n) = key.strip_prefix("STAR_NAME_")?.split_once("_OF_")?;
+        let letter = Self {
+            k: k.parse().ok()?,
+            n: n.parse().ok()?,
+        };
+        (letter.counts() && letter.key() == key).then_some(letter)
+    }
+
+    pub(crate) fn key(self) -> String {
+        star_name_key(self.k, self.n)
+    }
+
+    pub(crate) fn counts(self) -> bool {
+        (1..=self.n).contains(&self.k) && self.n <= Self::MOST
+    }
 }
 
 /// What a body of a spec is, which decides how it is named and what orbits it.
@@ -100,7 +139,7 @@ pub struct BodySpec {
     /// Deposit keys, `d_energy_5`, …
     #[serde(default)]
     pub deposits: Vec<String>,
-    /// What orbits it, in this order, numbered but for those with a fixed name: a planet's
+    /// What orbits it, in this order, numbered but for those with a name of their own: a planet's
     /// moons lettered a, b, …, a star's planets numbered I, II, …. A moon has none, and a
     /// star orbits only the centre or, as a moon, a planet about it.
     #[serde(default)]
@@ -109,10 +148,18 @@ pub struct BodySpec {
     #[serde(default, skip_serializing_if = "BodyKind::is_planet")]
     #[ts(as = "Option<BodyKind>", optional)]
     pub kind: BodyKind,
-    /// A fixed name key, `NAME_Vermilion`, written as it is and left out of the numbering.
+    /// A name of its own, `NAME_Vermilion`, written as it is. A fixed one is left out of the
+    /// numbering; any other was given in place of a numeral or letter, which no other body takes.
     /// Its moons are lettered after it.
     #[serde(default)]
-    pub name: Option<String>,
+    pub name: Option<GivenName>,
+    /// The letter a star without a name of its own is written with, the system's own when
+    /// [`SystemSpec::star_name`] letters it or one about the centre. `None` letters it among the
+    /// spec's stars; only `keep_system` fills it, because a star keeps its letter when another
+    /// is renamed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub star_letter: Option<StarLetter>,
     /// The model the game draws in place of the class's own,
     /// `previously_terraformed_planet_entity`, ….
     #[serde(default)]
@@ -126,9 +173,10 @@ pub struct BodySpec {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub prevent_anomaly: bool,
-    /// Planet modifiers that never expire, `terraforming_candidate`, ….
+    /// Its timed modifiers and planet features, each held to the rules of
+    /// [`crate::ops::Op::AddBodyModifier`].
     #[serde(default)]
-    pub modifiers: Vec<String>,
+    pub modifiers: Vec<NewModifier>,
     /// Drawn with a ring around it.
     #[serde(default)]
     pub ring: bool,
@@ -136,6 +184,31 @@ pub struct BodySpec {
     /// one, as it dates the star flags.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flags: Vec<String>,
+}
+
+/// What the add-system writer takes of `spec`, standing at `orbit` and `angle`.
+pub(crate) fn body_spec(spec: &NewBody, orbit: f64, angle: f64) -> BodySpec {
+    BodySpec {
+        class: spec.class.clone(),
+        size: spec.size,
+        orbit,
+        angle,
+        entity: spec.entity.unwrap_or(0),
+        deposits: spec.deposits.clone(),
+        entity_name: spec.entity_name.clone(),
+        picture: spec.picture.clone(),
+        ring: spec.ring,
+        kind: match spec.naming {
+            BodyNaming::Asteroid => BodyKind::Asteroid,
+            _ => BodyKind::Planet,
+        },
+        name: match &spec.naming {
+            BodyNaming::Named(given) => Some(given.clone()),
+            BodyNaming::Numbered | BodyNaming::Asteroid => None,
+        },
+        modifiers: spec.modifiers.clone(),
+        ..BodySpec::default()
+    }
 }
 
 /// Where `body` stands: its orbit from (x, y), at its angle in degrees.

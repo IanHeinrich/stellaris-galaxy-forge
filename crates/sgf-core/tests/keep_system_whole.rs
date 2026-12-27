@@ -1,0 +1,375 @@
+//! Every system of a save kept and added back to it, on the 4.4, the late 4.5 and the late 4.6
+//! sample: each copied body's entry against the entry it was read from, what a copy lacks, a copy
+//! kept again, and undo.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::iter;
+use std::mem::take;
+
+use sgf_core::ops::{BULK_ADD_CAP, BodySpec};
+use sgf_core::projections::geometry::STORED_ORBIT_SLACK;
+use sgf_core::saved_system::{FORMAT, Kept, KeptSystem, LeftKind, SavedSystem};
+use sgf_core::session::Session;
+
+use crate::common;
+use common::kept::{
+    Entry, FIXED_NAME, MOON, PREVENT_ANOMALY, RING, add_op, bodies, entry, keep, left, system_lines,
+};
+use common::{SAMPLE, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, free_spots, holds};
+
+/// The keys an entry has and its copy lacks, in each of the three samples.
+const NOT_CARRIED: &[&str] = &[
+    // Who lives on it, and what they hold there.
+    "colony",
+    "colonize_date",
+    "owner",
+    "original_owner",
+    "controller",
+    "orbital_defence",
+    "shipclass_orbital_station",
+    // Who surveyed it.
+    "surveyed_by",
+    // The game makes a body its own when it loads.
+    "build_queue",
+    // What its layout and the save's events left on it.
+    "anomaly",
+    "flags",
+    "save_on_death",
+    // The sky its layout gives it, as Sol's does its planets.
+    "atmosphere_color",
+    "atmosphere_intensity",
+    "atmosphere_width",
+    // Bits of play alone. The ring, moon, fixed name and prevent anomaly bits are compared.
+    "binary_flags",
+];
+
+/// How a copy may differ from its original in one sample.
+struct Expected {
+    path: &'static str,
+    /// How many bodies are written with the distance to their point as their orbit, because the
+    /// orbit the save stores is more than [`STORED_ORBIT_SLACK`] off it.
+    drawn: usize,
+    /// How many more have it as their orbit because the stored one, though that near, gives other
+    /// coordinates.
+    rounded: usize,
+    /// The bodies whose bits differ, with the bits.
+    bits: &'static [(u32, u32)],
+    /// The bodies with another numeral or letter than their original's.
+    renumbered: &'static [&'static [u32]],
+    /// How many more are numbered after what their parent is called now, where the save still has
+    /// what it was called when they were named.
+    parent_renamed: usize,
+    /// How many systems have an inner and outer radius more than 2 from the original's. The add
+    /// works them out from where its bodies stand, and the game from orbits up to 2 off that; past
+    /// it, the original was sized for more than the copy holds.
+    radii: usize,
+    /// The bodies no copy has, by what they are left out as.
+    left: [(LeftKind, u32); 3],
+    /// The keys its copies lack besides [`NOT_CARRIED`].
+    lacks: &'static [&'static str],
+}
+
+fn sorted(entry: &Entry) -> BTreeSet<&str> {
+    entry.features.iter().map(String::as_str).collect()
+}
+
+/// Take the orbit and angle of every body off `system`, in its order.
+fn orbits(system: &mut KeptSystem) -> Vec<(f64, f64)> {
+    fn of(body: &mut BodySpec, orbits: &mut Vec<(f64, f64)>) {
+        orbits.push((take(&mut body.orbit), take(&mut body.angle)));
+        body.moons.iter_mut().for_each(|moon| of(moon, orbits));
+    }
+    let mut orbits = Vec::new();
+    let bodies = iter::once(&mut system.star).chain(&mut system.planets);
+    bodies.for_each(|body| of(body, &mut orbits));
+    orbits
+}
+
+/// Whether both put a body on one point, but for the rounding of what the save holds.
+fn meet(&(a, at_a): &(f64, f64), &(b, at_b): &(f64, f64)) -> bool {
+    let point = |orbit: f64, angle: f64| {
+        let (sin, cos) = angle.to_radians().sin_cos();
+        (orbit * cos, orbit * sin)
+    };
+    let (a, b) = (point(a, at_a), point(b, at_b));
+    (a.0 - b.0).hypot(a.1 - b.1) < 1e-4
+}
+
+fn every_system_is_kept_and_added_back(expected: &Expected) {
+    let mut session = Session::open(expected.path).expect("open the sample");
+    let opened: Vec<u32> = session.graph().systems.keys().copied().collect();
+    let kept: Vec<(u32, Kept)> = opened.iter().map(|&id| (id, keep(&session, id))).collect();
+    let spots = free_spots(&session, kept.len(), 8.0);
+
+    let mut copies = Vec::new();
+    for batch in kept
+        .iter()
+        .zip(spots)
+        .collect::<Vec<_>>()
+        .chunks(BULK_ADD_CAP)
+    {
+        let specs = batch
+            .iter()
+            .map(|((_, kept), at)| kept.system.clone().into_spec(*at, false));
+        let op = add_op(&session, specs.collect()).expect("an op");
+        copies.extend(session.apply(op).expect("the adds").created.systems);
+    }
+
+    let (mut drawn, mut rounded) = (0, 0);
+    let mut bits = Vec::new();
+    let mut renumbered = Vec::new();
+    let (mut parent_renamed, mut radii) = (0, 0);
+    let mut lacks = BTreeSet::new();
+    let mut missing: BTreeMap<LeftKind, u32> = BTreeMap::new();
+    for ((id, kept), &copy) in kept.iter().zip(&copies) {
+        for kind in [LeftKind::RingSection, LeftKind::Habitat, LeftKind::Body] {
+            *missing.entry(kind).or_default() += left(kept, kind);
+        }
+        let mut originals: Vec<(u32, Entry)> = bodies(&session, *id)
+            .into_iter()
+            .map(|body| (body, entry(&session, body)))
+            .collect();
+        let lines = ["name", "star_class", "initializer", "asteroid_belts"];
+        assert_eq!(
+            system_lines(&session, *id, lines),
+            system_lines(&session, copy, lines),
+            "system {id}"
+        );
+        let [held, written] = [*id, copy].map(|system| {
+            system_lines(&session, system, ["inner_radius", "outer_radius"])
+                .map(|(_, radius)| radius.expect("a radius").parse::<f64>().expect("a number"))
+        });
+        let apart = [0, 1].map(|i| (held[i] - written[i]).abs());
+        assert!((apart[0] - apart[1]).abs() < 1e-3, "system {id}: {apart:?}");
+        radii += usize::from(apart[0] > 2.0);
+        // The copy of each original, and what each copy orbits beside what its original does.
+        let mut copy_of: HashMap<u32, u32> = HashMap::new();
+        let mut parents = Vec::new();
+        for body in bodies(&session, copy) {
+            let written = entry(&session, body);
+            let at = originals
+                .iter()
+                .position(|(_, held)| {
+                    (&held.class, &held.size, &held.at)
+                        == (&written.class, &written.size, &written.at)
+                })
+                .unwrap_or_else(|| panic!("system {id}: no original of {written:?}"));
+            let (original, held) = originals.remove(at);
+            assert_eq!(held.entity, written.entity, "{original}");
+            assert_eq!(held.entity_name, written.entity_name, "{original}");
+            assert_eq!(held.picture, written.picture, "{original}");
+            assert_eq!(held.deposits, written.deposits, "{original}");
+            // A spec pairs a feature with the modifier it names, which can reorder the lines.
+            assert_eq!(sorted(&held), sorted(&written), "{original}");
+            assert_eq!(held.timed, written.timed, "{original}");
+            copy_of.insert(original, body);
+            parents.push((original, held.moon_of, written.moon_of));
+            // The add takes an asteroid's name out of the save's pool.
+            if held.name_key != "ASTEROID_NAME_FORMAT" && held.name != written.name {
+                assert!(
+                    held.numeral.is_some() && written.numeral.is_some(),
+                    "{original}: {} is now {}",
+                    held.name,
+                    written.name
+                );
+                match (&held.name_key, &held.numeral) == (&written.name_key, &written.numeral) {
+                    true => parent_renamed += 1,
+                    false => renumbered.push(original),
+                }
+            }
+            let number = |orbit: &str| orbit.parse::<f64>().expect("a number");
+            let apart = (number(&held.orbit) - number(&written.orbit)).abs();
+            drawn += usize::from(apart > STORED_ORBIT_SLACK);
+            rounded += usize::from(apart > 0.0 && apart <= STORED_ORBIT_SLACK);
+            let compared = RING | MOON | FIXED_NAME | PREVENT_ANOMALY;
+            let differ = (held.flags ^ written.flags) & compared;
+            if differ != 0 {
+                bits.push((original, differ));
+            }
+            lacks.extend(held.keys.difference(&written.keys).cloned());
+        }
+        for (original, held, written) in parents {
+            // A parent the system does not list is one the save no longer has.
+            let expected = held.and_then(|parent| copy_of.get(&parent).copied());
+            assert_eq!(written, expected, "what the copy of {original} orbits");
+        }
+        let left_out: u32 = kept
+            .left
+            .iter()
+            .filter(|l| {
+                matches!(
+                    l.kind,
+                    LeftKind::RingSection | LeftKind::Habitat | LeftKind::Body
+                )
+            })
+            .map(|l| l.count)
+            .sum();
+        assert_eq!(originals.len() as u32, left_out, "system {id}");
+
+        let file = SavedSystem {
+            format: FORMAT,
+            app: String::new(),
+            game: String::new(),
+            saved: String::new(),
+            mods: BTreeMap::new(),
+            system: kept.system.clone(),
+        };
+        let read = SavedSystem::from_json(file.to_json().as_bytes());
+        assert_eq!(read.as_ref(), Ok(&file), "system {id}");
+
+        let again = keep(&session, copy);
+        assert_eq!(again.left, [], "system {id}");
+        let (mut again, mut first) = (again.system, kept.system.clone());
+        let (points, held) = (orbits(&mut again), orbits(&mut first));
+        assert_eq!(again, first, "system {id}");
+        let stand = points.iter().zip(&held).all(|(a, b)| meet(a, b));
+        assert!(stand, "system {id}: {points:?} {held:?}");
+    }
+    assert_eq!(drawn, expected.drawn, "{}: drawn", expected.path);
+    assert_eq!(rounded, expected.rounded, "{}: rounded", expected.path);
+    bits.sort_unstable();
+    let mut known = expected.bits.to_vec();
+    known.sort_unstable();
+    assert_eq!(bits, known, "{}: bits", expected.path);
+    renumbered.sort_unstable();
+    let mut known = expected.renumbered.concat();
+    known.sort_unstable();
+    assert_eq!(
+        (renumbered, parent_renamed, radii),
+        (known, expected.parent_renamed, expected.radii),
+        "{}: names and radii",
+        expected.path
+    );
+    assert_eq!(missing, BTreeMap::from(expected.left), "{}", expected.path);
+    let lacks: BTreeSet<&str> = lacks.iter().map(String::as_str).collect();
+    let listed: BTreeSet<&str> = NOT_CARRIED.iter().chain(expected.lacks).copied().collect();
+    assert_eq!(lacks, listed, "{}", expected.path);
+
+    while session.undo().expect("undo").is_some() {}
+    assert!(holds(&session, session.doc().original()), "undone");
+}
+
+#[test]
+fn every_system_of_the_4_4_sample() {
+    every_system_is_kept_and_added_back(&Expected {
+        path: SAMPLE,
+        drawn: 5937,
+        rounded: 1717,
+        bits: &[],
+        renumbered: &[
+            // The first planet of an empire's start has a fixed name and took a numeral all the
+            // same, and here the moons are lettered from one planet on to the next.
+            &[
+                149, 150, 151, 155, 158, 162, 163, 164, 165, 168, 169, 170, 171, 172, 173,
+            ],
+            // Another planet with a fixed name that took the first numeral.
+            &[1400, 1401, 1402],
+        ],
+        parent_renamed: 10,
+        radii: 81,
+        left: [
+            (LeftKind::RingSection, 22),
+            (LeftKind::Habitat, 0),
+            (LeftKind::Body, 0),
+        ],
+        lacks: &[
+            // The megastructure on it.
+            "megastructure",
+            // An event waiting on it.
+            "delayed_event",
+        ],
+    });
+}
+
+#[test]
+fn every_system_of_the_late_4_5_sample() {
+    every_system_is_kept_and_added_back(&Expected {
+        path: SAMPLE_4_5_LATE,
+        drawn: 4410,
+        rounded: 1297,
+        bits: &[
+            // A moon the save has without the bit.
+            (1268, MOON),
+        ],
+        renumbered: &[
+            // As in the 4.4 sample: an empire's start, and the letters of its moons.
+            &[29, 30, 31, 32, 44],
+            // The planets of a hive's three stars, lettered as moons.
+            &[547, 549, 550, 554, 556, 557, 561, 563, 564],
+            // Past a planet that had a fixed name until a colony gave it another without the bit.
+            &[522, 525, 1221, 1228],
+        ],
+        parent_renamed: 42,
+        radii: 25,
+        left: [
+            (LeftKind::RingSection, 14),
+            (LeftKind::Habitat, 29),
+            (LeftKind::Body, 18),
+        ],
+        lacks: &[
+            // The megastructure on it.
+            "megastructure",
+            // Its moons were all habitats.
+            "moons",
+            // An event waiting on it.
+            "delayed_event",
+            // What the save's events counted on it.
+            "variables",
+            // Who terraformed it, and the class it is still drawn as.
+            "terraformed_by",
+            "entity_planet_class",
+            // A war over it.
+            "ground_support_stance",
+            "orbital_bombardment_damage_armies",
+            "orbital_bombardment_damage_pops",
+            "orbital_devastation",
+        ],
+    });
+}
+
+#[test]
+fn every_system_of_the_late_4_6_sample() {
+    every_system_is_kept_and_added_back(&Expected {
+        path: SAMPLE_4_6_LATE,
+        drawn: 4155,
+        rounded: 1270,
+        bits: &[
+            // Moons whose planet the save no longer has, which stand about the centre.
+            (58, MOON),
+            (59, MOON),
+            (5895, MOON),
+            (5897, MOON),
+            (5899, MOON),
+            (5901, MOON),
+            // A moon of the planet at the centre, which the add writes as a star's planet.
+            (5893, MOON),
+        ],
+        renumbered: &[
+            // As in the 4.4 sample. This start numbers the planets of its three stars in one run,
+            // and names them as planets of the centre.
+            &[109, 110, 112, 113, 114, 115, 118, 119],
+            // Past a planet that had a fixed name until a colony gave it another without the bit.
+            &[941, 948],
+            // The save lacks the planet with the numeral before.
+            &[1568, 1569, 1571],
+        ],
+        parent_renamed: 16,
+        radii: 53,
+        left: [
+            (LeftKind::RingSection, 14),
+            (LeftKind::Habitat, 0),
+            (LeftKind::Body, 0),
+        ],
+        lacks: &[
+            // The megastructure on it.
+            "megastructures",
+            // The planet the save no longer has.
+            "moon_of",
+            // What the save's events counted on it.
+            "variables",
+            // Who terraformed it, and the class it is still drawn as.
+            "terraformed_by",
+            "entity_planet_class",
+        ],
+    });
+}

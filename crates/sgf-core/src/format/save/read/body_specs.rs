@@ -14,6 +14,10 @@ use crate::format::save::read::planet_entry::{
 };
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::ops::rules::modifiers::{
+    MAX_MODIFIER_COPIES, check_days, check_modifier, check_multiplier,
+};
+use crate::ops::rules::{Form, check_text};
 use crate::ops::{
     BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, NewMoon, OpError, StarEdit,
 };
@@ -97,7 +101,7 @@ fn parents(s: &Session, planet: u32) -> Vec<u32> {
 
 /// How a spec names a body named `name`: `None` for a name built from variables, which the
 /// add numbers again.
-fn body_name(name: NameTemplate) -> Option<BodyName> {
+pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
     if !name.variables.is_empty() {
         return None;
     }
@@ -168,21 +172,38 @@ fn deposit_kind(doc: &Document, id: u32) -> Option<String> {
     read::scalar(&deposit.node, keys::TYPE, deposit.src).map(str::to_owned)
 }
 
+/// The modifier, days and multiplier of a `timed_modifier` item an add can write.
+fn timed_item(item: &Node, src: &[u8]) -> Option<(String, i32, Option<f64>)> {
+    let modifier = read::text(item, keys::MODIFIER, src);
+    let days: i32 = read::text(item, keys::DAYS, src).parse().ok()?;
+    let multiplier: Option<f64> = match read::scalar(item, keys::MULTIPLIER, src) {
+        Some(multiplier) => Some(multiplier.parse().ok()?),
+        None => None,
+    };
+    check_modifier(&modifier).ok()?;
+    check_days(days.into()).ok()?;
+    multiplier.map_or(Ok(()), check_multiplier).ok()?;
+    Some((modifier, days, multiplier))
+}
+
 /// The modifiers and features of planet `node`, as a [`NewBody`] writes them back: a feature
 /// pairs with the modifier its name holds after `pm_`, as the game names them, when the
-/// planet has that; the others stand alone. An item whose days are not a number is left out.
+/// planet has that; the others stand alone. What an add refuses is left out: an item it can't
+/// write, one past the most copies of a modifier it takes, and a feature's second line.
 pub(crate) fn read_all(node: &Node, src: &[u8]) -> Vec<NewModifier> {
     let mut modifiers: Vec<NewModifier> = Vec::new();
     for item in read::timed_items(node, src) {
-        let modifier = read::text(item, keys::MODIFIER, src);
-        let Ok(days) = read::text(item, keys::DAYS, src).parse() else {
+        let Some((modifier, days, multiplier)) = timed_item(item, src) else {
             continue;
         };
-        match modifiers.iter_mut().find(|m| m.modifier == modifier) {
-            Some(held) => held.days.push(days),
+        let same = |m: &&mut NewModifier| m.modifier == modifier && m.multiplier == multiplier;
+        match modifiers.iter_mut().find(same) {
+            Some(held) if held.days.len() < MAX_MODIFIER_COPIES as usize => held.days.push(days),
+            Some(_) => {}
             None => modifiers.push(NewModifier {
                 modifier,
                 days: vec![days],
+                multiplier,
                 feature: None,
             }),
         }
@@ -191,7 +212,12 @@ pub(crate) fn read_all(node: &Node, src: &[u8]) -> Vec<NewModifier> {
         .find_all(keys::PLANET_MODIFIER, src)
         .filter_map(|line| line.scalar_str(src));
     for feature in features {
-        let named = feature.strip_prefix("pm_").unwrap_or(feature);
+        let refused = check_text("errors.what.planet_feature", feature, Form::Bare).is_err();
+        if refused || (modifiers.iter()).any(|m| m.feature.as_deref() == Some(feature)) {
+            continue;
+        }
+        let named = feature.strip_prefix("pm_").filter(|m| !m.is_empty());
+        let named = named.unwrap_or(feature);
         match modifiers
             .iter_mut()
             .find(|m| m.modifier == named && m.feature.is_none())
@@ -200,6 +226,7 @@ pub(crate) fn read_all(node: &Node, src: &[u8]) -> Vec<NewModifier> {
             None => modifiers.push(NewModifier {
                 modifier: named.to_owned(),
                 days: Vec::new(),
+                multiplier: None,
                 feature: Some(feature.to_owned()),
             }),
         }

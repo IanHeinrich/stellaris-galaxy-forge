@@ -8,14 +8,13 @@
 
 use std::collections::BTreeSet;
 
-use crate::cst::Node;
 use crate::entity::views::EntityKind;
 use crate::format::save::marks::HabitatMarks;
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::flags::stands;
 use crate::format::save::read::megastructures::{self, HAS_ORBITAL, Tied, rows_on, takes_orbital};
-use crate::format::save::read::planet_entry::body_is_star;
+use crate::format::save::read::planet_entry::{body_is_star, is_habitat};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit};
@@ -30,7 +29,6 @@ use crate::format::save::write::shared::{
 };
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
-use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{BodyWord, Form, check_text, named, named_as, with_parts};
 use crate::ops::{
@@ -46,9 +44,6 @@ pub const HABITAT: &str = "habitat";
 
 /// The system flag the game sets when a habitat is built there.
 pub const HAS_HABITAT: &str = "has_habitat";
-
-/// The class of a habitat.
-const PC_HABITAT: &str = "pc_habitat";
 
 /// The types `spawn_orbital_effect` spawns, one of which a restored complex leaves.
 pub const ORBITAL_TYPES: [&str; 2] = ["habitat_major_orbital", "habitat_minor_orbital"];
@@ -239,11 +234,6 @@ fn farthest(mut taken: Vec<f64>) -> Option<f64> {
         .map(|(&from, to)| (from, to - from))
         .reduce(|widest, gap| if gap.1 > widest.1 { gap } else { widest })?;
     Some(normalised(from + gap / 2.0))
-}
-
-/// Whether planet `node` is a habitat: by its class, or the flag the game sets on one.
-pub(crate) fn is_habitat(node: &Node, src: &[u8]) -> bool {
-    read::text(node, keys::PLANET_CLASS, src) == PC_HABITAT || read::has_flag(node, src, HABITAT)
 }
 
 /// A habitat's orbital that goes with it, and the body it stands on.

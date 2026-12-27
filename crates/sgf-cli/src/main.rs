@@ -147,10 +147,39 @@ fn run(cli: Cli) -> commands::Run {
             tomb_world,
             &install.options(),
         ),
+        Some(Command::SaveSystem {
+            sav,
+            system,
+            out,
+            install,
+        }) => commands::saved_system::save(&sav, system, &out, &install.options()),
+        Some(Command::AddSystem {
+            sav,
+            then_remove,
+            file: Some(file),
+            at,
+            lanes,
+            name,
+            install,
+            out,
+            ..
+        }) => commands::saved_system::add(
+            &sav,
+            out.path.as_deref(),
+            commands::saved_system::AddFile {
+                file: &file,
+                at,
+                lanes: &lanes,
+                name,
+            },
+            &then_remove,
+            &install.options(),
+        ),
         Some(Command::AddSystem {
             sav,
             then_remove,
             seed,
+            file: None,
             at,
             lanes,
             name,
@@ -173,7 +202,7 @@ fn run(cli: Cli) -> commands::Run {
             &sav,
             out.path.as_deref(),
             commands::add_system::Generate {
-                seed,
+                seed: seed.unwrap_or_default(),
                 at,
                 lanes,
                 name,

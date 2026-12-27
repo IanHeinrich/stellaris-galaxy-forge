@@ -34,6 +34,10 @@ pub const SAMPLE_4_6: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.6-day-one.sav"
 );
+pub const SAMPLE_4_5_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
+pub const SAMPLE_4_6_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
 
 /// Free ground beside the player's home system 169, where the spike's system stood.
 pub const SPOT: (f64, f64) = (-292.23404, -137.62265);
