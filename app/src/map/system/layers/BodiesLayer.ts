@@ -11,10 +11,10 @@ import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { isBall } from "../look";
 import {
   awaitsNamed,
-  bodyModel,
   bodyTier,
   drawnDisc,
   dressModelSprite,
+  landedModel,
   namedSurface,
   UPRIGHT,
 } from "../geometry";
@@ -389,9 +389,9 @@ export class BodiesLayer implements SystemLayer {
 
   /**
    * Shows a habitat's or a ring world segment's model at its own size once it lands, with nothing
-   * else of the body drawn; false, with the model hidden, while it bakes, where it cannot or
-   * where the body names a model with a surface. A body that waits for its model shows nothing
-   * while it bakes. Runs after the ring is dressed, which shows the ring's parts again.
+   * else of the body drawn; false, with the model hidden, while it bakes or where it cannot. A body
+   * that waits for its model shows nothing while it bakes. Runs after the ring is dressed, which
+   * shows the ring's parts again.
    */
   private dressModel(drawn: Drawn): boolean {
     const { body, model } = drawn;
@@ -399,8 +399,8 @@ export class BodiesLayer implements SystemLayer {
     if (!model || key === null) return false;
     const texture = getTexture(key);
     if (texture === undefined) requestTextures([key]);
-    const landed = bodyModel(body.look);
-    const baking = awaitsNamed(body.look) || (texture === undefined && !namedSurface(body.look));
+    const landed = landedModel(key, 1);
+    const baking = texture === undefined || awaitsNamed(body.look);
     model.visible = landed !== null;
     if (!landed && !(baking && body.look.waitsForModel)) return false;
     if (drawn.ring) {

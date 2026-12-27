@@ -11,7 +11,7 @@ import { dashedCircle } from "../layers/dashes";
 import { markerScale } from "../layers/MapLayer";
 import type { SceneBody } from "./bodies";
 import type { Exit } from "./context";
-import type { BodyLook } from "./look";
+import { drawnFrom, type ArtStep, type BodyLook, type DrawnArt } from "./look";
 
 /** The smallest a body's disc radius is drawn, in screen pixels, before the marker factor. */
 const BODY_FLOOR_PX = 3;
@@ -183,25 +183,26 @@ export function dressModelSprite(
 }
 
 /** What of a body's look says how far it is drawn. */
-export type DrawnLook = Pick<BodyLook, "flat" | "model" | "named">;
+export type DrawnLook = Pick<BodyLook, "flat"> & DrawnArt;
 
-/** The landed surface of the model a body names; null until it lands or where it has none. */
-export function namedSurface(look: Pick<BodyLook, "named">): Texture | null {
-  return look.named === null ? null : (getTexture(look.named) ?? null);
+/** The first of what a body is drawn from that is not known to fail, where that is `of` it. */
+function stepOf(look: DrawnArt, of: ArtStep["of"]): string | null {
+  const step = drawnFrom(look).find(({ key }) => getTexture(key) !== null);
+  return step?.of === of ? step.key : null;
 }
 
-/** Whether the body names a model whose surface has neither landed nor failed. */
-export function awaitsNamed(look: Pick<BodyLook, "named">): boolean {
-  return look.named !== null && getTexture(look.named) === undefined;
+/** The landed surface of the model a body names, where it is drawn from that; null until it lands. */
+export function namedSurface(look: DrawnArt): Texture | null {
+  if (look.named === null) return null;
+  const key = stepOf(look, "named");
+  return key === null ? null : (getTexture(key) ?? null);
 }
 
-/**
- * The landed model a body is drawn from in place of its disc; null until it lands. The surface of
- * the model it names goes before it, as a planet's model bakes to an empty sprite.
- */
-export function bodyModel(look: Pick<BodyLook, "model" | "named">): LandedModel | null {
-  if (namedSurface(look) !== null || awaitsNamed(look)) return null;
-  return landedModel(look.model, 1);
+/** Whether a body is to be drawn from the surface of the model it names, which has not landed. */
+export function awaitsNamed(look: DrawnArt): boolean {
+  if (look.named === null) return false;
+  const key = stepOf(look, "named");
+  return key !== null && getTexture(key) === undefined;
 }
 
 /** The texture keys that change how far a body reaches as they land. */
@@ -231,7 +232,7 @@ export function onBodyModels(
  */
 export function drawnDisc(disc: number, scale: number, look: DrawnLook): number {
   const floor = (BODY_FLOOR_PX * markerScale(scale)) / scale;
-  const model = bodyModel(look);
+  const model = landedModel(look.model, 1);
   if (model !== null) return Math.max(model.radius, floor);
   const r = Math.max(disc, floor);
   return look.flat && namedSurface(look) === null ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
@@ -261,6 +262,7 @@ export const DISC_ONLY: DrawnLook = Object.freeze({
   flat: false,
   model: null,
   named: null,
+  surfaceKeys: [],
 });
 
 /** A wormhole's drawn vortex radius in world units at `scale`: its own, or the screen-pixel floor. */

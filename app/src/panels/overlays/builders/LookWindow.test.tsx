@@ -437,15 +437,15 @@ describe("a planet's pictures", () => {
     );
   });
 
-  it("show a planet's model on a habitat as that planet, and one with no surface in 3D", () => {
+  it("show the model chosen for a habitat in 3D, and a planet's, which has nothing in 3D, as that planet", () => {
     const habitat = { ...view, flat_art: true, body_model: "orbital_habitat_01_entity" };
     expect(modelThumb(world, habitat, "wreck_entity")).toEqual([
-      "planet_model:wreck_entity",
       "model:avian_01:wreck_entity:px128",
+      "planet_model:wreck_entity",
     ]);
     expect(planetPictures(world, habitat, WRECK)).toEqual([
-      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
       bare("model:avian_01:wreck_entity:px512"),
+      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
     ]);
   });
 
@@ -454,14 +454,14 @@ describe("a planet's pictures", () => {
     expect(planetPictures(world, flat, DEFAULT)).toEqual([bare("sprite:GFX_broken", true)]);
   });
 
-  it("ask for a model in 3D only once it has no surface to show", async () => {
+  it("ask for the surface of a model on a habitat only once it has nothing to show in 3D", async () => {
     const habitat = { ...view, key: "pc_arctic", body_model: "orbital_habitat_01_entity" };
     useGameDataStore.setState({ planetClasses: new Map([["pc_arctic", habitat]]) });
-    unmade.add("planet_model:arctic_02_entity");
+    unmade.add("model:none:arctic_02_entity:px128");
     await openedLook({ entity_name: "wreck_entity" });
-    expect(asked).toContain("planet_model:wreck_entity");
-    expect(asked).not.toContain("model:none:wreck_entity:px128");
-    expect(asked).not.toContain("model:none:wreck_entity:px512");
-    expect(asked).toContain("model:none:arctic_02_entity:px128");
+    expect(asked).toContain("model:none:wreck_entity:px128");
+    expect(asked).toContain("model:none:wreck_entity:px512");
+    expect(asked.filter((key) => key.startsWith("planet_model:wreck_entity"))).toEqual([]);
+    expect(asked).toContain("planet_model:arctic_02_entity");
   });
 });

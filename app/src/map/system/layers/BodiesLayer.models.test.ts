@@ -5,7 +5,7 @@ vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 import { planetClassView, saveBody } from "../../../test/builders";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import { clearTextures, getTexture, requestTextures } from "../../../lib/visual/textures";
-import { textureFetch } from "../../../test/textures";
+import { getTextures, textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
 import { SUN, blankSceneTextures, viewport } from "../drawFixture";
 import { drawnDisc, onBodyModels } from "../geometry";
@@ -277,11 +277,11 @@ describe("a body whose save names a model", () => {
     { name: "a habitat", view: HOME },
     { name: "a ring world segment", view: SEGMENT },
   ])(
-    "draws a planet's model on $name as that planet, and not its empty 3D one",
+    "draws a planet's model on $name as that planet once its 3D bake has failed",
     async ({ view }) => {
       const textureFor = decodeByKey();
       textureFetch.mode = "views";
-      textureFetch.model = (key) => (key.startsWith("model:") ? PLACEMENT : undefined);
+      textureFetch.fails = (key) => key.startsWith("model:");
       const { layer, shown, texture, disc, reach } = drawnNamed(view);
       await until(() => expect(shown()).toEqual(ROUND));
       expect(texture("lit")).toBe(textureFor(NAMED));
@@ -290,14 +290,37 @@ describe("a body whose save names a model", () => {
     },
   );
 
-  it("draws a habitat's 3D model where the model it names has no surface", async () => {
+  it.each([
+    { name: "a habitat", view: HOME, key: "model:none:wreck_entity" },
+    { name: "a ring world segment", view: SEGMENT, key: "model:none:wreck_entity" },
+  ])(
+    "draws the 3D model $name names at once where it has landed, and asks for no surface",
+    async ({ view, key }) => {
+      const textureFor = decodeByKey();
+      textureFetch.mode = "views";
+      textureFetch.model = (each) => (each.startsWith("model:") ? PLACEMENT : undefined);
+      requestTextures([key]);
+      await until(() => expect(getTexture(key)).toBe(textureFor(key)));
+      getTextures.mockClear();
+      const { layer, shown, texture, reach } = drawnNamed(view);
+      expect(shown()).toEqual(["model"]);
+      expect(texture("model")).toBe(textureFor(key));
+      expect(reach()).toBe(PLACEMENT.width / 2);
+
+      requestTextures(["flag:last"]);
+      await until(() => expect(getTexture("flag:last")).toBeTruthy());
+      expect(getTextures.mock.calls.flat(2)).not.toContain(NAMED);
+      layer.destroy();
+    },
+  );
+
+  it("ends a ring world segment's wait where neither its model nor the surface it names can be made", async () => {
     decodeByKey();
     textureFetch.mode = "views";
-    textureFetch.fails = (key) => key === NAMED;
-    textureFetch.model = (key) => (key.startsWith("model:") ? PLACEMENT : undefined);
-    const { layer, shown, reach } = drawnNamed(HOME);
-    await until(() => expect(shown()).toEqual(["model"]));
-    expect(reach()).toBe(PLACEMENT.width / 2);
+    textureFetch.fails = () => true;
+    const { layer, shown } = drawnNamed(SEGMENT);
+    expect(shown()).toEqual([]);
+    await until(() => expect(shown()).toEqual(["glow", "disc"]));
     layer.destroy();
   });
 });
