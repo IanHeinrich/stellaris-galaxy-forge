@@ -30,6 +30,7 @@ use crate::format::save::write::map::remove_system::return_asteroid_names_of;
 use crate::format::save::write::megastructures::add_habitat;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
+use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_placement;
@@ -361,8 +362,7 @@ fn check_spec(spec: &NewBody) -> Result<(), OpError> {
 }
 
 /// Body `parent` of the system, refused as a moon's parent when it is a star, a moon or an
-/// asteroid. An asteroid is named from the save's pool of asteroid names, as a system read
-/// back as a spec tells one.
+/// asteroid.
 fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Result<Body, OpError> {
     let host = stored
         .iter()
@@ -372,19 +372,15 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
             system,
         })?;
     let (node, src) = planet_entity(&s.doc, parent)?;
-    let star = body_is_star(s, stored, parent)?
-        || stored
-            .iter()
-            .any(|b| b.body.parent == Some(parent) && !b.moon);
-    if read::name(&node, src).asteroid_parts().is_some() {
-        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
-    }
-    let reason = if star {
+    let class = read::text(&node, keys::PLANET_CLASS, src);
+    let reason = if body_is_star(s, stored, parent)? {
         Message::new("errors.reason.moon_round_star")
             .arg("body", named_entity(s, &node, src, parent))
     } else if host.moon {
         Message::new("errors.reason.moon_round_moon")
             .arg("body", named_entity(s, &node, src, parent))
+    } else if s.star_classes().is_asteroid(&class) {
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     } else {
         return Ok(host.body);
     };

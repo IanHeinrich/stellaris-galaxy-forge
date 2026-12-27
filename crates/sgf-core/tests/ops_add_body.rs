@@ -9,7 +9,7 @@ use sgf_core::views::OrbitPlacement;
 
 use crate::common;
 use common::diff::snapshot_step;
-use common::examples::{ADDED_BODY, meissa_v};
+use common::examples::{ADDED_BODY, meissa_v, sol_habitat};
 use common::{current, open, open_4_5, open_edited_sample, text};
 
 fn body(class: &str, size: u32) -> NewBody {
@@ -268,6 +268,61 @@ fn a_body_added_and_deleted_leaves_the_bytes_as_they_were() {
         assert_eq!(current(&session), before, "{op:?}");
         session.apply(op.clone()).expect("add it again");
         assert_eq!(current(&session), with_body, "{op:?}");
+    }
+}
+
+/// A habitat orbits its planet without the moon bit, as a planet orbits a companion star. Planet 327
+/// of the 4.4 sample is such a star, with planets of its own.
+#[test]
+fn a_planet_with_a_habitat_takes_a_moon_and_a_star_does_not() {
+    let mut session = open_4_5();
+    session.apply(sol_habitat()).expect("a habitat");
+    let result = session
+        .apply(add(169, moon("pc_barren", 5, 4), 20.0, 0.0))
+        .expect("a moon of its planet");
+    let entry = common::entity_text(&session, EntityKind::Planet, added(&result));
+    assert!(entry.contains("\t\t\tmoon_of=4\n"), "{entry}");
+
+    common::assert_refusals(
+        &mut open(),
+        [(
+            add(278, moon("pc_barren", 5, 327), 20.0, 0.0),
+            "Can't add a moon to Proxima Centauri #327, because it's a star. A moon needs a planet to orbit.",
+        )],
+    );
+}
+
+/// Each vanilla class the game makes an asteroid is one without an install to say so, whatever
+/// the body is called.
+#[test]
+fn an_asteroid_is_told_by_its_class() {
+    for class in [
+        "pc_asteroid",
+        "pc_ice_asteroid",
+        "pc_rare_crystal_asteroid",
+        "pc_crystal_asteroid",
+        "pc_cutholoid",
+        "pc_junk",
+    ] {
+        let mut session = open_4_5();
+        let spec = NewBody {
+            naming: BodyNaming::Asteroid,
+            ..body(class, 5)
+        };
+        let result = session.apply(add(408, spec, 90.0, 10.0)).expect(class);
+        let said = result.entry.description.to_string();
+        assert!(said.starts_with("Added asteroid LR-9-Y71 #"), "{said}");
+
+        let id = added(&result);
+        let name = "Far Rock".to_owned();
+        session
+            .apply(Op::RenameBody { body: id, name })
+            .expect("renamed");
+        let refused = (
+            add(408, moon("pc_barren", 5, id), 10.0, 0.0),
+            "There can't be moons round an asteroid.",
+        );
+        common::assert_refusals(&mut session, [refused]);
     }
 }
 

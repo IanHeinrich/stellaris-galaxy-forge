@@ -119,10 +119,10 @@ pub(crate) fn is_star_class(class: &str) -> bool {
     class.ends_with("_star") || matches!(class, "star" | "pc_black_hole" | "pc_pulsar")
 }
 
-/// Whether a planet class is an asteroid's by its name, for when no install says: every vanilla
-/// one's ends in `_asteroid`.
+/// Whether a planet class is an asteroid's by its name, for when no install says: most vanilla ones
+/// end in `_asteroid`, and the cutholoid and junk classes are asteroids without it.
 pub(crate) fn is_asteroid_class(class: &str) -> bool {
-    class.ends_with("_asteroid")
+    class.ends_with("_asteroid") || matches!(class, "pc_cutholoid" | "pc_junk")
 }
 
 impl PlanetFacts {

@@ -17,7 +17,10 @@
 
 ### Fixed
 
-- A habitat, orbital or waystation has the name the game shows, such as "Alar
-  Habitat Complex" rather than "Habitat Complex Alar".
+- A planet with a habitat can be given a moon. Adding one was refused because
+  the planet was taken for a star.
+- In saves from Stellaris 4.5 on, a habitat, orbital or waystation has the name
+  the game shows, such as "Alar Habitat Complex" rather than "Habitat Complex
+  Alar".
 - The list of edits names moons, asteroids and habitats as the game does, such
   as "Meissa IVa".
