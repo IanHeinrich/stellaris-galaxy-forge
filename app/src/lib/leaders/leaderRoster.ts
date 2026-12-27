@@ -324,7 +324,7 @@ export function leaderPickSections(
   chip: string,
   query: string,
 ): PickerSection<LeaderPickRow>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter((row) => inChip(row, chip) && row.search.includes(words));
   const kinds = Object.keys(GROUPS) as LeaderPick["kind"][];
   return kinds

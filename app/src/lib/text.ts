@@ -23,9 +23,10 @@ export function keyWords(key: string): string {
 const ACCENTS = /[\u0300-\u036f]/g;
 const APOSTROPHES = /['\u2018\u2019\u02bc`]/g;
 
-/** `text` as a search compares it: in lower case, with no accents and no apostrophes. */
-export function searchText(text: string): string {
-  return text.normalize("NFD").replace(ACCENTS, "").replace(APOSTROPHES, "").toLowerCase();
+/** A text, or the several of a row, as a search compares it: no capitals, accents or apostrophes. */
+export function searchText(text: string | readonly string[]): string {
+  const all = typeof text === "string" ? text : text.join(" ");
+  return all.normalize("NFD").replace(ACCENTS, "").replace(APOSTROPHES, "").toLowerCase();
 }
 
 /** The number typed as `text`, or null for blank text or text that is no number. */

@@ -158,7 +158,7 @@ export function traitPickSections(
   chip: TraitChip,
   query: string,
 ): PickerSection<TraitPickRow>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter(
     (row) => (chip === "All" || row.view.kind === chip) && row.search.includes(words),
   );

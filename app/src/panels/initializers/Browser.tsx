@@ -92,10 +92,11 @@ function Browsing() {
   const keys = useMemo(() => (random ? [RANDOM_KEY, ...listed] : listed), [listed, random]);
   const creating = mode === "create";
   // Picking Random takes a system's initializer away, so a search goes to it only where it finds
-  // no initializer. Systems that differ open on none, so Enter alone never changes them all.
-  const unpicked = !creating && highlighted === null && group === null && !searching;
-  const found = unpicked ? [] : searching && listed.length > 0 ? listed : keys;
+  // no initializer. Systems that differ open on none, and so does one whose initializer the install
+  // lacks, so Enter alone never changes them.
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
+  const unpicked = !creating && lit === null && group === null && !searching;
+  const found = unpicked ? [] : searching && listed.length > 0 ? listed : keys;
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
   const cluster = entry?.kind === "cluster" ? entry.special.pick.cluster : null;

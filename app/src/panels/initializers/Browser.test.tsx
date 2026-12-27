@@ -532,6 +532,34 @@ it("says how many systems symmetry adds, and that it leaves a cluster alone", as
 });
 
 describe("the bodies an initializer places", () => {
+  it("are counted as the list holds them, asteroids apart from planets", async () => {
+    const heading = async (
+      planets: string[],
+      planet: [number, number],
+      asteroid: [number, number],
+    ) => {
+      const list = planets.map((c) => initPlanetView({ class: c }));
+      const span = ([min, max]: [number, number]) => ({ min, max });
+      const view = {
+        ...SOL,
+        planets: list,
+        planet_span: span(planet),
+        asteroid_span: span(asteroid),
+      };
+      useGameDataStore.setState({ initializers: ready([view]) });
+      await openToCreate(0, 0);
+      browser().highlight(SOL.name);
+      return /▸ ([^<]*?) Usage/.exec(shown(render()))?.[1];
+    };
+    expect(await heading(["pc_asteroid", "pc_ice_asteroid"], [0, 0], [10, 14])).toBe(
+      "10 to 14 asteroids",
+    );
+    expect(await heading(["pc_arid", "pc_asteroid"], [4, 10], [1, 1])).toBe(
+      "4 to 10 planets · 1 asteroid",
+    );
+    expect(await heading(["pc_arid"], [1, 1], [0, 0])).toBe("1 planet");
+  });
+
   it("are folded under how many there are, and stay open once opened", async () => {
     useInspectorStore.setState({ sections: {} });
     const planets = ["pc_arid", "pc_barren", "pc_frozen"].map((c) => initPlanetView({ class: c }));
@@ -544,13 +572,13 @@ describe("the bodies an initializer places", () => {
     await openToCreate(0, 0);
     browser().highlight(SOL.name);
     const bodies = () => render().match(/class="ins-prow static"/g)?.length ?? 0;
-    expect(shown(render())).toContain("Planets · 3");
+    expect(shown(render())).toContain("▸ 3 planets");
     expect(bodies()).toBe(0);
 
     useInspectorStore.getState().toggleSection("initializer_bodies", true);
     expect(bodies()).toBe(3);
     browser().highlight(VARIED.name);
-    expect(shown(render())).toContain("Planets · 2 to 5");
+    expect(shown(render())).toContain("▾ 2 to 5 planets");
     expect(bodies()).toBe(2);
   });
 });

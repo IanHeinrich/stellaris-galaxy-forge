@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { searchText } from "../../../lib/text";
 import { useT } from "../../../store/app/languageStore";
 import { BuilderChoice } from "../../browseDialog/BuilderDialog";
 import { columnsOf, groupedGridStep } from "../../gridKeys";
@@ -72,8 +73,8 @@ export function TilePane({
   const id = useId();
   const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null);
-  const words = query.trim().toLowerCase();
-  const shown = tiles.filter((tile) => tile.label.toLowerCase().includes(words));
+  const words = searchText(query.trim());
+  const shown = tiles.filter((tile) => searchText(tile.label).includes(words));
   const runs = runsOf(shown);
   const inView = shown.some((tile) => tile.key === chosen);
   const tileId = (key: string) => `${id}-tile-${key}`;

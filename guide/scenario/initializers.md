@@ -39,7 +39,8 @@ Scripts block under "Set for all" in the Inspector has it too.
 
 Under the example are the resources and empires the initializer places,
 how many systems on this map use it, its script name and where that is
-defined. Click the Planets heading to list each planet and moon it places.
+defined. Click the count of planets and asteroids to list each body it places,
+moons included.
 
 "Random system" is first in the list. It leaves the choice to the game.
 Systems from mods are under "From mods", with a group for each mod.

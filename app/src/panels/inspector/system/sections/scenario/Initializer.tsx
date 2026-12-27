@@ -5,7 +5,7 @@ import {
   starClassLabel,
   type InitializerRow,
 } from "../../../../../lib/initializer/initializerRows";
-import { boundsText } from "../../../../../lib/details/labels";
+import { countWords } from "../../../../../lib/details/spawnFacts";
 import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
@@ -98,7 +98,11 @@ export function InitializerSpawn({ name, fold }: { name: string; fold?: string }
     return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("initializers")} />;
   }
   if (entry === null) return null;
-  const heading = t("system.initializer_spawn.planets", { n: boundsText(entry.planet_span) });
+  const { planet_span: planets, asteroid_span: asteroids } = entry;
+  const heading = [
+    ...(planets.max > 0 || asteroids.max === 0 ? [countWords(planets, "planet")] : []),
+    ...(asteroids.max > 0 ? [countWords(asteroids, "asteroid")] : []),
+  ].join(" · ");
   const list = (
     <InspectorList
       key={name}

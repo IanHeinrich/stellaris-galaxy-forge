@@ -157,6 +157,23 @@ it("opens on no row over systems that differ, until the player picks or searches
   expect(choice()).toEqual({ row: SOL.name, use: true });
 });
 
+it("opens on no row over a system whose initializer turns out to be missing once they are read", async () => {
+  browser().close();
+  const systems = new Map(useGalaxyStore.getState().systems);
+  systems.set(2, { ...systems.get(2)!, initializer: "gone_init" });
+  useGalaxyStore.setState({ systems });
+  useGameDataStore.setState({ initializers: WAITING });
+  browser().openFor([2]);
+  await until(() => expect(browser().special.kind).toBe("ready"));
+  const { draw } = opened();
+  useGameDataStore.setState({ initializers: ready([...LIST]) });
+  draw();
+  draw();
+  expect(choice()).toEqual({ row: null, use: false });
+  press("Enter");
+  expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+});
+
 describe("the highlight as the player searches", () => {
   it("goes to the first initializer found when the search leaves its row out", async () => {
     const { draw } = opened();
