@@ -11,8 +11,9 @@ later.
 
 ## Save a system to your list
 
-1. Right-click the system on the map and select "Save to My systems…". Any
-   system works, including the ones the game made.
+1. Right-click the system on the map and select "Save to My systems…". The
+   button is also on the system's page in the Inspector. Any system works,
+   including the ones the game made.
 2. Change the name if you like.
 3. Click Save.
 
@@ -45,8 +46,11 @@ next number.
 2. Click a system to see it, and where it goes on the galaxy map.
 3. Press Place or <kbd>Enter</kbd>.
 
+![The Add a system window at My systems, with five saved systems and the picture, planets and place on the map of the highlighted one](../images/edit/my-systems.png)
+
 The planets get new numbers in order, so a gap left by a deleted planet
-closes. Asteroids take new names. No empire owns it.
+closes. Asteroids take new names. No empire owns it. With symmetry on,
+the system is still added only once.
 
 ## Rename or delete a saved system
 
