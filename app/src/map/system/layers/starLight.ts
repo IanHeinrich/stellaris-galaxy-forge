@@ -334,7 +334,19 @@ const STAR_FLARES: Record<StarFlare, readonly FlarePart[]> = {
   ],
 };
 
-/** The lights round a shining star of `flare`: a bloom on its limb alone for an ordinary star. */
-export function flareParts(flare: StarFlare | null): readonly FlarePart[] {
-  return flare ? STAR_FLARES[flare] : [STAR_HALO];
+/**
+ * The lights round a shining star of `flare`: a bloom on its limb alone for an ordinary star. A
+ * star whose flare is `lent` by another's model has no wash over its own surface.
+ */
+export function flareParts(flare: StarFlare | null, lent = false): readonly FlarePart[] {
+  if (flare === null) return [STAR_HALO];
+  return lent ? STAR_FLARES[flare].filter((part) => part !== WASHED) : STAR_FLARES[flare];
+}
+
+/** How far from its centre a star of `flare` is seen, with its art and its lights, in disc radii. */
+export function lightReach(flare: StarFlare | null): number {
+  return Math.max(
+    STAR_ART[flare ?? "star"].scale,
+    ...flareParts(flare).map(({ shape }) => shape.length),
+  );
 }

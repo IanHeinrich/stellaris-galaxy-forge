@@ -10,13 +10,22 @@ vi.mock("../../useTextureUrl", () => ({
   },
   useFirstMakeable: (keys: readonly string[]) => keys.findIndex((each) => !unmade.has(each)),
 }));
-const { asked, unmade, baking } = vi.hoisted(() => ({
+vi.mock("../../../map/still/StillCanvas", () => ({
+  StillCanvas: ({ subject }: { subject: PlacedSystem | null }) => {
+    stills.push({ subject });
+    return null;
+  },
+}));
+const { asked, unmade, baking, stills } = vi.hoisted(() => ({
+  stills: [] as { subject: PlacedSystem | null }[],
   asked: [] as string[],
   unmade: new Set<string>(),
   baking: new Set<string>(),
 }));
 
 import { renderToStaticMarkup } from "react-dom/server";
+import type { PlacedSystem } from "../../../generated/PlacedSystem";
+import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { failed, ready } from "../../../lib/read";
@@ -32,7 +41,12 @@ import { drawnBy, drawnButton, drawnCheckbox, lastDrawn } from "../../../test/dr
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { details, land, open, planet, resetStores, SYSTEM } from "../../inspector/inspectorFixture";
-import { landPage, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
+import {
+  armStarClasses,
+  landPage,
+  STAR,
+  WORLD,
+} from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
 import { modelThumb, planetPictures } from "./look";
 import { LookWindow } from "./LookWindow";
@@ -54,6 +68,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   resetStores();
   asked.length = 0;
+  stills.length = 0;
   unmade.clear();
   baking.clear();
   vi.stubGlobal("document", {
@@ -438,6 +453,122 @@ describe("the look window", () => {
     expect([...window.matchAll(/type="checkbox"[^>]*\/>([^<]*)</g)].map((m) => m[1])).toEqual(
       boxes,
     );
+  });
+});
+
+describe("a star's look window", () => {
+  const STAR_MODELS = [
+    { entity: "hole_entity", label: "Black Hole", classes: ["pc_black_hole"], star: true },
+    { entity: "crisis_star_entity", label: "Crisis Star", classes: [], star: true },
+  ];
+  const starView = (key: string, over: Partial<PlanetClassView> = {}) => ({
+    ...planetClassView(key, false),
+    star: true,
+    icon_large_sprite: `GFX_${key}`,
+    ...over,
+  });
+
+  /** The look window of a star of class `planetClass`, opened from its page. */
+  async function openedStar(
+    planetClass: string,
+    over: Partial<PlanetPage> = {},
+  ): Promise<() => string> {
+    armStarClasses();
+    useGameDataStore.setState({
+      planetModels: ready([...MODELS, ...STAR_MODELS]),
+      planetClasses: new Map([
+        ["pc_a_star", starView("pc_a_star")],
+        ["pc_t_star", starView("pc_t_star", { draws_as_planet: true })],
+        ["pc_black_hole", starView("pc_black_hole", { star_model: "hole_entity" })],
+      ]),
+      names: new Map([
+        ["pc_a_star", "Class A Star"],
+        ["pc_t_star", "Brown Dwarf"],
+        ["pc_black_hole", "Black Hole"],
+      ]),
+    });
+    const page = planetPage({ id: STAR, class: planetClass, size: 30, ...over });
+    await land(
+      details({
+        planets: [
+          planet(STAR, "Alpha", {
+            class: planetClass,
+            size: 30,
+            entity_name: over.entity_name ?? undefined,
+          }),
+        ],
+      }),
+    );
+    await landPage(page);
+    const draw = pageOf(STAR);
+    draw();
+    drawnButton("Edit look").onClick();
+    draw();
+    return draw;
+  }
+  const models = (html: string) => tiles(html.split("Landscape ·")[0]);
+  const shownModel = () => {
+    const { subject } = stills[stills.length - 1];
+    return subject?.details.planets.map(({ id, entity_name }) => [id, entity_name]);
+  };
+
+  it("offers the models that show on a star, and says its class still sets its colour and light", async () => {
+    const draw = await openedStar("pc_a_star");
+    const html = draw();
+    expect(html).toContain(
+      "This only changes how it looks. Its class stays Class A Star and still sets its colour and light.",
+    );
+    expect(models(html)).toEqual(["Default", "Black Hole", "Crisis Star"]);
+    const tile = (label: string) =>
+      new RegExp(`<li [^>]*title="${label}".*?</li>`).exec(html)?.[0] ?? "";
+    expect(tile("Default")).toContain('src="tex:sprite:GFX_pc_a_star"');
+    expect(tile("Black Hole")).toContain('src="tex:sprite:GFX_pc_black_hole"');
+    expect(tile("Crisis Star")).toContain("No picture of this one");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain("Landscape on the star&#x27;s screen");
+  });
+
+  it("pictures the star alone with what is chosen, and saves its model and landscape as one edit", async () => {
+    const draw = await openedStar("pc_a_star");
+    expect(shownModel()).toEqual([[STAR, undefined]]);
+    choose("Black Hole");
+    draw();
+    expect(shownModel()).toEqual([[STAR, "hole_entity"]]);
+    choose("Junkheap");
+    draw();
+    await submit();
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "Batch",
+        ops: [
+          { type: "SetBodyModel", body: STAR, entity: "hole_entity" },
+          { type: "SetBodyLandscape", body: STAR, landscape: "pc_junkheap" },
+        ],
+      }),
+    );
+  });
+
+  it("offers a brown dwarf the planets' models", async () => {
+    const draw = await openedStar("pc_t_star");
+    expect(models(draw())).toEqual(["Default", "Arctic 2", "Wreck"]);
+  });
+
+  it("leaves out the model a star's class has already", async () => {
+    const draw = await openedStar("pc_black_hole");
+    expect(models(draw())).toEqual(["Default", "Crisis Star"]);
+  });
+
+  it("names a model from elsewhere, and Default takes it off", async () => {
+    const draw = await openedStar("pc_a_star", { entity_name: "tunnel_star_entity" });
+    expect(lookLine(draw())).toBe("Tunnel Star model");
+    choose("Default");
+    draw();
+    await submit();
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "SetBodyModel",
+      body: STAR,
+      entity: null,
+    });
   });
 });
 

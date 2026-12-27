@@ -1,6 +1,10 @@
+import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import type { SystemDetails } from "../../../generated/SystemDetails";
+import type { SystemNode } from "../../../generated/SystemNode";
 import type { PlanetLook } from "../../../lib/details/picker";
+import { classOfStarModel } from "../../../lib/details/planetModel";
 import { bodyModelKey } from "../../../lib/megastructures/structures";
 import { drawnFrom, planetIconKeys, planetLook, type BodyLook } from "../../../map/system/look";
 
@@ -53,6 +57,19 @@ export function modelThumb(
 }
 
 /**
+ * The small picture of a star of class `planetClass` with the star `model`, or its class's own
+ * where that is null: the icon of the class the model is of. A model of no class has none.
+ */
+export function starThumb(
+  planetClass: string,
+  model: string | null,
+  classes: ReadonlyMap<string, PlanetClassView>,
+): readonly string[] {
+  const view = model === null ? classes.get(planetClass) : classOfStarModel(model, classes);
+  return planetIconKeys(view).large;
+}
+
+/**
  * The large pictures of `planet` with `look`, the first that can be made shown: a built world's
  * model, the model it names, its class's disc, then its class's icon.
  */
@@ -72,6 +89,36 @@ export function planetPictures(
   });
   const icons = planetIconKeys(view).large;
   return [...pictures, ...icons.map((key) => ({ key, framed: false, ring }))];
+}
+
+/** `node` with nothing in it but `star`, at its centre, drawn from `model` or its class's own. */
+export function aloneWith(
+  node: SystemNode,
+  details: SystemDetails,
+  star: PlanetSummary,
+  model: string | null,
+): PlacedSystem {
+  const placed: PlanetSummary = {
+    ...star,
+    parent: null,
+    layout: star.layout && { ...star.layout, at: [0, 0] },
+    entity_name: model ?? undefined,
+  };
+  return {
+    node,
+    details: {
+      ...details,
+      planets: [placed],
+      starbase: null,
+      other_starbases: [],
+      fleets_present: [],
+      megastructures: [],
+      belts: [],
+      wormholes: [],
+      orbit_lines: [],
+    },
+    roll: null,
+  };
 }
 
 /** The large picture of the landscape whose small one is `art`. */

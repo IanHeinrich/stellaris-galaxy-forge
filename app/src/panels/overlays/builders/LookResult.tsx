@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { RING_ART } from "../../../generated/constants";
 import { bodyClassName } from "../../../lib/details/labels";
 import type { PlanetLook } from "../../../lib/details/picker";
@@ -94,16 +94,19 @@ function Picture({
   );
 }
 
-/** What `planet` looks like with `value`: the planet, whether it has a ring, and its landscape. */
+/** What `planet` looks like with `value`: the planet or the star, whether it has a ring, and its landscape. */
 export function LookResult({
   planet,
   parts,
   value,
+  picture,
   onChange,
 }: {
   planet: LookPlanet;
   parts: LookParts;
   value: PlanetLook;
+  /** A star's large picture, shown in place of a planet's. */
+  picture?: ReactNode;
   onChange: (part: Partial<PlanetLook>) => void;
 }) {
   const t = useT();
@@ -112,13 +115,16 @@ export function LookResult({
   const find = valueOf(useShownRegistry("planetLandscapes", false));
   const className = bodyClassName(planet.class, names);
   const { art } = landscapeRow(find, planet.class, className, value.landscape);
+  const screen = t(picture ? "entity.look.on_star_screen" : "entity.look.on_planet_screen");
   return (
     <div className="look-result">
-      <Picture
-        pictures={planetPictures(planet, view, value)}
-        className="look-planet"
-        alt={t("entity.look.in_system_view")}
-      />
+      {picture ?? (
+        <Picture
+          pictures={planetPictures(planet, view, value)}
+          className="look-planet"
+          alt={t("entity.look.in_system_view")}
+        />
+      )}
       <div className="look-under">
         <span className="muted">{t("entity.look.in_system_view")}</span>
         {parts.ring && (
@@ -134,12 +140,8 @@ export function LookResult({
       </div>
       {parts.landscape && (
         <>
-          <Picture
-            pictures={[landscapePicture(art)]}
-            className="look-landscape"
-            alt={t("entity.look.on_planet_screen")}
-          />
-          <div className="look-under muted">{t("entity.look.on_planet_screen")}</div>
+          <Picture pictures={[landscapePicture(art)]} className="look-landscape" alt={screen} />
+          <div className="look-under muted">{screen}</div>
         </>
       )}
     </div>

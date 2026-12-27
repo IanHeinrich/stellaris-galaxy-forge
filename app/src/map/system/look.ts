@@ -4,6 +4,8 @@
  */
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
+import { singleStarClasses, type StarFacts } from "../../lib/details/starBody";
+import { classOfStarModel } from "../../lib/details/planetModel";
 import { PLANET_ICON_KEYS, planetTint, shatteredDiscKey } from "../../lib/details/icons";
 import { modelKey } from "../../lib/megastructures/structures";
 import { starFlare, starGlyph, type StarFlare } from "../../lib/visual/starGlyphs";
@@ -59,6 +61,11 @@ export interface BodyLook {
   readonly blackHole: boolean;
   /** The light a pulsar or a neutron star throws off its poles. */
   readonly flare: StarFlare | null;
+  /**
+   * Its hole or flare is that of a model its save names, not its class's: the star keeps its own
+   * surface under the flare, and lends the swirl round the hole its colour.
+   */
+  readonly lent: boolean;
   /** Its icon is its own outline, an asteroid's rock or an astral scar's glow: no round shading. */
   readonly irregular: boolean;
   /**
@@ -121,8 +128,13 @@ export interface LookOf {
   readonly asteroid?: boolean;
   /** Which of its class's numbered models it has, from 0. */
   readonly variant?: number;
-  /** The model the save names for it. */
+  /** The planet's model the save names for it. */
   readonly model?: string | null;
+  /**
+   * For a star whose save names another star's model: the star class that model is of, or null for
+   * a model of none. The star has that class's hole or flare in place of its own.
+   */
+  readonly modelStar?: string | null;
   /** What breaks a shattered class apart: the planet's id. */
   readonly shatterSeed?: number | null;
   /** The texture key of the model drawn in place of its disc. */
@@ -136,8 +148,9 @@ export interface LookOf {
  * draw with no surface of its own, and a `flat` or `hidden` class or an asteroid from its icon
  * alone. A planet whose save names a `model` shows that model's surface whatever its class, or the
  * model in 3D where the install gives it no surface, and is drawn as its class where it has
- * neither. A `bodyModel` goes before them all. A class the install draws broken apart shows its shattered disc, broken as `shatterSeed`,
- * the planet's id, says, so each planet breaks its own way and always the same way.
+ * neither. A star drawn as a planet is takes such a `model` too. A `bodyModel` goes before them all.
+ * A class the install draws broken apart shows its shattered disc, broken as `shatterSeed`, the
+ * planet's id, says, so each planet breaks its own way and always the same way.
  */
 export function bodyLook({
   planetClass,
@@ -149,15 +162,18 @@ export function bodyLook({
   asteroid = false,
   variant = 0,
   model = null,
+  modelStar,
   shatterSeed = null,
   bodyModel = null,
   segment = false,
 }: LookOf): BodyLook {
-  const blackHole = starClass !== null && starGlyph(starClass, starClasses).ring;
+  const lights = modelStar === undefined ? starClass : modelStar;
+  const blackHole = lights !== null && starGlyph(lights, starClasses).ring;
   const luminous = /astral_scar/.test(planetClass);
   const planet = starClass === null && !drawn;
   const flatClass = (flat || hidden) && planet && !luminous;
   const shownModel = planet ? bodyModel : null;
+  const named = drawn ? null : model;
   const baked = !blackHole && !drawn && !asteroid && !luminous && !flatClass;
   const seed = planet && baked ? shatterSeed : null;
   const kind = starClass !== null ? "star_disc" : "planet_disc";
@@ -166,11 +182,12 @@ export function bodyLook({
   const classKeys = seed !== null ? [shatteredDiscKey(planetClass, seed)] : discs;
   return {
     tint: classTint(planetClass, starClass, starClasses),
-    named: planet && model !== null ? `planet_model:${model}` : null,
-    namedModel: planet && model !== null && bodyModel === null ? modelKey(null, model) : null,
+    named: named !== null ? `planet_model:${named}` : null,
+    namedModel: named !== null && bodyModel === null ? modelKey(null, named) : null,
     surfaceKeys: baked ? classKeys : [],
     blackHole,
-    flare: starClass !== null ? starFlare(starClass) : null,
+    flare: lights !== null ? starFlare(lights) : null,
+    lent: modelStar !== undefined,
     irregular: asteroid || luminous || flatClass,
     flat: flatClass,
     shattered: seed !== null,
@@ -251,6 +268,42 @@ export function planetLook(
     bodyModel,
     segment: view?.ringworld === true,
   });
+}
+
+/** The star class whose hole or flare the star model `model` has; null for a model of none. */
+function starOfModel(
+  model: string,
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+  starClasses: ReadonlyMap<string, StarClassView>,
+): string | null {
+  const owner = classOfStarModel(model, planetClasses);
+  if (owner === undefined) return null;
+  return singleStarClasses(starClasses).get(owner.key)?.key ?? null;
+}
+
+/**
+ * How a star of planet class `planetClass`, drawn as `starClass`, looks with the `model` its save
+ * names, null for its class's own: a brown dwarf takes a planet's as a planet does, and any other
+ * star keeps its surface and has the hole or the flare of the star the model is of.
+ */
+export function starLook(
+  {
+    planetClass,
+    starClass,
+    model,
+  }: { planetClass: string; starClass: string; model: string | null },
+  { planetClasses, starClasses }: StarFacts,
+): { look: BodyLook; artClass: string } {
+  const view = planetClasses.get(planetClass);
+  const star = { planetClass, starClass, starClasses, drawn: false };
+  if (model === null || view === undefined || view.star_model === model) {
+    return { look: bodyLook(star), artClass: starClass };
+  }
+  const modelStar = starOfModel(model, planetClasses, starClasses);
+  if (modelStar === null && view.draws_as_planet === true) {
+    return { look: bodyLook({ ...star, model }), artClass: starClass };
+  }
+  return { look: bodyLook({ ...star, modelStar }), artClass: modelStar ?? starClass };
 }
 
 /**

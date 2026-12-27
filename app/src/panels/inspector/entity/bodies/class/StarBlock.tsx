@@ -1,7 +1,8 @@
 import { bodySize } from "../bodyFields";
 import type { PlanetSummary } from "../../../../../generated/PlanetSummary";
 import type { SystemNode } from "../../../../../generated/SystemNode";
-import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
+import type { PlanetEditAdapter, PlanetLook } from "../../../../../lib/details/picker";
+import { STAR_MODEL_TITLE } from "../../../../../lib/details/planetModel";
 import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBody";
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
 import { useDetailsStore } from "../../../../../store/detailsStore";
@@ -9,10 +10,10 @@ import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStor
 import { useT } from "../../../../../store/app/languageStore";
 import { EditBlock, EditRow, PickerField } from "../../../../EditField";
 import type { IconPickerItem } from "../../../../IconPicker";
+import { LookField } from "../../../../overlays/builders/LookField";
 import { StarRowIcon, StarTriggerIcon } from "../../../../StarIcon";
 import { READING_STARS } from "../../../system/StarClassLine";
 import { useNamed } from "../../../../useNamed";
-import { PlanetLandscapeField } from "./PlanetLandscapeField";
 import { SizeField } from "./SizeField";
 import { useShortStarItems } from "../../../../starPicker/useMoreStars";
 import { useSingleStarClasses } from "../../../../useSingleStarClasses";
@@ -76,16 +77,16 @@ function StarTypeField({
   );
 }
 
-/** A star body's type, size and `landscape` of its own, the fields its page opens with. */
+/** A star body's type, size and `look`, the fields its page opens with; null for no Look row. */
 export function StarBlock({
   planet,
   system,
-  landscape,
+  look,
   edits,
 }: {
   planet: PlanetSummary;
   system: SystemNode;
-  landscape: string | null;
+  look: PlanetLook | null;
   edits: PlanetEditAdapter;
 }) {
   const t = useT();
@@ -97,7 +98,15 @@ export function StarBlock({
       <EditRow label={t("core.field.size")}>
         <SizeField edits={edits} size={bodySize(planet)} />
       </EditRow>
-      <PlanetLandscapeField edits={edits} planetClass={planet.class} current={landscape} />
+      {look !== null && (
+        <LookField
+          system={system.id}
+          body={planet.id}
+          planetClass={planet.class}
+          current={look}
+          title={STAR_MODEL_TITLE}
+        />
+      )}
     </EditBlock>
   );
 }

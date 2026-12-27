@@ -138,9 +138,10 @@ candidate. See
 
 ## Model
 
-Which art the game uses for a planet or moon, such as the Earth look.
-You choose it with Edit look on the planet's page. It doesn't change the class.
-See [Planet pages](../system/planet-pages.md#change-a-planet-s-look).
+Which art the game uses for a planet, moon or star, such as the Earth
+look. You choose it with Edit look on its page. It doesn't change the class.
+See [Planet pages](../system/planet-pages.md#change-a-planet-s-look) and
+[Stars](../edit/stars.md#change-a-star-s-look).
 
 ## Landscape
 

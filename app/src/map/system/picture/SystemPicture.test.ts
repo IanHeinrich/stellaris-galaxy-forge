@@ -82,6 +82,14 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
+it("leaves a star with nothing about it room for its light, and a neutron star for its jets", () => {
+  const [sun] = drawnIn(SUN);
+  expect(sun.r).toBeCloseTo(144 / 2.6);
+  const jets = saveBody(1, "pc_neutron_star", [0, 0], 0, 20);
+  const [neutron] = drawnIn({ ...jets, star_class: "sc_neutron_star" });
+  expect(neutron.r).toBeCloseTo(144 / 6);
+});
+
 it("keeps its layers between pictures, and draws each once", () => {
   const render = vi.fn();
   const renderer = {

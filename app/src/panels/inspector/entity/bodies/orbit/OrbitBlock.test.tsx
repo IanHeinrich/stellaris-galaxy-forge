@@ -212,9 +212,7 @@ describe("a body's ring", () => {
     await bodyPage(ASTEROID, { class: "pc_asteroid" });
 
     expect(ring(ASTEROID)).toBeNull();
-    const html = render(STAR_BODY);
-    expect(html).toContain("About");
-    expect(html).not.toContain("Edit look");
+    expect(ring(STAR_BODY)).toBeNull();
   });
 
   it("offers no ring on a scenario", async () => {

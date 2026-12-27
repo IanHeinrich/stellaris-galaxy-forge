@@ -1,7 +1,7 @@
 //! How a texture key's names are looked up in the install: sprites, flag colours and planet
 //! classes.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use std::sync::Arc;
 
@@ -11,6 +11,7 @@ use super::{
 use crate::GameData;
 use crate::Portraits;
 use crate::registries::gfx::Sprites;
+use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::traits::IconLayer;
 
 /// A flag colour by its `flags/colors.txt` name.
@@ -179,6 +180,41 @@ impl GameData {
             .get(class)
             .and_then(|c| c.entity.as_deref())
             .map_or(0, |entity| planet_disc::model_count(&self.models, entity))
+    }
+
+    /// The model a star of `class` is drawn from, where it adds other things to the star's own
+    /// surface, as a black hole's, a pulsar's and a neutron star's do. Those show on a star of
+    /// another class given the model. `None` for any other class.
+    pub(crate) fn star_model(&self, class: &PlanetClassDef) -> Option<String> {
+        let entity = class
+            .entity
+            .as_deref()
+            .filter(|_| class.is_ordinary_star())?;
+        let models = planet_disc::numbered_models(&self.models, entity);
+        models.into_iter().find(|model| self.models.attaches(model))
+    }
+
+    /// The models that leave nothing to see of an ordinary star: those the install gives planets,
+    /// and those of a star drawn from a surface map as a planet is.
+    pub(crate) fn models_hiding_stars(&self) -> HashSet<String> {
+        let offered = self.planet_model_choices().into_iter();
+        let mut hiding: HashSet<String> = offered
+            .filter(|choice| choice.star.is_none())
+            .map(|choice| choice.entity)
+            .collect();
+        for class in self.planet_classes.iter() {
+            let Some(entity) = class.entity.as_deref() else {
+                continue;
+            };
+            let planet = match class.star {
+                true => !class.star_gfx && self.entity_surface(entity).is_some(),
+                false => !(class.asteroid || class.artificial || class.hidden_model),
+            };
+            if planet {
+                hiding.extend(planet_disc::numbered_models(&self.models, entity));
+            }
+        }
+        hiding
     }
 
     fn entity_surface(&self, entity: &str) -> Option<String> {

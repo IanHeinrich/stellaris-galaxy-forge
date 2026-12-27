@@ -1,6 +1,6 @@
 //! A save system's star: `star_class` in its `galactic_object` entity and the
-//! `planet_class` of each star body in `planets.planet`, whose own landscape goes with its
-//! old class. Which bodies are stars and what they become is the caller's to say from the
+//! `planet_class` of each star body in `planets.planet`, whose own model and landscape go with
+//! its old class. Which bodies are stars and what they become is the caller's to say from the
 //! install; only what differs is rewritten.
 
 use std::collections::BTreeSet;
@@ -66,7 +66,7 @@ pub(crate) fn plan_set(
         let edit = plan.edit_planet(&s.doc, body.body, id)?;
         let entity = edit.entity()?;
         if read::text(entity, keys::PLANET_CLASS, &edit.buf) != body.class {
-            write_class(edit, &body.class)?;
+            write_class(edit, &body.class, None)?;
             changed = true;
         }
     }

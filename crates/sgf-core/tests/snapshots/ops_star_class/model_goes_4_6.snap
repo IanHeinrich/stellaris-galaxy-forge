@@ -1,0 +1,34 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the star class of Korinth system #459 from sc_m_giant to sc_g
+
+--- gamestate
++++ gamestate
+@@ -49964,7 +49964,7 @@
+ 		{
+ 			249 
+ 		}
+-		star_class="sc_m_giant"
++		star_class="sc_g"
+ 		hyperlane=
+ 		{
+ 			
+@@ -64195,7 +64195,7 @@
+ 	{
+ 		553648128=
+ 		{
+-			planet_class="pc_m_giant_star"
++			planet_class="pc_g_star"
+ 			planet_size=50
+ 			carrier_binary_flags=3
+ 			name=
+@@ -64241,7 +64241,6 @@
+ 				starting_deposit=62808000
+ 			}
+ 			entity=0
+-			entity_name="red_giant_tunnel_faint_class_star_entity"
+ 			surveyed_by=0
+ 			deposits=
+ 			{

@@ -9,9 +9,8 @@ Click a body in a system's Planets list, or a moon in a body's own Moons
 list, to open its page in the Inspector, on its Overview tab. In a save,
 [search](../map/search.md) finds a planet by name too.
 
-A star's page has its type, size and landscape to edit: see
-[Stars](../edit/stars.md) and
-[Change a planet's landscape](#change-a-planet-s-landscape).
+A star's page has its type, size and look to edit: see
+[Stars](../edit/stars.md).
 
 Deposits, modifiers, anomalies and archaeological sites are on
 [Deposits and modifiers](deposits-and-modifiers.md). A planet's colony
@@ -65,9 +64,8 @@ resets the model. Changing the model needs a Stellaris 4.x save.
 ## Change a planet's landscape
 
 The landscape is the planet background you see when you open a planet in
-the game. For a planet or moon, choose it in the Edit look window. A
-star has a Landscape field on its page. The list has every landscape in
-the game and your mods, such as Junkheap.
+the game. Choose it in the Edit look window, which a star's page has too.
+The list has every landscape in the game and your mods, such as Junkheap.
 
 The first one goes back to the landscape of the planet's class. Changing
 a planet's class or a star's type in Galaxy Forge also goes back to it.

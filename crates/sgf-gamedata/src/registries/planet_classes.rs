@@ -111,6 +111,11 @@ impl PlanetClassDef {
         }
     }
 
+    /// Whether it is a star drawn with the star shader, as every star but a brown dwarf is.
+    pub fn is_ordinary_star(&self) -> bool {
+        self.star && self.star_gfx
+    }
+
     /// Whether a random body can be drawn as this class: not a star, an asteroid, an
     /// artificial planet, a look-only class or one whose model draws nothing, and with a
     /// distance from the star it spawns at.

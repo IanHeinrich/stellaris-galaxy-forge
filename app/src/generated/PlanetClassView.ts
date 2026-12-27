@@ -78,4 +78,10 @@ disc_scale?: number,
  * class with the same entity as one of them, unless its model draws nothing. `None` for any
  * other class, and for one that names no entity.
  */
-body_model?: string, };
+body_model?: string, 
+/**
+ * The model of a star class that adds light or a hole to the star's own surface, and so shows
+ * on a star of another class given it (vanilla: a black hole's, a neutron star's, a pulsar's
+ * and a toxoid star's). `None` for any other class.
+ */
+star_model?: string, };

@@ -5,7 +5,14 @@ vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 import { BitmapText, Container, Sprite } from "pixi.js";
 import { starGlyph } from "../../../lib/visual/starGlyphs";
 import { clearTextures } from "../../../lib/visual/textures";
-import { byId, placedNode, saveBody, starClassView, systemDetails } from "../../../test/builders";
+import {
+  byId,
+  placedNode,
+  planetClassView,
+  saveBody,
+  starClassView,
+  systemDetails,
+} from "../../../test/builders";
 import { textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
 import { STAR_ART_BLEND } from "../../layers/StarClusters";
@@ -171,6 +178,94 @@ describe("the stars of the system scene's bodies layer", () => {
     const disc = hole.children.find((c) => c.label === "disc") as Sprite;
     expect(disc.tint).toBe(0x000000);
     expect(labels).not.toContain("halo");
+    layer.destroy();
+  });
+
+  /** The star `planetClass` of `starClass` whose save names `model`, drawn once its art lands. */
+  const modelledStar = async (planetClass: string, starClass: string, model: string) => {
+    const textureFor = decodeByKey();
+    const star = (key: string) => planetClassView(key);
+    const layer = new BodiesLayer(blankSceneTextures());
+    layer.rebuild(
+      systemContext({
+        ...NO_SOURCES,
+        id: SYSTEM,
+        systems: byId(placedNode(SYSTEM, 0, 0)),
+        details: systemDetails({
+          id: SYSTEM,
+          planets: [
+            {
+              ...saveBody(1, planetClass, [0, 0], 0, 16),
+              star_class: starClass,
+              entity_name: model,
+            },
+          ],
+        }),
+        planetClasses: new Map([
+          ["pc_g_star", star("pc_g_star")],
+          ["pc_t_star", { ...star("pc_t_star"), draws_as_planet: true }],
+          ["pc_black_hole", { ...star("pc_black_hole"), star_model: "hole_entity" }],
+          ["pc_pulsar", { ...star("pc_pulsar"), star_model: "pulsar_entity" }],
+        ]),
+        starClasses: new Map(
+          [
+            ["sc_g", "pc_g_star"],
+            ["sc_t", "pc_t_star"],
+            ["sc_black_hole", "pc_black_hole"],
+            ["sc_pulsar", "pc_pulsar"],
+          ].map(([key, body]) => [key, starClassView(key, body)]),
+        ),
+      }),
+    );
+    viewport(layer, 2);
+    await answerFetch();
+    const holder = layer.container.children[0] as Container;
+    const labelled = (label: string) => holder.children.find((c) => c.label === label) as Sprite;
+    await until(() => expect(labelled("art").visible).toBe(true));
+    return { layer, labelled, labels: holder.children.map((c) => c.label), textureFor };
+  };
+
+  it("gives a star with a pulsar's model the beams about its own surface, with no wash over it", async () => {
+    const { layer, labelled, labels, textureFor } = await modelledStar(
+      "pc_g_star",
+      "sc_g",
+      "pulsar_entity",
+    );
+    expect(labels).toContain("beams");
+    expect(labels).not.toContain("wash");
+    expect(labelled("glow").tint).toBe(starGlyph("sc_g", new Map()).tint);
+    await until(() => expect(labelled("lit").texture).toBe(textureFor("star_disc:pc_g_star")));
+    expect(labelled("art").texture).toBe(textureFor("star_class:sc_pulsar"));
+    layer.destroy();
+  });
+
+  it("draws a star with a black hole's model as the hole, its swirl in the star's own colour", async () => {
+    const { layer, labelled, labels, textureFor } = await modelledStar(
+      "pc_g_star",
+      "sc_g",
+      "hole_entity",
+    );
+    expect(labels).not.toContain("glow");
+    expect(labelled("disc").tint).toBe(0x000000);
+    expect(labelled("art").texture).toBe(textureFor("star_class:sc_black_hole"));
+    expect(labelled("art").tint).toBe(starGlyph("sc_g", new Map()).tint);
+    layer.destroy();
+  });
+
+  it.each([
+    ["takes a pulsar's beams off with a model that throws none", "crisis_star_entity", []],
+    ["keeps them with its own class's model", "pulsar_entity", ["beams", "wash"]],
+  ])("%s", async (_, model, lights) => {
+    const { layer, labels } = await modelledStar("pc_pulsar", "sc_pulsar", model);
+    expect(labels.filter((label) => ["beams", "wash"].includes(label))).toEqual(lights);
+    layer.destroy();
+  });
+
+  it("draws a brown dwarf with a planet's model as that planet", async () => {
+    const { layer, labelled, textureFor } = await modelledStar("pc_t_star", "sc_t", "ocean_entity");
+    await until(() =>
+      expect(labelled("lit").texture).toBe(textureFor("planet_model:ocean_entity")),
+    );
     layer.destroy();
   });
 });

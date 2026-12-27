@@ -753,6 +753,21 @@ for planets or deposits.
   a model without the bit and clears the bit when it removes a model.
   A class change in game, a terraform included, drops `entity_name` and
   leaves bit 2 set. Checked in game on 4.5.1.
+- A star takes an `entity_name` as a planet does. The game loads it,
+  shows it and saves it again. The star's class still sets its colour and
+  its light. Checked in game on 4.6.2, on `pc_g_star` and `pc_t_star`
+  stars alone, one star to a model:
+  - The models of a black hole, a neutron star, a pulsar, a toxoid star
+    and the Infernal crisis (`infernal_system_crisis_star_entity`) show
+    on a G star. In the `.asset` files these are the star models with an
+    `attach`.
+  - Another ordinary star's model changes only the star's size.
+  - A planet's model or a brown dwarf's leaves nothing to see of a G
+    star. A brown dwarf shows a planet's model as a planet does. The
+    editor refuses these on every star class drawn with the star shader,
+    so not on one with `star_gfx = no`.
+  - The Infernals' events give stars such models. The 4.6 day-one
+    sample's star 553648128 has `red_giant_tunnel_faint_class_star_entity`.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes
   `picture="pc_junkheap"` on the line after `planet_size`, before
   `carrier_binary_flags`, and no `entity_name`. The 4.5 sample's Ruinous

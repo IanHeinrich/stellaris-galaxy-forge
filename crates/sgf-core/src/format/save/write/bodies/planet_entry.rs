@@ -30,10 +30,16 @@ pub(crate) fn write_quoted(
     write_key(edit, &[], place, value.map(quoted).as_deref())
 }
 
-/// Make the body's class `class`, with that class's own landscape.
-pub(crate) fn write_class(edit: &mut Edit, class: &str) -> Result<(), OpError> {
+/// Make the body's class `class`, with that class's own landscape, and its own model where
+/// `model` names no other.
+pub(crate) fn write_class(
+    edit: &mut Edit,
+    class: &str,
+    model: Option<&str>,
+) -> Result<(), OpError> {
     edit.set_scalar(&[keys::PLANET_CLASS], quoted(class))?;
-    write_quoted(edit, &place::planet::PICTURE, None)
+    write_quoted(edit, &place::planet::PICTURE, None)?;
+    write_quoted(edit, &place::planet::ENTITY_NAME, model)
 }
 
 /// Set or clear `flag` in the body's `binary_flags`, writing the statement before

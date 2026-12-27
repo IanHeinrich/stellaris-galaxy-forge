@@ -1,7 +1,8 @@
 /**
- * The models a save planet can take, those the game uses on its class first, and how its page and
- * the window that changes its look name them.
+ * The models a save planet or star can take, those the game uses on its class first, and how its
+ * page and the window that changes its look name them.
  */
+import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
 import { t, type MessageKey } from "../i18n";
 import type { Find } from "../read";
@@ -14,6 +15,7 @@ export const DEFAULT_MODEL_LABEL: MessageKey = "details.model.default";
 
 /** The hover text of the button that opens the window. */
 export const MODEL_TITLE: MessageKey = "details.model.title";
+export const STAR_MODEL_TITLE: MessageKey = "details.model.star_title";
 
 /** What stands in the list's place while no game data lists the models. */
 export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data";
@@ -27,6 +29,33 @@ function modelWords(entity: string): string {
 export function modelLabel(find: Find<PlanetModelChoice> | null, current: string | null): string {
   if (current === null) return t(DEFAULT_MODEL_LABEL);
   return find?.((m) => m.entity === current)?.label ?? modelWords(current);
+}
+
+/** Whether `view` is a star's class but a brown dwarf's, which takes a planet's models. */
+export function isOrdinaryStar(view: PlanetClassView | undefined): boolean {
+  return view?.star === true && view.draws_as_planet !== true;
+}
+
+/**
+ * Those of `models` a body of the class `view` shows: a star's on a star, less its class's own,
+ * which Default stands for, and a planet's on anything else, a brown dwarf among them.
+ */
+export function modelsFor(
+  models: readonly PlanetModelChoice[],
+  view: PlanetClassView | undefined,
+): PlanetModelChoice[] {
+  const star = isOrdinaryStar(view);
+  return models.filter(
+    (model) => (model.star === true) === star && !(star && model.entity === view?.star_model),
+  );
+}
+
+/** The star class of planet `model` is the own model of; undefined for one of no class. */
+export function classOfStarModel(
+  model: string,
+  classes: ReadonlyMap<string, PlanetClassView>,
+): PlanetClassView | undefined {
+  return [...classes.values()].find((view) => view.star_model === model);
 }
 
 /**

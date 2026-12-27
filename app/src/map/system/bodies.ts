@@ -11,7 +11,7 @@ import type { Ownership } from "../../lib/empires/ownership";
 import { bodyModelKey } from "../../lib/megastructures/structures";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { drawnStarClass } from "../../lib/visual/starGlyphs";
-import { bodyLook, planetIconKeys, planetLook, type BodyLook } from "./look";
+import { planetIconKeys, planetLook, starLook, type BodyLook } from "./look";
 import type { SystemSources } from "./sources";
 
 /**
@@ -109,7 +109,7 @@ interface DrawnClass {
   drawn: boolean;
   /** Which of its class's numbered models a save says a planet has, from 0. */
   entity: number;
-  /** The model a save names for a planet, drawn in place of its class's; null for none. */
+  /** The model a save names for it, drawn in place of its class's; null for none. */
   model: string | null;
   /** The texture key of the model drawn in place of its disc; null for a body drawn as a disc. */
   bodyModel: string | null;
@@ -189,14 +189,17 @@ function atmosphereOf(view: PlanetClassView | undefined): Atmosphere | null {
   return Number.isNaN(color) ? null : { color, intensity, width };
 }
 
-/** A star's art is its star class's; a planet's is its class's icons and haze, none for a draw. */
+/**
+ * A star's art is its star class's, or that of the star whose model it has; a planet's is its class's
+ * icons and haze, none for a draw.
+ */
 function freshArt(
   { planetClass, starClass, drawn, entity, model, bodyModel, id }: DrawnClass,
   src: ArtSources,
 ): BodyArt {
   if (starClass !== null) {
-    const look = bodyLook({ planetClass, starClass, starClasses: src.starClasses, drawn });
-    const view = src.starClasses.get(starClass);
+    const { look, artClass } = starLook({ planetClass, starClass, model }, src);
+    const view = src.starClasses.get(artClass);
     const iconKeys = view?.texture_key ? [view.texture_key] : [];
     return {
       surfaceClass: planetClass,

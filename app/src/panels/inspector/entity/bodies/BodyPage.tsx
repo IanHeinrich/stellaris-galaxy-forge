@@ -289,7 +289,9 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
           losses: read.page?.class_losses ?? [],
         }
       : null,
-    look: look && { system: details.id, planetClass: summary.class, current: look.current },
+    look: star
+      ? null
+      : look && { system: details.id, planetClass: summary.class, current: look.current },
     system: offers.move && details.id !== NULL_ID ? details.id : null,
   };
   const editsAny =
@@ -316,7 +318,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
         <StarBlock
           planet={summary}
           system={system}
-          landscape={read.page?.landscape ?? null}
+          look={look?.current ?? null}
           edits={target.edits}
         />
       )}

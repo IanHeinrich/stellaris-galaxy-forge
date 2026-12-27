@@ -272,13 +272,14 @@ export class BodiesLayer implements SystemLayer {
     art.visible = false;
     // As on the galaxy map: the art's black ground adds nothing, so only its light shows.
     if (placement.star || look.luminous) art.blendMode = STAR_ART_BLEND;
+    if (hole && look.lent) art.tint = tint;
     // A black hole's swirl is its accretion disc, seen round the black of the hole; a star's
     // art is the light about it, with its bright core behind the surface.
     if (placement.star) holder.setChildIndex(art, holder.getChildIndex(disc));
     const flare = look.flare;
     if (shines) art.alpha = STAR_ART[flare ?? "star"].alpha;
     const flares: Flare[] = [];
-    for (const part of shines ? flareParts(flare) : []) {
+    for (const part of shines ? flareParts(flare, look.lent) : []) {
       const s = sprite(part.label, this.textures[part.texture]);
       s.tint = part.tint ?? tint;
       s.alpha = part.alpha;
@@ -398,6 +399,7 @@ export class BodiesLayer implements SystemLayer {
     if (!model) return false;
     const { look, placement } = body;
     model.visible = bodyModel(look, placement.disc) !== null;
+    for (const { sprite } of drawn.flares) sprite.visible = !model.visible;
     if (!model.visible && !(baking && look.waitsForModel)) return false;
     if (ring && look.model !== null) {
       for (const half of [ring.back, ring.front, ring.backStrip, ring.frontStrip]) {

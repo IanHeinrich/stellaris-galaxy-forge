@@ -129,6 +129,7 @@
   "details.landscape.needs_game_data": "Load game data to pick a landscape.",
   "details.model.default": "Default",
   "details.model.title": "Change how this planet looks. Changing its class in game, by terraforming for example, puts back its class's look.",
+  "details.model.star_title": "Change how this star looks. Changing its type puts back its class's look.",
   "details.model.reading": "Reading the models…",
   "details.model.needs_game_data": "Load game data to pick a model.",
   "details.model.usual_group": "Usual for {className}",

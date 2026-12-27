@@ -10,7 +10,9 @@ import {
   DEFAULT_MODEL,
   modelLabel,
   modelRows,
+  modelsFor,
   MODELS_NEED_GAME_DATA,
+  isOrdinaryStar,
 } from "../../../lib/details/planetModel";
 import { valueOf } from "../../../lib/read";
 import { useT } from "../../../store/app/languageStore";
@@ -21,7 +23,7 @@ import {
 } from "../../../store/gameData/registryReads";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { ReadLine } from "../../ReadLine";
-import { modelThumb, type LookParts, type LookPlanet } from "./look";
+import { modelThumb, starThumb, type LookParts, type LookPlanet } from "./look";
 import { TilePane } from "./TilePane";
 
 /** What a pane of `planet`'s look shows and gives back. */
@@ -41,9 +43,10 @@ export function ModelPane({ planet, own, value, onChange }: PaneProps) {
   const find = valueOf(useShownRegistry("planetModels", false));
   const ready = useGameDataStore(hasGameData);
   const names = useGameDataStore((s) => s.names);
-  const view = useGameDataStore((s) => s.planetClasses.get(planet.class));
+  const classes = useGameDataStore((s) => s.planetClasses);
+  const view = classes.get(planet.class);
   const rows = modelRows(
-    valueOf(read) ?? [],
+    modelsFor(valueOf(read) ?? [], view),
     planet.class,
     bodyClassName(planet.class, names),
     own,
@@ -54,10 +57,13 @@ export function ModelPane({ planet, own, value, onChange }: PaneProps) {
       search={t("entity.look.search_models")}
       name={modelLabel(find, value)}
       className="look-models"
-      tiles={rows.map((row) => ({
-        ...row,
-        art: modelThumb(planet, view, row.key === DEFAULT_MODEL ? null : row.key),
-      }))}
+      tiles={rows.map((row) => {
+        const model = row.key === DEFAULT_MODEL ? null : row.key;
+        const art = isOrdinaryStar(view)
+          ? starThumb(planet.class, model, classes)
+          : modelThumb(planet, view, model);
+        return { ...row, art };
+      })}
       chosen={value ?? DEFAULT_MODEL}
       note={
         <ReadLine
@@ -120,11 +126,13 @@ export function LookPanes({
 }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
+  const star = useGameDataStore((s) => s.planetClasses.get(planet.class)?.star === true);
+  const onlyLook = star ? "entity.look.only_look_star" : "entity.look.only_look";
   return (
     <div className="look-panes">
       <div className="look-panes-inner">
         <p className="muted look-only">
-          {t("entity.look.only_look", { className: bodyClassName(planet.class, names) })}
+          {t(onlyLook, { className: bodyClassName(planet.class, names) })}
         </p>
         <div className="look-row">
           {parts.model && (

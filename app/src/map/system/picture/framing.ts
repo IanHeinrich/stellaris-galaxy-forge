@@ -12,6 +12,7 @@ import {
   leastDisc,
   shownModel,
 } from "../geometry";
+import { lightReach } from "../layers/starLight";
 
 /** What is kept clear round the system in its picture, in pixels. */
 const EDGE_PX = 6;
@@ -20,12 +21,15 @@ const GAP_PX = 2;
 
 /**
  * How far from the centre anything of `ctx` is drawn at camera scale `scale`, in save units. A model
- * larger than the system, such as a cloud round it, counts no further than the system view fits.
+ * larger than the system, such as a cloud round it, counts no further than the system view fits. A
+ * star with nothing about it counts to the end of its light, which planets otherwise stand in.
  */
 function drawnReach(ctx: SystemContext, scale: number): number {
+  const lone = ctx.bodies.length === 1 && ctx.bodies[0].placement.star;
   const reach = Math.max(
     ...ctx.bodies.map(
-      ({ placement: { x, y, disc }, look }) => Math.hypot(x, y) + drawnDisc(disc, scale, look),
+      ({ placement: { x, y, disc }, look }) =>
+        Math.hypot(x, y) + drawnDisc(disc, scale, look) * (lone ? lightReach(look.flare) : 1),
     ),
     ...drawnRings(ctx.layout, 1 / scale).map(({ cx, cy, radius }) => Math.hypot(cx, cy) + radius),
     ...ctx.belts.map((belt) => belt.outer),

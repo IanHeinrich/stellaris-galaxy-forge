@@ -11,6 +11,7 @@ import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers"
 import { useListed } from "../../inspector/entity/bodies/useListed";
 import { LookPanes } from "./LookPanes";
 import { LookResult } from "./LookResult";
+import { StarPicture } from "./StarPicture";
 
 /** `draft` with `part` chosen, less what is as `current` has it. */
 function chosen(
@@ -31,7 +32,7 @@ function chosen(
  */
 function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
   const t = useT();
-  const { name, offers } = useBodyOffers(read);
+  const { name, star, offers } = useBodyOffers(read);
   const [draft, setDraft] = useState<Partial<PlanetLook>>({});
   const [saving, setSaving] = useState(false);
   const look = lookOf(read, offers);
@@ -50,6 +51,9 @@ function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
     value: { ...current, ...draft },
     onChange: (part: Partial<PlanetLook>) => setDraft((held) => chosen(held, part, current)),
   };
+  const picture = star ? (
+    <StarPicture details={read.details} star={read.summary} model={shown.value.model} />
+  ) : undefined;
   return (
     <BuilderDialog
       title={t("entity.look.title", { name })}
@@ -57,7 +61,7 @@ function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
       onClose={onClose}
       onSubmit={() => void save()}
       choices={<LookPanes {...shown} own={current} />}
-      result={<LookResult {...shown} />}
+      result={<LookResult {...shown} picture={picture} />}
       foot={
         <WindowFoot
           action={t("entity.look.save")}
@@ -81,7 +85,7 @@ function OnPlanet({ kind, system, id }: { kind: DocumentKind; system: number; id
   return "read" in answer ? <Shown read={answer.read} onClose={close} /> : null;
 }
 
-/** The window that changes how a planet looks, over the map. */
+/** The window that changes how a planet or a star looks, over the map. */
 export function LookWindow() {
   const planet = usePlanetLookStore((s) => s.planet);
   const kind = useFileSessionStore((s) => s.kind);

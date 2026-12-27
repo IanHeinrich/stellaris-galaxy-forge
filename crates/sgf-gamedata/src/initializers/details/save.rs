@@ -37,8 +37,9 @@ impl GameData {
         self.planet_classes.get(class).is_none_or(|c| c.orbit_lines)
     }
 
-    /// What the install says of stars, for a session: the planet classes flagged `star`, and
-    /// the star class each initializer that names one gives a scenario system.
+    /// What the install says of stars, for a session: the planet classes flagged `star`, the
+    /// star class each initializer that names one gives a scenario system, and the models that
+    /// leave nothing to see of a star.
     pub fn session_star_classes(&self) -> StarClasses {
         StarClasses {
             bodies: Some(
@@ -56,6 +57,13 @@ impl GameData {
                     Some((i.name.clone(), class.to_owned()))
                 })
                 .collect(),
+            ordinary: self
+                .planet_classes
+                .iter()
+                .filter(|c| c.is_ordinary_star())
+                .map(|c| c.key.clone())
+                .collect(),
+            hiding: self.models_hiding_stars(),
         }
     }
 }
