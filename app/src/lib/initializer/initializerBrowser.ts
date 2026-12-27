@@ -4,7 +4,14 @@ import type { InitializerView } from "../../generated/InitializerView";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Placing } from "../../generated/Placing";
-import { addGroups, entryKey, placingOf, SPECIAL_GROUP, type AddEntry } from "../addSystemRows";
+import {
+  addGroups,
+  entryKey,
+  placingOf,
+  SPECIAL_GROUP,
+  type AddEntry,
+  type RowPlacing,
+} from "../addSystemRows";
 import { pickedGroups } from "../browsePicks";
 import { messageText, t, type MessageKey } from "../i18n";
 import { compareResources } from "../resources";
@@ -36,7 +43,7 @@ export function browserKey(entry: BrowserEntry): string {
 }
 
 /** What the row `key` shows and places. */
-export function browserPlacing(key: string): Placing {
+export function browserPlacing(key: string): RowPlacing {
   return key === RANDOM_KEY ? RANDOM_PLACING : placingOf(key);
 }
 

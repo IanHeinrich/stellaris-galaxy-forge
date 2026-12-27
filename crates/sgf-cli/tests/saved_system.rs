@@ -122,22 +122,28 @@ fn a_file_that_is_no_saved_system_is_refused_by_name() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("bad.json");
     for (held, why) in [
-        ("not json", "This file isn't a saved system."),
+        ("not json", "isn't a Galaxy Forge system."),
         (
             "{ \"format\": 99 }",
-            "This system was saved by a newer version of Galaxy Forge.",
+            "was saved by a newer version of Galaxy Forge.",
         ),
     ] {
         std::fs::write(&file, held).unwrap();
         let (out, sav) = add_file(&dir, &file, &[]);
         assert_eq!(out.status.code(), Some(1));
         let said = stderr(&out);
-        assert!(said.contains(&format!("{}: {why}", text(&file))), "{said}");
+        assert!(
+            said.contains(&format!("\"{}\" {why}", text(&file))),
+            "{said}"
+        );
         assert!(!sav.exists());
     }
     std::fs::write(&file, " ".repeat(2 * 1024 * 1024)).unwrap();
     let said = stderr(&add_file(&dir, &file, &[]).0);
-    assert!(said.contains("too large to be a saved system"), "{said}");
+    assert!(
+        said.contains("too large to be a Galaxy Forge system"),
+        "{said}"
+    );
 }
 
 #[test]

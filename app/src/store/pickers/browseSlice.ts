@@ -17,6 +17,8 @@ export interface BrowseState {
   togglePin(key: string): void;
   /** Notes `key` as the newest recent pick. */
   noteRecent(key: string): void;
+  /** Drops `key` from the pins and the recent picks: what it stood for is gone. */
+  forget(key: string): void;
 }
 
 /** Where a browser keeps its pins and its recent picks on this machine. */
@@ -51,6 +53,14 @@ export function browseSlice(
 
     noteRecent(key) {
       const recent = notedRecent(get().recent, key);
+      set({ recent });
+      recentPref.save(recent);
+    },
+
+    forget(key) {
+      if (get().pinned.includes(key)) get().togglePin(key);
+      if (!get().recent.includes(key)) return;
+      const recent = get().recent.filter((held) => held !== key);
       set({ recent });
       recentPref.save(recent);
     },

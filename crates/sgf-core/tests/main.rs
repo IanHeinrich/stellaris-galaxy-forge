@@ -207,6 +207,7 @@ mod save_queries;
 mod save_unreadable_file;
 mod save_write;
 mod saved_system;
+mod saved_system_library;
 mod scenario;
 mod scenario_files;
 mod scenario_paint;

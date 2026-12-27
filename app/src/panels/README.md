@@ -8,7 +8,8 @@ rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and op
 browser, which picks a scenario system's initializer or adds one, with the rows, pictures and facts
 of `addSystem/`), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
-`search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
+`savedSystems/` (My systems: the dialogs that save and rename one, and what the "Add a system"
+window says of them), `search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
 pick, which several browse dialogs show), `starBuilder/` (the choices and the
 result of the builder of a multi-star system) and `starPicker/` ("Choose a star": every star a
 star slot or a shape can take, in a browse dialog). A file more than one

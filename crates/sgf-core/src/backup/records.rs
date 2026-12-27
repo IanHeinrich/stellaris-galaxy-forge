@@ -4,17 +4,17 @@
 
 use std::ffi::OsStr;
 use std::fs;
-use std::io::{self, BufWriter, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
-use tempfile::NamedTempFile;
 
 use super::{BackupRecord, MARKER};
 use crate::document::SaveOutcome;
 use crate::paths::{self, Case};
+use crate::whole_file;
 
 /// How many changes of one save are kept.
 const CHANGES: usize = 200;
@@ -237,14 +237,5 @@ fn write(file: &Path, all: &[Stored]) -> io::Result<()> {
     struct File<'a> {
         records: &'a [Stored],
     }
-    let folder = paths::folder_of(file);
-    fs::create_dir_all(folder)?;
-    let tmp = NamedTempFile::new_in(folder)?;
-    let mut out = BufWriter::new(tmp.as_file());
-    serde_json::to_writer(&mut out, &File { records: all })?;
-    out.flush()?;
-    drop(out);
-    tmp.as_file().sync_all()?;
-    tmp.persist(file).map_err(|e| e.error)?;
-    Ok(())
+    whole_file::write(file, &serde_json::to_vec(&File { records: all })?)
 }

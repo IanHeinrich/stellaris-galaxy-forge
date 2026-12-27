@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
-import { COMMON_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../../lib/addSystemRows";
+import { COMMON_GROUP, SAVED_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../../lib/addSystemRows";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useAddSystemStore } from "../../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../../store/pickers/starBuilderStore";
@@ -68,6 +68,7 @@ describe("the Add system menu", () => {
     expect(texts(html)).toEqual([
       "More systems…",
       "Special systems…",
+      "My systems…",
       "Build a multi-star system…",
     ]);
     expect(html).toContain("context-menu-separated");
@@ -86,6 +87,14 @@ describe("the Add system menu", () => {
     window().close();
     pick("More systems…");
     expect(window().group).toBe(STARS_GROUP);
+  });
+
+  it("opens the window at My systems, with nothing saved too", () => {
+    pick("My systems…");
+    expect(useAddSystemStore.getState()).toMatchObject({
+      point: { x: -50, y: -20 },
+      group: SAVED_GROUP,
+    });
   });
 
   it("opens the star builder at the spot", () => {

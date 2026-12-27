@@ -25,6 +25,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         .manage(state::document::AppState::default())
         .manage(state::game_data::GameDataState::default())
         .manage(state::backups::BackupRecords::default())
+        .manage(state::saved_systems::SavedSystems::default())
         .manage(state::game_data::TextureState(Textures::new(None)))
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
@@ -76,6 +77,15 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::file_star_class,
             commands::add_built_system,
             commands::remove_added_systems,
+            commands::get_saved_systems,
+            commands::preview_saved_system,
+            commands::save_system,
+            commands::rename_saved_system,
+            commands::delete_saved_system,
+            commands::export_saved_system,
+            commands::import_saved_systems,
+            commands::show_saved_system,
+            commands::add_saved_system,
             commands::add_body,
             commands::get_body_classes,
             commands::add_megastructure,
@@ -261,6 +271,10 @@ pub fn run() {
     if let Ok(dir) = app.path().app_local_data_dir() {
         app.state::<state::backups::BackupRecords>()
             .keep_in(dir.join("backup-records.json"));
+    }
+    if let Ok(dir) = app.path().app_data_dir() {
+        app.state::<state::saved_systems::SavedSystems>()
+            .keep_in(dir.join("my-systems"));
     }
     if let Some(link) = link {
         link::open(app.handle(), link);

@@ -61,6 +61,10 @@
   white-space: normal;
 }
 
+.as-build + .as-build {
+  margin-top: 6px;
+}
+
 /* What is seen of the system and its place stays put, and what is said of it scrolls under that. */
 .as-detail {
   display: flex;

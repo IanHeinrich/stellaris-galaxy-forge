@@ -12,6 +12,9 @@ export const L_CLUSTER = { x: -392.4, y: -392.4, radius: 90 } as const;
 /** What an L-Cluster system's initializer, or one of its star flags, starts with. */
 export const LCLUSTER_PREFIX = "lcluster";
 
+/** What an asteroid's planet class starts with, to tell one the install lacks. */
+export const ASTEROID_CLASS_PREFIX = "pc_asteroid";
+
 /** How close the game lets a system it spawns stand to another. */
 export const SPAWN_BUFFER = 10;
 

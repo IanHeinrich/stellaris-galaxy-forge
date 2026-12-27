@@ -2,7 +2,7 @@
 import * as ipc from "../../api/ipc";
 import type { ClusterRoll } from "../../generated/ClusterRoll";
 import type { PlacedSystem } from "../../generated/PlacedSystem";
-import type { Placing } from "../../generated/Placing";
+import type { RowPlacing } from "../../lib/addSystemRows";
 import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import type { Read } from "../../lib/read";
@@ -38,7 +38,7 @@ export interface ShownState {
 /** What to roll: the highlighted row, where it goes and what it is rolled from. */
 export interface RollAsk {
   key: string;
-  placing: Placing;
+  placing: RowPlacing;
   point: Pt;
   seed: number;
   extras: boolean;
@@ -105,7 +105,10 @@ export function shownRolls(
           return;
         }
       }
-      const systems = await ipc.showNewSystems(seed, x, y, placing, extras);
+      const systems =
+        placing.kind === "saved"
+          ? await ipc.showSavedSystem(placing.id, x, y)
+          : await ipc.showNewSystems(seed, x, y, placing, extras);
       if (!current()) return;
       set({ shown: { key, seed, extras, gameData, cluster, systems }, failed: null });
       const names = systems.flatMap(({ node, details }) => [

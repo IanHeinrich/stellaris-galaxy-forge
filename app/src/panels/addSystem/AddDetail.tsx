@@ -4,8 +4,6 @@ import type { PlacedSystem } from "../../generated/PlacedSystem";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import { pickCard, type CardLine, type LayoutAdd } from "../../lib/addSystem";
 import { entryKey, entryName, type AddEntry } from "../../lib/addSystemRows";
-import { shownBodyName } from "../../lib/details/labels";
-import { givenNamesFrom } from "../../lib/details/spawnNames";
 import { crisisVariantKeys } from "../../lib/details/starClass";
 import type { Pt } from "../../lib/geometry/pt";
 import { gameStarSets, randomStarsCard } from "../../lib/multiStar";
@@ -26,9 +24,10 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { shownNow, useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { ReadLine } from "../ReadLine";
 import { BrowseFact, PickNotes, PickWarnings } from "../specialPicker/PickNotes";
+import { SavedFacts } from "../savedSystems/SavedFacts";
 import { SymmetryNote } from "../SymmetryNote";
-import { useNameFormats } from "../useBodyName";
 import { rolledPlanets, specialFacts, usePlanets, useRandomPlanets } from "./rowFacts";
+import { usePlanetNames } from "./usePlanetNames";
 
 /** The small map's size, in pixels. */
 const MAP = { width: 150, height: 140 };
@@ -136,16 +135,13 @@ export function SpecialFacts({
   roll: ClusterRoll | null;
 }) {
   const t = useT();
-  const names = useGameDataStore((s) => s.names);
-  const formats = useNameFormats(system?.details.planets ?? undefined);
   const { summary } = entry.pick;
   const cluster = entry.kind === "cluster" ? entry.pick.cluster : null;
   const keeper = useGalaxyStore((s) => s.systems.get(summary.story_kept?.system ?? -1));
   // The game rolls its own, which has these planets only where their number can't vary.
   const { min, max } = summary.planets;
   const known = how === "built" || min === max ? planets : null;
-  const given = givenNamesFrom(system?.details.planets, system?.node.name, names, formats);
-  const named = cluster ? [] : (known ?? []).map((body) => shownBodyName(body, given, names));
+  const named = usePlanetNames(system, cluster ? null : known);
   const card = pickCard(
     summary,
     cluster ? { storyKept: cluster.story_kept } : entryName(entry),
@@ -216,10 +212,13 @@ export function WhereMap({
 export function AddDetail({
   entry,
   at,
+  keys,
   refused,
 }: {
   entry: AddEntry | null;
   at: Pt;
+  /** The rows listed. */
+  keys: readonly string[];
   /** Why it can't go there, or can't be made; a cluster's systems say why each can't. */
   refused: string | null;
 }) {
@@ -252,9 +251,9 @@ export function AddDetail({
       />
       <div className="browse-detail-name">{name}</div>
       <div className="muted">
-        {special === null
+        {entry.kind === "star" || entry.kind === "stars"
           ? t("fields.add_system.random_planets")
-          : specialFacts(special).filter(Boolean).join(" · ")}
+          : specialFacts(entry).filter(Boolean).join(" · ")}
       </div>
       <div className="as-where">
         <WhereMap at={at} shown={systems} join={join} />
@@ -281,10 +280,17 @@ export function AddDetail({
       </div>
       <div key={entryKey(entry)} className="as-more">
         {refused !== null && <div className="pick-note warn">{refused}</div>}
-        <SymmetryNote at={at} special={special !== null} className="pick-note muted" />
+        <SymmetryNote
+          at={at}
+          uncopied={special !== null ? "special" : entry.kind === "saved" ? "saved" : undefined}
+          className="pick-note muted"
+        />
         {entry.kind === "star" && <StarFacts entry={entry} planets={planets?.length ?? null} />}
         {entry.kind === "stars" && (
           <RandomStarsFacts entry={entry} planets={planets?.length ?? null} />
+        )}
+        {entry.kind === "saved" && (
+          <SavedFacts entry={entry} system={own?.[0]} planets={planets} keys={keys} />
         )}
         {special && (
           <SpecialFacts
