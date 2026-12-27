@@ -1,7 +1,7 @@
 //! What a system's walks do with each body they place: its star, its planets, a star's planets
 //! and a planet's moons.
 
-use sgf_core::ops::BodyKind;
+use sgf_core::ops::{BodyKind, GivenName};
 
 use super::GenerateError;
 use super::bodies::body;
@@ -61,7 +61,7 @@ impl<'g, P: Bodies<'g>> Walk<'g> for Walker<'_, 'g, P> {
 /// the centre. The first block whose class is a star's gives the star.
 pub(super) struct Planets<'g, S> {
     pub(super) star: S,
-    pub(super) star_name: Option<String>,
+    pub(super) star_name: Option<GivenName>,
     pub(super) planets: Vec<Orbiter<'g>>,
 }
 

@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "app": "1.0.0",
+  "game": "Pegasus v4.6.2",
+  "saved": "2026-12-26",
+  "mods": {
+    "giga_planet_class": "Gigastructural Engineering & More (4.6)"
+  },
+  "system": {
+    "name": { "Typed": "O'Neill's Reach" },
+    "star_class": "sc_binary_1",
+    "initializer": "binary_init_01",
+    "star_name": "Lettered",
+    "star": {
+      "class": "pc_g_star",
+      "size": 30,
+      "orbit": 0.0,
+      "angle": 0.0,
+      "entity": 0,
+      "deposits": ["d_energy_5"],
+      "kind": "Star",
+      "star_letter": { "k": 1, "n": 2 }
+    },
+    "planets": [
+      {
+        "class": "pc_continental",
+        "size": 18,
+        "orbit": 70.0,
+        "angle": 135.0,
+        "entity": 2,
+        "deposits": ["d_rugged_woods", "d_black_soil"],
+        "name": { "name": { "Typed": "New Hope's End" } },
+        "picture": "pc_junkheap",
+        "prevent_anomaly": true,
+        "modifiers": [
+          {
+            "modifier": "harvested_resources_mining",
+            "days": [720]
+          },
+          {
+            "modifier": "atmospheric_hallucinogen",
+            "days": [-1],
+            "feature": "pm_atmospheric_hallucinogen"
+          },
+          {
+            "modifier": "drone_deviancy",
+            "days": [-1, 360],
+            "multiplier": 0.53846
+          }
+        ]
+      },
+      {
+        "class": "pc_asteroid",
+        "size": 4,
+        "orbit": 105.0,
+        "angle": 280.0,
+        "entity": 0,
+        "deposits": ["d_minerals_3"],
+        "kind": "Asteroid"
+      },
+      {
+        "class": "pc_m_star",
+        "size": 20,
+        "orbit": 230.0,
+        "angle": 45.0,
+        "entity": 0,
+        "kind": "Star",
+        "name": { "name": { "Fixed": "NAME_Proxima_Centauri" }, "fixed": true },
+        "moons": [
+          {
+            "class": "pc_gas_giant",
+            "size": 25,
+            "orbit": 60.0,
+            "angle": 200.0,
+            "entity": 1,
+            "entity_name": "gas_giant_05_entity",
+            "ring": true,
+            "moons": [
+              {
+                "class": "pc_frozen",
+                "size": 6,
+                "orbit": 15.0,
+                "angle": 90.0,
+                "entity": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "belts": [{ "kind": "rocky_asteroid_belt", "inner_radius": 105.0 }]
+  }
+}

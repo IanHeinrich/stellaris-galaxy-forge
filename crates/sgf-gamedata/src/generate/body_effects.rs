@@ -9,7 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 use sgf_core::cst::Node;
-use sgf_core::ops::BodySpec;
+use sgf_core::ops::{BodySpec, NewModifier};
 use ts_rs::TS;
 
 use crate::GameData;
@@ -536,8 +536,8 @@ pub(crate) fn apply(
                 }
             }
             BodyEffect::Modifier(modifier) => {
-                if !body.modifiers.contains(modifier) {
-                    body.modifiers.push(modifier.clone());
+                if !body.modifiers.iter().any(|m| m.modifier == *modifier) {
+                    body.modifiers.push(NewModifier::permanent(modifier));
                 }
             }
             BodyEffect::Flag(flag) => {

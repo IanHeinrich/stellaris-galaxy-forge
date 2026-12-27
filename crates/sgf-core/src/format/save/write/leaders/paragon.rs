@@ -14,6 +14,7 @@ use crate::format::save::write::leaders::pending_event;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{event_target, flags, place, variables};
 use crate::message::Message;
+use crate::ops::rules::bodies::check_deposit_kind;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Emitted, FlagHolder, NewLeader, NewParagon, OpError, Plan};
 use crate::session::Session;
@@ -145,7 +146,7 @@ fn check_rest(doc: &Document, paragon: &NewParagon) -> Result<(), OpError> {
     }
     variables::check(&paragon.variables)?;
     for kind in &paragon.capital_deposits {
-        deposits::check_deposit_kind(kind)?;
+        check_deposit_kind(kind)?;
     }
     paragon.events.iter().try_for_each(pending_event::check)
 }

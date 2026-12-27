@@ -63,6 +63,8 @@ save has. Whoever mends the reader writes the 37 alone.
 
 - `mura.json` and `dorellion.json` are add-system specs, one system each,
   that the core and CLI tests add to the sample saves.
+- `saved-system-1.json` is a made-up system in the first format of a saved
+  system's file, which every later version has to open. Leave it as it is.
 - `orbit_rules.json` holds the system layout cases the core and the app
   both run (`crates/sgf-core/tests/orbit_rules.rs` and
   `app/src/lib/details/orbitReach.test.ts`), so the two copies of those

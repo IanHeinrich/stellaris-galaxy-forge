@@ -1,0 +1,169 @@
+//! What an add refuses of a spec's contents: a text that would break the save's syntax, a
+//! number it can't write, and a body where the writer has no place for one.
+
+use crate::emit::coord;
+use crate::format::save::system_spec::{BeltSpec, BodyKind, BodySpec, PrimaryName, SystemSpec};
+use crate::message::Message;
+use crate::ops::OpError;
+use crate::ops::rules::bodies::check_deposit_kind;
+use crate::ops::rules::modifiers::check_new;
+use crate::ops::rules::{Form, check_name, check_text};
+
+/// The furthest a body or a belt may be from what it goes round, far past what any system
+/// reaches.
+const MAX_ORBIT: f64 = 100_000.0;
+
+/// Everything of the spec but where it stands and its lanes.
+pub(crate) fn check_contents(spec: &SystemSpec) -> Result<(), OpError> {
+    check_name(&spec.name)?;
+    check_text("errors.what.star_class", &spec.star_class, Form::Bare)?;
+    check_text("errors.what.initializer", &spec.initializer, Form::Bare)?;
+    for flag in &spec.flags {
+        check_text("errors.what.star_flag", flag, Form::Bare)?;
+    }
+    if spec.star.kind == BodyKind::Asteroid {
+        return Err(OpError::AsteroidNotAllowed("errors.what.the_star"));
+    }
+    if spec.star.name.is_some() {
+        return Err(OpError::refused(Message::new(
+            "errors.op.fixed_name_not_allowed.star",
+        )));
+    }
+    if let PrimaryName::Named(given) = &spec.star_name {
+        check_name(given.name.text())?;
+    }
+    check_body(&spec.star)?;
+    check_letter(&spec.star, spec.star_name == PrimaryName::Lettered)?;
+    check_satellites(&spec.star)?;
+    spec.belts.iter().try_for_each(check_belt)?;
+    for planet in &spec.planets {
+        check_orbiter(planet)?;
+        let unnamed_star = planet.kind == BodyKind::Star && planet.name.is_none();
+        check_letter(planet, unnamed_star)?;
+        match planet.kind {
+            BodyKind::Star => check_satellites(planet)?,
+            BodyKind::Planet | BodyKind::Asteroid => {
+                for moon in &planet.moons {
+                    check_letter(moon, false)?;
+                    check_moon(moon)?;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The planets of `star` and their moons, none of them a star.
+fn check_satellites(star: &BodySpec) -> Result<(), OpError> {
+    for satellite in &star.moons {
+        check_letter(satellite, false)?;
+        check_star_parent(satellite)?;
+        check_orbiter(satellite)?;
+        for moon in &satellite.moons {
+            check_letter(moon, false)?;
+            check_star_parent(moon)?;
+            check_moon(moon)?;
+        }
+    }
+    Ok(())
+}
+
+/// Refuse a letter that counts no star, or one on a body that is not `lettered`.
+fn check_letter(body: &BodySpec, lettered: bool) -> Result<(), OpError> {
+    match body.star_letter {
+        Some(letter) if !lettered || !letter.counts() => Err(OpError::refused(
+            Message::new("errors.op.star_letter")
+                .arg("k", letter.k)
+                .arg("n", letter.n),
+        )),
+        _ => Ok(()),
+    }
+}
+
+pub(crate) fn check_belt(belt: &BeltSpec) -> Result<(), OpError> {
+    check_text("errors.what.belt_type", &belt.kind, Form::Bare)?;
+    check_distance(belt.inner_radius)
+}
+
+fn check_distance(distance: f64) -> Result<(), OpError> {
+    if !distance.is_finite() {
+        return Err(OpError::NotFinite);
+    }
+    match distance.abs() <= MAX_ORBIT {
+        true => Ok(()),
+        false => Err(OpError::refused(
+            Message::new("errors.op.orbit_too_far").arg("max", coord(MAX_ORBIT)),
+        )),
+    }
+}
+
+/// The refusal of a name of its own on `what`, the key of the message naming it.
+fn fixed_name_refused(what: &'static str) -> OpError {
+    OpError::refused(
+        Message::new("errors.op.fixed_name_not_allowed").arg("what", Message::new(what)),
+    )
+}
+
+/// A body about the centre or about a star.
+pub(crate) fn check_orbiter(body: &BodySpec) -> Result<(), OpError> {
+    check_body(body)?;
+    if body.kind == BodyKind::Asteroid && !body.moons.is_empty() {
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
+    }
+    if body.kind == BodyKind::Asteroid && body.name.is_some() {
+        return Err(fixed_name_refused("errors.what.pool_asteroid"));
+    }
+    Ok(())
+}
+
+pub(crate) fn check_moon(moon: &BodySpec) -> Result<(), OpError> {
+    if !moon.moons.is_empty() {
+        return Err(OpError::MoonsNotAllowed("errors.what.moon"));
+    }
+    if moon.kind == BodyKind::Asteroid {
+        return Err(OpError::AsteroidNotAllowed("errors.what.moon"));
+    }
+    if moon.ring {
+        return Err(OpError::RingNotAllowed("errors.what.moon"));
+    }
+    check_body(moon)
+}
+
+/// No star orbits a star, or a star's planet.
+pub(crate) fn check_star_parent(body: &BodySpec) -> Result<(), OpError> {
+    match body.kind {
+        BodyKind::Star => Err(OpError::refused(Message::new(
+            "errors.reason.star_round_star",
+        ))),
+        BodyKind::Planet | BodyKind::Asteroid => Ok(()),
+    }
+}
+
+/// One body on its own: its texts, numbers, name and modifiers.
+pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
+    check_text("errors.what.planet_class", &body.class, Form::Bare)?;
+    if body.size == 0 {
+        return Err(OpError::ZeroPlanetSize);
+    }
+    check_distance(body.orbit)?;
+    if !body.angle.is_finite() {
+        return Err(OpError::NotFinite);
+    }
+    for deposit in &body.deposits {
+        check_deposit_kind(deposit)?;
+    }
+    if let Some(given) = &body.name {
+        check_name(given.name.text())?;
+    }
+    if let Some(entity) = &body.entity_name {
+        check_text("errors.what.entity_name", entity, Form::Bare)?;
+    }
+    if let Some(picture) = &body.picture {
+        check_text("errors.what.landscape", picture, Form::Bare)?;
+    }
+    check_new(&body.modifiers)?;
+    for flag in &body.flags {
+        check_text("errors.what.planet_flag", flag, Form::Bare)?;
+    }
+    Ok(())
+}

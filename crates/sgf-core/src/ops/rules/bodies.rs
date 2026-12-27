@@ -4,6 +4,7 @@
 
 use crate::message::Message;
 use crate::ops::OpError;
+use crate::ops::rules::{Form, check_text};
 use crate::projections::geometry::{
     Body, STORED_ORBIT_SLACK, centre, descendants, drawn_radius, find, normalised, point,
 };
@@ -165,4 +166,9 @@ pub(crate) fn placed(
             _ => *b,
         })
         .collect())
+}
+
+/// A deposit type as the game names one: `d_minerals_3`.
+pub(crate) fn check_deposit_kind(kind: &str) -> Result<(), OpError> {
+    check_text("errors.what.deposit_type", kind, Form::Bare)
 }

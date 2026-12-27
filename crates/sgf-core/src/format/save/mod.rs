@@ -19,6 +19,7 @@ pub(crate) mod reference;
 pub mod ring_world;
 pub(crate) mod searched;
 pub mod site;
+pub(crate) mod spec_checks;
 pub mod system_spec;
 pub(crate) mod version;
 pub(crate) mod write;

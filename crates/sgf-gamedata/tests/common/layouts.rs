@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use sgf_core::ops::{BodyKind, BodySpec, SystemSpec};
+use sgf_core::ops::{BodyKind, BodySpec, GivenName, SystemSpec};
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::layouts::{Eligibility, SaveFacts, eligibility};
 use sgf_gamedata::generate::{GenerateError, generate_layout_for};
@@ -17,6 +17,13 @@ pub fn stars(spec: &SystemSpec) -> Vec<&BodySpec> {
     std::iter::once(&spec.star)
         .chain(spec.planets.iter().filter(|p| p.kind == BodyKind::Star))
         .collect()
+}
+
+/// The key of the name its layout fixes on `body`.
+pub fn fixed_key(body: &BodySpec) -> Option<&str> {
+    let given = body.name.as_ref()?;
+    assert_eq!(*given, GivenName::fixed(given.name.text()));
+    Some(given.name.text())
 }
 
 pub fn of(gd: &GameData, layout: &str) -> Eligibility {

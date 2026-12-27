@@ -1,7 +1,7 @@
 //! The specs of rolled bodies and belts, with the deposits a body is given, and one body rolled
 //! on its own.
 
-use sgf_core::ops::{BeltSpec, BodyKind, BodySpec, SpecBody, SpecStar};
+use sgf_core::ops::{BeltSpec, BodyKind, BodySpec, GivenName, SpecBody, SpecStar};
 
 use super::roller::{Orbiter, Rolled, RolledPlanet, RolledStar, draw_ring, draw_size, drawable_at};
 use super::{DEPOSIT_STREAM, GenerateError, RING_STREAM};
@@ -280,7 +280,7 @@ pub(super) fn body(
     angle: f64,
     block: &InitPlanet,
 ) -> BodySpec {
-    let name = fixed_name(block).map(str::to_owned);
+    let name = fixed_name(block).map(GivenName::fixed);
     BodySpec {
         class: class.key.clone(),
         size,

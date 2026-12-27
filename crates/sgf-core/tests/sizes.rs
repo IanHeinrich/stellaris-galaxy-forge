@@ -140,19 +140,14 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/bodies/add_body.rs",
-        600,
-        "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
-    ),
-    (
         "crates/sgf-core/src/format/save/write/bodies/move_planet.rs",
         600,
         FIRST_DAY,
     ),
     (
         "crates/sgf-core/src/format/save/write/map/add_system.rs",
-        800,
-        "Writes one new system; the checks of what was asked for can move out.",
+        700,
+        "Writes one new system; naming and placing its bodies can move out.",
     ),
     (
         "crates/sgf-core/src/format/save/write/map/system_owner.rs",

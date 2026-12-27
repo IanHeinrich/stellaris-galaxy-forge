@@ -158,7 +158,13 @@ fn a_rename_is_refused_where_nothing_would_change_or_the_name_cannot_be_written(
         session.apply(rename(999_999, NEW_NAME)),
         Err(OpError::UnknownCountry(999_999))
     ));
-    for bad in ["", "The \"Quoted\" Realm", "Back\\slash", "Two\nLines"] {
+    for bad in [
+        "",
+        "The \"Quoted\" Realm",
+        "Back\\slash",
+        "Two\nLines",
+        "Bell\u{7}",
+    ] {
         let error = session.apply(rename(AI, bad)).unwrap_err();
         assert!(
             matches!(

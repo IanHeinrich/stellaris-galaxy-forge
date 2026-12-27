@@ -26,8 +26,8 @@ use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::holders::Holders;
 use crate::format::save::read::megastructures::{check_megastructures, check_planet};
 use crate::format::save::read::planet_entry::{
-    PlanetEntry, colony_kept, is_star, named_planet, named_planet_as, planet_kept, role,
-    star_refused,
+    PlanetEntry, colony_kept, is_habitat, is_star, named_planet, named_planet_as, planet_kept,
+    role, star_refused,
 };
 use crate::format::save::ring_world;
 use crate::format::save::write::bodies::planet_entry::and_its_moons;
@@ -42,7 +42,7 @@ use crate::format::save::write::fleets::standing_fleets::fleet_owners;
 use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{unlist, unlist_planets};
 use crate::format::save::write::lists;
-use crate::format::save::write::megastructures::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
+use crate::format::save::write::megastructures::add_habitat::{HABITAT, HAS_HABITAT};
 use crate::format::save::write::table_rows::{Gone, country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, remove_colonies};
 use crate::format::save::{entity_at, planet_entity, planet_statement};
