@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::message::Message;
 use crate::ops::{BodyNaming, GivenName, NewBody, NewModifier, NewRingWorld};
 use crate::projections::name::star_name_key;
 
@@ -50,6 +51,55 @@ pub struct SystemSpec {
     /// The systems a hyperlane joins it to.
     #[serde(default)]
     pub lanes: Vec<u32>,
+}
+
+impl SystemSpec {
+    /// Its bodies in the order the system lists them, which is the order an add gives them their
+    /// slots in.
+    pub(crate) fn order(&self) -> Vec<(SpecBody, &BodySpec)> {
+        order(&self.star, &self.planets)
+    }
+
+    /// Where `body` stands in [`Self::order`]; `None` for a body the spec lacks.
+    pub(crate) fn body_place(&self, body: SpecBody) -> Option<usize> {
+        self.order().iter().position(|&(at, _)| at == body)
+    }
+}
+
+/// The star followed by its planets, then each of `planets`, the bodies about the centre, followed
+/// by what orbits it, each child followed by its own.
+pub(crate) fn order<'a>(
+    star: &'a BodySpec,
+    planets: &'a [BodySpec],
+) -> Vec<(SpecBody, &'a BodySpec)> {
+    let mut out = vec![(SpecBody::Star, star)];
+    satellites(&mut out, SpecStar::Primary, star);
+    for (of, planet) in planets.iter().enumerate() {
+        out.push((SpecBody::Planet { index: of }, planet));
+        match planet.kind {
+            BodyKind::Star => satellites(&mut out, SpecStar::Companion(of), planet),
+            BodyKind::Planet | BodyKind::Asteroid => {
+                let moons = planet.moons.iter().enumerate();
+                out.extend(moons.map(|(index, moon)| (SpecBody::Moon { of, index }, moon)));
+            }
+        }
+    }
+    out
+}
+
+/// The planets of `star`, each followed by its moons, onto `out`.
+fn satellites<'a>(out: &mut Vec<(SpecBody, &'a BodySpec)>, star: SpecStar, body: &'a BodySpec) {
+    for (index, satellite) in body.moons.iter().enumerate() {
+        out.push((SpecBody::Satellite { star, index }, satellite));
+        out.extend(satellite.moons.iter().enumerate().map(|(moon, body)| {
+            let at = SpecBody::SatelliteMoon {
+                star,
+                satellite: index,
+                index: moon,
+            };
+            (at, body)
+        }));
+    }
 }
 
 /// How a system's own star is named.
@@ -227,8 +277,8 @@ pub struct BeltSpec {
     pub inner_radius: f64,
 }
 
-/// One system an add writes: its spec, and what its layout's own script makes beside its
-/// bodies when the system is made, which the add writes with the op that writes each.
+/// One system an add writes: its spec, and what goes beside its bodies: what its layout's own
+/// script makes, or what a kept system had there, which the add writes with the op that writes each.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SystemAdd {
     pub spec: SystemSpec,
@@ -245,7 +295,7 @@ impl From<SystemSpec> for SystemAdd {
 }
 
 /// What a layout's script plants on a new system's bodies, spawns beside them and saves as
-/// global event targets.
+/// global event targets, and what else a kept system comes with.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SystemExtras {
     pub anomalies: Vec<SpecAnomaly>,
@@ -255,6 +305,11 @@ pub struct SystemExtras {
     pub megastructures: Vec<SpecMegastructure>,
     /// The ring world whose rows its script spawns round the star.
     pub ring_world: Option<NewRingWorld>,
+    /// A line on another at its orbit, or in a save with no table of lines, is left out.
+    pub orbit_lines: Vec<SpecOrbitLine>,
+    /// The system's inner radius in place of the one the add works out. One the system's bodies or
+    /// belts reach past is left out.
+    pub inner_radius: Option<f64>,
 }
 
 impl SystemExtras {
@@ -262,13 +317,15 @@ impl SystemExtras {
         self.event_targets.is_empty() && !self.optional()
     }
 
-    /// It holds something an add writes only when asked to: an anomaly, a dig site or a
-    /// megastructure.
+    /// It holds something an add writes only when asked to: an anomaly, a dig site, a
+    /// megastructure, an orbit line or an inner radius.
     pub fn optional(&self) -> bool {
         !(self.anomalies.is_empty()
             && self.dig_sites.is_empty()
             && self.megastructures.is_empty()
-            && self.ring_world.is_none())
+            && self.ring_world.is_none()
+            && self.orbit_lines.is_empty()
+            && self.inner_radius.is_none())
     }
 }
 
@@ -297,16 +354,36 @@ pub enum SpecMegastructurePlace {
 
 /// A star of a [`SystemSpec`] that planets orbit: the system's own, or the companion at
 /// `planets[index]`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum SpecStar {
     Primary,
     Companion(usize),
 }
 
+impl SpecStar {
+    /// What a refusal calls it: "the star", or "star 2" for the companion that is the second
+    /// planet.
+    fn named(self) -> Message {
+        match self {
+            Self::Primary => Message::new("errors.what.the_star"),
+            Self::Companion(index) => {
+                Message::new("errors.spec.companion").arg("index", ordinal(index))
+            }
+        }
+    }
+}
+
+fn ordinal(index: usize) -> String {
+    index.saturating_add(1).to_string()
+}
+
 /// A body of a [`SystemSpec`]: its star, the `index`th of its planets, the `index`th moon
 /// of its `of`th planet, the `index`th planet of a star, or the `index`th moon of that
 /// star's `satellite`th planet. Each is a place in a list of the spec, not an id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
 pub enum SpecBody {
     Star,
     Planet {
@@ -327,8 +404,36 @@ pub enum SpecBody {
     },
 }
 
+impl SpecBody {
+    /// What a refusal calls it: "moon 3 of planet 2".
+    pub(crate) fn named(self) -> Message {
+        match self {
+            Self::Star => Message::new("errors.spec.star"),
+            Self::Planet { index } => {
+                Message::new("errors.spec.planet").arg("index", ordinal(index))
+            }
+            Self::Moon { of, index } => Message::new("errors.spec.moon")
+                .arg("index", ordinal(index))
+                .arg("planet", ordinal(of)),
+            Self::Satellite { star, index } => Message::new("errors.spec.satellite")
+                .arg("index", ordinal(index))
+                .arg("star", star.named()),
+            Self::SatelliteMoon {
+                star,
+                satellite,
+                index,
+            } => Message::new("errors.spec.satellite_moon")
+                .arg("index", ordinal(index))
+                .arg("planet", ordinal(satellite))
+                .arg("star", star.named()),
+        }
+    }
+}
+
 /// An anomaly of `category` on a body of the spec.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
 pub struct SpecAnomaly {
     pub body: SpecBody,
     pub category: String,
@@ -343,6 +448,16 @@ pub struct SpecDigSite {
     pub difficulty: i32,
     /// How many days its first excavation waits, as [`crate::ops::Op::AddDigSite`]'s `days`.
     pub days: Option<u32>,
+}
+
+/// A line at `orbit` about a body of the spec, or about the system's centre, that stands apart from
+/// every body.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub struct SpecOrbitLine {
+    pub orbit: f64,
+    pub around: Option<SpecBody>,
 }
 
 /// What a global event target the script saves names: the system, or a body of it.

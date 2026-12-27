@@ -11,7 +11,7 @@ use sgf_core::ops::{
 use crate::GameData;
 use crate::generate::body_effects::Planted;
 use crate::generate::layouts::{
-    Eligibility, SaveFacts, Unsupported, converted, eligibility, star_blocks,
+    Eligibility, SaveFacts, Unsupported, eligibility, star_blocks, star_flags,
 };
 use crate::generate::multi_star::{Filed, file_star_class};
 use crate::initializers::Initializer;
@@ -330,12 +330,7 @@ fn build(
                 .filter_map(|b| rolled_belt(b, &mut radii))
                 .collect()
         },
-        flags: init
-            .flags
-            .iter()
-            .filter(|flag| converted(init).is_none_or(|layout| layout.keeps(flag)))
-            .cloned()
-            .collect(),
+        flags: star_flags(init),
         lanes: Vec::new(),
     };
     let extras = extras(gd, init, deposits.planted, &deposits.saved)?;
@@ -382,17 +377,12 @@ fn extras(
                 .map(|category| SpecAnomaly { body, category }),
         );
         if !star {
-            extras
-                .dig_sites
-                .extend(planted.dig_sites.into_iter().filter_map(|site_type| {
-                    let difficulty = gd.dig_site_start(&site_type)?;
-                    Some(SpecDigSite {
-                        body,
-                        site_type,
-                        difficulty,
-                        days: Some(gd.dig_site_days),
-                    })
-                }));
+            extras.dig_sites.extend(
+                planted
+                    .dig_sites
+                    .into_iter()
+                    .filter_map(|site_type| new_site(gd, body, site_type)),
+            );
         }
         extras
             .event_targets
@@ -413,4 +403,15 @@ fn extras(
             name: name.clone(),
         }));
     Ok(extras)
+}
+
+/// A dig site of `site_type` on `body` that nobody has dug; `None` for a type the install gives no
+/// first stage.
+pub(crate) fn new_site(gd: &GameData, body: SpecBody, site_type: String) -> Option<SpecDigSite> {
+    Some(SpecDigSite {
+        difficulty: gd.dig_site_start(&site_type)?,
+        days: Some(gd.dig_site_days),
+        body,
+        site_type,
+    })
 }

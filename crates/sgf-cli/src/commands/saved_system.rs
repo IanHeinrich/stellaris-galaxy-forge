@@ -82,7 +82,8 @@ pub fn add(
     mutate::save(session, out, &issues)
 }
 
-/// `Lachium sc_g (basic_init_01): 1 star, 5 planets, 2 moons, 0 asteroids, 1 belt`.
+/// `Lachium sc_g (basic_init_01): 1 star, 5 planets, 2 moons, 0 asteroids, 1 belt, 1 anomaly, 0 dig
+/// sites`.
 fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
     // What stands at the centre is the system's star, whatever its class.
     let (mut stars, mut planets, mut moons, mut asteroids) = (1, 0, 0, 0);
@@ -104,7 +105,7 @@ fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
         }
     }
     format!(
-        "{} {} ({}): {}, {}, {}, {}, {}",
+        "{} {} ({}): {}, {}, {}, {}, {}, {}, {}",
         system.name.text(),
         system.star_class,
         system.initializer,
@@ -113,6 +114,8 @@ fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
         counted(moons, "moon", "moons"),
         counted(asteroids, "asteroid", "asteroids"),
         counted(as_count(system.belts.len()), "belt", "belts"),
+        counted(as_count(system.anomalies.len()), "anomaly", "anomalies"),
+        counted(as_count(system.dig_sites.len()), "dig site", "dig sites"),
     )
 }
 
@@ -151,6 +154,8 @@ fn missing_line(missing: &MissingContent) -> String {
         MissingKind::Modifier => "modifier",
         MissingKind::PlanetFeature => "planet feature",
         MissingKind::AsteroidBelt => "asteroid belt",
+        MissingKind::Anomaly => "anomaly",
+        MissingKind::DigSite => "dig site",
     };
     let from = missing
         .source

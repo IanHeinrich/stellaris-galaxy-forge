@@ -48,7 +48,7 @@ max_instances: number | null,
 in_galaxy: number | null, 
 /**
  * The anomalies, dig sites and megastructures a special layout's script makes, which the
- * add writes when asked to.
+ * add writes when asked to, or those kept with a saved system.
  */
 comes_with?: Array<Planting>, 
 /**

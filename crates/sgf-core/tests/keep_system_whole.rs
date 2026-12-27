@@ -32,7 +32,6 @@ const NOT_CARRIED: &[&str] = &[
     // The game makes a body its own when it loads.
     "build_queue",
     // What its layout and the save's events left on it.
-    "anomaly",
     "flags",
     "save_on_death",
     // The sky its layout gives it, as Sol's does its planets.
@@ -108,10 +107,10 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         .collect::<Vec<_>>()
         .chunks(BULK_ADD_CAP)
     {
-        let specs = batch
+        let systems = batch
             .iter()
-            .map(|((_, kept), at)| kept.system.clone().into_spec(*at, false));
-        let op = add_op(&session, specs.collect()).expect("an op");
+            .map(|((_, kept), at)| (kept.system.clone(), *at));
+        let op = add_op(&session, systems).expect("an op");
         copies.extend(session.apply(op).expect("the adds").created.systems);
     }
 

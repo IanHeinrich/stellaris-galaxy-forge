@@ -5,27 +5,32 @@
 use crate::ops::rules::systems::BULK_ADD_CAP;
 use std::collections::BTreeSet;
 
+use crate::NULL_ID;
+use crate::emit::rounded;
 use crate::format::save::alloc;
 use crate::format::save::event_targets;
 use crate::format::save::system_spec::{SpecMegastructurePlace, SpecTarget, SystemAdd, SystemSpec};
 use crate::format::save::write::map::add_system::{
-    add_description, body_ids, body_place, check_places, shown_literal,
+    add_description, body_ids, check_places, shown_literal, takes_inner_radius,
 };
+use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, counted, labelled, listed, systems as counted_systems};
 use crate::ops::{
     EventTargetOf, LaneEnd, LanePair, NewMegastructure, NewMegastructurePlace, Op, OpError,
-    SpecBody, SpecStar,
+    SpecBody,
 };
 use crate::session::Session;
+use crate::views::details::OrbitLine;
 
 /// The op that adds `systems` to the save: an [`Op::AddSystemFromSpec`] per system in order,
 /// the `j`th taking the next system id plus `j` and each spec's own lanes dropped; then for
 /// each system, with `extras`, an [`Op::AddAnomaly`] and an [`Op::AddDigSite`] per one its
-/// extras plant, an [`Op::AddMegastructure`] per row they spawn and an [`Op::AddRingWorld`] for
-/// their ring world, and whatever `extras` says an [`Op::AddEventTarget`] per target they save
+/// extras plant, an [`Op::AddMegastructure`] per row they spawn, an [`Op::AddRingWorld`] for
+/// their ring world and an [`Op::AddOrbitalLine`] per line they draw, and whatever `extras` says an [`Op::AddEventTarget`] per target they save
 /// whose name the save does not hold yet, the last of a name saved twice; then one
-/// [`Op::AddLanePairs`] laying `lanes` when there are any. The new bodies' ids are those the
+/// [`Op::AddLanePairs`] laying `lanes` when there are any, and with `extras` an
+/// [`Op::SetInnerRadius`] per system whose own radius the bodies fit in. The new bodies' ids are those the
 /// planet table hands out next, in the order the specs list them. All of it is one
 /// [`Op::Batch`] described as `description`. Without one it is described by what it adds,
 /// and a lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused
@@ -77,6 +82,14 @@ pub(crate) fn add_op(
         add.spec.lanes.clear();
     }
     let planted = planted(s, first, &systems, extras)?;
+    let radii: Vec<Op> = (systems.iter().zip(first..))
+        .filter(|_| extras)
+        .filter_map(|(add, system)| {
+            let radius = add.extras.inner_radius?;
+            takes_inner_radius(s, &add.spec, radius)
+                .then_some(Op::SetInnerRadius { system, radius })
+        })
+        .collect();
     let described = description.is_some();
     let description =
         description.unwrap_or_else(|| describe(s, first, &systems, &planted, lanes.len()));
@@ -88,6 +101,7 @@ pub(crate) fn add_op(
     if !lanes.is_empty() {
         ops.push(Op::AddLanePairs { lanes });
     }
+    ops.extend(radii);
     Ok(match described {
         true => Op::Batch { description, ops },
         false => Op::one_or_batch(description, ops),
@@ -95,7 +109,7 @@ pub(crate) fn add_op(
 }
 
 /// The ops that write each system's extras, the `j`th system taking id `first + j`: its anomalies,
-/// dig sites, megastructures and ring world when `extras`, and its event targets but those whose
+/// dig sites, megastructures, ring world and orbit lines when `extras`, and its event targets but those whose
 /// name the save holds, a name saved twice taking the last.
 fn planted(
     s: &Session,
@@ -120,7 +134,8 @@ fn planted(
     let mut targets: Vec<Op> = Vec::new();
     for ((add, bodies), system) in systems.iter().zip(&ids).zip(first..) {
         let body = |at: SpecBody| {
-            body_place(&add.spec, at)
+            add.spec
+                .body_place(at)
                 .map(|place| bodies[place])
                 .ok_or_else(|| {
                     let literal = shown_literal(&add.spec);
@@ -128,7 +143,7 @@ fn planted(
                     OpError::refused(
                         Message::new("errors.op.no_spec_body")
                             .arg("system", system)
-                            .arg("body", spec_body_named(at)),
+                            .arg("body", at.named()),
                     )
                 })
         };
@@ -176,6 +191,28 @@ fn planted(
                     system,
                     owner: None,
                     ring: ring.clone(),
+                });
+            }
+            let lines = match s.doc.index().section(keys::ORBITAL_LINE) {
+                Some(_) => &add.extras.orbit_lines[..],
+                None => &[],
+            };
+            let mut drawn: Vec<OrbitLine> = Vec::new();
+            for line in lines {
+                let around = line.around.map(body).transpose()?;
+                if drawn.iter().any(|drawn| drawn.at(line.orbit, around)) {
+                    continue;
+                }
+                drawn.push(OrbitLine {
+                    id: NULL_ID,
+                    orbit: rounded(line.orbit),
+                    around,
+                    at: (0.0, 0.0),
+                });
+                ops.push(Op::AddOrbitalLine {
+                    system,
+                    orbit: line.orbit,
+                    around,
                 });
             }
         }
@@ -238,41 +275,5 @@ fn describe(
         Some(what) => Message::new("ops.added_with")
             .arg("what", added)
             .arg("extras", what),
-    }
-}
-
-/// What the refusal of an extra calls the star `star` of a spec: "the star", or "star 2"
-/// for the companion that is its second planet.
-fn star_named(star: SpecStar) -> Message {
-    match star {
-        SpecStar::Primary => Message::new("errors.what.the_star"),
-        SpecStar::Companion(index) => {
-            Message::new("errors.spec.companion").arg("index", (index + 1).to_string())
-        }
-    }
-}
-
-/// What the refusal of an extra calls the body `at` of a spec: "moon 3 of planet 2".
-fn spec_body_named(at: SpecBody) -> Message {
-    let ordinal = |index: usize| (index + 1).to_string();
-    match at {
-        SpecBody::Star => Message::new("errors.spec.star"),
-        SpecBody::Planet { index } => {
-            Message::new("errors.spec.planet").arg("index", ordinal(index))
-        }
-        SpecBody::Moon { of, index } => Message::new("errors.spec.moon")
-            .arg("index", ordinal(index))
-            .arg("planet", ordinal(of)),
-        SpecBody::Satellite { star, index } => Message::new("errors.spec.satellite")
-            .arg("index", ordinal(index))
-            .arg("star", star_named(star)),
-        SpecBody::SatelliteMoon {
-            star,
-            satellite,
-            index,
-        } => Message::new("errors.spec.satellite_moon")
-            .arg("index", ordinal(index))
-            .arg("planet", ordinal(satellite))
-            .arg("star", star_named(star)),
     }
 }

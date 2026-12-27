@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use sgf_core::ops::{BodyName, BodySpec, MegastructureDismantle};
-use sgf_core::saved_system::{KeptSystem, SavedSystem};
+use sgf_core::saved_system::{KeptSystem, LayoutFlags, SavedSystem};
 use sgf_core::session::Session;
 use tempfile::TempDir;
 
@@ -55,7 +55,11 @@ fn read_back(path: &Path) -> KeptSystem {
     session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(id, &MegastructureDismantle::default())
+        .keep_system(
+            id,
+            &MegastructureDismantle::default(),
+            &LayoutFlags::default(),
+        )
         .expect("the added system")
         .system
 }

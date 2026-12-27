@@ -5,7 +5,7 @@ use crate::emit::coord;
 use crate::format::save::system_spec::{BeltSpec, BodyKind, BodySpec, PrimaryName, SystemSpec};
 use crate::message::Message;
 use crate::ops::OpError;
-use crate::ops::rules::bodies::check_deposit_kind;
+use crate::ops::rules::bodies::{check_deposit_kind, check_radius};
 use crate::ops::rules::modifiers::check_new;
 use crate::ops::rules::{Form, check_name, check_text};
 
@@ -83,6 +83,12 @@ fn check_letter(body: &BodySpec, lettered: bool) -> Result<(), OpError> {
 pub(crate) fn check_belt(belt: &BeltSpec) -> Result<(), OpError> {
     check_text("errors.what.belt_type", &belt.kind, Form::Bare)?;
     check_distance(belt.inner_radius)
+}
+
+/// Refuse a radius, named `what`, that is not above zero, or is further out than a body may be.
+pub(crate) fn check_ring(radius: f64, what: &'static str) -> Result<(), OpError> {
+    check_radius(radius, what)?;
+    check_distance(radius)
 }
 
 fn check_distance(distance: f64) -> Result<(), OpError> {

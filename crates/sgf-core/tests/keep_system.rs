@@ -68,6 +68,11 @@ fn typed_system(star_name: PrimaryName) -> KeptSystem {
         star: star(body("pc_g_star", 20, 0.0, 0.0, 0)),
         planets: vec![numbered, companion],
         belts: Vec::new(),
+        flags: Vec::new(),
+        anomalies: Vec::new(),
+        dig_sites: Vec::new(),
+        orbit_lines: Vec::new(),
+        inner_radius: Some(240.0),
     }
 }
 
