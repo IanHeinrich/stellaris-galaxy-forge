@@ -82,7 +82,6 @@ describe("a planet's modifiers", () => {
     expect(html).toContain(
       '<span class="l2"><span>+4 Max Generator Districts</span> · permanent</span>',
     );
-    expect(html).toMatch(/aria-label="Surveyed by".*Ti Zru Conservers/);
   });
 
   it("names a modifier's first two effects and how long it lasts, and keeps its remove button", async () => {

@@ -26,7 +26,7 @@ opened it. `browseDialog/WindowFrame` is the frame of
 every large window over the map: it alone says where one sits and what the keyboard does in it.
 `BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
 browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
-result on the right, and `WindowFoot` the foot of a window that does one thing. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+result on the right (`overlays/builders/` holds those that aren't a folder of their own), and `WindowFoot` the foot of a window that does one thing. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.
@@ -54,7 +54,7 @@ primitives three or more panels use (`.badge`, `.swatch`, `.tri`, `.filter-input
 `aria-checked` or `aria-selected`). Everything else belongs to the folder that draws it, imported
 by the components that folder owns. A folder has at most one stylesheet of its
 own, nested folders included. `overlays/` is the exception, with `loading.css`
-beside `overlays.css`. `inspector/selection/` and `overlays/contextMenu/` have no
+beside `overlays.css` and `builders/builders.css` for the builders there. `inspector/selection/` and `overlays/contextMenu/` have no
 stylesheet, and `inspector/system/sections/` has none of its own. The
 `panels/` root's own components, such as `IconPicker`, keep theirs in
 `panels.css`.
@@ -88,6 +88,18 @@ moves cut planets, and so changes the system a planet page's System field shows.
   one batch that changes many systems at once, so the player reviews it first.
   Apply writes it as one edit, and Undo takes it back.
 
+- A planet's look is another. Its Look row says what is set, and Edit look opens a builder window
+  over the map, because a model and a landscape are chosen by eye. Save changes writes it as one edit.
+
+`overlays/builders/` holds that window. `LookPanes` (the model and landscape tiles, with the line that
+only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
+`PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
+isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
+`planetLookStore`. The window reads its planet as the page does and holds only what the player chose,
+so an edit made meanwhile shows in it and Save changes doesn't take that edit back. It closes when
+the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the
+rule the system view draws by. A star's page still has a Landscape field.
+
 ## Entity pages
 
 `inspector/entity/` has a folder for each subject: `bodies/`, `empires/`,
@@ -98,7 +110,8 @@ several subjects share stays at its root.
 Every page is made of the same parts, so a page holds only what is its own:
 
 - `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
-  badges, an action such as closing the page, and the line below. `HeadClose` is the ×.
+  badges, an action such as closing the page, and the line below. `HeadClose` is the ×. An empire's
+  has a `picture`, with its button under the name.
 - `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
   wormhole): its head stands while the rest is read, and says why when it can't be.
 - `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
@@ -106,6 +119,8 @@ Every page is made of the same parts, so a page holds only what is its own:
   `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
   part of its system's contents. A read that fails after an edit says so as a first one does,
   though the older answer is still held.
+- `inspector/FoldBlock.tsx` is a section that folds, remembered as a list's rows are. A link that
+  leads to one opens it with `openPageFold`.
 - `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
   `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
   hover card.
@@ -127,12 +142,20 @@ with an answer it had read again. A redo counts as an edit. Rows that come with 
 read, a reload or an undo are not added ones, and nor are the bodies of a new initializer or of a
 system rolled again: the list starts afresh. This goes by a row's key, so a key is the row's id and
 not its place in the list. `among` lists the keys where a row stands for several things, once for
-each, so that another copy of a deposit counts. It also takes the keys of every list a row can move
-between as more is read of it, as a new blocker does. A list that can gain its first row stays up
-while it is empty, with `empty` in its place.
+each, so that another copy of a deposit counts. A list that can gain its first row stays up while it
+is empty, with `empty` in its place.
 
 `inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its
 own, and names the few that aren't rows: tables of fields, chips and names in a sentence.
+
+## Leader and species rows
+
+`entity/leaders/LeaderRow.tsx` draws a leader, and `LeaderRank.tsx` the game's mark and colour for a
+renowned or legendary one, on the row and on their own page.
+
+`lib/leaders/speciesFamilies.ts` puts a species and its subspecies in one family, and those of one
+name and one difference in traits in one row. `SpeciesVersions.tsx` draws the rows, for the empire's
+Species section and a species page's Other versions.
 
 ## The body page
 
@@ -141,7 +164,7 @@ in a save and in a scenario. A `BodySource` for each kind of document
 (`bodySources.ts`) reads the body and the rows the page lists, and gives
 the page the adapter that edits it. The page then lists its sections in
 order, in the `SECTIONS` table: deposits, modifiers, anomaly, dig site,
-a save body's flags, colony, About, moons, a scenario body's flags,
+the empires that surveyed it, a save body's flags, colony, About, moons, a scenario body's flags,
 initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
@@ -165,11 +188,13 @@ and Modifiers for all of them, with the body page's own field, row and
 picker components. Their adapter, `bodiesEdits` in
 `store/bodies/planetEditAdapter.ts`, sends each change as one batch. In a save it
 then draws `flags/FlagSpreadBlock`, the Flags block the system selection's
-"Set for all" also uses, which sends each change as one batch through
+"Precursors and flags" also uses, which sends each change as one batch through
 `setFlagOn` in `store/flagStore.ts`. Both hold the page's lock, so a second
 click sends nothing while an edit is out, and both report the line that says
 what the last change did.
 
 A system's Overview is a list of sections in `inspector/system/overviewSections.ts`,
 each with the capability it needs, so a kind of document shows the sections
-it supports.
+it supports. A row there that leads to a page with fields opens it through
+`openOnOverview` (`inspector/system/`), because the tab otherwise stays the one the
+list was read on.

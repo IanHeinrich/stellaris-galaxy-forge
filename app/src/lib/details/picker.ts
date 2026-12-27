@@ -211,6 +211,15 @@ export interface StarSystem {
   bodies: readonly { id: number; class: string }[];
 }
 
+/** How a planet looks, apart from its class. */
+export interface PlanetLook {
+  /** The model it has in place of its class's own; null for the class's. */
+  model: string | null;
+  /** The landscape it has in place of its class's own; null for the class's. */
+  landscape: string | null;
+  ring: boolean;
+}
+
 /**
  * How one source edits a body: its fields, its removal, and its deposits, modifiers, dig site and
  * anomaly. Each edit resolves `false` where nothing was written.
@@ -230,11 +239,13 @@ export interface PlanetEditAdapter<R extends RowRefs = RowRefs> {
     current: string,
     planetClasses: ReadonlyMap<string, PlanetClassView>,
   ): Promise<boolean>;
-  /** Gives the body the model `key`, or takes `current` off back to its class's; nothing when unchanged. */
-  setModel(key: string, current: string | null): Promise<boolean>;
+  /**
+   * Gives the body, named `name`, the parts of its look in `look` that differ from `current`, as
+   * one edit; nothing when none does.
+   */
+  setLook(name: string, look: Partial<PlanetLook>, current: PlanetLook): Promise<boolean>;
   /** Gives the body the landscape `key`, or takes `current` off back to its class's; nothing when unchanged. */
   setLandscape(key: string, current: string | null): Promise<boolean>;
-  setRing(ring: boolean): Promise<boolean>;
   /** Keeps a line at the body's orbit, or drops the one it keeps; nothing when it already is so. */
   setKeptLine(keep: boolean): Promise<boolean>;
   /**

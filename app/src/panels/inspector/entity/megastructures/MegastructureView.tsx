@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+import type { Fact } from "../../../../generated/Fact";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
+import { messageText } from "../../../../lib/i18n";
 import { megastructureName } from "../../../../lib/megastructures/megastructureLabels";
 import { editableId, originOf } from "../../../../lib/megastructures/placedRows";
 import { systemOfMegastructure } from "../../../../lib/megastructures/megastructureRemoval";
@@ -10,6 +13,7 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import { usePage } from "../../../../store/pages/usePage";
 import { useMegastructureTypeField } from "../../../../store/megastructures/megastructureType";
 import { Icon } from "../../../parts";
 import { PageHead } from "../../PageHead";
@@ -20,10 +24,37 @@ import { MegastructurePosition } from "./MegastructurePosition";
 import { MegastructureTypeField } from "./MegastructureTypeField";
 import { RemovalAction } from "../RemovalAction";
 import { SystemContentsLine } from "../SystemContentsLine";
+import { useLinkName } from "../useEntity";
 import { useSystemContents } from "../useSystemContents";
 
 /** The path of a row's `type` among its Overview facts. */
 const TYPE_FACT = "type";
+/** The path of its system there, joined with `/`. */
+const SYSTEM_FACT = "coordinate/origin";
+const ROOT: readonly string[] = [];
+
+/**
+ * The system the core says megastructure `id` is in, so a page opened by a link has the fields that
+ * wait for the system's contents. While the core is asked, it is the one last known to hold it.
+ */
+function useMegastructureSystem(id: number): number | null {
+  const addr = useMemo(() => ({ kind: "megastructure" as const, id }), [id]);
+  const view = valueOf(usePage("view", { addr, path: ROOT }));
+  const held = useDetailsStore((s) => systemOfMegastructure(s.details, id));
+  const fact = view?.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
+  return fact?.link?.id ?? held;
+}
+
+/** The names behind the ids and keys the core gives of a megastructure of `system`. */
+function useMegastructureWords(system: number | null): (fact: Fact) => string {
+  const names = useGameDataStore((s) => s.names);
+  const linkName = useLinkName(system);
+  return ({ link, path, value }) => {
+    const text = messageText(value);
+    if (path?.join("/") === TYPE_FACT) return megastructureName(text, names);
+    return (link && linkName(link)) ?? text;
+  };
+}
 
 /** Deletes megastructure `id`, named `name`, or the ring world it belongs to, whole. */
 function DeleteAction({ id, name }: { id: number; name: string }) {
@@ -37,13 +68,15 @@ function DeleteAction({ id, name }: { id: number; name: string }) {
 }
 
 /**
- * A save's megastructure: the generic entity view, its type and its position where it has one, its deletion. The Type field replaces the Overview's Type row.
+ * A save's megastructure: the generic entity view, its type and its position where it has one, its
+ * deletion. The Type field replaces the Overview's Type row.
  */
 function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
   const field = useMegastructureTypeField(id);
-  const system = useDetailsStore((s) => systemOfMegastructure(s.details, id));
+  const system = useMegastructureSystem(id);
+  const read = useMegastructureWords(system);
   const contents = useSystemContents(tab === "overview" ? system : null);
   if (tab !== "overview") return <EntityView entry={entry} />;
   return (
@@ -51,6 +84,7 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
       <EntityView
         entry={entry}
         hidden={field === null ? undefined : [TYPE_FACT]}
+        read={read}
         fields={
           <>
             {field !== null && <MegastructureTypeField id={id} field={field} />}

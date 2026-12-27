@@ -13,8 +13,8 @@ export interface HeadCard {
     /** What it says on hover. */
     title?: string;
   };
-  /** The texture key of the strip along its foot. */
-  bar?: string | null;
+  /** Drawn down the card's left edge. */
+  mark?: ReactNode;
   /** What stands under the name. */
   lines?: ReactNode;
 }
@@ -22,7 +22,7 @@ export interface HeadCard {
 /**
  * What heads every page: what the page is about by name and id, any `badges` after them, and
  * `action` at the end of the line. With a `card` it is a card with the game's art; without one, a
- * plain line with `sub` under it.
+ * plain line with `sub` under it, beside a `picture` where the page has a large one.
  */
 export function PageHead({
   name,
@@ -33,6 +33,7 @@ export function PageHead({
   action,
   sub,
   card,
+  picture,
   className,
 }: {
   name: ReactNode;
@@ -45,6 +46,8 @@ export function PageHead({
   action?: ReactNode;
   sub?: ReactNode;
   card?: HeadCard;
+  /** The picture at the left of the line and `sub`, and what stands under them. */
+  picture?: { art: ReactNode; foot?: ReactNode };
   /** How the icon stands on the line, where it isn't one of the text's height. */
   className?: string;
 }) {
@@ -58,16 +61,26 @@ export function PageHead({
     </div>
   );
   if (card !== undefined) return <Card card={card}>{line}</Card>;
-  return (
+  const lines = (
     <>
       {line}
       {sub !== undefined && <div className="ins-sub muted">{sub}</div>}
     </>
   );
+  if (picture === undefined) return lines;
+  return (
+    <div className="ins-head-pictured">
+      {picture.art}
+      <div>
+        {lines}
+        {picture.foot}
+      </div>
+    </div>
+  );
 }
 
 function Card({
-  card: { backdrop, portrait, bar, lines },
+  card: { backdrop, portrait, mark, lines },
   children,
 }: {
   card: HeadCard;
@@ -88,7 +101,7 @@ function Card({
       )}
       {children}
       {lines !== undefined && <div className="page-head-lines">{lines}</div>}
-      {bar != null && <Icon className="page-head-bar" keys={[bar]} />}
+      {mark}
     </div>
   );
 }

@@ -5,9 +5,11 @@ import { orbitPoint } from "../../../../lib/details/fleetMoves";
 import { fleetKind } from "../../../../lib/details/fleets";
 import { fleetFieldIntent, type PositionField } from "../../../../lib/details/orbitIntent";
 import { moveFleetToSystem } from "../../../../store/fleetEdits";
+import { useEditorStore } from "../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore } from "../../../../store/inspectorStore";
+import { fleetEntry, useInspectorStore } from "../../../../store/inspectorStore";
+import { sceneSystem } from "../../../../store/sceneStore";
 import { useT } from "../../../../store/app/languageStore";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import { useSystemBodyNamer } from "../../../useBodyName";
@@ -20,6 +22,24 @@ const CENTRE = { x: 0, y: 0 };
 const NO_ORBIT = "none";
 /** What `useInspectorStore`'s `reveal` calls a fleet's System field. */
 export const FLEET_SYSTEM_FIELD = "fleet.system";
+
+/**
+ * Moves fleet `fleet`, named `name`, to system `to` and goes there with it: the system view, or on
+ * the galaxy map the selected system with its ring, under the fleet's page.
+ */
+async function moveAndFollow(
+  fleet: number,
+  name: string,
+  from: number | null,
+  to: number,
+): Promise<void> {
+  const moved = await moveFleetToSystem(fleet, name, from, to);
+  if (!moved || sceneSystem() !== null) return;
+  void useEditorStore.getState().jumpTo(to);
+  const label = useGalaxyStore.getState().systemName(to);
+  useInspectorStore.getState().setRoot({ ref: { kind: "system", id: to }, label });
+  useInspectorStore.getState().openFromMap(fleetEntry(fleet, name));
+}
 
 /** The system `fleet`, named `name`, stands in, moved to another picked by name. */
 export function FleetSystemBlock({
@@ -73,7 +93,7 @@ export function SystemBlock({
         targets={targets}
         title={t("entity.fleet.find_hint")}
         onSought={sought ? revealed : undefined}
-        onPick={(to) => void moveFleetToSystem(fleet, name, system, to)}
+        onPick={(to) => void moveAndFollow(fleet, name, system, to)}
       />
       {busy && <EditNote>{t("entity.fleet.orders_go")}</EditNote>}
     </EditBlock>

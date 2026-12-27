@@ -2,7 +2,7 @@ import type { HeldAnomaly, PickerTarget } from "../../../../../lib/details/picke
 import type { StatedAnomalies } from "../../../../../generated/StatedAnomalies";
 import type { BodyNoun } from "../../../../../lib/details/nounMessages";
 import { bodyNoun, placedAnomaly } from "../../../../../lib/details/spawnFacts";
-import { templateName } from "../../../../../lib/names";
+import { entityName, kindAndId } from "../../../../../lib/names";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
@@ -23,9 +23,7 @@ function useFinders(anomaly: HeldAnomaly): string | null {
   if (anomaly.foundBy === null) return null;
   const finders = anomaly.foundBy.map((id) => {
     const country = countries.get(id);
-    return country === undefined
-      ? t("core.entity_hash.country", { id: String(id) })
-      : templateName(country);
+    return country === undefined ? kindAndId("country", id) : entityName("country", country);
   });
   return finders.length === 0
     ? t("entity.anomaly.not_found")

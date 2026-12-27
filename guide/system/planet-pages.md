@@ -1,12 +1,12 @@
 ---
 title: Planet pages
-description: Open a planet, moon, star or asteroid page and change its name, size, look, landscape, class and ring.
-aliases: [planet page, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, landscape, planet background, ring, orbit line, orbit ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
+description: Open a planet, moon, star or asteroid page and change its name, size, class, look, landscape and ring.
+aliases: [planet page, edit look, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, landscape, planet background, ring, orbit line, orbit ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
 ---
 # Planet pages <Badge type="tip" text="Save" />
 
 Click a body in a system's Planets list, or a moon in a body's own Moons
-list, to open its page in the Inspector. In a save,
+list, to open its page in the Inspector, on its Overview tab. In a save,
 [search](../map/search.md) finds a planet by name too.
 
 A star's page has its type, size and landscape to edit: see
@@ -27,7 +27,7 @@ surveyed it are on [Surveys and map knowledge](../edit/surveys.md).
   { n: 6, box: [10, 736, 110, 24], label: 'Add deposit…' }
 ]">
 
-![The page of the planet Baloryz, with its Name, Size, Class, Model, Ring, Orbit and Deposits](../images/system/planet-page.png)
+![The page of the planet Baloryz, with its name, size, class, look, orbit and deposits](../images/system/planet-page.png)
 
 </Annotated>
 
@@ -44,28 +44,40 @@ month.
 
 ## Change a planet's look
 
-In a Stellaris 4.x save, change a planet's or moon's look in its Model
-field, such as the Ocean Paradise, Earth or Previously Terraformed
-look. The looks the game uses for the planet's class come first. Select
-Default to go back to the look of the planet's class. Terraforming or
-any other class change in the game also resets the look.
+In a save, a planet's or moon's Look row says what it has in place of
+its class's own look. To change it:
+
+1. Click Edit look. A window opens with the models and landscapes on the
+   left and large pictures of the planet and its landscape on the right.
+2. Choose a model, such as the Ocean Paradise, Earth or Previously
+   Terraformed look. The ones the game uses for the planet's class come
+   first.
+3. Choose a landscape, and tick Ring if you want one.
+4. Click Save changes. One undo takes all of it back.
+
+This only changes how the planet looks. Its class, habitability and
+districts stay the same.
+
+To go back to the look of the planet's class, choose Default at the top
+of the models. Terraforming or any other class change in the game also
+resets the model. Changing the model needs a Stellaris 4.x save.
 
 ## Change a planet's landscape
 
 The landscape is the planet background you see when you open a planet in
-the game. In a save, change it in the Landscape field, which stars and
-moons have too. The list has every landscape in the game and your mods,
-such as Junkheap.
+the game. For a planet or moon, choose it in the Edit look window. A
+star has a Landscape field on its page. The list has every landscape in
+the game and your mods, such as Junkheap.
 
-The first row goes back to the landscape of the planet's class. Changing
+The first one goes back to the landscape of the planet's class. Changing
 a planet's class or a star's type in Galaxy Forge also goes back to it.
 
 ## Change a planet's class
 
 In a Stellaris 4.x save, change a planet's or moon's class in its
 Class field. Deposits, modifiers and any colony stay. The planet takes
-the new class's look and landscape. The Model and Landscape fields can
-set others.
+the new class's look and landscape. You can
+[choose others](#change-a-planet-s-look) afterwards.
 
 - A colonised planet can only change to another habitable class with
   ordinary districts, such as continental, ocean or tomb world.
@@ -85,6 +97,8 @@ back. The colony stays.
 - The colony keeps the districts that fit the new class. The others are
   removed with their buildings. A line under the field says how many
   before you pick.
+- A colony that loses all its districts also loses its defence armies
+  when the next month starts.
 - A Synaptic Lathe looks like one built in the game. A Lathe changed to
   a habitat takes the look of its owner's habitats. It is a plain station
   if it has no owner, or if the game has no habitat in that empire's
@@ -96,9 +110,10 @@ back. The colony stays.
 
 ## Add or remove a ring
 
-In a Stellaris 4.x save, tick a planet's Ring checkbox to give it a
-ring, or clear it to take the ring away. A moon has the checkbox only
-while it has a ring, so you can take the ring off.
+In a Stellaris 4.x save, click Edit look on a planet's page, then tick
+Ring to give it a ring or clear it to take the ring away. Click Save
+changes. A moon has the checkbox only while it has a ring, so you can
+take the ring off.
 
 ## Show an orbit line
 

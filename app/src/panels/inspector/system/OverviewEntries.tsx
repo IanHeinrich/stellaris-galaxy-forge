@@ -19,7 +19,7 @@ import { FleetSection } from "./sections/Fleets";
 import { BypassSection, HyperlaneSection } from "./sections/Hyperlanes";
 import { InitializerSection } from "./sections/InitializerSection";
 import { MegastructureSection } from "./sections/Megastructures";
-import { PlanetSection } from "./sections/Planets";
+import { InitializerPlanetSection, PlanetSection } from "./sections/Planets";
 import { ResourceSection } from "./sections/Resources";
 import { FeLinksSection } from "./sections/scenario/FeLinksSection";
 import { FeZoneSection } from "./sections/scenario/FeZoneSection";
@@ -112,11 +112,16 @@ export function Planets({ details }: OverviewProps) {
   return details ? <PlanetSection details={details} /> : null;
 }
 
-/** The bodies, or, where there are none, the resources alone: the initializer lists the rest. */
+/** The bodies, or, where there are none, the resources: the initializer's section lists the rest. */
 export function PlanetsOrResources({ details }: OverviewProps) {
   if (!details) return null;
   if (details.planets.length > 0) return <PlanetSection details={details} />;
-  return <ResourceSection details={details} />;
+  return (
+    <>
+      <InitializerPlanetSection />
+      <ResourceSection details={details} />
+    </>
+  );
 }
 
 export function Belts({ details }: OverviewProps) {

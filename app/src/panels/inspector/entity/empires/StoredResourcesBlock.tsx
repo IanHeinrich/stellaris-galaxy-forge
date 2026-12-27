@@ -12,17 +12,23 @@ import { applyOp } from "../../../../store/editor/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import type { ResourceTarget } from "../../../../store/empires/resourcePickerStore";
-import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
+import { EditNote, EditRow, TextField } from "../../../EditField";
 import { FilterField } from "../../../parts";
+import { FoldBlock } from "../../FoldBlock";
 import { LIST_FILTER_FROM } from "../../InspectorList";
 import { Empty, Group } from "../../parts";
 import { openPageFold } from "../../usePageFold";
 import { PageBlock } from "../PageBlock";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
+import { AmountGrid } from "./AmountGrid";
 import { RESOURCE_PICKER } from "./ResourcePicker";
 
 const MOD_GROUP = "country.mod_resources";
+
+/** The list a row stands in: the base game's, or its mod's. */
+const listOf = (row: StoredRow) =>
+  fromMod(row) ? `${MOD_GROUP}.${row.source ?? ""}` : "country.resources";
 
 /** An amount as the game's top bar shows it; the save keeps a fraction. */
 const whole = (amount: number) => Math.round(amount) || 0;
@@ -45,7 +51,9 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
         setPicked((before) => [...before, resource]);
         setAsked(resource);
         const added = storedRows([], defs, [resource]).find((row) => row.resource === resource);
-        if (added !== undefined && fromMod(added)) {
+        if (added === undefined) return;
+        openPageFold(`${listOf(added)}.rows`);
+        if (fromMod(added)) {
           openPageFold(MOD_GROUP);
           setQuery((typed) => (matchesStored(added, typed) ? typed : ""));
         }
@@ -60,7 +68,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     }
   };
   const field = (row: StoredRow) => (
-    <EditRow key={row.resource} label={row.name} lead={<ResourceIcon amount={row} />}>
+    <EditRow label={row.name} lead={<ResourceIcon amount={row} />}>
       <TextField
         kind="number"
         label={row.name}
@@ -73,8 +81,10 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     </EditRow>
   );
   return (
-    <EditBlock className="long-labels" title={t("entity.stored.title")}>
-      {base.map(field)}
+    <FoldBlock id="country.resources" title={t("entity.stored.title")}>
+      <div className="edit-wide">
+        <AmountGrid id="country.resources" rows={base} row={field} />
+      </div>
       {fromMods > 0 && (
         <div className="edit-wide">
           <Group id={MOD_GROUP} title={t("entity.stored.from_mods")} tail={String(fromMods)} folded>
@@ -90,7 +100,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
                     count: String(section.rows.length),
                   })}
                 </div>
-                <div className="edit-grid">{section.rows.map(field)}</div>
+                <AmountGrid id={listOf(section.rows[0])} rows={section.rows} row={field} />
               </div>
             ))}
           </Group>
@@ -102,7 +112,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
       {rows.some((row) => row.max !== null && row.amount > row.max) && (
         <EditNote>{t("entity.stored.over_limit")}</EditNote>
       )}
-    </EditBlock>
+    </FoldBlock>
   );
 }
 

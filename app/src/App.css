@@ -110,6 +110,10 @@ button:disabled {
   outline-offset: 1px;
 }
 
+[data-lent-focus]:focus-visible {
+  outline: none;
+}
+
 /* A row of buttons whose pressed, checked or selected one is on. */
 .segmented {
   display: flex;

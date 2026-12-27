@@ -10,7 +10,7 @@ use crate::keys;
 use crate::lexer::{self, TokenKind};
 use crate::message::Message;
 use crate::ops::rules::{
-    called_country, called_system, name_and_id, named_megastructure, shown_name,
+    called_country, called_system, filled_name, name_and_id, named_megastructure, shown_name,
 };
 use crate::projections::galaxy::{GalaxyGraph, Skip};
 use crate::projections::read;
@@ -45,11 +45,7 @@ fn called(g: &GalaxyGraph, table: Table, id: u32, bytes: &[u8]) -> Option<Messag
         Some(read::text(&root, key, src)).filter(|text| !text.is_empty())
     };
     let named = statement(bytes, keys::NAME).map(|(root, src)| read::name(&root, src));
-    let filled = || {
-        let shown = g.names.filled(named.as_ref()?)?;
-        let reads = !shown.is_empty() && !shown.contains(['%', '$', '[', ']', '_']);
-        reads.then(|| name_and_id(shown, id))
-    };
+    let filled = || Some(name_and_id(filled_name(&g.names, named.as_ref()?)?, id));
     // A name put together from others reads as one only with the game's text for it.
     let spelt = || {
         let name = named.as_ref().filter(|name| name.variables.is_empty())?;

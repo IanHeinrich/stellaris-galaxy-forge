@@ -46,9 +46,9 @@ beforeEach(() => {
 
 const STAR = planet(99, "", { class: "pc_k_star", star_class: "sc_k", role: "primary" });
 
-/** The head's line under the name: the star, the planets and the nebula. */
+/** The head's line of the star, the planets and the nebula. */
 function headLine(html: string): string {
-  const start = html.indexOf('<div class="ins-sub muted">');
+  const start = html.lastIndexOf('<div class="ins-sub muted">', html.indexOf("nebula"));
   return html.slice(start, html.indexOf("</div>", start));
 }
 

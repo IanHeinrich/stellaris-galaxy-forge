@@ -8,7 +8,7 @@ import type { Tip } from "../../layers/details/Hover";
 import type { FlagContext } from "../../layers/details/ownerFlag";
 import type { SceneBody } from "../bodies";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
-import { drawnDisc, drawnPoint, drawnWormhole } from "../geometry";
+import { drawnDisc, drawnPoint, drawnWormhole, reachKeys } from "../geometry";
 import { idOf, plateUnder, type PlatePick } from "../picking";
 import type { SceneStructure } from "../structures/structure";
 import type { SceneWormhole } from "../wormholes";
@@ -47,11 +47,11 @@ import {
 /** What the layer slots: a body's label, a wormhole's, or that of a structure on no body. */
 type ScenePlate = BodyLabel | WormholeLabel | StructureLabel;
 
-/** The model keys of `ctx`'s structures and bodies. */
+/** The texture keys that change how far a structure or a body of `ctx` reaches. */
 export function sceneModels(ctx: Pick<SystemContext, "structures" | "bodies">): Set<string> {
   const keys = new Set<string>();
   for (const s of ctx.structures) if (s.modelKey !== null) keys.add(s.modelKey);
-  for (const b of ctx.bodies) if (b.look.model !== null) keys.add(b.look.model);
+  for (const b of ctx.bodies) for (const key of reachKeys(b.look)) keys.add(key);
   return keys;
 }
 

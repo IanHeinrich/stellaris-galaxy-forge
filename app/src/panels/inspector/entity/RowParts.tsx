@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { capabilityFor } from "../../../lib/entities";
 import { useCountryLabel } from "../../../store/browserRows";
 import { useT } from "../../../store/app/languageStore";
+import { useFocusHandedOn } from "../../useKeptFocus";
 import { DrillLink, PropertyRow, Swatch } from "../parts";
 import { useOpenEntity } from "./useEntity";
 
@@ -16,7 +17,7 @@ export interface RemoveAction {
   describedBy?: string;
 }
 
-/** A row's ✕ button, which runs `remove`. */
+/** A row's ✕ button, which runs `remove` and hands its focus on where the row goes. */
 export function RemoveButton({
   remove,
   className = "",
@@ -24,15 +25,20 @@ export function RemoveButton({
   remove: RemoveAction;
   className?: string;
 }) {
+  const [ref, pressed] = useFocusHandedOn();
   return (
     <button
+      ref={ref}
       type="button"
       className={`row-remove ${className}`.trimEnd()}
       title={remove.title}
       aria-label={remove.label}
       aria-describedby={remove.describedBy}
       disabled={remove.disabled}
-      onClick={remove.run}
+      onClick={() => {
+        pressed();
+        remove.run();
+      }}
     >
       ✕
     </button>
@@ -59,6 +65,33 @@ export function SpreadLines({ spread }: { spread: Spread | undefined }) {
   );
 }
 
+/** A button of a spread row, which hands its focus on where it goes. */
+function SpreadButton({
+  title,
+  onPress,
+  children,
+}: {
+  title: string;
+  onPress: () => void;
+  children: string;
+}) {
+  const [ref, pressed] = useFocusHandedOn();
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="dp-amount"
+      title={title}
+      onClick={() => {
+        pressed();
+        onPress();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
  * A spread row's buttons: Add to the `lacking` bodies without it, where any lack it, and Remove
  * from the `holders` that have it.
@@ -82,13 +115,13 @@ export function SpreadActions({
   return (
     <>
       {lacking > 0 && (
-        <button type="button" className="dp-amount" title={addTitle} onClick={onAdd}>
+        <SpreadButton title={addTitle} onPress={onAdd}>
           {t("entity.spread.add_to_others", { count: lacking })}
-        </button>
+        </SpreadButton>
       )}
-      <button type="button" className="dp-amount" title={removeTitle} onClick={onRemove}>
+      <SpreadButton title={removeTitle} onPress={onRemove}>
         {t("entity.spread.remove_from", { count: holders })}
-      </button>
+      </SpreadButton>
     </>
   );
 }

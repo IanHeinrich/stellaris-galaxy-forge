@@ -79,6 +79,55 @@ describe("a key press the window hears", () => {
     expect(useLayoutStore.getState().collapsed).toBe(false);
     expect(focusSearch).not.toHaveBeenCalled();
   });
+
+  /** A control with the focus, of the type an input has. */
+  function control(tagName: string, type = "text"): EventTarget {
+    class Control {
+      tagName = tagName;
+      type = type;
+      isContentEditable = false;
+      closest = () => null;
+    }
+    vi.stubGlobal("HTMLElement", Control);
+    return new Control() as unknown as EventTarget;
+  }
+
+  it.each([
+    ["a checkbox", "INPUT", "checkbox", 1],
+    ["a radio button", "INPUT", "radio", 1],
+    ["a slider", "INPUT", "range", 1],
+    ["a colour", "INPUT", "color", 1],
+    ["a list of choices", "SELECT", "select-one", 1],
+    ["a text field", "INPUT", "text", 0],
+    ["a number", "INPUT", "number", 0],
+    ["a text box", "TEXTAREA", "textarea", 0],
+  ])(
+    "undoes on Ctrl+Z with the focus on %s, unless it is typed in",
+    async (_, tag, type, calls) => {
+      await openFixtureSave();
+      page(false);
+      mockedIpc.undo.mockClear();
+      mockedIpc.undo.mockResolvedValue(editResult());
+      const undo = { ...press("z"), ctrlKey: true, target: control(tag, type) };
+      expect(pressKey(undo, effects)).toBe(calls === 1);
+      await until(() => expect(mockedIpc.undo).toHaveBeenCalledTimes(calls));
+    },
+  );
+
+  it("leaves Space to tick a checkbox, and a control the keys that move it", async () => {
+    await openFixtureSave();
+    page(false);
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    useEditorStore.setState({ selection: [1] });
+    expect(pressKey({ ...press(" "), target: control("INPUT", "checkbox") }, effects)).toBe(false);
+    const shifted = { ...press("ArrowRight"), shiftKey: true };
+    for (const type of ["range", "radio"]) {
+      expect(pressKey({ ...shifted, target: control("INPUT", type) }, effects)).toBe(false);
+    }
+    // A list of choices goes to the one whose name starts with the letter.
+    expect(pressKey({ ...press("f"), target: control("SELECT") }, effects)).toBe(false);
+    expect(pressKey({ ...shifted, target: control("INPUT", "checkbox") }, effects)).toBe(true);
+  });
 });
 
 describe("clearSelection", () => {

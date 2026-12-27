@@ -23,7 +23,7 @@ import { geometryAdapterFor, NO_GEOMETRY } from "../../lib/details/geometryAdapt
 import { onTextChange, shownLocale } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { lastOf } from "../../lib/memo";
-import { nodeNameIn, stripped, templateKey, templateNameIn } from "../../lib/names";
+import { nodeNameIn, stripped, templateNameIn, type NameData } from "../../lib/names";
 import { NO_OWNERSHIP, type Ownership } from "../../lib/empires/ownership";
 import type { SceneLayerId } from "../../lib/visual/layerIds";
 import { shownRoll, useDetailsStore } from "../../store/detailsStore";
@@ -120,7 +120,10 @@ export interface SystemSources extends SceneSubject {
   /** Each country, for the flag a colonised body's name shows with details on. */
   readonly countries: ReadonlyMap<number, CountryNode>;
   readonly nodeName: (name: NameTemplate) => string;
-  readonly templateName: (named: { name: NameTemplate; name_key: string }) => string;
+  readonly templateName: (
+    named: { name: NameTemplate; name_key: string },
+    otherwise?: string,
+  ) => string;
   readonly countryName: (id: number) => string;
   /** How the system's bodies, belts and inner radius are edited, and whether they may be. */
   readonly geometry: GeometryAdapter;
@@ -232,23 +235,12 @@ function nodeNameBy(names: SystemSources["names"]): SystemSources["nodeName"] {
 
 const lastTemplateName = lastOf<SystemSources["templateName"]>();
 
-/**
- * The lookup of a templated name in `names`, asking `request` for one that is not in; the same
- * function while what it is made from stands.
- */
-function templateNameBy(
-  names: SystemSources["names"],
-  ready: boolean,
-  request: (name: NameTemplate) => void,
-): SystemSources["templateName"] {
-  const resolve = (t: NameTemplate): string | undefined => {
-    const text = names.get(templateKey(t));
-    if (text === undefined) request(t);
-    return text;
-  };
+/** The lookup of a templated name in `data`; the same function while what it is made from stands. */
+function templateNameBy(data: NameData): SystemSources["templateName"] {
+  const { names, problems, requestName } = data;
   return lastTemplateName(
-    [names, ready, request],
-    () => (named) => templateNameIn(names, ready, resolve, named),
+    [names, problems, requestName, hasGameData(data)],
+    () => (named, otherwise) => templateNameIn(data, named, otherwise),
   );
 }
 
@@ -382,7 +374,7 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     ownership: mapOwnership(),
     countries: shown.countries,
     nodeName: nodeNameBy(names),
-    templateName: templateNameBy(names, hasGameData(data), data.requestName),
+    templateName: templateNameBy(data),
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,

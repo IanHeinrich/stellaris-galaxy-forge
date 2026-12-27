@@ -3,6 +3,7 @@ import type { ContentsRow } from "../../../generated/ContentsRow";
 import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityView as EntityViewData } from "../../../generated/EntityView";
 import type { Fact } from "../../../generated/Fact";
+import type { MessageRef } from "../../../generated/MessageRef";
 import { capabilityFor, iconKeys, kindWords } from "../../../lib/entities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { messageText } from "../../../lib/i18n";
@@ -54,29 +55,34 @@ function Head({
   );
 }
 
+/** How a page words an Overview fact: empty while a name is on its way, and null to leave its row out. */
+export type FactReader = (fact: Fact) => string | null;
+
 function FactRow({
   fact,
+  value,
+  label,
   changed,
-  read,
 }: {
   fact: Fact;
+  value: string;
+  /** What the page its value opens is called until it is read. */
+  label: string | MessageRef;
   changed: boolean;
-  read?: (fact: Fact) => string;
 }) {
   const opener = useOpenEntity();
   const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
-  const value = read === undefined ? messageText(fact.value) : read(fact);
   return (
     <PropertyRow label={messageText(fact.label)}>
       {fact.icon !== null && <Icon className="gi" keys={iconKeys(fact.icon)} glyph="" />}
-      {link === null ? (
+      {link === null || value === "" ? (
         value
       ) : (
         <DrillLink
           requires={capabilityFor(link.kind)}
           title={t(ENTITY_MESSAGES.open[link.kind], { id: String(link.id) })}
-          onOpen={() => opener.open(link, read === undefined ? fact.value : value)}
+          onOpen={() => opener.open(link, label)}
         >
           {value}
         </DrillLink>
@@ -94,28 +100,30 @@ function Overview({
 }: {
   view: EntityViewData;
   hidden?: readonly string[];
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const t = useT();
   const changed = changedPaths(view);
   const shown = view.overview.filter(
     (fact) => fact.path === null || !(hidden ?? []).includes(fact.path.join("/")),
   );
+  const row = (fact: Fact, i: number) => {
+    const value = read === undefined ? messageText(fact.value) : read(fact);
+    if (value === null) return null;
+    return (
+      <FactRow
+        key={`${fact.label.key}-${i}`}
+        fact={fact}
+        value={value}
+        label={read === undefined ? fact.value : value}
+        changed={fact.path !== null && changed.has(fact.path.join("/"))}
+      />
+    );
+  };
   if (view.overview.length === 0) {
     return <Empty>{t(ENTITY_MESSAGES.noOverview[view.addr.kind])}</Empty>;
   }
-  return (
-    <Properties>
-      {shown.map((fact, i) => (
-        <FactRow
-          key={`${fact.label.key}-${i}`}
-          fact={fact}
-          read={read}
-          changed={fact.path !== null && changed.has(fact.path.join("/"))}
-        />
-      ))}
-    </Properties>
-  );
+  return <Properties>{shown.map(row)}</Properties>;
 }
 
 function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) {
@@ -190,7 +198,7 @@ function EntityBody({
   chips?: ReactNode;
   fields?: ReactNode;
   hidden?: readonly string[];
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const tab = useInspectorStore((s) => s.tab);
   const page = usePage("view", { addr, path: ROOT });
@@ -252,7 +260,7 @@ export function EntityView({
   /** The Overview facts the page's `fields` show themselves, by their path joined with `/`, left out. */
   hidden?: readonly string[];
   /** How an Overview fact's value reads; as the save has it by default. */
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const t = useT();
   const ref = entry.ref;

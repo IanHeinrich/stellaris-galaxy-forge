@@ -1,3 +1,4 @@
+import { kindAndId } from "../../../lib/names";
 import type { Graphics } from "pixi.js";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { PLANET_ICON_KEYS, PLANET_SIZE_ICON_KEY, planetTint } from "../../../lib/details/icons";
@@ -62,7 +63,8 @@ export function planetLines(
     const classKey = sprite ? `sprite:${sprite}` : null;
     const classIcon = classKey && tex.texture(classKey) ? classKey : null;
     const classLabel = bodyClassName(p.class, ctx.names, p.moon);
-    return planetLine(p, ctx.templateName(p), classLabel, ctx.countryName, sizeIcon, classIcon);
+    const name = ctx.templateName(p, kindAndId("planet", p.id));
+    return planetLine(p, name, classLabel, ctx.countryName, sizeIcon, classIcon);
   });
 }
 

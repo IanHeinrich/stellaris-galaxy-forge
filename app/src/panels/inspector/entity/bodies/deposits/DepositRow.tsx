@@ -4,11 +4,8 @@ import type { ResourceAmountView } from "../../../../../generated/ResourceAmount
 import { messageText, msg } from "../../../../../lib/i18n";
 import { BLOCKER_ICON, type DepositGroup } from "../../../../../lib/details/planetPage";
 import { capabilityFor } from "../../../../../lib/entities";
-import { templateName } from "../../../../../lib/names";
-import { valueOf } from "../../../../../lib/read";
 import { listed, thousands } from "../../../../../lib/text";
 import { useT } from "../../../../../store/app/languageStore";
-import { usePage } from "../../../../../store/pages/usePage";
 import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { richMessage } from "../../../../richMessage";
 import { Icon } from "../../../../parts";
@@ -16,10 +13,8 @@ import { DrillLink } from "../../../parts";
 import { ConfirmLine } from "../../ConfirmLine";
 import { RemoveButton, SpreadLines, type RemoveAction, type Spread } from "../../RowParts";
 import { ResourceIcon } from "../../ResourceIcon";
-import { useOpenEntity } from "../../useEntity";
+import { useNameOf, useOpenEntity } from "../../useEntity";
 import { signed } from "./signed";
-
-const ROOT: readonly string[] = [];
 
 /**
  * A button that takes one deposit of a row's type off the planet. With `warnings`, the row
@@ -53,13 +48,9 @@ export function RemovalConfirm({
 /** The station a planet's extractable deposits are worked by, named as its fleet is. */
 function StationLink({ id }: { id: number }) {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
-  const view = valueOf(usePage("view", { addr, path: ROOT }));
   const opener = useOpenEntity();
   const t = useT();
-  const name =
-    view?.name == null
-      ? msg("entity.deposits.station_fallback", { id: String(id) })
-      : templateName({ name: view.name, name_key: messageText(view.label) });
+  const name = useNameOf(addr) ?? msg("entity.deposits.station_fallback", { id: String(id) });
   return (
     <span className="l2">
       {t("entity.deposits.worked_by")}
@@ -190,7 +181,10 @@ export function DepositRow({
     return <PlainDepositRow group={group} removal={removal} spread={spread} />;
   }
   const extracted = view.yields.length > 0;
-  const effects = view.effects.map((e) => e.text).join(" · ");
+  const says = [
+    ...(view.blocker ? [t("entity.deposits.blocker")] : []),
+    ...view.effects.map((e) => e.text),
+  ].join(" · ");
   return (
     <>
       <div className={`pl-dep${view.blocker ? " blocker" : ""}`}>
@@ -200,10 +194,10 @@ export function DepositRow({
         </span>
         <span>
           <span className="l1">{extracted ? <Yields yields={view.yields} /> : view.name}</span>
-          {effects !== "" && (
+          {says !== "" && (
             <span className={`l2${view.blocker ? " neg" : ""}`}>
-              {effects}
-              {group.count > 1 && <> {t("entity.deposits.each")}</>}
+              {says}
+              {group.count > 1 && view.effects.length > 0 && <> {t("entity.deposits.each")}</>}
             </span>
           )}
           {view.side_effects.map((side) => (

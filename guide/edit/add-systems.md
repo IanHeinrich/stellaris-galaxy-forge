@@ -206,7 +206,8 @@ page. Changing one builds the system again around your choice. Pick
 
 ## Rename a system
 
-In a save, you can rename a system you added this session. Type a new
+In a save, you can rename a system you added this session, but not one
+that was already in the save. Type a new
 name in the Name field on its page. Its star and planets take the new
 name.
 

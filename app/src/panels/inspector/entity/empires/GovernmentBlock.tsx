@@ -8,8 +8,9 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { removeCivic, removeEthic } from "../../../../store/empires/governmentEdits";
 import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
 import { useT } from "../../../../store/app/languageStore";
-import { EditBlock, EditNote, EditRow } from "../../../EditField";
+import { EditNote, EditRow } from "../../../EditField";
 import { Icon } from "../../../parts";
+import { FoldBlock } from "../../FoldBlock";
 import { BlockTitle, Empty } from "../../parts";
 import { PageBlock } from "../PageBlock";
 import { civicCard } from "./civicCard";
@@ -154,11 +155,11 @@ function Government({ country, view }: { country: number; view: GovernmentView }
   const target = useMemo(() => ({ key: `government:${country}`, country, view }), [country, view]);
   const { authority } = view.held;
   return (
-    <EditBlock title={t("entity.government.title")}>
+    <FoldBlock id="country.government" title={t("entity.government.title")}>
       {authority !== null && <Authority authority={authority} />}
       <Ethics target={target} />
       <Civics target={target} />
-    </EditBlock>
+    </FoldBlock>
   );
 }
 

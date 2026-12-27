@@ -24,9 +24,9 @@ export interface DetailsState {
    * kept through an edit and a Roll again until the roll asked for replaces it.
    */
   rolls: ReadonlyMap<number, SystemRoll>;
-  /** Resource key → `GFX_` sprite name from the game's resource definitions. */
+  /** Resource key → the texture key of its icon in the game data. */
   resourceIcons: Map<string, string>;
-  /** Why the sprite names could not be read, `null` while they still can be. */
+  /** Why the icons could not be read, `null` while they still can be. */
   resourceIconsError: string | null;
   /** Queues the ids not yet known; the queue goes out in batches after a short quiet period. */
   request(ids: Iterable<number>): void;
@@ -205,10 +205,17 @@ export function setRollWithin(within: number): void {
 
 async function fetchResourceIcons(): Promise<void> {
   try {
-    const icons = await ipc.getResourceIcons();
+    // A resource with an icon file and no sprite, such as nanites, has it only in its definition.
+    const [deposits, defined] = await Promise.all([
+      ipc.getResourceIcons(),
+      ipc.getStrategicResources(),
+    ]);
     const { version } = useDetailsStore.getState();
     useDetailsStore.setState({
-      resourceIcons: new Map(icons.map((i) => [i.resource, i.sprite])),
+      resourceIcons: new Map([
+        ...deposits.map(({ resource, sprite }) => [resource, `sprite:${sprite}`] as const),
+        ...defined.flatMap(({ key, icon }) => (icon === null ? [] : [[key, icon] as const])),
+      ]),
       resourceIconsError: null,
       version: version + 1,
     });

@@ -166,7 +166,7 @@ describe("a scenario body's page", () => {
     expect(row(html, "Name")).toContain("Earth");
     expect(row(html, "Class")).toContain("Continental World");
     expect(row(html, "Ring")).toContain("No");
-    expect(row(html, "Model")).toContain("continental_planet_earth_entity");
+    expect(row(html, "Model")).toContain("Continental Planet Earth");
     expect(hintOf("Model")).toBe('<span class="mono">continental_planet_earth_entity</span>');
     expect(html).toContain("Deposits · 1");
     expect(html).toContain("d_engineering_10");
