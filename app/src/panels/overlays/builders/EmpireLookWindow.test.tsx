@@ -103,6 +103,13 @@ const setMap = (colors: object | null) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   resetStores();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = () => undefined;
+      disconnect = () => undefined;
+    },
+  );
   armSession();
   vi.stubGlobal("document", {
     getElementById: () => null,

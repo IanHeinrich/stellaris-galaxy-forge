@@ -44,7 +44,19 @@
   text-align: center;
 }
 
-.flag-shown-line {
-  padding: 2px 4px;
-  font-size: var(--text-small);
+/* The galaxy in the flag window's details, low enough to leave the card in view in a short window. */
+.flag-map {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 100vh - 560px, 260px);
+  margin: 6px 0;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+/* The map keeps its size in here, as it is drawn at that. */
+.flag-map-none {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }

@@ -29,6 +29,7 @@ import { HoverCard, type CardItem } from "../../HoverCard";
 import { ReadLine } from "../../../ReadLine";
 import type { PickerKind } from "./EntityPicker";
 import { PickerRow } from "./PickerRow";
+import { pickerCard } from "./pickerItem";
 import { usePickerDetail } from "./usePickerKind";
 
 /** The open picker's height where the page has room for it. */
@@ -41,10 +42,11 @@ export const PICKER_MIN_HEIGHT = 320;
 /** The page's padding and the picker's margins, which the picker leaves out of the room it takes. */
 const PAGE_ROOM_MARGIN = 24;
 
-/** A picker's store, as the menu reads it. */
-export type PickerHook<C extends string, T = unknown, G extends PickTarget = PickerTarget> = <U>(
-  selector: (state: PickerState<C, T, G>) => U,
-) => U;
+/** A picker's store, as the menu and the windows read it. */
+export interface PickerHook<C extends string, T = unknown, G extends PickTarget = PickerTarget> {
+  <U>(selector: (state: PickerState<C, T, G>) => U): U;
+  getState(): PickerState<C, T, G>;
+}
 
 /** One of a row's add buttons. */
 export interface PickerButton {
@@ -52,13 +54,22 @@ export interface PickerButton {
   label: string;
   title: string;
   disabled?: boolean;
+  /** Why it is off stands by the field that turned it off, so the row's card leaves it out. */
+  saidByField?: boolean;
 }
 
 /** What a row shows. */
 export interface PickerItem extends CardItem {
   key: string;
   description?: string | null;
-  art: ReactNode;
+  /** Its effects may be ones the game data doesn't list, so having none here says nothing. */
+  unsure?: boolean;
+  /** Said at the end of its name's line, such as its level or what it needs. */
+  tags?: readonly string[];
+  /** Its picture; a row without one gives its name the room. */
+  art?: ReactNode;
+  /** Drawn behind the row and its card's head, as the game's stripe for a leader's rank is. */
+  mark?: ReactNode;
   /** Added to the art's class. */
   artClass?: string;
   /** Drawn before what it gives. */
@@ -67,6 +78,8 @@ export interface PickerItem extends CardItem {
   line?: ReactNode;
   /** Things it has, an icon each under its lines, whose own card shows while one is pointed at. */
   parts?: readonly PickerPart[];
+  /** What there is to know before adding it, a line each under its parts. */
+  notes?: readonly string[];
   /** The name is a key, set in the code font. */
   mono?: boolean;
   /** More than one makes the row a family, its buttons on a line of their own. */
@@ -154,9 +167,8 @@ function useFittedHeight(root: RefObject<HTMLDivElement | null>): number {
  * It stays open after an add; Escape, Done or a press outside closes it. The arrows move between
  * rows, and Enter in the search adds the button they stand on.
  */
-export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
+export function PickerMenu<R, C extends string, T, G extends PickTarget>({
   kind,
-  extra,
   chips,
   sections,
   idPrefix,
@@ -164,9 +176,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   notice,
   onLeave,
 }: {
-  kind: PickerKind<R, C, T, X, G>;
-  /** What the page hands the kind's add. */
-  extra?: X;
+  kind: PickerKind<R, C, T, G>;
   /** The chips above the rows, resolved from the rows where the kind's follow them. */
   chips: readonly ChipItem<C>[];
   /** The rows the chip and search leave; `null` until the choices are read. */
@@ -183,13 +193,12 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const { store: usePicker, item, variants = false } = kind;
   const t = useT();
   const { name, searchName, placeholder, chipsName, reading, noneMatch } = kind.words;
-  const onAdd = (row: R, button: number) => kind.onAdd(row, button, extra);
+  const { onAdd } = kind;
   const query = usePicker((s) => s.query);
   const chip = usePicker((s) => s.chip);
   const added = usePicker((s) => s.added);
   const choices = usePicker((s) => s.choices);
   const readChoices = usePicker((s) => s.readChoices);
-  const addTakesRow = usePicker((s) => s.addTakesRow);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const close = usePicker((s) => s.close);
@@ -240,7 +249,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
     else if (e.key === "ArrowRight" && stepping) step(1);
     else if (e.key === "ArrowLeft" && stepping) step(-1);
     else if (e.key === ENTER && inSearch && row !== undefined) {
-      if (!e.repeat || !addTakesRow) onAdd(row, cursor.button);
+      if (!e.repeat) onAdd(row, cursor.button);
     } else {
       const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey;
       const inField = e.target instanceof HTMLInputElement;
@@ -391,7 +400,14 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
         )}
       </div>
       {detail !== undefined && (
-        <HoverCard id={detailsId} item={pointed?.card ?? card ?? detail} rowId={rowId(lit)} />
+        <HoverCard
+          id={detailsId}
+          item={
+            pointed?.card ??
+            pickerCard(card ?? detail, detail.buttons[lit === at ? cursor.button : 0])
+          }
+          rowId={rowId(lit)}
+        />
       )}
     </div>
   );

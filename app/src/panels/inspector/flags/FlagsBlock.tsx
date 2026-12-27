@@ -158,6 +158,7 @@ function FlagLine({
  */
 export function FlagsBlock({
   holder,
+  name = null,
   flags,
   system,
   hidden,
@@ -165,6 +166,8 @@ export function FlagsBlock({
   section,
 }: {
   holder: FlagHolder;
+  /** What the holder is called, which the Add flag window says; the galaxy has none. */
+  name?: string | null;
   flags: readonly Flag[];
   /** The system whose details an add's check is staled by; `null` for none. */
   system: number | null;
@@ -185,13 +188,14 @@ export function FlagsBlock({
     (): FlagTarget => ({
       key,
       holders: [{ holder, names: heldNames === "" ? [] : heldNames.split("\n") }],
+      name,
       level,
       system,
       sends: null,
     }),
     // The holder is named by its key, which a new object for the same holder keeps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key, level, heldNames, system],
+    [key, name, level, heldNames, system],
   );
   if (!editable && shown.length === 0 && notes === undefined) return null;
   const count = shown.length;

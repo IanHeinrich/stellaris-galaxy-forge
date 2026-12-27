@@ -243,6 +243,7 @@ describe("Enter", () => {
   /** A focused element inside whatever `selector` names, and nothing else. */
   class Element {
     constructor(private readonly inside: string | null = null) {}
+    hasAttribute = () => false;
     closest(selector: string) {
       return selector === this.inside ? this : null;
     }

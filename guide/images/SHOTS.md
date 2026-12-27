@@ -103,7 +103,7 @@ The Issues, Changes and added-system shots show those edits.
 | `system/system-view-planet-selected.png` | `system/arrange-planets.md` | A selected planet with its radius line | In Xraneax, click Baloryz. |
 | `system/planet-menu.png` | `system/arrange-planets.md` | The right-click menu on a planet | In Xraneax, select Baloryz, TF-B-63 and JQQ-1-6498, then right-click Baloryz. |
 | `system/planet-page.png` | `system/planet-pages.md` | A planet's page | Click Baloryz and crop the dock. |
-| `system/deposit-picker.png` | `system/deposits-and-modifiers.md` | The Add deposit list | On Baloryz's page, click Add deposit… and hover Hot Springs. |
+| `system/deposit-picker.png` | `system/deposits-and-modifiers.md` | The window that adds deposits and blockers | On Baloryz's page, click Add deposit or blocker… and click Hot Springs. Crop to the window. |
 | `system/edit-several-planets.png` | `system/edit-several-planets.md` | Three planets selected | In Xraneax, Ctrl-click Baloryz, TF-B-63 and JQQ-1-6498. |
 | `system/belts-section.png` | `system/belts.md` | The Belts section | Xraneax's page, scrolled to Belts. |
 | `system/add-megastructure-dialog.png` | `system/megastructures.md` | The Add megastructure dialog with the Dyson Sphere's finished stage picked | On a copy of `testdata/4.5-day-one.sav` with Gigastructural Engineering enabled, open Xraneax #322, right-click the star and select Add megastructure…. Dyson Sphere opens picked, on its finished stage. Crop to the dialog. Taken from `npm run tauri dev` on 4.5.2 game data. |

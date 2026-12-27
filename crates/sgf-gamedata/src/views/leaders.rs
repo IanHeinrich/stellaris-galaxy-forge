@@ -9,7 +9,7 @@ use crate::GameData;
 use crate::registries::council_positions::CouncilPositionDef;
 use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_tiers::LeaderTierDef;
-use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
+use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, NextLevels, TraitClasses};
 use crate::registries::traits::IconLayer;
 use crate::textures::TextureKey;
 use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
@@ -64,6 +64,10 @@ pub struct LeaderTraitView {
     pub tier: Option<u32>,
     /// The traits a leader loses on gaining it: every lower tier, the nearest first.
     pub replaces: Vec<String>,
+    /// The lowest of the traits it is a level of; its own key for one that starts a family.
+    /// Where several traits replace the same one, only one of them is its next level, and each of
+    /// the others starts a family.
+    pub family: String,
     /// The leader traits that stop the game offering it to a leader who has one.
     pub opposites: Vec<String>,
     /// The DLC the game needs before it offers it, by name.
@@ -171,13 +175,19 @@ impl GameData {
     /// Every trait a leader can have, in definition order.
     pub fn leader_trait_views(&self) -> Vec<LeaderTraitView> {
         let headings = self.trait_headings();
+        let levels = self.leader_traits.next_levels();
         self.leader_traits
             .iter()
-            .map(|def| self.leader_trait_view(def, &headings))
+            .map(|def| self.leader_trait_view(def, &headings, &levels))
             .collect()
     }
 
-    fn leader_trait_view(&self, def: &LeaderTraitDef, headings: &Headings) -> LeaderTraitView {
+    fn leader_trait_view(
+        &self,
+        def: &LeaderTraitDef,
+        headings: &Headings,
+        levels: &NextLevels,
+    ) -> LeaderTraitView {
         let chain = self.leader_traits.chain(&def.key);
         let tier = self.leader_traits.tier(def);
         let (effects, unlisted) = self.trait_effects(def, headings, None);
@@ -199,6 +209,7 @@ impl GameData {
                 .into_iter()
                 .map(str::to_owned)
                 .collect(),
+            family: levels.lowest(&chain).to_owned(),
             opposites: def
                 .opposites
                 .iter()

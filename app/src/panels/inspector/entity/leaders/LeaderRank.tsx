@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { LeaderTierView } from "../../../../generated/LeaderTierView";
 import type { LeaderView } from "../../../../generated/LeaderView";
 import { leaderRank, rankedClass, type LeaderData } from "../../../../lib/leaders/leaders";
@@ -14,12 +14,22 @@ export function RankMark({ rank }: { rank: LeaderTierView }) {
   );
 }
 
-/** A leader's class, after their rank and in its colour where they have one. */
-export function RankedClass({ leader, data }: { leader: LeaderView; data: LeaderData }) {
-  const rank = leaderRank(leader, data);
+/** Words in the colour of `rank`, whose full name they say on hover. */
+export function RankWords({
+  rank,
+  children,
+}: {
+  rank: LeaderTierView | null;
+  children: ReactNode;
+}) {
   return (
     <span title={rank?.name} style={rank?.color == null ? undefined : { color: rank.color }}>
-      {rankedClass(leader, data)}
+      {children}
     </span>
   );
+}
+
+/** A leader's class, after their rank and in its colour where they have one. */
+export function RankedClass({ leader, data }: { leader: LeaderView; data: LeaderData }) {
+  return <RankWords rank={leaderRank(leader, data)}>{rankedClass(leader, data)}</RankWords>;
 }

@@ -34,7 +34,7 @@ import type { BodySelection } from "../../../store/sceneStore";
 import { EditBlock, EditNote, EditRow, ToggleField } from "../../EditField";
 import { Empty, Section } from "../parts";
 import { BODY_SOURCES, type BodyAnswer, type BodySource } from "../entity/bodies/bodySources";
-import { DEPOSIT_PICKERS } from "../entity/bodies/deposits/DepositPicker";
+import { DEPOSIT_PICKER } from "../entity/bodies/deposits/DepositPicker";
 import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
 import { MODIFIER_PICKER } from "../entity/bodies/modifiers/ModifierPicker";
 import { PlanetClassField } from "../entity/bodies/class/PlanetClassField";
@@ -224,7 +224,7 @@ function SpreadDepositRow({
   );
 }
 
-/** Every deposit type on any selected body, the blockers last, and the pickers that add one to each body. */
+/** Every deposit type on any selected body, the blockers last, and the picker that adds one to each body. */
 function DepositsSection({
   bodies,
   edits,
@@ -240,7 +240,6 @@ function DepositsSection({
   const views = usePlanetDataStore((s) => s.depositTypes);
   const [confirming, setConfirming] = useState<string | null>(null);
   const { features, blockers } = depositSpread(bodies, views);
-  const extra = (key: string) => addDepositWarnings(bodies, key);
   const row = (spread: DepositSpread) => (
     <SpreadDepositRow
       bodies={bodies}
@@ -265,8 +264,7 @@ function DepositsSection({
         hidden={(rest) => hiddenBlockers(rest.map(({ group }) => ({ ...group, count: 1 })))}
         row={row}
       />
-      <EntityPicker kind={DEPOSIT_PICKERS.deposits} target={target} extra={extra} />
-      <EntityPicker kind={DEPOSIT_PICKERS.blockers} target={target} extra={extra} />
+      <EntityPicker kind={DEPOSIT_PICKER} target={target} />
       {note !== null && <div className="muted ins-hint">{note}</div>}
     </Section>
   );
@@ -483,7 +481,11 @@ function SelectedFields({
       spread: takers(bodies, "modifiers").map((b) => b.held.modifiers),
       edits,
     });
-    return { deposits: target(adapters.deposits), modifiers: target(adapters.modifiers) };
+    const addWarnings = (kind: string) => addDepositWarnings(bodies, kind);
+    return {
+      deposits: { ...target(adapters.deposits), planets: bodies.length, addWarnings },
+      modifiers: target(adapters.modifiers),
+    };
   }, [bodies, adapters, key]);
 
   const flagHolders = useMemo(

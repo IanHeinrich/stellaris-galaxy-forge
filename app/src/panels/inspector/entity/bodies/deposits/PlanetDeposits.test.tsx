@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { t } from "../../../../../lib/i18n";
 import { detail } from "../../../../../test/builders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,9 +24,10 @@ import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore"
 import { TERRAFORMING_NOTE } from "../../../../../lib/details/depositWarnings";
 import { useDepositPickerStore } from "../../../../../store/bodies/depositPickerStore";
 import { open, resetStores } from "../../../inspectorFixture";
-import { drawnBy, drawnButton, drawnField } from "../../../../../test/drawn";
-import { IconPicker } from "../../../../IconPicker";
+import { drawnBy, drawnButton } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
+import { PickerWindows } from "../../../../../test/pickerWindows";
+import { windowGroups, windowList } from "../../../../../test/windowText";
 import {
   WORLD,
   pickerTarget,
@@ -155,7 +157,7 @@ describe("an unowned world's deposits", () => {
     const html = drawnBy(() => render(WORLD));
     expect(html).toMatch(/<input type="number"[^>]*aria-label="Size"[^>]*value="16"/);
     expect(html.match(/class="row-remove"[^>]*aria-label="Remove d_/g)).toHaveLength(3);
-    expect(html).toContain("+ Add deposit…");
+    expect(html).toContain("+ Add deposit or blocker…");
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
     drawnButton("Remove d_active_volcano").onClick();
@@ -163,7 +165,7 @@ describe("an unowned world's deposits", () => {
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({ type: "RemoveDeposit", deposit: 3 });
   });
 
-  it("opens the picker below the deposits: search, chips, and a row per family with its amounts", async () => {
+  it("opens the picker in a window: search, groups, and a row per family with its amounts", async () => {
     await open("save");
     await landPage(OLBERS);
     usePlanetDataStore.setState({
@@ -203,18 +205,18 @@ describe("an unowned world's deposits", () => {
       ]),
     });
 
-    const html = drawnBy(() => render(WORLD));
-    expect(html).toContain('aria-label="Search deposits"');
-    expect(html).toContain('aria-pressed="true">All</button>');
-    expect(html).toContain("Usual here");
+    const html = drawnBy(() => renderToStaticMarkup(<PickerWindows />));
+    expect(html).toContain("<h1>Add deposits and blockers to Planet</h1>");
+    expect(html).toContain('aria-label="Search deposits and blockers"');
+    expect(windowGroups(html).slice(0, 3)).toEqual(["All", "Usual here", "Energy"]);
     expect(html).toContain("✓ Added +1 Energy");
-    expect(html).toContain("Usual for this planet · 1");
-    expect(html).toContain("Energy per month");
+    expect(windowList(html)).toBe("Usual for this planet Energy E Energy per month +1 +3");
     expect(html).toContain(
-      '<span class="dp-card-name">Energy</span><span class="dp-card-category muted">Energy</span><ul class="dp-card-effects"><li>Energy per month</li></ul><span class="dp-card-text"><span class="muted">No description</span></span>',
+      'Energy</span><span class="dp-card-category muted">Energy</span><ul class="dp-card-effects"><li>Energy per month</li></ul><span class="dp-card-text"><span class="muted">No description</span></span>',
     );
-    expect(html).not.toContain("+ Add deposit…");
+    expect(render(WORLD), "the page keeps its button").toContain("+ Add deposit or blocker…");
 
+    drawnBy(() => renderToStaticMarkup(<PickerWindows />));
     mockedIpc.applyOp.mockResolvedValue(editResult());
     drawnButton("Add +3 Energy").onClick();
     await vi.advanceTimersByTimeAsync(0);
@@ -225,28 +227,20 @@ describe("an unowned world's deposits", () => {
     });
   });
 
-  it("puts Add deposit and Add blocker under the list, even without a blocker", async () => {
+  it("has one button for deposits and blockers, under the list", async () => {
     await open("save");
-    await landPage(
-      planetPage({ id: WORLD, deposits: [{ id: 1, kind: "d_open_plains", swap_type: null }] }),
-    );
-
-    const html = render(WORLD);
-    expect(html.indexOf("d_open_plains")).toBeLessThan(html.indexOf("+ Add deposit…"));
-    expect(html.indexOf("+ Add deposit…")).toBeLessThan(html.indexOf("+ Add blocker…"));
-
-    useDepositPickerStore.setState({
-      target: pickerTarget(planetPage({ id: WORLD })),
-      mode: "blockers",
-      choices: ready([]),
+    await landPage(OLBERS);
+    usePlanetDataStore.setState({
+      depositTypes: new Map([
+        ["d_active_volcano", blocker("d_active_volcano", "Active Volcano", 2, 270, "Deep Crust")],
+      ]),
     });
-    const open_ = render(WORLD);
-    expect(open_).toContain('aria-label="Search blockers"');
-    expect(open_).not.toContain("Deposit categories");
-    expect(open_).toContain("+ Add deposit…");
+    const html = render(WORLD);
+    expect(html.match(/\+ Add (deposit|blocker)/g)).toEqual(["+ Add deposit"]);
+    expect(html.indexOf("Active Volcano")).toBeLessThan(html.indexOf("+ Add deposit or blocker…"));
   });
 
-  it("narrows the blocker picker by clearing tech from one Cleared by drop-down", async () => {
+  it("lists the blockers last with their mark, and narrows them by clearing tech", async () => {
     await open("save");
     await landPage(planetPage({ id: WORLD }));
     usePlanetDataStore.setState({
@@ -268,32 +262,23 @@ describe("an unowned world's deposits", () => {
     });
     useDepositPickerStore.setState({
       target: pickerTarget(planetPage({ id: WORLD })),
-      mode: "blockers",
       choices: ready([choice("d_massive_glacier"), choice("d_active_volcano")]),
     });
 
-    const html = drawnBy(() => render(WORLD));
-    expect(html).toContain('<span class="dp-chip-menu">Cleared by:');
-    expect(html).toContain('aria-label="Cleared by: Any technology"');
-    expect(html).not.toContain(">Climate Control Network</button>");
-    expect(html).toContain('aria-pressed="true">All</button>');
-    expect(drawnField(IconPicker, "Cleared by").items.map((i) => i.label)).toEqual([
-      "Any technology",
+    const window = () => renderToStaticMarkup(<PickerWindows />);
+    expect(windowGroups(window()).slice(-4)).toEqual([
+      "Special",
+      "All blockers",
       "Climate Control Network",
       "Deep Crust Engineering",
     ]);
+    expect(windowList(window())).toMatch(/^Blockers Active Volcano .* Massive Glacier /);
+    expect(window().match(/class="pl-bmark"/g)).toHaveLength(3);
 
-    drawnField(IconPicker, "Cleared by").onPick("tech:tech_d_massive_glacier");
-    expect(useDepositPickerStore.getState().chip).toBe("tech:tech_d_massive_glacier");
-    const narrowed = drawnBy(() => render(WORLD));
-    expect(narrowed).toContain('<span class="dp-chip-menu on">Cleared by:');
-    expect(narrowed).toContain('aria-label="Cleared by: Climate Control Network"');
-    expect(narrowed).toContain('aria-pressed="false">All</button>');
-    expect(narrowed).toContain("Massive Glacier");
-    expect(narrowed).not.toContain('<span class="l1">Active Volcano</span>');
-
-    drawnField(IconPicker, "Cleared by").onPick("All");
-    expect(useDepositPickerStore.getState().chip).toBe("All");
+    useDepositPickerStore.getState().setChip("tech:tech_d_massive_glacier");
+    const narrowed = window();
+    expect(windowList(narrowed)).toMatch(/^Massive Glacier /);
+    expect(windowList(narrowed)).not.toContain("Active Volcano");
   });
 
   it("marks only a loss of districts of every kind with the blocker", async () => {

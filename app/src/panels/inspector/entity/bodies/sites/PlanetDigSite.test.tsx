@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The star icons and deposit art come from the map's texture cache, which no test renderer can fill.
@@ -10,7 +11,8 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { useDigSitePickerStore } from "../../../../../store/bodies/digSitePickerStore";
 import { open, resetStores } from "../../../inspectorFixture";
-import { PICKER_HEIGHT } from "../../picker/PickerMenu";
+import { PickerWindows } from "../../../../../test/pickerWindows";
+import { windowGroups, windowList } from "../../../../../test/windowText";
 import { drawnBy, drawnButton } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
 import { WORLD, pickerTarget, landPage, render, OLBERS } from "../bodyPageFixture";
@@ -123,23 +125,16 @@ describe("a planet's archaeological site", () => {
       choices: ready(SITE_TYPES),
       chip: "Events",
     });
-    const html = drawnBy(() => render(WORLD));
+    const window = () => drawnBy(() => renderToStaticMarkup(<PickerWindows />));
+    const html = window();
+    expect(html).toContain("<h1>Add an archaeological site to Planet</h1>");
     expect(html).toContain('aria-label="Search archaeological sites"');
-    expect(html).toContain(`<div class="dp" style="height:${PICKER_HEIGHT}px"`);
-    expect(html).toContain("Found by surveys");
-    expect(html).toContain('aria-pressed="true">Event only</button>');
-    expect(html).toContain("Repowered Complex");
-    expect(html).toContain("1 stage · event only");
-    expect(html).not.toContain("Never Forget");
-    expect(html).toMatch(
-      /<div id="(ds-row-[^"]+-details)" class="dp-card pop-surface" style="[^"]*"><span class="dp-card-name">Repowered Complex<\/span><ul class="dp-card-effects"><li>1 stage · event only<\/li><\/ul><span class="dp-card-text">A complex that has come back to life.<\/span><\/div>/,
-    );
-    expect(html).toMatch(
-      /id="ds-row-[^"]+-0" class="dp-row active" aria-describedby="ds-row-[^"]+-details"/,
-    );
+    expect(windowGroups(html)).toEqual(["All", "Found by surveys", "From events only"]);
+    expect(windowList(html)).toBe("⚱ Repowered Complex From events only 1 stage, Difficulty 2");
+    expect(html).toContain("A complex that has come back to life.");
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    drawnButton("Add Repowered Complex").onClick();
+    drawnButton("Add site").onClick();
     await vi.advanceTimersByTimeAsync(0);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "AddDigSite",
@@ -152,8 +147,8 @@ describe("a planet's archaeological site", () => {
       target: pickerTarget(OLBERS),
       query: "no such site",
     });
-    const none = render(WORLD);
+    const none = window();
     expect(none).toContain("No archaeological site matches");
-    expect(none).not.toContain("dp-card");
+    expect(none).not.toContain("dp-card-name");
   });
 });

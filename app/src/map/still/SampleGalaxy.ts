@@ -48,6 +48,8 @@ export interface GalaxySample {
   readonly planned: readonly Segment[];
   /** Where new systems go, each ringed as the map rings one being added. */
   readonly marked?: readonly Pt[];
+  /** Systems to pick out, each under a dot in the accent colour. */
+  readonly spots?: readonly Pt[];
   readonly layers: readonly SampleLayerId[];
   /** What the layers read of a made-up galaxy in place of the open one's, such as its owners. */
   readonly over?: Partial<RenderContext>;
@@ -63,6 +65,8 @@ const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
 const PLANNED = { dash: 4, gap: 3, width: 1.5 };
 /** The radius of a new system's ring, in screen pixels. */
 const RING_PX = 7;
+/** The radius of a spot, in screen pixels. */
+const SPOT_PX = 4;
 
 /** What the layers draw `sample` from: the open document's game data and names, and only its systems. */
 export function sampleContext({ systems, named, over }: GalaxySample): RenderContext {
@@ -107,6 +111,7 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
   private readonly root = new Container();
   private readonly planned = new Graphics();
   private readonly marks = new Graphics({ label: "newSystems" });
+  private readonly spots = new Graphics({ label: "spots" });
   /** The empires' names and emblems, over every layer. */
   private readonly names = new Container({ label: "names" });
   private readonly layers: { id: SampleLayerId; layer: MapLayer }[];
@@ -122,6 +127,7 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     }
     for (const { layer } of this.layers) if (layer.overlay) this.names.addChild(layer.overlay);
     this.root.addChild(this.names);
+    this.root.addChild(this.spots);
     // After the layers' own, which dress their systems in the art that landed.
     onTextures(() => this.drawSoon());
   }
@@ -155,6 +161,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     }
     this.marks.clear();
     for (const at of sample.marked ?? []) ringNew(this.marks, at, { radius: RING_PX, px });
+    this.spots.clear();
+    for (const { x, y } of sample.spots ?? []) this.spots.circle(x, y, SPOT_PX * px);
+    if (sample.spots?.length) this.spots.fill(ACCENT_COLOR);
     this.draw();
   }
 

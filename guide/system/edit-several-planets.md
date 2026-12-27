@@ -39,7 +39,7 @@ In a Stellaris 4.x save, select planets in the
 Deposits and Modifiers list one row for each type any selected planet
 has, and say which planets have it. Add to the other N gives it to the
 planets without it. Remove from N removes one from each planet that
-has it. Add deposit, Add blocker and Add modifier work as on a planet's
+has it. Add deposit or blocker and Add modifier work as on a planet's
 page, for every selected planet. A star takes deposits but not
 modifiers.
 
