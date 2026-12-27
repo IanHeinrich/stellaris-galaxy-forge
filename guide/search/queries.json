@@ -162,6 +162,7 @@
   {"q": "paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "add paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "legendary leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "renowned paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "add gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "seralune", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},

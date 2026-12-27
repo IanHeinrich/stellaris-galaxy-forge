@@ -48,6 +48,7 @@ export function WindowFrame<K extends string = never>({
   className,
   place,
   onClose,
+  onEscape,
   search,
   hint,
   keyboard,
@@ -59,6 +60,8 @@ export function WindowFrame<K extends string = never>({
   className?: string;
   place: WindowPlace;
   onClose: () => void;
+  /** What Escape does in place of `onClose`. */
+  onEscape?: () => void;
   search?: WindowSearch;
   hint?: ReactNode;
   keyboard: WindowKeys<K>;
@@ -109,6 +112,7 @@ export function WindowFrame<K extends string = never>({
       scrim="browse-scrim"
       label={title}
       onClose={onClose}
+      onEscape={onEscape}
       onDismiss={place === "centre" ? onClose : undefined}
       onKeyDown={form ? undefined : onKeyDown}
     >

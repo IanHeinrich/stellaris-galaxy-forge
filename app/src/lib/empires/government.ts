@@ -70,14 +70,25 @@ export function pickEthic(
   };
 }
 
-/** Why a civic doesn't fit an empire, a sentence each. */
-export function reasonLines(reasons: readonly CivicReason[]): string[] {
-  return reasons.map((reason) => {
+/** How many things a civic can need one of before its row only counts them. */
+const NEEDS_NAMED = 3;
+
+/** What the civic `own` needs one of, itself left out; `brief` counts a long list. */
+function needsLine(needs: readonly string[], own: string, brief: boolean): string | null {
+  const names = needs.filter((name) => name !== own);
+  if (names.length === 0) return null;
+  if (names.length === 1) return t("entity.civics.needs", { name: names[0] });
+  return brief && names.length > NEEDS_NAMED
+    ? t("entity.civics.needs_one_of_count", { count: names.length })
+    : t("entity.civics.needs_one_of", { names: listed(names, "comma") });
+}
+
+/** Why the civic called `own` doesn't fit an empire, a sentence each; `brief` for its row. */
+export function reasonLines(reasons: readonly CivicReason[], own: string, brief = false): string[] {
+  const lines = reasons.map((reason) => {
     switch (reason.kind) {
       case "needs":
-        return reason.names.length === 1
-          ? t("entity.civics.needs", { name: reason.names[0] })
-          : t("entity.civics.needs_one_of", { names: listed(reason.names, "comma") });
+        return needsLine(reason.names, own, brief);
       case "excludes":
         return t("entity.civics.excludes", { names: listed(reason.names, "and") });
       case "rule":
@@ -90,6 +101,7 @@ export function reasonLines(reasons: readonly CivicReason[]): string[] {
         return t("entity.civics.other_countries");
     }
   });
+  return lines.filter((line) => line !== null);
 }
 
 /** An ethic the Add ethic picker offers. */
@@ -159,18 +171,24 @@ export interface CivicPickRow extends PickRow {
   fit: CivicFit;
   /** Why it would be inactive, a sentence each; empty where it would not. */
   reasons: string[];
+  /** The same as its row says them. */
+  brief: string[];
+  /** The empire has it. */
+  held: boolean;
 }
 
-/** The civics `view`'s empire does not have, by name. */
+/** Every civic `view` judges for its empire, by name. */
 export function civicPickRows(view: GovernmentView, defs: Definitions<CivicView>): CivicPickRow[] {
   const rows = view.civics.flatMap(({ civic, fit, reasons }): CivicPickRow[] => {
     const def = defs.get(civic);
-    if (def === undefined || view.held.civics.includes(civic)) return [];
+    if (def === undefined) return [];
     return [
       {
         def,
         fit,
-        reasons: reasonLines(reasons),
+        reasons: reasonLines(reasons, def.name),
+        brief: reasonLines(reasons, def.name, true),
+        held: view.held.civics.includes(civic),
         label: def.name,
         usual: fit === "fits",
         search: searchText([def.name, def.key, ...def.effects]),

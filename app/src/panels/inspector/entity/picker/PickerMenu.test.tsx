@@ -11,16 +11,10 @@ vi.mock("react", async () => ({
 import type { PickTarget } from "../../../../lib/details/picker";
 import { useDepositPickerStore } from "../../../../store/bodies/depositPickerStore";
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
-import {
-  useSpeciesTraitPickerStore,
-  useTraitPickerStore,
-} from "../../../../store/leaders/traitPickerStore";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
 import { hookHost } from "../../../../test/hookHost";
-import { DEPOSIT_PICKERS } from "../bodies/deposits/DepositPicker";
+import { DEPOSIT_PICKER } from "../bodies/deposits/DepositPicker";
 import { LEADER_PICKER } from "../leaders/LeaderPicker";
-import { SPECIES_TRAIT_PICKER } from "../leaders/SpeciesTraitPicker";
-import { TRAIT_PICKER } from "../leaders/TraitPicker";
 import { PickerMenu, type PickerHook, type PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./EntityPicker";
 
@@ -48,18 +42,15 @@ type Hook = PickerHook<string, unknown, PickTarget>;
 const LEADERS = { store: useLeaderPickerStore as unknown as Hook, words: LEADER_PICKER.words };
 const DEPOSITS = {
   store: useDepositPickerStore as unknown as Hook,
-  words: DEPOSIT_PICKERS.deposits.words,
-};
-const LEADER_TRAITS = { store: useTraitPickerStore as unknown as Hook, words: TRAIT_PICKER.words };
-const SPECIES_TRAITS = {
-  store: useSpeciesTraitPickerStore as unknown as Hook,
-  words: SPECIES_TRAIT_PICKER.words,
+  words: DEPOSIT_PICKER.words,
 };
 
 const button = { text: "Add", label: "Add", title: "Add" };
 
 /** A menu listing `rows` with one picker's store and words, its search drawn as `search`. */
-function menuOf(of: Pick<PickerKind<string, string, unknown>, "words"> & { store: Hook }) {
+function menuOf(
+  of: Pick<PickerKind<string, string, unknown, PickTarget>, "words"> & { store: Hook },
+) {
   const onAdd = vi.fn();
   const kind = {
     ...of,
@@ -73,7 +64,7 @@ function menuOf(of: Pick<PickerKind<string, string, unknown>, "words"> & { store
       buttons: [button],
     }),
     onAdd,
-  } as unknown as PickerKind<string, string, unknown, undefined, PickTarget>;
+  } as unknown as PickerKind<string, string, unknown, PickTarget>;
   let rows: string[] | null = ["a", "b"];
   const host = hookHost(() =>
     drawnBy(() => {
@@ -141,14 +132,12 @@ it("leaves the focus on a button whose row stays, and where the player moved it"
 });
 
 it.each([
-  ["leader once, as an add takes its row away", LEADERS, 1],
-  ["leader's trait once", LEADER_TRAITS, 1],
-  ["species' trait once", SPECIES_TRAITS, 1],
-  ["deposit each time, as its row stays", DEPOSITS, 3],
-])("adds for a held Enter a %s", (_, of, adds) => {
+  ["leader", LEADERS],
+  ["deposit, whose row stays", DEPOSITS],
+])("adds once for a held Enter a %s", (_, of) => {
   const menu = menuOf(of);
   menu.enter(false);
   menu.enter(true);
   menu.enter(true);
-  expect(menu.onAdd).toHaveBeenCalledTimes(adds);
+  expect(menu.onAdd).toHaveBeenCalledTimes(1);
 });

@@ -54,8 +54,8 @@ function Browsing({ at }: { at: Pt }) {
   const canPlace = entry !== null && blocked === null;
   const shuffles = entry !== null && offersShuffle(entry, failed);
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
-  const choose = (repeat = false) => {
-    if (canPlace && !repeat) void place();
+  const choose = () => {
+    if (canPlace) void place();
   };
 
   return (
@@ -103,7 +103,7 @@ function Browsing({ at }: { at: Pt }) {
       }
       highlighted={lit}
       onHighlight={highlight}
-      onChoose={(_keepOpen, repeat) => choose(repeat)}
+      onChoose={choose}
       onPin={togglePin}
       detail={<AddDetail entry={entry} at={at} refused={refused} />}
       foot={

@@ -203,7 +203,7 @@ describe("the dialog", () => {
     expect(render()).toContain("Nothing found.");
   });
 
-  it("caps the list and counts the rows it left out", async () => {
+  it("draws the first few hundred of a long list as it opens", async () => {
     const long = Array.from({ length: 305 }, (_, i) => entry(`init_${String(i).padStart(3, "0")}`));
     useGameDataStore.setState({ initializers: ready(long) });
     await openToCreate(0, 0);
@@ -211,7 +211,6 @@ describe("the dialog", () => {
 
     expect(rowKeys(html)).toHaveLength(300);
     expect(rowKeys(html)[0]).toBe(RANDOM_KEY);
-    expect(html).toContain("6 more — refine the search.");
   });
 });
 
@@ -252,15 +251,14 @@ describe("the keys", () => {
     expect(browser().highlighted).toBe(RANDOM_KEY);
   });
 
-  it("leave Home and End typed in the search to the field", () => {
-    press("ArrowDown");
+  it("move the list from the search too", () => {
     // The static renderer attaches no ref, so the search's own ref is null.
-    expect(press("Home", { target: null }).preventDefault).not.toHaveBeenCalled();
-    expect(press("End", { target: null }).preventDefault).not.toHaveBeenCalled();
-    expect(browser().highlighted).toBe(keys[1]);
-
+    press("End", { target: null });
+    expect(browser().highlighted).toBe(keys.at(-1));
+    press("Home", { target: null });
+    expect(browser().highlighted).toBe(keys[0]);
     press("ArrowDown", { target: null });
-    expect(browser().highlighted).toBe(keys[2]);
+    expect(browser().highlighted).toBe(keys[1]);
   });
 
   it("leave keys typed into another field alone", () => {

@@ -26,8 +26,10 @@ import { shown } from "../../../../test/elements";
 import { hover } from "../../../../test/hoverCard";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
+import { PickerWindows } from "../../../../test/pickerWindows";
+import { offeredRows, windowList } from "../../../../test/windowText";
 import { until } from "../../../../test/wait";
-import { HoverCard } from "../../HoverCard";
+import { HoverCard, HoverCardBody } from "../../HoverCard";
 import { Inspector } from "../../Inspector";
 
 bindStores();
@@ -77,7 +79,14 @@ const ONE_CLIMATE = "A species usually has one climate preference";
 const not = (other: string) => `The game doesn't offer this with ${other}`;
 
 function draw(): string {
-  return drawnBy(() => renderToStaticMarkup(<Inspector />));
+  return drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <Inspector />
+        <PickerWindows />
+      </>,
+    ),
+  );
 }
 
 /** The page of the species `over` describes, opened from an empire's once it is read. */
@@ -106,7 +115,6 @@ async function rereads(traits: string[]): Promise<string> {
 
 const EDITED = editResult({ touched_entities: [{ kind: "species", id: 5 }] });
 const removals = (html: string) => html.match(/(?<=aria-label="Remove )[^"]+(?=")/g) ?? [];
-const offered = (html: string) => html.match(/(?<=aria-label="Add )(?!traits)[^"]+(?=")/g);
 const count = (html: string, text: string) => shown(html).split(text).length - 1;
 
 beforeEach(async () => {
@@ -296,7 +304,7 @@ describe("the picker of a species' traits", () => {
 
   it("offers what the species lacks by name, those the game keeps from its class last", async () => {
     const html = await openPicker({ traits: ["trait_organic", OCEAN] });
-    expect(offered(html)).toEqual([
+    expect(offeredRows(html)).toEqual([
       "Automatic Preference",
       "Rapid Breeders",
       "Slow Breeders",
@@ -305,11 +313,11 @@ describe("the picker of a species' traits", () => {
       "Dry Preference",
       "Sculpted",
     ]);
-    const text = shown(html);
+    const text = windowList(html);
     expect(text).toContain("Rapid Breeders +10% Pop Growth, +1 Colony Add");
     expect(text).toContain("Tundra Preference Climate trait Add");
-    expect(text).toMatch(/Not offered to this species in the game · 3 Double Jointed/);
-    expect(offered(await openPicker({ portrait: "statue" }))?.slice(-3)).toEqual([
+    expect(text).toMatch(/Not offered to this species in the game Double Jointed/);
+    expect(offeredRows(await openPicker({ portrait: "statue" })).slice(-3)).toEqual([
       "Tundra Preference",
       "Double Jointed",
       "Dry Preference",
@@ -321,17 +329,19 @@ describe("the picker of a species' traits", () => {
     await openPicker();
     const { setChip, setQuery } = useSpeciesTraitPickerStore.getState();
     setChip("negative");
-    expect(offered(draw())).toEqual(["Slow Breeders"]);
+    expect(offeredRows(draw())).toEqual(["Slow Breeders"]);
     setChip("climate");
-    expect(offered(draw())?.at(-1)).toBe("Dry Preference");
+    expect(offeredRows(draw()).at(-1)).toBe("Dry Preference");
     setChip("All");
     setQuery("pop growth");
-    expect(offered(draw())).toEqual(["Rapid Breeders", "Slow Breeders"]);
-    expect(lastDrawn((el) => el.type === HoverCard, "the first row's card").item).toMatchObject({
-      label: "Rapid Breeders",
-      category: "Positive trait",
-      effects: ["Excludes Slow Breeders"],
-    });
+    expect(offeredRows(draw())).toEqual(["Rapid Breeders", "Slow Breeders"]);
+    expect(lastDrawn((el) => el.type === HoverCardBody, "the first row's card").item).toMatchObject(
+      {
+        label: "Rapid Breeders",
+        category: "Positive trait",
+        warn: ["Excludes Slow Breeders"],
+      },
+    );
     setQuery("nothing like it");
     expect(shown(draw())).toContain("No trait matches");
   });
@@ -348,16 +358,23 @@ describe("the picker of a species' traits", () => {
       species: 5,
       trait: "trait_slow_breeders",
     });
-    const added = await rereads([OCEAN, "trait_slow_breeders"]);
+    /** The page as reread with `traits`, which hands them to the window from an effect no test runs. */
+    const reread = async (traits: string[]) => {
+      await rereads(traits);
+      const { target, open } = useSpeciesTraitPickerStore.getState();
+      void open({ ...target!, species: { ...target!.species, traits } });
+      return draw();
+    };
+    const added = await reread([OCEAN, "trait_slow_breeders"]);
     expect(removals(added)).toEqual(["Ocean Preference", "Slow Breeders"]);
-    expect(offered(added)).not.toContain("Slow Breeders");
+    expect(offeredRows(added)).not.toContain("Slow Breeders");
     expect(shown(added)).toContain("Added Slow Breeders");
 
     mockedIpc.undo.mockResolvedValue(EDITED);
     await useEditorStore.getState().undo();
     expect(useSpeciesTraitPickerStore.getState().added).toBeNull();
-    const undone = await rereads([OCEAN]);
+    const undone = await reread([OCEAN]);
     expect(removals(undone)).toEqual(["Ocean Preference"]);
-    expect(offered(undone)).toContain("Slow Breeders");
+    expect(offeredRows(undone)).toContain("Slow Breeders");
   });
 });

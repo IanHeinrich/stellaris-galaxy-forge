@@ -181,9 +181,7 @@ function Browsing() {
         setOffered(key);
         highlight(key);
       }}
-      onChoose={(keepOpen, repeat) => {
-        if (!repeat) choose(keepOpen);
-      }}
+      onChoose={choose}
       onPin={pin}
       detail={
         lit === null ? (

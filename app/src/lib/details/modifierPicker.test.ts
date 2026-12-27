@@ -77,6 +77,8 @@ describe("modifierPickRows", () => {
       parseDays("0"),
       parseDays("1.5"),
       parseDays("x"),
-    ]).toEqual([360, 12, null, null, null]);
+      parseDays("2147483647"),
+      parseDays("2147483648"),
+    ]).toEqual([360, 12, "wrong", "wrong", "wrong", 2147483647, "too_many"]);
   });
 });

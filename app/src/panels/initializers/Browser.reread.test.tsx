@@ -253,7 +253,7 @@ describe("the highlight as the player searches", () => {
     expect(choice()).toEqual({ row: RANDOM_KEY, use: true });
   });
 
-  it("lists a highlighted row the first few hundred leave out", async () => {
+  it("lists every row before a highlighted one past the first few hundred", async () => {
     const many = Array.from({ length: 400 }, (_, i) =>
       initializerView({ name: `sys_${String(i).padStart(3, "0")}` }),
     );
@@ -262,9 +262,8 @@ describe("the highlight as the player searches", () => {
     const { draw } = opened();
     browser().setQuery("sys");
     draw();
-    const { keys, more } = lastDrawn(({ type }) => type === ListBox, "the list");
-    expect((keys as string[]).slice(-2)).toEqual(["sys_298", "sys_350"]);
-    expect(more).toBe(100);
+    const { keys } = lastDrawn(({ type }) => type === ListBox, "the list");
+    expect(keys).toEqual([RANDOM_KEY, ...many.map(({ name }) => name)]);
     expect(choice()).toEqual({ row: "sys_350", use: true });
     press("Enter");
     expect(await sentInitializer()).toBe("sys_350");

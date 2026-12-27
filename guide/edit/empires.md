@@ -79,9 +79,10 @@ with a fallen empire, the card lists every effect and says which empires get
 it. Some effects depend on more of the empire or the game than the card can
 show, and the card says when a trait has any.
 
-To remove a trait, click the ✕ beside it. To add one, click Add trait and
-pick it from the list. Traits for the leader's class come first, then the
-other classes', then those from your mods.
+To remove a trait, click the ✕ beside it. To add one, click Add trait.
+Search by name, class or effect. Traits for the leader's class come first,
+then the other classes', then those from your mods. A trait with several
+levels has one row. Pick the level on the right, then click Add.
 
 You can add any trait. In Stellaris 4.6, the game kept a trait of another
 class, two traits that exclude each other and more traits than a leader
@@ -100,8 +101,8 @@ from Stellaris 4.0 or later for all four.
 
 Click Add leader at the foot of the Leaders section. New leader has a row
 for each class. Click Add, and a level 1 leader of the empire's main species
-joins with a name, age and starting trait of their own. The leader's page
-opens, where you can change all of these.
+joins with a name, age and starting trait of their own. To change these,
+open the leader's page from the Leaders section.
 
 Candidates lists the leaders the empire could hire in the game right now.
 Click Hire to take one on. Stellaris rolls new candidates every few years,
@@ -110,7 +111,8 @@ so the list can be empty until then.
 Paragons lists the named, one-off leaders in the game and your mods. Click
 Add, and they join with their own portrait, level and traits. One who died
 or left can be added again. When a paragon already serves another empire,
-click Move here to bring them over.
+click Move here to bring them over. Legendary and renowned paragons have the
+game's coloured stripe, and their rank stands before their class.
 
 Some paragons start a story when the game hires them. Adding Sero or
 Seralune starts theirs:
@@ -155,9 +157,10 @@ computer didn't pick a form. If the L-Cluster turns out to be empty, the
 game can still bring a second Gray later.
 
 A greyed paragon can't be added, and its row says why. Most of those come
-with a ship of their own. Point at a paragon to read their biography, or at
-one of the icons to see which trait it is and what it does. To list only
-paragons, click Paragons above the list.
+with a ship of their own. Click a paragon's row to read their biography on the
+right, or point at one of the icons to see which trait it is and what it does.
+To list only paragons, pick All paragons, Legendary or Renowned on the left, or
+search for one of those words.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they
@@ -179,10 +182,10 @@ filter.
 Click a species to open its page. A species' name in the Pops row of a
 colony opens it too.
 
-To remove a trait, click the ✕ beside it. To add one, click Add trait and
-pick it from the list. Traits the game doesn't offer this species come last,
-under their own heading, and you can add those too. Point at a trait to see
-what it does.
+To remove a trait, click the ✕ beside it. To add one, click Add trait. Each
+row shows the trait points it costs or gives. Select a trait to see what it
+does and which traits it can't go with. Traits the game doesn't offer this
+species come last, under their own heading, and you can add those too.
 
 A trait with no ✕ is one the game gives back to the species, such as
 Organic or Machine Unit.
@@ -219,7 +222,8 @@ When a pick would go over, remove an ethic first. An empire's only ethic is
 replaced instead.
 
 Click Add civic to pick a civic. The ones that fit come first, then the
-rest with what each one needs, such as a DLC the save doesn't have. You
+rest with what each one needs, such as a DLC the save doesn't have. Select
+one to see everything it does. You
 can pick any of them, and go over the number of civic slots. In Stellaris
 4.6, a civic whose needs aren't met stays but is inactive, and it blocks
 the next reform. The page marks an inactive civic and says what it needs.

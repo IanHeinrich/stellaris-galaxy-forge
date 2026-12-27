@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickerSections } from "../lib/details/picker";
+import { nameFirst, pickerSections, searchText } from "../lib/details/picker";
 import { ethicPickSections } from "../lib/empires/government";
 import { matchesStored, resourcePickSections } from "../lib/empires/storedResources";
 import { leaderPickSections } from "../lib/leaders/leaderRoster";
@@ -7,7 +7,6 @@ import { traitPickSections } from "../lib/leaders/leaderTraits";
 import { speciesTraitPickSections } from "../lib/leaders/speciesTraits";
 import { matchingAmbientObjects } from "../lib/megastructures/ambientObjectAdd";
 import { matchingEntries } from "../lib/megastructures/megastructureStagePick";
-import { searchText } from "../lib/details/picker";
 import { comboMatches } from "./comboMatches";
 import { iconPickerRows } from "./iconPickerRows";
 
@@ -48,4 +47,15 @@ describe.each(Object.entries(PICKERS))("the search of the %s picker", (_, found)
     expect(found("Barnards Etoile", "barnard\u2019s \u00e9toile")).toBe(1);
     expect(found("Barnard's \u00c9toile", "wolf")).toBe(0);
   });
+});
+
+it("puts a name it matches without its apostrophe before the other matches", () => {
+  const row = (name: string) => ({ name });
+  const [star, other] = [row("Barnard\u2019s Star"), row("Sol")];
+  expect(nameFirst([{ title: "Stars", rows: [other, star] }], "barnards", (r) => [r.name])).toEqual(
+    [
+      { title: "Stars", rows: [star] },
+      { title: "Other matches", rows: [other] },
+    ],
+  );
 });

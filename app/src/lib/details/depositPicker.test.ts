@@ -4,8 +4,8 @@ import { depositTypeView, modifierLine, resourceAmount } from "../../store/fixtu
 import {
   addedLine,
   amountText,
-  blockerChips,
-  CLEARED_BY,
+  amountTitle,
+  depositChips,
   depositRows,
   depositSections,
   describes,
@@ -63,33 +63,31 @@ const VIEWS = new Map(
 );
 
 describe("the deposit picker's rows", () => {
-  const rows = depositRows(CHOICES, VIEWS, "deposits");
-  const blockers = depositRows(CHOICES, VIEWS, "blockers");
+  const rows = depositRows(CHOICES, VIEWS);
   const row = (family: string) => rows.find((r) => r.family === family)!;
 
   it("collapses a family into one row with a button per amount, smallest first", () => {
     expect(rows.map((r) => r.family)).toEqual([
       "d_alloys_gases",
       "yields:energy",
+      "d_massive_glacier",
       "d_rich_mountain",
     ]);
     const energyRow = row("yields:energy");
     expect(energyRow.label).toBe("Energy");
     expect(energyRow.effects).toEqual(["Energy per month"]);
-    expect(energyRow.amounts.map(amountText)).toEqual(["+1", "+3", "+10"]);
+    expect(energyRow.amounts.map((amount) => amountText(amount))).toEqual(["+1", "+3", "+10"]);
     expect(energyRow.category).toBe("Energy");
     expect(energyRow.usual).toBe(true);
   });
 
   it("spells out what a single type gives, with one Add button", () => {
     expect(row("d_rich_mountain").effects).toEqual(["+1 Max Mining Districts"]);
-    expect(blockers.map((r) => [r.family, r.effects])).toEqual([
-      ["d_massive_glacier", ["Blocks 1 district"]],
-    ]);
+    expect(row("d_massive_glacier").effects).toEqual(["Blocks 1 district"]);
     const alloys = row("d_alloys_gases");
     expect(alloys.label).toBe("Alloys and Exotic Gases");
     expect(alloys.effects).toEqual(["+5 Alloys", "+3 Exotic Gases"]);
-    expect(alloys.amounts.map(amountText)).toEqual(["Add"]);
+    expect(alloys.amounts.map((amount) => amountText(amount))).toEqual(["Add"]);
   });
 
   it("narrows to a chip's category, and to what the search matches", () => {
@@ -104,6 +102,17 @@ describe("the deposit picker's rows", () => {
     expect(families("Food")).toEqual([]);
   });
 
+  it("puts the blockers last, under a heading of their own", () => {
+    const titled = (chip: Parameters<typeof depositSections>[1]) =>
+      depositSections(rows, chip, "").map((s) => [s.title, s.rows.map((r) => r.family)]);
+    expect(titled("All")).toEqual([
+      ["Usual for this planet", ["yields:energy", "d_rich_mountain"]],
+      ["Everything else", ["d_alloys_gases"]],
+      ["Blockers", ["d_massive_glacier"]],
+    ]);
+    expect(titled("Blockers")).toEqual([["", ["d_massive_glacier"]]]);
+  });
+
   it("names a type that gives nothing by leaving what it gives empty, and keeps its description", () => {
     const [placeholder] = depositRows(
       [choice({ key: "d_underground_mining_blocked", description: "Sealed caverns." })],
@@ -113,7 +122,6 @@ describe("the deposit picker's rows", () => {
           depositTypeView("d_underground_mining_blocked", { name: "Teeming Mining Sites" }),
         ],
       ]),
-      "deposits",
     );
     expect(placeholder.label).toBe("Teeming Mining Sites");
     expect(placeholder.effects).toEqual([]);
@@ -124,7 +132,6 @@ describe("the deposit picker's rows", () => {
     const [energyRow] = depositRows(
       [energy(1, { description: "+1" }), energy(5, { description: "A rich seam of energy." })],
       VIEWS,
-      "deposits",
     );
     expect(energyRow.description).toBeNull();
     expect(energyRow.amounts.map((a) => a.title)).toEqual([
@@ -143,14 +150,9 @@ describe("the deposit picker's rows", () => {
     const [row] = depositRows(
       [energy(1, { description: rich }), energy(5, { description: rich })],
       VIEWS,
-      "deposits",
     );
     expect(row.amounts[0].title).toBe("+1 Energy. Sealed caverns hold 5.");
-    const [single] = depositRows(
-      [choice({ key: "d_rich_mountain", description: rich })],
-      VIEWS,
-      "deposits",
-    );
+    const [single] = depositRows([choice({ key: "d_rich_mountain", description: rich })], VIEWS);
     expect(single.description).toBe(rich);
   });
 
@@ -158,7 +160,7 @@ describe("the deposit picker's rows", () => {
     const views = new Map([
       ["d_plain", depositTypeView("d_plain", { name: "§YRich§! £minerals£ Mountains" })],
     ]);
-    const [row] = depositRows([choice({ key: "d_plain" })], views, "deposits");
+    const [row] = depositRows([choice({ key: "d_plain" })], views);
     expect(row.label).toBe("Rich Mountains");
   });
 
@@ -170,7 +172,7 @@ describe("the deposit picker's rows", () => {
   });
 });
 
-describe("the blocker picker's chips", () => {
+describe("the blockers' chips", () => {
   const blocker = (key: string, over: Partial<DepositChoice> = {}) =>
     choice({ key, category: "Blockers", ...over });
   const clearing = (techs: { key: string; name: string }[]) => ({ cost: [], days: 180, techs });
@@ -214,25 +216,23 @@ describe("the blocker picker's chips", () => {
       blocker("d_pods", { event_only: true }),
     ],
     views,
-    "blockers",
   );
   const families = (chip: Parameters<typeof depositSections>[1]) =>
     depositSections(rows, chip, "").flatMap((s) => s.rows.map((r) => r.family));
 
-  it("offers each clearing tech by name in the Cleared by drop-down, then no tech, can't be cleared and Special", () => {
+  it("offers the blockers by kind in one drop-down and by each clearing tech in another", () => {
     expect(
-      blockerChips(rows).map((c) => [wordingText(c), c.menu ? t(c.menu.label) : null]),
+      depositChips(rows)
+        .filter((c) => c.menu)
+        .map((c) => [wordingText(c), c.menu ? t(c.menu.label) : null]),
     ).toEqual([
-      ["All", null],
-      ["Usual here", null],
+      ["All blockers", "Blockers"],
+      ["No tech needed", "Blockers"],
+      ["Can't be cleared", "Blockers"],
+      ["Special", "Blockers"],
       ["Climate Control Network", "Cleared by"],
       ["Dangerous Wildlife Removal", "Cleared by"],
-      ["No tech needed", null],
-      ["Can't be cleared", null],
-      ["Special", null],
     ]);
-    expect(CLEARED_BY.any.chip).toBe("All");
-    expect(wordingText(CLEARED_BY.any)).toBe("Any technology");
   });
 
   it("keeps under a tech's chip every blocker that tech clears", () => {
@@ -244,6 +244,23 @@ describe("the blocker picker's chips", () => {
   });
 
   it("calls Special a blocker that does more than take districts away, or that only events place", () => {
-    expect(families("Special")).toEqual(["d_rift", "d_pods"]);
+    expect(families("SpecialBlockers")).toEqual(["d_rift", "d_pods"]);
+    expect(families("Special"), "a deposit's own chip leaves the blockers out").toEqual([]);
   });
+});
+
+it("says on each button how many of several selected planets an add reaches", () => {
+  const buttons = (planets?: number) =>
+    depositRows(CHOICES, VIEWS, planets)
+      .filter(({ label }) => ["Rich Mountains", "Energy"].includes(label))
+      .flatMap(({ amounts, planets: reached }) =>
+        amounts.map((amount) => [amountText(amount, reached), amountTitle(amount, reached)]),
+      );
+  expect(buttons(8)).toEqual([
+    ["+1", "+1 Energy · Add to 8"],
+    ["+3", "+3 Energy · Add to 8"],
+    ["+10", "+10 Energy · Add to 8"],
+    ["Add to 8", "Rich Mountains · Add to 8"],
+  ]);
+  expect(buttons()[3]).toEqual(["Add", "Rich Mountains"]);
 });
