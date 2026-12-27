@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
 import {
@@ -161,6 +162,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   idPrefix,
   controls,
   notice,
+  onLeave,
 }: {
   kind: PickerKind<R, C, T, X, G>;
   /** What the page hands the kind's add. */
@@ -175,6 +177,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   controls?: ReactNode;
   /** Drawn in place of the line saying what was added. */
   notice?: ReactNode;
+  /** Called as Escape or Done closes it, which a press outside does without. */
+  onLeave?: () => void;
 }) {
   const { store: usePicker, item, variants = false } = kind;
   const t = useT();
@@ -189,6 +193,10 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const close = usePicker((s) => s.close);
+  const leave = () => {
+    onLeave?.();
+    close();
+  };
   const root = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<Cursor>({ row: 0, button: 0 });
@@ -226,7 +234,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
         row: at,
         button: Math.max(0, Math.min(cursor.button + by, item(row).buttons.length - 1)),
       });
-    if (e.key === ESCAPE) close();
+    if (e.key === ESCAPE) leave();
     else if (e.key === "ArrowDown" || e.key === "ArrowUp")
       move(listStep(e.key, at, flat.length) ?? 0);
     else if (e.key === "ArrowRight" && stepping) step(1);
@@ -280,7 +288,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
             restart();
           }}
         />
-        <button type="button" className="dp-done" onClick={() => close()}>
+        <button type="button" className="dp-done" onClick={leave}>
           {t("inspector.picker.done")}
         </button>
       </div>
@@ -397,12 +405,21 @@ export interface PickerOpenerWords {
 }
 
 /** A closed picker's button, which needs the game data to open. */
-export function PickerOpener({ words, onOpen }: { words: PickerOpenerWords; onOpen: () => void }) {
+export function PickerOpener({
+  words,
+  button,
+  onOpen,
+}: {
+  words: PickerOpenerWords;
+  button?: Ref<HTMLButtonElement>;
+  onOpen: () => void;
+}) {
   const t = useT();
   const ready = useGameDataStore(hasGameData);
   return (
     <div className="pl-dep-add">
       <button
+        ref={button}
         type="button"
         className="edit-field dp-open"
         disabled={!ready}

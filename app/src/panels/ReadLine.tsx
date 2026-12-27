@@ -2,15 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import type { Read } from "../lib/read";
 import { useT } from "../store/app/languageStore";
 import { EditNote } from "./EditField";
-import { focusLeft } from "./focusLeft";
+import { around, focusLeft } from "./focusLeft";
 import { ENTER } from "./keys";
-
-/** Every element around `el`, the nearest first. */
-function around(el: HTMLElement): HTMLElement[] {
-  const places: HTMLElement[] = [];
-  for (let up = el.parentElement; up !== null; up = up.parentElement) places.push(up);
-  return places;
-}
 
 /** The button that reads again. It goes as the read starts, and hands the focus on as it does. */
 function RetryButton({ onRetry }: { onRetry: () => void }) {

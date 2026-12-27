@@ -109,6 +109,15 @@ describe("templateName", () => {
     expect(requestName).toHaveBeenCalledWith(CYGGAN.name);
   });
 
+  it("is empty while its text is on its way and all it has is a format's key", () => {
+    const named = { name: PLANET_III, name_key: PLANET_III.key };
+    ready([[PLANET_III.key, "$PARENT$ $NUMERAL$"]]);
+    expect(templateName(named)).toBe("");
+    expect(requestName).toHaveBeenCalledWith(PLANET_III);
+    ready([[templateKey(PLANET_III), "Xt489 III"]]);
+    expect(templateName(named)).toBe("Xt489 III");
+  });
+
   it("falls back to the stand-in key without game data, and asks for nothing", () => {
     expect(templateName(CYGGAN)).toBe("Cyggan Protectors");
     expect(templateName({ ...CYGGAN, name_key: "SPEC_Cyggan_Protectors Union" })).toBe(

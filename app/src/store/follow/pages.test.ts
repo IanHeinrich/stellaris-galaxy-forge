@@ -18,7 +18,7 @@ import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 import { useDetailsStore } from "../detailsStore";
 import { editor, openFixtureSave, openFixtureScenario } from "../editorFixture";
-import { editResult, entityView } from "../fixture";
+import { editResult, entityView, fact } from "../fixture";
 import { loadGameData } from "../gameDataFixture";
 import { useGameDataStore } from "../gameDataStore";
 import {
@@ -31,7 +31,9 @@ import {
   wormholeEntry,
   type Entry,
 } from "../inspectorStore";
+import { useLayoutStore } from "../app/layoutStore";
 import { heldPage, readOf, usePageStore } from "../pages/pageStore";
+import { useSceneStore } from "../sceneStore";
 
 const SYSTEM = 1;
 const ROOT: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
@@ -133,6 +135,85 @@ describe("a scenario body's page once its system is read again", () => {
     mockedIpc.getSystemDetails.mockResolvedValue([]);
     await useGameDataStore.getState().unload();
     await until(() => expect(stack()).toEqual([ROOT]));
+  });
+});
+
+describe("a fleet's page once an undo or a redo takes the fleet to another system", () => {
+  const FLEET = { kind: "fleet", id: 21 } as const;
+  const SOL = 0;
+  const DRAKE = fleetEntry(21, "Ether Drake");
+  const SHIPS: Entry = {
+    ref: { kind: "nodelist", parent: FLEET, path: ["ships"], of: "ship" },
+    label: "Ships",
+  };
+  /** The fleet in `system`, or in hyperspace for null, as the core answers from now on. */
+  const standsIn = (system: number | null) =>
+    mockedIpc.getEntity.mockResolvedValue(
+      entityView("fleet", {
+        addr: FLEET,
+        overview: [
+          {
+            ...fact("System", "somewhere"),
+            path: ["movement_manager", "coordinate", "origin"],
+            link: system === null ? null : { kind: "system", id: system },
+          },
+        ],
+      }),
+    );
+  const refs = () => stack().map(({ ref }) => ref);
+  const step = async (run: () => Promise<unknown>) => {
+    await run();
+    await flush();
+  };
+
+  beforeEach(async () => {
+    editor().select(SYSTEM);
+    await flush();
+    // The reader undoes from the dock's Changes tab.
+    useLayoutStore.getState().setTab("changes");
+    useLayoutStore.getState().noteEventSource(true);
+    show(DRAKE, SHIPS);
+    useInspectorStore.setState({ tab: "data" });
+    standsIn(SYSTEM);
+    pages().request("view", { addr: FLEET, path: [] });
+    await flush();
+    const moved = editResult({ touched_entities: [FLEET] });
+    mockedIpc.undo.mockResolvedValue(moved);
+    mockedIpc.redo.mockResolvedValue(moved);
+  });
+
+  it.each(["undo", "redo"] as const)("has the galaxy map go there on %s", async (way) => {
+    standsIn(SOL);
+    await step(() => editor()[way]());
+    expect(editor()).toMatchObject({ selection: [SOL], focus: { id: SOL } });
+    expect(stack()[0].label).toBe("Sol");
+    expect(refs()).toEqual([{ kind: "system", id: SOL }, DRAKE.ref, SHIPS.ref]);
+    expect(useLayoutStore.getState().tab).toBe("changes");
+    expect(useInspectorStore.getState().tab).toBe("data");
+  });
+
+  it("takes an open system view there and back again", async () => {
+    useSceneStore.getState().enterSystem(SYSTEM);
+    standsIn(SOL);
+    await step(() => editor().undo());
+    expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: SOL });
+    expect(refs()).toEqual([{ kind: "system", id: SOL }, DRAKE.ref, SHIPS.ref]);
+    standsIn(SYSTEM);
+    await step(() => editor().redo());
+    expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: SYSTEM });
+    expect(refs()[0]).toEqual({ kind: "system", id: SYSTEM });
+  });
+
+  it("stays where it is for a fleet back in hyperspace, or opened over another system", async () => {
+    standsIn(null);
+    await step(() => editor().undo());
+    expect(refs()[0]).toEqual({ kind: "system", id: SYSTEM });
+    expect(editor().selection).toEqual([SYSTEM]);
+
+    useInspectorStore.setState({ stack: [ROOT, COUNTRY, DRAKE] });
+    standsIn(SOL);
+    await step(() => editor().undo());
+    expect(refs()[0]).toEqual({ kind: "system", id: SYSTEM });
   });
 });
 

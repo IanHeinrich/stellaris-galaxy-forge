@@ -3,9 +3,17 @@ import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityKind } from "../../../generated/EntityKind";
 import type { FieldSchema } from "../../../generated/FieldSchema";
 import type { MessageRef } from "../../../generated/MessageRef";
+import { NULL_ID } from "../../../generated/constants";
+import { messageText } from "../../../lib/i18n";
+import { templateName } from "../../../lib/names";
 import { valueOf } from "../../../lib/read";
+import { useDetailsStore } from "../../../store/detailsStore";
+import { useGalaxyStore } from "../../../store/galaxyStore";
 import { labelled, openPlanet, refFor, useInspectorStore } from "../../../store/inspectorStore";
 import { usePage } from "../../../store/pages/usePage";
+import { useSystemBodyNamer } from "../../useBodyName";
+
+const ROOT: readonly string[] = [];
 
 /** The system the stack is rooted in: what a station drill needs and the map keeps selected. */
 export function useRootSystem(): number | null {
@@ -33,6 +41,38 @@ export function useOpenEntity(): EntityOpener {
       const ref = refFor(addr, system);
       if (ref !== null) open({ ref, ...named });
     },
+  };
+}
+
+/**
+ * What the save calls `addr`: empty while it is read, and null where it says nothing. Nothing is
+ * read while it isn't `wanted`.
+ */
+export function useNameOf(addr: EntityAddr, wanted = true): string | null {
+  const read = usePage("view", { addr, path: ROOT }, wanted);
+  if (read.kind === "waiting") return "";
+  const view = valueOf(read);
+  if (view?.name == null) return null;
+  return templateName({ name: view.name, name_key: messageText(view.label) });
+}
+
+/**
+ * The names of the empires, systems and planets that facts link to, for a page on something in
+ * `system`: empty for a planet of a system still being read, and null for anything else.
+ */
+export function useLinkName(system: number | null): (link: EntityAddr) => string | null {
+  const countryName = useGalaxyStore((s) => s.countryName);
+  const systemName = useGalaxyStore((s) => s.systemName);
+  const bodyNamed = useSystemBodyNamer(system ?? NULL_ID);
+  const reading = useDetailsStore(
+    (s) =>
+      system !== null && !s.details.has(system) && !s.failed.has(system) && !s.missing.has(system),
+  );
+  return ({ kind, id }) => {
+    if (kind === "country") return countryName(id);
+    if (kind === "system") return systemName(id);
+    if (kind === "planet") return bodyNamed(id) ?? (reading ? "" : null);
+    return null;
   };
 }
 

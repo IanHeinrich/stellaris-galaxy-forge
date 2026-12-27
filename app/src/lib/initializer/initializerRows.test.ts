@@ -34,7 +34,7 @@ const DEPOSITS = new Map<string, DepositView>([
   deposit("d_society_2", [["society_research", 2]]),
 ]);
 
-const ICONS = new Map([["minerals", "GFX_resource_minerals_alt"]]);
+const ICONS = new Map([["minerals", "sprite:GFX_resource_minerals_alt"]]);
 
 const VIEW: InitializerView = initializerView({
   name: "sol_system",

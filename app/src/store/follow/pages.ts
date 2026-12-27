@@ -1,5 +1,6 @@
 /** The inspector's pages, which follow what they show as edits move it or take it away. */
 import { documentCapabilities } from "../../lib/capabilities";
+import { fleetPlace } from "../../lib/details/fleets";
 import { listing } from "../../lib/details/listing";
 import { t } from "../../lib/i18n";
 import {
@@ -8,6 +9,7 @@ import {
   renumberedPlaced,
 } from "../../lib/megastructures/placedRows";
 import { useDetailsStore } from "../detailsStore";
+import { useEditorStore } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { entityAddr, pageRead, refHome, useInspectorStore, type Entry } from "../inspectorStore";
@@ -15,6 +17,7 @@ import { sceneSystem, useSceneStore, type BodySelection } from "../sceneStore";
 import {
   freshAnswer,
   heldPage,
+  lastAnswer,
   pageKeyOf,
   pagesOf,
   requestPage,
@@ -93,6 +96,31 @@ export function followBodyPages(): void {
       if (now !== null && now !== system) useInspectorStore.getState().moveBodies([id], now);
     }
   });
+}
+
+// An undo or redo can take a fleet to another system while its page stands over the one it leaves.
+// The map goes there with it, as it does for the move itself, and the page and those over it stay up.
+export function followFleetPages(): void {
+  usePageStore.subscribe((state, previous) => {
+    if (state.held === previous.held) return;
+    const [root, page] = useInspectorStore.getState().stack;
+    if (root.ref.kind !== "system" || page?.ref.kind !== "fleet") return;
+    const ask = { addr: { kind: "fleet" as const, id: page.ref.id }, path: [] };
+    const before = lastAnswer(previous.held, "view", ask);
+    const now = freshAnswer(state.held, "view", ask);
+    if (before === undefined || now === undefined || before === now) return;
+    const to = fleetPlace(now)?.link?.id;
+    if (to === undefined || to === root.ref.id) return;
+    if (fleetPlace(before)?.link?.id === root.ref.id) moveMapTo(to);
+  });
+}
+
+/** Shows `system` on the map, or in the system view where one is open, under the pages that are up. */
+function moveMapTo(system: number): void {
+  const label = useGalaxyStore.getState().systemName(system);
+  useInspectorStore.getState().moveRoot({ ref: { kind: "system", id: system }, label });
+  if (sceneSystem() === null) void useEditorStore.getState().jumpTo(system);
+  else useSceneStore.getState().enterSystem(system);
 }
 
 // An edit, undo or redo can move a leader to another empire or take them out of the save, and

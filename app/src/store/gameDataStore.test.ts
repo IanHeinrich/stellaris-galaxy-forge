@@ -64,7 +64,9 @@ describe("load", () => {
     expect(state.starbaseLevels.get("starbase_outpost")?.icon_frame).toBe(1);
     expect(state.megastructureTypes.get("think_tank_3")?.entity_offset).toEqual([0, -20]);
     expect(state.shipSizes.get("corvette")?.icon).toBe("ship_size_military_1");
-    expect(useDetailsStore.getState().resourceIcons.get("energy")).toBe("GFX_resource_energy");
+    expect(useDetailsStore.getState().resourceIcons.get("energy")).toBe(
+      "sprite:GFX_resource_energy",
+    );
     expect(state.countryTypes.get("amoeba")?.is_space_critter).toBe(true);
 
     expect(state.special.get(4)?.primary).toBe("landmark");

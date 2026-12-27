@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
-import { isEditableTarget } from "../../lib/keys";
+import { takesKey } from "../../lib/keys";
 import { listStep } from "../gridKeys";
 import { ENTER } from "../keys";
 
@@ -22,15 +22,6 @@ export interface BrowserKeys<K extends string> {
   onPin?(key: K): void;
 }
 
-/**
- * Whether a field leaves the list `key`: a checkbox every key, as only Space is its own, and a
- * radio button Enter, as the arrows are its own too.
- */
-function leavesKey(target: EventTarget, key: string): boolean {
-  const { type } = target as Partial<HTMLInputElement>;
-  return type === "checkbox" || (type === "radio" && key === ENTER);
-}
-
 /** Whether `target` is a button that takes Enter itself, as all do but the list's and the groups'. */
 function pressesOnEnter(target: EventTarget): boolean {
   const button = (target as Partial<Element>).closest?.("button");
@@ -39,8 +30,8 @@ function pressesOnEnter(target: EventTarget): boolean {
 
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
- * picks and Ctrl+D pins. The search field keeps Home and End, any other field its keys, less what
- * `leavesKey` says, and a button outside the list and the groups Enter.
+ * picks and Ctrl+D pins. The search field keeps Home and End, any other control the keys
+ * `takesKey` gives it, and a button outside the list and the groups Enter.
  */
 export function useBrowserKeys<K extends string>({
   keys,
@@ -54,7 +45,7 @@ export function useBrowserKeys<K extends string>({
 
   const onKeyDown = (e: KeyboardEvent) => {
     const fromSearch = e.target === search.current;
-    if (!fromSearch && isEditableTarget(e.target) && !leavesKey(e.target, e.key)) return;
+    if (!fromSearch && takesKey(e.target, e)) return;
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() !== "d") return;
       e.preventDefault();

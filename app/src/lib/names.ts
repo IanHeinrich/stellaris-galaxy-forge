@@ -69,7 +69,8 @@ interface Named {
 export type ResolveTemplate = (t: NameTemplate) => string | undefined;
 
 /**
- * A templated name resolved against `names`, else the save's stand-in localised token-wise.
+ * A templated name resolved against `names`, else the save's stand-in localised token-wise. A
+ * stand-in that is only a format's key, `PLANET_NAME_FORMAT`, is no name, so it is empty instead.
  * `ready` says whether there is game data; `resolve` gives the backend's text for a template.
  */
 export function templateNameIn(
@@ -79,7 +80,10 @@ export function templateNameIn(
   named: Named,
 ): string {
   if (!ready) return displayNameExprIn(names, named.name_key);
-  return resolve(named.name) ?? displayNameExprIn(names, named.name_key);
+  const text = resolve(named.name);
+  if (text !== undefined) return text;
+  const format = named.name.variables.length > 0 && named.name_key === named.name.key;
+  return format ? "" : displayNameExprIn(names, named.name_key);
 }
 
 /** Localised text for `key` when game data is loaded, else its stripped form. */
@@ -160,7 +164,7 @@ export function sharedNames(
   list: readonly { id: number; name: NameTemplate }[],
 ): ReadonlySet<string> {
   const names = list.map(speciesName);
-  return new Set(names.filter((name, i) => names.indexOf(name) !== i));
+  return new Set(names.filter((name, i) => name !== "" && names.indexOf(name) !== i));
 }
 
 /** The game's sequential name: `fmt` is the key of the number format, and localisation has it. */
@@ -186,6 +190,18 @@ export function templateKeys(t: NameTemplate): string[] {
   };
   walk(t);
   return keys;
+}
+
+/** Whether the backend has still to say what `name` reads, and hasn't failed to. */
+export function isAwaited(name: NameTemplate): boolean {
+  const state = useGameDataStore.getState();
+  const key = templateKey(name);
+  return (
+    hasGameData(state) &&
+    name.key !== "" &&
+    !state.names.has(key) &&
+    state.problems.get("names")?.keys.has(key) !== true
+  );
 }
 
 /** A templated name resolved with game data, else the save's stand-in localised token-wise. */
