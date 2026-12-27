@@ -7,7 +7,8 @@ and the pictures, facts and options of the one highlighted), `browser/` (the doc
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
-`search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
+`savedSystems/` (My systems: the dialogs that save and rename one, and what the "Add a system"
+window says of them), `search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
 pick, which several browse dialogs show), `starBuilder/` (the choices and the
 result of the builder of a multi-star system) and `starPicker/` (every star class
 a shape can roll, in a browse dialog). A file more than one

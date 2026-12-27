@@ -137,7 +137,7 @@ describe("the Save to My systems dialog", () => {
     expect(shown(html)).toContain(
       `You already have a system called Sol, saved ${dayText("2025-12-12", "past")}.`,
     );
-    expect(buttons(html)).toEqual(["Cancel", "Keep both", "Replace"]);
+    expect(buttons(html)).toEqual(["Cancel", "Replace", "Keep both"]);
     expect(html.match(/type="submit"[^>]*>([^<]+)/)?.[1]).toBe("Keep both");
     submit();
     await until(() => expect(mockedIpc.saveSystem).toHaveBeenCalledWith(1, "sOL", null));

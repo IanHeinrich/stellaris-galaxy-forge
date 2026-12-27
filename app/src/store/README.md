@@ -107,7 +107,9 @@ the window is drawn from which slice.
   `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
   `pickers/starPickerStore.ts`. `pickers/starBuilderStore.ts` keeps the stars of
   a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
-  would take.
+  would take. `pickers/savedSystemsStore.ts` lists My systems for that window,
+  `pickers/savedSystemActions.ts` is what the window does to one, and
+  `pickers/saveSystemStore.ts` keeps the dialog that saves one.
 - `flagStore.ts`, `pickers/flagPickerStore.ts`: the flag catalogue and flag
   edits.
 - `browserRows.ts`, `galaxy/bypassSelectors.ts`: what the dock's lists and the

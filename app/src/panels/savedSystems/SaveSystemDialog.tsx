@@ -40,8 +40,8 @@ function KeptFacts({ kept }: { kept: Kept }) {
 }
 
 /**
- * Cancel and Save, or Cancel, Keep both and Replace for a name `taken` already. Enter takes Keep
- * both there, which loses nothing.
+ * Cancel and Save, or Cancel, Replace and Keep both for a name `taken` already: Enter takes the
+ * one that loses nothing.
  */
 function Actions({ taken, ready }: { taken: SavedSystemPick | null; ready: boolean }) {
   const t = useT();
@@ -58,16 +58,11 @@ function Actions({ taken, ready }: { taken: SavedSystemPick | null; ready: boole
         </button>
       ) : (
         <>
-          <button type="submit" disabled={!ready}>
-            {t("fields.saved_system.keep_both")}
-          </button>
-          <button
-            type="button"
-            className="primary"
-            disabled={!ready}
-            onClick={() => void save(taken.id)}
-          >
+          <button type="button" disabled={!ready} onClick={() => void save(taken.id)}>
             {t("fields.saved_system.replace")}
+          </button>
+          <button type="submit" className="primary" disabled={!ready}>
+            {t("fields.saved_system.keep_both")}
           </button>
         </>
       )}
