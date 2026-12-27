@@ -1,11 +1,13 @@
 import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
+import type { PlanetModelChoice } from "../../../generated/PlanetModelChoice";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../generated/SystemDetails";
 import type { SystemNode } from "../../../generated/SystemNode";
 import type { PlanetLook } from "../../../lib/details/picker";
 import { classOfStarModel } from "../../../lib/details/planetModel";
 import type { StarFacts } from "../../../lib/details/starBody";
+import type { Find } from "../../../lib/read";
 import { bodyModelKey } from "../../../lib/megastructures/structures";
 import {
   drawnFrom,
@@ -76,6 +78,31 @@ export function starThumb(
   if (model === null) return planetIconKeys(facts.planetClasses.get(planetClass)).large;
   if (!showsStarModel(model, facts)) return [];
   return planetIconKeys(classOfStarModel(model, facts.planetClasses)).large;
+}
+
+/** What the large picture of a star leaves out, which only the game shows. */
+export type LeftOut = "rays" | "crystals" | "parts";
+
+/**
+ * What the large picture of a star of class `planetClass` with `model`, or its class's own where that
+ * is null, leaves out, as far as the install says; null for a star shown whole or a model not read
+ * yet. A model it lists for no star or planet may have parts of any kind.
+ */
+export function leftOut(
+  planetClass: string,
+  model: string | null,
+  find: Find<PlanetModelChoice> | null,
+  facts: StarFacts,
+): LeftOut | null {
+  const view = facts.planetClasses.get(planetClass);
+  const shown = model ?? view?.star_model;
+  if (shown === undefined) return view?.astral_rift === true ? "crystals" : null;
+  if (showsStarModel(shown, facts)) return null;
+  if (model === null) return "rays";
+  if (find === null) return null;
+  const listed = find(({ entity }) => entity === model);
+  if (listed === undefined) return view?.draws_as_planet === true ? null : "parts";
+  return listed.star === true ? "rays" : null;
 }
 
 /**

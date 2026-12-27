@@ -8,6 +8,7 @@ use std::fs;
 use image::GenericImageView;
 use sgf_core::ops::ClassChange;
 use sgf_gamedata::choices::modifier::ModifierCategory;
+use sgf_gamedata::views::PlanetClassView;
 
 #[test]
 fn a_global_variable_resolves_inside_an_initializer() {
@@ -561,11 +562,14 @@ fn a_star_model_is_one_that_attaches_something() {
     assert!(!stars.hides("pc_plain_star", "crisis_star_entity"));
     assert!(!stars.hides("pc_torn_star", "torn_star_entity"));
 
-    let as_planets: Vec<String> = (gd.planet_class_views().into_iter())
-        .filter(|class| class.draws_as_planet == Some(true))
-        .map(|class| class.key)
-        .collect();
-    assert_eq!(as_planets, ["pc_dim_star"]);
+    let marked = |of: fn(&PlanetClassView) -> Option<bool>| -> Vec<String> {
+        (gd.planet_class_views().into_iter())
+            .filter(|class| of(class) == Some(true))
+            .map(|class| class.key)
+            .collect()
+    };
+    assert_eq!(marked(|class| class.draws_as_planet), ["pc_dim_star"]);
+    assert_eq!(marked(|class| class.astral_rift), ["pc_torn_star"]);
 }
 
 /// Which save planets each class may be given to, from the install's flags, and how many

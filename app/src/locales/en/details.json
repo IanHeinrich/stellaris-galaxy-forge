@@ -102,6 +102,7 @@
   "details.class.title": "Change this planet's class. Deposits, modifiers and any colony stay.",
   "details.class.titles": "Change the class of the selected planets. Deposits, modifiers and any colony stay.",
   "details.class.look_note": "Changing the class resets the planet's look.",
+  "details.class.star_look_note": "Changing the type resets the star's look.",
   "details.class.looks_note": "Changing the class resets each planet's look.",
   "details.class.removes": "Changing the class to {class} removes {removed}.",
   "details.class.needs_game_data": "Load game data to pick a class.",

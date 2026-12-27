@@ -2,6 +2,7 @@ import { bodySize } from "../bodyFields";
 import type { PlanetSummary } from "../../../../../generated/PlanetSummary";
 import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { PlanetEditAdapter, PlanetLook } from "../../../../../lib/details/picker";
+import { STAR_LOOK_NOTE } from "../../../../../lib/details/planetClass";
 import { STAR_MODEL_TITLE } from "../../../../../lib/details/planetModel";
 import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBody";
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
@@ -9,7 +10,7 @@ import { nodeName } from "../../../../../lib/names";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
-import { EditBlock, EditRow, PickerField } from "../../../../EditField";
+import { EditBlock, EditNote, EditRow, PickerField } from "../../../../EditField";
 import type { IconPickerItem } from "../../../../IconPicker";
 import { LookField } from "../../../../overlays/builders/LookField";
 import { StarRowIcon, StarTriggerIcon } from "../../../../StarIcon";
@@ -27,10 +28,13 @@ import { useSingleStarClasses } from "../../../../useSingleStarClasses";
 function StarTypeField({
   planet,
   system,
+  looks,
   edits,
 }: {
   planet: PlanetSummary;
   system: SystemNode;
+  /** Whether it has a look of its own to lose. */
+  looks: boolean;
   edits: PlanetEditAdapter;
 }) {
   const t = useT();
@@ -74,14 +78,19 @@ function StarTypeField({
         ? t("entity.star.no_choice")
         : undefined;
   return (
-    <PickerField
-      label={t("entity.star.type")}
-      title={t("entity.star.type_hint")}
-      disabledReason={reason}
-      current={current}
-      items={listed.items}
-      onPick={listed.onPick}
-    />
+    <>
+      <EditRow label={t("entity.star.type")}>
+        <PickerField
+          label={t("entity.star.type")}
+          title={t("entity.star.type_hint")}
+          disabledReason={reason}
+          current={current}
+          items={listed.items}
+          onPick={listed.onPick}
+        />
+      </EditRow>
+      {looks && reason === undefined && <EditNote>{t(STAR_LOOK_NOTE)}</EditNote>}
+    </>
   );
 }
 
@@ -100,9 +109,7 @@ export function StarBlock({
   const t = useT();
   return (
     <EditBlock title={t("entity.star.title")}>
-      <EditRow label={t("entity.star.type")}>
-        <StarTypeField planet={planet} system={system} edits={edits} />
-      </EditRow>
+      <StarTypeField planet={planet} system={system} looks={look !== null} edits={edits} />
       <EditRow label={t("core.field.size")}>
         <SizeField edits={edits} size={bodySize(planet)} />
       </EditRow>

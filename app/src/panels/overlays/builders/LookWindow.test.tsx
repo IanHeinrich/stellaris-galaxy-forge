@@ -44,7 +44,6 @@ import { mockedIpc } from "../../../test/ipc";
 import { details, land, open, planet, resetStores, SYSTEM } from "../../inspector/inspectorFixture";
 import { landPage, STAR, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
-import { modelThumb, planetPictures } from "./look";
 import { LookWindow } from "./LookWindow";
 
 bindStores();
@@ -422,6 +421,32 @@ describe("the look window", () => {
     expect(html).toContain("Nothing matches that search.");
   });
 
+  it("chooses the first match with Down from the search, and nothing where none matches", async () => {
+    const draw = await openedLook();
+    const search = (value: string) => {
+      const field = lastDrawn(
+        ({ type, props }) => type === "input" && props["aria-label"] === "Search landscapes",
+        "the landscapes' search",
+      ) as { onChange(e: object): void };
+      field.onChange({ target: { value } });
+      draw();
+      const { onKeyDown } = lastDrawn(
+        ({ type, props }) => type === "input" && props["aria-label"] === "Search landscapes",
+        "the landscapes' search",
+      ) as { onKeyDown(e: object): void };
+      onKeyDown({ key: "ArrowDown", preventDefault: () => undefined });
+      return draw();
+    };
+    const chosenOnes = (html: string) => /<h2>Landscape · (.*?)<\/h2>/.exec(html)?.[1];
+    expect(chosenOnes(search("junk"))).toBe("Junkheap");
+    expect(chosenOnes(search("zzz"))).toBe("Junkheap");
+    expect(chosenOnes(search("")), "with nothing searched for").toBe("Junkheap");
+    await submit();
+    expect(mockedIpc.applyOp.mock.calls).toEqual([
+      [{ type: "SetBodyLandscape", body: WORLD, landscape: "pc_junkheap" }],
+    ]);
+  });
+
   it("keeps a landscape the install lacks on offer after another is chosen", async () => {
     const draw = await openedLook({ landscape: "pc_from_a_mod" });
     choose("Junkheap");
@@ -457,6 +482,20 @@ describe("the look window", () => {
       boxes,
     );
   });
+
+  it("asks for the surface of a model on a habitat only once it has nothing to show in 3D", async () => {
+    const habitat = {
+      ...planetClassView("pc_arctic", false),
+      body_model: "orbital_habitat_01_entity",
+    };
+    useGameDataStore.setState({ planetClasses: new Map([["pc_arctic", habitat]]) });
+    unmade.add("model:none:arctic_02_entity:px128");
+    await openedLook({ entity_name: "wreck_entity" });
+    expect(asked).toContain("model:none:wreck_entity:px128");
+    expect(asked).toContain("model:none:wreck_entity:px512");
+    expect(asked.filter((key) => key.startsWith("planet_model:wreck_entity"))).toEqual([]);
+    expect(asked).toContain("planet_model:arctic_02_entity");
+  });
 });
 
 describe("a star's look window", () => {
@@ -487,6 +526,7 @@ describe("a star's look window", () => {
       planetClasses: new Map([
         ["pc_a_star", starView("pc_a_star")],
         ["pc_t_star", starView("pc_t_star", { draws_as_planet: true })],
+        ["pc_rift_star", starView("pc_rift_star", { astral_rift: true })],
         ["pc_black_hole", starView("pc_black_hole", { star_model: "hole_entity" })],
         ["pc_ringing_star", starView("pc_ringing_star", { star_model: "ringing_entity" })],
       ]),
@@ -575,16 +615,26 @@ describe("a star's look window", () => {
     expect(html).toContain("still sets its colour and light");
   });
 
+  const RAYS = "This model&#x27;s rays are only visible in the game.";
+  const CRYSTALS = "This star&#x27;s crystals are only visible in the game.";
+  const PARTS = "Parts of this model may only be visible in the game.";
   it.each([
-    ["pc_a_star", "Crisis Star", true],
-    ["pc_a_star", "Black Hole", false],
-    ["pc_a_star", "Ringing", true],
-    ["pc_a_star", null, false],
-    ["pc_ringing_star", null, true],
-  ])("says whether the picture of a %s with %s leaves rays out: %s", async (star, model, left) => {
-    const draw = await openedStar(star);
-    if (model !== null) choose(model);
-    expect(draw().includes("This model&#x27;s rays are only visible in the game.")).toBe(left);
+    ["pc_a_star", "crisis_star_entity", RAYS],
+    ["pc_a_star", "hole_entity", null],
+    ["pc_a_star", "ringing_entity", RAYS],
+    ["pc_a_star", null, null],
+    ["pc_ringing_star", null, RAYS],
+    ["pc_rift_star", null, CRYSTALS],
+    ["pc_rift_star", "hole_entity", null],
+    ["pc_rift_star", "crisis_star_entity", RAYS],
+    ["pc_a_star", "tunnel_star_entity", PARTS],
+    ["pc_t_star", "wreck_entity", null],
+    ["pc_t_star", null, null],
+  ])("says what the picture of a %s with %s leaves out: %s", async (star, model, left) => {
+    const html = (await openedStar(star, { entity_name: model }))();
+    expect([RAYS, CRYSTALS, PARTS].filter((note) => html.includes(note))).toEqual(
+      left === null ? [] : [left],
+    );
   });
 
   it("names a model from elsewhere, and Default takes it off", async () => {
@@ -598,103 +648,5 @@ describe("a star's look window", () => {
       body: STAR,
       entity: null,
     });
-  });
-});
-
-describe("a planet's pictures", () => {
-  const view = planetClassView("pc_x", false);
-  const world = { id: 7, class: "pc_x", entity: 2, culture: "avian_01" };
-  const DEFAULT = { model: null, ring: true };
-  const WRECK = { model: "wreck_entity", ring: true };
-
-  /** A picture that has room for a ring and shows its own. */
-  const dressed = (key: string) => ({ key, framed: true, ring: false });
-  /** A picture the planet fills, with a ring drawn round it where `ring`. */
-  const bare = (key: string, ring = false) => ({ key, framed: false, ring });
-
-  it("show which of its class's models the planet has, then the class's first", () => {
-    const numbered = { ...view, models: 3, icon_sprite: "GFX_x" };
-    expect(modelThumb(world, numbered, null)).toEqual([
-      "planet_disc:pc_x:model3",
-      "planet_disc:pc_x",
-      "sprite:GFX_x",
-    ]);
-    expect(planetPictures(world, numbered, DEFAULT)).toEqual([
-      dressed("planet_disc:pc_x:model3:ring:haze:pc_x:px512"),
-      dressed("planet_disc:pc_x:ring:haze:pc_x:px512"),
-      bare("sprite:GFX_x", true),
-    ]);
-  });
-
-  it("break a shattered world as its id does, with a ring of their own", () => {
-    const shattered = { ...view, shattered: true };
-    const shards = "planet_disc_shattered:pc_x:7";
-    expect(planetPictures(world, shattered, DEFAULT)).toEqual([bare(shards, true)]);
-    expect(planetPictures(world, shattered, { ...DEFAULT, ring: false })).toEqual([bare(shards)]);
-    expect(planetPictures(world, shattered, WRECK)).toEqual([
-      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
-      bare("model:none:wreck_entity:px512", true),
-      bare(shards, true),
-    ]);
-  });
-
-  it("show a habitat in its owner's culture, then its icon, and a ring world segment bare", () => {
-    const habitat = {
-      ...view,
-      flat_art: true,
-      icon_sprite: "GFX_habitat",
-      body_model: "orbital_habitat_01_entity",
-    };
-    expect(planetPictures(world, habitat, DEFAULT)).toEqual([
-      bare("model:avian_01:orbital_habitat_01_entity:px512"),
-      bare("sprite:GFX_habitat", true),
-    ]);
-    expect(planetPictures(world, { ...habitat, ringworld: true }, DEFAULT)[0]).toEqual(
-      bare("model:none:orbital_habitat_01_entity:px512"),
-    );
-  });
-
-  it("show the model chosen for a habitat in 3D, and a planet's, which has nothing in 3D, as that planet", () => {
-    const habitat = { ...view, flat_art: true, body_model: "orbital_habitat_01_entity" };
-    expect(modelThumb(world, habitat, "wreck_entity")).toEqual([
-      "model:avian_01:wreck_entity:px128",
-      "planet_model:wreck_entity",
-    ]);
-    expect(planetPictures(world, habitat, WRECK)).toEqual([
-      bare("model:avian_01:wreck_entity:px512"),
-      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
-    ]);
-  });
-
-  it("show a model with no surface in 3D, with the planet's ring, and one with neither as its class", () => {
-    const iconed = { ...view, icon_sprite: "GFX_x" };
-    expect(modelThumb(world, iconed, "wreck_entity")).toEqual([
-      "planet_model:wreck_entity",
-      "model:none:wreck_entity:px128",
-      "planet_disc:pc_x",
-      "sprite:GFX_x",
-    ]);
-    expect(planetPictures(world, iconed, WRECK)).toEqual([
-      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
-      bare("model:none:wreck_entity:px512", true),
-      dressed("planet_disc:pc_x:ring:haze:pc_x:px512"),
-      bare("sprite:GFX_x", true),
-    ]);
-  });
-
-  it("show the icon of a class drawn from it", () => {
-    const flat = { ...view, flat_art: true, icon_sprite: "GFX_broken" };
-    expect(planetPictures(world, flat, DEFAULT)).toEqual([bare("sprite:GFX_broken", true)]);
-  });
-
-  it("ask for the surface of a model on a habitat only once it has nothing to show in 3D", async () => {
-    const habitat = { ...view, key: "pc_arctic", body_model: "orbital_habitat_01_entity" };
-    useGameDataStore.setState({ planetClasses: new Map([["pc_arctic", habitat]]) });
-    unmade.add("model:none:arctic_02_entity:px128");
-    await openedLook({ entity_name: "wreck_entity" });
-    expect(asked).toContain("model:none:wreck_entity:px128");
-    expect(asked).toContain("model:none:wreck_entity:px512");
-    expect(asked.filter((key) => key.startsWith("planet_model:wreck_entity"))).toEqual([]);
-    expect(asked).toContain("planet_model:arctic_02_entity");
   });
 });

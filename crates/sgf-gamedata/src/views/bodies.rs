@@ -155,6 +155,11 @@ pub struct PlanetClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub draws_as_planet: Option<bool>,
+    /// `Some(true)` for a star class drawn as an astral rift's crystals, with no star's surface
+    /// (`astral_rift_gfx = yes`, vanilla: `pc_rift_star`); `None` otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub astral_rift: Option<bool>,
     /// `Some(true)` for a planet class with no surface map to bake into a disc, drawn from
     /// its icon alone (vanilla: habitats, ring world segments and broken worlds); `None`
     /// otherwise.
@@ -252,6 +257,7 @@ impl GameData {
                 asteroid: marker(pc.asteroid),
                 ringworld: marker(pc.ringworld),
                 draws_as_planet: marker(pc.draws_as_planet()),
+                astral_rift: marker(pc.star && pc.astral_rift_gfx),
                 flat_art: marker(self.flat_art(&pc.key)),
                 shattered: marker(self.shattered(&pc.key)),
                 moonless: marker(!pc.can_be_moon),

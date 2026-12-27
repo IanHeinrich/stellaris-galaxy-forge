@@ -11,7 +11,7 @@ import type { Ownership } from "../../lib/empires/ownership";
 import { bodyModelKey } from "../../lib/megastructures/structures";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { drawnStarClass } from "../../lib/visual/starGlyphs";
-import { planetIconKeys, planetLook, starLook, type BodyLook } from "./look";
+import { hazeColour, planetIconKeys, planetLook, starLook, type BodyLook } from "./look";
 import type { SystemSources } from "./sources";
 
 /**
@@ -179,14 +179,10 @@ function rowsOf(planet: PlanetSummary, icons: SystemSources["resourceIcons"]) {
 }
 
 function atmosphereOf(view: PlanetClassView | undefined): Atmosphere | null {
-  const {
-    atmosphere_color: hex,
-    atmosphere_intensity: intensity,
-    atmosphere_width: width,
-  } = view ?? {};
-  if (!hex || intensity == null || width == null) return null;
-  const color = Number.parseInt(hex.slice(1), 16);
-  return Number.isNaN(color) ? null : { color, intensity, width };
+  const color = hazeColour(view);
+  const { atmosphere_intensity: intensity, atmosphere_width: width } = view ?? {};
+  if (color === null || intensity == null || width == null) return null;
+  return { color, intensity, width };
 }
 
 /**

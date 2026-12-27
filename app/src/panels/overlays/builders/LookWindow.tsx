@@ -11,8 +11,8 @@ import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers"
 import { useListed } from "../../inspector/entity/bodies/useListed";
 import { chosen } from "./draft";
 import { LookPanes } from "./LookPanes";
+import { LeftOutNote } from "./LeftOutNote";
 import { LookResult } from "./LookResult";
-import { RaysNote } from "./RaysNote";
 import { StarPicture } from "./StarPicture";
 
 /**
@@ -44,7 +44,7 @@ function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
   const picture = star ? (
     <StarPicture details={read.details} star={read.summary} model={model} />
   ) : undefined;
-  const note = star ? <RaysNote planetClass={read.summary.class} model={model} /> : undefined;
+  const note = star ? <LeftOutNote planetClass={read.summary.class} model={model} /> : undefined;
   return (
     <BuilderDialog
       title={t("entity.look.title", { name })}

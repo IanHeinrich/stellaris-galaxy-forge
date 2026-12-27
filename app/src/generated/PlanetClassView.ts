@@ -29,6 +29,11 @@ ringworld?: boolean,
  */
 draws_as_planet?: boolean, 
 /**
+ * `Some(true)` for a star class drawn as an astral rift's crystals, with no star's surface
+ * (`astral_rift_gfx = yes`, vanilla: `pc_rift_star`); `None` otherwise.
+ */
+astral_rift?: boolean, 
+/**
  * `Some(true)` for a planet class with no surface map to bake into a disc, drawn from
  * its icon alone (vanilla: habitats, ring world segments and broken worlds); `None`
  * otherwise.
