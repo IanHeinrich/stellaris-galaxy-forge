@@ -174,6 +174,19 @@ describe("search", () => {
     expect(search(index, "luna").map(browserKey)).toEqual(["b_init"]);
   });
 
+  it("finds a name typed without its apostrophe or its accents, or with others", () => {
+    const list = [
+      entry("barnard_init", `${VANILLA}/a.txt`, { label: detail("Barnard's Star") }),
+      entry("uber_init", `${VANILLA}/a.txt`, { label: detail("Überlingen") }),
+    ];
+    const index = buildIndex(browserEntries(list, [], false), new Map());
+    const found = (query: string) => search(index, query).map(browserKey);
+    for (const typed of ["barnards star", "Barnard's", "barnard\u2019s star"]) {
+      expect(found(typed), typed).toEqual(["barnard_init"]);
+    }
+    for (const typed of ["uberlingen", "Über"]) expect(found(typed), typed).toEqual(["uber_init"]);
+  });
+
   it("combines a field term with a word", () => {
     expect(hits("usage:misc_system_init sol")).toEqual([
       "sol_system",

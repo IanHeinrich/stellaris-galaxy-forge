@@ -106,6 +106,7 @@
     "other": "{n} copies are left out because they have no room."
   },
   "fields.add_system.symmetry_special": "Symmetry doesn't copy special systems.",
+  "fields.add_system.symmetry_cluster": "Symmetry doesn't copy a cluster.",
   "fields.star_picker.more": "More stars… ({count})",
   "fields.star_picker.more_hint": "Choose from every star, with binaries, trinaries and the stars your mods add.",
   "fields.star_picker.title_one": "Choose a star",

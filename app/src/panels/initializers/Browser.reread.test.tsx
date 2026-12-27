@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined, useFirstMakeable: () => 0 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => ({
   ...(await (await import("../../test/hookHost")).hostedReact()),
@@ -27,7 +27,11 @@ import { InitializerBrowser } from "./Browser";
 const HOME = initializerView({ name: "empire_init_01" });
 const SOL = initializerView({
   name: "sol_system",
-  planets: [initPlanetView({ name: "NAME_Sol", class: "sc_g" })],
+  class: "sc_g",
+  planets: [
+    initPlanetView({ name: "NAME_Sol", class: "star" }),
+    initPlanetView({ class: "pc_arid" }),
+  ],
 });
 const LIST = [HOME, SOL];
 
@@ -135,6 +139,24 @@ describe("the initializers read again with the browser open", () => {
   });
 });
 
+it("asks for the names of every row in one read as it opens", () => {
+  opened();
+  expect(mockedIpc.getNames.mock.calls).toEqual([[["sc_g", "NAME_Sol", "pc_arid"]]]);
+});
+
+it("opens on no row over systems that differ, until the player picks or searches", async () => {
+  browser().openFor([1, 2]);
+  await until(() => expect(browser().special.kind).toBe("ready"));
+  const { draw } = opened();
+  expect(choice()).toEqual({ row: null, use: false });
+  press("Enter");
+  expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+
+  browser().setQuery("sol");
+  draw();
+  expect(choice()).toEqual({ row: SOL.name, use: true });
+});
+
 describe("the highlight as the player searches", () => {
   it("goes to the first initializer found when the search leaves its row out", async () => {
     const { draw } = opened();
@@ -157,7 +179,7 @@ describe("the highlight as the player searches", () => {
     browser().setQuery("no such name");
     draw();
     expect(choice()).toEqual({ row: null, use: false });
-    expect(lastDrawn(({ type }) => type === ListBox, "the list").keys).toEqual([RANDOM_KEY]);
+    expect(lastDrawn(({ type }) => type === ListBox, "the list").keys).toEqual([]);
     press("Enter");
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

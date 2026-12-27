@@ -159,15 +159,18 @@ describe("the highlight on open", () => {
     expect(browser().highlighted).toBe(RANDOM_KEY);
   });
 
-  it("is left alone when the targets differ, or the game data has not got the shared one", () => {
+  it("is on nothing when the targets differ, or the game data has not got the shared one", async () => {
     useInitializerBrowserStore.setState({ highlighted: BASIC.name });
     carrying({ 1: HOME.name, 2: SOL.name });
     browser().openFor([1, 2]);
-    expect(browser().highlighted).toBe(BASIC.name);
+    expect(browser().highlighted).toBeNull();
+    expect(await browser().assign()).toBe(false);
+    expect(appliedOps()).toEqual([]);
 
+    useInitializerBrowserStore.setState({ highlighted: BASIC.name });
     carrying({ 2: "gone_init" });
     browser().openFor([2]);
-    expect(browser().highlighted).toBe(BASIC.name);
+    expect(browser().highlighted).toBeNull();
   });
 
   it("is in the list, whatever group and search the window was left on", () => {
@@ -370,14 +373,11 @@ describe("create mode", () => {
     expect(browser().recent).toEqual([]);
   });
 
-  it("keeps the point to create another, and creates nothing when it is closed", async () => {
+  it("adds one system and closes, asked to stay open or not", async () => {
     browser().openToCreate(1, 2);
     browser().highlight(SOL.name);
-    await browser().assign(true);
-    expect(browser().open).toBe(true);
-    expect(browser().pending).toEqual({ x: 1, y: 2 });
-
-    browser().close();
+    const both = [browser().assign(true), browser().assign(true)];
+    expect(await Promise.all(both)).toEqual([true, false]);
     expect(browser().open).toBe(false);
     expect(mocked.applyOp).toHaveBeenCalledTimes(1);
   });
@@ -530,25 +530,11 @@ describe("a cluster", () => {
     expect(browser().open).toBe(true);
   });
 
-  it("lands where it is shown the second time too, once the first is on the map", async () => {
-    const moved = { ...ROLL, members: ROLL.members.map((m) => ({ ...m, x: m.x + 20 })) };
-    mockedIpc.rollSpecialCluster.mockResolvedValueOnce(ROLL).mockResolvedValue(moved);
+  it("goes in once and closes the window, asked to stay open or not", async () => {
+    await until(() => expect(exampleNow(browser())).not.toBeNull());
     expect(await browser().assign(true)).toBe(true);
-    await until(() => expect(exampleNow(browser())?.cluster).toEqual(moved));
-    expect(await browser().assign()).toBe(true);
-
-    const rolled = mockedIpc.rollSpecialCluster.mock.calls.map(([seed]) => seed);
-    expect(rolled).toHaveLength(2);
-    expect(mockedIpc.addSpecialCluster.mock.calls.map(([seed]) => seed)).toEqual(rolled);
-  });
-
-  it("is not placed as it was shown before the last one, with Place pressed at once", async () => {
-    const twice = [browser().assign(true), browser().assign()];
-    expect(await Promise.all(twice)).toEqual([true, true]);
-    const [first, second] = mockedIpc.addSpecialCluster.mock.calls.map(([seed]) => seed);
-    expect(second).not.toBe(first);
-    const rolled = mockedIpc.rollSpecialCluster.mock.calls.map(([seed]) => seed);
-    expect(new Set(rolled)).toEqual(new Set([first, second]));
+    expect(browser().open).toBe(false);
+    expect(mockedIpc.addSpecialCluster).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -575,7 +561,7 @@ describe("an answer still being written", () => {
   const placed = () =>
     appliedOps().map((op) => op.type === "AddSystem" && [op.x, op.y, op.initializer]);
 
-  it("doesn't close the window opened since, whose own choice is written after it", async () => {
+  it("doesn't close the window opened since", async () => {
     const land = held();
     browser().openToCreate(1, 2);
     browser().highlight(SOL.name);
@@ -583,11 +569,10 @@ describe("an answer still being written", () => {
     browser().close();
     browser().openToCreate(3, 4);
     browser().highlight(BASIC.name);
-    const second = browser().assign(true);
     land();
     expect(await first).toBe(true);
     expect(browser()).toMatchObject({ open: true, pending: { x: 3, y: 4 } });
-    expect(await second).toBe(true);
+    expect(await browser().assign()).toBe(true);
     expect(placed()).toEqual([
       [1, 2, SOL.name],
       [3, 4, BASIC.name],
@@ -596,16 +581,16 @@ describe("an answer still being written", () => {
 
   it("is followed by the next choice of a window kept open", async () => {
     const land = held();
-    browser().openToCreate(1, 2);
+    browser().openFor([2]);
     browser().highlight(SOL.name);
     const first = browser().assign(true);
-    browser().highlight(BASIC.name);
+    browser().highlight(HOME.name);
     const second = browser().assign();
     land();
     expect(await Promise.all([first, second])).toEqual([true, true]);
-    expect(placed()).toEqual([
-      [1, 2, SOL.name],
-      [1, 2, BASIC.name],
+    expect(appliedOps()).toEqual([
+      { type: "SetInitializer", system: 2, initializer: SOL.name },
+      { type: "SetInitializer", system: 2, initializer: HOME.name },
     ]);
     expect(browser().open).toBe(false);
   });
@@ -622,8 +607,8 @@ describe("an answer still being written", () => {
   });
 });
 
-it("reads the special systems again once a system is added and the window stays", async () => {
-  browser().openToCreate(1, 2);
+it("reads the special systems again once a system is changed and the window stays", async () => {
+  browser().openFor([2]);
   await until(() => expect(browser().special.kind).toBe("ready"));
   const layout = specialPick("metal", "Metal Planet");
   mockedIpc.getSpecialLayouts.mockResolvedValue([layout]);

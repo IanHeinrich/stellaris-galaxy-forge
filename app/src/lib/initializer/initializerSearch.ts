@@ -3,15 +3,16 @@ import type { InitPlanetView } from "../../generated/InitPlanetView";
 import type { Span } from "../../generated/Span";
 import { searched } from "../addSystemRows";
 import { fileName } from "../paths";
+import { searchText } from "../text";
 import { browserKey, browserLabel, type BrowserEntry } from "./initializerBrowser";
 
-/** One row reduced to the lowercase text the browser's filter matches against. */
+/** One row reduced to the text the browser's filter matches against, each as `searchText` reads it. */
 export interface SearchEntry {
   entry: BrowserEntry;
-  /** Its key and its name, lowercase: what a prefix or substring is ranked on. */
+  /** Its key and its name: what a prefix or substring is ranked on. */
   key: string;
   label: string;
-  /** Every searchable field of the entry joined, lowercase. */
+  /** Every searchable field of the entry joined. */
   haystack: string;
   usage: string;
   /** The mod's name and the file it is written in, or the bare file name for the base game. */
@@ -44,15 +45,8 @@ function bodyNames(
   ]);
 }
 
-/** The localisation key of every body `view` names, its moons included. */
-export function bodyNameKeys(view: InitializerView): string[] {
-  const keys = (bodies: readonly InitPlanetView[]): string[] =>
-    bodies.flatMap((body) => [...(body.name === null ? [] : [body.name]), ...keys(body.moons)]);
-  return keys(view.planets);
-}
-
 /**
- * One lowercase haystack per row, built once so filtering a few hundred of them on every
+ * One haystack per row, built once so filtering a few hundred of them on every
  * keystroke only scans strings.
  */
 export function buildIndex(
@@ -60,8 +54,8 @@ export function buildIndex(
   names: ReadonlyMap<string, string>,
 ): SearchEntry[] {
   return entries.map((entry) => {
-    const key = browserKey(entry).toLowerCase();
-    const label = browserLabel(entry).toLowerCase();
+    const key = searchText(browserKey(entry));
+    const label = searchText(browserLabel(entry));
     const special = entry.special === null ? "" : searched(entry.special);
     if (entry.kind === "cluster") {
       const { planets } = entry.special.pick.summary;
@@ -80,13 +74,13 @@ export function buildIndex(
     }
     const { view } = entry;
     const raw = view.class ?? "";
-    const starClass = `${raw} ${names.get(raw) ?? ""}`.trim().toLowerCase();
-    const usage = (view.usage ?? "").toLowerCase();
-    const source = sourceLabel(view).toLowerCase();
-    const flags = view.flags.join(" ").toLowerCase();
+    const starClass = searchText(`${raw} ${names.get(raw) ?? ""}`.trim());
+    const usage = searchText(view.usage ?? "");
+    const source = searchText(sourceLabel(view));
+    const flags = searchText(view.flags.join(" "));
     const countries = view.countries.map((c) => c.name_key).join(" ");
     const bodies = bodyNames(view.planets, names).join(" ");
-    const rest = `${bodies} ${countries}`.toLowerCase();
+    const rest = searchText(`${bodies} ${countries}`);
     return {
       entry,
       key,
@@ -138,7 +132,7 @@ function parseTerm(token: string): Term | null {
 /** The words and field terms of a query; every one of them has to match. */
 export function parseTerms(query: string): Term[] {
   const terms: Term[] = [];
-  for (const token of query.toLowerCase().split(/\s+/)) {
+  for (const token of searchText(query).split(/\s+/)) {
     if (token === "") continue;
     const term = parseTerm(token);
     if (term !== null) terms.push(term);
@@ -157,7 +151,7 @@ function matches(entry: SearchEntry, term: Term): boolean {
 
 /** Whether `query` finds `name`, which is all there is to search by. */
 export function findsName(name: string, query: string): boolean {
-  const text = name.toLowerCase();
+  const text = searchText(name);
   return parseTerms(query).every((term) => term.kind === "text" && text.includes(term.text));
 }
 

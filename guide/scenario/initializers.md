@@ -13,7 +13,8 @@ there.
 
 Select one or more systems and press <kbd>Shift</kbd>+<kbd>I</kbd>, or
 right-click a system and select "Set initializer…". The initializer
-browser starts at the one in use. With several systems selected, the
+browser starts at the one in use, or with nothing picked where the
+systems you selected differ. With several systems selected, the
 Scripts block under "Set for all" in the Inspector has it too.
 
 1. Pick a group on the left, or type in the search box.
@@ -57,8 +58,9 @@ leaves things to chance.
 ## Filter the list
 
 Type words to filter the list by name, planet, script name, file, star,
-usage or flag. A system shows only when it matches every word. Use these
-prefixes to search one field:
+usage or flag. A system shows only when it matches every word. Capitals,
+accents and apostrophes make no difference. Use these prefixes to search
+one field:
 
 | Filter | Matches |
 | --- | --- |

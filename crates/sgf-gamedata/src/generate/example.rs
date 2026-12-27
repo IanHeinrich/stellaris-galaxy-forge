@@ -25,8 +25,15 @@ pub(crate) struct RolledLayout {
     pub(crate) bodies: Vec<Option<BodySpec>>,
 }
 
-/// `init` rolled from `seed` by the roller an added system's bodies come from. A world whose
-/// class an empire's species decides is given a colonizable one, since no empire is known.
+/// `init` with a class drawn from `seed` for each world whose class an empire's species decides,
+/// since no empire is known.
+pub(crate) fn with_homes(gd: &GameData, init: &Initializer, seed: u64) -> Initializer {
+    let mut init = init.clone();
+    settle_ideal(gd, &mut init.planets, &mut Rng::new(seed ^ IDEAL_STREAM));
+    init
+}
+
+/// `init` rolled from `seed` by the roller an added system's bodies come from.
 pub(crate) fn roll_layout(
     gd: &GameData,
     init: &Initializer,
@@ -34,11 +41,10 @@ pub(crate) fn roll_layout(
 ) -> Result<RolledLayout, GenerateError> {
     let mut rng = Rng::new(seed);
     let star_class = roll_star(gd, init, &mut rng)?;
-    let mut blocks = init.planets.clone();
-    settle_ideal(gd, &mut blocks, &mut Rng::new(seed ^ IDEAL_STREAM));
+    let blocks = &init.planets;
     let mut roller = Roller::new(gd, star_class, rng, seed);
-    let Planets { star, planets, .. } = roller.bodies(&blocks)?;
-    let mut slots = Slots::of(&blocks);
+    let Planets { star, planets, .. } = roller.bodies(blocks)?;
+    let mut slots = Slots::of(blocks);
     slots.star(star.block, star.spec, star.planets);
     for orbiter in planets {
         match orbiter {
@@ -65,11 +71,15 @@ pub(super) fn any_layout(gd: &GameData, seed: u64) -> Option<&Initializer> {
         .copied()
 }
 
-/// Names a colonizable class for each world of `blocks` an empire decides, wherever it orbits.
+/// Names a class an empire can start on for each world of `blocks` an empire decides, wherever it
+/// orbits: any colonizable one where the install marks none.
 fn settle_ideal(gd: &GameData, blocks: &mut [InitPlanet], rng: &mut Rng) {
     for block in blocks {
         if block.class.named().is_some_and(|key| IDEAL.contains(&key)) {
-            let classes: Vec<_> = gd.planet_classes.drawable(Some(true)).collect();
+            let mut classes: Vec<_> = gd.planet_classes.drawable(Some(true)).collect();
+            if classes.iter().any(|class| class.initial) {
+                classes.retain(|class| class.initial);
+            }
             if let Some(class) = rng.pick(&classes) {
                 block.class = BodyClass::Named(class.key.clone());
             }

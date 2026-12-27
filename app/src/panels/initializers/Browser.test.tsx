@@ -6,7 +6,7 @@ import type { SpecialPick } from "../../generated/SpecialPick";
 import { editResult, gameDataSummary, initializerView, SYSTEMS } from "../../store/fixture";
 
 // The star icons come from the map's texture cache, which no test renderer can fill.
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined, useFirstMakeable: () => 0 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
@@ -19,9 +19,11 @@ import {
   useInitializerBrowserStore,
 } from "../../store/pickers/initializerBrowserStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { useToolStore } from "../../store/toolStore";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
 import {
+  clusterPick,
   detail as msgOf,
   initPlanetView,
   name as nameOf,
@@ -262,7 +264,8 @@ describe("the keys", () => {
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
-  it("Enter creates and closes; Shift+Enter keeps the browser open", async () => {
+  it("Shift+Enter keeps the browser open over systems it changes, and Enter closes it", async () => {
+    await openFor([2]);
     browser().highlight(SOL.name);
     press("Enter", { shift: true });
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1));
@@ -468,6 +471,25 @@ describe("a special system in the browser", () => {
     expect(detail()).toContain("Planets World 1, World 2");
   });
 
+  it("isn't said to be in the galaxy already over the very system that has it", async () => {
+    const pick = specialPick("spire", "Spire", { in_galaxy: 1 }, { in_galaxy: 1 });
+    const systems = new Map(useGalaxyStore.getState().systems);
+    systems.set(2, { ...systems.get(2)!, initializer: "spire" });
+    useGalaxyStore.setState({ systems });
+    await highlighted(pick);
+    const NOTE = "Already in this galaxy (1). You can still place it.";
+    expect(detail()).toContain(NOTE);
+    expect(render()).toContain("as-tag warn");
+    browser().close();
+    await openFor([2]);
+    expect(browser().highlighted).toBe("spire");
+    expect(detail()).not.toContain(NOTE);
+    expect(render()).not.toContain("as-tag warn");
+    await openFor([1]);
+    browser().highlight("spire");
+    expect(detail()).toContain(NOTE);
+  });
+
   it("leaves what its script plants to the game, and shows its DLC as a tag only", async () => {
     await highlighted(
       specialPick(
@@ -488,13 +510,34 @@ describe("a special system in the browser", () => {
   });
 });
 
+it("says how many systems symmetry adds, and that it leaves a cluster alone", async () => {
+  useToolStore.setState({ symmetry: { kind: "rotate", n: 3 } });
+  mockedIpc.getSpecialClusters.mockResolvedValue([
+    clusterPick({ key: "ratlings", label: msgOf("Ratlings") }),
+  ]);
+  mockedIpc.rollSpecialCluster.mockResolvedValue({ members: [], lanes: [] });
+  await openToCreate(0, 600);
+  const ADDS = "Symmetry places 3 systems in all, each rolled on its own.";
+  const says = (key: string) => {
+    browser().highlight(key);
+    const html = shown(render());
+    return [ADDS, "Symmetry doesn't copy a cluster."].filter((note) => html.includes(note));
+  };
+  expect(says(SOL.name)).toEqual([ADDS]);
+  expect(says("cluster:ratlings")).toEqual(["Symmetry doesn't copy a cluster."]);
+  browser().close();
+  await openFor([2]);
+  expect(says(SOL.name)).toEqual([]);
+  useToolStore.setState({ symmetry: { kind: "off" } });
+});
+
 describe("the bodies an initializer places", () => {
   it("are folded under how many there are, and stay open once opened", async () => {
     useInspectorStore.setState({ sections: {} });
     const planets = ["pc_arid", "pc_barren", "pc_frozen"].map((c) => initPlanetView({ class: c }));
     useGameDataStore.setState({
       initializers: ready([
-        { ...SOL, planets },
+        { ...SOL, planets, planet_span: { min: 3, max: 3 } },
         { ...VARIED, planets: planets.slice(1) },
       ]),
     });
@@ -507,7 +550,7 @@ describe("the bodies an initializer places", () => {
     useInspectorStore.getState().toggleSection("initializer_bodies", true);
     expect(bodies()).toBe(3);
     browser().highlight(VARIED.name);
-    expect(shown(render())).toContain("Planets · 2");
+    expect(shown(render())).toContain("Planets · 2 to 5");
     expect(bodies()).toBe(2);
   });
 });

@@ -5,6 +5,7 @@ import {
   starClassLabel,
   type InitializerRow,
 } from "../../../../../lib/initializer/initializerRows";
+import { boundsText } from "../../../../../lib/details/labels";
 import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
@@ -91,13 +92,13 @@ export function InitializerSpawn({ name, fold }: { name: string; fold?: string }
     () => (entry === null ? [] : initializerRows(entry, classes, deposits, icons)),
     [entry, classes, deposits, icons],
   );
-  useNamed(entry === null ? [] : initializerNameKeys(entry, rows));
+  useNamed(entry === null ? [] : initializerNameKeys(entry));
 
   if (read.kind === "failed") {
     return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("initializers")} />;
   }
   if (entry === null) return null;
-  const heading = t("system.initializer_spawn.planets", { n: rows.length });
+  const heading = t("system.initializer_spawn.planets", { n: boundsText(entry.planet_span) });
   const list = (
     <InspectorList
       key={name}

@@ -7,7 +7,7 @@ use sgf_core::views::details::{AmbientPlace, Bounds, PlanetSummary, SystemDetail
 
 use super::{Initializer, planet_id, star_class_of, system_resources};
 use crate::GameData;
-use crate::generate::example::{RolledLayout, roll_layout};
+use crate::generate::example::{RolledLayout, roll_layout, with_homes};
 use crate::scripts::ScenarioOwners;
 use crate::views::{RolledBody, RolledStructure, SystemRoll};
 
@@ -20,7 +20,8 @@ pub(crate) struct ExampleSystem {
 
 impl GameData {
     /// System `id` of the initializer `key` as the roll `seed` gives it: the bodies that roll
-    /// spawns, each of the class, size and ring it draws. What the roll cannot build is shown as
+    /// spawns, each of the class, size and ring it draws, an empire's home on a class one can
+    /// start on. What the roll cannot build is shown as
     /// [`Self::scenario_system_details`] and [`Self::system_roll`] show it. `None` when the
     /// install does not define the initializer.
     pub(crate) fn example_system(
@@ -30,8 +31,8 @@ impl GameData {
         owners: Option<&ScenarioOwners>,
         seed: u64,
     ) -> Option<ExampleSystem> {
-        let init = self.initializers.get(key)?;
-        let details = self.scenario_system_details(id, key, owners, &[])?;
+        let init = &with_homes(self, self.initializers.get(key)?, seed);
+        let details = self.details_of(id, init, owners, &[]);
         if let Ok(rolled) = roll_layout(self, init, seed)
             && rolled.bodies.len() == details.planets.len()
         {

@@ -2,6 +2,8 @@
 //! gives the same systems from the same seed, a scenario's shows one roll of the initializer it
 //! names, and showing writes nothing.
 
+use std::collections::BTreeSet;
+
 use crate::common;
 
 use sgf_core::document::Document;
@@ -209,6 +211,84 @@ fn an_example_is_one_roll_of_every_initializer_of_the_install() {
         "titawin_init",
     ];
     assert_examples(gd, &undefined);
+}
+
+/// The classes an empire's species would decide, as a file writes them.
+const IDEAL: [&str; 2] = ["ideal_planet_class", "ideal_design_class"];
+
+/// The class of each world of `view` an empire's species decides, over 20 rolls.
+fn homes(gd: &GameData, view: &InitializerView) -> BTreeSet<String> {
+    let session = told(open_scenario(), gd);
+    let written = |class: &str| IDEAL.contains(&class);
+    let bodies = gd
+        .scenario_system_details(0, &view.name, None, &[])
+        .expect("defined");
+    let ids: Vec<u32> = bodies
+        .planets
+        .iter()
+        .filter(|p| written(&p.class))
+        .map(|p| p.id)
+        .collect();
+    (0..20)
+        .flat_map(|seed| {
+            shown(gd, &session, &layout(&view.name), seed)
+                .remove(0)
+                .details
+                .planets
+        })
+        .filter(|planet| ids.contains(&planet.id))
+        .map(|planet| planet.class)
+        .collect()
+}
+
+/// A home about the second star, of an initializer the roll can build and of one it can't.
+#[test]
+fn an_example_puts_an_empires_home_on_a_class_one_starts_on() {
+    let mut files = common::layouts::FILES.to_vec();
+    files.push((
+        "common/planet_classes/01_starts.txt",
+        "pc_shore = {\n\tinitial = yes\n\tmin_distance_from_sun = 60\n\tmax_distance_from_sun = 100\n\tspawn_odds = 1\n\tcolonizable = yes\n\tplanet_size = { min = 12 max = 20 }\n}\n\
+         pc_steppe = {\n\tinitial = yes\n\tmin_distance_from_sun = 60\n\tmax_distance_from_sun = 100\n\tspawn_odds = 1\n\tcolonizable = yes\n\tplanet_size = { min = 12 max = 20 }\n}\n\
+         pc_vessel = {\n\tinitial = yes\n\tis_artificial_planet = yes\n\tcolonizable = yes\n\tplanet_size = { min = 12 max = 20 }\n}\n",
+    ));
+    let start = |key: &str, extra: &str| {
+        format!(
+            "{key} = {{\n\tclass = sc_sun\n\tusage = custom_empire\n\
+             \tplanet = {{ class = star orbit_distance = 0 }}\n{extra}\
+             \tplanet = {{\n\t\tclass = pc_hole orbit_distance = 70\n\
+             \t\tplanet = {{ class = ideal_planet_class orbit_distance = 20 home_planet = yes }}\n\t}}\n}}\n"
+        )
+    };
+    let text = start("fx_start", "")
+        + &start(
+            "fx_start_odd",
+            "\tplanet = { class = pc_mystery orbit_distance = 10 }\n",
+        );
+    files.push(("common/solar_system_initializers/01_fx.txt", &text));
+    let (_dir, gd) = common::hand_written(&files);
+    let views = InitializerView::all(&gd);
+    let starts = BTreeSet::from(["pc_shore".to_owned(), "pc_steppe".to_owned()]);
+    for key in ["fx_start", "fx_start_odd"] {
+        let view = views.iter().find(|v| v.name == key).expect(key);
+        assert_eq!(homes(&gd, view), starts, "{key}");
+    }
+}
+
+#[test]
+fn every_empire_start_of_the_install_shows_a_home_an_empire_starts_on() {
+    let Some(gd) = INSTALL.as_ref() else { return };
+    let mut starts = 0;
+    for view in InitializerView::all(gd) {
+        for class in homes(gd, &view) {
+            starts += 1;
+            let def = gd
+                .planet_classes
+                .get(&class)
+                .unwrap_or_else(|| panic!("{}: {class}", view.name));
+            assert!(def.initial && def.can_be_drawn(), "{}: {class}", view.name);
+        }
+    }
+    assert!(starts > 0);
 }
 
 #[test]

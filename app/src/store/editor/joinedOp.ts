@@ -2,7 +2,7 @@ import type { NewSystem } from "../../generated/NewSystem";
 import type { Op } from "../../generated/Op";
 import { msg } from "../../lib/i18n/index";
 import { nextSystemId } from "../../lib/scenario/paint";
-import { specialLinksNow } from "../galaxy/specialLinks";
+import { linksOfEach } from "../galaxy/specialLinks";
 import { systems } from "./editorEdits";
 import { placeDescription } from "./placeSystems";
 import { symmetricOp } from "./symmetricOps";
@@ -18,8 +18,7 @@ export function joinedOp(op: AddSystem, join: boolean): Op {
   const wide = symmetricOp(op);
   if (!join) return wide;
   const added = addedBy(wide, nextSystemId(systems().values()));
-  const places = added.map(({ x, y }) => ({ x, y, star_class: null, refused: null }));
-  const links = specialLinksNow({ places, lanes: [] });
+  const links = linksOfEach(added);
   if (links.length === 0) return wide;
   const lanes = links.map(([index, b]) => ({ a: added[index].system, b, bridge: false }));
   return {

@@ -20,6 +20,14 @@ export function keyWords(key: string): string {
   return titleCase(key.split("_"));
 }
 
+const ACCENTS = /[\u0300-\u036f]/g;
+const APOSTROPHES = /['\u2018\u2019\u02bc`]/g;
+
+/** `text` as a search compares it: in lower case, with no accents and no apostrophes. */
+export function searchText(text: string): string {
+  return text.normalize("NFD").replace(ACCENTS, "").replace(APOSTROPHES, "").toLowerCase();
+}
+
 /** The number typed as `text`, or null for blank text or text that is no number. */
 export function typedNumber(text: string): number | null {
   const n = Number(text);

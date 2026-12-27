@@ -4,7 +4,7 @@ import type { InitializerView } from "../../generated/InitializerView";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Placing } from "../../generated/Placing";
-import { addGroups, entryKey, placingOf, type AddEntry } from "../addSystemRows";
+import { addGroups, entryKey, placingOf, SPECIAL_GROUP, type AddEntry } from "../addSystemRows";
 import { pickedGroups } from "../browsePicks";
 import { messageText, t, type MessageKey } from "../i18n";
 import { compareResources } from "../resources";
@@ -95,6 +95,7 @@ export interface BrowserGroup {
 
 const GUARDIANS = "guardian";
 const MODS = "mods";
+const SPECIAL_MODS = "special_mods";
 const OTHERS = "others";
 const MOD = "mod:";
 const FILE = "file:";
@@ -155,18 +156,25 @@ export function browserGroups(
     }
   }
   const byKey = new Map(entries.map((entry) => [browserKey(entry), entry]));
-  // A mod's special systems stand under the mod.
-  const special = addGroups(
+  const all = addGroups(
     entries.flatMap((entry) => entry.special ?? []),
     [],
     [],
     types,
-  )
-    .filter((group) => !group.id.startsWith(MOD))
-    .map((group) => ({
-      ...group,
-      entries: group.entries.flatMap((entry) => byKey.get(entryKey(entry)) ?? []),
-    }));
+  ).map((group) => ({
+    ...group,
+    entries: group.entries.flatMap((entry) => byKey.get(entryKey(entry)) ?? []),
+  }));
+  // Each mod has a group further down, so its special systems share one part here.
+  const special: BrowserGroup[] = all.filter((group) => !group.id.startsWith(MOD));
+  const parted = new Set(special.flatMap((group) => (group.part ? group.entries : [])));
+  const rest = (special.find((group) => group.id === SPECIAL_GROUP)?.entries ?? []).filter(
+    (entry) => !parted.has(entry),
+  );
+  if (rest.length > 0) {
+    const label = t("edits.initializers.from_mods");
+    special.push({ id: SPECIAL_MODS, label, entries: rest, part: true });
+  }
   const whole = (id: string, label: MessageKey, parts: BrowserGroup[]): BrowserGroup[] => {
     if (parts.length === 0) return [];
     const held = new Set(parts.flatMap((part) => part.entries));

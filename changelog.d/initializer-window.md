@@ -16,5 +16,6 @@
 
 - The initializers legend no longer has a sideways scrollbar. Long script names
   go onto a second line.
-- The legend of new starting positions no longer covers the menus of the tool
-  options.
+- With symmetry on, adding a system to a scenario no longer puts a copy on top
+  of another system. The window says how many are added and how many have no
+  room.

@@ -6,7 +6,8 @@ import {
   offersShuffle,
 } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
-import { bodyNameKeys, findsName } from "../../lib/initializer/initializerSearch";
+import { initializerNameKeys } from "../../lib/initializer/initializerRows";
+import { findsName } from "../../lib/initializer/initializerSearch";
 import { bothRead, valueOf } from "../../lib/read";
 import { clusterRefusal } from "../../lib/specialPicks";
 import { useSystemNames } from "../../store/browserRows";
@@ -32,10 +33,13 @@ import "./browser.css";
 import { Detail } from "./Detail";
 import { Row } from "./Row";
 
-/** What the search looks a body up by, named as the window opens. */
-function useBodyNames() {
+/**
+ * Asks, as the window opens, for the names of all the rows: the search reads them, and a row that
+ * asked for its own as an arrow is held would have the map and the list drawn again for each.
+ */
+function useRowNames() {
   const list = valueOf(useRegistry("initializers"));
-  const keys = useMemo(() => [...new Set(list?.flatMap(bodyNameKeys))], [list]);
+  const keys = useMemo(() => [...new Set(list?.flatMap(initializerNameKeys))], [list]);
   useNamed(keys);
 }
 
@@ -70,7 +74,7 @@ function Browsing() {
   };
   const systems = useGalaxyStore((s) => s.systems);
   const targetNames = useSystemNames(targets);
-  useBodyNames();
+  useRowNames();
 
   const entries = useBrowserEntries(useSpecialEntries(specialRead));
   const tree = useBrowserGroups(entries);
@@ -83,11 +87,14 @@ function Browsing() {
   const listed = useMemo(() => [...byKey.keys()], [byKey]);
   // Random leads all of them, as it does for a group that holds nothing to list.
   const all = !tree.some((g) => g.id === group);
-  const keys = useMemo(() => (all ? [RANDOM_KEY, ...listed] : listed), [listed, all]);
-  // Random is listed whatever is typed. Picking it takes a system's initializer away, so a search
-  // goes to it by its own name alone, and only where it finds no initializer.
-  const searched = listed.length > 0 || !findsName(t("overlays.menu.random"), query);
-  const found = query.trim() !== "" && searched ? listed : keys;
+  const searching = query.trim() !== "";
+  const random = all && (!searching || findsName(t("overlays.menu.random"), query));
+  const keys = useMemo(() => (random ? [RANDOM_KEY, ...listed] : listed), [listed, random]);
+  const creating = mode === "create";
+  // Picking Random takes a system's initializer away, so a search goes to it only where it finds
+  // no initializer. Systems that differ open on none, so Enter alone never changes them all.
+  const unpicked = !creating && highlighted === null && group === null && !searching;
+  const found = unpicked ? [] : searching && listed.length > 0 ? listed : keys;
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
@@ -115,7 +122,6 @@ function Browsing() {
     if (lit !== null && blocked === null) void assign(keepOpen);
   };
 
-  const creating = mode === "create";
   const spot = pending === null ? "" : `${pending.x.toFixed(2)}, ${pending.y.toFixed(2)}`;
   const title = creating
     ? t("fields.add_system.title")
@@ -173,7 +179,12 @@ function Browsing() {
             {t("fields.special_picker.nothing_highlighted")}
           </div>
         ) : (
-          <Detail entry={entry} uses={usesOf(lit)} at={creating ? pending : null} />
+          <Detail
+            entry={entry}
+            uses={usesOf(lit)}
+            own={targets.filter((id) => systems.get(id)?.initializer === lit).length}
+            at={creating ? pending : null}
+          />
         )
       }
       foot={

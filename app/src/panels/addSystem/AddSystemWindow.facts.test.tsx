@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined, useFirstMakeable: () => 0 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { PlacedSystem } from "../../generated/PlacedSystem";

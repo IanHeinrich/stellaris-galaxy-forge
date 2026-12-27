@@ -60,7 +60,7 @@ export interface InitializerBrowserState extends BrowseState, ShownState {
   /** What `assign` writes; back to the highlighted entry's default on every change of it. */
   spawnWeight: number | null;
 
-  /** Opens the browser over `targets`, at the initializer they share. */
+  /** Opens the browser over `targets`, at the initializer they share, or at none where they differ. */
   openFor(targets: number[]): void;
   /** Opens the browser to spawn a new system at a world point, on `group` or on the one last picked in it. */
   openToCreate(x: number, y: number, group?: string): void;
@@ -78,7 +78,8 @@ export interface InitializerBrowserState extends BrowseState, ShownState {
   setDefault(key: string | null): void;
   /**
    * Writes the highlighted choice to every target, or adds it, as one op; false when nothing was
-   * written. A cluster is added as it is shown, once it is.
+   * written. A cluster is added as it is shown, once it is. The browser stays open to change its
+   * targets again when asked, and closes once a system is added, whose place it has taken.
    */
   assign(keepOpen?: boolean): Promise<boolean>;
 }
@@ -200,8 +201,6 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
   const openings = latest();
   /** The opening an answer being written will close, which a second press would write again. */
   let closing: number | null = null;
-  /** The answers being written, one after the other. */
-  let written: Promise<unknown> = Promise.resolve();
 
   /** Where the example stands: the new system's point, or the first target. */
   function openedAt(): Pt | null {
@@ -217,19 +216,10 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
   }
 
   /**
-   * Adds the cluster `key` at `point` as it is shown, once it is and what was picked `before` it
-   * is on the map; false for one that can't stand there. `writes` hears that it is being added.
+   * Adds `cluster` at `point` as it is shown, once it is; false for one that can't stand there.
+   * `writes` hears that it is being added.
    */
-  async function addCluster(
-    key: string,
-    cluster: string,
-    point: Pt,
-    before: Promise<unknown>,
-    writes: () => void,
-  ) {
-    const opening = openings.current();
-    await before;
-    if (!openings.is(opening) || get().highlighted !== key) return false;
+  async function addCluster(cluster: string, point: Pt, writes: () => void) {
     const shown = await rolls.landed();
     if (shown === null || shown.cluster === null) return false;
     writes();
@@ -237,15 +227,13 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
     return addSpecialClusterAt(shown.seed, point.x, point.y, cluster, true, near);
   }
 
-  function write(key: string, before: Promise<unknown>, writes: () => void): Promise<boolean> {
+  function write(key: string, writes: () => void): Promise<boolean> {
     const { mode, targets, pending, spawnWeight, join } = get();
     const initializer = key === RANDOM_KEY ? null : key;
     if (mode === "create") {
       if (pending === null) return Promise.resolve(false);
       const placing = browserPlacing(key);
-      if (placing.kind === "cluster") {
-        return addCluster(key, placing.cluster, pending, before, writes);
-      }
+      if (placing.kind === "cluster") return addCluster(placing.cluster, pending, writes);
       writes();
       const weight = initializer === null ? null : spawnWeight;
       return addSystemAt(pending.x, pending.y, initializer, weight, join);
@@ -263,22 +251,19 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
   }
 
   /** Writes `key`, then closes its window, or shows again what one that is open offers now. */
-  async function answer(key: string, keepOpen: boolean, before: Promise<unknown>) {
+  async function answer(key: string, keepOpen: boolean) {
     const opening = openings.current();
     const writes = () => {
       if (!keepOpen) closing = opening;
     };
     try {
-      if (!(await write(key, before, writes))) return false;
+      if (!(await write(key, writes))) return false;
     } finally {
       if (closing === opening) closing = null;
     }
     if (key !== RANDOM_KEY) get().noteRecent(key);
     if (!keepOpen && openings.is(opening)) get().close();
-    else if (get().open) {
-      set({ seed: newSeed(), roll: null, failed: null });
-      void special.again();
-    }
+    else if (get().open) void special.again();
     return true;
   }
 
@@ -311,7 +296,7 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
       if (targets.length === 0) return;
       // The one in use is looked for in all of them, whatever group was picked last.
       opened({ mode: "assign", targets: [...targets], pending: null, group: null });
-      get().highlight(openingKey(targets) ?? get().highlighted);
+      get().highlight(openingKey(targets));
       rolls.rest();
     },
 
@@ -368,14 +353,12 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
     },
 
     assign(keepOpen = false) {
-      const { highlighted, roll } = get();
+      const { highlighted, roll, mode } = get();
       const refused = roll !== null && clusterRefusal(roll) !== null;
       if (highlighted === null || refused || closing === openings.current()) {
         return Promise.resolve(false);
       }
-      const answered = answer(highlighted, keepOpen, written);
-      written = answered.catch(() => false);
-      return answered;
+      return answer(highlighted, keepOpen && mode === "assign");
     },
   };
 });

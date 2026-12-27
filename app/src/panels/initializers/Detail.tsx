@@ -34,6 +34,7 @@ import { Pills } from "../inspector/system/sections/bodies";
 import { InitializerSpawn } from "../inspector/system/sections/scenario/Initializer";
 import { richMessage } from "../richMessage";
 import { BrowseFact } from "../specialPicker/PickNotes";
+import { SymmetryNote } from "../SymmetryNote";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useNamed } from "../useNamed";
 import { entryFacts } from "./entryFacts";
@@ -182,10 +183,13 @@ function Script({ entry }: { entry: BrowserEntry }) {
 export function Detail({
   entry,
   uses,
+  own: changed,
   at,
 }: {
   entry: BrowserEntry | null;
   uses: number;
+  /** How many of `uses` are systems being changed. */
+  own: number;
   /** Where a new system goes; null where a standing one is changed. */
   at: Pt | null;
 }) {
@@ -219,11 +223,19 @@ export function Detail({
       {at !== null && <Where at={at} shown={systems} view={view} />}
       <div key={key} className="as-more">
         {failed !== null && <div className="pick-note warn">{failed}</div>}
+        {at !== null && (
+          <SymmetryNote
+            at={at}
+            special={entry?.kind === "cluster" ? "cluster" : false}
+            className="pick-note muted"
+          />
+        )}
         {entry?.special && (
           <SpecialFacts
             entry={entry.special}
             system={own?.[0]}
             planets={planets}
+            own={changed}
             how="script"
             extras
             roll={roll}

@@ -28,7 +28,7 @@ draw a [shape](shapes.md#in-a-save).
 With [symmetry](brushes.md#use-symmetry) on, a new system is added in
 every matching place as one edit. Each one gets its own planets and its
 own lanes. A copy that would land within 10 units of another system is
-left out. Special systems and clusters are added once.
+left out. A cluster is added once, and so is a special system in a save.
 
 ### Preview a new system
 

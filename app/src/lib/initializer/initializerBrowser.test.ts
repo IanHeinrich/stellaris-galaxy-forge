@@ -121,9 +121,10 @@ describe("browserGroups", () => {
       ["| Special systems", "dyson_sphere_init_01", "other_mod_init", "cluster:ratlings"],
       ["  Unique", "dyson_sphere_init_01"],
       ["  Clusters", "cluster:ratlings"],
+      ["  From mods", "other_mod_init"],
       ...MODS,
       ["| Other systems", "misc_init_03", "sol_system"],
-      ["  Misc", "misc_init_03"],
+      ["  Ordinary systems", "misc_init_03"],
       ["  Sol", "sol_system"],
     ]);
   });
@@ -137,8 +138,30 @@ describe("browserGroups", () => {
       ...OWN,
       ...MODS,
       ["| Other systems", "dyson_sphere_init_01", "misc_init_03", "sol_system"],
-      ["  Misc", "dyson_sphere_init_01", "misc_init_03"],
+      ["  Ordinary systems", "dyson_sphere_init_01", "misc_init_03"],
       ["  Sol", "sol_system"],
+    ]);
+  });
+
+  it("says in plain words what a file of the game's holds, and names any other after it", () => {
+    const files = [
+      "megacorp_intializers",
+      "pre_ftl_initializers",
+      "prescripted_species_systems",
+      "empire_initializers",
+      "ancient_relics_initializers",
+      "infernals_system_initializers",
+    ];
+    const list = files.map((file, i) => entry(`init_${i}`, `${VANILLA}/${file}.txt`));
+    const groups = browserGroups(browserEntries(list, [], true), [], [], new Map());
+    expect(tree(groups)).toEqual([
+      ["| Other systems", "init_0", "init_1", "init_2", "init_3", "init_4", "init_5"],
+      ["  Ancient relics", "init_4"],
+      ["  Infernals", "init_5"],
+      ["  Megacorp", "init_0"],
+      ["  Near empire starts", "init_3"],
+      ["  Near premade empires", "init_2"],
+      ["  Pre-FTL systems", "init_1"],
     ]);
   });
 

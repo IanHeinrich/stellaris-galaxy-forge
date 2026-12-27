@@ -116,8 +116,19 @@ export function categoryOf(entry: InitializerView): string | null {
   return CATEGORIES.find((category) => category.match(entry, stem))?.id ?? null;
 }
 
-/** A file's name as words, without what every initializer file ends in. */
+/** The game's files whose names don't say what they hold. */
+const FILES: Readonly<Record<string, MessageKey>> = {
+  empire_initializers: "edits.initializers.file_empire",
+  megacorp_intializers: "edits.initializers.file_megacorp",
+  misc_system_initializers: "edits.initializers.file_misc",
+  pre_ftl_initializers: "edits.initializers.file_pre_ftl",
+  prescripted_species_systems: "edits.initializers.file_premade",
+};
+
+/** What a file of the game's holds, else its name as words, without what every one ends in. */
 export function stemLabel(stem: string): string {
+  const known = FILES[stem];
+  if (known !== undefined) return t(known);
   const base = stem
     .replace(/_?(solar_)?system_initializers$/, "")
     .replace(/_?initializers$/, "")

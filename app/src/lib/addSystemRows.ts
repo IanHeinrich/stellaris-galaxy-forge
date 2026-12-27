@@ -10,6 +10,7 @@ import { isOrdinaryStarBody, starCount } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
 import { isRuin } from "./megastructures/megastructureLabels";
 import { specialKey, specialLabel, type SpecialEntry } from "./specialPicks";
+import { searchText } from "./text";
 
 /** One row of the window: a star, a random system of several stars, or a special system. */
 export type AddEntry =
@@ -70,7 +71,7 @@ export function searched(entry: AddEntry): string {
       words.push(...list.map((found) => found.name));
     }
   }
-  return words.join("\n").toLowerCase();
+  return searchText(words.join("\n"));
 }
 
 export const COMMON_GROUP = "common";
@@ -245,6 +246,6 @@ export function visibleEntries(
   query: string,
 ): AddEntry[] {
   const rows = groups.find((group) => group.id === picked)?.entries ?? allEntries(groups);
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   return words === "" ? rows : rows.filter((entry) => searched(entry).includes(words));
 }

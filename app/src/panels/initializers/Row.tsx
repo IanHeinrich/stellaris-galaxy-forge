@@ -62,7 +62,9 @@ export const Row = memo(function Row({
         {current && <span className="as-tag ib-current">{t("fields.initializers.current")}</span>}
         {isDefault && <span className="as-tag">{t("fields.initializers.default")}</span>}
         {used > 0 && (
-          <span className={entry !== null && allPlaced(entry) ? "as-tag warn" : "as-tag"}>
+          <span
+            className={entry !== null && !current && allPlaced(entry) ? "as-tag warn" : "as-tag"}
+          >
             {t("fields.initializers.on_map", { count: used })}
           </span>
         )}

@@ -120,6 +120,7 @@ export function SpecialFacts({
   entry,
   system,
   planets,
+  own = 0,
   how,
   extras,
   roll,
@@ -127,6 +128,8 @@ export function SpecialFacts({
   entry: SpecialEntry;
   system: PlacedSystem | undefined;
   planets: readonly PlanetSummary[] | null;
+  /** How many of the systems that have it are being changed. */
+  own?: number;
   how: LayoutAdd["kind"];
   extras: boolean;
   /** The cluster as rolled; null for one system, and until it is. */
@@ -147,7 +150,7 @@ export function SpecialFacts({
     summary,
     cluster ? { storyKept: cluster.story_kept } : entryName(entry),
     how === "built" ? { kind: "built", extras } : { kind: "script" },
-    { planets: named, storyAt: keeper && nodeName(keeper.name), layout: true },
+    { planets: named, storyAt: keeper && nodeName(keeper.name), layout: true, own },
   );
   // The star of one system stands under its name, and its planets by name once it is rolled.
   const said = new Set([t("edits.pick_card.star"), t("edits.pick_card.planets")]);

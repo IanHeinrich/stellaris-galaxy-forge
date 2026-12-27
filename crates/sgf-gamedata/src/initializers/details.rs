@@ -146,6 +146,16 @@ impl GameData {
         effect: &[placed::Placed],
     ) -> Option<SystemDetails> {
         let init = self.initializers.get(key)?;
+        Some(self.details_of(id, init, owners, effect))
+    }
+
+    fn details_of(
+        &self,
+        id: u32,
+        init: &Initializer,
+        owners: Option<&ScenarioOwners>,
+        effect: &[placed::Placed],
+    ) -> SystemDetails {
         let Bodies {
             mut planets,
             sites,
@@ -185,7 +195,7 @@ impl GameData {
             .extend(effect.iter().filter_map(effect_ambient_object));
         spawn.modifiers = effect.iter().filter_map(effect_modifier).collect();
         let resources = system_resources(planets.iter().filter(|p| certain(p)));
-        Some(SystemDetails {
+        SystemDetails {
             id,
             resources,
             planets,
@@ -201,7 +211,7 @@ impl GameData {
             wormholes: Vec::new(),
             orbit_lines: Vec::new(),
             spawn: Some(spawn),
-        })
+        }
     }
 
     /// What `init` states of its system beyond a save's fields, `ambient_objects` those its
