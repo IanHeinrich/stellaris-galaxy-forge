@@ -90,24 +90,6 @@ impl Placing {
             .filter_map(|&id| PlacedSystem::of_save(gd, trial.session(), &details, id))
             .collect())
     }
-}
-
-impl PlacedSystem {
-    /// System `id` of the save `session` holds, as `details` reads it.
-    pub(super) fn of_save(
-        gd: &GameData,
-        session: &Session,
-        details: &DetailsProjection,
-        id: u32,
-    ) -> Option<Self> {
-        let node = session.system(id)?.clone();
-        let details = gd.save_system_details(details, id, &node.star_class)?;
-        Some(Self {
-            node,
-            details,
-            roll: None,
-        })
-    }
 
     /// [`Self::op`] for a document whose systems run their own script, where a random pick
     /// names the layout `seed` draws.
@@ -128,6 +110,24 @@ impl PlacedSystem {
             }
             _ => self.op(gd, session, seed, at, extras, &[]),
         }
+    }
+}
+
+impl PlacedSystem {
+    /// System `id` of the save `session` holds, as `details` reads it.
+    pub(super) fn of_save(
+        gd: &GameData,
+        session: &Session,
+        details: &DetailsProjection,
+        id: u32,
+    ) -> Option<Self> {
+        let node = session.system(id)?.clone();
+        let details = gd.save_system_details(details, id, &node.star_class)?;
+        Some(Self {
+            node,
+            details,
+            roll: None,
+        })
     }
 }
 
