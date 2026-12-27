@@ -7,8 +7,14 @@ import { valueOf } from "../../../lib/read";
 import { useT } from "../../../store/app/languageStore";
 import { useShownRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useTextureFailed, useTextureUrl } from "../../useTextureUrl";
-import { landscapePicture, planetPicture, type LookParts, type LookPlanet } from "./look";
+import { useFirstMakeable, useTextureUrl } from "../../useTextureUrl";
+import {
+  landscapePicture,
+  planetPictures,
+  type LookParts,
+  type LookPlanet,
+  type PlanetPicture,
+} from "./look";
 import "../../panels.css";
 import "./builders.css";
 
@@ -50,36 +56,40 @@ function HalfRing({ far = false }: { far?: boolean }) {
   );
 }
 
-/** The large picture of the first of `keys` that can be made, blank while it is not `keys`' own. */
+/** The first of `pictures` that can be made. The one shown before it stays up until it lands. */
 function Picture({
-  keys,
+  pictures,
   className,
   alt,
-  ring = false,
 }: {
-  keys: readonly string[];
+  pictures: readonly PlanetPicture[];
   className: string;
   alt: string;
-  ring?: boolean;
 }) {
   const t = useT();
+  const keys = pictures.map(({ key }) => key);
   const rested = useRested(keys.join(" "));
-  const url = useTextureUrl(rested ? keys : []);
-  const firstFailed = useTextureFailed(keys[0] ?? "");
-  const lastFailed = useTextureFailed(keys[keys.length - 1] ?? "");
-  if (keys.length === 0 || (rested && url === undefined && firstFailed && lastFailed)) {
+  const at = useFirstMakeable(keys);
+  const url = useTextureUrl(rested && at >= 0 ? [keys[at]] : []);
+  const landed = rested && at >= 0 && url !== undefined ? { ...pictures[at], url } : null;
+  const [last, setLast] = useState(landed);
+  if (landed !== null && (landed.url !== last?.url || landed.ring !== last.ring)) setLast(landed);
+  // The next choice's picture doesn't follow one that has none.
+  if (at < 0 && last !== null) setLast(null);
+  if (at < 0) {
     return (
       <div className={`${className} none`}>
         <span className="muted">{t("entity.look.no_picture")}</span>
       </div>
     );
   }
-  const shown = rested && url !== undefined;
+  const shown = landed ?? last;
+  if (shown === null) return <div className={className} />;
   return (
-    <div className={className}>
-      {shown && ring && <HalfRing far />}
-      {shown && <img src={url} alt={alt} />}
-      {shown && ring && <HalfRing />}
+    <div className={shown.framed ? `${className} framed` : className}>
+      {shown.ring && <HalfRing far />}
+      <img src={shown.url} alt={alt} />
+      {shown.ring && <HalfRing />}
     </div>
   );
 }
@@ -100,16 +110,14 @@ export function LookResult({
   const view = useGameDataStore((s) => s.planetClasses.get(planet.class));
   const names = useGameDataStore((s) => s.names);
   const find = valueOf(useShownRegistry("planetLandscapes", false));
-  const { keys, framed, ring } = planetPicture(planet, view, value);
   const className = bodyClassName(planet.class, names);
   const { art } = landscapeRow(find, planet.class, className, value.landscape);
   return (
     <div className="look-result">
       <Picture
-        keys={keys}
-        className={framed ? "look-planet framed" : "look-planet"}
+        pictures={planetPictures(planet, view, value)}
+        className="look-planet"
         alt={t("entity.look.in_system_view")}
-        ring={ring}
       />
       <div className="look-under">
         <span className="muted">{t("entity.look.in_system_view")}</span>
@@ -127,7 +135,7 @@ export function LookResult({
       {parts.landscape && (
         <>
           <Picture
-            keys={[landscapePicture(art)]}
+            pictures={[landscapePicture(art)]}
             className="look-landscape"
             alt={t("entity.look.on_planet_screen")}
           />

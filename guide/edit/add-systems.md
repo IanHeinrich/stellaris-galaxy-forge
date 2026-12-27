@@ -10,19 +10,14 @@ different choices in a save and in a scenario.
 
 ## Add a system to a save <Badge type="tip" text="Save" />
 
-Right-click empty space and select "Add system here", then "Random, as in
-the game" or a star. Hover an entry to see its star, planets, belts and
-notable bodies.
+Right-click empty space and select "Add system here", then "Random system"
+or a star. Hover an entry to see its star, planets, belts and notable
+bodies.
 
-Random can roll a binary or trinary too, about as often as the game
-does.
+A random system has the same odds as the game, so it can be a binary or
+trinary too.
 
-The menu lists the game's regular stars. More stars… opens a list of every
-star, with binaries, trinaries and the stars your mods add. Search it, or
-pick a group on the left. The panel on the right says what the system will
-have.
-
-![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multi-star system and Special…](../images/edit/add-system-menu.png)
+![The right-click menu on empty space, with Add system here open on Random system, the common stars, More systems…, Special systems… and Build a multi-star system…](../images/edit/add-system-menu.png)
 
 The spot can be as close to a neighbour as you like, but not on the very
 same point. A small dashed ring marks where the system will go.
@@ -30,26 +25,49 @@ same point. A small dashed ring marks where the system will go.
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
 
+### Preview a new system
+
+The menu lists the game's common stars. "More systems…" opens the "Add a
+system" window. It has every star, the binaries and trinaries, the stars
+your mods add and the [special systems](#add-a-special-system).
+
+![The Add a system window, with its groups, a list of systems, and the picture and facts of the highlighted one](../images/edit/special-picker.png)
+
+1. Pick a group on the left, or search by star, name, planet or what a
+   system comes with.
+2. Click a row to see its system. The large picture shows the system you
+   will get. The small one shows where it goes on the galaxy map.
+3. Press Shuffle to roll the system again, as often as you like.
+4. Press Place or <kbd>Enter</kbd>, or double-click the row.
+
+"Join to nearby systems" connects the new system to its neighbours. The
+small map shows the lanes it would get. The window remembers your choice,
+and the group you were in.
+
+Press <kbd>Ctrl</kbd>+<kbd>D</kbd> or the star on a row to pin it. Pinned
+and Recent then have groups of their own.
+
 ### Stars from mods
 
-More stars… includes modded stars, even ones a mod places only
-through its own events, such as Gigastructures' class O star, quasar
-and Birch core. Picking one rolls one of the mod's systems for that
-star. Random never gives one.
+The window includes modded stars, even ones a mod places only through its
+own events, such as Gigastructures' class O star, quasar and Birch core.
+Picking one rolls one of the mod's systems for that star. A random system
+never has one.
 
 ## Add a binary, trinary or four star system <Badge type="tip" text="Save" />
 
-Right-click empty space and select "Add system here", then "Multi-star
-system". Random binary and Random trinary roll one as the game would,
-from the game's own pairs and trios of stars.
+In the "Add a system" window, Random binary is first under "Two stars" and
+Random trinary under "Three stars". They roll one of the game's own pairs
+and trios of stars, with the game's odds.
 
-A mod can add ordinary systems of four stars, as Real Space does. The menu
-then has Random quaternary too, and the builder has a four-star
+A mod can add ordinary systems of four stars, as Real Space does. "Four
+stars" then has Random quaternary, and the builder has a four-star
 arrangement. The base game's one four-star system, Stewart's Resolve, is
-under [Special…](#add-a-special-system).
+a [special system](#add-a-special-system).
 
-To choose the stars yourself, select "Build one…". A window with all
-the choices opens over the map.
+To choose the stars yourself, right-click empty space and select "Add
+system here", then "Build a multi-star system…". The same button is under
+the groups of the "Add a system" window.
 
 ![The binary and trinary builder, with Two distant companions chosen, three star slots, the preview of where each star goes and the map icon the system will show](../images/edit/star-builder.png)
 
@@ -72,52 +90,43 @@ the system. The picker chooses a class that fits your stars, and you can
 pick another. Stellaris shows that class's icon on its galaxy map and
 gives the system that class's effects, such as a pulsar's on shields.
 
-"Join to nearby systems" connects the new system to its neighbours, as
-in the Special list.
+"Join to nearby systems" connects the new system to its neighbours.
 
 ## Add a special system <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
 Right-click empty space in a save and select "Add system here", then
-"Special…". A list of the game's special systems opens beside the spot,
-with the map left in view. Type in the search field to find one by name.
+"Special systems…". The "Add a system" window opens at the game's special
+systems.
 
-![The Special picker beside the right-clicked spot, with its groups, Seddom highlighted, and its detail pane listing what Seddom comes with and without](../images/edit/special-picker.png)
+They have these groups:
 
-The list has these groups:
-
-- Pinned and Recent. Press <kbd>Ctrl</kbd>+<kbd>D</kbd> or the star on a
-  row to pin it.
+- Unique, such as Zevox, Sol and Alpha Centauri.
 - Clusters, such as Sol and its neighbours or the Junk Ratlings, which
-  the game places as a group. Each row shows how many members it has.
-- Unique systems, such as Zevox, Sol and Alpha Centauri.
-- Other special systems, such as Trappist.
+  the game places as a group.
+- Ruined megastructures, such as a system with a ruined Dyson Sphere or
+  ring world.
+- Other, such as Trappist.
 - One group for each mod that adds special systems.
 
-Some rows show a mark:
+Some rows have a tag:
 
-- A warning mark means the galaxy already has that system and the game
-  normally places only one. You can still add another.
-- A DLC tag names the DLC the system belongs to.
+- "In this galaxy" means the galaxy already has that system, or that
+  another system there already has its events. You can still add another.
+- "DLC" is for a system that belongs to a DLC. Hover it to see which.
 - A lock means the save doesn't have the DLC the system belongs to. You
   can still add the system, but its events won't run.
 
-The pane on the right shows the highlighted system's star, planets,
-belts and notable bodies. Press Place or <kbd>Enter</kbd>, or
-double-click a row, to add it at the spot. Place is greyed out only when
-the spot can't take a system, and the pane says why.
+Place is greyed out only when the spot can't take a system, and the pane
+on the right says why.
 
 A cluster places all its members, joined to each other, as one edit,
-with its first member at the spot. The map shows where each one would
-go, and the pane lists them. The other members keep 10 units from every
-system where there is room, and as far as they can where there isn't.
-Press Shuffle to roll their places again.
-A member that can't go where it was rolled shows red and the pane says
-why. Place stays greyed out until a shuffle or another spot works.
-
-"Join to nearby systems" connects what you place to its neighbours, as
-a shape's New and nearby option does. The map shows these connections
-before you place. Untick it to place it unconnected to the rest of the
-galaxy. The picker remembers your choice.
+with its first member at the spot. The large picture shows that first
+system. The small map shows where each one would go, and the pane lists
+them. The other members keep 10 units from every system where there is
+room, and as far as they can where there isn't. Press Shuffle to roll
+their places again. When a member can't go where it was rolled, the pane
+says why, and Place stays greyed out until a shuffle or another spot
+works.
 
 A cluster's first system is also in the list on its own. If you add it
 alone, its events look for the rest of its cluster, which isn't there.
@@ -129,7 +138,7 @@ without". A system built round a ruined megastructure, such as a ruined
 Dyson Sphere or ring world, comes with its ruins too.
 
 To add the system without any of these, untick "Add its anomalies, dig
-sites and megastructures". The picker remembers your choice.
+sites and megastructures". The window remembers your choice.
 
 Some of what the game gives a special system is missing:
 
@@ -142,13 +151,13 @@ Some of what the game gives a special system is missing:
 - Planets the game's script spawns there, such as Seddom's
   Huanghun. The pane lists these as "some of its planets".
 
-If the galaxy already has the system, the game's events about it stay
-with the one that is there. The pane says so.
+If the galaxy already has a system with the same events, they stay with
+that one. The pane says which it is, where it can tell.
 
-In a scenario, right-click empty space and select "New special
-system…". The same picker opens, with the clusters too. The game builds
-each system from its initializer when the galaxy is made, so there is
-no option to leave anything out and no "Comes with" or "Comes without"
+In a scenario, right-click empty space and select "Special systems…". The
+same window opens with the special systems and clusters. The game builds
+each system from its initializer when the galaxy is made, so the picture
+is an example of what you may get. For the same reason there is no option to leave anything out and no "Comes with" or "Comes without"
 list. A DLC shows as a tag only: the game you start decides. The game
 also names the systems, so the pane lists a cluster's systems by their
 initializers.
@@ -208,8 +217,9 @@ picks one when the game starts.
 
 ## Add a system to a scenario <Badge type="info" text="Scenario" />
 
-Right-click empty space to add a system. "New system from…" adds one
-that spawns from the [initializer](../scenario/initializers.md) you pick.
+Right-click empty space to add a system. "Random system" adds one the game
+picks when it starts. "New system from…" adds one that spawns from the
+[initializer](../scenario/initializers.md) you pick.
 To add many at once, use the [Paint systems brush](brushes.md#paint-and-erase-systems).
 
 ## Delete systems

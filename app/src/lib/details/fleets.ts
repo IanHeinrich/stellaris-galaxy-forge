@@ -1,5 +1,7 @@
 /** The fleets present: how they group by owner, their power and icon, and their owners' flags. */
 import type { CountryNode } from "../../generated/CountryNode";
+import type { EntityView } from "../../generated/EntityView";
+import type { Fact } from "../../generated/Fact";
 import type { FleetSummary } from "../../generated/FleetSummary";
 import type { ShipRole } from "../../generated/ShipRole";
 import type { ShipSizeView } from "../../generated/ShipSizeView";
@@ -102,6 +104,17 @@ export function systemOfFleet(
 ): number | null {
   const found = listing(details, "fleets_present", id);
   return found !== null && standsAlone(found.entry) ? found.system : null;
+}
+
+/** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
+export const FLEET_SYSTEM_FACT = "movement_manager/coordinate/origin";
+
+/**
+ * Where the core says the fleet `view` reads is: the fact's link is its system, or null in
+ * hyperspace. Undefined for a station but a guardian that is one.
+ */
+export function fleetPlace(view: Pick<EntityView, "overview">): Fact | undefined {
+  return view.overview.find((f) => f.path?.join("/") === FLEET_SYSTEM_FACT);
 }
 
 /** What a guardian and a monster are called, on their pages and wherever one is named. */

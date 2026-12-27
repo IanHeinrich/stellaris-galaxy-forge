@@ -554,13 +554,14 @@ describe("the shape options on a save", () => {
     const html = options();
     const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
     expect([...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1])).toEqual([
-      "Random, as in the game",
+      "Random stars",
       "A mix",
       "G · yellow",
       "M · red dwarf",
       "Pulsar",
     ]);
     expect(row).toContain('<option value="random" selected="">');
+    expect(html).toContain("Same odds as the game");
     expect(html).not.toMatch(/\/>Pulsar/);
 
     useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
@@ -602,7 +603,7 @@ describe("the shape options on a save", () => {
       return [...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1]);
     };
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
-    const regular = ["Random, as in the game", "A mix", "G · yellow", "M · red dwarf", "Pulsar"];
+    const regular = ["Random stars", "A mix", "G · yellow", "M · red dwarf", "Pulsar"];
     expect(listed(options())).toEqual([...regular, "More stars… (2)"]);
 
     useToolStore.setState({
@@ -614,6 +615,7 @@ describe("the shape options on a save", () => {
       pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: ["sc_o"] } }),
     });
     const mix = options();
+    expect(mix).not.toContain("Same odds as the game");
     expect(mix).not.toMatch(/\/>O · blue/);
     expect(mix).toMatch(/<button[^>]*>More stars… \(1 ticked\)<\/button>/);
 

@@ -1,3 +1,4 @@
+import { kindAndId } from "../../../lib/names";
 import type { MegastructureSummary } from "../../../generated/MegastructureSummary";
 import { t } from "../../../lib/i18n";
 import { siteName } from "../../../lib/details/labels";
@@ -48,7 +49,7 @@ function slotLines(
 ): MapTooltipLine[] {
   switch (kind) {
     case "guardians":
-      return s.guardians?.fleets.map((f) => ctx.templateName(f)) ?? [];
+      return s.guardians?.fleets.map((f) => ctx.templateName(f, kindAndId("fleet", f.id))) ?? [];
     case "megastructures":
       return megastructureLines(ctx, s.megastructures);
     case "bypass":
@@ -76,7 +77,7 @@ function megastructureLines(
 function siteLines(ctx: PlanetLineContext, s: NameIconSubject): MapTooltipLine[] {
   return s.sites.map((site) => {
     const planet = s.planets.find((p) => p.id === site.planet);
-    const value = planet ? ctx.templateName(planet) : "";
+    const value = planet ? ctx.templateName(planet, kindAndId("planet", planet.id)) : "";
     return s.sites.length > 1 ? { label: siteName(site.kind, ctx.names), value } : value;
   });
 }

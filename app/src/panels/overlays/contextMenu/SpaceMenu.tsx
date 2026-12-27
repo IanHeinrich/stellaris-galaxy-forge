@@ -1,3 +1,4 @@
+import { SPECIAL_GROUP } from "../../../lib/addSystemRows";
 import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
 import { feZoneRefusalAt } from "../../../lib/scenario/feZone";
 import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
@@ -13,10 +14,10 @@ import {
   spawnWeightFor,
   useInitializerBrowserStore,
 } from "../../../store/pickers/initializerBrowserStore";
-import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
+import type { ContextTarget } from "../../../store/mapChromeStore";
 import { addMarauderClanAt } from "../../../store/editor/marauderEdits";
 import { addNebulaAt } from "../../../store/editor/nebulaEdits";
-import { useSpecialPickerStore } from "../../../store/pickers/specialPickerStore";
+import { useAddSystemStore } from "../../../store/pickers/addSystemStore";
 import { addSystemAt } from "../../../store/editor/systemAddEdits";
 import { createSystemFrom, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { focusNebulaRadius } from "../../nebula";
@@ -44,8 +45,7 @@ export function SpaceMenu({
   const [anchorName] = useSystemNames(anchor ? [anchor.id] : NO_SYSTEMS);
   const gameData = useGameDataStore((s) => s.status === "ready");
   const defaultKey = useInitializerBrowserStore((s) => s.defaultKey);
-  const menu = useMapChromeStore((s) => s.contextMenu);
-  const openSpecial = useSpecialPickerStore((s) => s.openAt);
+  const openWindow = useAddSystemStore((s) => s.openAt);
   useInitializerBrowserStore((s) => s.recent);
 
   if (!canCreate && !canNebulae && !canAdd) return null;
@@ -62,10 +62,11 @@ export function SpaceMenu({
           <MenuItem
             key={row.label}
             className="menu-item"
+            hint={row.key === null ? row.detail : undefined}
             run={() => addSystemAt(target.x, target.y, row.key, spawnWeightFor(row.key))}
           >
             {row.label}
-            <span className="count">{row.detail}</span>
+            {row.key !== null && <span className="count">{row.detail}</span>}
           </MenuItem>
         ))}
       {canCreate && (
@@ -78,16 +79,14 @@ export function SpaceMenu({
           {t("overlays.menu.new_system_from")}
         </MenuItem>
       )}
-      {canCreate && menu && (
+      {canCreate && (
         <MenuItem
           className="menu-item"
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
-          run={() =>
-            openSpecial({ x: target.x, y: target.y }, { x: menu.x, y: menu.y }, menu.perUnit)
-          }
+          run={() => openWindow({ x: target.x, y: target.y }, SPECIAL_GROUP)}
         >
-          {t("overlays.menu.new_special_system")}
+          {t("overlays.menu.special")}
         </MenuItem>
       )}
       {canNebulae && (

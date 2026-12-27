@@ -8,7 +8,7 @@ import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, prefField } from "../app/prefs";
-import { useSpecialPickerStore } from "./specialPickerStore";
+import { useAddSystemStore } from "./addSystemStore";
 import { addBuiltSystemAt } from "../editor/systemAddEdits";
 
 /** The arrangement and stars the builder was left with. */
@@ -189,7 +189,7 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
       if (point === null || arrangement === null || slots.length !== arrangement.stars) {
         return false;
       }
-      const join = useSpecialPickerStore.getState().join;
+      const join = useAddSystemStore.getState().join;
       const added = await addBuiltSystemAt(
         point.x,
         point.y,

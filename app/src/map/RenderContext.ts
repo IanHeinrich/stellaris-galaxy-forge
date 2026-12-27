@@ -31,19 +31,12 @@ import {
   type Ownership,
 } from "../lib/empires/ownership";
 import { NO_PRECURSORS, type PrecursorRegions } from "../lib/empires/precursors";
-import {
-  displayNameIn,
-  nodeNameIn,
-  stripped,
-  templateKey,
-  templateNameIn,
-  type Names,
-} from "../lib/names";
+import { displayNameIn, nodeNameIn, stripped, templateNameIn, type Names } from "../lib/names";
 import { shownBypasses } from "../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../store/detailsStore";
 import { getPaintLayer, useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
-import { hasGameData, useGameDataStore } from "../store/gameDataStore";
+import { useGameDataStore } from "../store/gameDataStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
 import { mapDetails, mapInputs, mapOwnership, mapPrecursors } from "../store/preparedMap";
 import { SpatialGrid } from "../lib/spatialGrid";
@@ -104,7 +97,10 @@ export interface RenderContext {
   /** A system's or nebula's name, ready to draw. */
   readonly nodeName: (name: NameTemplate) => string;
   /** An entity's templated name, ready to draw; asks the backend for one it has not got. */
-  readonly templateName: (named: { name: NameTemplate; name_key: string }) => string;
+  readonly templateName: (
+    named: { name: NameTemplate; name_key: string },
+    otherwise?: string,
+  ) => string;
   readonly names: ReadonlyMap<string, string>;
   readonly starClasses: ReadonlyMap<string, StarClassView>;
   readonly mapColors: ReadonlyMap<string, MapColor>;
@@ -313,11 +309,6 @@ export function renderContext(): RenderContext {
   const details = useDetailsStore.getState();
   const chrome = useMapChromeStore.getState();
   const names: Names = data.names;
-  const resolve = (t: NameTemplate): string | undefined => {
-    const text = names.get(templateKey(t));
-    if (text === undefined) data.requestName(t);
-    return text;
-  };
   const ready = data.status === "ready";
   const session = useFileSessionStore.getState();
   const { kind } = session;
@@ -350,8 +341,8 @@ export function renderContext(): RenderContext {
     countryName: galaxy.countryName,
     displayName: (key: string) => displayNameIn(names, key),
     nodeName: (name: NameTemplate) => nodeNameIn(names, name),
-    templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, hasGameData(data), resolve, named),
+    templateName: (named: { name: NameTemplate; name_key: string }, otherwise?: string) =>
+      templateNameIn(data, named, otherwise),
     names,
     starClasses: data.starClasses,
     mapColors: data.mapColors,

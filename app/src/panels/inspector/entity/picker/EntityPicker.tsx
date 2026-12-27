@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type {
   ChipItem,
   PickerSection,
@@ -7,6 +7,7 @@ import type {
 } from "../../../../lib/details/picker";
 import type { MessageKey } from "../../../../lib/i18n";
 import type { Read } from "../../../../lib/read";
+import { focusBack } from "../../../dialogs/focusBack";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -92,9 +93,11 @@ export interface PickerRead {
 function PickerOpen<R, C extends string, T, G extends PickTarget>({
   kind,
   target,
+  onLeave,
 }: {
   kind: PickerKind<R, C, T, G>;
   target: G;
+  onLeave: () => void;
 }) {
   const { chips, sections, controls, notice } = usePickerKind(kind, target);
   return (
@@ -105,6 +108,7 @@ function PickerOpen<R, C extends string, T, G extends PickTarget>({
       idPrefix={kind.idPrefix(target)}
       controls={controls}
       notice={notice}
+      onLeave={onLeave}
     />
   );
 }
@@ -123,7 +127,8 @@ function WindowTarget<C extends string, T, G extends PickTarget>({
 
 /**
  * A picker's button, which opens the kind's window over the map, or its menu in place of the button.
- * The window is drawn by `pickerWindows.tsx`, and lists for `target` as the page last read it.
+ * The window is drawn by `pickerWindows.tsx`, and lists for `target` as the page last read it. The
+ * button has the focus again once a menu is left.
  */
 export function EntityPicker<R, C extends string, T, G extends PickTarget = PickerTarget>({
   kind,
@@ -134,10 +139,26 @@ export function EntityPicker<R, C extends string, T, G extends PickTarget = Pick
 }) {
   const { store } = kind;
   const open = store((s) => s.target?.key === target.key);
-  if (open && kind.window === undefined) return <PickerOpen kind={kind} target={target} />;
+  const button = useRef<HTMLButtonElement>(null);
+  const left = useRef(false);
+  useEffect(() => {
+    if (open || !left.current) return;
+    left.current = false;
+    if (document.activeElement === document.body) focusBack(button.current);
+  }, [open]);
+  if (open && kind.window === undefined) {
+    const onLeave = () => {
+      left.current = true;
+    };
+    return <PickerOpen kind={kind} target={target} onLeave={onLeave} />;
+  }
   return (
     <>
-      <PickerOpener words={kind.words.opener} onOpen={() => void store.getState().open(target)} />
+      <PickerOpener
+        words={kind.words.opener}
+        button={button}
+        onOpen={() => void store.getState().open(target)}
+      />
       {open && <WindowTarget store={store} target={target} />}
     </>
   );

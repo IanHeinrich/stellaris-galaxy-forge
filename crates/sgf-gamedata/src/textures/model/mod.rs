@@ -20,6 +20,7 @@ use image::RgbaImage;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::layers::is_clear;
 use super::{Input, TextureError, encode_png};
 use crate::GameData;
 use crate::install::layers::Layout;
@@ -419,6 +420,8 @@ impl ModelJob {
         Ok(ModelBounds { min, max })
     }
 
+    /// The sprite and where it goes. One with nothing in it, as a model that is all planet leaves,
+    /// is a failed bake, so what asked for it draws something else.
     fn bake(&self) -> Result<(RgbaImage, ModelPlacement), TextureError> {
         let loaded = self.load()?;
         let natural = raster::long_side(loaded.iter().flat_map(Loaded::positions), self.tilt);
@@ -474,6 +477,7 @@ impl ModelJob {
             })
             .collect();
         raster::render(&surfaces, long_side, self.tilt)
+            .filter(|(image, _)| !is_clear(image))
             .ok_or_else(|| TextureError::EmptyModel(self.entity.clone()))
     }
 

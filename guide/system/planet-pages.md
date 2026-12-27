@@ -97,6 +97,8 @@ back. The colony stays.
 - The colony keeps the districts that fit the new class. The others are
   removed with their buildings. A line under the field says how many
   before you pick.
+- A colony that loses all its districts also loses its defence armies
+  when the next month starts.
 - A Synaptic Lathe looks like one built in the game. A Lathe changed to
   a habitat takes the look of its owner's habitats. It is a plain station
   if it has no owner, or if the game has no habitat in that empire's

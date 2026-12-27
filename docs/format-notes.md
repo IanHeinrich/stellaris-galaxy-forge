@@ -825,6 +825,11 @@ for planets or deposits.
     to 10 and its nexus to level 1, which the editor leaves alone.
   - A ring segment made a shattered ring keeps no district either way, and
     the game builds none. It had no housing a month on, and no jobs.
+  - A colony left with no district and no building loses its defence armies,
+    which come from its guard jobs. After `change_pc` in a running game the
+    pops keep those jobs until the next month turn, and the armies went at
+    the second. Loading a save clears the jobs, so there they went at the
+    first, both in the game's own save and in an edited one.
   - The old district's `conversion_ratio`, 1 where it has none, multiplies
     the level of the new one. The result is the nearest whole level, a half
     going up, and never less than 1. With `change_pc = pc_ark` and

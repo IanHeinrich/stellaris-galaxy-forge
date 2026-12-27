@@ -1,5 +1,5 @@
 import { standsAlone } from "../../../lib/details/fleets";
-import { templateName } from "../../../lib/names";
+import { entityName } from "../../../lib/names";
 import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
@@ -32,7 +32,7 @@ export function FleetMenu({
     s.details.get(system)?.fleets_present.find((f) => f.id === id),
   );
   const editable = useCanEdit("edit_fleets") && fleet !== undefined && standsAlone(fleet);
-  const name = fleet === undefined ? undefined : templateName(fleet);
+  const name = fleet === undefined ? undefined : entityName("fleet", fleet);
   const show = (open: typeof openFromMap) => {
     if (name === undefined) return;
     if (inScene) useSceneStore.getState().clearBodies();

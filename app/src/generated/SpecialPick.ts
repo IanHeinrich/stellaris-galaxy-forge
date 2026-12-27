@@ -8,6 +8,10 @@ import type { SpecialLayout } from "./SpecialLayout";
  */
 export type SpecialPick = { layout: SpecialLayout, summary: PickSummary, 
 /**
+ * Another seed gives another name, body, place, size or ring, its deposits aside.
+ */
+varies: boolean, 
+/**
  * Its layout with each range at its middle, as the builder draws an arrangement.
  */
 diagram?: LayoutDiagram, };

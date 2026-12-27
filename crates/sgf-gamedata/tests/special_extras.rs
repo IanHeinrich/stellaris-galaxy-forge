@@ -8,7 +8,7 @@ use crate::common;
 use sgf_core::ops::{EventTargetOf, Op};
 use sgf_core::session::Session;
 use sgf_gamedata::generate::body_effects::LeftOut;
-use sgf_gamedata::generate::summary::{Planting, PlantingKind, layout_summary};
+use sgf_gamedata::generate::summary::{Planting, PlantingKind, StoryKept, layout_summary};
 use sgf_gamedata::generate::{SystemAsk, special_op, systems_op};
 
 use common::generate::FILES;
@@ -148,7 +148,7 @@ fn the_card_says_what_each_comes_with_and_without() {
         [LeftOut::SpawnedPlanets, LeftOut::AmbientObjects],
         "Huanghun is spawned by the system's script"
     );
-    assert!(!seddom.story_kept_by_existing);
+    assert_eq!(seddom.story_kept, None);
 
     let tiyun_ort = layout_summary(gd, TIYUN_ORT, &session).expect("Tiyun Ort's card");
     assert_eq!(
@@ -162,8 +162,9 @@ fn the_card_says_what_each_comes_with_and_without() {
         tiyun_ort.comes_without,
         [LeftOut::Fleets, LeftOut::AmbientObjects]
     );
-    assert!(
-        tiyun_ort.story_kept_by_existing,
+    assert_eq!(
+        tiyun_ort.story_kept,
+        Some(StoryKept { system: Some(46) }),
         "the sample's own Tiyun Ort holds {GRAVEYARD}"
     );
 }

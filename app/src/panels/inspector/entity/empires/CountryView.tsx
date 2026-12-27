@@ -2,7 +2,7 @@ import { FlagsBlock } from "../../flags/FlagsBlock";
 import type { CountryNode } from "../../../../generated/CountryNode";
 import { empireFlagKey } from "../../../../lib/details/fleets";
 import { governmentLabel } from "../../../../lib/empires/government";
-import { readableKey, templateName } from "../../../../lib/names";
+import { readableKey, entityName } from "../../../../lib/names";
 import { valueOf } from "../../../../lib/read";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -137,7 +137,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
           ),
           foot: <EditLook />,
         }}
-        name={templateName(country)}
+        name={entityName("country", country)}
         sub={<Facts country={country} />}
       />
       <LookFields country={country} />

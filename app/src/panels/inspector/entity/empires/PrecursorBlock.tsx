@@ -243,9 +243,6 @@ function PrecursorFields({
             )}
           </Fragment>
         ))}
-        {held?.length === 0 && (
-          <div className="edit-wide precursor-held-row muted">{t(NO_PRECURSOR_LABEL)}</div>
-        )}
         <EditRow label={t("entity.precursor.add")}>
           <PickerField
             label={t("entity.precursor.add_label")}

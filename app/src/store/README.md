@@ -105,7 +105,7 @@ the window is drawn from which slice.
   picker does. A picker over a registry read with the game data gives
   `pickerSlice` the registry, and lists it again when it lands.
 - `pickers/browseSlice.ts` is what every large browse dialog keeps, for
-  `pickers/initializerBrowserStore.ts`, `pickers/specialPickerStore.ts` and
+  `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
   `pickers/starPickerStore.ts`. `pickers/starBuilderStore.ts` keeps the stars of
   a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
   would take.

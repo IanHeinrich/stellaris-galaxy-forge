@@ -1,7 +1,7 @@
 import type { CountryNode } from "../generated/CountryNode";
 import * as rows from "../lib/browserRows";
 import { damagedName } from "../lib/issues";
-import { templateName } from "../lib/names";
+import { entityName } from "../lib/names";
 import {
   centralOwnedSystems,
   missingName,
@@ -22,7 +22,7 @@ export type { EmpireRow, PointGroup, PointRow } from "../lib/browserRows";
 export function rowLookups(systems: Systems, names: ReadonlyMap<string, string>): rows.RowLookups {
   let central: Map<number, number> | null = null;
   return {
-    countryName: templateName,
+    countryName: (country) => entityName("country", country),
     systemName: (id) => systemNameOf(systems, names, id),
     centralSystem: (ownerId) => {
       central ??= centralOwnedSystems(systems);
@@ -76,7 +76,7 @@ export function useSystemNames(ids: readonly number[]): string[] {
 /** Country `id`'s name among `countries`, or its id for one they don't have. */
 export function countryNameIn(countries: ReadonlyMap<number, CountryNode>, id: number): string {
   const country = countries.get(id);
-  return country ? templateName(country) : missingName("country", id);
+  return country ? entityName("country", country) : missingName("country", id);
 }
 
 /** A country's name, re-rendered when the countries behind it change; `null` for no country. */
@@ -90,7 +90,7 @@ export function useCountryLabel(id: number): string {
   const country = useGalaxyStore((s) => s.countries.get(id));
   const damaged = useIssuesStore((s) => damagedName(s.issues, "country", id));
   const t = useT();
-  if (country !== undefined) return templateName(country);
+  if (country !== undefined) return entityName("country", country);
   return damaged ?? t("core.entity_hash.country", { id: String(id) });
 }
 

@@ -12,8 +12,8 @@ beforeEach(() => {
   resetStores();
   useDetailsStore.setState({
     resourceIcons: new Map([
-      ["energy", "GFX_energy"],
-      ["minerals", "GFX_minerals"],
+      ["energy", "sprite:GFX_energy"],
+      ["minerals", "sprite:GFX_minerals"],
     ]),
   });
 });

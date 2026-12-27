@@ -1,6 +1,6 @@
 import type { CountryNode } from "../../../../generated/CountryNode";
 import { AGES_NEED_GAME_DATA } from "../../../../lib/empires/preFtl";
-import { readableKey, templateName } from "../../../../lib/names";
+import { readableKey, entityName } from "../../../../lib/names";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
@@ -54,7 +54,7 @@ export function PreFtlBlock({ country }: { country: CountryNode }) {
             kind: "civilisation",
             system: country.capital_system,
             country: country.id,
-            name: templateName(country),
+            name: entityName("country", country),
           }}
         />
       )}

@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -34,12 +33,10 @@ function submitForm(root: HTMLElement): void {
  * a held key's repeats, which began before it opened. A dialog that opens without the player
  * asking, such as Update, has no form, so a key meant for the screen under it takes no action.
  * `onKeyDown` takes every other key pressed in it, and Enter on the dialog itself in place of the form.
- * With `onDismiss` it sits on a scrim that answers a press on the backdrop; without one, `style`
- * can place it.
+ * With `onDismiss` it sits on a scrim that answers a press on the backdrop.
  */
 export function Dialog({
   className,
-  style,
   scrim = "launch",
   label,
   onClose,
@@ -48,7 +45,6 @@ export function Dialog({
   children,
 }: {
   className?: string;
-  style?: CSSProperties;
   scrim?: string;
   label: string;
   onClose: () => void;
@@ -100,7 +96,6 @@ export function Dialog({
     <div
       ref={ref}
       className={className}
-      style={style}
       role="dialog"
       aria-modal="true"
       aria-label={label}

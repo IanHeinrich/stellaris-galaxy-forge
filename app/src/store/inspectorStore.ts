@@ -455,6 +455,8 @@ export interface InspectorState {
   /** Never empty; `stack[0]` is what the map selection decided, the rest are drill-downs. */
   stack: Entry[];
   tab: InspectorTab;
+  /** The tab each page was on as another was last opened over it, by page, which Back returns to. */
+  leftOn: Readonly<Record<string, InspectorTab>>;
   /** Sections the user has opened or closed by hand, by key; the rest use their own default. */
   sections: Record<string, boolean>;
   /**
@@ -474,6 +476,8 @@ export interface InspectorState {
   classPicks: Record<string, string>;
   /** Follows the map selection: a different entity restarts the stack, the same one leaves it alone. */
   setRoot(entry: Entry): void;
+  /** Puts `entry` under the pages over the root, for what they show has moved there. */
+  moveRoot(entry: Entry): void;
   /**
    * Follows an edit that renumbered systems: every page on a moved system names its new id, and
    * a page on a removed one, or on a body it held, closes with everything opened from it.
@@ -621,6 +625,16 @@ function goTo(stack: Entry[], tab: InspectorTab): Pick<InspectorState, "stack" |
   return { stack, tab: tabFor(stack[stack.length - 1].ref, tab), reveal: null };
 }
 
+/** Keeps the tab of the page on top as another opens over it. */
+function leaving({ stack, tab, leftOn }: InspectorState): Pick<InspectorState, "leftOn"> {
+  return { leftOn: { ...leftOn, [refKey(stack[stack.length - 1].ref)]: tab } };
+}
+
+/** The inspector gone back to `stack`, on the tab its top page was left on. */
+function backOn({ tab, leftOn }: InspectorState, stack: Entry[]): ReturnType<typeof goTo> {
+  return goTo(stack, leftOn[refKey(stack[stack.length - 1].ref)] ?? tab);
+}
+
 /** `sections` with `key` open, saved where it was not. */
 function opened(sections: Record<string, boolean>, key: string): Record<string, boolean> {
   if (sections[key] === false) return sections;
@@ -632,6 +646,7 @@ function opened(sections: Record<string, boolean>, key: string): Record<string, 
 export const useInspectorStore = create<InspectorState>((set, get) => ({
   stack: [GALAXY_ENTRY],
   tab: "overview",
+  leftOn: {},
   sections: SECTIONS.read(),
   groups: {},
   reveal: null,
@@ -644,6 +659,10 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       return;
     }
     set(goTo([entry], tab));
+  },
+
+  moveRoot(entry) {
+    set({ stack: [entry, ...get().stack.slice(1)] });
   },
 
   renumber(pairs) {
@@ -666,7 +685,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const top = stack[stack.length - 1];
     if (refKey(top.ref) === refKey(entry.ref)) return;
-    set(goTo([...stack, entry], tab));
+    set({ ...goTo([...stack, entry], tab), ...leaving(get()) });
   },
 
   step(entry) {
@@ -680,7 +699,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const from = useLayoutStore.getState().tab;
     const page = from === "inspector" ? entry : { ...entry, from };
     const stack = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, page];
-    set({ stack, tab: tabsFor(entry.ref)[0], reveal: null });
+    set({ stack, tab: tabsFor(entry.ref)[0], reveal: null, ...leaving(get()) });
     useLayoutStore.getState().showInspector();
   },
 
@@ -688,7 +707,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const root = stack[0];
     const next = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, entry];
-    set(goTo(next, tab));
+    set({ ...goTo(next, tab), ...leaving(get()) });
     useLayoutStore.getState().revealInspector();
   },
 
@@ -733,16 +752,16 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
   },
 
   dropPages(gone, root = GALAXY_ENTRY) {
-    const { stack, tab } = get();
+    const { stack } = get();
     const next = stackWithout(stack, (ref) => kindOf(ref).closes.gone(ref, gone), root);
-    if (next !== stack) set(goTo(next, tab));
+    if (next !== stack) set(backOn(get(), next));
   },
 
   closePages(refs) {
-    const { stack, tab } = get();
+    const { stack } = get();
     const keys = new Set(refs.map(refKey));
     const next = stackWithout(stack, (ref) => keys.has(refKey(ref)), GALAXY_ENTRY);
-    if (next !== stack) set(goTo(next, tab));
+    if (next !== stack) set(backOn(get(), next));
   },
 
   home() {
@@ -771,10 +790,13 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
   },
 
   popTo(depth) {
-    const { stack, tab } = get();
+    const { stack } = get();
     if (depth < 0) return;
-    if (depth < stack.length - 1) set(goTo(stack.slice(0, depth + 1), tab));
-    else get().revealed();
+    if (depth >= stack.length - 1) {
+      get().revealed();
+      return;
+    }
+    set(backOn(get(), stack.slice(0, depth + 1)));
   },
 
   setTab(tab) {

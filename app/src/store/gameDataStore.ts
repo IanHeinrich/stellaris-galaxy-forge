@@ -192,7 +192,10 @@ const UNLOADED = {
 };
 
 /** Whether there is game data to answer from: loaded, or loaded before and being read again. */
-export function hasGameData({ status, summary }: GameDataState): boolean {
+export function hasGameData({
+  status,
+  summary,
+}: Pick<GameDataState, "status" | "summary">): boolean {
   return status === "ready" || (status === "loading" && summary !== null);
 }
 

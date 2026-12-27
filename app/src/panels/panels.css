@@ -54,6 +54,7 @@
   display: block;
   width: 64px;
   height: 32px;
+  object-fit: cover;
 }
 
 .icon-picker-option .icon-picker-icon:has(.pl-landscape) {
@@ -356,11 +357,19 @@
   gap: 6px;
 }
 
-/* Amounts by the game's own names, two side by side where there is room: the names take what the
-   fields leave, and are cut short. */
+/* Amounts by the game's own names: the names take what the fields leave, and are cut short. */
 .edit-grid.amounts {
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr) 62px);
+  grid-template-columns: minmax(0, 1fr) 62px;
   gap: 4px 6px;
+}
+
+.edit-grid.amounts.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr) 62px);
+}
+
+.amounts > .ins-more {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .amounts > .edit-label > .label-text {

@@ -3,6 +3,13 @@ import { menuItems } from "./menuKeys";
 /** What answers its keys only while it holds focus: a dialog, a menu, and a picker in its page. */
 const HOLDS_KEYS = '[role="dialog"], [role="menu"], .dp';
 
+/** Every element around `el`, the nearest first. */
+export function around(el: HTMLElement): HTMLElement[] {
+  const places: HTMLElement[] = [];
+  for (let up = el.parentElement; up !== null; up = up.parentElement) places.push(up);
+  return places;
+}
+
 /**
  * Gives the focus a removed control had to what is left of `places`, those it stood in: the search
  * of the picker, dialog or menu there, else its first item or itself, and on a page the block.

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { GroupTree, type GroupTreeProps } from "./GroupTree";
 import { ListBox, type ListBoxProps } from "./ListBox";
 import { fallbackHighlight } from "./highlight";
-import type { Rect } from "../../lib/menuAim";
 import type { BrowserKeys } from "./useBrowserKeys";
 import { WindowFrame } from "./WindowFrame";
 
@@ -14,8 +13,6 @@ export interface BrowseDialogProps<K extends string> {
   title: string;
   /** A class of the caller's own beside the dialog's. */
   className?: string;
-  /** An area of the map, in its pixels, to open beside; without one the dialog sits centred. */
-  beside?: Rect;
   onClose: () => void;
   /** The search field's label, and its placeholder where `searchPlaceholder` is left out. */
   searchLabel: string;
@@ -61,7 +58,6 @@ export interface BrowseDialogProps<K extends string> {
 export function BrowseDialog<K extends string>({
   title,
   className,
-  beside,
   onClose,
   searchLabel,
   searchPlaceholder,
@@ -118,7 +114,7 @@ export function BrowseDialog<K extends string>({
     <WindowFrame<K>
       title={title}
       className={className}
-      place={beside === undefined ? { kind: "centre" } : { kind: "beside", area: beside }}
+      place="centre"
       onClose={onClose}
       search={{ label: searchLabel, placeholder: searchPlaceholder, query, onQuery }}
       hint={hint}

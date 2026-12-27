@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import type { Fact } from "../../../../generated/Fact";
-import { NULL_ID } from "../../../../generated/constants";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
 import { messageText } from "../../../../lib/i18n";
@@ -17,7 +16,6 @@ import { useInspectorStore, type Entry } from "../../../../store/inspectorStore"
 import { usePage } from "../../../../store/pages/usePage";
 import { useMegastructureTypeField } from "../../../../store/megastructures/megastructureType";
 import { Icon } from "../../../parts";
-import { useSystemBodyNamer } from "../../../useBodyName";
 import { PageHead } from "../../PageHead";
 import { BlockTitle, Empty, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { ChildView } from "../ChildView";
@@ -26,6 +24,7 @@ import { MegastructurePosition } from "./MegastructurePosition";
 import { MegastructureTypeField } from "./MegastructureTypeField";
 import { RemovalAction } from "../RemovalAction";
 import { SystemContentsLine } from "../SystemContentsLine";
+import { useLinkName } from "../useEntity";
 import { useSystemContents } from "../useSystemContents";
 
 /** The path of a row's `type` among its Overview facts. */
@@ -48,17 +47,12 @@ function useMegastructureSystem(id: number): number | null {
 
 /** The names behind the ids and keys the core gives of a megastructure of `system`. */
 function useMegastructureWords(system: number | null): (fact: Fact) => string {
-  const countryName = useGalaxyStore((s) => s.countryName);
-  const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
-  const bodyNamed = useSystemBodyNamer(system ?? NULL_ID);
+  const linkName = useLinkName(system);
   return ({ link, path, value }) => {
     const text = messageText(value);
     if (path?.join("/") === TYPE_FACT) return megastructureName(text, names);
-    if (link?.kind === "country") return countryName(link.id);
-    if (link?.kind === "system") return systemName(link.id);
-    if (link?.kind === "planet") return bodyNamed(link.id) ?? text;
-    return text;
+    return (link && linkName(link)) ?? text;
   };
 }
 

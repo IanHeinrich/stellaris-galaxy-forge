@@ -55,7 +55,7 @@ pub(crate) use star_disc::{WORLDGFX, Worlds};
 /// Part of every rendered job's cache name, so a change to how any texture is baked (a sphere
 /// disc, a composed flag, a cropped frame) is baked afresh rather than served stale from a
 /// user's disk cache.
-const BAKE: u32 = 6;
+const BAKE: u32 = 8;
 
 impl TextureKey {
     /// Whether a layer of `layout` has the file this key names.
@@ -580,7 +580,7 @@ impl Job {
             Self::Portrait(portrait) => portrait.encode(),
             Self::Frame { input, frame, .. } => {
                 let tile = self.render()?;
-                if tile.pixels().all(|px| px.0[3] == 0) {
+                if layers::is_clear(&tile) {
                     return Err(TextureError::BlankTile {
                         path: input.path.clone(),
                         frame: *frame,

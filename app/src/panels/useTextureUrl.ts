@@ -32,6 +32,14 @@ export function useTextureUrl(keys: readonly string[]): string | undefined {
   return useSyncExternalStore(onTextures, () => firstTextureUrl(keys));
 }
 
+/**
+ * Which of `keys` to ask for: the first not known to fail, so the next is asked for only once
+ * those before it have; -1 where none can be rendered.
+ */
+export function useFirstMakeable(keys: readonly string[]): number {
+  return useSyncExternalStore(onTextures, () => keys.findIndex((key) => getTexture(key) !== null));
+}
+
 /** Whether `key` was asked for and could not be rendered. */
 export function useTextureFailed(key: string): boolean {
   return useSyncExternalStore(onTextures, () => getTexture(key) === null);

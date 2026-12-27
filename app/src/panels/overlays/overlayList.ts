@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { useFeZoneFitStore } from "../../store/editor/feZoneEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
@@ -11,10 +12,10 @@ import { useBugReportStore } from "../../store/app/bugReportStore";
 import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
-import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { useUpdateStore } from "../../store/app/updateStore";
+import { AddSystemWindow } from "../addSystem/AddSystemWindow";
 import { ExportDialog } from "../file/ExportDialog";
 import { NewScenarioDialog } from "../file/NewScenarioDialog";
 import { OpenModeDialog } from "../file/OpenModeDialog";
@@ -22,7 +23,6 @@ import { OpenSheet } from "../file/OpenSheet";
 import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
 import { InitializerBrowser } from "../initializers/Browser";
 import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
-import { SpecialPicker } from "../specialPicker/SpecialPicker";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { LookWindow } from "./builders/LookWindow";
@@ -151,9 +151,9 @@ export const OVERLAYS: readonly Overlay[] = [
     close: () => usePlanetLookStore.getState().close(),
   },
   {
-    Shown: SpecialPicker,
-    useOpen: () => useSpecialPickerStore((s) => s.point),
-    close: () => useSpecialPickerStore.getState().close(),
+    Shown: AddSystemWindow,
+    useOpen: () => useAddSystemStore((s) => s.point),
+    close: () => useAddSystemStore.getState().close(),
   },
   {
     Shown: StarBuilder,

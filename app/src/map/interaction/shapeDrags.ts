@@ -161,9 +161,7 @@ export class ShapeDrags implements ShapeIntent {
     if (force) this.shown = { pending: null, preview: null, erasing: null };
     if (this.frame !== 0) return;
     const { pendingShape, placingShape } = useToolStore.getState();
-    const special = useMapChromeStore.getState().specialPreview;
-    const idle =
-      pendingShape === null && placingShape === null && special === null && this.erasing === null;
+    const idle = pendingShape === null && placingShape === null && this.erasing === null;
     const { pending, preview, erasing } = this.shown;
     if (idle && pending === null && preview === null && erasing === null) return;
     this.frame = requestAnimationFrame(() => {
@@ -182,11 +180,7 @@ export class ShapeDrags implements ShapeIntent {
     const erasing = this.erasing;
     // An Alt-drag shows only its own shape while it lasts.
     const pending = erasing ? null : tools.pendingShape;
-    const preview = erasing
-      ? null
-      : pending
-        ? shapePreview()
-        : (tools.placingShape ?? useMapChromeStore.getState().specialPreview);
+    const preview = erasing ? null : pending ? shapePreview() : tools.placingShape;
     const was = this.shown;
     if (pending === was.pending && preview === was.preview && erasing === was.erasing) return;
     this.shown = { pending, preview, erasing };
