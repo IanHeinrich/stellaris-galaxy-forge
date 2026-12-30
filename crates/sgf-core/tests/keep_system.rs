@@ -44,7 +44,7 @@ fn unbitted(key: &str) -> GivenName {
 }
 
 /// A binary with typed names, its companion's planet and that planet's moon too.
-fn typed_system(star_name: PrimaryName) -> KeptSystem {
+pub(crate) fn typed_system(star_name: PrimaryName) -> KeptSystem {
     let moon = body("pc_barren", 5, 15.0, 90.0, 1);
     let planet = BodySpec {
         name: Some(typed("New Hope's End")),
@@ -68,6 +68,11 @@ fn typed_system(star_name: PrimaryName) -> KeptSystem {
         star: star(body("pc_g_star", 20, 0.0, 0.0, 0)),
         planets: vec![numbered, companion],
         belts: Vec::new(),
+        flags: Vec::new(),
+        anomalies: Vec::new(),
+        dig_sites: Vec::new(),
+        orbit_lines: Vec::new(),
+        inner_radius: Some(240.0),
     }
 }
 

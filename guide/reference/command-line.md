@@ -133,20 +133,23 @@ For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.s
    to add it to another save.
 
 The file has the system's stars, planets, moons, asteroids and belts, with
-their names, deposits and modifiers. Colonies, starbases, fleets and
-megastructures stay behind. `save-system` lists what it left out.
+their names, deposits, modifiers, anomalies and archaeological sites.
+Colonies, starbases, fleets and megastructures stay behind. `save-system` lists what it left out.
 
 It reads your game data to leave out what megastructures added to the
-planets, and to note which mods the system uses. If it can't find
-Stellaris, it prints a warning and keeps those deposits and modifiers.
+planets, to tell which flags come from the system's initializer, and to
+note which mods the system uses. If it can't find Stellaris, it prints a warning,
+keeps those deposits and modifiers, and leaves the flags behind.
 
 With `--file`, `add-system` also takes `--lane` and `--name`. Without
 `--name`, the system keeps the name it had. The options that roll a
 system, such as `--seed` and `--layout`, don't work with `--file`.
 
-`add-system` prints a warning for each planet class, star class, deposit
-or modifier that isn't in your game data, with the name of its mod if the
-file has it. The system is still added.
+`add-system` prints a warning for each planet class, star class, deposit,
+modifier, anomaly or archaeological site type that isn't in your game data,
+with the name of its mod if the file has it. The system is still added,
+without those anomalies and sites. If it can't find Stellaris, it adds no
+archaeological sites and no flags.
 
 `--no-mods` and `--install <folder>` work with both commands.
 

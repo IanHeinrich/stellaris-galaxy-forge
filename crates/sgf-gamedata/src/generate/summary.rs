@@ -93,7 +93,7 @@ pub struct PickSummary {
     /// Systems of the save from this layout, or of this star class for a star pick.
     pub in_galaxy: Option<u32>,
     /// The anomalies, dig sites and megastructures a special layout's script makes, which the
-    /// add writes when asked to.
+    /// add writes when asked to, or those kept with a saved system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub comes_with: Vec<Planting>,
     /// What a special layout's script makes that the add leaves out.
@@ -345,7 +345,7 @@ fn layouts_summary(
 }
 
 /// Every body of `init`, each planet followed by its moons.
-fn bodies(init: &Initializer) -> impl Iterator<Item = &InitPlanet> {
+pub(crate) fn bodies(init: &Initializer) -> impl Iterator<Item = &InitPlanet> {
     init.planets
         .iter()
         .flat_map(|planet| std::iter::once(planet).chain(&planet.moons))
@@ -357,15 +357,7 @@ fn bodies(init: &Initializer) -> impl Iterator<Item = &InitPlanet> {
 fn comes_with(gd: &GameData, init: &Initializer) -> (Vec<Planting>, bool) {
     let mut sites_left = false;
     let mut out: Vec<Planting> = Vec::new();
-    let mut plant = |kind: PlantingKind, key: &str| {
-        if !out.iter().any(|held| held.kind == kind && held.key == key) {
-            out.push(Planting {
-                kind,
-                key: key.to_owned(),
-                name: gd.loc.name_or_readable(key),
-            });
-        }
-    };
+    let mut plant = |kind: PlantingKind, key: &str| plant(&mut out, &gd.loc, kind, key);
     for body in bodies(init) {
         let planted = body_effects::plantable(&body.effects);
         for category in &planted.anomalies {
@@ -386,6 +378,17 @@ fn comes_with(gd: &GameData, init: &Initializer) -> (Vec<Planting>, bool) {
         }
     }
     (out, sites_left)
+}
+
+/// Put `key` on `list` with its name, once.
+fn plant(list: &mut Vec<Planting>, loc: &Localisation, kind: PlantingKind, key: &str) {
+    if !list.iter().any(|held| held.kind == kind && held.key == key) {
+        list.push(Planting {
+            kind,
+            key: key.to_owned(),
+            name: loc.name_or_readable(key),
+        });
+    }
 }
 
 /// What the generator leaves out of `init`: its bodies' colonies and pre-FTL civilisations,

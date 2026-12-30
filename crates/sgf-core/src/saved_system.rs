@@ -15,12 +15,17 @@ use serde::{Deserialize, Serialize};
 use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
+use crate::emit::rounded;
+use crate::format::save::HABITAT;
 use crate::format::save::read::planet_entry::is_habitat_class;
 use crate::format::save::ring_world::is_segment;
-use crate::format::save::spec_checks::check_contents;
-use crate::format::save::system_spec::{BeltSpec, BodySpec, PrimaryName, SystemSpec};
+use crate::format::save::spec_checks::{check_contents, check_ring};
+use crate::format::save::system_spec::{
+    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecOrbitLine, SystemSpec,
+    order,
+};
 use crate::message::Message;
-use crate::ops::rules::check_name;
+use crate::ops::rules::{Form, check_name, check_text};
 use crate::ops::{BodyName, GivenName, OpError};
 
 /// The [`SavedSystem::format`] this version writes. A file with a field its reader does not know
@@ -42,10 +47,30 @@ pub(crate) const MAX_BELTS: usize = 100;
 pub(crate) const MAX_DEPOSITS: usize = 100;
 /// Of one body.
 pub(crate) const MAX_MODIFIERS: usize = 100;
+/// Of one body, and of the system.
+pub(crate) const MAX_FLAGS: usize = 100;
+pub(crate) const MAX_ORBIT_LINES: usize = 100;
 /// Each body's class, the star class and the layout.
 const MAX_MODS: usize = MAX_BODIES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
+
+pub(crate) const ANOMALY_CATEGORY: &str = "errors.what.anomaly_category";
+pub(crate) const DIG_SITE_TYPE: &str = "errors.what.dig_site_type";
+pub(crate) const ORBIT_LINE: &str = "errors.what.orbit_line_orbit";
+pub(crate) const INNER_RADIUS: &str = "errors.what.system_inner_radius";
+
+/// Whether two of `items` are the same.
+fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
+    let mut seen = Vec::new();
+    for item in items {
+        if seen.contains(&item) {
+            return true;
+        }
+        seen.push(item);
+    }
+    false
+}
 
 /// Whether `text` is no longer than a name, on one line.
 fn is_plain(text: &str) -> bool {
@@ -76,8 +101,8 @@ pub(crate) fn check_kept_name(name: &str) -> Result<(), OpError> {
 
 /// Everything of a system an add can write again, but not where it stands.
 ///
-/// The system's star flags and its bodies' planet flags are left out: they are the marks of the
-/// events, megastructures and layouts of the save it is from.
+/// Of the system's star flags and its bodies' planet flags it holds only those its layout's own
+/// script sets: the others are the marks of the events and megastructures of the save it is from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(export)]
@@ -92,6 +117,37 @@ pub struct KeptSystem {
     pub planets: Vec<BodySpec>,
     #[serde(default)]
     pub belts: Vec<BeltSpec>,
+    /// The star flags.
+    #[serde(default)]
+    pub flags: Vec<String>,
+    /// One a body at most.
+    #[serde(default)]
+    pub anomalies: Vec<SpecAnomaly>,
+    /// One a body at most, and none on a star.
+    #[serde(default)]
+    pub dig_sites: Vec<KeptDigSite>,
+    #[serde(default)]
+    pub orbit_lines: Vec<SpecOrbitLine>,
+    #[serde(default)]
+    pub inner_radius: Option<f64>,
+}
+
+/// A dig site of `site_type` on a body of the system, however far it was dug: an add starts it
+/// from its first chapter, with the difficulty and the wait the install gives.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub struct KeptDigSite {
+    pub body: SpecBody,
+    pub site_type: String,
+}
+
+/// The flags a layout's own script sets, by name: what `keep_system` keeps of a system's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LayoutFlags {
+    pub star: Vec<String>,
+    /// Of any of its bodies.
+    pub planet: Vec<String>,
 }
 
 impl KeptSystem {
@@ -124,27 +180,47 @@ impl KeptSystem {
             star: self.star,
             planets: self.planets,
             belts: self.belts,
-            flags: Vec::new(),
+            flags: self.flags,
             lanes: Vec::new(),
         }
     }
 
     /// Refuse what the add would refuse wherever the system goes, more than a file may hold, and
-    /// what `keep_system` never keeps: a planet flag, a segment of a ring world and a habitat.
+    /// what `keep_system` never keeps: a segment of a ring world, a habitat and a dig site on a
+    /// star.
     pub(crate) fn check(&self) -> Result<(), OpError> {
         let bodies = self.bodies();
-        let too_much =
-            |b: &&BodySpec| b.deposits.len() > MAX_DEPOSITS || b.modifiers.len() > MAX_MODIFIERS;
-        if bodies.len() > MAX_BODIES || self.belts.len() > MAX_BELTS || bodies.iter().any(too_much)
+        let too_much = |b: &&BodySpec| {
+            b.deposits.len() > MAX_DEPOSITS
+                || b.modifiers.len() > MAX_MODIFIERS
+                || b.flags.len() > MAX_FLAGS
+                || shared(&b.flags)
+        };
+        if bodies.len() > MAX_BODIES
+            || self.belts.len() > MAX_BELTS
+            || self.flags.len() > MAX_FLAGS
+            || shared(&self.flags)
+            || self.orbit_lines.len() > MAX_ORBIT_LINES
+            || self.anomalies.len() > MAX_BODIES
+            || self.dig_sites.len() > MAX_BODIES
+            || shared(self.anomalies.iter().map(|anomaly| anomaly.body))
+            || shared(self.dig_sites.iter().map(|site| site.body))
+            || bodies.iter().any(too_much)
         {
             return Err(OpError::refused(Message::new(
                 "errors.saved_system.too_much",
             )));
         }
         let made = |b: &&BodySpec| {
-            !b.flags.is_empty() || is_segment(&b.class) || is_habitat_class(&b.class)
+            is_segment(&b.class)
+                || is_habitat_class(&b.class)
+                || b.flags.iter().any(|flag| flag == HABITAT)
         };
-        if bodies.iter().any(made) {
+        let on_star = |site: &KeptDigSite| {
+            let star = |b: &BodySpec| b.kind == BodyKind::Star;
+            site.body == SpecBody::Star || self.body(site.body).is_some_and(star)
+        };
+        if bodies.iter().any(made) || self.dig_sites.iter().any(on_star) {
             return Err(OpError::refused(Message::new(
                 "errors.saved_system.not_carried",
             )));
@@ -158,7 +234,48 @@ impl KeptSystem {
         for given in given.chain(star_name) {
             check_kept_name(given.name.text())?;
         }
+        self.check_found()?;
         check_contents(&self.clone().into_spec((0.0, 0.0), false))
+    }
+
+    /// Refuse an anomaly, a dig site or an orbit line on a body the system lacks, a key that would
+    /// break the save's syntax, and a radius no line or system has.
+    fn check_found(&self) -> Result<(), OpError> {
+        for anomaly in &self.anomalies {
+            check_text(ANOMALY_CATEGORY, &anomaly.category, Form::Bare)?;
+        }
+        for site in &self.dig_sites {
+            check_text(DIG_SITE_TYPE, &site.site_type, Form::Bare)?;
+        }
+        for line in &self.orbit_lines {
+            // As the add writes it, so that none is written as 0.
+            check_ring(rounded(line.orbit), ORBIT_LINE)?;
+        }
+        if let Some(radius) = self.inner_radius {
+            check_ring(radius, INNER_RADIUS)?;
+        }
+        let places = (self.anomalies.iter().map(|anomaly| anomaly.body))
+            .chain(self.dig_sites.iter().map(|site| site.body))
+            .chain(self.orbit_lines.iter().filter_map(|line| line.around));
+        let held: Vec<SpecBody> = self.order().into_iter().map(|(at, _)| at).collect();
+        for at in places {
+            if !held.contains(&at) {
+                return Err(OpError::refused(
+                    Message::new("errors.saved_system.no_body").arg("body", at.named()),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Its bodies with the place of each, in the order an add lists them.
+    pub(crate) fn order(&self) -> Vec<(SpecBody, &BodySpec)> {
+        order(&self.star, &self.planets)
+    }
+
+    pub fn body(&self, at: SpecBody) -> Option<&BodySpec> {
+        let mut bodies = self.order().into_iter();
+        bodies.find_map(|(place, body)| (place == at).then_some(body))
     }
 
     /// Every body, the star first.
@@ -219,7 +336,9 @@ pub enum LeftKind {
     Habitat,
     /// A segment of a ring world.
     RingSection,
+    /// One on a body left behind.
     Anomaly,
+    /// One on a body left behind or on a star.
     DigSite,
     Wormhole,
     /// A timed modifier of the system itself.

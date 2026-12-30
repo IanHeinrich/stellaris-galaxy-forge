@@ -1,6 +1,6 @@
-//! What the install adds to a system kept in a file: what the megastructures of its save put on
-//! its bodies, the mods its classes and layout come from, what of it an install lacks, the star
-//! class and layout it is added under, and how a list shows it.
+//! What the install adds to a system kept in a file: what the megastructures of its save put on its
+//! bodies, the flags its layout sets, the mods its classes and layout come from, what of it an
+//! install lacks, the star class and layout it is added under, and how a list shows it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,20 +8,25 @@ use serde::{Deserialize, Serialize};
 use sgf_core::archive;
 use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
-    BodyKind, BodyName, BodySpec, LaneEnd, MegastructureDismantle, Op, OpError, SystemAdd,
+    BodyKind, BodyName, BodySpec, LaneEnd, MegastructureDismantle, Op, OpError, SpecAnomaly,
+    SpecBody, SystemAdd, SystemExtras,
 };
 use sgf_core::projections::galaxy::display_name;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::saved_system::{ASTEROID_CLASS_PREFIX, KeptSystem, LeftBehind, SavedSystem};
+use sgf_core::saved_system::{
+    ASTEROID_CLASS_PREFIX, KeptDigSite, KeptSystem, LayoutFlags, LeftBehind, SavedSystem,
+};
 use sgf_core::session::Session;
 use ts_rs::TS;
 
 use crate::GameData;
 use crate::construction::body_marks::marks;
 use crate::construction::{Effect, Target};
-use crate::generate::layouts_for;
+use crate::generate::body_effects;
+use crate::generate::layouts::star_flags;
 use crate::generate::multi_star::file_star_class;
-use crate::generate::summary::{PickSummary, kept_summary};
+use crate::generate::summary::{PickSummary, bodies as layout_bodies, kept_summary};
+use crate::generate::{layouts_for, new_site};
 use crate::initializers::Initializer;
 use crate::install::walk::once;
 use crate::registries::megastructures::MegastructureDef;
@@ -47,6 +52,8 @@ pub enum MissingKind {
     Modifier,
     PlanetFeature,
     AsteroidBelt,
+    Anomaly,
+    DigSite,
 }
 
 /// A saved system as the Add a system window lists it.
@@ -145,6 +152,31 @@ fn left_by(gd: &GameData, types: &[&MegastructureDef]) -> MegastructureDismantle
     left
 }
 
+/// The flags the script of the layout `initializer` sets; none for a layout the install lacks, or
+/// an empire's start.
+fn layout_flags(gd: &GameData, initializer: &str) -> LayoutFlags {
+    let Some(init) = own_layout(gd, initializer) else {
+        return LayoutFlags::default();
+    };
+    let planet = layout_bodies(init).flat_map(|body| body_effects::flags(&body.effects));
+    LayoutFlags {
+        star: star_flags(init),
+        planet: planet.map(str::to_owned).collect(),
+    }
+}
+
+/// Take off `system` the flags `set` lacks.
+fn keep_flags(system: &mut KeptSystem, set: &LayoutFlags) {
+    fn of(body: &mut BodySpec, set: &[String]) {
+        body.flags.retain(|flag| set.contains(flag));
+        body.moons.iter_mut().for_each(|moon| of(moon, set));
+    }
+    system.flags.retain(|flag| set.star.contains(flag));
+    of(&mut system.star, &set.planet);
+    let planets = system.planets.iter_mut();
+    planets.for_each(|planet| of(planet, &set.planet));
+}
+
 /// Give the bodies an Arc Furnace hides their class's own model again.
 fn unhide(body: &mut BodySpec) {
     if body.entity_name.as_deref() == Some(FURNACE_ENTITY) {
@@ -155,7 +187,8 @@ fn unhide(body: &mut BodySpec) {
 
 /// System `system` of `session`'s save as the file that keeps it, dated `saved`, a real-world
 /// `YYYY-MM-DD`, and what the file leaves behind. Without an install it names no mod, and what
-/// the system's megastructures left on its bodies stays.
+/// the system's megastructures left on its bodies stays. The flags its layout's script sets are
+/// kept only with an install.
 pub fn keep(
     gd: Option<&GameData>,
     session: &Session,
@@ -170,7 +203,13 @@ pub fn keep(
         gone = left_by(gd, &types);
         hidden = types.iter().any(|def| marks(gd, def).furnace_model);
     }
-    let mut kept = save.keep_system(system, &gone)?;
+    let node = session.graph().systems.get(&system);
+    let flags = gd
+        .zip(node)
+        .map_or_else(LayoutFlags::default, |(gd, node)| {
+            layout_flags(gd, &node.initializer)
+        });
+    let mut kept = save.keep_system(system, &gone, &flags)?;
     if hidden {
         unhide(&mut kept.system.star);
         kept.system.planets.iter_mut().for_each(unhide);
@@ -236,6 +275,14 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
             }
         }
     }
+    for anomaly in &system.anomalies {
+        let known = defines_anomaly(gd, &anomaly.category);
+        check(known, MissingKind::Anomaly, &anomaly.category);
+    }
+    for site in &system.dig_sites {
+        let known = gd.dig_site_start(&site.site_type).is_some();
+        check(known, MissingKind::DigSite, &site.site_type);
+    }
     missing
         .into_iter()
         .map(|(kind, key)| MissingContent {
@@ -246,12 +293,18 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         .collect()
 }
 
+pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
+    gd.anomaly_categories.get(category).is_some()
+}
+
 /// The op that adds `saved` to `session`'s save at `at`, named `name` as typed when given, with
 /// `lanes` laid between it, `LaneEnd::New { index: 0 }`, and the systems the save holds. An
 /// empire's start and a layout the install lacks give way to a plain layout, and a star class it
 /// lacks to the one its stars are filed under, when they can be. Without an install the system
-/// keeps both, its layout uncounted. What the install lacks otherwise is no
-/// refusal: [`missing`] lists it.
+/// keeps both, its layout uncounted. An anomaly or a dig site of a type the install lacks is left
+/// out, and so is every dig site without an install. So is a flag its layout does not set, whatever
+/// the file says, as a flag can tell the game and the app what made a planet. What the install
+/// lacks otherwise is no refusal: [`missing`] lists it.
 pub fn add_op(
     gd: Option<&GameData>,
     session: &Session,
@@ -268,13 +321,41 @@ pub fn add_op(
     if let Some(star_class) = gd.and_then(|gd| refiled(gd, &system)) {
         system.star_class = star_class;
     }
+    let flags = gd.map_or_else(LayoutFlags::default, |gd| {
+        layout_flags(gd, &system.initializer)
+    });
+    keep_flags(&mut system, &flags);
     let layout = gd.and_then(|gd| layout(gd, &system));
     if let Some(layout) = layout {
         system.initializer.clone_from(&layout.name);
     }
     let capped = layout.is_some_and(|layout| layout.max_instances.is_some());
-    let add = SystemAdd::from(system.into_spec(at, capped));
-    save.add_systems_op(vec![add], lanes, false, None)
+    let add = SystemAdd {
+        extras: extras(gd, session, &system),
+        spec: system.into_spec(at, capped),
+    };
+    save.add_systems_op(vec![add], lanes, true, None)
+}
+
+/// What `system` has beside its bodies, as the add writes it.
+fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> SystemExtras {
+    let known = |anomaly: &&SpecAnomaly| gd.is_none_or(|gd| defines_anomaly(gd, &anomaly.category));
+    // The install may make a star of a class the file has as a planet's.
+    let on_star = |at: SpecBody| {
+        let body = system.body(at);
+        body.is_some_and(|body| session.star_classes().is_star_body(&body.class))
+    };
+    let site = |site: &KeptDigSite| match on_star(site.body) {
+        true => None,
+        false => new_site(gd?, site.body, site.site_type.clone()),
+    };
+    SystemExtras {
+        anomalies: system.anomalies.iter().filter(known).cloned().collect(),
+        dig_sites: system.dig_sites.iter().filter_map(site).collect(),
+        orbit_lines: system.orbit_lines.clone(),
+        inner_radius: system.inner_radius,
+        ..SystemExtras::default()
+    }
 }
 
 /// The star class `system` is added under in place of one the install lacks, which the game would
@@ -297,12 +378,17 @@ fn refiled(gd: &GameData, system: &KeptSystem) -> Option<String> {
 /// install lacks, the likeliest a roll draws for its star class, else the likeliest of any.
 /// `None` when the install has no layout to draw.
 fn layout<'g>(gd: &'g GameData, system: &KeptSystem) -> Option<&'g Initializer> {
-    let own = gd.initializers.get(&system.initializer).filter(|init| {
+    own_layout(gd, &system.initializer)
+        .or_else(|| likeliest(gd, Some(&system.star_class)))
+        .or_else(|| likeliest(gd, None))
+}
+
+/// The layout `initializer`, unless it is an empire's start or a fallen empire's.
+fn own_layout<'g>(gd: &'g GameData, initializer: &str) -> Option<&'g Initializer> {
+    gd.initializers.get(initializer).filter(|init| {
         let category = category(Some(init), &[]);
         !category.home_start && !category.fallen_empire
-    });
-    own.or_else(|| likeliest(gd, Some(&system.star_class)))
-        .or_else(|| likeliest(gd, None))
+    })
 }
 
 /// The layout with the highest weight in the draw for `star_class`, the first by key of several.

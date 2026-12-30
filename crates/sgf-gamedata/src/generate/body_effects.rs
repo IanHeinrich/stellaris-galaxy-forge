@@ -432,20 +432,40 @@ pub(crate) fn undecided(effects: &[BodyEffect], dlc: &dyn Subject) -> Option<Str
 
 /// Every planet modifier `effects` can add, in order, each once.
 pub fn modifiers(effects: &[BodyEffect]) -> Vec<&str> {
+    keys(effects, |effect| match effect {
+        BodyEffect::Modifier(modifier) => Some(modifier),
+        _ => None,
+    })
+}
+
+/// Every planet flag `effects` can set, in order, each once.
+pub(crate) fn flags(effects: &[BodyEffect]) -> Vec<&str> {
+    keys(effects, |effect| match effect {
+        BodyEffect::Flag(flag) => Some(flag),
+        _ => None,
+    })
+}
+
+/// What `key` gives for each statement of `effects`, each once.
+fn keys(effects: &[BodyEffect], key: fn(&BodyEffect) -> Option<&String>) -> Vec<&str> {
     let mut out: Vec<&str> = Vec::new();
-    collect_modifiers(effects, &mut out);
+    each(effects, &mut |effect| {
+        if let Some(key) = key(effect)
+            && !out.contains(&key.as_str())
+        {
+            out.push(key);
+        }
+    });
     out
 }
 
-fn collect_modifiers<'e>(effects: &'e [BodyEffect], out: &mut Vec<&'e str>) {
+/// Hand `take` every statement of `effects`, whichever arm of an `if` runs, in order.
+fn each<'e>(effects: &'e [BodyEffect], take: &mut impl FnMut(&'e BodyEffect)) {
     for effect in effects {
         match effect {
-            BodyEffect::Modifier(m) if !out.contains(&m.as_str()) => out.push(m),
-            BodyEffect::Repeat(_, inner) => collect_modifiers(inner, out),
-            BodyEffect::Branch(arms) => arms
-                .iter()
-                .for_each(|(_, inner)| collect_modifiers(inner, out)),
-            _ => {}
+            BodyEffect::Repeat(_, inner) => each(inner, take),
+            BodyEffect::Branch(arms) => arms.iter().for_each(|(_, inner)| each(inner, take)),
+            effect => take(effect),
         }
     }
 }
@@ -477,20 +497,8 @@ impl Planted {
 /// runs, each once.
 pub fn plantable(effects: &[BodyEffect]) -> Planted {
     let mut out = Planted::default();
-    collect_plantable(effects, &mut out);
+    each(effects, &mut |effect| out.plant(effect));
     out
-}
-
-fn collect_plantable(effects: &[BodyEffect], out: &mut Planted) {
-    for effect in effects {
-        match effect {
-            BodyEffect::Repeat(_, inner) => collect_plantable(inner, out),
-            BodyEffect::Branch(arms) => arms
-                .iter()
-                .for_each(|(_, inner)| collect_plantable(inner, out)),
-            effect => out.plant(effect),
-        }
-    }
 }
 
 /// Run `effects` on `body`, a body of `kind`, in order, with `dlc` answering the `if`s and

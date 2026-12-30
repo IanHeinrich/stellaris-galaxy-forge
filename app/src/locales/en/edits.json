@@ -145,6 +145,8 @@
   "edits.saved_system.effect.modifier": "Some of its modifiers will be missing.",
   "edits.saved_system.effect.planet_feature": "Some of its planet features will be missing.",
   "edits.saved_system.effect.asteroid_belt": "Some of its asteroid belts will look rocky.",
+  "edits.saved_system.effect.anomaly": "Some of its anomalies will be missing.",
+  "edits.saved_system.effect.dig_site": "Some of its dig sites will be missing.",
   "edits.special_picks.clusters": "Clusters",
   "edits.special_picks.unique": "Unique",
   "edits.special_picks.ruined": "Ruined megastructures",

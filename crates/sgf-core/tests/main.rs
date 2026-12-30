@@ -49,6 +49,7 @@ mod index_limits;
 mod issues;
 mod kaleidoscope;
 mod keep_system;
+mod keep_system_finds;
 mod keep_system_whole;
 mod keys_placed_last;
 mod known_problems;

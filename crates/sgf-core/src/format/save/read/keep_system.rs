@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use crate::as_u32;
 use crate::cst::Node;
-use crate::emit::coord;
 use crate::emit::system::{FIXED_NAME_FLAG, PREVENT_ANOMALY_FLAG};
+use crate::emit::{coord, rounded};
 use crate::entity::facts::planet::made_by_structure;
 use crate::format::save::galaxy::starbases::station_fleet;
 use crate::format::save::read::bodies::frame_bodies;
@@ -15,10 +15,11 @@ use crate::format::save::read::planet_entry::{is_habitat, refused_on};
 use crate::format::save::read_spec::{belts, bodies, written_angle};
 use crate::format::save::ring_world::is_segment;
 use crate::format::save::spec_checks::{
-    check_belt, check_body, check_moon, check_orbiter, check_star_parent,
+    check_belt, check_body, check_moon, check_orbiter, check_ring, check_star_parent,
 };
 use crate::format::save::system_spec::{
-    BodyKind, BodySpec, PrimaryName, StarLetter, body_spec, polar,
+    BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecOrbitLine, StarLetter, body_spec,
+    order, polar,
 };
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
@@ -31,8 +32,9 @@ use crate::projections::name::NameTemplate;
 use crate::projections::name::{MOON_NAME, PLANET_NAME};
 use crate::projections::read;
 use crate::saved_system::{
-    Kept, KeptSystem, LeftBehind, LeftKind, MAX_BELTS, MAX_BODIES, MAX_DEPOSITS, MAX_MODIFIERS,
-    check_kept_name,
+    ANOMALY_CATEGORY, DIG_SITE_TYPE, INNER_RADIUS, Kept, KeptDigSite, KeptSystem, LayoutFlags,
+    LeftBehind, LeftKind, MAX_BELTS, MAX_BODIES, MAX_DEPOSITS, MAX_FLAGS, MAX_MODIFIERS,
+    MAX_ORBIT_LINES, ORBIT_LINE, check_kept_name,
 };
 use crate::session::Session;
 
@@ -42,6 +44,7 @@ pub(crate) fn keep(
     s: &Session,
     system: u32,
     gone: &MegastructureDismantle,
+    flags: &LayoutFlags,
 ) -> Result<Kept, OpError> {
     let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
     let (node, src) = entity(&s.doc, Subject::System(system), anchor)?;
@@ -54,6 +57,7 @@ pub(crate) fn keep(
     let mut reader = Reader {
         s,
         gone,
+        flags,
         frame: frame_bodies(s, system)?,
         primary,
         kept: Vec::new(),
@@ -62,6 +66,7 @@ pub(crate) fn keep(
     let star_name = primary_name(s, primary, &name)?;
     let mut left = standing(s, system, &node, src, gone)?;
     reader.leave_rest(&mut left)?;
+    let found = reader.found(system, &star, &planets, &mut left)?;
     let name = match name.literal {
         true => BodyName::Typed(name.key),
         false => BodyName::Fixed(name.key),
@@ -77,6 +82,11 @@ pub(crate) fn keep(
         belts: (belts.filter(|belt| check_belt(belt).is_ok()))
             .take(MAX_BELTS)
             .collect(),
+        flags: kept_flags(&node, src, &flags.star),
+        anomalies: found.anomalies,
+        dig_sites: found.dig_sites,
+        orbit_lines: found.orbit_lines,
+        inner_radius: found.inner_radius,
     };
     kept.check()?;
     if kept.overfills() {
@@ -93,7 +103,7 @@ pub(crate) fn keep(
     })
 }
 
-/// What stands in the system besides its bodies.
+/// What stands in the system besides its bodies and what is found on them.
 fn standing(
     s: &Session,
     system: u32,
@@ -118,14 +128,11 @@ fn standing(
     }
     let fleets = raw.fleets.iter().filter(|f| !stations.contains(&f.id));
     let colonies = raw.planets.iter().filter(|p| p.colonised);
-    let anomalies = raw.planets.iter().filter(|p| p.anomaly.is_some());
     left.extend([
         (LeftKind::Colony, as_u32(colonies.count())),
         (LeftKind::Starbase, as_u32(raw.starbases.len())),
         (LeftKind::Fleet, as_u32(fleets.count())),
         (LeftKind::Megastructure, as_u32(raw.megastructures.len())),
-        (LeftKind::Anomaly, as_u32(anomalies.count())),
-        (LeftKind::DigSite, as_u32(raw.sites.len())),
         (LeftKind::Wormhole, as_u32(raw.wormholes.len())),
     ]);
     Ok(left)
@@ -174,6 +181,21 @@ fn flags(node: &Node, src: &[u8]) -> u32 {
     read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0)
 }
 
+/// The flags of `node` that `kept` lists, each once.
+fn kept_flags(node: &Node, src: &[u8], kept: &[String]) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for flag in read::entity_flags(node, src) {
+        if kept.contains(&flag.name)
+            && !names.contains(&flag.name)
+            && check_text("errors.what.flag", &flag.name, Form::Bare).is_ok()
+        {
+            names.push(flag.name);
+        }
+    }
+    names.truncate(MAX_FLAGS);
+    names
+}
+
 /// What a body orbits, which decides what an add takes there.
 #[derive(Clone, Copy)]
 enum Round {
@@ -184,12 +206,22 @@ enum Round {
     StarsPlanet,
 }
 
+/// What is found on the bodies kept, and what is drawn about them.
+#[derive(Default)]
+struct Found {
+    anomalies: Vec<SpecAnomaly>,
+    dig_sites: Vec<KeptDigSite>,
+    orbit_lines: Vec<SpecOrbitLine>,
+    inner_radius: Option<f64>,
+}
+
 struct Reader<'s> {
     s: &'s Session,
     gone: &'s MegastructureDismantle,
+    flags: &'s LayoutFlags,
     frame: Vec<Body>,
     primary: u32,
-    /// The bodies read so far.
+    /// The bodies read so far, each before what orbits it.
     kept: Vec<u32>,
 }
 
@@ -299,7 +331,71 @@ impl Reader<'_> {
             spec.star_letter = star_letter(node, src);
         }
         spec.prevent_anomaly = flags(node, src) & PREVENT_ANOMALY_FLAG != 0;
+        spec.flags = kept_flags(node, src, &self.flags.planet);
         spec
+    }
+
+    /// What `system` has on the bodies read, `star` and `planets`, the rest of it counted.
+    fn found(
+        &self,
+        system: u32,
+        star: &BodySpec,
+        planets: &[BodySpec],
+        left: &mut BTreeMap<LeftKind, u32>,
+    ) -> Result<Found, OpError> {
+        let mut found = Found::default();
+        let details = self.s.details()?;
+        let Some(raw) = details.raw(system) else {
+            return Ok(found);
+        };
+        let places = order(star, planets);
+        let place = |id: u32| {
+            let at = self.kept.iter().position(|&kept| kept == id)?;
+            places.get(at).copied()
+        };
+        let mut leave = |kind| *left.entry(kind).or_default() += 1;
+        for body in &raw.planets {
+            let Some(category) = &body.anomaly else {
+                continue;
+            };
+            match place(body.id) {
+                Some((at, _)) if check_text(ANOMALY_CATEGORY, category, Form::Bare).is_ok() => {
+                    found.anomalies.push(SpecAnomaly {
+                        body: at,
+                        category: category.clone(),
+                    });
+                }
+                _ => leave(LeftKind::Anomaly),
+            }
+        }
+        for site in &raw.sites {
+            let takes = |at: SpecBody, body: &BodySpec| {
+                at != SpecBody::Star
+                    && body.kind != BodyKind::Star
+                    && !found.dig_sites.iter().any(|held| held.body == at)
+                    && check_text(DIG_SITE_TYPE, &site.kind, Form::Bare).is_ok()
+            };
+            match place(site.planet) {
+                Some((at, body)) if takes(at, body) => found.dig_sites.push(KeptDigSite {
+                    body: at,
+                    site_type: site.kind.clone(),
+                }),
+                _ => leave(LeftKind::DigSite),
+            }
+        }
+        for line in &raw.orbit_lines {
+            let around = line.around.map(|body| place(body).map(|(at, _)| at));
+            if around != Some(None) && check_ring(rounded(line.orbit), ORBIT_LINE).is_ok() {
+                found.orbit_lines.push(SpecOrbitLine {
+                    orbit: line.orbit,
+                    around: around.flatten(),
+                });
+            }
+        }
+        found.orbit_lines.truncate(MAX_ORBIT_LINES);
+        let fits = |radius: &f64| check_ring(*radius, INNER_RADIUS).is_ok();
+        found.inner_radius = raw.inner_radius.filter(fits);
+        Ok(found)
     }
 
     /// Count the bodies that were not read.
