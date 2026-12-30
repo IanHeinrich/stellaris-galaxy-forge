@@ -2,7 +2,8 @@
 //! inner radius and flags, and what of it stays behind with a body that does.
 
 use sgf_core::ops::{
-    MegastructureDismantle, Op, PrimaryName, SpecAnomaly, SpecBody, SpecOrbitLine, SpecStar,
+    BodyMarks, MegastructureDismantle, Op, PrimaryName, SpecAnomaly, SpecBody, SpecOrbitLine,
+    SpecStar,
 };
 use sgf_core::saved_system::{KeptDigSite, KeptSystem, LayoutFlags, LeftKind};
 use sgf_core::session::Session;
@@ -57,7 +58,12 @@ fn what_is_found_in_a_system_is_kept_with_it() {
     let again = session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(id, &MegastructureDismantle::default(), &flags)
+        .keep_system(
+            id,
+            &MegastructureDismantle::default(),
+            &flags,
+            &BodyMarks::default(),
+        )
         .expect("kept");
     system.flags = vec!["layout_star".to_owned()];
     system.planets[0].moons[0].flags = vec!["layout_moon".to_owned()];

@@ -187,7 +187,7 @@ fn megastructure_op_at(
         Some(_) => at_host(gd, kind, culture.as_deref()),
         None => AtHost::default(),
     };
-    if at_host.planet.is_none() && spawns_beside(gd, kind) {
+    if is_part(gd, kind, &at_host) {
         return Err(Refusal::NotAdded {
             kind: def.key.clone(),
             reason: Message::new(WHOLE_STRUCTURE),
@@ -802,6 +802,21 @@ fn check_place(
     })
 }
 
+/// Whether type `kind`, which leaves `at_host` at its body, spawns a planet beside its row that the
+/// editor cannot write, so that the row is only a part of it.
+fn is_part(gd: &GameData, kind: &str, at_host: &AtHost) -> bool {
+    at_host.planet.is_none() && spawns_beside(gd, kind)
+}
+
+/// Whether an add writes a finished row of type `def` alone, wherever one goes: the type is not one
+/// [`check_place`] refuses at every place, a ring world's, or one added as the habitat it ends as.
+pub(crate) fn adds_row(gd: &GameData, def: &MegastructureDef) -> bool {
+    !matches!(def.placement, Placement::Unsupported { .. })
+        && !def.ring_world
+        && habitat(gd, &def.key, true, None).is_none()
+        && !is_part(gd, &def.key, &at_host(gd, &def.key, None))
+}
+
 /// The op that adds a row of type `def` at `place`, with what its construction adds and how
 /// many of its effects were left out. Its bypass is open when the type opens it or the
 /// bypass's own kind is always open.
@@ -871,6 +886,8 @@ pub(crate) fn spawned_row(
         kind: def.key.clone(),
         at,
         culture: unowned_culture(gd, &def.key, culture),
+        bypass: None,
+        system_modifiers: Vec::new(),
     }
 }
 

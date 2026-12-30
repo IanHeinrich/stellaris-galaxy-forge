@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use sgf_core::ops::{BodyName, BodySpec, MegastructureDismantle};
+use sgf_core::ops::{BodyMarks, BodyName, BodySpec, MegastructureDismantle};
 use sgf_core::saved_system::{KeptSystem, LayoutFlags, SavedSystem};
 use sgf_core::session::Session;
 use tempfile::TempDir;
@@ -55,7 +55,12 @@ fn read_back(path: &Path, flags: &LayoutFlags) -> KeptSystem {
     session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(id, &MegastructureDismantle::default(), flags)
+        .keep_system(
+            id,
+            &MegastructureDismantle::default(),
+            flags,
+            &BodyMarks::default(),
+        )
         .expect("the added system")
         .system
 }
@@ -95,9 +100,13 @@ fn a_system_saved_from_one_save_is_added_to_another_whole() {
         said.contains("1 star, 5 planets, 3 moons, 0 asteroids, 0 belts"),
         "{said}"
     );
-    for line in ["1 colony", "3 starbases", "1 fleet", "3 megastructures"] {
+    for line in ["1 colony", "3 starbases", "1 fleet"] {
         assert!(said.contains(&format!("left behind: {line}\n")), "{said}");
     }
+    // Its Dyson Swarm, Grand Archive and relay come only when an install tells what they are.
+    let whole = said.contains(", 3 megastructures\n");
+    let left = said.contains("left behind: 3 megastructures\n");
+    assert!(whole != left, "{said}");
     assert!(said.contains(&format!("wrote {}", text(&file))), "{said}");
     let saved = kept(&file);
     assert!(saved.game.contains("v4.5"), "{}", saved.game);
@@ -111,6 +120,15 @@ fn a_system_saved_from_one_save_is_added_to_another_whole() {
     assert!(said.contains(" and 1 lane"), "{said}");
     assert_eq!(sgf(&["validate", text(&sav)]).status.code(), Some(0));
     let mut expected = saved.system;
+    assert_eq!(expected.megastructures.len(), if whole { 3 } else { 0 });
+    let rows = Session::open(&sav).expect("open the written save");
+    let details = rows.details().expect("details");
+    let at = rows.graph().systems.values().find(|s| (s.x, s.y) == AT);
+    let raw = details
+        .raw(at.expect("the added system").id)
+        .expect("its details");
+    assert_eq!(raw.megastructures.len(), expected.megastructures.len());
+    expected.megastructures.clear();
     expected.name = BodyName::Typed("Ian's Rest".to_owned());
     let mut added = read_back(&sav, &flags_of(&expected));
     // An install may replace the layout it lacks.

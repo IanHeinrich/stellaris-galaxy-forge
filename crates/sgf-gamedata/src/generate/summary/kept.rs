@@ -8,7 +8,7 @@ use super::{Drawn, Feature, PickSummary, PlantingKind, Reach, Span, merge_reache
 use crate::GameData;
 use crate::generate::layouts::notable;
 use crate::loc::localisation::Localisation;
-use crate::saved_systems::{defines_anomaly, is_asteroid};
+use crate::saved_systems::{added_marks, defines_anomaly, is_asteroid};
 
 /// The card of `system`, filed under `star_class`. What the install does not define has its key
 /// made readable for a name, and so has everything without an install.
@@ -84,6 +84,11 @@ pub(crate) fn kept_summary(
     for site in &system.dig_sites {
         if gd.is_none_or(|gd| gd.dig_site_start(&site.site_type).is_some()) {
             plant(&mut comes_with, loc, PlantingKind::DigSite, &site.site_type);
+        }
+    }
+    for row in &system.megastructures {
+        if gd.is_none_or(|gd| added_marks(gd, &row.kind).is_some()) {
+            plant(&mut comes_with, loc, PlantingKind::Megastructure, &row.kind);
         }
     }
     PickSummary {

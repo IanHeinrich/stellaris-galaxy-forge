@@ -9,7 +9,11 @@ use crate::NULL_ID;
 use crate::emit::rounded;
 use crate::format::save::alloc;
 use crate::format::save::event_targets;
-use crate::format::save::system_spec::{SpecMegastructurePlace, SpecTarget, SystemAdd, SystemSpec};
+use crate::format::save::galaxy::systems::NEBULA_MODIFIERS;
+use crate::format::save::read::megastructures::RELAY;
+use crate::format::save::system_spec::{
+    SpecMegastructure, SpecMegastructurePlace, SpecTarget, SystemAdd, SystemSpec,
+};
 use crate::format::save::write::map::add_system::{
     add_description, body_ids, check_places, shown_literal, takes_inner_radius,
 };
@@ -17,8 +21,8 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, counted, labelled, listed, systems as counted_systems};
 use crate::ops::{
-    EventTargetOf, LaneEnd, LanePair, NewMegastructure, NewMegastructurePlace, Op, OpError,
-    SpecBody,
+    ConstructionModifier, EventTargetOf, LaneEnd, LanePair, MegastructureConstruction,
+    ModifierHost, NewMegastructure, NewMegastructurePlace, Op, OpError, SpecBody,
 };
 use crate::session::Session;
 use crate::views::details::OrbitLine;
@@ -30,13 +34,14 @@ use crate::views::details::OrbitLine;
 /// an [`Op::AddOrbitalLine`] per line they draw, and whatever `extras` says an
 /// [`Op::AddEventTarget`] per target they save whose name the save does not hold yet, the last of a
 /// name saved twice; then one [`Op::AddLanePairs`] laying `lanes` when there are any, and with
-/// `extras` an [`Op::SetInnerRadius`] per system whose own radius the bodies fit in. The new
-/// bodies' ids are those the planet table hands out next, in the order the specs list them. All of
-/// it is one [`Op::Batch`] described as `description`. Without one it is described by what it adds,
-/// and a lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused with
-/// nothing applied when there are no systems, more than [`BULK_ADD_CAP`], a system on the point of
-/// another or of a new one before it, a lane end that names neither a new system nor one the
-/// document holds, or an extra on a body its spec lacks.
+/// `extras` the rows of the relays, which join the relays the lanes lead to as they are written,
+/// and an [`Op::SetInnerRadius`] per system whose own radius the bodies fit in. The new bodies' ids
+/// are those the planet table hands out next, in the order the specs list them. All of it is one
+/// [`Op::Batch`] described as `description`. Without one it is described by what it adds, and a
+/// lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused with nothing
+/// applied when there are no systems, more than [`BULK_ADD_CAP`], a system on the point of another
+/// or of a new one before it, a lane end that names neither a new system nor one the document
+/// holds, or an extra on a body its spec lacks.
 pub(crate) fn add_op(
     s: &Session,
     mut systems: Vec<SystemAdd>,
@@ -90,6 +95,10 @@ pub(crate) fn add_op(
                 .then_some(Op::SetInnerRadius { system, radius })
         })
         .collect();
+    let relay = |op: &Op| {
+        matches!(op, Op::AddMegastructure { spec, .. }
+            if spec.bypass.as_ref().is_some_and(|bypass| bypass.kind == RELAY))
+    };
     let described = description.is_some();
     let description =
         description.unwrap_or_else(|| describe(s, first, &systems, &planted, lanes.len()));
@@ -97,10 +106,12 @@ pub(crate) fn add_op(
         .into_iter()
         .map(|add| Op::AddSystemFromSpec { spec: add.spec })
         .collect();
+    let (relays, planted): (Vec<Op>, Vec<Op>) = planted.into_iter().partition(relay);
     ops.extend(planted);
     if !lanes.is_empty() {
         ops.push(Op::AddLanePairs { lanes });
     }
+    ops.extend(relays);
     ops.extend(radii);
     Ok(match described {
         true => Op::Batch { description, ops },
@@ -165,25 +176,11 @@ fn planted(
                     days: site.days,
                 });
             }
+            let mut flagged: Vec<(SpecBody, &str)> = (add.spec.order().into_iter())
+                .flat_map(|(at, body)| body.flags.iter().map(move |flag| (at, flag.as_str())))
+                .collect();
             for row in &add.extras.megastructures {
-                let at = match &row.at {
-                    SpecMegastructurePlace::Body {
-                        body: at,
-                        body_flags,
-                        star_only,
-                    } => NewMegastructurePlace::Body {
-                        body: body(*at)?,
-                        body_flags: body_flags.clone(),
-                        star_only: *star_only,
-                    },
-                    &SpecMegastructurePlace::Free { x, y } => NewMegastructurePlace::Free { x, y },
-                };
-                let spec = NewMegastructure {
-                    kind: row.kind.clone(),
-                    at,
-                    culture: row.culture.clone(),
-                    ..NewMegastructure::default()
-                };
+                let spec = new_row(row, &mut flagged, body)?;
                 ops.push(Op::AddMegastructure { system, spec });
             }
             if let Some(ring) = &add.extras.ring_world {
@@ -234,6 +231,60 @@ fn planted(
     }
     ops.extend(targets);
     Ok(ops)
+}
+
+/// `row` as [`Op::AddMegastructure`] takes it, `id` giving the id of its body. Left out is what the
+/// op would refuse a second time: a body flag in `flagged`, the flags on the bodies so far, which
+/// gains the row's, and a modifier a nebula gives the systems it covers.
+fn new_row<'r>(
+    row: &'r SpecMegastructure,
+    flagged: &mut Vec<(SpecBody, &'r str)>,
+    id: impl Fn(SpecBody) -> Result<u32, OpError>,
+) -> Result<NewMegastructure, OpError> {
+    let mut body_flags = Vec::new();
+    if let Some(body) = row.at.body() {
+        for flag in row.at.body_flags() {
+            if !flagged.contains(&(body, flag)) {
+                flagged.push((body, flag));
+                body_flags.push(flag.clone());
+            }
+        }
+    }
+    let at = match row.at {
+        SpecMegastructurePlace::Body {
+            body, star_only, ..
+        } => NewMegastructurePlace::Body {
+            body: id(body)?,
+            body_flags,
+            star_only,
+        },
+        SpecMegastructurePlace::Beside { body, x, y, .. } => NewMegastructurePlace::Beside {
+            body: id(body)?,
+            x,
+            y,
+            body_flags,
+            star_only: false,
+        },
+        SpecMegastructurePlace::Free { x, y } => NewMegastructurePlace::Free { x, y },
+    };
+    let modifiers: Vec<ConstructionModifier> = (row.system_modifiers.iter())
+        .filter(|timed| !NEBULA_MODIFIERS.contains(&timed.modifier.as_str()))
+        .map(|timed| ConstructionModifier {
+            on: ModifierHost::System,
+            timed: timed.clone(),
+        })
+        .collect();
+    Ok(NewMegastructure {
+        kind: row.kind.clone(),
+        at,
+        culture: row.culture.clone(),
+        bypass: row.bypass.clone(),
+        construction: (!modifiers.is_empty()).then(|| MegastructureConstruction {
+            modifiers,
+            ..MegastructureConstruction::default()
+        }),
+        ..NewMegastructure::default()
+    })
 }
 
 /// What the add says in the undo list: "Added Seddom #601 with 1 anomaly and 1 lane", or

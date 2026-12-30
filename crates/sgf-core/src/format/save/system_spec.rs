@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+pub use crate::format::save::spec_megastructure::{SpecMegastructure, SpecMegastructurePlace};
 use crate::message::Message;
 use crate::ops::{BodyNaming, GivenName, NewBody, NewModifier, NewRingWorld};
 use crate::projections::name::star_name_key;
@@ -302,7 +303,8 @@ pub struct SystemExtras {
     pub anomalies: Vec<SpecAnomaly>,
     pub dig_sites: Vec<SpecDigSite>,
     pub event_targets: Vec<SpecEventTarget>,
-    /// The `megastructures` rows its script spawns, in the order it spawns them.
+    /// The `megastructures` rows its script spawns, in the order it spawns them, or a kept system
+    /// had.
     pub megastructures: Vec<SpecMegastructure>,
     /// The ring world whose rows its script spawns round the star.
     pub ring_world: Option<NewRingWorld>,
@@ -328,29 +330,6 @@ impl SystemExtras {
             && self.orbit_lines.is_empty()
             && self.inner_radius.is_none())
     }
-}
-
-/// A `megastructures` row of type `kind` the script spawns, finished, with no owner.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SpecMegastructure {
-    pub kind: String,
-    pub at: SpecMegastructurePlace,
-    /// The graphical culture it is drawn in; `None` for none.
-    pub culture: Option<String>,
-}
-
-/// Where a [`SpecMegastructure`] stands.
-#[derive(Debug, Clone, PartialEq)]
-pub enum SpecMegastructurePlace {
-    /// On a body of the spec, at its point: the body gets `body_flags`, and a body that is not
-    /// a star is refused when `star_only`.
-    Body {
-        body: SpecBody,
-        body_flags: Vec<String>,
-        star_only: bool,
-    },
-    /// At its own point about the star, tied to no body.
-    Free { x: f64, y: f64 },
 }
 
 /// A star of a [`SystemSpec`] that planets orbit: the system's own, or the companion at

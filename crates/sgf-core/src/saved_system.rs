@@ -3,6 +3,7 @@
 //!
 //! [`keep_system`]: crate::session::SaveQueries::keep_system
 
+mod check;
 pub mod library;
 mod naming;
 
@@ -15,17 +16,12 @@ use serde::{Deserialize, Serialize};
 use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
-use crate::emit::rounded;
-use crate::format::save::HABITAT;
-use crate::format::save::read::planet_entry::is_habitat_class;
-use crate::format::save::ring_world::is_segment;
-use crate::format::save::spec_checks::{check_contents, check_ring};
 use crate::format::save::system_spec::{
-    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecOrbitLine, SystemSpec,
-    order,
+    BeltSpec, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecMegastructure, SpecOrbitLine,
+    SystemSpec, order,
 };
 use crate::message::Message;
-use crate::ops::rules::{Form, check_name, check_text};
+use crate::ops::rules::check_name;
 use crate::ops::{BodyName, GivenName, OpError};
 
 /// The [`SavedSystem::format`] this version writes. A file with a field its reader does not know
@@ -50,8 +46,9 @@ pub(crate) const MAX_MODIFIERS: usize = 100;
 /// Of one body, and of the system.
 pub(crate) const MAX_FLAGS: usize = 100;
 pub(crate) const MAX_ORBIT_LINES: usize = 100;
-/// Each body's class, the star class and the layout.
-const MAX_MODS: usize = MAX_BODIES + 2;
+pub(crate) const MAX_MEGASTRUCTURES: usize = 100;
+/// Each body's class, each megastructure's type, the star class and the layout.
+const MAX_MODS: usize = MAX_BODIES + MAX_MEGASTRUCTURES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
 
@@ -59,18 +56,6 @@ pub(crate) const ANOMALY_CATEGORY: &str = "errors.what.anomaly_category";
 pub(crate) const DIG_SITE_TYPE: &str = "errors.what.dig_site_type";
 pub(crate) const ORBIT_LINE: &str = "errors.what.orbit_line_orbit";
 pub(crate) const INNER_RADIUS: &str = "errors.what.system_inner_radius";
-
-/// Whether two of `items` are the same.
-fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
-    let mut seen = Vec::new();
-    for item in items {
-        if seen.contains(&item) {
-            return true;
-        }
-        seen.push(item);
-    }
-    false
-}
 
 /// Whether `text` is no longer than a name, on one line.
 fn is_plain(text: &str) -> bool {
@@ -101,8 +86,10 @@ pub(crate) fn check_kept_name(name: &str) -> Result<(), OpError> {
 
 /// Everything of a system an add can write again, but not where it stands.
 ///
-/// Of the system's star flags and its bodies' planet flags it holds only those its layout's own
-/// script sets: the others are the marks of the events and megastructures of the save it is from.
+/// Of the system's star flags it holds only those its layout's own script or a megastructure it
+/// holds sets, and of its bodies' planet flags those its layout's script sets, beside what
+/// [`Self::megastructures`] says of their bodies: the others are the marks of the events of the
+/// save it is from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(export)]
@@ -130,6 +117,9 @@ pub struct KeptSystem {
     pub orbit_lines: Vec<SpecOrbitLine>,
     #[serde(default)]
     pub inner_radius: Option<f64>,
+    /// One bypass of a type at most, and one system modifier of a name.
+    #[serde(default)]
+    pub megastructures: Vec<SpecMegastructure>,
 }
 
 /// A dig site of `site_type` on a body of the system, however far it was dug: an add starts it
@@ -183,89 +173,6 @@ impl KeptSystem {
             flags: self.flags,
             lanes: Vec::new(),
         }
-    }
-
-    /// Refuse what the add would refuse wherever the system goes, more than a file may hold, and
-    /// what `keep_system` never keeps: a segment of a ring world, a habitat and a dig site on a
-    /// star.
-    pub(crate) fn check(&self) -> Result<(), OpError> {
-        let bodies = self.bodies();
-        let too_much = |b: &&BodySpec| {
-            b.deposits.len() > MAX_DEPOSITS
-                || b.modifiers.len() > MAX_MODIFIERS
-                || b.flags.len() > MAX_FLAGS
-                || shared(&b.flags)
-        };
-        if bodies.len() > MAX_BODIES
-            || self.belts.len() > MAX_BELTS
-            || self.flags.len() > MAX_FLAGS
-            || shared(&self.flags)
-            || self.orbit_lines.len() > MAX_ORBIT_LINES
-            || self.anomalies.len() > MAX_BODIES
-            || self.dig_sites.len() > MAX_BODIES
-            || shared(self.anomalies.iter().map(|anomaly| anomaly.body))
-            || shared(self.dig_sites.iter().map(|site| site.body))
-            || bodies.iter().any(too_much)
-        {
-            return Err(OpError::refused(Message::new(
-                "errors.saved_system.too_much",
-            )));
-        }
-        let made = |b: &&BodySpec| {
-            is_segment(&b.class)
-                || is_habitat_class(&b.class)
-                || b.flags.iter().any(|flag| flag == HABITAT)
-        };
-        let on_star = |site: &KeptDigSite| {
-            let star = |b: &BodySpec| b.kind == BodyKind::Star;
-            site.body == SpecBody::Star || self.body(site.body).is_some_and(star)
-        };
-        if bodies.iter().any(made) || self.dig_sites.iter().any(on_star) {
-            return Err(OpError::refused(Message::new(
-                "errors.saved_system.not_carried",
-            )));
-        }
-        let star_name = match &self.star_name {
-            PrimaryName::Named(given) => Some(given),
-            PrimaryName::Lettered | PrimaryName::System => None,
-        };
-        let given = bodies.iter().filter_map(|b| b.name.as_ref());
-        check_kept_name(self.name.text())?;
-        for given in given.chain(star_name) {
-            check_kept_name(given.name.text())?;
-        }
-        self.check_found()?;
-        check_contents(&self.clone().into_spec((0.0, 0.0), false))
-    }
-
-    /// Refuse an anomaly, a dig site or an orbit line on a body the system lacks, a key that would
-    /// break the save's syntax, and a radius no line or system has.
-    fn check_found(&self) -> Result<(), OpError> {
-        for anomaly in &self.anomalies {
-            check_text(ANOMALY_CATEGORY, &anomaly.category, Form::Bare)?;
-        }
-        for site in &self.dig_sites {
-            check_text(DIG_SITE_TYPE, &site.site_type, Form::Bare)?;
-        }
-        for line in &self.orbit_lines {
-            // As the add writes it, so that none is written as 0.
-            check_ring(rounded(line.orbit), ORBIT_LINE)?;
-        }
-        if let Some(radius) = self.inner_radius {
-            check_ring(radius, INNER_RADIUS)?;
-        }
-        let places = (self.anomalies.iter().map(|anomaly| anomaly.body))
-            .chain(self.dig_sites.iter().map(|site| site.body))
-            .chain(self.orbit_lines.iter().filter_map(|line| line.around));
-        let held: Vec<SpecBody> = self.order().into_iter().map(|(at, _)| at).collect();
-        for at in places {
-            if !held.contains(&at) {
-                return Err(OpError::refused(
-                    Message::new("errors.saved_system.no_body").arg("body", at.named()),
-                ));
-            }
-        }
-        Ok(())
     }
 
     /// Its bodies with the place of each, in the order an add lists them.
@@ -332,6 +239,7 @@ pub enum LeftKind {
     Starbase,
     /// The fleets and stations standing there, without the starbases' own.
     Fleet,
+    /// One the editor does not add, that has a name, or that stands on a body left behind.
     Megastructure,
     Habitat,
     /// A segment of a ring world.
@@ -360,8 +268,8 @@ pub struct SavedSystem {
     pub game: String,
     /// The day the player saved it, `YYYY-MM-DD`.
     pub saved: String,
-    /// The name of the mod that defines it, by the key of each class and layout the system uses
-    /// that the base game lacks.
+    /// The name of the mod that defines it, by the key of each class, layout and megastructure type
+    /// the system uses that the base game lacks.
     pub mods: BTreeMap<String, String>,
     pub system: KeptSystem,
 }

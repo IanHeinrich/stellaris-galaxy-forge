@@ -25,6 +25,9 @@ their names, looks, deposits, planetary features and modifiers. It also
 keeps:
 
 - its anomalies and archaeological sites, except a site on a star
+- its megastructures, unowned and at the stage they have reached, when the
+  app has your Stellaris folder. A saved hyper relay joins the relays its
+  new hyperlanes lead to.
 - its [orbit lines](../system/planet-pages.md#show-an-orbit-line) and
   [inner radius](../reference/glossary.md#inner-radius), made larger if its
   planets reach past it
@@ -35,7 +38,8 @@ These stay behind:
 
 - colonies, and the empire it belonged to
 - starbases, stations and fleets
-- megastructures, habitats and ring worlds, with what they did to the
+- habitats and their orbitals, ring worlds, Quantum Catapults, and other
+  megastructures you can't add in the app, with what they did to the
   planets
 - the flags that events set on its planets and stars
 - orbit lines around something that stays behind
@@ -77,16 +81,18 @@ have a system with that name, the new one gets the next number.
 
 ## A system that needs a mod
 
-A saved system can have things from a mod, such as planets, deposits or
-anomalies. When that mod isn't on, the row is marked "Missing mod", and the
-pane says what is missing. You can still add the system. In Stellaris 4.6.2:
+A saved system can have things from a mod, such as planets, deposits,
+anomalies or megastructures. When that mod isn't on, the row is marked
+"Missing mod", and the pane says what is missing. You can still add the
+system. In Stellaris 4.6.2:
 
 - A planet or star of a type the game doesn't have can't be seen.
 - A deposit, modifier or planetary feature it doesn't have is removed.
 - An asteroid belt of a type it doesn't have looks like a rocky belt.
 
-The app leaves out an anomaly or archaeological site the game doesn't have.
-Without your Stellaris folder, it leaves out every site and flag.
+The app leaves out an anomaly, archaeological site or megastructure the game
+doesn't have. Without your Stellaris folder, it leaves out every site and
+flag.
 
 Turn the mod on before you add the system to get all of it.
 

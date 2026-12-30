@@ -1,6 +1,6 @@
 //! Every system of a save kept and added back to it, on the 4.4, the late 4.5 and the late 4.6
-//! sample: each copied body's entry against the entry it was read from, what a copy lacks, a copy
-//! kept again, and undo.
+//! sample: its megastructures, each copied body's entry against the entry it was read from, what a
+//! copy lacks, a copy kept again, and undo.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::iter;
@@ -13,7 +13,8 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::kept::{
-    Entry, FIXED_NAME, MOON, PREVENT_ANOMALY, RING, add_op, bodies, entry, keep, left, system_lines,
+    Entry, FIXED_NAME, MOON, PREVENT_ANOMALY, RING, add_op, bodies, carried, entry, keep_with,
+    left, system_lines,
 };
 use common::{SAMPLE, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, free_spots, holds};
 
@@ -61,8 +62,8 @@ struct Expected {
     /// How many copies are wider than their original, whose stored radius is less than its own
     /// bodies need, so the add keeps the one it works out.
     radii: usize,
-    /// The bodies no copy has, by what they are left out as.
-    left: [(LeftKind, u32); 3],
+    /// The bodies and megastructures no copy has, by what they are left out as.
+    left: [(LeftKind, u32); 4],
     /// The keys its copies lack besides [`NOT_CARRIED`].
     lacks: &'static [&'static str],
 }
@@ -96,6 +97,8 @@ fn meet(&(a, at_a): &(f64, f64), &(b, at_b): &(f64, f64)) -> bool {
 fn every_system_is_kept_and_added_back(expected: &Expected) {
     let mut session = Session::open(expected.path).expect("open the sample");
     let opened: Vec<u32> = session.graph().systems.keys().copied().collect();
+    let types = carried(&session);
+    let keep = |session: &Session, id| keep_with(session, id, &types);
     let kept: Vec<(u32, Kept)> = opened.iter().map(|&id| (id, keep(&session, id))).collect();
     let spots = free_spots(&session, kept.len(), 8.0);
 
@@ -120,7 +123,7 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
     let mut lacks = BTreeSet::new();
     let mut missing: BTreeMap<LeftKind, u32> = BTreeMap::new();
     for ((id, kept), &copy) in kept.iter().zip(&copies) {
-        for kind in [LeftKind::RingSection, LeftKind::Habitat, LeftKind::Body] {
+        for kind in expected.left.map(|(kind, _)| kind) {
             *missing.entry(kind).or_default() += left(kept, kind);
         }
         let mut originals: Vec<(u32, Entry)> = bodies(&session, *id)
@@ -196,6 +199,23 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
             let expected = held.and_then(|parent| copy_of.get(&parent).copied());
             assert_eq!(written, expected, "what the copy of {original} orbits");
         }
+        let rows = |system: u32| {
+            let details = session.details().expect("details");
+            let raw = details.raw(system).expect("the system");
+            raw.megastructures.clone()
+        };
+        let mut held = rows(*id);
+        for written in rows(copy) {
+            assert_eq!(written.owner, None, "system {id}");
+            let same = held.iter().position(|row| {
+                let on = row.planet.and_then(|planet| copy_of.get(&planet).copied());
+                (&row.kind, row.at, on, &row.culture)
+                    == (&written.kind, written.at, written.planet, &written.culture)
+            });
+            held.remove(same.unwrap_or_else(|| panic!("system {id}: no original of {written:?}")));
+        }
+        let stayed = left(kept, LeftKind::Megastructure);
+        assert_eq!(held.len() as u32, stayed, "system {id}: {held:?}");
         let left_out: u32 = kept
             .left
             .iter()
@@ -225,6 +245,10 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         let (mut again, mut first) = (again.system, kept.system.clone());
         if wider {
             again.inner_radius = first.inner_radius;
+        }
+        // Relays are written last.
+        for system in [&mut again, &mut first] {
+            (system.megastructures).sort_by_key(|row| (row.kind.clone(), format!("{:?}", row.at)));
         }
         let (points, held) = (orbits(&mut again), orbits(&mut first));
         assert_eq!(again, first, "system {id}");
@@ -277,10 +301,10 @@ fn every_system_of_the_4_4_sample() {
             (LeftKind::RingSection, 22),
             (LeftKind::Habitat, 0),
             (LeftKind::Body, 0),
+            // Sections of ring worlds.
+            (LeftKind::Megastructure, 9),
         ],
         lacks: &[
-            // The megastructure on it.
-            "megastructure",
             // An event waiting on it.
             "delayed_event",
         ],
@@ -311,9 +335,11 @@ fn every_system_of_the_late_4_5_sample() {
             (LeftKind::RingSection, 14),
             (LeftKind::Habitat, 29),
             (LeftKind::Body, 18),
+            // 8 sections of ring worlds, 82 orbitals and 3 quantum catapults.
+            (LeftKind::Megastructure, 93),
         ],
         lacks: &[
-            // The megastructure on it.
+            // The orbital on it.
             "megastructure",
             // Its moons were all habitats.
             "moons",
@@ -365,10 +391,10 @@ fn every_system_of_the_late_4_6_sample() {
             (LeftKind::RingSection, 14),
             (LeftKind::Habitat, 0),
             (LeftKind::Body, 0),
+            // Sections of ring worlds.
+            (LeftKind::Megastructure, 8),
         ],
         lacks: &[
-            // The megastructure on it.
-            "megastructures",
             // The planet the save no longer has.
             "moon_of",
             // What the save's events counted on it.
