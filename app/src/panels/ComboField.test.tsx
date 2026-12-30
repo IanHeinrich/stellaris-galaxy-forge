@@ -1,11 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../test/hookHost")).hostedReact("place"));
 
 import { lastDrawn } from "../test/drawn";
 import { hookHost } from "../test/hookHost";
+import { commitTyped } from "../store/editor/editQueue";
 import { ComboField } from "./ComboField";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const FIELD = (
   <ComboField
@@ -49,4 +52,29 @@ it("keeps its value in sight while its list is open, until something is typed", 
 
   input().onBlur();
   expect(seen()).toEqual({ reads: "Terran Federation", rows: [] });
+});
+
+it("drops what is typed and keeps its list closed as a save asks for the field's edit", () => {
+  const { render } = hookHost(() => renderToStaticMarkup(FIELD));
+  const input = () => lastDrawn(({ type }) => type === "input", "the input") as unknown as Input;
+  class Field {
+    tagName = "INPUT";
+    type = "text";
+    isConnected = true;
+    select = vi.fn();
+    closest = () => null;
+    blur = () => input().onBlur();
+    focus = () => input().onFocus({ currentTarget: this });
+  }
+  const field = new Field();
+  vi.stubGlobal("HTMLElement", Field);
+  vi.stubGlobal("document", { activeElement: field });
+  render();
+  field.focus();
+  input().onChange({ target: { value: "blo" } });
+  expect(render()).toContain('aria-expanded="true"');
+
+  commitTyped();
+  expect(render()).toContain('aria-expanded="false"');
+  expect(field.select).toHaveBeenCalled();
 });

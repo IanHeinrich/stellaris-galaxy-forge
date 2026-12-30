@@ -93,8 +93,8 @@ fn validator_reports_every_rule_on_a_mutated_graph() {
     assert_eq!(
         membership,
         [
-            "system 108 (Ascensions End) is listed in nebula Phantom Streak Miasma but lies 159.56 from its centre, beyond its radius 30",
-            "system 455 (Mihil) lies 0.00 from the centre of nebula Phantom Streak Miasma (radius 30) but no nebula lists it",
+            "System 108 (Ascensions End) is listed in Phantom Streak Miasma but lies 159.56 from its centre, beyond its radius 30",
+            "System 455 (Mihil) lies 0.00 from the centre of Phantom Streak Miasma (radius 30) but no nebula lists it",
         ]
     );
 }

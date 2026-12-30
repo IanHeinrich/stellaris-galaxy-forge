@@ -15,9 +15,7 @@ fn nebula_add_writes_a_nebula_named_as_given() {
         "SGF_Test_Nebula",
     ]);
     assert!(
-        text.contains(
-            "Added nebula \"SGF_Test_Nebula\" at (-57.5, -305) radius 40; 4 systems joined"
-        ),
+        text.contains("Added SGF Test Nebula at (-57.5, -305) radius 40; 4 systems joined"),
         "{text}"
     );
     assert!(path.is_file());
@@ -40,9 +38,9 @@ fn nebula_add_without_a_name_is_named_as_the_app_names_one() {
     ok(&saved);
     let text = stdout(&saved);
     let text = text.lines().next().unwrap_or_default();
-    assert!(text.starts_with("Added nebula \""), "{text}");
+    assert!(text.starts_with("Added "), "{text}");
     assert!(
-        !text.starts_with("Added nebula \"\""),
+        !text.starts_with("Added nebula at"),
         "a name from the pool: {text}"
     );
 
@@ -77,7 +75,7 @@ fn planet_class_writes_the_new_class() {
     ok(&out);
     let text = stdout(&out);
     assert!(
-        text.contains("Set the class of Xu Nur I #585 from pc_barren to pc_ocean"),
+        text.contains("Set the class of Xu Nur I #585 from Barren World to Ocean World"),
         "{text}"
     );
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));
@@ -104,7 +102,10 @@ fn a_pre_ftl_civilisation_changes_age_and_goes() {
     }
     ok(&out);
     let text = stdout(&out);
-    assert!(text.contains("empire #36 to the Machine Age"), "{text}");
+    assert!(
+        text.contains("Set Spyran Civilization #36 to the Machine Age"),
+        "{text}"
+    );
     assert!(!text.contains("left out"), "{text}");
     let out = sgf(&[
         "remove-pre-ftl",
@@ -117,7 +118,10 @@ fn a_pre_ftl_civilisation_changes_age_and_goes() {
     ]);
     ok(&out);
     let text = stdout(&out);
-    assert!(text.contains("empire #36 and left a tomb world"), "{text}");
+    assert!(
+        text.contains("Removed Spyran Civilization #36 and left a tomb world"),
+        "{text}"
+    );
     for sav in [&aged, &removed] {
         assert_eq!(sgf(&["validate", sav]).status.code(), Some(0));
     }

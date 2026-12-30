@@ -3,6 +3,10 @@
     "one": "{n} added system",
     "other": "{n} added systems"
   },
+  "counts.ambient_object": {
+    "one": "{n} ambient object",
+    "other": "{n} ambient objects"
+  },
   "counts.anomaly": {
     "one": "{n} anomaly",
     "other": "{n} anomalies"
@@ -14,6 +18,10 @@
   "counts.asteroid": {
     "one": "{n} asteroid",
     "other": "{n} asteroids"
+  },
+  "counts.astral_rift": {
+    "one": "{n} astral rift",
+    "other": "{n} astral rifts"
   },
   "counts.belt": {
     "one": "{n} belt",

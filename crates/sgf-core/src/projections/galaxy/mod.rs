@@ -194,6 +194,7 @@ type Format = dyn Fn(&NameTemplate) -> String + Send + Sync;
 pub struct LocalisedNames {
     resolve: Option<Arc<Resolve>>,
     format: Option<Arc<Format>>,
+    models: Option<Arc<Resolve>>,
 }
 
 impl LocalisedNames {
@@ -201,6 +202,7 @@ impl LocalisedNames {
         Self {
             resolve: Some(Arc::new(resolve)),
             format: None,
+            models: None,
         }
     }
 
@@ -216,9 +218,27 @@ impl LocalisedNames {
         }
     }
 
+    /// These names, with what `models` calls each body model, by its entity.
+    #[must_use]
+    pub fn with_models(
+        self,
+        models: impl Fn(&str) -> Option<String> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            models: Some(Arc::new(models)),
+            ..self
+        }
+    }
+
     /// The text of `key`; `None` without an install or when it has no entry.
     pub fn get(&self, key: &str) -> Option<String> {
         self.resolve.as_ref().and_then(|resolve| resolve(key))
+    }
+
+    /// What the look window calls the body model `entity`; `None` without an install or for one it
+    /// does not offer.
+    pub(crate) fn model(&self, entity: &str) -> Option<String> {
+        self.models.as_ref().and_then(|models| models(entity))
     }
 
     /// `name` as the install fills it in; `None` without an install.

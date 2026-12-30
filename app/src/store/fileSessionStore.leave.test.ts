@@ -117,7 +117,7 @@ const SAVES: {
     when: "the write fails",
     arm: () => mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") }),
     leaves: false,
-    kept: () => expect(session().saveError).toBe("The last save failed: disk full"),
+    kept: () => expect(session().saveError).toBe("disk full"),
   },
   {
     when: "it is stopped at new issues",
@@ -229,7 +229,7 @@ describe("saving on the way out", () => {
     await until(() => expect(question()?.cancel).toBeNull());
     expect(question()).toEqual({
       title: "2206.11.16.sav wasn't saved",
-      text: ["The last save failed: disk full"],
+      text: ["disk full"],
       cancel: null,
       answers: [{ answer: "ok", label: "OK" }],
     });
@@ -245,7 +245,7 @@ describe("saving on the way out", () => {
     questions.mockReturnValue("save");
     expect(await session().confirmDiscard()).toBe(false);
     expect(askedTitles()).toEqual([TITLE]);
-    expect(session().saveError).toBe("The last save failed: disk full");
+    expect(session().saveError).toBe("disk full");
   });
 
   it("isn't left when another document took its place while it was written", async () => {
@@ -335,7 +335,7 @@ describe.each(Object.keys(WAYS))("%s with unsaved changes", (way) => {
       path: PATH,
       dirty: true,
       status: "ready",
-      saveError: "The last save failed: disk full",
+      saveError: "disk full",
     });
   });
 });

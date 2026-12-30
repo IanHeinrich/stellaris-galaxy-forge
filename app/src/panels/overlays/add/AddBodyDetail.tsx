@@ -28,7 +28,7 @@ import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { landscapePicture, planetPictures } from "../builders/look";
 import { Picture } from "../builders/Picture";
-import { useCentreName } from "./useCentreName";
+import { useCentreName } from "../../useCentreName";
 
 /** The value of the star among the bodies a new one can go round. */
 const STAR = "star";

@@ -48,10 +48,10 @@ describe("save", () => {
     mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
     await session().save();
     expect(session().dirty).toBe(true);
-    expect(session().saveError).toBe("The last save failed: disk full");
+    expect(session().saveError).toBe("disk full");
 
     await edit();
-    expect(session().saveError).toBe("The last save failed: disk full");
+    expect(session().saveError).toBe("disk full");
 
     mockedIpc.save.mockResolvedValueOnce(saveResult());
     await session().save();
@@ -122,7 +122,7 @@ describe("save", () => {
     await session().saveAs();
 
     const state = session();
-    expect(state.saveError).toBe("The last save failed: access denied");
+    expect(state.saveError).toBe("access denied");
     expect(state.dirty).toBe(true);
     expect(state.saving).toBe(false);
     expect(state.path).toBe(OPEN_RESULT.path);

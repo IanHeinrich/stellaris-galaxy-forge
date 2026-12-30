@@ -11,8 +11,7 @@ use crate::format::save::read::planet_entry::label_planet;
 use crate::format::save::write::bodies::planet_entry::write_class;
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::named;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::{Form, changed_types, check_text, named, type_name};
 use crate::ops::{OpError, Plan, StarBody};
 use crate::projections::read;
 use crate::session::Session;
@@ -74,11 +73,12 @@ pub(crate) fn plan_set(
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.star_class")
                 .arg("system", named(&s.graph, id))
-                .arg("class", old_class),
+                .arg("class", type_name(&s.graph.names, &old_class)),
         ));
     }
+    let (old, new) = changed_types(&s.graph.names, &old_class, class);
     Ok(Message::new("ops.set_star_class")
         .arg("system", named(&s.graph, id))
-        .arg("old", &old_class)
-        .arg("new", class))
+        .arg("old", old)
+        .arg("new", new))
 }

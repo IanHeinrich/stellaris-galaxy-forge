@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Removed nebula "Far Cloud" (1 system released)
+Removed Far Cloud (1 system released)
 touched: [9]
 warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
 … and 2 other issues

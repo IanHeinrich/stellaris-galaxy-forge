@@ -11,6 +11,7 @@ import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/app/languageStore";
 import { deleteSystemsLabel } from "../../../lib/selectionCopy";
 import { msg } from "../../../lib/i18n";
+import { searchText } from "../../../lib/text";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
 import { useSelectionDeletion } from "../../useSelectionActions";
@@ -201,15 +202,13 @@ function SelectedChips() {
   const setSelection = useEditorStore((s) => s.setSelection);
   const systems = useGalaxyStore((s) => s.systems);
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const named = needle === "" ? selection.slice(0, CHIPS_SHOWN) : selection;
   const names = useSystemNames(named);
 
   const labels = named.map((id, i) => names[i] || `#${id}`);
   const matches = named.flatMap((id, i) =>
-    needle === "" || labels[i].toLowerCase().includes(needle) || `#${id}`.includes(needle)
-      ? [i]
-      : [],
+    needle === "" || searchText(labels[i]).includes(needle) || `#${id}`.includes(needle) ? [i] : [],
   );
   const shown = matches.slice(0, CHIPS_SHOWN);
   const hidden = (needle === "" ? selection.length : matches.length) - shown.length;

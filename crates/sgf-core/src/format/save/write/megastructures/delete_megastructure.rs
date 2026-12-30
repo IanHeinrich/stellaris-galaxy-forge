@@ -17,7 +17,7 @@ use crate::format::save::write::megastructures::remove_megastructure;
 use crate::format::save::write::table_rows::{Gone, tombstone};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{named, named_megastructure};
+use crate::ops::rules::{named, named_megastructure, type_name};
 use crate::ops::{
     BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Subject,
 };
@@ -104,7 +104,7 @@ pub(crate) fn plan_delete(
 
     let deleted = Message::new("ops.deleted_megastructure")
         .arg("id", id.to_string())
-        .arg("kind", &tied.kind)
+        .arg("kind", type_name(&s.graph.names, &tied.kind))
         .arg("system", named(&s.graph, system));
     let deleted = match bypass {
         Some(bypass) => Message::new("ops.and_its_bypass")

@@ -14,6 +14,7 @@ import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./scenario/paint";
 import { fileName, joinPath, normalise, samePath } from "./paths";
+import { searchText } from "./text";
 import { versionShort } from "./version";
 
 /** The All tab's latest save card, then one section per tab. */
@@ -137,7 +138,7 @@ export interface OpenLists {
 }
 
 function haystack(fields: Array<string | null | undefined>): string {
-  return fields.filter(Boolean).join(" ").toLowerCase();
+  return searchText(fields.filter(Boolean).join(" "));
 }
 
 /** Every word of the filter has to be somewhere in the row's text. */
@@ -406,7 +407,7 @@ export const ALL_TAB_RECENTS = 5;
 
 /** The words a row has to hold for the filter to keep it; none keeps every row. */
 export function filterWords(filter: string): string[] {
-  return filter.toLowerCase().split(/\s+/).filter(Boolean);
+  return searchText(filter).split(/\s+/).filter(Boolean);
 }
 
 function everySection(state: OpenLists, recents: RecentDoc[]): Section[] {

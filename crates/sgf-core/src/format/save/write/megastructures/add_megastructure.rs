@@ -39,7 +39,7 @@ use crate::keys;
 use crate::message::{Message, MessageArg};
 use crate::ops::rules::counted;
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{Form, check_text, listed, named, named_as, with_parts};
+use crate::ops::rules::{Form, check_text, listed, named, named_as, type_name, with_parts};
 use crate::ops::{
     Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal, NewBypass,
     NewMegastructure, NewMegastructurePlace, OpError, ParseAt, Plan, RefusedStructure,
@@ -302,7 +302,7 @@ pub(crate) fn plan_add(
     );
     let added = Message::new("ops.added_megastructure")
         .arg("id", id.to_string())
-        .arg("kind", &new.kind)
+        .arg("kind", type_name(&s.graph.names, &new.kind))
         .arg("system", named(&s.graph, system));
     let mut description = with_parts(added, with);
     if new.left_out > 0 {

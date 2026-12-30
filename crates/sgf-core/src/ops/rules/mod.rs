@@ -232,7 +232,7 @@ pub(crate) fn called_country(
     country: u32,
 ) -> Option<Message> {
     let shown = match name.literal || !name.variables.is_empty() {
-        true => name.shown(),
+        true => body_name(&graph.names, name),
         false => graph.names.get(&name.key).unwrap_or_else(|| name.shown()),
     };
     // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only with the
@@ -323,6 +323,22 @@ fn installed_name(names: &LocalisedNames, key: &str) -> Option<String> {
     names
         .get(key)
         .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']))
+}
+
+/// What a description calls the class or type `key`, such as `pc_ocean`: its name as `names` gives
+/// it, or the key itself without an install.
+pub(crate) fn type_name(names: &LocalisedNames, key: &str) -> String {
+    installed_name(names, key).unwrap_or_else(|| key.to_owned())
+}
+
+/// What a description of a change calls the classes or types `old` and `new`: each as [`type_name`]
+/// has it, or both keys when the two share a name, as the stages of some megastructures do.
+pub(crate) fn changed_types(names: &LocalisedNames, old: &str, new: &str) -> (String, String) {
+    let named = (type_name(names, old), type_name(names, new));
+    match named.0 == named.1 {
+        true => (old.to_owned(), new.to_owned()),
+        false => named,
+    }
 }
 
 /// What a refusal calls megastructure `id` of type `kind`: the type's name as `names` gives it, or

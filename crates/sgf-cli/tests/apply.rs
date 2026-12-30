@@ -102,10 +102,10 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
                 json!({ "type": "RemoveNebula", "index": 9 }),
             ],
             vec![
-                "Added nebula \"SGF_Test_Nebula\" at (-57.5, -305) radius 40; 4 systems joined",
+                "Added SGF Test Nebula at (-57.5, -305) radius 40; 4 systems joined",
                 "radius to 50 (was 40)",
-                "Renamed nebula 9 from \"SGF_Test_Nebula\" to \"Sea of Ghosts\"",
-                "Removed nebula \"Sea of Ghosts\"",
+                "Renamed SGF Test Nebula to Sea of Ghosts",
+                "Removed Sea of Ghosts",
             ],
         ),
         (
@@ -521,11 +521,14 @@ fn apply_fills_in_what_an_edit_needs_from_the_install() {
     let (text, _) = edited(&["apply", SAMPLE_4_5, files[0], files[1], "--no-mods"]);
     assert!(
         text.starts_with(
-            "Deleted megastructure #2 (shroud_seal) in Mareenius #14, and took back 1 modifier\n"
+            "Deleted megastructure #2 (Shroud Seal) in Mareenius #14, and took back 1 modifier\n"
         ),
         "{text}"
     );
-    assert!(text.contains(" to dyson_sphere_restored\n"), "{text}");
+    assert!(
+        text.contains("(Ruined Dyson Sphere) in Gossok #25 to Dyson Sphere\n"),
+        "{text}"
+    );
 }
 
 /// With no install found the edits go as their files give them, one by one or in a batch: a class

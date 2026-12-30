@@ -133,6 +133,25 @@ describe("an unowned world's deposits", () => {
     expect(html).not.toContain("Colony");
   });
 
+  it("says nothing of clearing a blocker the game never lets a colony clear, and leaves out a cost of nothing", async () => {
+    await open("save");
+    await landPage(OLBERS);
+    const glacier = blocker("d_massive_glacier", "Massive Glacier", 1, 180, "Climate");
+    const volcano = blocker("d_active_volcano", "Active Volcano", 2, 270, "Deep Crust");
+    usePlanetDataStore.setState({
+      depositTypes: new Map([
+        [glacier.key, { ...glacier, clearing: { cost: [], days: null, techs: [] } }],
+        [volcano.key, { ...volcano, clearing: { ...volcano.clearing!, cost: [] } }],
+      ]),
+    });
+    const html = render(WORLD);
+    expect(html).toContain("Massive Glacier");
+    expect(html).not.toContain("Clears for");
+    expect(html.match(/<span class="l3">[^<]*/g)).toEqual([
+      '<span class="l3">Clears in 270 days · Deep Crust',
+    ]);
+  });
+
   it("says how many of the rows it hides are blockers", async () => {
     await open("save");
     const kinds = Array.from({ length: 10 }, (_, i) => `d_kind_${i}`);

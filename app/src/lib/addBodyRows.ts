@@ -4,6 +4,7 @@ import type { PlanetClassView } from "../generated/PlanetClassView";
 import { RANDOM_BODY_LABEL } from "./addBody";
 import { RECENT_GROUP } from "./browsePicks";
 import { t, type MessageKey } from "./i18n";
+import { searchText } from "./text";
 
 /** The row that leaves the class to the roll. */
 export const RANDOM_ROW = "random";
@@ -71,11 +72,11 @@ export function bodyRows(
   group: string | null,
   query: string,
 ): string[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const only = groups.find((g) => g.id === group)?.picks;
   const listed = only ?? picks;
-  const found = listed.filter((pick) => pick.name.toLowerCase().includes(words));
-  const random = only === undefined && t(RANDOM_BODY_LABEL).toLowerCase().includes(words);
+  const found = listed.filter((pick) => searchText(pick.name).includes(words));
+  const random = only === undefined && searchText(t(RANDOM_BODY_LABEL)).includes(words);
   return [...(random ? [RANDOM_ROW] : []), ...found.map((pick) => pick.key)];
 }
 

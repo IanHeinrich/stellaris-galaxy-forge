@@ -56,7 +56,7 @@ function FeZoneFitForm({ prompt }: { prompt: FeZoneFitPrompt }) {
         }
       >
         <div className="muted">{t("overlays.fe_zone_fit.note")}</div>
-        <div className="field">
+        <div className="field scenario-field">
           <span>{t("overlays.fe_zone_fit.zones")}</span>
           <div className="fe-zone-fit-slider">
             <span className="muted">{t("overlays.fe_zone_fit.none")}</span>

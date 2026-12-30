@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Added nebula "SGF_Test_Nebula" at (-57.5, -305) radius 40; 4 systems joined
+Added SGF Test Nebula at (-57.5, -305) radius 40; 4 systems joined
 touched: [113, 134, 600, 688]
 … and 3 other issues
 

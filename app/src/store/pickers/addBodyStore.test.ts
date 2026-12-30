@@ -379,3 +379,34 @@ it("rolls again on a change of game data, and closes where there is none left or
   await openFixtureSave();
   expect(window().system).toBeNull();
 });
+
+it("adds another body chosen while the one before it is still being added", async () => {
+  const first = later<typeof ADDED>();
+  mockedIpc.addBody.mockReturnValueOnce(first.promise);
+  window().openAt(0, { at: { radius: 150, angle: 307 } });
+  window().highlight("pc_desert");
+  await rest();
+  const one = window().place();
+  await settled();
+  window().close();
+  window().openAt(0, { at: { radius: 90, angle: 20 } });
+  window().highlight("pc_barren");
+  const roll = later<PlacedBody>();
+  mockedIpc.showNewBody.mockReturnValueOnce(roll.promise);
+  const two = window().place();
+  await settled();
+  first.land(ADDED);
+  useDetailsStore.setState({
+    details: new Map([[0, systemDetails({ id: 0, planets: orbitSystem({ id: 0 }).planets })]]),
+  });
+  window().noteSystem();
+  roll.land(placed(lastAsk()!));
+  await rest();
+  expect(await one).toBe(true);
+  expect(await two).toBe(true);
+  expect(mockedIpc.addBody.mock.calls.map(([ask]) => ask.class)).toEqual([
+    "pc_desert",
+    "pc_barren",
+  ]);
+  expect(window().system).toBeNull();
+});

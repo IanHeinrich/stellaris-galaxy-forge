@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { orbitClasses, orbitSystem } from "../../test/builders";
 import { VANILLA_BODY_SCALES } from "./discs";
 import { bodyOrbit, defaultBeltKind, fieldIntent, inspectedBody, nudged } from "./orbitIntent";
-import { systemLayout } from "./orbits";
+import { polar, polarAbout, systemLayout } from "./orbits";
 
 const SYSTEM = 140;
 const STAR = 1;
@@ -22,6 +22,19 @@ describe("nudged", () => {
     expect(nudged(at, { turn: 0, out: 1 })).toEqual({ ...at, radius: 46 });
     expect(nudged(at, { turn: 0, out: -10 })).toEqual({ ...at, radius: 36 });
     expect(nudged({ ...at, angle: 29.9999999999 }, { turn: 1, out: 0 }).angle).toBe(31);
+  });
+
+  it("goes all the way round from where a save's five decimals put the body", () => {
+    const stored = (n: number) => Number(n.toFixed(5));
+    for (const radius of [1, 15, 72.93]) {
+      let angle = 0;
+      for (let step = 1; step <= 360; step++) {
+        angle = nudged({ parent: null, radius, angle }, { turn: 1, out: 0 }).angle;
+        expect(angle, `${radius} out`).toBe(step % 360);
+        const { x, y } = polar(0, 0, radius, angle);
+        angle = polarAbout({ x: stored(x), y: stored(y) }, { x: 0, y: 0 }).angle;
+      }
+    }
   });
 
   it("wraps the angle and stops the radius at 1", () => {

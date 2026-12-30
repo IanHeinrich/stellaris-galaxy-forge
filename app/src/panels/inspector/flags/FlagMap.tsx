@@ -4,7 +4,7 @@ import { flaggedGalaxy, type FlaggedGalaxy } from "../../../map/still/flaggedGal
 import { StillCanvas } from "../../../map/still/StillCanvas";
 import { useT } from "../../../store/app/languageStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useSettled } from "./useSettled";
+import { useSettled } from "../../useSettled";
 
 /** How long the player rests on a flag before the galaxy is drawn for it. */
 const DRAW_DELAY_MS = 150;

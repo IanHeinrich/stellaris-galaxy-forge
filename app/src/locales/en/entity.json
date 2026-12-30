@@ -528,6 +528,7 @@
   "entity.deposits.open_station_fleet": "Open the station's fleet",
   "entity.deposits.clears_for": "Clears for {cost}",
   "entity.deposits.clears_for_in": "Clears for {cost} in {days}",
+  "entity.deposits.clears_in": "Clears in {days}",
   "entity.deposits.hides": "Hides {name}",
   "entity.deposits.each": "each",
   "entity.deposits.side_effect": "{effects} with {tech}",

@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Removed nebula "Demons Eye Nebula" (9 systems released)
+Removed Demons Eye Nebula (9 systems released)
 touched: [0, 46, 52, 61, 65, 87, 106, 107, 123, 126, 140, 148, 160, 167, 171, 177, 216, 275, 299, 315, 343, 349, 358, 372, 404, 439, 444, 485, 494, 508, 536]
 … and 2 other issues
 

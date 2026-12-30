@@ -5,7 +5,7 @@ expression: value
 Added Alderaan #3019 at (20, -30.5)
 touched: [3019]
 warning system_isolated: system 3019 has no hyperlanes
-warning disconnected: galaxy has 3 components, 2 at load; newly separated: 3019
+warning disconnected: The galaxy has 3 components, 2 at load; newly separated: 3019
 warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
 … and 3 other issues
 

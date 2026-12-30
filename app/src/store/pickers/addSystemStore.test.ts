@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { EditResult } from "../../generated/EditResult";
 import type { PlacedSystem } from "../../generated/PlacedSystem";
 import { STARS_GROUP } from "../../lib/addSystemRows";
 import { placedNode, systemDetails } from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { openWith } from "../../test/session";
+import { later } from "../../test/wait";
 import { editResult, OPEN_RESULT } from "../fixture";
 import { useGameDataStore } from "../gameDataStore";
 import { armSession, resetStores } from "../storeFixture";
@@ -133,4 +135,28 @@ it("opens with the join last chosen, in the initializer browser too", () => {
   window().setJoin(false);
   useInitializerBrowserStore.getState().openToCreate(0, 0);
   expect(useInitializerBrowserStore.getState().join).toBe(false);
+});
+
+it("adds another system once, chosen while the one before it is still being added", async () => {
+  const first = later<EditResult>();
+  const second = later<EditResult>();
+  mockedIpc.addRandomSystem
+    .mockReset()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise);
+  window().highlight("star:sc_m");
+  const one = window().place();
+  await vi.advanceTimersByTimeAsync(0);
+  window().close();
+  window().openAt({ x: -50, y: -40 });
+  window().highlight("star:sc_g");
+  const two = window().place();
+  await vi.advanceTimersByTimeAsync(0);
+  first.land(editResult());
+  expect(await one).toBe(true);
+  expect(await window().place(), "a second press while it is added").toBe(false);
+  second.land(editResult());
+  expect(await two).toBe(true);
+  expect(mockedIpc.addRandomSystem).toHaveBeenCalledTimes(2);
+  expect(window().point).toBeNull();
 });

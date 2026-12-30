@@ -430,7 +430,7 @@ export function StatusBar() {
       <IssueBadge />
       <AutoReloadBadge />
       <DiskChangeBadge />
-      <Failure text={saveError} />
+      <Failure text={saveError && t("status.save.failed", { why: saveError })} />
       <Failure text={error} />
       {!error && notice && <span className="muted">{notice}</span>}
       <span className="spacer" />

@@ -588,7 +588,7 @@ fn issues_read_again_name_a_system_as_the_install_loaded_after_the_open_does() {
 
     let w = common::opened(ISSUES);
     let before = membership(&w);
-    assert!(before.starts_with("system 789 (Gidzerak) "), "{before}");
+    assert!(before.starts_with("System 789 (Gidzerak) "), "{before}");
     invoke::<Value>(
         &w,
         "load_game_data",
@@ -596,7 +596,7 @@ fn issues_read_again_name_a_system_as_the_install_loaded_after_the_open_does() {
     )
     .unwrap_or_else(|e| panic!("load game data: {}", e.message));
     let after = membership(&w);
-    assert!(after.starts_with("system 789 (Gidzer'ak) "), "{after}");
+    assert!(after.starts_with("System 789 (Gidzer'ak) "), "{after}");
 }
 
 /// A chosen user folder is where the playset comes from, and the summary says so.

@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { returnFocus } from "../../store/app/focusReturning";
 import { focusLeft, type Place } from "../focusLeft";
 import { dropHeldKey } from "../keys";
 
@@ -11,13 +12,6 @@ let last: HTMLElement | null = null;
 
 /** The control that gets the focus once it is on again, and the window that has it meanwhile. */
 let waiting: { opener: HTMLElement; holder: HTMLElement | null; stop(): void } | null = null;
-
-let returning = false;
-
-/** Whether the focus a control gets now is given back, not asked for by the player. */
-export function focusReturning(): boolean {
-  return returning;
-}
 
 /** Whether `target` is in `el`, or in the list it opens. */
 function belongs(el: HTMLElement, target: Node): boolean {
@@ -68,12 +62,7 @@ const isOff = (el: HTMLElement) => (el as HTMLButtonElement).disabled === true;
 
 /** Gives `el` the focus, and says whether it took it. */
 function give(el: HTMLElement): boolean {
-  returning = true;
-  try {
-    el.focus();
-  } finally {
-    returning = false;
-  }
+  returnFocus(el);
   return document.activeElement === el && !isOff(el);
 }
 

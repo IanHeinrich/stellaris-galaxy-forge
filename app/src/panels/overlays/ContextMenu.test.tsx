@@ -19,6 +19,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { drawnBy, drawnButton } from "../../test/drawn";
+import { stubPrefs } from "../../test/prefs";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { buttons, escaped } from "../../test/elements";
 import { openWith } from "../../test/session";
@@ -526,6 +527,29 @@ describe("the add system item", () => {
       "Sol Your default system",
       "Random system Picked when the game starts",
     ]);
+  });
+
+  it("on a scenario, joins the default to the systems near it while the window's Join is ticked", async () => {
+    stubPrefs();
+    await openWith(SCENARIO_RESULT);
+    vi.mocked(ipc.applyOp).mockResolvedValue(editResult());
+    useGameDataStore.setState({
+      initializers: ready([initializerView({ name: "sol_system", label: detail("Sol") })]),
+    });
+    useInitializerBrowserStore.setState({ defaultKey: "sol_system" });
+    const { x, y } = useGalaxyStore.getState().systems.get(0)!;
+    const sent = async (join: boolean) => {
+      useInitializerBrowserStore.getState().setJoin(join);
+      vi.mocked(ipc.applyOp).mockClear();
+      space(x + 20, y);
+      drawnBy(menu);
+      drawnButton("Sol").onClick();
+      await until(() => expect(ipc.applyOp).toHaveBeenCalled());
+      const op = vi.mocked(ipc.applyOp).mock.calls[0][0];
+      return op.type === "Batch" ? op.ops.map((part) => part.type) : [op.type];
+    };
+    expect(await sent(true)).toEqual(["AddSystems", "AddLanePairs"]);
+    expect(await sent(false)).toEqual(["AddSystem"]);
   });
 
   it("put Delete system on an added system's menu and on no other save system's", () => {

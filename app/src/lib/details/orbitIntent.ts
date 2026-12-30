@@ -21,7 +21,6 @@ import {
   polar,
   polarAbout,
   rounded,
-  SAME,
   wrapDegrees,
   type BodyOrbit,
   type LayoutOverride,
@@ -358,11 +357,17 @@ export function inspectedBody(
   return layout.bodies.some((b) => b.id === ref.id) ? ref.id : null;
 }
 
+/**
+ * How near a whole number a value must be to stand on it for a step. A save keeps a place to five
+ * decimals, so an angle read back from one is off by up to a thousandth of a degree near the centre.
+ */
+const ON_WHOLE = 1e-3;
+
 /** `value` moved `by` whole steps, landing on a whole number: 45.3 up one is 46, down one 45. */
 function stepWhole(value: number, by: number): number {
   if (by === 0) return value;
   const near = Math.round(value);
-  const start = Math.abs(value - near) < SAME ? near : value;
+  const start = Math.abs(value - near) < ON_WHOLE ? near : value;
   return by > 0 ? Math.floor(start) + by : Math.ceil(start) + by;
 }
 

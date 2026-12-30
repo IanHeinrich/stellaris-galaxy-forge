@@ -223,7 +223,7 @@ static_galaxy_scenario = {{
             let named = i
                 .message
                 .to_string()
-                .contains(&format!("system {} ", i.systems[0]));
+                .contains(&format!("System {} ", i.systems[0]));
             (i.systems.as_slice(), named)
         })
         .collect();

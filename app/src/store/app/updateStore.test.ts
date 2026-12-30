@@ -315,6 +315,18 @@ describe("installing", () => {
     expect(mocked.installUpdate).not.toHaveBeenCalled();
   });
 
+  it("leaves why a save failed to the window that said it, and comes back without it", async () => {
+    session.setState({
+      dirty: true,
+      save: async () => session.setState({ saveError: "disk full" }),
+    });
+    questions.mockReturnValueOnce("save").mockReturnValueOnce("ok");
+    await update().install();
+    expect(questions).toHaveBeenCalledTimes(2);
+    expect(questions).toHaveBeenLastCalledWith(expect.objectContaining({ text: ["disk full"] }));
+    expect(update()).toMatchObject({ status: "available", dialog: true, error: null });
+  });
+
   it("asks about a field's text that lands as the dialog takes the focus", async () => {
     // The dialog mounts in a microtask of its own, and the field it takes the focus from commits.
     const unsubscribe = useUpdateStore.subscribe((s) => {

@@ -32,10 +32,16 @@ pub(crate) fn plan_set(
     if entity.is_some_and(|entity| s.star_classes().hides(&class, entity)) {
         return Err(star_refused(s, &node, src, id, StarEdit::Model));
     }
+    let shown = |entity: &str| {
+        let label = s.graph.names.model(entity);
+        label.unwrap_or_else(|| entity.to_owned())
+    };
     let held = read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned);
     if held.as_deref() == entity {
         let unchanged = match entity {
-            Some(entity) => Message::new("errors.unchanged.planet_model").arg("model", entity),
+            Some(entity) => {
+                Message::new("errors.unchanged.planet_model").arg("model", shown(entity))
+            }
             None => Message::new("errors.unchanged.no_planet_model"),
         };
         return Err(OpError::unchanged(
@@ -47,11 +53,11 @@ pub(crate) fn plan_set(
     let edit = plan.edit_planet(&s.doc, id, system)?;
     write_entity_name(edit, entity)?;
     let description = match entity {
-        Some(entity) => Message::new("ops.gave_model").arg("model", entity),
+        Some(entity) => Message::new("ops.gave_model").arg("model", shown(entity)),
         None => {
             set_flag(edit, ENTITY_NAME_FLAG, false)?;
             let old = held.as_deref().unwrap_or_default();
-            Message::new("ops.took_model_off").arg("model", old)
+            Message::new("ops.took_model_off").arg("model", shown(old))
         }
     }
     .arg("body", named);

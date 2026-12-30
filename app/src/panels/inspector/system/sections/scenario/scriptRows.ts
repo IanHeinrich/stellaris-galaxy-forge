@@ -1,7 +1,7 @@
 import type { ReferenceVia } from "../../../../../generated/ReferenceVia";
 import type { ScriptRow } from "../../../../../generated/ScriptRow";
 import type { ScriptRowKind } from "../../../../../generated/ScriptRowKind";
-import { listed } from "../../../../../lib/text";
+import { listed, searchText } from "../../../../../lib/text";
 
 /** The order the section lists its groups in: what runs first, then what the chain reaches. */
 export const KIND_ORDER: readonly ScriptRowKind[] = [
@@ -38,13 +38,13 @@ export function summaryLine(row: ScriptRow): string {
 
 /** The filter matches what the reader can see: the name, its localised title and the files. */
 function matches(row: ScriptRow, needle: string): boolean {
-  if (row.name.toLowerCase().includes(needle)) return true;
-  if (row.title !== null && row.title.toLowerCase().includes(needle)) return true;
-  return row.sites.some((site) => site.location.display.toLowerCase().includes(needle));
+  if (searchText(row.name).includes(needle)) return true;
+  if (row.title !== null && searchText(row.title).includes(needle)) return true;
+  return row.sites.some((site) => searchText(site.location.display).includes(needle));
 }
 
 /** The rows `query` names. */
 export function matchingRows(rows: readonly ScriptRow[], query: string): readonly ScriptRow[] {
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   return rows.filter((row) => matches(row, needle));
 }

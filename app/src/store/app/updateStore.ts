@@ -182,9 +182,10 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       const { leave, pausedSave: before } = useFileSessionStore.getState();
       if ((await leave(() => enqueue(() => ipc.installUpdate()))) !== null) return;
       // A save left waiting on its issues shows them in the dock, which the dialog would cover.
-      const { saveError, pausedSave } = useFileSessionStore.getState();
+      const { pausedSave } = useFileSessionStore.getState();
       const waits = pausedSave !== null && pausedSave !== before;
-      set({ status: "available", error: saveError, dialog: !waits });
+      // A save that failed was told of by then.
+      set({ status: "available", dialog: !waits });
     } catch (e) {
       // The backend keeps the update parked, so the dialog comes back with the error over a retry.
       set({ status: "available", error: ipc.errorMessage(e), dialog: true });

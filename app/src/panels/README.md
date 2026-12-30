@@ -97,7 +97,7 @@ moves cut planets, and so changes the system a planet page's System field shows.
 - So is an empire's name, flag and colours, from the button under the flag on its page.
 
 `overlays/builders/` holds both windows. What they share is `TilePane` (a search over a `TileList`),
-`Picture` (the large picture, which keeps the last one up until the next lands), `useRested` and
+`Picture` (the large picture, which keeps the last one up until the next lands) and
 `chosen`, which drops from a draft what is as it was.
 
 For a planet, `LookPanes` (the model and landscape tiles, with the line that

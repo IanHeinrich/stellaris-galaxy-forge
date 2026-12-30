@@ -26,7 +26,9 @@ use crate::format::save::write::shared::name_row;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{FURNACE_ENTITY, FURNACE_FLAG, named, named_megastructure, polar};
+use crate::ops::rules::{
+    FURNACE_ENTITY, FURNACE_FLAG, named, named_megastructure, polar, type_name,
+};
 use crate::ops::{
     BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Subject,
 };
@@ -144,7 +146,7 @@ fn to_point(
     splice_coordinate(edit, to.0, to.1)?;
     Ok(Message::new("ops.moved_megastructure")
         .arg("id", id.to_string())
-        .arg("kind", &tied.kind)
+        .arg("kind", type_name(&s.graph.names, &tied.kind))
         .arg("system", named(&s.graph, system))
         .arg("from", polar(from))
         .arg("to", polar(to)))
@@ -263,7 +265,7 @@ fn to_body(
     }
     let moved = Message::new("ops.moved_megastructure")
         .arg("id", id.to_string())
-        .arg("kind", &tied.kind)
+        .arg("kind", type_name(&s.graph.names, &tied.kind))
         .arg("system", named(&s.graph, system))
         .arg("from", named_planet(s, from)?)
         .arg("to", named_planet(s, body)?);
@@ -311,7 +313,7 @@ fn beside(
     };
     Ok(moved
         .arg("id", id.to_string())
-        .arg("kind", &tied.kind)
+        .arg("kind", type_name(&s.graph.names, &tied.kind))
         .arg("system", named(&s.graph, system))
         .arg("planet", planet))
 }

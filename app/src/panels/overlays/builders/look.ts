@@ -17,6 +17,9 @@ import {
   type BodyLook,
 } from "../../../map/system/look";
 
+/** How long a choice rests before its pictures are made, so an arrow key held down asks for one. */
+export const REST_MS = 100;
+
 /** What a planet's pictures read of it besides its look: its class and what is its own. */
 export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "culture">;
 

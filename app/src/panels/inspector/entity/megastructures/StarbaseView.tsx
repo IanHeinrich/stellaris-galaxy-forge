@@ -24,6 +24,9 @@ const LEFT_OUT: ReadonlySet<string> = new Set<MessageKey>([
   "core.field.shipyard_queue",
 ]);
 
+/** The type of a starbase made of shipyards. */
+const SHIPYARD_TYPE = "sshipyard";
+
 /** Plain words for the starbase type `key`, such as `sshipyard`. */
 const typeWords = (key: string) => keyWords(key.replace(/^s/, ""));
 
@@ -51,6 +54,9 @@ function useStarbaseWords(id: number): FactReader {
         return starbaseName(text, levels, names);
       case "core.field.type":
         return named(text);
+      // A type of shipyard says it already.
+      case "core.field.shipyard":
+        return messageText(type?.value ?? fact.value) === SHIPYARD_TYPE ? null : text;
       case "core.field.hull":
         return hullText(text);
       case "core.field.station":

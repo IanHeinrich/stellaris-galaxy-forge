@@ -47,6 +47,8 @@ describe("matchingRows", () => {
     expect(names(" DISTAR.291 ")).toEqual(["distar.291"]);
     expect(names("common/swnd_fx_3.txt")).toEqual(["swnd_fx_3"]);
     expect(names("nothing")).toEqual([]);
+    const accented = [row("event", "distar.1", { title: "Le Réveil d’Éther" })];
+    expect(matchingRows(accented, "reveil d'ether")).toEqual(accented);
   });
 });
 

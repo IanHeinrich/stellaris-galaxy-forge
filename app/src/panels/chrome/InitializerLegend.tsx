@@ -8,6 +8,7 @@ import {
   type InitializerCount,
 } from "../../lib/initializer/initializerLabels";
 import { valueOf } from "../../lib/read";
+import { searchText } from "../../lib/text";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
@@ -119,8 +120,8 @@ export function InitializerLegend({
     [counts, initializers, summary],
   );
 
-  const needle = query.trim().toLowerCase();
-  const matches = (c: InitializerCount) => initializerLabel(c.key).toLowerCase().includes(needle);
+  const needle = searchText(query.trim());
+  const matches = (c: InitializerCount) => searchText(initializerLabel(c.key)).includes(needle);
   const random = counts.find((c) => c.key === "");
   const named = counts.filter((c) => c.key !== "");
   const flat = needle === "" ? named : named.filter(matches);
