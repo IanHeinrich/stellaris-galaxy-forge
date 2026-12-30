@@ -241,7 +241,23 @@ fn a_renamed_asteroid_is_still_called_one() {
 /// and size it was shown with.
 #[test]
 fn a_drawn_body_is_the_same_at_another_orbit_by_its_class_and_size() {
-    let gd = INSTALL.as_ref().unwrap_or_else(|| common::sample_install());
+    if let Some(gd) = INSTALL.as_ref() {
+        assert_same_elsewhere(gd);
+    }
+    // The sample install spawns no class, so a machine without the game draws from this one.
+    let star = open_4_5()
+        .system(MEISSA)
+        .expect("Meissa")
+        .star_class
+        .clone();
+    let star = format!("{star} = {{\n\tclass = sun_star\n\tplanet = {{ key = pc_sun_star }}\n}}\n");
+    let mut files = common::generate::FILES.to_vec();
+    files.push(("common/star_classes/01_meissa.txt", &star));
+    let (_dir, gd) = common::hand_written(&files);
+    assert_same_elsewhere(&gd);
+}
+
+fn assert_same_elsewhere(gd: &GameData) {
     let session = told(gd);
     let spec = |seed, ask: BodyAsk| match body_for_save(gd, &session, seed, ask).expect("an op") {
         Op::AddBody { spec, .. } => spec,
