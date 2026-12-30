@@ -39,8 +39,7 @@ These stay behind:
 - colonies, and the empire it belonged to
 - starbases, stations and fleets
 - habitats and their orbitals, ring worlds, Quantum Catapults, and other
-  megastructures you can't add in the app, with what they did to the
-  planets
+  megastructures the app can't add, with what they did to the planets
 - the flags that events set on its planets and stars
 - orbit lines around something that stays behind
 
