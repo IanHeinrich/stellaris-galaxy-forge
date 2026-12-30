@@ -134,6 +134,7 @@ pub struct NewPlanet {
 /// A timed modifier, as the game's `add_modifier` gives it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct TimedModifier {
     pub modifier: String,
     /// How many days it lasts; `None` for no end.
@@ -298,6 +299,7 @@ impl From<MegastructurePlace> for NewMegastructurePlace {
 /// type, `gateway` or `relay_bypass`, and whether it is open.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct NewBypass {
     pub kind: String,
     pub active: bool,

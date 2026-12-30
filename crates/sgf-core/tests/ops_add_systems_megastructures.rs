@@ -25,6 +25,8 @@ fn on(at: SpecBody, kind: &str) -> SpecMegastructure {
             star_only: false,
         },
         culture: None,
+        bypass: None,
+        system_modifiers: Vec::new(),
     }
 }
 
@@ -61,6 +63,8 @@ fn with_rows() -> SystemAdd {
         kind: "dyson_sphere_ruined".to_owned(),
         at: SpecMegastructurePlace::Free { x: 0.0, y: 0.0 },
         culture: None,
+        bypass: None,
+        system_modifiers: Vec::new(),
     };
     SystemAdd {
         spec,

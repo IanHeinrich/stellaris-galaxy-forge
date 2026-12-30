@@ -2,7 +2,7 @@
 //! once, naming what was asked and its kind, before any of them reads the document.
 
 use sgf_core::message::Message;
-use sgf_core::ops::{MegastructureDismantle, OpError};
+use sgf_core::ops::{BodyMarks, MegastructureDismantle, OpError};
 use sgf_core::saved_system::LayoutFlags;
 use sgf_core::session::{SaveQueries, Session};
 use sgf_core::views::DocumentKind;
@@ -63,6 +63,7 @@ const QUERIES: [(&str, &str, Query); 11] = [
             4,
             &MegastructureDismantle::default(),
             &LayoutFlags::default(),
+            &BodyMarks::default(),
         )
         .map(drop)
     }),

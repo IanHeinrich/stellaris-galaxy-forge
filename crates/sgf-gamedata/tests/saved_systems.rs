@@ -2,21 +2,23 @@
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{BodyName, BodySpec, GivenName, Op, PrimaryName, SystemSpec};
-use sgf_core::saved_system::SavedSystem;
+use sgf_core::ops::{
+    BodyName, BodySpec, GivenName, NewMegastructure, NewMegastructurePlace, NewModifier, Op,
+    PrimaryName, SpecBody, SpecMegastructure, SpecMegastructurePlace, SystemSpec, TimedModifier,
+};
+use sgf_core::projections::name::NameTemplate;
+use sgf_core::saved_system::{KeptSystem, SavedSystem};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::multi_star::file_star_class;
 use sgf_gamedata::generate::summary::{Feature, Presence, Span};
 use sgf_gamedata::saved_systems::{
-    MissingContent, MissingKind, add_op, keep, megastructures_left, missing, name_text, summary,
+    MissingContent, MissingKind, add_op, keep, missing, name_text, summary,
 };
 
 use crate::common::{self, INSTALL, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, SPOT, open_4_5, open_4_6};
 
 const TODAY: &str = "2026-12-26";
-/// A star of the late 4.5 sample with a Dyson Swarm round it.
-const SWARM_STAR: u32 = 629;
 
 /// The first format's sample file, a binary of the base game but for its made-up mod.
 fn sample() -> SavedSystem {
@@ -50,51 +52,173 @@ fn modifiers(body: &BodySpec) -> Vec<&str> {
     timed.map(|m| m.modifier.as_str()).collect()
 }
 
-#[test]
-fn a_dyson_swarm_leaves_nothing_on_the_kept_star() {
-    let Some(gd) = INSTALL.as_ref() else {
-        return;
-    };
-    let session = fitted(SAMPLE_4_5_LATE, gd);
-    let details = session.details().expect("details");
-    let system = *session
-        .graph()
-        .order
-        .iter()
-        .find(|&&id| {
-            let raw = details.raw(id);
-            raw.is_some_and(|d| d.planets.iter().any(|p| p.id == SWARM_STAR))
-        })
-        .expect("the star's system");
-    let left = megastructures_left(gd, &session, system).expect("what is left");
-    assert!(
-        left.modifiers.contains(&"dyson_swarm_3_mod".to_owned()),
-        "{left:?}"
-    );
-    assert!(left.variables.is_empty());
-    let whole = kept(None, &session, system);
-    assert!(modifiers(&whole.system.star).contains(&"dyson_swarm_3_mod"));
-    let stripped = kept(Some(gd), &session, system);
-    assert!(!modifiers(&stripped.system.star).contains(&"dyson_swarm_3_mod"));
+fn kinds(saved: &SavedSystem) -> Vec<&str> {
+    let rows = saved.system.megastructures.iter();
+    rows.map(|row| row.kind.as_str()).collect()
 }
 
-/// Every planet an Arc Furnace hides is kept with its own model and without the furnace's deposits.
+fn megastructure(kind: &str, body: SpecBody) -> SpecMegastructure {
+    SpecMegastructure {
+        kind: kind.to_owned(),
+        at: SpecMegastructurePlace::Body {
+            body,
+            body_flags: Vec::new(),
+            star_only: false,
+        },
+        culture: None,
+        bypass: None,
+        system_modifiers: Vec::new(),
+    }
+}
+
+/// The add dialog's own types come with what they left, and a file kept without an install has
+/// neither the megastructures nor their marks taken off.
 #[test]
-fn a_planet_under_an_arc_furnace_is_kept_as_it_was() {
+fn a_megastructure_is_kept_with_what_it_left() {
     let Some(gd) = INSTALL.as_ref() else {
         return;
     };
-    let session = fitted(SAMPLE_4_5_LATE, gd);
-    let mut whole = 0;
-    for &id in &session.graph().order {
-        let marked = |saved: &SavedSystem| {
-            let json = saved.to_json();
-            json.contains("invisible_turret_entity") || json.contains("d_arc_furnace_")
-        };
-        whole += usize::from(marked(&kept(None, &session, id)));
-        assert!(!marked(&kept(Some(gd), &session, id)), "system {id}");
+    let mut session = fitted(SAMPLE_4_5_LATE, gd);
+    // A Dyson Swarm, a Grand Archive and a relay.
+    let bare = kept(None, &session, 0);
+    assert_eq!(kinds(&bare), [""; 0]);
+    assert!(modifiers(&bare.system.star).contains(&"dyson_swarm_3_mod"));
+    let whole = kept(Some(gd), &session, 0);
+    assert!(modifiers(&whole.system.star).contains(&"dyson_swarm_3_mod"));
+    let mut held = kinds(&whole);
+    held.sort_unstable();
+    assert_eq!(held, ["dyson_swarm_3", "grand_archive_0", "hyper_relay"]);
+    assert_eq!(missing(gd, &whole), []);
+    for gd in [None, Some(gd)] {
+        let card = summary(gd, &whole.system);
+        assert_eq!(card.comes_with.len(), 3, "{:?}", card.comes_with);
+        assert_eq!(summary(gd, &bare.system).comes_with, []);
     }
-    assert!(whole > 0);
+
+    let mut marked = 0;
+    for &id in &session.graph().order {
+        let saved = kept(Some(gd), &session, id);
+        let json = saved.to_json();
+        let marks = json.contains("invisible_turret_entity") || json.contains("d_arc_furnace_");
+        let furnace = kinds(&saved)
+            .iter()
+            .any(|kind| kind.starts_with("orbital_arc_furnace"));
+        assert_eq!(marks, furnace, "system {id}");
+        marked += usize::from(marks);
+        assert_eq!(missing(gd, &saved), [], "system {id}");
+    }
+    assert!(marked > 0);
+
+    let before = common::written(&session);
+    let op = add_op(Some(gd), &session, &whole, SPOT, None, &[]).expect("an op");
+    let id = session.apply(op).expect("the add").created.systems[0];
+    let again = kept(Some(gd), &session, id).system;
+    let row = |system: &KeptSystem| -> Vec<SpecMegastructure> {
+        let mut rows = system.megastructures.clone();
+        rows.sort_by(|a, b| a.kind.cmp(&b.kind));
+        rows
+    };
+    assert_eq!(row(&again), row(&whole.system));
+    assert_eq!(modifiers(&again.star), modifiers(&whole.system.star));
+    session.undo().expect("undo");
+    assert_eq!(common::written(&session), before);
+}
+
+const MARKS: &str = "fx_kept = {
+	build_type = orbital
+	on_build_complete = {
+		set_star_flag = fx_kept_built
+		fromfrom.planet = {
+			set_planet_flag = has_megastructure
+			add_modifier = { modifier = fx_shared days = -1 }
+		}
+	}
+}
+fx_named = {
+	build_type = orbital
+	on_build_complete = {
+		set_star_flag = fx_named_built
+		fromfrom.planet = {
+			set_planet_flag = has_megastructure
+			add_modifier = { modifier = fx_shared days = -1 }
+			add_modifier = { modifier = fx_own days = -1 }
+			set_planet_entity = { entity = invisible_turret_entity }
+		}
+	}
+}
+";
+
+/// What a type leaves goes with it, unless another that stays leaves it too, both when a system is
+/// kept without a named row and when a file is added on an install that lacks a type.
+#[test]
+fn a_megastructure_left_out_takes_its_own_marks_with_it() {
+    let (_dir, gd) = common::hand_written(&[("common/megastructures/fx.txt", MARKS)]);
+    let mut session = open_4_5();
+    let mut saved = sample();
+    let system = &mut saved.system;
+    system.planets[0].modifiers = ["fx_shared", "fx_own"].map(NewModifier::permanent).to_vec();
+    system.planets[0].entity_name = Some("invisible_turret_entity".to_owned());
+    let flags = ["fx_kept_built", "fx_named_built", "fx_event"];
+    system.flags = flags.map(str::to_owned).to_vec();
+    let planet = SpecBody::Planet { index: 0 };
+    let mut row = megastructure("fx_kept", planet);
+    row.system_modifiers = vec![TimedModifier {
+        modifier: "fx_foreign".to_owned(),
+        days: None,
+    }];
+    if let SpecMegastructurePlace::Body { body_flags, .. } = &mut row.at {
+        *body_flags = ["has_megastructure", "has_orbital"]
+            .map(str::to_owned)
+            .to_vec();
+    }
+    system.megastructures = vec![row, megastructure("fx_gone", planet)];
+    let lacks: Vec<_> = missing(&gd, &saved)
+        .into_iter()
+        .filter(|item| item.kind == MissingKind::Megastructure)
+        .map(|item| item.key)
+        .collect();
+    assert_eq!(lacks, ["fx_gone"]);
+    assert_eq!(summary(Some(&gd), &saved.system).comes_with.len(), 1);
+    assert_eq!(summary(None, &saved.system).comes_with.len(), 2);
+
+    let before = common::written(&session);
+    let op = add_op(Some(&gd), &session, &saved, SPOT, None, &[]).expect("an op");
+    let id = session.apply(op).expect("the add").created.systems[0];
+    let added = kept(Some(&gd), &session, id);
+    assert_eq!(kinds(&added), ["fx_kept"]);
+    let row = &added.system.megastructures[0];
+    assert_eq!(row.at.body_flags(), ["has_megastructure"]);
+    assert_eq!(row.system_modifiers, []);
+    assert_eq!(added.system.flags, ["fx_kept_built"]);
+    assert_eq!(added.system.planets[0].entity_name, None);
+    session.undo().expect("undo");
+    assert_eq!(common::written(&session), before);
+
+    // Without an install both are written, for the game to judge.
+    let op = add_op(None, &session, &saved, SPOT, None, &[]).expect("an op");
+    let id = session.apply(op).expect("the add").created.systems[0];
+    let details = session.details().expect("details");
+    let rows = &details.raw(id).expect("the system").megastructures;
+    assert_eq!(rows.len(), 2);
+    let body = rows[0].planet.expect("its planet");
+    drop(details);
+    let spec = NewMegastructure {
+        kind: "fx_named".to_owned(),
+        at: NewMegastructurePlace::Body {
+            body,
+            body_flags: Vec::new(),
+            star_only: false,
+        },
+        name: Some(NameTemplate::plain("fx_name")),
+        ..NewMegastructure::default()
+    };
+    session
+        .apply(Op::AddMegastructure { system: id, spec })
+        .expect("a named row");
+    let kept = kept(Some(&gd), &session, id);
+    assert_eq!(kinds(&kept), ["fx_kept"]);
+    assert_eq!(modifiers(&kept.system.planets[0]), ["fx_shared"]);
+    assert_eq!(kept.system.planets[0].entity_name, None);
 }
 
 #[test]
@@ -188,6 +312,7 @@ fn what_the_install_lacks_is_listed_once_with_its_mod() {
     system.planets[0].deposits = vec!["d_not_here".to_owned()];
     system.planets[0].modifiers[0].modifier = "mod_not_here".to_owned();
     system.planets[0].modifiers[1].feature = Some("pm_not_here".to_owned());
+    system.megastructures = vec![megastructure("mega_not_here", SpecBody::Star)];
     let source = "Far Stars".to_owned();
     saved.mods.insert("pc_not_here".to_owned(), source.clone());
     let item = |kind, key: &str| MissingContent {
@@ -204,8 +329,10 @@ fn what_the_install_lacks_is_listed_once_with_its_mod() {
             item(MissingKind::Modifier, "mod_not_here"),
             item(MissingKind::PlanetFeature, "pm_not_here"),
             item(MissingKind::AsteroidBelt, "belt_not_here"),
+            item(MissingKind::Megastructure, "mega_not_here"),
         ]
     );
+    // Without its megastructure it is a lone add.
     let spec = added(Some(gd), &saved, None);
     assert_eq!(spec.star_class, "sc_not_here");
     let plain = &spec.initializer;

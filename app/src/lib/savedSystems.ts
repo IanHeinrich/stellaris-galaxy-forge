@@ -102,6 +102,7 @@ const EFFECTS: Record<MissingKind, MessageKey> = {
   asteroid_belt: "edits.saved_system.effect.asteroid_belt",
   anomaly: "edits.saved_system.effect.anomaly",
   dig_site: "edits.saved_system.effect.dig_site",
+  megastructure: "edits.saved_system.effect.megastructure",
 };
 
 /**

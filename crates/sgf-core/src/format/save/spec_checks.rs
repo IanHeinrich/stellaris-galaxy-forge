@@ -2,12 +2,16 @@
 //! number it can't write, and a body where the writer has no place for one.
 
 use crate::emit::coord;
-use crate::format::save::system_spec::{BeltSpec, BodyKind, BodySpec, PrimaryName, SystemSpec};
+use crate::format::save::read::megastructures::{BODY_FLAGS, BYPASS_KINDS};
+use crate::format::save::system_spec::{
+    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecMegastructure, SpecMegastructurePlace,
+    SystemSpec,
+};
 use crate::message::Message;
-use crate::ops::OpError;
 use crate::ops::rules::bodies::{check_deposit_kind, check_radius};
-use crate::ops::rules::modifiers::check_new;
+use crate::ops::rules::modifiers::{check_new, check_timed, listed_once};
 use crate::ops::rules::{Form, check_name, check_text};
+use crate::ops::{MegastructureRefusal, OpError, RefusedStructure};
 
 /// The furthest a body or a belt may be from what it goes round, far past what any system
 /// reaches.
@@ -172,4 +176,38 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
         check_text("errors.what.planet_flag", flag, Form::Bare)?;
     }
     Ok(())
+}
+
+/// Refuse a megastructure [`crate::ops::Op::AddMegastructure`] would refuse wherever the system
+/// goes: a text that would break the save's syntax, a point too far out, a body flag no
+/// megastructure leaves, a bypass the editor has not tried and a modifier of 0 days.
+pub(crate) fn check_structure(row: &SpecMegastructure) -> Result<(), OpError> {
+    check_text("errors.what.megastructure_type", &row.kind, Form::Bare)?;
+    if let Some(culture) = &row.culture {
+        check_text("errors.what.graphical_culture", culture, Form::Bare)?;
+    }
+    let refuse = |reason| OpError::MegastructureRefused {
+        kind: RefusedStructure::Type(row.kind.clone()),
+        reason: Box::new(MegastructureRefusal::Other(reason)),
+    };
+    if let Some(bypass) = &row.bypass
+        && !BYPASS_KINDS.contains(&bypass.kind.as_str())
+    {
+        return Err(refuse(Message::new("errors.reason.add_untested")));
+    }
+    let flags = row.at.body_flags();
+    let known = |flag: &&String| BODY_FLAGS.contains(&flag.as_str());
+    if let Some(flag) = flags.iter().find(|flag| !known(flag)) {
+        return Err(refuse(
+            Message::new("errors.reason.not_a_megastructure_flag").arg("flag", flag),
+        ));
+    }
+    listed_once("errors.what.flag", flags, String::clone)?;
+    if let SpecMegastructurePlace::Beside { x, y, .. } | SpecMegastructurePlace::Free { x, y } =
+        row.at
+    {
+        check_distance(x)?;
+        check_distance(y)?;
+    }
+    row.system_modifiers.iter().try_for_each(check_timed)
 }

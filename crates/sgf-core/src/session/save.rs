@@ -8,7 +8,8 @@ use crate::format::save::write::megastructures::{add_megastructure, add_ring_wor
 use crate::format::save::{alloc, event_targets, planet_entity, planet_system, site};
 use crate::message::Message;
 use crate::ops::{
-    EventTargetOf, LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError, SystemAdd,
+    BodyMarks, EventTargetOf, LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError,
+    SystemAdd,
 };
 use crate::saved_system::{Kept, LayoutFlags};
 use crate::views::details::ConstructionSite;
@@ -257,17 +258,22 @@ impl SaveQueries<'_> {
     }
 
     /// Everything of system `system` an add can write again, as it stands with the unsaved edits,
-    /// and a count of what is left behind. The modifiers and deposits `gone` lists, which the
-    /// system's megastructures put on its bodies, are left off them; its variables are not read.
-    /// Of the flags of the system and its bodies, only those `flags` lists are kept.
-    /// Refused when the body at the system's centre can't be written again.
+    /// and a count of what is left behind. The megastructures of the types `carried` holds are
+    /// kept, but for one with a name, on a body left behind, or with a bypass
+    /// [`Op::AddMegastructure`](crate::ops::Op::AddMegastructure) refuses, each with the modifiers
+    /// it left on the system. The modifiers and deposits `gone` lists, which the megastructures
+    /// left behind put on its bodies, are left off them; its variables are not read. Of the flags
+    /// of the system and its bodies, only those `flags` lists are kept, and those a kept
+    /// megastructure left on the system. Refused when the body at the system's centre can't be
+    /// written again.
     pub fn keep_system(
         &self,
         system: u32,
         gone: &MegastructureDismantle,
         flags: &LayoutFlags,
+        carried: &BodyMarks,
     ) -> Result<Kept, OpError> {
-        keep_system::keep(self.session, system, gone, flags)
+        keep_system::keep(self.session, system, gone, flags, carried)
     }
 
     /// The op that pastes `copies` into system `system`: one [`Op::AddBody`] per copy,

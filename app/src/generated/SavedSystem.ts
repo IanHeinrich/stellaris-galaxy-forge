@@ -22,7 +22,7 @@ game: string,
  */
 saved: string, 
 /**
- * The name of the mod that defines it, by the key of each class and layout the system uses
- * that the base game lacks.
+ * The name of the mod that defines it, by the key of each class, layout and megastructure type
+ * the system uses that the base game lacks.
  */
 mods: { [key in string]: string }, system: KeptSystem, };

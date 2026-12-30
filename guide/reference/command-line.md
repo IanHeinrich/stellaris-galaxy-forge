@@ -132,24 +132,27 @@ For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.s
 2. Run `sgf add-system other.sav --file reach.json --at -310,-95 -o out.sav`
    to add it to another save.
 
-The file has the system's stars, planets, moons, asteroids and belts, with
-their names, deposits, modifiers, anomalies and archaeological sites.
-Colonies, starbases, fleets and megastructures stay behind. `save-system` lists what it left out.
+The file has the system's stars, planets, moons, asteroids and belts,
+with their names, deposits, modifiers, anomalies, archaeological sites
+and megastructures. Colonies, starbases, fleets, habitats and ring
+worlds stay behind. `save-system` lists what it left out.
 
-It reads your game data to leave out what megastructures added to the
-planets, to tell which flags come from the system's initializer, and to
-note which mods the system uses. If it can't find Stellaris, it prints a warning,
-keeps those deposits and modifiers, and leaves the flags behind.
+It reads your game data to tell which megastructures it can keep and
+what the others added to the planets, to tell which flags come from the
+system's initializer, and to note which mods the system uses. If it
+can't find Stellaris, it prints a warning, leaves the megastructures and
+flags behind, and keeps the deposits and modifiers they added.
 
 With `--file`, `add-system` also takes `--lane` and `--name`. Without
 `--name`, the system keeps the name it had. The options that roll a
 system, such as `--seed` and `--layout`, don't work with `--file`.
 
-`add-system` prints a warning for each planet class, star class, deposit,
-modifier, anomaly or archaeological site type that isn't in your game data,
-with the name of its mod if the file has it. The system is still added,
-without those anomalies and sites. If it can't find Stellaris, it adds no
-archaeological sites and no flags.
+`add-system` prints a warning for each planet class, star class,
+deposit, modifier, anomaly, archaeological site or megastructure type
+that isn't in your game data, with the name of its mod if the file has
+it. The system is still added, without those anomalies, sites and
+megastructures. If it can't find Stellaris, it adds no archaeological
+sites and no flags.
 
 `--no-mods` and `--install <folder>` work with both commands.
 
