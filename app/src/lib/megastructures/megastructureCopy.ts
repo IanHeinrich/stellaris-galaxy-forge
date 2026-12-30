@@ -58,7 +58,7 @@ export function writtenAsHabitat(owned: boolean): string {
 /** What the dialog says of a habitat's owner. */
 export const HABITAT_OWNER_NOTE: MessageKey = "megastructures.habitat_owner_note";
 /** What the dialog says of the owner of the major orbital that comes with a habitat. */
-export const HABITAT_ORBITAL_OWNER_NOTE: MessageKey = "megastructures.habitat_orbital_owner_note";
+export const HABITAT_ORBITAL_OWNER_NOTE: MessageKey = "megastructures.habitat_owner_orbital_note";
 /** Why a habitat comes with no major orbital. */
 export const HABITAT_ORBITAL_HOST_TAKEN: MessageKey = "megastructures.habitat_orbital_host_taken";
 /**
@@ -132,9 +132,7 @@ export function ownerLine(
 ): { name: string; note: string } {
   if (habitat) {
     const note =
-      orbitHosted && owner !== null
-        ? t("megastructures.habitat_owner_orbital_note")
-        : t(HABITAT_OWNER_NOTE);
+      orbitHosted && owner !== null ? t(HABITAT_ORBITAL_OWNER_NOTE) : t(HABITAT_OWNER_NOTE);
     return { name: t(NO_OWNER), note };
   }
   if (owner === null) return { name: t(NO_OWNER), note: t(NO_OWNER_NOTE) };

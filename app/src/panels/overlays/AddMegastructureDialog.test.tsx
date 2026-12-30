@@ -116,7 +116,7 @@ describe("the Add megastructure dialog", () => {
     );
     expect(html).toContain(
       '<span class="add-banner"><img src="tex:sprite:GFX_dyson" alt=""/></span>' +
-        "<h2>Dyson Sphere</h2>",
+        "<div><h2>Dyson Sphere</h2>",
     );
   });
 

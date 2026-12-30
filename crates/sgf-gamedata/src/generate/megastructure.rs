@@ -5,6 +5,7 @@
 //! [`megastructure_fits`] which types go at a spot, and why the save would refuse each.
 
 use std::borrow::Cow;
+use std::cell::Cell;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{EntityError, get_planet_page};
@@ -418,6 +419,7 @@ pub fn megastructure_fits(
     let raw = session.details().ok();
     let raw = raw.as_ref().and_then(|details| details.raw(system));
     let rows = raw.map_or(&[][..], |raw| raw.megastructures.as_slice());
+    let checks = AddChecks::new(session);
     Ok(gd
         .megastructures
         .iter()
@@ -428,7 +430,7 @@ pub fn megastructure_fits(
             let place = place_at(spot);
             MegastructureFit {
                 kind: def.key.clone(),
-                refusal: fit_refusal(gd, session, system, &site, made, place, rows),
+                refusal: fit_refusal(gd, &checks, system, &site, made, place, rows),
                 host_moons: moons_fit(gd, session, made, body, rows),
                 with_orbital: with_orbital(gd, session, made, body),
                 variant,
@@ -553,6 +555,51 @@ fn place_at(spot: AddSpot) -> MegastructurePlace {
     }
 }
 
+/// The checks of many adds against one session. An add writes in its owner's country entry, the
+/// largest a save holds, and takes most of a check's time to read, while what an owner can be
+/// refused for is the same for each: so once one add of an owner's goes through, the others are
+/// checked without it.
+struct AddChecks<'a> {
+    session: &'a Session,
+    /// An owner an add has gone through with.
+    sound: Cell<Option<u32>>,
+}
+
+impl<'a> AddChecks<'a> {
+    fn new(session: &'a Session) -> Self {
+        Self {
+            session,
+            sound: Cell::new(None),
+        }
+    }
+
+    /// [`Session::refusal`] of `op`.
+    fn refusal(&self, op: &Op) -> Option<OpError> {
+        let Op::AddMegastructure { system, spec } = op else {
+            return self.session.refusal(op);
+        };
+        // A variable is raised on the owner, so an add that raises one is checked with it.
+        let raises = (spec.construction.as_ref()).is_some_and(|built| !built.variables.is_empty());
+        if spec.owner.is_none() || raises {
+            return self.session.refusal(op);
+        }
+        if self.sound.get() == spec.owner {
+            return self.session.refusal(&Op::AddMegastructure {
+                system: *system,
+                spec: NewMegastructure {
+                    owner: None,
+                    ..spec.clone()
+                },
+            });
+        }
+        let refused = self.session.refusal(op);
+        if refused.is_none() {
+            self.sound.set(spec.owner);
+        }
+        refused
+    }
+}
+
 /// Why the add of `def` at `place` would be refused, in system `system`, whose construction
 /// site is `site` and whose rows are `rows`, the body's moons kept: [`moons_fit`] says whether
 /// they can go. Each op of a planet-change batch is checked against the planet as it is, not as
@@ -560,13 +607,14 @@ fn place_at(spot: AddSpot) -> MegastructurePlace {
 /// [`worded`] says why.
 fn fit_refusal(
     gd: &GameData,
-    session: &Session,
+    checks: &AddChecks,
     system: u32,
     site: &ConstructionSite,
     def: &MegastructureDef,
     place: MegastructurePlace,
     rows: &[MegastructureSummary],
 ) -> Option<Message> {
+    let session = checks.session;
     let (key, site) = (&def.key, Some(site));
     let planned = match place {
         _ if is_ring_world(def) => {
@@ -592,8 +640,8 @@ fn fit_refusal(
         Ok(Planned {
             op: Op::Batch { ops, .. },
             ..
-        }) => ops.iter().find_map(|op| session.refusal(op)),
-        Ok(planned) => session.refusal(&planned.op),
+        }) => ops.iter().find_map(|op| checks.refusal(op)),
+        Ok(planned) => checks.refusal(&planned.op),
     }?;
     Some(worded(gd, def, &refused, rows))
 }

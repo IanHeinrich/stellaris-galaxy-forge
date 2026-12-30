@@ -111,6 +111,7 @@
 
 .context-menu button {
   text-align: left;
+  padding-inline: 10px;
   background: none;
   border: none;
 }
@@ -157,7 +158,7 @@
   flex-direction: column;
   justify-content: center;
   min-height: 22px;
-  padding: 0 6px;
+  padding: 0 10px;
 }
 
 .context-menu button.context-submenu-item.hinted {
@@ -421,6 +422,48 @@
   border-radius: 3px;
 }
 
+/* The picture beside the name, so the choices and the text under them stay in view. */
+.add-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-head > * {
+  min-width: 0;
+}
+
+.add-head p {
+  margin: 2px 0 0;
+}
+
+.add-head > .add-banner {
+  flex: none;
+  width: min(190px, 45%);
+}
+
+.add-head > .add-picture {
+  flex: none;
+  align-self: auto;
+  width: 96px;
+  height: 96px;
+}
+
+.add-detail .icon-picker {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.add-detail .icon-picker > .icon-picker-trigger {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-detail .icon-picker-caret {
+  margin-left: auto;
+}
+
 .add-refusal {
   margin: 0;
   color: var(--warn);
@@ -613,6 +656,18 @@
 .stage-thumb {
   width: 80px;
   height: 80px;
+}
+
+/* In a short window the choices under the stages stay in view. */
+@media (max-height: 800px) {
+  .megastructure-window .stage-row {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+
+  .megastructure-window .stage-thumb {
+    width: 56px;
+    height: 56px;
+  }
 }
 
 .stage-thumb img,

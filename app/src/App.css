@@ -246,6 +246,10 @@ h3 {
   max-width: max-content;
 }
 
+.status-hint > * + * {
+  margin-left: 12px;
+}
+
 .status-bar > button {
   flex: none;
 }
