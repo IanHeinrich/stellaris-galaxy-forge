@@ -121,6 +121,11 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs-only != 'true'
     runs-on: ${{ matrix.os }}
+    # PowerShell, the default on Windows, gives a step the result of its last command alone, so a
+    # failed test before it would not fail the job.
+    defaults:
+      run:
+        shell: bash
     env:
       SCCACHE_GHA_ENABLED: "true"
     strategy:
@@ -154,7 +159,6 @@ jobs:
       # rust-cache's key.
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       - name: Compile through sccache
-        shell: bash
         run: |
           home="${CARGO_HOME:-$HOME/.cargo}"
           mkdir -p "$home"
