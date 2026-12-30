@@ -170,8 +170,10 @@ describe("the precursors layer", () => {
     precursors.setSoloPrecursor("precursor_1");
     const region = nameAt(precursors.overlay, "Vultaum");
 
+    const { layer: alone } = drawn(OVER_EMPIRE, [], FAR);
+    alone.setSoloPrecursor("precursor_1");
     expect(region).not.toBeNull();
-    expect(region).toMatchObject({ x: empire?.x, scale: empire?.scale });
+    expect(region).toEqual(nameAt(alone.overlay, "Vultaum"));
     expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
   });
 
