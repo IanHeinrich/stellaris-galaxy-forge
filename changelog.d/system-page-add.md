@@ -18,7 +18,7 @@
 - When something can't be added to a system, its page says why under the
   button.
 - The window that adds a megastructure opens much faster in a late save, and
-  has a smaller picture so that its text and choices fit.
+  has a shorter picture so that its text and choices fit.
 
 ### Fixed
 

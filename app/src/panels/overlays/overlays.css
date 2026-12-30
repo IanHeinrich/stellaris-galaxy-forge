@@ -422,24 +422,19 @@
   border-radius: 3px;
 }
 
-/* The picture beside the name, so the choices and the text under them stay in view. */
+/* A model stands beside the name. */
 .add-head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.add-head > * {
+.add-title {
   min-width: 0;
 }
 
-.add-head p {
+.add-title p {
   margin: 2px 0 0;
-}
-
-.add-head > .add-banner {
-  flex: none;
-  width: min(190px, 45%);
 }
 
 .add-head > .add-picture {
@@ -447,6 +442,33 @@
   align-self: auto;
   width: 96px;
   height: 96px;
+}
+
+/* The game's picture runs across the pane with the name over it, cut to a strip so the choices
+   and the text under it stay in view. */
+.add-head.over {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.add-head.over > .add-banner {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.add-head.over > .add-title {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 12px 8px;
+  background: linear-gradient(transparent, rgba(5, 7, 13, 0.85));
+  text-shadow: 0 1px 3px #05070d;
+}
+
+.add-head.over .muted {
+  color: var(--fg);
 }
 
 .add-detail .icon-picker {
@@ -660,6 +682,10 @@
 
 /* In a short window the choices under the stages stay in view. */
 @media (max-height: 800px) {
+  .add-head.over {
+    height: 76px;
+  }
+
   .megastructure-window .stage-row {
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   }

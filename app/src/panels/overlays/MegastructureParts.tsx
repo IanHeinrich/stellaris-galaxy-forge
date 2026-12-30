@@ -224,13 +224,13 @@ export function MegastructureDetail({
     <aside className="browse-detail add-detail" aria-label={t("overlays.megastructure.selected")}>
       {preview !== null && (
         <>
-          <div className="add-head">
+          <div className={type?.portrait ? "add-head over" : "add-head"}>
             {type?.portrait ? (
               <Icon className="add-banner" keys={[type.portrait]} />
             ) : (
               <Icon className="add-picture" keys={megastructureThumbKeys(type, culture)} />
             )}
-            <div>
+            <div className="add-title">
               <h2>{preview.label}</h2>
               {preview.stage !== null && <div className="muted">{preview.stage}</div>}
               {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
