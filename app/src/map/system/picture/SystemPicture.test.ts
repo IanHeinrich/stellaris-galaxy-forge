@@ -17,7 +17,7 @@ import { sources } from "../contextFixture";
 import { blankSceneTextures, stubTextMeasurement, viewport } from "../drawFixture";
 import { BodiesLayer } from "../layers/BodiesLayer";
 import { hazy } from "../layers/bodiesFixture";
-import { drawnDisc, drawnHaze } from "../geometry";
+import { drawnDisc, drawnHaze, SELECTED_GAP_PX } from "../geometry";
 import { framed } from "./framing";
 import { starAlone } from "./starAlone";
 import { pictured, SystemPicture } from "./SystemPicture";
@@ -162,6 +162,20 @@ it("shows where a new moon goes about its planet, in the middle and large enough
   expect(gap(planet, moon)).toBeGreaterThanOrEqual(2);
   expect(Math.hypot(moon.x, moon.y) + moon.r).toBeGreaterThan(50);
   expect(ctx.belts).toEqual([]);
+});
+
+it.each([
+  ["below", [200, -14]],
+  ["beside", [214, 0]],
+] as const)("keeps the whole ring round a new moon %s its planet in the picture", (_, at) => {
+  const added = { ...saveBody(9, "pc_barren", [...at], 14, 6, FAR), moon: true };
+  const { ctx, centre, scale } = placeOf(9, SUN, FAR, MOON, added);
+  const { x, y, disc } = ctx.bodyById.get(9)!.placement;
+  const ring = drawnDisc(disc, scale, ctx.bodyById.get(9)!.look) * scale + SELECTED_GAP_PX + 1;
+  const [px, py] = [(x - centre.x) * scale + 75, (y - centre.y) * scale + 66];
+  expect(Math.min(px - ring, py - ring)).toBeGreaterThanOrEqual(0);
+  expect(px + ring).toBeLessThanOrEqual(150);
+  expect(py + ring).toBeLessThanOrEqual(132);
 });
 
 it("draws a small new body larger than the others' least size, as long as it touches nothing", () => {

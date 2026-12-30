@@ -7,6 +7,8 @@ import type { SystemContext } from "../context";
 import {
   BODY_FLOOR_PX,
   HAZE_FLOOR_PX,
+  SELECTED_GAP_PX,
+  SELECTED_WIDTH_PX,
   drawnDisc,
   drawnHaze,
   drawnPoint,
@@ -20,6 +22,9 @@ import { lightReach } from "../layers/starLight";
 export const EDGE_PX = 6;
 /** What is kept clear between two bodies that would touch at the least size the system view draws, in pixels. */
 const GAP_PX = 2;
+
+/** How far the ring round the marked body reaches past its disc, in pixels. */
+const MARK_PX = SELECTED_GAP_PX + SELECTED_WIDTH_PX / 2;
 
 /** A round thing drawn, in save units. */
 interface Drawn {
@@ -37,9 +42,10 @@ interface Box {
 /**
  * The box round everything of `ctx` drawn at camera scale `scale`. A model larger than the system,
  * such as a cloud round it, counts no further than the system view fits. A star counts to the end
- * of its light, so none is cut off.
+ * of its light, so none is cut off, and the body the picture marks to the end of its ring.
  */
 function drawnBox(ctx: SystemContext, scale: number): Box {
+  const marked = ctx.drag?.body ?? null;
   const drawn: Drawn[] = [
     ...ctx.bodies.map(({ placement: { x, y, disc }, look }) => ({
       x,
@@ -54,13 +60,23 @@ function drawnBox(ctx: SystemContext, scale: number): Box {
       radius: shownModel(structure, scale)?.radius ?? 0,
     })),
   ];
-  const lights: Drawn[] = ctx.bodies
-    .filter(({ placement }) => placement.star)
-    .map(({ placement: { x, y, disc }, look }) => ({
-      x,
-      y,
-      radius: lightReach(look.flare, look.blackHole) * drawnDisc(disc, scale, look),
-    }));
+  // Past the system's edge too, as a moon's picture ends at the moon farthest out.
+  const unbounded: Drawn[] = [
+    ...ctx.bodies
+      .filter(({ placement }) => placement.star)
+      .map(({ placement: { x, y, disc }, look }) => ({
+        x,
+        y,
+        radius: lightReach(look.flare, look.blackHole) * drawnDisc(disc, scale, look),
+      })),
+    ...ctx.bodies
+      .filter(({ placement }) => placement.id === marked)
+      .map(({ placement: { x, y, disc }, look }) => ({
+        x,
+        y,
+        radius: drawnDisc(disc, scale, look) + MARK_PX / scale,
+      })),
+  ];
   const whole = { x: 0, y: 0, radius: ctx.viewRadius };
   const ends = (discs: readonly Drawn[], at: "x" | "y", most: number): Bounds => ({
     min: Math.max(-most, Math.min(...discs.map((disc) => disc[at] - disc.radius))),
@@ -68,7 +84,7 @@ function drawnBox(ctx: SystemContext, scale: number): Box {
   });
   const span = (at: "x" | "y"): Bounds => {
     const things = ends(drawn.length > 0 ? drawn : [whole], at, ctx.viewRadius);
-    const light = ends(lights, at, Infinity);
+    const light = ends(unbounded, at, Infinity);
     return { min: Math.min(things.min, light.min), max: Math.max(things.max, light.max) };
   };
   return { across: span("x"), down: span("y") };
@@ -127,11 +143,14 @@ export function framed(
   width: number,
   height: number,
 ): { ctx: SystemContext; centre: Pt; scale: number } {
-  const { across, down } = drawnBox(ctx, fitScale(ctx.viewRadius, width, height));
-  const scale = Math.min(
-    (width - 2 * EDGE_PX) / length(across),
-    (height - 2 * EDGE_PX) / length(down),
+  const fit = (box: Box) =>
+    Math.min((width - 2 * EDGE_PX) / length(box.across), (height - 2 * EDGE_PX) / length(box.down));
+  // What is drawn a number of pixels across is measured again at the scale the first box gives.
+  const { across, down } = drawnBox(
+    ctx,
+    fit(drawnBox(ctx, fitScale(ctx.viewRadius, width, height))),
   );
+  const scale = fit({ across, down });
   const bodies = keptApart(ctx, scale);
   return {
     ctx: {
