@@ -31,7 +31,7 @@ pub mod deposit_roll;
 mod error;
 pub(crate) mod example;
 pub mod layouts;
-mod megastructure;
+pub(crate) mod megastructure;
 pub mod menu;
 pub mod multi_star;
 pub mod naming;

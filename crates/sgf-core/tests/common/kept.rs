@@ -3,7 +3,10 @@ use std::collections::BTreeSet;
 
 use sgf_core::cst::{self, Node};
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::{MegastructureDismantle, Op, OpError, SpecDigSite, SystemAdd, SystemExtras};
+use sgf_core::ops::{
+    BodyMarks, LaneEnd, MegastructureDismantle, MegastructureMarks, Op, OpError, SpecDigSite,
+    SystemAdd, SystemExtras,
+};
 use sgf_core::saved_system::{Kept, KeptDigSite, KeptSystem, LayoutFlags, LeftKind};
 use sgf_core::session::Session;
 
@@ -22,7 +25,51 @@ pub fn try_keep(
     session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(system, gone, &LayoutFlags::default())
+        .keep_system(system, gone, &LayoutFlags::default(), &BodyMarks::default())
+}
+
+/// The types of the megastructures standing in `session`'s save that an install says the editor
+/// adds, with what each leaves: every one but a ring world's.
+pub fn carried(session: &Session) -> BodyMarks {
+    let details = session.details().expect("details");
+    let systems = session.graph().order.iter();
+    let rows = systems
+        .filter_map(|&id| details.raw(id))
+        .flat_map(|raw| &raw.megastructures);
+    let kinds: BTreeSet<&str> = rows.map(|row| row.kind.as_str()).collect();
+    let marks = |kind: &str| MegastructureMarks {
+        flags: [
+            "has_megastructure",
+            "has_arc_furnace",
+            "ruined_orbital_ring_planet",
+        ]
+        .map(str::to_owned)
+        .to_vec(),
+        modifiers: match kind {
+            "shroud_seal" => vec!["shroud_seal_modifier".to_owned()],
+            _ => Vec::new(),
+        },
+        ..MegastructureMarks::default()
+    };
+    let kinds = kinds
+        .into_iter()
+        .filter(|kind| !kind.starts_with("ring_world"));
+    BodyMarks(kinds.map(|kind| (kind.to_owned(), marks(kind))).collect())
+}
+
+/// System `system` with its megastructures of the types `carried` holds.
+#[track_caller]
+pub fn keep_with(session: &Session, system: u32, carried: &BodyMarks) -> Kept {
+    session
+        .save("errors.doing.keep_system")
+        .expect("a save")
+        .keep_system(
+            system,
+            &MegastructureDismantle::default(),
+            &LayoutFlags::default(),
+            carried,
+        )
+        .unwrap_or_else(|e| panic!("system {system}: {e}"))
 }
 
 #[track_caller]
@@ -57,6 +104,7 @@ fn system_add(system: KeptSystem, at: (f64, f64)) -> SystemAdd {
             dig_sites: system.dig_sites.iter().map(site).collect(),
             orbit_lines: system.orbit_lines.clone(),
             inner_radius: system.inner_radius,
+            megastructures: system.megastructures.clone(),
             ..SystemExtras::default()
         },
         spec: system.into_spec(at, false),
@@ -67,13 +115,22 @@ pub fn add_op(
     session: &Session,
     systems: impl IntoIterator<Item = (KeptSystem, (f64, f64))>,
 ) -> Result<Op, OpError> {
+    add_op_with(session, systems, &[])
+}
+
+/// [`add_op`] with `lanes` laid.
+pub fn add_op_with(
+    session: &Session,
+    systems: impl IntoIterator<Item = (KeptSystem, (f64, f64))>,
+    lanes: &[(LaneEnd, LaneEnd)],
+) -> Result<Op, OpError> {
     let systems = systems
         .into_iter()
         .map(|(system, at)| system_add(system, at));
     session
         .save("errors.doing.add_systems")
         .expect("a save")
-        .add_systems_op(systems.collect(), &[], true, None)
+        .add_systems_op(systems.collect(), lanes, true, None)
 }
 
 /// Add `system` at `at` and return its id.

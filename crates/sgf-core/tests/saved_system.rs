@@ -148,6 +148,14 @@ fn text_that_would_break_out_of_its_place_in_a_save_is_refused() {
             "/system/dig_sites",
             json!([{ "body": body, "site_type": "site\"" }]),
         ),
+        (
+            "/system/megastructures",
+            json!([{ "kind": "a }", "at": { "Free": { "x": 1.0, "y": 2.0 } } }]),
+        ),
+        (
+            "/system/megastructures",
+            json!([{ "kind": "a", "at": { "Free": { "x": 1.0, "y": 2.0 } }, "culture": "c\"" }]),
+        ),
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
@@ -180,7 +188,47 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     let far = "can't be further out than 100000";
     let name = "can't be longer than 256 characters";
     let much = "than a saved system can hold";
+    let relay = json!({ "kind": "relay_bypass", "active": true });
+    let row = |more: Value| {
+        let mut row = json!({ "kind": "a", "at": { "Free": { "x": 1.0, "y": 2.0 } } });
+        let more = more.as_object().expect("fields").clone();
+        row.as_object_mut().expect("a row").extend(more);
+        row
+    };
+    let timed = |days: u32| json!([{ "modifier": "m", "days": days }]);
+    let rows = "/system/megastructures";
     let edits = [
+        (rows, json!(vec![row(json!({})); 101]), much),
+        (rows, json!(vec![row(json!({ "bypass": relay })); 2]), much),
+        (
+            rows,
+            json!(vec![row(json!({ "system_modifiers": timed(9) })); 2]),
+            much,
+        ),
+        (
+            rows,
+            json!([row(json!({ "system_modifiers": timed(0) }))]),
+            "0 days",
+        ),
+        (
+            rows,
+            json!([row(
+                json!({ "bypass": { "kind": "quantum_catapult", "active": true } })
+            )]),
+            "hasn't been tested in game",
+        ),
+        (
+            rows,
+            json!([row(json!({
+                "at": { "Body": { "body": "Star", "body_flags": ["megastructure"] } },
+            }))]),
+            "not a planet flag a megastructure leaves",
+        ),
+        (
+            rows,
+            json!([row(json!({ "at": { "Free": { "x": 1e9, "y": 0.0 } } }))]),
+            far,
+        ),
         ("/system/planets/0/orbit", json!(1.7e308), far),
         ("/system/planets/0/orbit", json!(-100_001.0), far),
         ("/system/belts/0/inner_radius", json!(100_001.0), far),
@@ -251,6 +299,10 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
                 "/system/orbit_lines",
                 json!([{ "orbit": 9.0, "around": body }]),
             ),
+            (
+                "/system/megastructures",
+                json!([{ "kind": "a", "at": { "Body": { "body": body } } }]),
+            ),
         ] {
             let error = edited(|json| set(json, at, held)).expect_err(at);
             assert!(
@@ -308,7 +360,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/mods", json!({ "pc_modded": "A\u{1b}Mod" })),
         ("/mods", json!({ long.as_str(): "A mod" })),
         ("/mods", json!({ "pc\u{0}": "A mod" })),
-        ("/mods", mods(1_003)),
+        ("/mods", mods(1_103)),
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
@@ -321,7 +373,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/game", json!("")),
         ("/game", json!("\u{e9}".repeat(256))),
         ("/mods", json!({ "pc_modded": "A \"Mod\" \u{592a}" })),
-        ("/mods", mods(1_002)),
+        ("/mods", mods(1_102)),
     ] {
         edited(|json| set(json, at, value)).expect(at);
     }

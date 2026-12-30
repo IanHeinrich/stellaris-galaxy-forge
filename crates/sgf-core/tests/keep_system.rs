@@ -73,6 +73,7 @@ pub(crate) fn typed_system(star_name: PrimaryName) -> KeptSystem {
         dig_sites: Vec::new(),
         orbit_lines: Vec::new(),
         inner_radius: Some(240.0),
+        megastructures: Vec::new(),
     }
 }
 

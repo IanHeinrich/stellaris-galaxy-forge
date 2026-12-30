@@ -5,13 +5,16 @@ import type { BodySpec } from "./BodySpec";
 import type { KeptDigSite } from "./KeptDigSite";
 import type { PrimaryName } from "./PrimaryName";
 import type { SpecAnomaly } from "./SpecAnomaly";
+import type { SpecMegastructure } from "./SpecMegastructure";
 import type { SpecOrbitLine } from "./SpecOrbitLine";
 
 /**
  * Everything of a system an add can write again, but not where it stands.
  *
- * Of the system's star flags and its bodies' planet flags it holds only those its layout's own
- * script sets: the others are the marks of the events and megastructures of the save it is from.
+ * Of the system's star flags it holds only those its layout's own script or a megastructure it
+ * holds sets, and of its bodies' planet flags those its layout's script sets, beside what
+ * [`Self::megastructures`] says of their bodies: the others are the marks of the events of the
+ * save it is from.
  */
 export type KeptSystem = { name: BodyName, star_class: string, initializer: string, star_name: PrimaryName, star: BodySpec, planets: Array<BodySpec>, belts: Array<BeltSpec>, 
 /**
@@ -25,4 +28,8 @@ anomalies: Array<SpecAnomaly>,
 /**
  * One a body at most, and none on a star.
  */
-dig_sites: Array<KeptDigSite>, orbit_lines: Array<SpecOrbitLine>, inner_radius: number | null, };
+dig_sites: Array<KeptDigSite>, orbit_lines: Array<SpecOrbitLine>, inner_radius: number | null, 
+/**
+ * One bypass of a type at most, and one system modifier of a name.
+ */
+megastructures: Array<SpecMegastructure>, };

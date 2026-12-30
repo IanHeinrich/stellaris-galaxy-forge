@@ -11,6 +11,7 @@ use crate::entity::facts::planet::made_by_structure;
 use crate::format::save::galaxy::starbases::station_fleet;
 use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::body_specs::{body_name, spec_of};
+use crate::format::save::read::keep_megastructures::{Structures, modifiers_left, structures};
 use crate::format::save::read::planet_entry::{is_habitat, refused_on};
 use crate::format::save::read_spec::{belts, bodies, written_angle};
 use crate::format::save::ring_world::is_segment;
@@ -26,7 +27,9 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_deposit_kind;
 use crate::ops::rules::{Form, check_text, named};
-use crate::ops::{BodyName, BodyNaming, GivenName, MegastructureDismantle, OpError, Subject};
+use crate::ops::{
+    BodyMarks, BodyName, BodyNaming, GivenName, MegastructureDismantle, OpError, Subject,
+};
 use crate::projections::geometry::{Body, STORED_ORBIT_SLACK, find, normalised, point};
 use crate::projections::name::NameTemplate;
 use crate::projections::name::{MOON_NAME, PLANET_NAME};
@@ -45,6 +48,7 @@ pub(crate) fn keep(
     system: u32,
     gone: &MegastructureDismantle,
     flags: &LayoutFlags,
+    carried: &BodyMarks,
 ) -> Result<Kept, OpError> {
     let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
     let (node, src) = entity(&s.doc, Subject::System(system), anchor)?;
@@ -64,7 +68,15 @@ pub(crate) fn keep(
     };
     let (star, planets) = reader.read()?;
     let star_name = primary_name(s, primary, &name)?;
-    let mut left = standing(s, system, &node, src, gone)?;
+    let structures = reader.structures((&node, src), system, &star, &planets, carried)?;
+    let mut left = standing(s, system)?;
+    left.extend([
+        (LeftKind::Megastructure, structures.left),
+        (
+            LeftKind::SystemModifier,
+            modifiers_left(&node, src, &gone.modifiers, &structures),
+        ),
+    ]);
     reader.leave_rest(&mut left)?;
     let found = reader.found(system, &star, &planets, &mut left)?;
     let name = match name.literal {
@@ -82,11 +94,12 @@ pub(crate) fn keep(
         belts: (belts.filter(|belt| check_belt(belt).is_ok()))
             .take(MAX_BELTS)
             .collect(),
-        flags: kept_flags(&node, src, &flags.star),
+        flags: kept_flags(&node, src, &[&flags.star[..], &structures.flags].concat()),
         anomalies: found.anomalies,
         dig_sites: found.dig_sites,
         orbit_lines: found.orbit_lines,
         inner_radius: found.inner_radius,
+        megastructures: structures.kept,
     };
     kept.check()?;
     if kept.overfills() {
@@ -103,21 +116,9 @@ pub(crate) fn keep(
     })
 }
 
-/// What stands in the system besides its bodies and what is found on them.
-fn standing(
-    s: &Session,
-    system: u32,
-    node: &Node,
-    src: &[u8],
-    gone: &MegastructureDismantle,
-) -> Result<BTreeMap<LeftKind, u32>, OpError> {
-    let modifiers = read::timed_items(node, src)
-        .filter(|item| {
-            let modifier = read::text(item, keys::MODIFIER, src);
-            !gone.modifiers.contains(&modifier)
-        })
-        .count();
-    let mut left = BTreeMap::from([(LeftKind::SystemModifier, as_u32(modifiers))]);
+/// What stands in the system besides its bodies, what is found on them and its megastructures.
+fn standing(s: &Session, system: u32) -> Result<BTreeMap<LeftKind, u32>, OpError> {
+    let mut left = BTreeMap::new();
     let details = s.details()?;
     let Some(raw) = details.raw(system) else {
         return Ok(left);
@@ -132,7 +133,6 @@ fn standing(
         (LeftKind::Colony, as_u32(colonies.count())),
         (LeftKind::Starbase, as_u32(raw.starbases.len())),
         (LeftKind::Fleet, as_u32(fleets.count())),
-        (LeftKind::Megastructure, as_u32(raw.megastructures.len())),
         (LeftKind::Wormhole, as_u32(raw.wormholes.len())),
     ]);
     Ok(left)
@@ -335,6 +335,36 @@ impl Reader<'_> {
         spec
     }
 
+    /// Where the copy has body `id` of the save, `places` being its bodies; `None` for one left
+    /// behind.
+    fn place<'b>(
+        &self,
+        places: &[(SpecBody, &'b BodySpec)],
+        id: u32,
+    ) -> Option<(SpecBody, &'b BodySpec)> {
+        let at = self.kept.iter().position(|&kept| kept == id)?;
+        places.get(at).copied()
+    }
+
+    /// The megastructures of `system`, whose entry is `entry` and whose bodies were read as `star`
+    /// and `planets`.
+    fn structures(
+        &self,
+        entry: (&Node, &[u8]),
+        system: u32,
+        star: &BodySpec,
+        planets: &[BodySpec],
+        carried: &BodyMarks,
+    ) -> Result<Structures, OpError> {
+        let places = order(star, planets);
+        let details = self.s.details()?;
+        let rows = (details.raw(system)).map_or(&[][..], |raw| &raw.megastructures);
+        structures(self.s, entry, rows, carried, |id| {
+            let (at, _) = self.place(&places, id)?;
+            Some((at, find(&self.frame, id)?.at))
+        })
+    }
+
     /// What `system` has on the bodies read, `star` and `planets`, the rest of it counted.
     fn found(
         &self,
@@ -349,10 +379,7 @@ impl Reader<'_> {
             return Ok(found);
         };
         let places = order(star, planets);
-        let place = |id: u32| {
-            let at = self.kept.iter().position(|&kept| kept == id)?;
-            places.get(at).copied()
-        };
+        let place = |id| self.place(&places, id);
         let mut leave = |kind| *left.entry(kind).or_default() += 1;
         for body in &raw.planets {
             let Some(category) = &body.anomaly else {

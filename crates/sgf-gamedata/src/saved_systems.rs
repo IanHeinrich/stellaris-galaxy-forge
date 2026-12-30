@@ -1,6 +1,7 @@
-//! What the install adds to a system kept in a file: what the megastructures of its save put on its
-//! bodies, the flags its layout sets, the mods its classes and layout come from, what of it an
-//! install lacks, the star class and layout it is added under, and how a list shows it.
+//! What the install adds to a system kept in a file: which of its megastructures go with it and
+//! what the others put on its bodies, the flags its layout sets, the mods its classes, layout and
+//! megastructures come from, what of it an install lacks, the star class and layout it is added
+//! under, and how a list shows it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,22 +9,23 @@ use serde::{Deserialize, Serialize};
 use sgf_core::archive;
 use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
-    BodyKind, BodyName, BodySpec, LaneEnd, MegastructureDismantle, Op, OpError, SpecAnomaly,
-    SpecBody, SystemAdd, SystemExtras,
+    BodyKind, BodyMarks, BodyName, BodySpec, LaneEnd, MegastructureDismantle, MegastructureMarks,
+    Op, OpError, SpecAnomaly, SpecBody, SystemAdd, SystemExtras,
 };
 use sgf_core::projections::galaxy::display_name;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::saved_system::{
-    ASTEROID_CLASS_PREFIX, KeptDigSite, KeptSystem, LayoutFlags, LeftBehind, SavedSystem,
+    ASTEROID_CLASS_PREFIX, Kept, KeptDigSite, KeptSystem, LayoutFlags, LeftBehind, SavedSystem,
 };
-use sgf_core::session::Session;
+use sgf_core::session::{SaveQueries, Session};
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::construction::body_marks::marks;
+use crate::construction::body_marks::{body_marks, marks};
 use crate::construction::{Effect, Target};
 use crate::generate::body_effects;
 use crate::generate::layouts::star_flags;
+use crate::generate::megastructure::adds_row;
 use crate::generate::multi_star::file_star_class;
 use crate::generate::summary::{PickSummary, bodies as layout_bodies, kept_summary};
 use crate::generate::{layouts_for, new_site};
@@ -54,6 +56,7 @@ pub enum MissingKind {
     AsteroidBelt,
     Anomaly,
     DigSite,
+    Megastructure,
 }
 
 /// A saved system as the Add a system window lists it.
@@ -107,17 +110,6 @@ pub fn is_asteroid(gd: Option<&GameData>, class: &str) -> bool {
         .map_or(class.starts_with(ASTEROID_CLASS_PREFIX), |def| def.asteroid)
 }
 
-/// What the megastructures standing in `system` left on its bodies: the modifiers and deposits
-/// their dismantling takes back and their construction adds. A type the install does not define
-/// adds nothing.
-pub fn megastructures_left(
-    gd: &GameData,
-    session: &Session,
-    system: u32,
-) -> Result<MegastructureDismantle, OpError> {
-    Ok(left_by(gd, &standing(gd, session, system)?))
-}
-
 /// The types of the megastructures standing in `system`, each once, that the install defines.
 fn standing<'g>(
     gd: &'g GameData,
@@ -133,7 +125,22 @@ fn standing<'g>(
         .collect())
 }
 
-fn left_by(gd: &GameData, types: &[&MegastructureDef]) -> MegastructureDismantle {
+/// What the types of `left` put on their system's bodies that none of `carried` does: the modifiers
+/// and deposits their dismantling takes back and their construction adds.
+fn left_by(
+    gd: &GameData,
+    left: &[&MegastructureDef],
+    carried: &[&MegastructureDef],
+) -> MegastructureDismantle {
+    let mut gone = put_by(gd, left);
+    let stays = put_by(gd, carried);
+    gone.modifiers
+        .retain(|held| !stays.modifiers.contains(held));
+    gone.deposits.retain(|held| !stays.deposits.contains(held));
+    gone
+}
+
+fn put_by(gd: &GameData, types: &[&MegastructureDef]) -> MegastructureDismantle {
     let mut left = MegastructureDismantle::default();
     for def in types {
         let modifiers = def.dismantle.modifiers.iter().cloned();
@@ -185,10 +192,16 @@ fn unhide(body: &mut BodySpec) {
     body.moons.iter_mut().for_each(unhide);
 }
 
+fn unhide_all(system: &mut KeptSystem) {
+    unhide(&mut system.star);
+    system.planets.iter_mut().for_each(unhide);
+}
+
 /// System `system` of `session`'s save as the file that keeps it, dated `saved`, a real-world
-/// `YYYY-MM-DD`, and what the file leaves behind. Without an install it names no mod, and what
-/// the system's megastructures left on its bodies stays. The flags its layout's script sets are
-/// kept only with an install.
+/// `YYYY-MM-DD`, and what the file leaves behind. The megastructures of the types the add dialog
+/// writes as a row are kept, with their marks. Without an install it keeps none, names no mod, and
+/// what they left on the system's bodies stays. The flags its layout's script sets are kept only
+/// with an install.
 pub fn keep(
     gd: Option<&GameData>,
     session: &Session,
@@ -196,24 +209,19 @@ pub fn keep(
     saved: String,
 ) -> Result<(SavedSystem, Vec<LeftBehind>), OpError> {
     let save = session.save("errors.doing.keep_system")?;
-    let mut gone = MegastructureDismantle::default();
-    let mut hidden = false;
-    if let Some(gd) = gd {
-        let types = standing(gd, session, system)?;
-        gone = left_by(gd, &types);
-        hidden = types.iter().any(|def| marks(gd, def).furnace_model);
-    }
     let node = session.graph().systems.get(&system);
     let flags = gd
         .zip(node)
         .map_or_else(LayoutFlags::default, |(gd, node)| {
             layout_flags(gd, &node.initializer)
         });
-    let mut kept = save.keep_system(system, &gone, &flags)?;
-    if hidden {
-        unhide(&mut kept.system.star);
-        kept.system.planets.iter_mut().for_each(unhide);
-    }
+    let kept = match gd {
+        Some(gd) => keep_with(gd, session, save, system, &flags)?,
+        None => {
+            let (gone, carried) = (MegastructureDismantle::default(), BodyMarks::default());
+            save.keep_system(system, &gone, &flags, &carried)?
+        }
+    };
     let game = archive::parse_meta(session.doc().meta())
         .map(|meta| meta.version)
         .unwrap_or_default();
@@ -221,7 +229,40 @@ pub fn keep(
     Ok((SavedSystem::new(kept.system, &game, saved, mods), kept.left))
 }
 
-/// The mod each class and the layout of `system` come from, by key; the base game's are left out.
+/// `system` as the file keeps it with `gd`. What a type leaves is kept only with a row of the type,
+/// so it is read again without a type whose every row stayed behind.
+fn keep_with(
+    gd: &GameData,
+    session: &Session,
+    save: SaveQueries<'_>,
+    system: u32,
+    flags: &LayoutFlags,
+) -> Result<Kept, OpError> {
+    let types = standing(gd, session, system)?;
+    let (mut carried, mut left): (Vec<_>, Vec<_>) =
+        types.into_iter().partition(|def| adds_row(gd, def));
+    loop {
+        let keys = carried.iter().map(|def| def.key.as_str());
+        let gone = left_by(gd, &left, &carried);
+        let mut kept = save.keep_system(system, &gone, flags, &body_marks(gd, keys))?;
+        let rows = &kept.system.megastructures;
+        let held = |def: &&MegastructureDef| rows.iter().any(|row| row.kind == def.key);
+        let (still, stayed): (Vec<_>, Vec<_>) = carried.into_iter().partition(held);
+        carried = still;
+        if stayed.is_empty() {
+            let hides =
+                |types: &[&MegastructureDef]| types.iter().any(|def| marks(gd, def).furnace_model);
+            if hides(&left) && !hides(&carried) {
+                unhide_all(&mut kept.system);
+            }
+            return Ok(kept);
+        }
+        left.extend(stayed);
+    }
+}
+
+/// The mod each class, the layout and each megastructure type of `system` come from, by key; the
+/// base game's are left out.
 fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
     let named = |key: &str, source: Option<String>| Some((key.to_owned(), source?));
     bodies(system)
@@ -235,6 +276,10 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
             &system.initializer,
             gd.initializer_source(&system.initializer),
         ))
+        .chain(system.megastructures.iter().filter_map(|row| {
+            let def = gd.megastructures.get(&row.kind)?;
+            named(&row.kind, def.source.clone())
+        }))
         .collect()
 }
 
@@ -283,6 +328,10 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         let known = gd.dig_site_start(&site.site_type).is_some();
         check(known, MissingKind::DigSite, &site.site_type);
     }
+    for row in &system.megastructures {
+        let known = added_marks(gd, &row.kind).is_some();
+        check(known, MissingKind::Megastructure, &row.kind);
+    }
     missing
         .into_iter()
         .map(|(kind, key)| MissingContent {
@@ -293,6 +342,34 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         .collect()
 }
 
+/// What a row of type `kind` leaves on its body and system; `None` for a type the install lacks, or
+/// that the add dialog does not write as a row.
+pub(crate) fn added_marks(gd: &GameData, kind: &str) -> Option<MegastructureMarks> {
+    let def = gd.megastructures.get(kind)?;
+    adds_row(gd, def).then(|| marks(gd, def))
+}
+
+/// Take off `system` each megastructure [`added_marks`] knows nothing of, and what the others say
+/// they left that their types do not leave. Returns the star flags of the types that stay.
+fn fit_megastructures(gd: &GameData, system: &mut KeptSystem) -> Vec<String> {
+    let mut flags = Vec::new();
+    let (mut hidden, held) = (false, system.megastructures.len());
+    system.megastructures.retain_mut(|row| {
+        let Some(marks) = added_marks(gd, &row.kind) else {
+            return false;
+        };
+        row.at.retain_flags(|flag| marks.flags.contains(flag));
+        (row.system_modifiers).retain(|timed| marks.modifiers.contains(&timed.modifier));
+        flags.extend(marks.system_flags);
+        hidden |= marks.furnace_model;
+        true
+    });
+    if system.megastructures.len() < held && !hidden {
+        unhide_all(system);
+    }
+    flags
+}
+
 pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
     gd.anomaly_categories.get(category).is_some()
 }
@@ -301,10 +378,11 @@ pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
 /// `lanes` laid between it, `LaneEnd::New { index: 0 }`, and the systems the save holds. An
 /// empire's start and a layout the install lacks give way to a plain layout, and a star class it
 /// lacks to the one its stars are filed under, when they can be. Without an install the system
-/// keeps both, its layout uncounted. An anomaly or a dig site of a type the install lacks is left
-/// out, and so is every dig site without an install. So is a flag its layout does not set, whatever
-/// the file says, as a flag can tell the game and the app what made a planet. What the install
-/// lacks otherwise is no refusal: [`missing`] lists it.
+/// keeps both, its layout uncounted. An anomaly, a dig site or a megastructure of a type the
+/// install lacks is left out, and so is every dig site without an install. So is a flag that
+/// neither its layout nor a megastructure that comes with it sets, whatever the file says, as a
+/// flag can tell the game and the app what made a planet. What the install lacks otherwise is no
+/// refusal: [`missing`] lists it.
 pub fn add_op(
     gd: Option<&GameData>,
     session: &Session,
@@ -322,7 +400,9 @@ pub fn add_op(
         system.star_class = star_class;
     }
     let flags = gd.map_or_else(LayoutFlags::default, |gd| {
-        layout_flags(gd, &system.initializer)
+        let mut flags = layout_flags(gd, &system.initializer);
+        flags.star.extend(fit_megastructures(gd, &mut system));
+        flags
     });
     keep_flags(&mut system, &flags);
     let layout = gd.and_then(|gd| layout(gd, &system));
@@ -354,6 +434,7 @@ fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> Syst
         dig_sites: system.dig_sites.iter().filter_map(site).collect(),
         orbit_lines: system.orbit_lines.clone(),
         inner_radius: system.inner_radius,
+        megastructures: system.megastructures.clone(),
         ..SystemExtras::default()
     }
 }

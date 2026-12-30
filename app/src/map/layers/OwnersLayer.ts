@@ -232,7 +232,7 @@ export class OwnersLayer implements MapLayer {
       this.shapes.set(id, shape);
     }
     shape.reshape(traced);
-    this.labels.set(id, traced.scans);
+    this.labels.set(id, traced.seats);
     this.paint(id, shape);
     shape.drawEmphasis(this.emphasised.has(id));
     this.applyHidden(id, shape);
