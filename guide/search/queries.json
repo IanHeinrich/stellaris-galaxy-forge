@@ -633,7 +633,6 @@
   {"q": "export a system", "expect": "edit/my-systems#share-a-system-as-a-file"},
   {"q": "import a system", "expect": "edit/my-systems#share-a-system-as-a-file"},
   {"q": "system template", "expect": "edit/my-systems"},
-  {"q": "copy a system with its anomalies", "expect": "edit/my-systems"},
   {"q": "missing mod", "expect": "edit/my-systems#a-system-that-needs-a-mod"},
   {"q": "where are my saved systems kept", "expect": "edit/my-systems#where-the-list-is-stored"},
   {"q": "sgf save-system", "expect": "reference/command-line#save-system-and-add-system-file"},

@@ -58,9 +58,8 @@ next number.
 
 The planets get new numbers in order, so a gap left by a deleted planet
 closes. Asteroids take new names. No empire owns it. Its archaeological
-sites start from the first chapter. The app needs your Stellaris folder to
-add the sites and the flags. With symmetry on,
-the system is still added only once.
+sites start from the first chapter. With symmetry on, the system is still
+added only once.
 
 ## Rename or delete a saved system
 
@@ -79,15 +78,15 @@ have a system with that name, the new one gets the next number.
 ## A system that needs a mod
 
 A saved system can have things from a mod, such as planets, deposits or
-anomalies.
-When that mod isn't on, the row is marked "Missing mod", and the pane says
-what is missing. You can still add the system. In Stellaris 4.6.2:
+anomalies. When that mod isn't on, the row is marked "Missing mod", and the
+pane says what is missing. You can still add the system. In Stellaris 4.6.2:
 
 - A planet or star of a type the game doesn't have can't be seen.
 - A deposit, modifier or planetary feature it doesn't have is removed.
 - An asteroid belt of a type it doesn't have looks like a rocky belt.
 
 The app leaves out an anomaly or archaeological site the game doesn't have.
+Without your Stellaris folder, it leaves out every site and flag.
 
 Turn the mod on before you add the system to get all of it.
 
