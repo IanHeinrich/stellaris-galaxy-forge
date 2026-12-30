@@ -3,7 +3,7 @@ import { useT } from "../../store/app/languageStore";
 import { PickerField } from "../EditField";
 import type { IconPickerItem } from "../IconPicker";
 import { Icon } from "../parts";
-import "./overlays.css";
+import "./addWindows.css";
 
 /** A row of a window that adds something to a system: its picture or an empty square, its name and the lines under it. */
 export function AddRow({

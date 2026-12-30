@@ -25,7 +25,7 @@ import { GameText } from "../GameText";
 import { Icon } from "../parts";
 import { useNamed } from "../useNamed";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
 /**
  * A tile's caption: its stage's short name, as the row's label already names the megastructure.

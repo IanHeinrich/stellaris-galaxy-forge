@@ -32,7 +32,7 @@ import { useHeadingTree } from "../browseDialog/useHeadingTree";
 import { WindowFoot } from "../browseDialog/WindowFoot";
 import { AddRow, WhereField } from "./AddParts";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
 /** The Add ambient object window, while it has been asked for. */
 export function AddAmbientObjectDialog() {

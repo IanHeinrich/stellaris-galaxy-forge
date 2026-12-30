@@ -75,7 +75,7 @@ import { MegastructureDetail, MegastructureStages } from "./MegastructureParts";
 import { PlanetChangePicks } from "./PlanetChangePicks";
 import { RingWorldPicks } from "./RingWorldPicks";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
 const NO_KEYS: readonly string[] = [];
 

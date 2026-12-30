@@ -96,8 +96,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/panels/overlays/overlays.css",
-        900,
-        "To be split: the styles of the add dialogs move with them to a folder of their own.",
+        600,
+        "The styles of the small windows and menus over the map; the menus' can move out.",
     ),
     (
         "app/src/panels/panels.css",
@@ -204,8 +204,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/generate/megastructure.rs",
-        1100,
-        "The ops that add a structure; what fits at a spot can move out.",
+        800,
+        "The ops that add a structure, with the checks and the wording of refusals they share.",
     ),
     (
         "crates/sgf-gamedata/src/generate/save.rs",
