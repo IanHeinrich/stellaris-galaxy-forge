@@ -2,7 +2,13 @@ import { expect, it } from "vitest";
 import type { Arrangement } from "../generated/Arrangement";
 import type { StarClassView } from "../generated/StarClassView";
 import { arrangement, regularStarView, starClassView, starType } from "../test/builders";
-import { arrangementNames, builderSlots, ordinaryStars, starCounts } from "./arrangements";
+import {
+  arrangementNames,
+  builderSlots,
+  ordinaryStars,
+  starCounts,
+  usualStarSet,
+} from "./arrangements";
 
 /** An arrangement of `middle` stars at the centre and one star far out at each angle of `far`. */
 function standing(layout: string, middle: number, ...far: number[]): Arrangement {
@@ -99,4 +105,23 @@ it("fills an empty slot with an ordinary star no other slot has, and keeps those
     "pc_modded_star",
     "pc_black_hole",
   ]);
+});
+
+it("starts from the game's own set of as many stars that a galaxy draws most", () => {
+  const sets = new Map<string, StarClassView>(
+    [
+      { ...starClassView("sc_binary_1", "pc_g_star", "pc_f_star"), spawn_odds: 4, regular: true },
+      { ...starClassView("sc_binary_2", "pc_k_star", "pc_m_star"), spawn_odds: 2, regular: true },
+      { ...starClassView("sc_binary_mod", "pc_modded_star", "pc_g_star"), spawn_odds: 90 },
+      {
+        ...starClassView("sc_binary_none", "pc_g_star", "pc_k_star"),
+        spawn_odds: 0,
+        regular: true,
+      },
+      { ...starClassView("sc_trinary_1", "pc_a_star", "pc_b_star", "pc_f_star"), regular: true },
+    ].map((view) => [view.key, view]),
+  );
+  expect(usualStarSet(sets, 2)).toEqual(["pc_g_star", "pc_f_star"]);
+  expect(usualStarSet(sets, 3)).toEqual(["pc_a_star", "pc_b_star", "pc_f_star"]);
+  expect(usualStarSet(sets, 4)).toEqual([]);
 });

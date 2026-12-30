@@ -5,7 +5,8 @@ import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
 import { isOrdinaryStarBody, singleStarClasses } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
-import { slotsFor } from "./multiStar";
+import { crisisVariantKeys } from "./details/starClass";
+import { gameStarSets, slotsFor } from "./multiStar";
 
 /** Every number of stars `arrangements` has a layout for, fewest first. */
 export function starCounts(arrangements: readonly Arrangement[]): number[] {
@@ -102,6 +103,21 @@ export function ordinaryStars(
     .map((type) => ({ key: type.key, odds: odds(type.key) }))
     .sort((a, b) => b.odds[0] - a.odds[0] || b.odds[1] - a.odds[1])
     .map(({ key }) => key);
+}
+
+/**
+ * The stars of the game's own set of `count` stars a galaxy draws most often, among those a short
+ * list offers; empty when the game data has none.
+ */
+export function usualStarSet(
+  starClasses: ReadonlyMap<string, StarClassView>,
+  count: number,
+): readonly string[] {
+  const views = [...starClasses.values()];
+  const [usual] = gameStarSets(views, count, crisisVariantKeys(views))
+    .filter((view) => view.regular === true)
+    .sort((a, b) => b.spawn_odds - a.spawn_odds);
+  return usual?.planet_keys ?? [];
 }
 
 /**

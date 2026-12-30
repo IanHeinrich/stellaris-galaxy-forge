@@ -7,6 +7,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { bindStores } from "../../store/bindStores";
 import { editResult, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { usualStarSet } from "../../lib/arrangements";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { specialLinksNow } from "../../store/galaxy/specialLinks";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
@@ -334,12 +335,20 @@ describe("the builder", () => {
       ["sc_trio", "A Star + M Star + K Star"],
     ]);
     expect(pick.items[1].fullLabel).toBe("sc_a");
-    expect(html).toContain('<span class="icon-picker-label">A Star</span>');
+    expect(html).toContain('<span class="icon-picker-label">M Star</span>');
     expect(html).not.toMatch(/icon-picker-label">Class/);
-    expect(html).toContain('aria-label="Star 1: Class A Star" title="Class A Star"');
+    expect(html).toContain('aria-label="Star 1: Class M Star" title="Class M Star"');
     expect(html).toContain(
-      '<span class="icon-picker-label">A Star</span></span><span class="icon-picker-caret">',
+      '<span class="icon-picker-label">M Star</span></span><span class="icon-picker-caret">',
     );
+  });
+
+  it("starts a pair from the game's own pair a galaxy draws most", async () => {
+    await openBuilder();
+    expect(builder().stars).toEqual([]);
+    const { starClasses } = useGameDataStore.getState();
+    expect(usualStarSet(starClasses, 2)).toEqual(["pc_m_star", "pc_k_star"]);
+    expect(render()).toMatch(/aria-label="Star 2: [^"]*(K Star|pc_k_star)"/);
   });
 
   it("asks which class the stars are filed under each time they change", async () => {
@@ -348,7 +357,7 @@ describe("the builder", () => {
     builder().setStar(1, "pc_black_hole");
     builder().fillStars(["pc_m_star", "pc_k_star"]);
     const asked = mockedIpc.fileStarClass.mock.calls.map(([stars]) => stars);
-    expect(asked).toContainEqual(["pc_a_star", "pc_black_hole"]);
+    expect(asked).toContainEqual(["pc_m_star", "pc_black_hole"]);
     expect(asked).toContainEqual(["pc_m_star", "pc_k_star"]);
     await flush();
     expect(useGeneratorStore.getState().filed.get("pc_m_star+pc_k_star")).toEqual({

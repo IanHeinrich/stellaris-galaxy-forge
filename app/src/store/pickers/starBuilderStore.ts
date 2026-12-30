@@ -5,7 +5,7 @@ import type { PlacedSystem } from "../../generated/PlacedSystem";
 import type { StarClassView } from "../../generated/StarClassView";
 import type { StarType } from "../../generated/StarType";
 import type { SystemPick } from "../../generated/SystemPick";
-import { builderSlots, ordinaryStars } from "../../lib/arrangements";
+import { builderSlots, ordinaryStars, usualStarSet } from "../../lib/arrangements";
 import { detailNameKeys } from "../../lib/details/labels";
 import type { Pt } from "../../lib/geometry/pt";
 import { arrangementOf, arrangementsOf, fitSlots } from "../../lib/multiStar";
@@ -119,7 +119,10 @@ export function spareStar(
   return count >= SHOWN_SLOTS ? null : fitSlots(stars, SHOWN_SLOTS, starTypes)[SHOWN_SLOTS - 1];
 }
 
-/** The arrangement `layout` names, or the first offered, and `stars` fitted to its slots. */
+/**
+ * The arrangement `layout` names, or the first offered, and `stars` fitted to its slots. With no stars
+ * chosen yet, the slots start from the game's own set of as many stars that a galaxy draws most.
+ */
 export function builtStars(
   layout: string | null,
   stars: readonly string[],
@@ -132,7 +135,8 @@ export function builtStars(
     (layout === null ? null : arrangementOf(offered, layout)) ?? offered[0] ?? null;
   if (arrangement === null) return { arrangement, slots: [...stars] };
   const ordinary = ordinaryStars(starTypes ?? [], starClasses);
-  return { arrangement, slots: builderSlots(stars, arrangement.stars, starTypes, ordinary) };
+  const start = stars.length > 0 ? stars : usualStarSet(starClasses, arrangement.stars);
+  return { arrangement, slots: builderSlots(start, arrangement.stars, starTypes, ordinary) };
 }
 
 /** The class chosen for the galaxy map, or null for the automatic one, as for one that is gone. */
