@@ -121,7 +121,7 @@ export function spareStar(
 
 /**
  * The arrangement `layout` names, or the first offered, and `stars` fitted to its slots. With no stars
- * chosen yet, the slots start from the game's own set of as many stars that a galaxy draws most.
+ * chosen yet, the slots start from one of the game's own sets of as many stars.
  */
 export function builtStars(
   layout: string | null,

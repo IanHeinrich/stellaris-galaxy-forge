@@ -106,8 +106,9 @@ export function ordinaryStars(
 }
 
 /**
- * The stars of the game's own set of `count` stars a galaxy draws most often, among those a short
- * list offers; empty when the game data has none.
+ * The stars of the game's own set of `count` stars with the highest odds, among those a short list
+ * offers, or the first of them where the odds are equal, as the base game's are; empty when the
+ * game data has none.
  */
 export function usualStarSet(
   starClasses: ReadonlyMap<string, StarClassView>,

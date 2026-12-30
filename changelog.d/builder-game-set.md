@@ -1,4 +1,4 @@
 ### Changed
 
-- The multi-star builder opens on a pair or trio the game itself makes, the
-  one it makes most often, instead of two stars the game never pairs.
+- The multi-star builder opens on a pair or trio the game itself makes. It
+  used to open on two stars the game never pairs.
