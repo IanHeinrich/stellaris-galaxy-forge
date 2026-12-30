@@ -444,15 +444,6 @@
   gap: 8px;
 }
 
-.empire-borders figure {
-  margin: 0;
-}
-
-.empire-borders figcaption {
-  margin-top: 4px;
-  font-size: var(--text-note);
-}
-
 .empire-border {
   display: block;
   width: 100%;
