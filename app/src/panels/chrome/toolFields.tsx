@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { LaneMode } from "../../lib/placement/lanes";
 import { LANE_MODE_CHOICES, TOOL_OPTIONS, type OptionCopy } from "../../lib/toolCopy";
@@ -46,22 +46,7 @@ export function DensityEnds({ children }: { children: ReactNode }) {
   );
 }
 
-interface Ends {
-  min: number;
-  max: number;
-}
-
-/** Where a slider's usual values start and end along its track, for its colours. */
-function usualEnds(range: Ends, usual: Ends): CSSProperties {
-  const along = (value: number) => (value - range.min) / (range.max - range.min);
-  return { "--from": along(usual.min), "--to": along(usual.max) } as CSSProperties;
-}
-
-/**
- * A labelled slider over `range` and its value, typed into a field when `field` names one; `hint` is
- * its tooltip. The track is coloured over the `usual` values, and the field takes any in
- * `typed`.
- */
+/** A labelled slider over `range` and its value, typed into a field when `field` names one; `hint` is its tooltip. */
 export function SliderOption({
   label,
   hint,
@@ -72,12 +57,10 @@ export function SliderOption({
   field,
   unit = "",
   name = label,
-  usual,
-  typed = range,
 }: {
   label: MessageKey;
   hint: MessageKey;
-  range: Ends;
+  range: { min: number; max: number };
   value: number;
   onChange(value: number): void;
   step?: number;
@@ -85,8 +68,6 @@ export function SliderOption({
   unit?: string;
   /** What the slider is called where `label` alone doesn't say. */
   name?: MessageKey;
-  usual?: Ends;
-  typed?: { min: number; max?: number };
 }) {
   const t = useT();
   return (
@@ -100,13 +81,11 @@ export function SliderOption({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={t(name)}
-        className={usual && "usual-slider"}
-        style={usual && usualEnds(range, usual)}
       />
       {field === undefined ? (
         <span className="tool-value">{`${value}${unit}`}</span>
       ) : (
-        <NumberField label={field} range={typed} step={step} value={value} onApply={onChange} />
+        <NumberField label={field} range={range} step={step} value={value} onApply={onChange} />
       )}
     </label>
   );

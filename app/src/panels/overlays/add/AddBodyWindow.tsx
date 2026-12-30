@@ -2,7 +2,6 @@ import { useEffect, useMemo } from "react";
 import { bodyGroups, bodyRows, RANDOM_ROW } from "../../../lib/addBodyRows";
 import { valueOf } from "../../../lib/read";
 import { useT, useTextMemo } from "../../../store/app/languageStore";
-import { useSystemNames } from "../../../store/browserRows";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useRegistry } from "../../../store/gameData/registryReads";
@@ -11,29 +10,12 @@ import { classesRound, placedLater, useAddBodyStore } from "../../../store/picke
 import { BrowseDialog } from "../../browseDialog/BrowseDialog";
 import { WindowFoot } from "../../browseDialog/WindowFoot";
 import { ReadLine } from "../../ReadLine";
-import { useSystemBodyNamer } from "../../useBodyName";
 import { AddBodyDetail } from "./AddBodyDetail";
 import { AddBodyRow } from "./AddBodyRow";
 import { LookPage } from "./LookPage";
-import { useCentreName } from "./useCentreName";
 import "../../panels.css";
 import "../builders/builders.css";
 import "./add.css";
-
-/** Where the body goes, in words, where that is known. */
-function Where({ system }: { system: number }) {
-  const t = useT();
-  const around = useAddBodyStore((s) => s.around);
-  const later = useAddBodyStore(placedLater);
-  const { radius } = useAddBodyStore((s) => s.at);
-  const [systemName] = useSystemNames([system]);
-  const name = useCentreName(system) ?? systemName;
-  const nameOf = useSystemBodyNamer(system);
-  if (later) return null;
-  return around === null
-    ? t("edits.add_body.orbit_note", { radius: String(Math.round(radius)), name })
-    : t("edits.add_body.moon_note", { name: nameOf(around) ?? `#${around}` });
-}
 
 function Browsing({ system }: { system: number }) {
   const t = useT();
@@ -124,7 +106,6 @@ function Browsing({ system }: { system: number }) {
         }
         foot={
           <WindowFoot
-            note={lit !== null && <Where system={system} />}
             action={t(later ? "browser.kind.place" : "fields.special_picker.place")}
             disabled={!canPlace}
             blocked={failed}

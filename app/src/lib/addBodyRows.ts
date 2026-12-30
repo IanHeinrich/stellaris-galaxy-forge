@@ -80,7 +80,7 @@ export function bodyRows(
 }
 
 /** Whether a class is habitable, in words. */
-export const habitableLine = ({ key }: BodyClassPick, classes: Classes) =>
+const habitableLine = ({ key }: BodyClassPick, classes: Classes) =>
   t(
     classes.get(key)?.habitable === true
       ? "edits.add_body.is_habitable"
@@ -96,3 +96,9 @@ export function classLine(pick: BodyClassPick, classes: Classes) {
       : t("edits.add_body.sizes", { min: String(min), max: String(max) });
   return `${habitableLine(pick, classes)} · ${size}`;
 }
+
+/** What is written of a body of `pick`'s class, with its size once it is rolled or chosen. */
+export const bodyLine = (pick: BodyClassPick, size: number | null, classes: Classes) =>
+  size === null
+    ? habitableLine(pick, classes)
+    : classLine({ ...pick, min_size: size, max_size: size }, classes);

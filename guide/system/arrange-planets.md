@@ -98,22 +98,22 @@ map there, then click where the planet goes in the system view. Press
 <kbd>Esc</kbd> to cancel. Random picks a class for the next free orbit, and
 the planet keeps it wherever you click.
 
-The highlighted class is shown as it would be placed: a large picture of
-it, and at the bottom a small one of where it goes, with its orbit marked.
+The highlighted class is shown as it would be placed, in a large picture
+with its name and size. Under it are the choices that class has:
 
-- Size is random until you move the slider or type a number. The coloured
-  part of the slider is the sizes the class has in the game. You can go
-  smaller or larger: the slider ends at twice the largest of them, and the
-  field takes any number. Tick Random to go back to one the game would pick.
-- Tick Ring to give a planet a ring, or clear it to take the ring away.
-- Choose look… opens a second page with every model and landscape, as
+- Size is Random until you click Choose. Then set it with the slider or type
+  it. The coloured part of the slider is the sizes the class has in the game.
+  You can go smaller or larger: the slider ends at twice the largest of them,
+  and the field takes any number.
+- Ring gives a planet a ring or takes it away.
+- Look opens a second page with every model and landscape, as
   [Edit look](planet-pages.md) does for a planet that is already there.
   Confirm look keeps what you chose and Back drops it. A look changes
   nothing else about the planet.
-- Around puts it around the star, or around a planet as a moon. The list
-  leaves out the classes a moon can't have. In a binary or trinary system a
-  new planet goes around the star at the centre. Drag it to another star
-  once it is added.
+- Orbit shows where it goes. Around puts it around the star, or around a
+  planet as a moon. The list leaves out the classes a moon can't have. In a
+  binary or trinary system a new planet goes around the star at the centre.
+  Drag it to another star once it is added.
 
 Shuffle rolls another one, and Place adds the one in the picture.
 

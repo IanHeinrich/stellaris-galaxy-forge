@@ -145,36 +145,6 @@
   width: 80px;
 }
 
-/* The usual values are coloured on the track, between the thumb's middle at each end. */
-.tool-option input[type="range"].usual-slider {
-  --thumb: 16px;
-  --reach: calc(100% - var(--thumb));
-  appearance: none;
-  height: var(--thumb);
-  margin: 0;
-  background: none;
-}
-
-.usual-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(
-    to right,
-    var(--border) calc(var(--thumb) / 2 + var(--reach) * var(--from) - 2px),
-    var(--accent) 0 calc(var(--thumb) / 2 + var(--reach) * var(--to) + 2px),
-    var(--border) 0
-  );
-}
-
-.usual-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: var(--thumb);
-  height: var(--thumb);
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--fg);
-}
-
 /* The dense end a large brush may not reach is hatched over the track. */
 .density-track {
   position: relative;

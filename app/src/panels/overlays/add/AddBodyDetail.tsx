@@ -1,16 +1,17 @@
+import type { CSSProperties } from "react";
 import type { BodyClassPick } from "../../../generated/BodyClassPick";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { moonHosts, RANDOM_BODY_LABEL } from "../../../lib/addBody";
-import { habitableLine } from "../../../lib/addBodyRows";
+import { bodyLine } from "../../../lib/addBodyRows";
 import { bodyClassName } from "../../../lib/details/labels";
 import { landscapeRow } from "../../../lib/details/planetLandscape";
 import { modelLabel } from "../../../lib/details/planetModel";
-import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { listed } from "../../../lib/text";
 import { StillCanvas } from "../../../map/still/StillCanvas";
 import { systemPicture } from "../../../map/system/picture/SystemPicture";
 import { useT } from "../../../store/app/languageStore";
+import { useSystemNames } from "../../../store/browserRows";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useShownRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -21,10 +22,9 @@ import {
   takesRing,
   useAddBodyStore,
 } from "../../../store/pickers/addBodyStore";
-import { SliderOption } from "../../chrome/toolFields";
-import { SelectField } from "../../chrome/tools/SelectField";
-import { BrowseFact } from "../../specialPicker/PickNotes";
-import { ToggleField } from "../../EditField";
+import { NumberField } from "../../chrome/tools/NumberField";
+import { RadioButtons } from "../../chrome/tools/RadioButtons";
+import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { landscapePicture, planetPictures } from "../builders/look";
 import { Picture } from "../builders/Picture";
@@ -33,17 +33,18 @@ import { useCentreName } from "./useCentreName";
 /** The value of the star among the bodies a new one can go round. */
 const STAR = "star";
 
-const SIZE_LABEL: MessageKey = "core.field.size";
-
 /** The size a planet fills its large picture at, and the least of the picture a small one fills. */
 const FULL_SIZE = 30;
 const LEAST_SCALE = 0.35;
+
+/** How many times the class's largest size the slider runs to; a larger one is typed. */
+const SLIDER_REACH = 2;
 
 /** How much of its large picture a body of `size` fills, so a small one looks small beside a large one. */
 const pictureScale = (size: number | null): number =>
   Math.min(1, Math.max(LEAST_SCALE, Math.sqrt((size ?? FULL_SIZE) / FULL_SIZE)));
 
-/** What the body goes round: the star, or a planet that takes moons. */
+/** What the body goes round: the star, or a planet that takes moons. Plain text where only the star can be. */
 function AroundField({ system, around }: { system: number; around: number | null }) {
   const t = useT();
   const setAround = useAddBodyStore((s) => s.setAround);
@@ -51,67 +52,94 @@ function AroundField({ system, around }: { system: number; around: number | null
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const nameOf = useSystemBodyNamer(system);
-  const centre = useCentreName(system);
-  const star =
-    centre === null
-      ? { value: STAR, label: "entity.orbit.the_star" as const }
-      : { value: STAR, text: centre };
+  const star = useCentreName(system) ?? t("entity.orbit.the_star");
   const hosts = moonHosts(planets ?? [], { planetClasses, starClasses });
+  if (hosts.length === 0) return star;
+  const items = [
+    { key: STAR, label: star },
+    ...hosts.map(({ id }) => ({ key: String(id), label: nameOf(id) ?? `#${id}` })),
+  ];
   return (
-    <div className="ab-around">
-      <span className="k">{t("edits.add_body.around")}</span>
-      <SelectField
-        label={t("edits.add_body.around")}
-        value={around === null ? STAR : String(around)}
-        choices={[
-          star,
-          ...hosts.map(({ id }) => ({ value: String(id), text: nameOf(id) ?? `#${id}` })),
-        ]}
-        onChange={(value) => setAround(value === STAR ? null : Number(value))}
-      />
-    </div>
+    <PickerField
+      label={t("edits.add_body.around")}
+      current={items.find(({ key }) => key === String(around)) ?? items[0]}
+      items={items}
+      onPick={(key) => setAround(key === STAR ? null : Number(key))}
+    />
   );
 }
 
-/** How many times the class's largest size the slider runs to; a larger one is typed. */
-const SLIDER_REACH = 2;
-
-/** The size of a body of `pick`'s class, with the sizes the game gives it marked. */
-function SizeField({ pick, rolled }: { pick: BodyClassPick; rolled: number | null }) {
+/** A random size, or one chosen on a slider with the sizes the game gives the class marked. */
+function SizeRows({ pick, rolled }: { pick: BodyClassPick; rolled: number | null }) {
   const t = useT();
   const size = useAddBodyStore((s) => s.size);
   const setSize = useAddBodyStore((s) => s.setSize);
   const { min_size: min, max_size: max } = pick;
+  const chosen = sizeOf(pick, size);
+  const end = max * SLIDER_REACH;
+  const along = (value: number) => (value - 1) / (end - 1);
   return (
     <>
-      <SliderOption
-        label={SIZE_LABEL}
-        hint="edits.add_body.size_hint"
-        range={{ min: 1, max: max * SLIDER_REACH }}
-        usual={{ min, max }}
-        typed={{ min: 1 }}
-        value={sizeOf(pick, size) ?? rolled ?? min}
-        field={t(SIZE_LABEL)}
-        onChange={setSize}
-      />
-      <div className="ab-under">
-        <span className="ab-usual">
-          {min === max
-            ? t("edits.add_body.size_in_game", { size: min })
-            : t("edits.add_body.sizes_in_game", { min, max })}
-        </span>
-        <ToggleField
-          label={t(RANDOM_BODY_LABEL)}
-          title={t("edits.add_body.random_size_hint")}
-          checked={size === null}
-          onChange={(random) => setSize(random ? null : (rolled ?? min))}
+      <EditRow label={t("core.field.size")}>
+        <RadioButtons
+          label={t("core.field.size")}
+          choices={[
+            { value: "random", label: t(RANDOM_BODY_LABEL) },
+            { value: "chosen", label: t("edits.add_body.choose_size") },
+          ]}
+          value={chosen === null ? "random" : "chosen"}
+          onPick={(way) => setSize(way === "random" ? null : (chosen ?? rolled ?? min))}
         />
-      </div>
+      </EditRow>
+      {chosen !== null && (
+        <div className="ab-size">
+          <input
+            type="range"
+            min={1}
+            max={end}
+            value={chosen}
+            onChange={(e) => setSize(Number(e.currentTarget.value))}
+            aria-label={t("core.field.size")}
+            style={{ "--from": along(min), "--to": along(max) } as CSSProperties}
+          />
+          <NumberField
+            label={t("core.field.size")}
+            range={{ min: 1 }}
+            value={chosen}
+            onApply={setSize}
+          />
+          <span className="ab-usual">
+            {min === max
+              ? t("edits.add_body.size_in_game", { size: min })
+              : t("edits.add_body.sizes_in_game", { min, max })}
+          </span>
+        </div>
+      )}
     </>
   );
 }
 
-/** What was chosen for how it looks, and the button that opens the page to change it. */
+/** Whether it has a ring. */
+function RingRow({ rolled }: { rolled: boolean }) {
+  const t = useT();
+  const ring = useAddBodyStore((s) => s.ring);
+  const setRing = useAddBodyStore((s) => s.setRing);
+  return (
+    <EditRow label={t("entity.common.ring")}>
+      <RadioButtons
+        label={t("entity.common.ring")}
+        choices={[
+          { value: "no", label: t("details.spawn.ring_no") },
+          { value: "yes", label: t("details.spawn.ring_yes") },
+        ]}
+        value={(ring ?? rolled) ? "yes" : "no"}
+        onPick={(value) => setRing(value === "yes")}
+      />
+    </EditRow>
+  );
+}
+
+/** What was chosen for how it looks, in a field that opens the page to change it. */
 function LookRow({ planetClass }: { planetClass: string }) {
   const t = useT();
   const look = useAddBodyStore((s) => s.look);
@@ -124,32 +152,45 @@ function LookRow({ planetClass }: { planetClass: string }) {
     look.model === null
       ? t("edits.add_body.random_model")
       : t("entity.look.set_model", { name: modelLabel(models, look.model) });
-  const said =
+  const landscape =
     look.landscape === null
+      ? null
+      : landscapeRow(landscapes, planetClass, className, look.landscape);
+  const said =
+    landscape === null
       ? [look.model === null ? t(RANDOM_BODY_LABEL) : model]
-      : [
-          model,
-          t("entity.look.set_landscape", {
-            name: landscapeRow(landscapes, planetClass, className, look.landscape).label,
-          }),
-        ];
+      : [model, t("entity.look.set_landscape", { name: landscape.label })];
   return (
-    <BrowseFact label={t("entity.look.label")}>
-      <span className="ab-look">
-        <span>{listed(said, "comma")}</span>
-        <button type="button" aria-haspopup="dialog" onClick={openLook}>
-          {t("edits.add_body.choose_look")}
-        </button>
-        {look.landscape !== null && (
-          <ChosenLandscape planetClass={planetClass} landscape={look.landscape} />
+    <EditRow label={t("entity.look.label")}>
+      <button
+        type="button"
+        className="edit-field ab-look"
+        aria-haspopup="dialog"
+        title={t("edits.add_body.choose_look")}
+        onClick={openLook}
+      >
+        <span className="ab-look-said">{listed(said, "comma")}</span>
+        {landscape !== null && (
+          <Picture pictures={[landscapePicture(landscape.art)]} className="ab-landscape" alt="" />
         )}
-      </span>
-    </BrowseFact>
+        <span className="edit-field-icon" aria-hidden="true">
+          ✎
+        </span>
+      </button>
+    </EditRow>
   );
 }
 
-/** The large picture of the body shown, as the system view draws it. */
-function BodyPicture({ planet }: { planet: PlanetSummary | undefined }) {
+/** The large picture of the body shown, as the system view draws it, with what it is written on it. */
+function BodyPicture({
+  planet,
+  name,
+  line,
+}: {
+  planet: PlanetSummary | undefined;
+  name: string;
+  line: string;
+}) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
   const view = useGameDataStore((s) => s.planetClasses.get(planet?.class ?? ""));
@@ -170,29 +211,64 @@ function BodyPicture({ planet }: { planet: PlanetSummary | undefined }) {
           />
         </div>
       )}
+      <div className="ab-caption">
+        <div className="browse-detail-name">{name}</div>
+        <div className="muted">{line}</div>
+      </div>
     </div>
   );
 }
 
-/** The landscape chosen for it. */
-function ChosenLandscape({ planetClass, landscape }: { planetClass: string; landscape: string }) {
+/** Where the body goes, in words. */
+function Where({ system, around }: { system: number; around: number | null }) {
   const t = useT();
-  const find = valueOf(useShownRegistry("planetLandscapes", true));
-  const names = useGameDataStore((s) => s.names);
-  const { art } = landscapeRow(find, planetClass, bodyClassName(planetClass, names), landscape);
+  const { radius } = useAddBodyStore((s) => s.at);
+  const [systemName] = useSystemNames([system]);
+  const name = useCentreName(system) ?? systemName;
+  const nameOf = useSystemBodyNamer(system);
+  return around === null
+    ? t("edits.add_body.orbit_note", { radius: String(Math.round(radius)), name })
+    : t("edits.add_body.moon_note", { name: nameOf(around) ?? `#${around}` });
+}
+
+/** What it goes round, beside a picture of where, or a note that a click on the map will say. */
+function OrbitBlock({ system }: { system: number }) {
+  const t = useT();
+  const placed = useAddBodyStore((s) => s.shown?.placed ?? null);
+  const around = useAddBodyStore((s) => s.around);
+  const later = useAddBodyStore(placedLater);
+  const field = <AroundField system={system} around={around} />;
   return (
-    <Picture
-      pictures={[landscapePicture(art)]}
-      className="look-landscape"
-      alt={t("entity.look.on_planet_screen")}
-    />
+    <EditBlock title={t("entity.orbit.title")}>
+      {later ? (
+        <>
+          <EditRow label={t("edits.add_body.around")}>{field}</EditRow>
+          <EditNote>{t("edits.add_body.place_later")}</EditNote>
+        </>
+      ) : (
+        <div className="edit-wide ab-where">
+          <StillCanvas
+            subject={placed}
+            mount={systemPicture}
+            className="ab-map"
+            label={t("edits.add_body.where")}
+          />
+          <div className="ab-around">
+            <span className="edit-label">{t("edits.add_body.around")}</span>
+            <span className="edit-cell">{field}</span>
+            <span className="edit-note">
+              <Where system={system} around={around} />
+            </span>
+          </div>
+        </div>
+      )}
+    </EditBlock>
   );
 }
 
 /**
  * The highlighted class, or a random one for null, as the body would be placed: a large picture,
- * what can be chosen of it, and then where it goes in the system with what it goes round, or that a
- * click will say.
+ * then what can be chosen of it, which for a random one is nothing, and where it goes.
  */
 export function AddBodyDetail({
   system,
@@ -207,68 +283,31 @@ export function AddBodyDetail({
   const t = useT();
   const shown = useAddBodyStore((s) => s.shown);
   const around = useAddBodyStore((s) => s.around);
-  const later = useAddBodyStore(placedLater);
-  const ring = useAddBodyStore((s) => s.ring);
-  const setRing = useAddBodyStore((s) => s.setRing);
   const classes = useGameDataStore((s) => s.planetClasses);
   const names = useGameDataStore((s) => s.names);
   // The last picture stays while the next is made, but its size and ring are not the next one's.
   const planet = shown === null ? undefined : shownPlanet(shown);
   const own = shown?.ask.class === (pick?.key ?? null) ? planet : undefined;
-  const name = pick?.name ?? t(RANDOM_BODY_LABEL);
+  const line = () => {
+    if (pick !== null) return bodyLine(pick, own?.size ?? null, classes);
+    if (own === undefined) return t("edits.add_body.as_the_game_picks");
+    const size = t("edits.add_body.one_size", { size: String(own.size ?? 0) });
+    return listed([bodyClassName(own.class, names), size], "comma");
+  };
   return (
     <div className="browse-detail ab-detail">
-      <BodyPicture planet={planet} />
-      <div className="browse-detail-name">{name}</div>
-      <div className="muted">
-        {pick === null ? t("edits.add_body.as_the_game_picks") : habitableLine(pick, classes)}
-      </div>
+      <BodyPicture planet={planet} name={pick?.name ?? t(RANDOM_BODY_LABEL)} line={line()} />
       {refused !== null && <div className="pick-note warn">{refused}</div>}
-      <div className="browse-facts ab-fields">
-        {pick === null ? (
-          own !== undefined && (
-            <BrowseFact label={t("edits.add_body.this_one")}>
-              {listed(
-                [
-                  bodyClassName(own.class, names),
-                  t("edits.add_body.one_size", { size: String(own.size ?? 0) }),
-                ],
-                "comma",
-              )}
-            </BrowseFact>
-          )
-        ) : (
-          <>
-            <SizeField pick={pick} rolled={own?.size ?? null} />
-            {takesRing(pick.key, around) && (
-              <label className="browse-fact" title={t("entity.body_page.ring_hint")}>
-                <span className="k">{t("entity.common.ring")}</span>
-                <span className="edit-field edit-toggle ab-tick">
-                  <input
-                    type="checkbox"
-                    checked={ring ?? own?.ring === true}
-                    onChange={(e) => setRing(e.currentTarget.checked)}
-                  />
-                </span>
-              </label>
-            )}
-            <LookRow planetClass={pick.key} />
-          </>
-        )}
-      </div>
-      <div className="ab-where">
-        {later ? (
-          <div className="ab-map ab-later muted">{t("edits.add_body.place_later")}</div>
-        ) : (
-          <StillCanvas
-            subject={shown?.placed ?? null}
-            mount={systemPicture}
-            className="ab-map"
-            label={t("edits.add_body.where")}
-          />
-        )}
-        <AroundField system={system} around={around} />
-      </div>
+      {pick !== null && (
+        <EditBlock
+          title={t(around === null ? "entity.body_page.planet" : "edits.add_body.moon_block")}
+        >
+          <SizeRows pick={pick} rolled={own?.size ?? null} />
+          {takesRing(pick.key, around) && <RingRow rolled={own?.ring === true} />}
+          <LookRow planetClass={pick.key} />
+        </EditBlock>
+      )}
+      <OrbitBlock system={system} />
     </div>
   );
 }
