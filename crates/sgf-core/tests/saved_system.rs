@@ -56,6 +56,16 @@ fn habitat(more: Value) -> Value {
     habitat
 }
 
+/// A ring world section, with the fields of `more` in place of its own.
+fn section(more: Value) -> Value {
+    let mut section = json!({
+        "class": "pc_ringworld_seam", "size": 10, "orbit": 45.0, "angle": 30.0,
+    });
+    let more = more.as_object().expect("fields").clone();
+    section.as_object_mut().expect("a section").extend(more);
+    section
+}
+
 #[test]
 fn a_saved_system_reads_back_as_it_was_written() {
     let saved = saved();
@@ -172,6 +182,23 @@ fn text_that_would_break_out_of_its_place_in_a_save_is_refused() {
                 "name": { "key": "K\" }", "variable": "v", "after": "System" } }]),
         ),
         (
+            "/system/megastructures",
+            json!([{ "kind": "a", "at": { "Free": { "x": 1.0, "y": 2.0 } },
+                "name": { "Fixed": "K\nowner=0" } }]),
+        ),
+        (
+            "/system/sections",
+            json!([section(json!({ "class": "pc_ringworld }" }))]),
+        ),
+        (
+            "/system/sections",
+            json!([section(json!({ "picture": "p }" }))]),
+        ),
+        (
+            "/system/variables",
+            json!([{ "name": "a=1 b", "value": 1.0 }]),
+        ),
+        (
             "/system/habitats",
             json!([habitat(json!({ "entity_name": "e }" }))]),
         ),
@@ -227,7 +254,49 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     let timed = |days: u32| json!([{ "modifier": "m", "days": days }]);
     let rows = "/system/megastructures";
     let held = "/system/habitats";
+    let ring = "/system/sections";
+    let variable = json!({ "name": "ring_segments", "value": 1.0 });
     let edits = [
+        (ring, json!(vec![section(json!({})); 101]), much),
+        (
+            ring,
+            json!([section(json!({ "deposits": vec!["d_a"; 101] }))]),
+            much,
+        ),
+        (
+            ring,
+            json!([section(json!({ "class": "pc_barren" }))]),
+            "not a ring world section's class",
+        ),
+        (
+            ring,
+            json!([section(json!({ "size": 0 }))]),
+            "size can't be zero",
+        ),
+        (ring, json!([section(json!({ "orbit": 0.0 }))]), above),
+        (ring, json!([section(json!({ "orbit": 1e9 }))]), far),
+        (
+            ring,
+            json!([section(json!({ "flags": ["a", "a"] }))]),
+            "twice",
+        ),
+        (
+            ring,
+            json!([section(
+                json!({ "name": { "name": { "Typed": long }, "fixed": true } })
+            )]),
+            name,
+        ),
+        (
+            "/system/variables",
+            json!([variable.clone(), variable]),
+            "twice",
+        ),
+        (
+            rows,
+            json!([row(json!({ "name": { "Typed": long } }))]),
+            name,
+        ),
         (rows, json!(vec![row(json!({})); 101]), much),
         (rows, json!(vec![row(json!({ "bypass": relay })); 2]), much),
         (
@@ -452,7 +521,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/mods", json!({ "pc_modded": "A\u{1b}Mod" })),
         ("/mods", json!({ long.as_str(): "A mod" })),
         ("/mods", json!({ "pc\u{0}": "A mod" })),
-        ("/mods", mods(1_203)),
+        ("/mods", mods(1_303)),
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
@@ -465,7 +534,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/game", json!("")),
         ("/game", json!("\u{e9}".repeat(256))),
         ("/mods", json!({ "pc_modded": "A \"Mod\" \u{592a}" })),
-        ("/mods", mods(1_202)),
+        ("/mods", mods(1_302)),
     ] {
         edited(|json| set(json, at, value)).expect(at);
     }

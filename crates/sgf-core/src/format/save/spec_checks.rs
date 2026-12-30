@@ -4,6 +4,7 @@
 use crate::emit::coord;
 use crate::format::save::read::megastructures::{BODY_FLAGS, BYPASS_KINDS};
 use crate::format::save::read::planet_entry::is_habitat_class;
+use crate::format::save::ring_world::is_segment;
 use crate::format::save::spec_habitat::habitat_flags;
 use crate::format::save::system_spec::{
     BeltSpec, BodyKind, BodySpec, PrimaryName, SpecBody, SpecHabitat, SpecMegastructure,
@@ -13,7 +14,9 @@ use crate::message::Message;
 use crate::ops::rules::bodies::{check_deposit_kind, check_placement, check_radius};
 use crate::ops::rules::modifiers::{check_new, check_timed, listed_once};
 use crate::ops::rules::{Form, check_name, check_text};
-use crate::ops::{MegastructureRefusal, NamedAfter, OpError, RefusedStructure};
+use crate::ops::{
+    KeptSection, MegastructureRefusal, NamedAfter, OpError, RefusedStructure, RowName,
+};
 
 /// The furthest a body or a belt may be from what it goes round, far past what any system
 /// reaches.
@@ -224,6 +227,35 @@ pub(crate) fn check_habitat(habitat: &SpecHabitat) -> Result<(), OpError> {
     }
 }
 
+/// Refuse a kept section of a ring world that [`crate::ops::Op::AddRingWorld`] can't write: one of
+/// another planet's class, at no distance or too far out, with a text that would break the save's
+/// syntax.
+pub(crate) fn check_section(section: &KeptSection) -> Result<(), OpError> {
+    if !is_segment(&section.class) {
+        return Err(OpError::MegastructureRefused {
+            kind: RefusedStructure::RingWorld,
+            reason: Box::new(MegastructureRefusal::Other(
+                Message::new("errors.reason.not_a_ring_section_class").arg("class", &section.class),
+            )),
+        });
+    }
+    check_placement(section.orbit, section.angle)?;
+    listed_once("errors.what.flag", &section.flags, String::clone)?;
+    check_body(&BodySpec {
+        class: section.class.clone(),
+        size: section.size,
+        orbit: section.orbit,
+        angle: section.angle,
+        name: section.name.clone(),
+        entity_name: section.entity_name.clone(),
+        picture: section.picture.clone(),
+        flags: section.flags.clone(),
+        deposits: section.deposits.clone(),
+        modifiers: section.modifiers.clone(),
+        ..BodySpec::default()
+    })
+}
+
 /// Refuse a megastructure [`crate::ops::Op::AddMegastructure`] would refuse wherever the system
 /// goes: a text that would break the save's syntax, a point too far out, a body flag no
 /// megastructure leaves, a bypass the editor has not tried and a modifier of 0 days.
@@ -241,12 +273,16 @@ pub(crate) fn check_structure(row: &SpecMegastructure) -> Result<(), OpError> {
     {
         return Err(refuse(Message::new("errors.reason.add_untested")));
     }
-    if let Some(name) = &row.name {
-        check_text("errors.what.name_key", &name.key, Form::Bare)?;
-        check_text("errors.what.name_variable", &name.variable, Form::Bare)?;
-        if name.after == NamedAfter::Body && row.at.body().is_none() {
-            return Err(refuse(Message::new("errors.reason.named_after_nothing")));
+    match &row.name {
+        Some(RowName::Built(name)) => {
+            check_text("errors.what.name_key", &name.key, Form::Bare)?;
+            check_text("errors.what.name_variable", &name.variable, Form::Bare)?;
+            if name.after == NamedAfter::Body && row.at.body().is_none() {
+                return Err(refuse(Message::new("errors.reason.named_after_nothing")));
+            }
         }
+        Some(RowName::Own(name)) => check_name(name.text())?,
+        None => {}
     }
     let flags = row.at.body_flags();
     let known = |flag: &&String| BODY_FLAGS.contains(&flag.as_str());

@@ -3,8 +3,8 @@
 - `sgf save-system` writes a system of a save to a file, and
   `sgf add-system --file` adds it to another save. The system keeps its
   stars, planets, moons, belts, names, deposits, modifiers, anomalies,
-  archaeological sites, megastructures and habitats. Its colonies,
-  starbases, fleets and ring worlds stay behind.
+  archaeological sites, megastructures, habitats and ring world. Its
+  colonies, starbases and fleets stay behind.
 
 ### Fixed
 

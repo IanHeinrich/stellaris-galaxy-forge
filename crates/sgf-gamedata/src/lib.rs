@@ -55,7 +55,7 @@ use registries::{
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
-use sgf_core::ops::{RingFlags, SystemRadii};
+use sgf_core::ops::{RingFlags, RingMarks, SystemRadii};
 
 pub use flag_catalogue::FlagCatalogue;
 pub use initializers::Initializers;
@@ -243,6 +243,8 @@ pub struct GameData {
     /// The rings each ring world chain lays out, with the flags a delete clears, worked out
     /// once for these registries.
     ring_flags: Arc<OnceLock<Vec<RingFlags>>>,
+    /// What those rings leave at any stage, worked out once for these registries.
+    ring_marks: Arc<OnceLock<RingMarks>>,
     /// What the `gfx/worldgfx` files say each star lighting class draws with, read the first
     /// time a star disc asks.
     worlds: Arc<OnceLock<textures::Worlds>>,
@@ -706,6 +708,7 @@ impl GameData {
             flat_art: Arc::default(),
             shattered: Arc::default(),
             ring_flags: Arc::default(),
+            ring_marks: Arc::default(),
             worlds: Arc::default(),
             system_modifiers: Arc::default(),
             ruins: Arc::default(),
@@ -759,6 +762,7 @@ impl GameData {
         meter.tick();
         self.megastructures = Arc::new(megastructures);
         self.ring_flags = Arc::default();
+        self.ring_marks = Arc::default();
         self.planet_classes = Arc::new(planet_classes);
         // Whether a planet beside a row can be written is read from the layout, which needs
         // the registry built first.

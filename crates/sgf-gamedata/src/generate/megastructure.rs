@@ -501,6 +501,12 @@ pub(crate) fn adds_row(gd: &GameData, def: &MegastructureDef) -> bool {
         && !is_part(gd, &def.key, &at_host(gd, &def.key, None))
 }
 
+/// Whether a kept system has its rows of type `def`: those [`adds_row`] adds, and a ring world's,
+/// which an add otherwise writes as a whole ring.
+pub(crate) fn keeps_row(gd: &GameData, def: &MegastructureDef) -> bool {
+    def.ring_world || adds_row(gd, def)
+}
+
 /// The op that adds a row of type `def` at `place`, with what its construction adds and how
 /// many of its effects were left out. Its bypass is open when the type opens it or the
 /// bypass's own kind is always open.

@@ -77,6 +77,7 @@ fn flags_of(system: &KeptSystem) -> LayoutFlags {
     LayoutFlags {
         star: system.flags.clone(),
         planet,
+        ..LayoutFlags::default()
     }
 }
 
@@ -150,6 +151,20 @@ fn a_habitat_comes_without_its_colony() {
     let (out, sav) = add_file(&dir, &file, &[]);
     ok(&out);
     assert!(stdout(&out).contains("1 habitat"), "{}", stdout(&out));
+    assert_eq!(sgf(&["validate", text(&sav)]).status.code(), Some(0));
+}
+
+/// The sections of a ring world come with or without an install, which its ruin needs.
+#[test]
+fn a_ring_world_comes_without_its_colonies() {
+    let dir = tempfile::tempdir().unwrap();
+    let (out, file) = save_system(&dir, "474");
+    let said = stdout(&out);
+    assert!(said.contains(", 9 ring world sections, "), "{said}");
+    assert!(said.contains("3 colonies"), "{said}");
+    let (out, sav) = add_file(&dir, &file, &[]);
+    ok(&out);
+    assert!(stdout(&out).contains("1 ring world"), "{}", stdout(&out));
     assert_eq!(sgf(&["validate", text(&sav)]).status.code(), Some(0));
 }
 

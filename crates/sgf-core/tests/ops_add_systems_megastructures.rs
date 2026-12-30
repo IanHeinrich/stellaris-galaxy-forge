@@ -50,6 +50,7 @@ fn ruined_ring() -> NewRingWorld {
             })
             .collect(),
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     }

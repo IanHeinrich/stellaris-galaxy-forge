@@ -7,6 +7,7 @@ import type { MissingKind } from "../generated/MissingKind";
 import type { PlanetClassView } from "../generated/PlanetClassView";
 import type { SavedSystemPick } from "../generated/SavedSystemPick";
 import type { SystemDetails } from "../generated/SystemDetails";
+import { isRingSectionClass } from "./details/spawnFacts";
 import { msg, t, type MessageKey } from "./i18n";
 import { displayNameIn, type Names } from "./names";
 import { listed } from "./text";
@@ -74,7 +75,7 @@ export function keptPlanets(planets: number, moons: number): string {
 
 /**
  * How many moons are saved with a system. A habitat, which is no moon, is among what the system
- * comes with; a ring world section, and what orbits it or a habitat, stays behind.
+ * comes with, as a ring world is; what orbits it or a section of the ring stays behind.
  */
 export function keptMoons(
   { planets }: SystemDetails,
@@ -82,7 +83,10 @@ export function keptMoons(
 ): number {
   const structure = (planetClass: string) => {
     const change = classes.get(planetClass)?.change;
-    return typeof change === "object" && "structure" in change;
+    return (
+      isRingSectionClass(planetClass, classes) ||
+      (typeof change === "object" && "structure" in change)
+    );
   };
   const hosts = new Set(
     planets.filter((body) => body.role !== "moon" && !structure(body.class)).map((b) => b.id),

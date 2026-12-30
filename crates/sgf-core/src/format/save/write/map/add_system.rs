@@ -21,7 +21,8 @@ use crate::format::save::read::dates::day_one;
 use crate::format::save::read::initializer_counter::{anchor, counted};
 use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{
-    BodyKind, BodySpec, PrimaryName, SpecBody, SpecHabitat, SpecStar, StarLetter, SystemSpec, polar,
+    BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, StarLetter, SystemExtras, SystemSpec,
+    polar,
 };
 use crate::format::save::write::bodies::deposits::write_deposit;
 use crate::format::save::write::map::initializer_counter;
@@ -203,12 +204,13 @@ fn worked_radius(radii: SystemRadii, layout: &[Placed<'_>]) -> f64 {
     radii.inner_about(layout.iter().map(|b| b.reach).fold(0.0, f64::max))
 }
 
-/// Whether `radius` differs from the inner radius an add gives `spec` with `habitats`, and
-/// [`crate::ops::Op::SetInnerRadius`] takes it for the system once they are added.
+/// Whether `radius` differs from the inner radius an add gives `spec` with the habitats and the kept
+/// ring world sections of `extras`, and [`crate::ops::Op::SetInnerRadius`] takes it for the system
+/// once they are added.
 pub(crate) fn takes_inner_radius(
     s: &Session,
     spec: &SystemSpec,
-    habitats: &[SpecHabitat],
+    extras: &SystemExtras,
     radius: f64,
 ) -> bool {
     let layout = layout(spec, Vec::new());
@@ -227,7 +229,7 @@ pub(crate) fn takes_inner_radius(
         .map(|belt| rounded(belt.inner_radius))
         .collect();
     let mut worked = worked_radius(s.radii(), &layout);
-    for habitat in habitats {
+    for habitat in &extras.habitats {
         let Some(host) = spec.body_place(habitat.host).map(|host| frame[host]) else {
             continue;
         };
@@ -243,6 +245,23 @@ pub(crate) fn takes_inner_radius(
         if reach > worked {
             worked = s.radii().inner_about(reach);
         }
+    }
+    // The add grows the system once for all the sections of a ring.
+    let sections = extras.ring_world.iter().flat_map(|ring| &ring.sections);
+    let mut farthest = 0.0;
+    for section in sections {
+        let (x, y) = point((0.0, 0.0), section.orbit, section.angle);
+        let body = geometry::Body {
+            id: id(frame.len()),
+            parent: None,
+            at: (rounded(x), rounded(y)),
+            orbit: rounded(section.orbit),
+        };
+        frame.push(body);
+        farthest = f64::max(farthest, geometry::reach(&frame, &body));
+    }
+    if farthest > worked {
+        worked = s.radii().inner_about(farthest);
     }
     let least = s
         .radii()

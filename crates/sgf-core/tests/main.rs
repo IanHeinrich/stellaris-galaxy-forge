@@ -52,6 +52,7 @@ mod keep_system;
 mod keep_system_finds;
 mod keep_system_habitats;
 mod keep_system_megastructures;
+mod keep_system_rings;
 mod keep_system_whole;
 mod keys_placed_last;
 mod known_problems;

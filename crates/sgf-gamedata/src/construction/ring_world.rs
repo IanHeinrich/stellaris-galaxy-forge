@@ -147,11 +147,15 @@ impl GameData {
     }
 }
 
-fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
-    let finished = |key: &str, held: &[String]| {
-        let count = quadrants(gd, key).unwrap_or(4);
-        ring_world(gd, key, &vec![RingStage::Finished; count], None, held).ok()
-    };
+/// The ring of `key`'s chain with every quadrant finished, as [`ring_world`] gives it.
+fn finished(gd: &GameData, key: &str, held: &[String]) -> Option<NewRingWorld> {
+    let count = quadrants(gd, key).unwrap_or(4);
+    ring_world(gd, key, &vec![RingStage::Finished; count], None, held).ok()
+}
+
+/// A type of each ring world chain the install has, nearest the star first, with the radius its
+/// ring is laid out at.
+pub(super) fn chains(gd: &GameData) -> Vec<(f64, &str)> {
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     let mut chains: Vec<(f64, &str)> = Vec::new();
     for def in gd.megastructures.iter() {
@@ -164,21 +168,25 @@ fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
         if !ring_type || seen.contains(def.key.as_str()) {
             continue;
         }
-        let Some(radius) = finished(&def.key, &[]).as_ref().and_then(radius) else {
+        let Some(radius) = finished(gd, &def.key, &[]).as_ref().and_then(radius) else {
             continue;
         };
         seen.extend(joined(gd, &def.key).into_iter().map(|d| d.key.as_str()));
         chains.push((radius, &def.key));
     }
     chains.sort_by(|a, b| a.0.total_cmp(&b.0));
+    chains
+}
+
+fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
     let mut held: Vec<String> = Vec::new();
     let mut rings = Vec::new();
-    for (radius, key) in chains {
-        let Some(ring) = finished(key, &held) else {
+    for (radius, key) in chains(gd) {
+        let Some(ring) = finished(gd, key, &held) else {
             continue;
         };
         let holding_it: Vec<String> = held.iter().chain(&ring.system_flags).cloned().collect();
-        let next = finished(key, &holding_it).map(|next| next.system_flags);
+        let next = finished(gd, key, &holding_it).map(|next| next.system_flags);
         let taken: Vec<String> = ring
             .system_flags
             .iter()
@@ -210,7 +218,7 @@ fn radius(ring: &NewRingWorld) -> Option<f64> {
 }
 
 /// `flag` less the digits it ends with, when it ends with some: `ring_` of `ring_05`.
-fn section_prefix(flag: &str) -> Option<&str> {
+pub(super) fn section_prefix(flag: &str) -> Option<&str> {
     let prefix = flag.trim_end_matches(|c: char| c.is_ascii_digit());
     (prefix.len() < flag.len() && !prefix.is_empty()).then_some(prefix)
 }
@@ -336,6 +344,7 @@ fn of_layout(
             .iter()
             .map(|flag| flag.flag.clone())
             .collect(),
+        sections: Vec::new(),
     })
 }
 

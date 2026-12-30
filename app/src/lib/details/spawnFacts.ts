@@ -114,6 +114,14 @@ export function isHabitatClass(
   );
 }
 
+/** Whether a class is a ring world section's, which the save lists among the planets. */
+export function isRingSectionClass(
+  planetClass: string,
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+): boolean {
+  return planetClasses.get(planetClass)?.ringworld === true;
+}
+
 /** What the system's head says of an unknown count: a script places the bodies. */
 export const PLANETS_FROM_SCRIPT: MessageKey = "details.spawn.planets_from_script";
 

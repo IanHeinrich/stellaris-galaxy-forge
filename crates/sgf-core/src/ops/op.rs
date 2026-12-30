@@ -649,11 +649,13 @@ pub enum Op {
     /// one with each section at its own stage: planets for a finished, restored or damaged section,
     /// a `megastructures` row for a frame or a ruined one. Every other body, belt and megastructure
     /// stays; the deletions that clear the system as the game's frame does go first in the same
-    /// [`Op::Batch`]. A system with no star or more than one, one with a ring world within 5 of a
-    /// radius the new ring's sections stand at, an unknown owner, no sections, a section with no
-    /// planets, a size of 0, a placement that is not finite or not past 0, a modifier of 0 days, of
-    /// more than a save holds or listed twice, and a class, name, model, flag, modifier or type
-    /// that cannot be written are refused. Stellaris 4.x save documents only.
+    /// [`Op::Batch`]. The sections kept from a save are written each at its own point, whatever
+    /// stands there. A system with no star or more than one, unless the ring is of kept sections
+    /// alone, one with a ring world within 5 of a radius the new ring's quadrants stand at, an
+    /// unknown owner, a ring of nothing, a quadrant with no planets, a kept section of another
+    /// planet's class, a size of 0, a placement that is not finite or not past 0, a modifier of 0
+    /// days, of more than a save holds or listed twice, and a class, name, model, flag, modifier or
+    /// type that cannot be written are refused. Stellaris 4.x save documents only.
     AddRingWorld {
         system: u32,
         #[serde(default, skip_serializing_if = "Option::is_none")]

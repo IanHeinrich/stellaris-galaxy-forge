@@ -22,7 +22,9 @@ use crate::format::save::system_spec::{
 };
 use crate::message::Message;
 use crate::ops::rules::check_name;
-use crate::ops::{BodyName, GivenName, OpError};
+use crate::ops::{
+    BodyName, GivenName, KeptSection, NewRingWorld, OpError, RingMarks, ScriptVariable,
+};
 
 /// The [`SavedSystem::format`] this version writes. A file with a field its reader does not know
 /// is refused, so any new field, in [`KeptSystem`] or a type it holds, raises this. Every older
@@ -48,8 +50,11 @@ pub(crate) const MAX_FLAGS: usize = 100;
 pub(crate) const MAX_ORBIT_LINES: usize = 100;
 pub(crate) const MAX_MEGASTRUCTURES: usize = 100;
 pub(crate) const MAX_HABITATS: usize = 100;
-/// Each body's and habitat's class, each megastructure's type, the star class and the layout.
-const MAX_MODS: usize = MAX_BODIES + MAX_HABITATS + MAX_MEGASTRUCTURES + 2;
+pub(crate) const MAX_SECTIONS: usize = 100;
+pub(crate) const MAX_VARIABLES: usize = 100;
+/// Each body's, habitat's and ring world section's class, each megastructure's type, the star class
+/// and the layout.
+const MAX_MODS: usize = MAX_BODIES + MAX_HABITATS + MAX_SECTIONS + MAX_MEGASTRUCTURES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
 
@@ -87,10 +92,11 @@ pub(crate) fn check_kept_name(name: &str) -> Result<(), OpError> {
 
 /// Everything of a system an add can write again, but not where it stands.
 ///
-/// Of the system's star flags it holds only those its layout's own script or a megastructure it
-/// holds sets, and of its bodies' planet flags those its layout's script sets, beside what
-/// [`Self::megastructures`] says of their bodies: the others are the marks of the events of the
-/// save it is from.
+/// Of the system's star flags it holds only those its layout's own script, a megastructure it
+/// holds or its ring world sets, of its variables those its ring world sets, and of its bodies'
+/// planet flags those its layout's script sets, beside what [`Self::megastructures`] says of their
+/// bodies and what a ring world sets on its star and its sections: the others are the marks of the
+/// events of the save it is from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(export)]
@@ -121,6 +127,14 @@ pub struct KeptSystem {
     /// Beside [`Self::star`] and [`Self::planets`], which hold none.
     #[serde(default)]
     pub habitats: Vec<SpecHabitat>,
+    /// The sections of a ring world that are planets, beside [`Self::star`] and
+    /// [`Self::planets`], which hold none. Its frames and ruins are among
+    /// [`Self::megastructures`].
+    #[serde(default)]
+    pub sections: Vec<KeptSection>,
+    /// The system's script variables.
+    #[serde(default)]
+    pub variables: Vec<ScriptVariable>,
     /// One bypass of a type at most, and one system modifier of a name.
     #[serde(default)]
     pub megastructures: Vec<SpecMegastructure>,
@@ -136,12 +150,15 @@ pub struct KeptDigSite {
     pub site_type: String,
 }
 
-/// The flags a layout's own script sets, by name: what `keep_system` keeps of a system's.
+/// The flags a layout's own script sets, by name, and what ring worlds leave: what `keep_system`
+/// keeps of a system's.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LayoutFlags {
     pub star: Vec<String>,
     /// Of any of its bodies.
     pub planet: Vec<String>,
+    /// What the install's ring worlds set, kept only with one.
+    pub ring: RingMarks,
 }
 
 impl KeptSystem {
@@ -177,6 +194,17 @@ impl KeptSystem {
             flags: self.flags,
             lanes: Vec::new(),
         }
+    }
+
+    /// Its ring world's sections and variables as an add takes them; `None` with neither. What the
+    /// ring left on the system and its star is among their own flags.
+    pub fn ring_world(&self) -> Option<NewRingWorld> {
+        let any = !self.sections.is_empty() || !self.variables.is_empty();
+        any.then(|| NewRingWorld {
+            sections: self.sections.clone(),
+            system_variables: self.variables.clone(),
+            ..NewRingWorld::default()
+        })
     }
 
     /// Its bodies with the place of each, in the order an add lists them.
@@ -244,20 +272,21 @@ pub enum LeftKind {
     /// The fleets and stations standing there, without the starbases' own.
     Fleet,
     /// One the editor does not add, that has a name built from neither its body's nor its
-    /// system's, or that stands on a body left behind.
+    /// system's, or that stands on a body left behind, as one on a ring world section does.
     Megastructure,
-    /// One round a body left behind, or that no file may hold.
+    /// One round a body left behind or a ring world section, or that no file may hold.
     Habitat,
-    /// A segment of a ring world.
+    /// One that orbits a body, or that no file may hold.
     RingSection,
-    /// One on a body left behind.
+    /// One on a body left behind, or on a habitat or ring world section.
     Anomaly,
-    /// One on a body left behind or on a star.
+    /// One on a body left behind, on a habitat or ring world section, or on a star.
     DigSite,
     Wormhole,
     /// A timed modifier of the system itself.
     SystemModifier,
-    /// A body the add has no place for, such as a moon of a moon, or one under a body left out.
+    /// A body the add has no place for, such as a moon of a moon, or one under a body left out or
+    /// round a ring world section.
     Body,
 }
 

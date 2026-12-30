@@ -93,24 +93,46 @@ pub(crate) struct Spawned<'a> {
     pub(crate) megastructure_icon: bool,
     /// The name is the effect's own rather than one a colony gave.
     pub(crate) fixed_name: bool,
+    /// Which of the class's models it takes.
+    pub(crate) entity: u32,
+    /// The picture shown in place of its class's.
+    pub(crate) picture: Option<&'a str>,
+    pub(crate) prevent_anomaly: bool,
+    pub(crate) ring: bool,
     /// Deposit types, which the caller has checked.
     pub(crate) deposits: &'a [String],
     /// What it has beside `planet`'s modifiers, which the caller has checked.
     pub(crate) modifiers: &'a [NewModifier],
 }
 
-/// Write `spawned` into the next slot of `planets`, in `system`, its flags dated `date`, with its
+/// The table slots the planets of one op take, with their deposits.
+pub(crate) struct Slots {
+    planets: SlotTable,
+    /// Read for the first planet with a deposit.
+    deposits: Option<SlotTable>,
+}
+
+impl Slots {
+    pub(crate) fn new(doc: &Document) -> Result<Self, OpError> {
+        Ok(Self {
+            planets: SlotTable::planets(doc)?,
+            deposits: None,
+        })
+    }
+}
+
+/// Write `spawned` into the next slot of `slots`, in `system`, its flags dated `date`, with its
 /// deposits, and return the body it is. The system's list and the `moons` of what it orbits are the
 /// caller's.
 pub(crate) fn write(
     plan: &mut Plan,
     doc: &Document,
     system: u32,
-    planets: &mut SlotTable,
+    slots: &mut Slots,
     spawned: &Spawned<'_>,
     date: &str,
 ) -> Result<Body, OpError> {
-    let slot = planets.take();
+    let slot = slots.planets.take();
     let id = slot.id();
     let (kept, features) = items_and_features(spawned.modifiers);
     let own = spawned.planet.modifiers.iter();
@@ -120,9 +142,12 @@ pub(crate) fn write(
         .collect();
     let mut deposits = Vec::with_capacity(spawned.deposits.len());
     if !spawned.deposits.is_empty() {
-        let mut table = SlotTable::deposits(doc)?;
+        let table = match &mut slots.deposits {
+            Some(table) => table,
+            unread => unread.insert(SlotTable::deposits(doc)?),
+        };
         for kind in spawned.deposits {
-            deposits.push(write_deposit(plan, doc, &mut table, kind, id)?);
+            deposits.push(write_deposit(plan, doc, table, kind, id)?);
         }
     }
     let entry = SpawnedEntry {
@@ -140,12 +165,16 @@ pub(crate) fn write(
         flag_date: date,
         entity_name: spawned.planet.model.as_deref(),
         megastructure_icon: spawned.megastructure_icon,
+        entity: spawned.entity,
+        picture: spawned.picture,
+        prevent_anomaly: spawned.prevent_anomaly,
+        ring: spawned.ring,
         modifiers: &modifiers,
         features: &features,
         deposits: &deposits,
     };
     let emitted = Emitted::Planet { id, system };
-    write_slot(plan, doc, slot, planets, emitted, |indent| {
+    write_slot(plan, doc, slot, &mut slots.planets, emitted, |indent| {
         spawned_entry(indent, &entry)
     })?;
     Ok(Body {
@@ -157,6 +186,30 @@ pub(crate) fn write(
 }
 
 impl<'a> Spawned<'a> {
+    /// `planet`, named `name`, about the system's centre at `at`, `orbit` from it.
+    pub(crate) fn central(
+        planet: &'a NewPlanet,
+        name: &'a NameTemplate,
+        at: (f64, f64),
+        orbit: f64,
+    ) -> Self {
+        Self {
+            planet,
+            name,
+            at,
+            orbit,
+            moon_of: None,
+            megastructure_icon: false,
+            fixed_name: true,
+            entity: 0,
+            picture: None,
+            prevent_anomaly: false,
+            ring: false,
+            deposits: &[],
+            modifiers: &[],
+        }
+    }
+
     /// `planet`, named `name`, round `host` at `planet.at`'s radius and the save angle
     /// `angle` about it.
     pub(crate) fn round(
@@ -165,16 +218,10 @@ impl<'a> Spawned<'a> {
         name: &'a NameTemplate,
         angle: f64,
     ) -> Self {
+        let at = point(host.body.at, planet.at.radius, angle);
         Self {
-            planet,
-            name,
-            at: point(host.body.at, planet.at.radius, angle),
-            orbit: planet.at.radius,
             moon_of: Some(host.body.id),
-            megastructure_icon: false,
-            fixed_name: true,
-            deposits: &[],
-            modifiers: &[],
+            ..Self::central(planet, name, at, planet.at.radius)
         }
     }
 }
@@ -190,8 +237,8 @@ pub(crate) fn add_round(
     spawned: &Spawned<'_>,
     date: &str,
 ) -> Result<(u32, f64), OpError> {
-    let mut planets = SlotTable::planets(&s.doc)?;
-    let added = write(plan, &s.doc, system, &mut planets, spawned, date)?;
+    let mut slots = Slots::new(&s.doc)?;
+    let added = write(plan, &s.doc, system, &mut slots, spawned, date)?;
     list_planets(plan.edit(&s.doc, system)?, &[added.id])?;
     if let Some(host) = spawned.moon_of {
         list_moon(plan.edit_planet(&s.doc, host, system)?, added.id)?;

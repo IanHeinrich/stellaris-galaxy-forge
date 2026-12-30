@@ -69,6 +69,7 @@ it("counts the moons saved with a system, less habitats, ring world sections and
   const classes = new Map([
     ["pc_habitat", planetClassView("pc_habitat", false, null, structure)],
     ["pc_barren", planetClassView("pc_barren", false)],
+    ["pc_ringworld_seam", planetClassView("pc_ringworld_seam", false, null, { ringworld: true })],
   ]);
   const moon = (id: number, parent: number, planetClass = "pc_barren") =>
     planetSummary({ id, parent, class: planetClass, role: "moon", moon: true });
@@ -78,6 +79,8 @@ it("counts the moons saved with a system, less habitats, ring world sections and
     moon(3, 1, "pc_habitat"),
     moon(4, 2),
     moon(5, 1, "pc_of_a_mod"),
+    planetSummary({ id: 6, class: "pc_ringworld_seam", role: "planet" }),
+    moon(7, 6),
   ];
   expect(keptMoons(systemDetails({ planets }), classes)).toBe(2);
   expect(keptPlanets(6, 4)).toBe("6, and 4 moons");

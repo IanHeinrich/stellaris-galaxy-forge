@@ -1,19 +1,21 @@
 //! Systems kept from a save and added back, compared through the save's own text.
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::cst::{self, Node};
 use sgf_core::entity::EntityKind;
 use sgf_core::ops::{
-    BodyMarks, LaneEnd, MegastructureDismantle, MegastructureMarks, Op, OpError, SpecDigSite,
-    SystemAdd, SystemExtras,
+    BodyMarks, LaneEnd, MegastructureDismantle, MegastructureMarks, Op, OpError, RingMarks,
+    SpecDigSite, SystemAdd, SystemExtras,
 };
 use sgf_core::saved_system::{Kept, KeptDigSite, KeptSystem, LayoutFlags, LeftKind};
 use sgf_core::session::Session;
 
-use super::entity_text;
+use super::{entity_text, from_text, text};
 
 pub const FIXED_NAME: u32 = 1;
 pub const PREVENT_ANOMALY: u32 = 8;
+/// The megastructure icon.
+pub const ICON: u32 = 16;
 pub const RING: u32 = 256;
 pub const MOON: u32 = 512;
 
@@ -29,7 +31,7 @@ pub fn try_keep(
 }
 
 /// The types of the megastructures standing in `session`'s save that an install says the editor
-/// adds, with what each leaves: every one but a ring world's.
+/// adds or keeps, with what each leaves.
 pub fn carried(session: &Session) -> BodyMarks {
     let details = session.details().expect("details");
     let systems = session.graph().order.iter();
@@ -54,13 +56,31 @@ pub fn carried(session: &Session) -> BodyMarks {
         },
         ..MegastructureMarks::default()
     };
-    let kinds = kinds
-        .into_iter()
-        .filter(|kind| !kind.starts_with("ring_world"));
+    let kinds = kinds.into_iter();
     BodyMarks(kinds.map(|kind| (kind.to_owned(), marks(kind))).collect())
 }
 
-/// System `system` with its megastructures of the types `carried` holds.
+/// What the base game's ring world leaves, and the variable a mod's counts its sections in.
+pub fn ring_flags() -> LayoutFlags {
+    let owned = |names: &[&str]| names.iter().map(|name| (*name).to_owned()).collect();
+    LayoutFlags {
+        ring: RingMarks {
+            system_flags: owned(&[
+                "ring_world_built",
+                "ring_section_1",
+                "ring_section_2",
+                "ring_section_3",
+            ]),
+            system_variables: owned(&["ring_segments"]),
+            star_flags: owned(&["has_megastructure"]),
+            section_flags: owned(&["megastructure"]),
+        },
+        ..LayoutFlags::default()
+    }
+}
+
+/// System `system` with its megastructures of the types `carried` holds and what a ring world
+/// leaves.
 #[track_caller]
 pub fn keep_with(session: &Session, system: u32, carried: &BodyMarks) -> Kept {
     session
@@ -69,7 +89,7 @@ pub fn keep_with(session: &Session, system: u32, carried: &BodyMarks) -> Kept {
         .keep_system(
             system,
             &MegastructureDismantle::default(),
-            &LayoutFlags::default(),
+            &ring_flags(),
             carried,
         )
         .unwrap_or_else(|e| panic!("system {system}: {e}"))
@@ -109,6 +129,7 @@ fn system_add(system: KeptSystem, at: (f64, f64)) -> SystemAdd {
             inner_radius: system.inner_radius,
             habitats: system.habitats.clone(),
             megastructures: system.megastructures.clone(),
+            ring_world: system.ring_world(),
             ..SystemExtras::default()
         },
         spec: system.into_spec(at, false),
@@ -272,4 +293,48 @@ pub fn bodies(session: &Session, system: u32) -> Vec<u32> {
     text.lines()
         .filter_map(|line| line.trim().strip_prefix("planet=")?.parse().ok())
         .collect()
+}
+
+/// The save of `session` with its one entry `held` written as `edited`.
+#[track_caller]
+pub fn with_entry(session: &Session, held: &str, edited: &str) -> Session {
+    let save = text(session);
+    assert_eq!(save.matches(held).count(), 1);
+    from_text(save.replace(held, edited), session.doc().meta().to_vec())
+}
+
+/// Each key of an entry with its values, on one line.
+pub fn lines(session: &Session, kind: EntityKind, id: u32) -> BTreeMap<String, Vec<String>> {
+    let text = entity_text(session, kind, id);
+    let src = text.as_bytes();
+    let root = cst::parse(src, 0).expect("the entry parses");
+    let mut held: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for line in root.children()[0].children() {
+        let value = std::str::from_utf8(line.value_span().slice(src)).expect("utf-8");
+        let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
+        let key = line.key_str(src).expect("a key").to_owned();
+        held.entry(key).or_default().push(value);
+    }
+    held
+}
+
+/// The keys only `held` has, only `written` has, and those with another value.
+pub fn differ(
+    held: &BTreeMap<String, Vec<String>>,
+    written: &BTreeMap<String, Vec<String>>,
+    into: &mut [BTreeSet<String>; 3],
+) {
+    for (key, value) in held {
+        match written.get(key) {
+            None => into[0].insert(key.clone()),
+            Some(other) if other != value => into[2].insert(key.clone()),
+            Some(_) => continue,
+        };
+    }
+    let more = written.keys().filter(|key| !held.contains_key(*key));
+    into[1].extend(more.cloned());
+}
+
+pub fn key_set(keys: &[&str]) -> BTreeSet<String> {
+    keys.iter().map(|key| (*key).to_owned()).collect()
 }

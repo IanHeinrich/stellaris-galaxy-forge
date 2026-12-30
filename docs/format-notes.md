@@ -709,14 +709,15 @@ for planets or deposits.
   timeline entry when an empire takes the system.
 - A body's `binary_flags` comes after `name`. Its bits are 1 for a name
   the layout fixed, 2 for a model the layout set in `entity_name`, 4 for
-  a first survey since the start, 8 for `prevent_anomaly`, 256 for a
-  ring and 512 for a moon. 64 is set alongside any of them. A body with
-  none of them writes no `binary_flags`. A plain moon is therefore 576,
-  a fixed-name planet 65 and a ringed planet 320. A country surveys its
-  home system as the game starts, and those bodies lack bit 4, usually
-  also after another empire surveys them. No 3.x save seen writes
-  `binary_flags` at all; 3.10 to 3.14 write `surveyed=yes` on the planet
-  in place of bit 4.
+  a first survey since the start, 8 for `prevent_anomaly`, 16 for the
+  megastructure icon a finished ring world section shows, 128 for an
+  empire's capital, 256 for a ring and 512 for a moon. 64 is set
+  alongside any of them. A body with none of them writes no
+  `binary_flags`. A plain moon is therefore 576, a fixed-name planet 65
+  and a ringed planet 320. A country surveys its home system as the game
+  starts, and those bodies lack bit 4, usually also after another empire
+  surveys them. No 3.x save seen writes `binary_flags` at all; 3.10 to
+  3.14 write `surveyed=yes` on the planet in place of bit 4.
 - A moved planet gets a new `orbit` and `coordinate` x/y. Each of its
   moons' points moves by the same step, since moon points are
   system-relative, and their own `orbit` stays. A body moved along its

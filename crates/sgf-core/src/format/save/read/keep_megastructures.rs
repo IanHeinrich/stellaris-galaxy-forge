@@ -6,13 +6,16 @@ use crate::emit::coord;
 use crate::entity::facts::megastructure;
 use crate::format::save::added::row;
 use crate::format::save::planet_entity;
+use crate::format::save::read::body_specs::body_name;
+use crate::format::save::read::keep_system::writable;
 use crate::format::save::read::megastructures::{BODY_FLAGS, HAS_ORBITAL};
 use crate::format::save::spec_checks::check_structure;
 use crate::format::save::system_spec::{SpecBody, SpecMegastructure, SpecMegastructurePlace};
 use crate::keys;
 use crate::ops::rules::modifiers::check_timed;
 use crate::ops::{
-    BodyMarks, BuiltName, MegastructureMarks, NamedAfter, NewBypass, OpError, TimedModifier,
+    BodyMarks, BuiltName, MegastructureMarks, NamedAfter, NewBypass, OpError, RowName,
+    TimedModifier,
 };
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -33,7 +36,7 @@ pub(crate) struct Structures {
 
 /// Those of `rows`, the megastructures of the system whose entry is `node`, that `carried` holds
 /// the type of, without an upgrade in progress. `place` gives where the copy has a body of the
-/// save, and the body's point. Left behind are one with a name [`built_name`] can't tell, one on a
+/// save, and the body's point. Left behind are one with a name [`row_name`] can't tell, one on a
 /// body the copy lacks, as it does one a megastructure made, one that stands for another bypass
 /// than an add writes or for a second of a type, and what no file may hold.
 pub(crate) fn structures(
@@ -114,10 +117,10 @@ fn spec_of(
                 .map(|(node, src)| read::name(&node, src));
             let orbital = marks.flags.iter().any(|flag| flag == HAS_ORBITAL);
             let name = read::name(&held.node, held.src);
-            let Some(built) = built_name(name, body.as_ref(), system, orbital) else {
+            let Some(name) = row_name(name, body.as_ref(), system, orbital) else {
                 return Ok(None);
             };
-            Some(built)
+            Some(name)
         }
     };
     let bypass = match megastructure::read(&held.node, held.src).bypass {
@@ -167,6 +170,19 @@ fn spec_of(
         bypass,
         system_modifiers: Vec::new(),
     }))
+}
+
+/// How the add writes `name` again: as it is when it has no variables, else as [`built_name`] tells.
+fn row_name(
+    name: NameTemplate,
+    body: Option<&NameTemplate>,
+    system: &NameTemplate,
+    orbital: bool,
+) -> Option<RowName> {
+    match name.variables.is_empty() {
+        true => body_name(name).and_then(writable).map(RowName::Own),
+        false => built_name(name, body, system, orbital).map(RowName::Built),
+    }
 }
 
 /// How the add builds `name` again, that of a row on the body named `body` in the system named

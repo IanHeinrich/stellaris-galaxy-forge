@@ -204,6 +204,7 @@ fn what_an_add_refuses() {
     let empty = NewRingWorld {
         quadrants: Vec::new(),
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };
@@ -216,6 +217,7 @@ fn what_an_add_refuses() {
             segments: Vec::new(),
         }],
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };
@@ -224,6 +226,7 @@ fn what_an_add_refuses() {
         system_flags: ["ring_world_built", "ring_world_built"]
             .map(str::to_owned)
             .to_vec(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };

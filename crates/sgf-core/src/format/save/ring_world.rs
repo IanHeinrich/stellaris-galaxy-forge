@@ -4,9 +4,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::keys;
+
 /// What the planet class of a ring world segment starts with: `pc_ringworld_*`, the damaged
 /// ones included, and `pc_shattered_ring_habitable`.
 pub const SEGMENT_CLASS_PREFIXES: [&str; 2] = ["pc_ringworld", "pc_shattered_ring"];
+
+/// The planet flag every built section has, whichever ring it is of.
+pub const SECTION_FLAG: &str = keys::MEGASTRUCTURE;
 
 /// What the type of a ring world's megastructure row starts with, for a type the loaded
 /// install does not define: the base game's site, frame sections and ruins, `ring_world_*`,

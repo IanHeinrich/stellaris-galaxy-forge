@@ -4,7 +4,7 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
 import { starText } from "../../lib/addSystem";
 import type { AddEntry } from "../../lib/addSystemRows";
-import { isAsteroidClass, isHabitatClass } from "../../lib/details/spawnFacts";
+import { isAsteroidClass, isHabitatClass, isRingSectionClass } from "../../lib/details/spawnFacts";
 import { t } from "../../lib/i18n";
 import { arrangementsOf } from "../../lib/multiStar";
 import { valueOf } from "../../lib/read";
@@ -69,7 +69,10 @@ export function useRowFacts(entry: AddEntry): string[] {
   }
 }
 
-/** The planets of `systems`, none of their stars, moons, asteroids or habitats; null before they are known. */
+/**
+ * The planets of `systems`, none of their stars, moons, asteroids, habitats or ring world
+ * sections; null before they are known.
+ */
 export function usePlanets(
   systems: readonly PlacedSystem[] | null,
 ): readonly PlanetSummary[] | null {
@@ -81,7 +84,8 @@ export function usePlanets(
           (body) =>
             body.role === "planet" &&
             !isAsteroidClass(body.class, planetClasses) &&
-            !isHabitatClass(body.class, planetClasses),
+            !isHabitatClass(body.class, planetClasses) &&
+            !isRingSectionClass(body.class, planetClasses),
         ),
       ) ?? null,
     [systems, planetClasses],
