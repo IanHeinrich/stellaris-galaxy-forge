@@ -1,6 +1,6 @@
 import { Container, Graphics, Ticker } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
-import type { PieceScan } from "../../lib/geometry/labelFit";
+import { placeLabels, type PieceScan } from "../../lib/geometry/labelFit";
 import type { Region } from "../../lib/geometry/polygon";
 import type { Pt } from "../../lib/geometry/pt";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
@@ -17,7 +17,7 @@ import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { regionsAt } from "../picking/regions";
 import type { Tip } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
-import { PieceLabels } from "./PieceLabels";
+import { PieceLabels, type PieceFit, type PieceName } from "./PieceLabels";
 import { RegionTracer, type Traced } from "./RegionTracer";
 import {
   boundsOf,
@@ -67,6 +67,32 @@ interface RegionShape extends Stroked {
   edge: Graphics;
 }
 
+/** A name never grows past this font size however large its piece is. */
+const NAME_MAX_SIZE = 44;
+/**
+ * The narrowest a name is written is this share of `MAPNAME_BORDER_MIN_SIZE`, overflowing a
+ * piece too small for it.
+ */
+const NAME_MIN_WIDTH_SHARE = 0.5;
+/** For a short name the floor stops at this font size. */
+const NAME_FLOOR_MAX_SIZE = 6;
+
+/**
+ * Every region's name as large as fits inside its piece up to the cap, no two overlapping. A
+ * piece too small for the narrowest name gets that size and overflows; a name crowded out even at
+ * half that size is left out.
+ */
+function fitApart(names: PieceName<PieceScan>[], minWidth: number): (PieceFit | null)[] {
+  return placeLabels(
+    names.map(({ room, width, height }) => ({
+      scan: room,
+      shape: { nameWidth: width, nameHeight: height },
+      maxScale: NAME_MAX_SIZE,
+      minScale: Math.min(NAME_FLOOR_MAX_SIZE, (minWidth * NAME_MIN_WIDTH_SHARE) / width),
+    })),
+  );
+}
+
 /**
  * Each precursor's region as a band in its colour over a light fill, traced as if its systems
  * were one empire's and every other system unowned, so overlapping regions cross and their fills
@@ -85,7 +111,7 @@ export class PrecursorsLayer implements MapLayer {
   readonly container = new Container({ label: "regions" });
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
-  private readonly labels: PieceLabels<string>;
+  private readonly labels: PieceLabels<string, PieceScan>;
   /** The regions' names, above the lanes and stars as the empires' are. */
   readonly overlay: Container;
   private ctx: RenderContext = EMPTY_CONTEXT;
@@ -105,10 +131,10 @@ export class PrecursorsLayer implements MapLayer {
   private readonly tracer: RegionTracer;
 
   constructor(connect: () => TerritoryClient = () => new InlineTerritoryClient()) {
-    this.labels = new PieceLabels<string>({
+    this.labels = new PieceLabels<string, PieceScan>({
       text: (key) => this.shapes.get(key)?.region.name ?? "",
       shown: (key) => this.featured(key),
-      minWidth: () => this.ctx.border.name_min_width,
+      fit: (names) => fitApart(names, this.ctx.border.name_min_width),
       outlined: true,
     });
     this.overlay = this.labels.container;

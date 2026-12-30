@@ -882,58 +882,47 @@ less.
   `MAPNAME_BORDER_OFFSET_MUL = 0.75`, `MAPNAME_BORDER_OFFSET_ADD = 4.0`,
   `MAPNAME_NEBULA_SCALE = 0.8` and `MAPNAME_SECTOR_SCALE = 3`.
   `BORDER_MIN_SIZE_FOR_SYMBOL = 16` is commented "the border blob must
-  be able to fit a square of x pixels" to show a symbol. The defines
-  don't say what unit `MAPNAME_BORDER_MIN_SIZE` is in. Side by side
-  with the editor at the same zoom, the game writes the names on
-  one-system pockets about half as wide as 100 world units: "Chimm
-  Enterprises" about 150 px against 280 px, "Caravansary Caravan
-  Coalition" about 140 px against 280 px. So the editor writes a name
-  at least half of `MAPNAME_BORDER_MIN_SIZE` wide, in world units.
-  `GALAXY_SPACE_SCALE_MULT = 2.0` in `NCamera` may be why, but that is
-  a guess. Large names already matched: "Qix'Lufran Combine" is about
-  560 px in the game and 585 px in the editor. Nothing in the defines
-  sets the emblem's colour or alpha.
+  be able to fit a square of x pixels" to show a symbol. What they do is
+  worked out below. The editor reads only `MAPNAME_BORDER_MIN_SIZE`; the
+  rest it holds at vanilla's values.
 - `NCamera` shows star names from `GALAXY_SHOW_STARNAME_ZOOM = 800`
   and fades empire names at 600, so empire names last until the camera
   is a third closer than where star names appear.
-- From top-down screenshots of one save (a 4.5.1 game in 2330) in game
-  and in the editor: every separate piece of an empire's territory gets
-  its own emblem and name, however small. A vassal is labelled as its
-  own country. The label is a T: a wide, short name, with the emblem
-  centred on top of it.
-- The name sits halfway down its piece, under the piece's centre of
-  area. It is as wide as the piece's width at that row allows, so a
-  narrow middle gets a small name even when a wider part of the piece
-  lies elsewhere. If the centre is nearer one edge, the name slides
-  away from it just far enough to use the whole width. An end of the
-  name may reach over the border by about half a letter: the "H" of
-  "Hissman Consciousness" and the "T" of "Test Empire" both do, by
-  about 1–2% of the name's length. The game moves a label off that row
-  only when the row doesn't reach the centre's x, or the room there is
-  below the narrowest name.
-- The table compares candidate rows for the name with the game's, each
-  measured as a share of the territory's height from the top. The game's
-  rows come from top-down screenshots of a 4.5.1 game in 2330. The
-  candidates come from the editor's territories for the same save.
-  "+ label" centres the whole emblem-and-name label on the point
-  instead of the name.
+- `border.shader` draws the emblem at 0.65 of its art's alpha. How white
+  it ends up depends on the picture around it: nearly white in an ordinary
+  galaxy, a third to a half as strong in one filled edge to edge with
+  bright territories. The editor's 0.7 lies between.
 
-  | Territory | Game | Box middle | Centre of area | + label | Pole | + label | Hull centre | + label |
-  |---|---|---|---|---|---|---|---|---|
-  | Hissman Consciousness | 0.49 | 0.50 | 0.54 | 0.59 | 0.80 | 0.85 | 0.53 | 0.58 |
-  | Test Empire | 0.56 | 0.50 | 0.54 | 0.56 | 0.83 | 0.85 | 0.53 | 0.55 |
-  | The Chosen, north-west piece | 0.68 | 0.50 | 0.38 | 0.44 | 0.53 | 0.60 | 0.38 | 0.45 |
+### Where a label goes
 
-  The box middle has the smallest total miss, and it is what the editor
-  uses. None of the candidates explains The Chosen. Chinorr Combine is
-  left out because the game leaves holes in its territory for unclaimed
-  systems, which the editor's territories don't have yet.
-- A piece too small for the narrowest name, such as a one-system Chimm
-  Enterprises pocket, has its emblem on its centre with the name hanging
-  below it, overflowing onto the next territory. No two empires' labels
-  overlap. The emblem is flat white and partly see-through, about three
-  to four times the name's cap height. Names are in world units, so
-  they grow and shrink with the zoom.
+Measured on 2026-12-30 in 4.6.2, from top-down pictures of three galaxies
+made of plain shapes (squares, bars, a T, an L, a ring and so on), each
+photographed with and without its labels. Every separate piece of an
+empire's territory gets a label of its own. A vassal is labelled as its
+own country.
+
+- The emblem's middle is the middle of the largest upright square that
+  fits in the piece, holes and other empires' land kept out. Of squares as
+  large, the game takes the topmost, then the rightmost on screen.
+- The game looks for the square on a grid of 6 world units, so it can sit
+  a few units off the true one. Where a piece holds several squares within
+  6 units of the largest, it may take another of them. The grid's origin
+  changes from galaxy to galaxy and isn't known. The editor uses a finer
+  grid of its own.
+- The emblem is 0.6 of the square's side (`BORDER_FLAG_SCALE`). A square
+  under 16 units (`BORDER_MIN_SIZE_FOR_SYMBOL`) has a name but no emblem.
+- The name is centred on the emblem's x. Its line ends 0.375 of the side
+  below the emblem's middle, plus a unit or two. 0.375 is half of
+  `MAPNAME_BORDER_OFFSET_MUL`.
+- The name is as wide as the piece on that row, measured from the emblem's
+  x to the nearer edge and doubled. So a wide piece with a small square,
+  such as a T, has large letters that reach up over its emblem.
+- A name is never narrower than half of `MAPNAME_BORDER_MIN_SIZE`, 50
+  units, and runs over the borders of a smaller piece.
+- A name of fewer than 10 letters is narrower by its share of 10: "Oba"
+  takes 3/10 of the width and "Testing" 7/10.
+- Labels may overlap each other. Names are in world units, so they grow
+  and shrink with the zoom.
 
 ## System radii
 

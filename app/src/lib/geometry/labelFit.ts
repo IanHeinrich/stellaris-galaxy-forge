@@ -9,8 +9,6 @@ const SCAN_ROWS = 48;
  * can reach over the border.
  */
 export const NAME_SPILL = 0.5;
-/** The share of the emblem's width and height that may poke past the piece. */
-const EMBLEM_OVERHANG = 0.1;
 /**
  * How far above and below the centre of area, as a share of the piece's height, a label looks
  * for the row where it comes out largest before it settles for the nearest row that fits.
@@ -23,8 +21,7 @@ function rankOf(scale: number): number {
   return Math.floor(Math.log(scale) / Math.log(1 + TIE));
 }
 /**
- * How far a label keeps from a hole's edge, in world units. A hole is an unclaimed system, and
- * the game keeps its labels well clear of one: Chinorr Combine's emblem sits below its holes.
+ * How far a label keeps from a hole's edge, in world units.
  */
 export const HOLE_CLEARANCE = 25;
 /** The step a label's scale is tried down by while it does not fit. */
@@ -42,7 +39,7 @@ export interface PieceScan {
   step: number;
   /** Each line's stretches inside the piece, as sorted `[left, right, left, right, …]`. */
   rows: number[][];
-  /** The piece's centre of area: a label's x, and where a tiny piece's emblem sits. */
+  /** The piece's centre of area: a label's x, and where a tiny piece's name sits. */
   cx: number;
   cy: number;
   /** Each hole as a circle round its middle, which no label may come near. */
@@ -57,8 +54,8 @@ interface Hole {
 }
 
 /**
- * Where a label sits: (`x`, `y`) is the top middle of its name bar, the emblem above it, and
- * `scale` multiplies its shape. `inside` is false when it overflows its piece.
+ * Where a label sits: (`x`, `y`) is the top middle of its name bar and `scale`
+ * multiplies its shape. `inside` is false when it overflows its piece.
  */
 export interface LabelFit {
   x: number;
@@ -166,16 +163,10 @@ function intersect(a: readonly number[], b: readonly number[]): number[] {
   return out;
 }
 
-/**
- * A label's parts per unit of scale, as the game lays them out: a wide, short name bar, and the
- * emblem, a square `emblem` on a side (0 for none), centred on top of the bar.
- */
+/** A name's size per unit of scale. */
 export interface LabelShape {
   nameWidth: number;
   nameHeight: number;
-  emblem: number;
-  /** How far the emblem reaches down into the top of the name's line, above its letters. */
-  drop: number;
 }
 
 /** A piece's label to place: its scan, its shape, and the scales it may take. */
@@ -187,15 +178,13 @@ export interface LabelRequest {
 }
 
 /**
- * A place for a label. With `hang` false, (`x`, `y`) is the middle of the name bar; with
- * `hang` true it is the emblem's centre and the name hangs below it. `scale` is the largest
- * that fits there, 0 for a piece too small for the floor.
+ * A place for a label: the middle of its name bar, and the largest `scale` that fits there, 0 for
+ * a piece too small for the floor.
  */
 interface Spot {
   x: number;
   y: number;
   scale: number;
-  hang: boolean;
 }
 
 /** How many places in its piece a crowded label tries before it shrinks. */
@@ -207,20 +196,14 @@ const SHRINK_LIMIT = 0.5;
 
 /** The label of `shape` placed at `spot` at `scale`. */
 function placed(shape: LabelShape, spot: Spot, scale: number): LabelFit {
-  const top = spot.hang
-    ? spot.y + (shape.emblem / 2 - shape.drop) * scale
-    : spot.y - (shape.nameHeight * scale) / 2;
-  return { x: spot.x, y: top, scale, inside: scale <= spot.scale };
+  const y = spot.y - (shape.nameHeight * scale) / 2;
+  return { x: spot.x, y, scale, inside: scale <= spot.scale };
 }
 
-/** The name bar and the emblem square of a placed label. */
-function labelRects(shape: LabelShape, { x, y, scale }: LabelFit): Rect[] {
+/** The bar a placed label's name takes up. */
+function labelRect(shape: LabelShape, { x, y, scale }: LabelFit): Rect {
   const w = (shape.nameWidth * scale) / 2;
-  const bar = { x0: x - w, y0: y, x1: x + w, y1: y + shape.nameHeight * scale };
-  if (shape.emblem <= 0) return [bar];
-  const e = shape.emblem * scale;
-  const bottom = y + shape.drop * scale;
-  return [bar, { x0: x - e / 2, y0: bottom - e, x1: x + e / 2, y1: bottom }];
+  return { x0: x - w, y0: y, x1: x + w, y1: y + shape.nameHeight * scale };
 }
 
 function overlaps(a: Rect, b: Rect): boolean {
@@ -260,17 +243,6 @@ function stretchAt(room: readonly number[], x: number, nearest: boolean): [numbe
   return gap === 0 || nearest ? best : null;
 }
 
-/** Whether an emblem `side` wide, centred on `x` and resting on `top`, lies mostly inside. */
-function emblemFits(scan: PieceScan, x: number, side: number, top: number): boolean {
-  const inset = (side * (1 - EMBLEM_OVERHANG)) / 2;
-  const room = stretchesOver(scan, top - 2 * inset, top);
-  if (room === null) return false;
-  for (let k = 0; k + 1 < room.length; k += 2) {
-    if (room[k] <= x - inset && x + inset <= room[k + 1]) return true;
-  }
-  return false;
-}
-
 /** Whether `rect` keeps `HOLE_CLEARANCE` clear of every hole of the piece. */
 function clearOfHoles(scan: PieceScan, rect: Rect): boolean {
   return scan.holes.every((h) => {
@@ -283,7 +255,7 @@ function clearOfHoles(scan: PieceScan, rect: Rect): boolean {
 /**
  * The largest label, from `maxScale` down to `minScale`, whose name bar lies on the row at `y`
  * within the stretch nearest the centre of area's x, either end at most `NAME_SPILL` past the
- * edge, with the emblem mostly inside above it and the whole label clear of the holes. The name
+ * edge, clear of the holes. The name
  * is as wide as the whole stretch allows and sits on the centre's x, slid sideways only as far
  * as it must to fit. Null when even `minScale` does not fit.
  */
@@ -303,30 +275,26 @@ function fitAt(
     const reach = (shape.nameWidth / 2 - NAME_SPILL) * scale;
     if (2 * reach > b - a) continue;
     const x = Math.min(b - reach, Math.max(a + reach, scan.cx));
-    const top = y - half + shape.drop * scale;
-    if (shape.emblem > 0 && !emblemFits(scan, x, shape.emblem * scale, top)) continue;
-    const spot = { x, y, scale, hang: false };
-    const rects = labelRects(shape, placed(shape, spot, scale));
-    if (!rects.every((rect) => clearOfHoles(scan, rect))) continue;
-    return spot;
+    const spot = { x, y, scale };
+    if (clearOfHoles(scan, labelRect(shape, placed(shape, spot, scale)))) return spot;
   }
   return null;
 }
 
 /**
- * Where a label of `shape` may go in the scanned piece, best first. The game puts a label near
- * its piece's centre of area: of the rows within `WINDOW` of the centre, the one where the label
+ * Where a label of `shape` may go in the scanned piece, best first. A label belongs near its
+ * piece's centre of area: of the rows within `WINDOW` of the centre, the one where the label
  * comes out largest, the nearest of near ties. The rows further out follow, nearest first. A
- * piece too small for the floor anywhere hangs its name under an emblem on the centre of area;
- * that place comes last for every piece, for a crowded label.
+ * piece too small for the floor anywhere has its name on the centre of area; that place comes
+ * last for every piece, for a crowded label.
  */
 function spotsIn(scan: PieceScan, shape: LabelShape, maxScale: number, minScale: number): Spot[] {
   const { rows, step, y0, cx, cy } = scan;
   const spots: Spot[] = [];
   const add = (spot: Spot | null) => {
     if (spot === null || spots.length >= SPOTS) return;
-    const [bar] = labelRects(shape, placed(shape, spot, spot.scale));
-    const clash = spots.some((s) => overlaps(bar, labelRects(shape, placed(shape, s, s.scale))[0]));
+    const barAt = (s: Spot) => labelRect(shape, placed(shape, s, s.scale));
+    const clash = spots.some((s) => overlaps(barAt(spot), barAt(s)));
     if (!clash) spots.push(spot);
   };
   if (rows.length > 0) {
@@ -344,7 +312,7 @@ function spotsIn(scan: PieceScan, shape: LabelShape, maxScale: number, minScale:
     );
     for (const spot of fits) add(spot);
   }
-  spots.push({ x: cx, y: cy, scale: 0, hang: shape.emblem > 0 });
+  spots.push({ x: cx, y: cy, scale: 0 });
   return spots;
 }
 
@@ -366,9 +334,9 @@ export function placeLabels(requests: readonly LabelRequest[]): (LabelFit | null
     const minScale = Math.max(requests[i].minScale, LEAST_FLOOR);
     const tryAt = (spot: Spot, scale: number): boolean => {
       const fit = placed(shape, spot, scale);
-      const rects = labelRects(shape, fit);
-      if (rects.some((r) => taken.some((t) => overlaps(r, t)))) return false;
-      taken.push(...rects);
+      const rect = labelRect(shape, fit);
+      if (taken.some((t) => overlaps(rect, t))) return false;
+      taken.push(rect);
       out[i] = fit;
       return true;
     };

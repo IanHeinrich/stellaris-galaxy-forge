@@ -1,12 +1,5 @@
 import { BitmapText, Container, TextStyle, Ticker } from "pixi.js";
 import { SAVE_X_SIGN, SAVE_Y_SIGN, clamp } from "../../lib/geometry/geometry";
-import {
-  placeLabels,
-  type LabelFit,
-  type LabelRequest,
-  type LabelShape,
-  type PieceScan,
-} from "../../lib/geometry/labelFit";
 import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { hasGameMapFont, mapNameFamily, onMapNameFont } from "../../lib/visual/mapFont";
 
@@ -26,19 +19,6 @@ const NAME_OUTLINE = { color: 0x000000, width: 4, join: "round" } as const;
 /** A name's tracking in the fallback face, which is narrower than the game's. */
 const FALLBACK_SPACING = 3;
 const GAME_SPACING = 1;
-/**
- * Name sizes are font sizes in world units, so names zoom with the map. A name never grows past
- * the cap however large its piece is.
- */
-const LABEL_MAX_SIZE = 44;
-/**
- * The narrowest a name is written is this share of `MAPNAME_BORDER_MIN_SIZE`, overflowing a
- * piece too small for it: in game screenshots the names on one-system pockets are half as wide
- * as that define read in world units.
- */
-const NAME_MIN_WIDTH_SHARE = 0.5;
-/** For a short name the floor stops at this font size. */
-const LABEL_FLOOR_MAX_SIZE = 6;
 /**
  * As in the game, region names wait a moment once the camera closes past the threshold, then fade
  * out slowly. Zooming back out before then cancels the fade; after it they fade back in quickly.
@@ -65,6 +45,14 @@ function smoothstep(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** A piece's name per unit of font size; null for one with nothing to draw. */
+function nameOf<A, P>({ label }: PieceBadge<A>, room: P): PieceName<P> | null {
+  label.scale.set(1, 1);
+  const width = label.width / LABEL_FONT_PX;
+  const height = label.height / LABEL_FONT_PX;
+  return width > 0 && height > 0 ? { room, text: label.text, width, height } : null;
+}
+
 /** One region piece's badge: its name, and whatever art stands over it. */
 export interface PieceBadge<A> {
   badge: Container;
@@ -73,21 +61,34 @@ export interface PieceBadge<A> {
 }
 
 /** One region's badges: every separate piece of it is labelled. */
-export interface RegionBadges<A> {
+export interface RegionBadges<A, P> {
   badges: Container;
-  /** Each piece of the region, scanned for room for its label. */
-  scans: PieceScan[];
+  /** The room each piece of the region has for its label. */
+  rooms: P[];
   pieces: PieceBadge<A>[];
-  /** Whether the badges show their art above the name. */
-  art: boolean;
 }
 
-/** Art over a region's name, such as an empire's emblem, and how it is made and placed. */
+/** A name to fit to its piece's room, its size given per unit of font size. */
+export interface PieceName<P> {
+  room: P;
+  text: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where a piece's label goes: the top middle of its name, and the font size in world units, so
+ * names zoom with the map. `art` is the middle and the side of the square its art fills.
+ */
+export interface PieceFit {
+  x: number;
+  y: number;
+  scale: number;
+  art?: { y: number; size: number };
+}
+
+/** Art on a region's label, such as an empire's emblem, and how it is made and placed. */
 export interface BadgeArt<A> {
-  /** The art's square, in font sizes. */
-  size: number;
-  /** How far, in font sizes, the art's square reaches down into the name's line. */
-  drop: number;
   /** Makes one piece's art, adding it to the badge, where the name goes over it. */
   create(badge: Container): A;
   /** Puts the art `diameter` wide at `centre` along the badge's y. */
@@ -95,13 +96,13 @@ export interface BadgeArt<A> {
 }
 
 /** What a labeller asks of the layer it labels for. */
-export interface PieceLabelSource<K, A> {
+export interface PieceLabelSource<K, A, P> {
   /** The name each piece of region `key` shows. */
   text(key: K): string;
   /** Whether region `key`'s badges show at all. */
   shown(key: K): boolean;
-  /** `MAPNAME_BORDER_MIN_SIZE`, the game's narrowest region name, in world units. */
-  minWidth(): number;
+  /** Fits every shown name to its room; null for one that is left out. */
+  fit(names: PieceName<P>[]): (PieceFit | null)[];
   art?: BadgeArt<A>;
   /** Whether the letters have a dark outline, which a tint leaves dark. */
   outlined?: boolean;
@@ -114,9 +115,9 @@ export interface PieceLabelSource<K, A> {
  * region, fitted to the room the piece has, in the face the map names use. They fade out a moment
  * after system names appear.
  */
-export class PieceLabels<K, A = null> {
+export class PieceLabels<K, P, A = null> {
   readonly container = new Container({ label: "badges" });
-  private readonly regions = new Map<K, RegionBadges<A>>();
+  private readonly regions = new Map<K, RegionBadges<A, P>>();
   private labelStyle: TextStyle;
   private shown = true;
   private fade = 1;
@@ -128,7 +129,7 @@ export class PieceLabels<K, A = null> {
   private fading = false;
   private readonly unsubscribeFont: () => void;
 
-  constructor(private readonly source: PieceLabelSource<K, A>) {
+  constructor(private readonly source: PieceLabelSource<K, A, P>) {
     this.labelStyle = nameStyle(source.outlined === true);
     this.unsubscribeFont = onMapNameFont(() => this.onFontChanged());
   }
@@ -143,23 +144,23 @@ export class PieceLabels<K, A = null> {
     if (this.shown) this.fadeTowards(scale < EMPIRE_LABEL_MAX_SCALE ? 1 : 0);
   }
 
-  /** Gives region `key` a badge on each of `scans`, in its name. */
-  set(key: K, scans: PieceScan[]): void {
+  /** Gives region `key` a badge in each of `rooms`, in its name. */
+  set(key: K, rooms: P[]): void {
     let region = this.regions.get(key);
     if (!region) {
       const badges = new Container();
       badges.visible = false;
-      region = { badges, scans, pieces: [], art: false };
+      region = { badges, rooms, pieces: [] };
       this.container.addChild(badges);
       this.regions.set(key, region);
     }
-    region.scans = scans;
+    region.rooms = rooms;
     this.matchPieces(region);
     this.retext(key, region);
   }
 
   /** Region `key`'s badges, for the art and tint a layer gives them. */
-  badgesOf(key: K): RegionBadges<A> | undefined {
+  badgesOf(key: K): RegionBadges<A, P> | undefined {
     return this.regions.get(key);
   }
 
@@ -190,27 +191,23 @@ export class PieceLabels<K, A = null> {
     return region.badges.visible;
   }
 
-  /**
-   * Every shown piece's art over its name, as large as fits inside the piece up to the cap, with
-   * no two regions' labels overlapping. A piece too small for the game's narrowest name gets that
-   * size and overflows; a label crowded out even at half that size is left out.
-   */
+  /** Fits every shown piece's label to its room, as the source fits them. */
   layout(): void {
-    const requests: LabelRequest[] = [];
+    const names: PieceName<P>[] = [];
     const pieces: PieceBadge<A>[] = [];
     for (const region of this.regions.values()) {
-      region.scans.forEach((scan, i) => {
+      region.rooms.forEach((room, i) => {
         const piece = region.pieces[i];
-        const request = region.badges.visible ? this.requestOf(piece, scan, region.art) : null;
-        if (request === null) {
+        const name = region.badges.visible ? nameOf(piece, room) : null;
+        if (name === null) {
           piece.badge.visible = false;
           return;
         }
-        requests.push(request);
+        names.push(name);
         pieces.push(piece);
       });
     }
-    placeLabels(requests).forEach((fit, k) => this.placePiece(pieces[k], requests[k].shape, fit));
+    this.source.fit(names).forEach((fit, k) => this.placePiece(pieces[k], fit));
   }
 
   destroy(): void {
@@ -235,11 +232,11 @@ export class PieceLabels<K, A = null> {
   }
 
   /** As many piece badges as the region has pieces. */
-  private matchPieces(region: RegionBadges<A>): void {
-    while (region.pieces.length > region.scans.length) {
+  private matchPieces(region: RegionBadges<A, P>): void {
+    while (region.pieces.length > region.rooms.length) {
       region.pieces.pop()?.badge.destroy({ children: true });
     }
-    while (region.pieces.length < region.scans.length) {
+    while (region.pieces.length < region.rooms.length) {
       const text = region.pieces[0]?.label.text ?? "";
       const label = new BitmapText({ text, style: this.labelStyle });
       label.anchor.set(0.5, 0);
@@ -252,42 +249,19 @@ export class PieceLabels<K, A = null> {
     }
   }
 
-  private retext(key: K, region: RegionBadges<A>): void {
+  private retext(key: K, region: RegionBadges<A, P>): void {
     const text = this.source.text(key);
     for (const piece of region.pieces) if (piece.label.text !== text) piece.label.text = text;
   }
 
-  /**
-   * The piece's label per unit of font size, from the cap down to the smallest font size the
-   * name takes.
-   */
-  private requestOf({ label }: PieceBadge<A>, scan: PieceScan, art: boolean): LabelRequest | null {
-    label.scale.set(1, 1);
-    const drawn = art ? this.source.art : undefined;
-    const shape = {
-      nameWidth: label.width / LABEL_FONT_PX,
-      nameHeight: label.height / LABEL_FONT_PX,
-      emblem: drawn?.size ?? 0,
-      drop: drawn?.drop ?? 0,
-    };
-    if (!(shape.nameWidth > 0 && shape.nameHeight > 0)) return null;
-    const narrowest = this.source.minWidth() * NAME_MIN_WIDTH_SHARE;
-    const floor = Math.min(LABEL_FLOOR_MAX_SIZE, narrowest / shape.nameWidth);
-    return { scan, shape, maxScale: LABEL_MAX_SIZE, minScale: floor };
-  }
-
-  private placePiece(piece: PieceBadge<A>, shape: LabelShape, fit: LabelFit | null): void {
-    const { badge, label, art } = piece;
+  private placePiece({ badge, label, art }: PieceBadge<A>, fit: PieceFit | null): void {
     badge.visible = fit !== null;
     if (fit === null) return;
     badge.position.set(fit.x, fit.y);
     const ratio = fit.scale / LABEL_FONT_PX;
     label.scale.set(SAVE_X_SIGN * ratio, SAVE_Y_SIGN * ratio);
     label.position.set(0, 0);
-    const diameter = shape.emblem * fit.scale;
-    if (diameter === 0 || !this.source.art) return;
-    const centre = SAVE_Y_SIGN * (shape.drop * fit.scale - diameter / 2);
-    this.source.art.place(art, centre, diameter);
+    if (fit.art) this.source.art?.place(art, fit.art.y - fit.y, fit.art.size);
   }
 
   /** Every name redrawn in the face that just loaded or dropped, and refitted to its piece. */
