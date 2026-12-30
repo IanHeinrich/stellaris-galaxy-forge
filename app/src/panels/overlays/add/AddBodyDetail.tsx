@@ -17,7 +17,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import {
   placedLater,
   shownPlanet,
-  sizeWithin,
+  sizeOf,
   takesRing,
   useAddBodyStore,
 } from "../../../store/pickers/addBodyStore";
@@ -71,22 +71,41 @@ function AroundField({ system, around }: { system: number; around: number | null
   );
 }
 
-/** The size of a body of `pick`'s class, over the sizes it comes in. */
+/** The sizes the slider covers, as far as the largest class; a larger one is typed. */
+const SLIDER_MAX = 50;
+
+/** The size of a body of `pick`'s class, with the sizes the game gives it marked. */
 function SizeField({ pick, rolled }: { pick: BodyClassPick; rolled: number | null }) {
   const t = useT();
   const size = useAddBodyStore((s) => s.size);
   const setSize = useAddBodyStore((s) => s.setSize);
   const { min_size: min, max_size: max } = pick;
-  if (min === max) return <BrowseFact label={t(SIZE_LABEL)}>{min}</BrowseFact>;
   return (
-    <SliderOption
-      label={SIZE_LABEL}
-      hint="entity.size.change"
-      range={{ min, max }}
-      value={sizeWithin(pick, size ?? rolled ?? min)}
-      field={t(SIZE_LABEL)}
-      onChange={setSize}
-    />
+    <>
+      <SliderOption
+        label={SIZE_LABEL}
+        hint="edits.add_body.size_hint"
+        range={{ min: 1, max: Math.max(SLIDER_MAX, max) }}
+        usual={{ min, max }}
+        typed={{ min: 1 }}
+        value={sizeOf(pick, size) ?? rolled ?? min}
+        field={t(SIZE_LABEL)}
+        onChange={setSize}
+      />
+      <span className="ab-usual">
+        {min === max
+          ? t("edits.add_body.size_in_game", { size: min })
+          : t("edits.add_body.sizes_in_game", { min, max })}
+      </span>
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={size === null}
+          onChange={(e) => setSize(e.currentTarget.checked ? null : (rolled ?? min))}
+        />
+        {t("edits.add_body.random_size")}
+      </label>
+    </>
   );
 }
 

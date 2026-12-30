@@ -92,6 +92,29 @@
   min-width: 0;
 }
 
+/* Says what the colour on the slider above is, beginning where the slider does. */
+.ab-usual {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px;
+  padding-left: 104px;
+  font-size: var(--text-hint);
+  color: var(--fg-muted);
+}
+
+.ab-usual::before {
+  content: "";
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.ab-fields > .check-row {
+  margin-top: 0;
+}
+
 .ab-look {
   display: flex;
   flex-wrap: wrap;

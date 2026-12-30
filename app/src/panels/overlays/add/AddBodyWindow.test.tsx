@@ -158,7 +158,16 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   window().highlight("pc_desert");
   await settled();
   const html = draw();
-  expect(html).toContain('min="12" max="25"');
+  expect(html).toContain('min="1" max="50"');
+  expect(html).toContain('class="usual-slider" style="--from:0.224');
+  expect(html).toContain("In the game: 12 to 25");
+  const randomSize = /<input type="checkbox"( checked="")?\/>Random size/;
+  expect(html.match(randomSize)?.[1]).toBeDefined();
+  window().setSize(30);
+  await settled();
+  const sized = draw();
+  expect(sized.match(randomSize)).not.toBeNull();
+  expect(sized.match(randomSize)?.[1]).toBeUndefined();
   expect(html).toContain("Give it a ring");
   expect(html).toContain("Choose look…");
   const view = useGameDataStore.getState().planetClasses.get("pc_desert");
@@ -171,7 +180,9 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   window().highlight("pc_asteroid");
   await settled();
   const asteroid = draw();
-  expect(asteroid).not.toContain('type="range"');
+  expect(asteroid).toContain('min="1" max="50"');
+  expect(asteroid).toContain("In the game: 5<");
+  expect(asteroid).toContain("Random size");
   expect(asteroid).not.toContain("Give it a ring");
 });
 
