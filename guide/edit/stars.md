@@ -33,10 +33,11 @@ The star's type still sets its colour and light. A yellow star with a
 pulsar's model is a yellow star with beams.
 
 Galaxy Forge has no picture of the rays round a Viridescent Lightbringer
-or an Infernal crisis star. They show in the game.
+or an Infernal crisis star, or of the crystals of an Astral Scar. They show
+in the game. A line under the picture says when something is left out.
 
 To go back to the look of the star's type, choose Default at the top of
-the models. Changing the star's type also goes back to it.
+the models. Changing the star's type resets its model and its landscape.
 
 ## Change the star class of several systems
 
