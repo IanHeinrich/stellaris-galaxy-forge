@@ -5,7 +5,7 @@ use crate::as_u32;
 use crate::emit::coord;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{NewModifier, OpError, TimedModifier};
+use crate::ops::{NewModifier, OpError, ScriptVariable, TimedModifier};
 
 /// The most items of one modifier an op adds or removes. The console adds one per
 /// `add_modifier`, so a save holds one or two; the bound keeps a hand-typed op from writing
@@ -115,4 +115,16 @@ pub(crate) fn check_flags(what: &'static str, flags: &[String]) -> Result<(), Op
         check_text(what, flag, Form::Bare)?;
     }
     listed_once("errors.what.flag", flags, String::clone)
+}
+
+/// Refuse a variable with a name or a value a save cannot hold, and one listed twice.
+pub(crate) fn check_variables(variables: &[ScriptVariable]) -> Result<(), OpError> {
+    for variable in variables {
+        check_text("errors.what.variable", &variable.name, Form::Bare)?;
+        if !variable.value.is_finite() {
+            return Err(OpError::NotFinite);
+        }
+    }
+    let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
+    listed_once("errors.what.variable", &names, |name| (*name).to_owned())
 }

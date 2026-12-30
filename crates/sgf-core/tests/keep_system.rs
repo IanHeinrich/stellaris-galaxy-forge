@@ -8,7 +8,7 @@ use sgf_core::ops::{
     BodyKind, BodyName, BodySpec, GivenName, MegastructureDismantle, NewModifier, Op, OpError,
     PrimaryName, StarLetter, SystemSpec,
 };
-use sgf_core::saved_system::{Kept, KeptSystem, LeftBehind, LeftKind};
+use sgf_core::saved_system::{Kept, KeptSystem, LeftKind};
 use sgf_core::session::Session;
 
 use crate::common;
@@ -74,6 +74,8 @@ pub(crate) fn typed_system(star_name: PrimaryName) -> KeptSystem {
         orbit_lines: Vec::new(),
         inner_radius: Some(240.0),
         habitats: Vec::new(),
+        sections: Vec::new(),
+        variables: Vec::new(),
         megastructures: Vec::new(),
     }
 }
@@ -332,17 +334,6 @@ fn the_days_left_of_a_modifier_are_kept() {
             feature: None,
         }]
     );
-}
-
-#[test]
-fn ring_sections_are_left_behind() {
-    let session = late(&LATE_4_5);
-    let ring = keep(&session, 474);
-    assert_eq!(ring.system.star.class, "pc_m_giant_star");
-    assert_eq!(ring.system.planets, []);
-    let count = |kind, count| LeftBehind { kind, count };
-    assert_eq!(left(&ring, LeftKind::RingSection), 9);
-    assert_eq!(ring.left[1], count(LeftKind::Starbase, 4));
 }
 
 #[test]

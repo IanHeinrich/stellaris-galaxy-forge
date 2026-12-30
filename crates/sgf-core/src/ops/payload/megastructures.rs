@@ -1,5 +1,5 @@
-//! What the ops on megastructures, habitats and ring worlds take, with what a type's build leaves
-//! and its dismantle takes back.
+//! What the ops on megastructures and habitats take, with what a type's build leaves and its
+//! dismantle takes back.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -56,62 +56,6 @@ pub struct HabitatOrbital {
     pub system_name: Option<String>,
 }
 
-/// The ring world [`Op::AddRingWorld`] writes, as the install's build chain lays one out.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct NewRingWorld {
-    /// Each quadrant in the order its row was spawned: A to D for the game's ring world.
-    pub quadrants: Vec<RingQuadrant>,
-    /// The system flags the chain leaves, in the order it sets them: `ring_world_built`, and
-    /// `ring_section_1` to `ring_section_3` while some sections stand unfinished.
-    pub system_flags: Vec<String>,
-    /// The system variables the chain leaves: Gigastructural Engineering's count of finished
-    /// sections, `ring_segments`.
-    #[serde(default)]
-    pub system_variables: Vec<ScriptVariable>,
-    /// The planet flags the chain leaves on the star: `has_megastructure` under
-    /// Gigastructural Engineering, none in the base game.
-    #[serde(default)]
-    pub star_flags: Vec<String>,
-}
-
-/// A script variable of a system or an empire, and its value.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct ScriptVariable {
-    pub name: String,
-    pub value: f64,
-}
-
-/// One section of a [`NewRingWorld`] at its stage, with what the install leaves there.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(tag = "stage", rename_all = "snake_case")]
-pub enum RingQuadrant {
-    /// Built: its planets, tech, seam and habitable section.
-    Finished { segments: Vec<RingSegment> },
-    /// A ruin built again: its planets, laid out mirrored.
-    Restored { segments: Vec<RingSegment> },
-    /// Ruined as the game's `set_ruined_megastructure` ruins a section: its damaged planets.
-    Damaged { segments: Vec<RingSegment> },
-    /// A frame section waiting to be built: its row.
-    Frame { row: RingRow },
-    /// A ruined section: its row.
-    Ruined { row: RingRow },
-}
-
-/// A planet of a [`RingQuadrant`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct RingSegment {
-    /// `pc_ringworld_habitable`, `NAME_Habitable_Section_A`, about the system's centre.
-    #[serde(flatten)]
-    pub planet: NewPlanet,
-    /// It shows the ring's megastructure icon: `trigger_megastructure_icon = yes`.
-    #[serde(default)]
-    pub megastructure_icon: bool,
-}
-
 /// A planet a build effect spawns finished, as [`Op::AddHabitat`], [`Op::AddRingWorld`] and
 /// [`Op::AddMegastructure`] write one: its class, size and place, its name key, and the
 /// model, planet flags and timed modifiers the effect gives it.
@@ -153,24 +97,6 @@ impl TimedModifier {
         self.days
             .map_or(-1, |days| i32::try_from(days).unwrap_or(i32::MAX))
     }
-}
-
-/// The `megastructures` row of a [`RingQuadrant`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct RingRow {
-    /// `ring_world_2`.
-    pub kind: String,
-    /// Its distance from the system's centre and its save angle.
-    pub at: OrbitPlacement,
-    /// The name key, `NAME_Ring_Section_A`; a ruin has none.
-    #[serde(default)]
-    pub name: Option<String>,
-    /// The row takes the ring's owner.
-    pub owned: bool,
-    /// The graphical culture it is drawn in; `None` for none.
-    #[serde(default)]
-    pub culture: Option<String>,
 }
 
 /// Where a `megastructures` row stands: what [`Op::MoveMegastructure`] moves it to, and the
@@ -473,21 +399,6 @@ impl MegastructureLeaves {
             && self.country_flags.is_empty()
             && self.construction.is_empty()
     }
-}
-
-/// The system flags a ring world of one size leaves, and the radius its build chain lays its
-/// sections out at, read from the install: what [`Op::DeleteRingWorld`] clears for a ring
-/// standing there.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct RingFlags {
-    pub radius: f64,
-    pub flags: Vec<String>,
-    /// What the flags naming the ring's sections start with, the rest of each digits, as
-    /// `ring_` names `ring_05`: the flags a ring takes in turn, which the delete of a
-    /// system's last ring clears whichever ring set them.
-    #[serde(default)]
-    pub sections: Vec<String>,
 }
 
 fn is_zero(n: &u32) -> bool {

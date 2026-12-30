@@ -398,6 +398,7 @@ pub fn finished_ring() -> NewRingWorld {
             .map(|(&at, q)| finished_quadrant(at, &format!("NAME_Habitable_Section_{q}")))
             .collect(),
         system_flags: vec!["ring_world_built".to_owned()],
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: vec!["has_megastructure".to_owned()],
     }
@@ -488,6 +489,7 @@ pub fn titanic_ring() -> NewRingWorld {
         ]
         .map(str::to_owned)
         .to_vec(),
+        sections: Vec::new(),
         system_variables: vec![ScriptVariable {
             name: "t_ring_segments".to_owned(),
             value: 0.0,
@@ -517,6 +519,7 @@ pub fn mixed_ring() -> NewRingWorld {
         system_flags: ["ring_world_built", "ring_section_1"]
             .map(str::to_owned)
             .to_vec(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     }

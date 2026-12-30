@@ -9,17 +9,18 @@
 use crate::cst::Node;
 use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
-use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::planet_entry::{body_is_star, label_planet, named_entity};
 use crate::format::save::read::ring_world_clearing::clearing;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
+use crate::format::save::spec_checks::check_section;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::id_list::list_planets;
+use crate::format::save::write::megastructures::kept_section;
 use crate::format::save::write::megastructures::megastructure_links::{self, NewRow, write_rows};
-use crate::format::save::write::megastructures::spawned_planet::{self, Spawned};
+use crate::format::save::write::megastructures::spawned_planet::{self, Slots, Spawned};
 use crate::format::save::write::place;
 use crate::format::save::write::shared::{check_culture, live_country};
 use crate::format::save::write::variables;
@@ -27,7 +28,7 @@ use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
-use crate::ops::rules::modifiers::check_flags;
+use crate::ops::rules::modifiers::{check_flags, check_variables};
 use crate::ops::rules::{
     Form, check_text, counted, listed, named, named_megastructure, with_parts,
 };
@@ -87,6 +88,10 @@ const SEGMENT_ORBIT: f64 = 45.20385;
 /// does, after `DeleteMegastructure` for each row that names a body they delete; a ring world the
 /// system holds already stays. Each segment's timed modifiers are written with their days. The
 /// owner's country flags are not written. The inner radius grows when a segment lies past it.
+///
+/// Each of `ring.sections`, kept from a save, is written as a segment is, but at its own point
+/// and with its own name, model, picture, deposits and modifiers. A ring of these alone needs no
+/// star unless it flags one, and may stand on another ring.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -97,15 +102,17 @@ pub(crate) fn plan_add(
     check(ring)?;
     let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
     let stored = frame(s, system)?;
-    let star = the_star(s, system, &stored)?;
+    let star = match ring.quadrants.is_empty() && ring.star_flags.is_empty() {
+        true => None,
+        false => Some(the_star(s, system, &stored)?),
+    };
     check_room(s, system, &stored, ring)?;
     if let Some(owner) = owner {
         live_country(plan, &s.doc, owner)?;
     }
 
     let date = today(&s.doc)?.hours().to_string();
-    let mut planets = SlotTable::planets(&s.doc)?;
-    let mut written = Vec::new();
+    let mut slots = Slots::new(&s.doc)?;
     let mut added = Vec::new();
     let mut framed = Vec::new();
     for quadrant in &ring.quadrants {
@@ -121,19 +128,11 @@ pub(crate) fn plan_add(
                     );
                     let name = NameTemplate::plain(&segment.planet.name);
                     let planet = Spawned {
-                        planet: &segment.planet,
-                        name: &name,
-                        at,
-                        orbit,
-                        moon_of: None,
                         megastructure_icon: segment.megastructure_icon,
-                        fixed_name: true,
-                        deposits: &[],
-                        modifiers: &[],
+                        ..Spawned::central(&segment.planet, &name, at, orbit)
                     };
                     let body =
-                        spawned_planet::write(plan, &s.doc, system, &mut planets, &planet, &date)?;
-                    written.push(body.id);
+                        spawned_planet::write(plan, &s.doc, system, &mut slots, &planet, &date)?;
                     added.push(body);
                 }
             }
@@ -144,6 +143,12 @@ pub(crate) fn plan_add(
             }
         }
     }
+    for section in &ring.sections {
+        added.push(kept_section::write(
+            plan, &s.doc, system, &mut slots, section, &date,
+        )?);
+    }
+    let written: Vec<u32> = added.iter().map(|body| body.id).collect();
     if !written.is_empty() {
         list_planets(plan.edit(&s.doc, system)?, &written)?;
     }
@@ -171,13 +176,15 @@ pub(crate) fn plan_add(
         &place::system::VARIABLES,
         &ring.system_variables,
     )?;
-    let (node, src) = planet_entity(&s.doc, star)?;
-    let lines = missing_flags(&node, src, &ring.star_flags, &date);
-    add_flags(
-        plan.edit_planet(&s.doc, star, system)?,
-        &lines,
-        &place::planet::FLAGS,
-    )?;
+    if let Some(star) = star {
+        let (node, src) = planet_entity(&s.doc, star)?;
+        let lines = missing_flags(&node, src, &ring.star_flags, &date);
+        add_flags(
+            plan.edit_planet(&s.doc, star, system)?,
+            &lines,
+            &place::planet::FLAGS,
+        )?;
+    }
 
     let mut after: Vec<Body> = stored.iter().map(|b| b.body).collect();
     after.extend(added.iter().copied());
@@ -185,7 +192,7 @@ pub(crate) fn plan_add(
         .iter()
         .map(|body| reach(&after, body))
         .fold(0.0, f64::max);
-    let description = description(s, system, &ring.quadrants);
+    let description = description(s, system, ring);
     grow_past(plan, s, system, reached, description)
 }
 
@@ -201,7 +208,7 @@ pub(crate) fn add_op(
     clear: bool,
 ) -> Result<Op, OpError> {
     let cleared = clearing(s, system)?;
-    let add_description = description(s, system, &ring.quadrants);
+    let add_description = description(s, system, &ring);
     let add = Op::AddRingWorld {
         system,
         owner,
@@ -278,8 +285,8 @@ impl RingWorldClearing {
 }
 
 /// "Added a ring world round Lachium #203", named for the quadrants' stages when they share
-/// one, else with a count of each.
-fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> Message {
+/// one, else with a count of each, and with how many sections it has when they were kept.
+fn description(s: &Session, system: u32, ring: &NewRingWorld) -> Message {
     let place = named(&s.graph, system);
     let stage = |q: &RingQuadrant| match q {
         RingQuadrant::Finished { .. } | RingQuadrant::Restored { .. } => 0,
@@ -288,11 +295,12 @@ fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> Message 
         RingQuadrant::Damaged { .. } => 3,
     };
     let mut counts = [0usize; 4];
-    for quadrant in quadrants {
+    for quadrant in &ring.quadrants {
         counts[stage(quadrant)] += 1;
     }
     let stages = counts.iter().filter(|&&n| n > 0).count();
-    if stages <= 1 {
+    let kept = ring.sections.len();
+    if stages <= 1 && kept == 0 {
         let added = match counts.iter().position(|&n| n > 0) {
             Some(1) => Message::new("ops.added_ring_world_frame"),
             Some(2) => Message::new("ops.added_ruined_ring_world"),
@@ -307,16 +315,18 @@ fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> Message 
         (frame, "counts.frame_section"),
         (ruined, "counts.ruined_section"),
         (damaged, "counts.damaged_section"),
+        (kept, "counts.ring_world_section"),
     ]);
     Message::new("ops.added_ring_world_with")
         .arg("system", place)
-        .arg("sections", listed(parts).expect("two stages or more"))
+        .arg("sections", listed(parts).expect("a section"))
 }
 
 /// Refuse a ring whose values cannot be written.
 fn check(ring: &NewRingWorld) -> Result<(), OpError> {
     let refuse = megastructure_links::refuse(RefusedStructure::RingWorld);
-    if ring.quadrants.is_empty() {
+    let kept = !ring.sections.is_empty() || !ring.system_variables.is_empty();
+    if ring.quadrants.is_empty() && !kept {
         return Err(refuse(Message::new("errors.reason.no_quadrants")));
     }
     for quadrant in &ring.quadrants {
@@ -334,9 +344,10 @@ fn check(ring: &NewRingWorld) -> Result<(), OpError> {
             RingQuadrant::Frame { row } | RingQuadrant::Ruined { row } => check_row(row)?,
         }
     }
+    ring.sections.iter().try_for_each(check_section)?;
     check_flags("errors.what.system_flag", &ring.system_flags)?;
     check_flags("errors.what.planet_flag", &ring.star_flags)?;
-    variables::check(&ring.system_variables)
+    check_variables(&ring.system_variables)
 }
 
 fn check_row(row: &RingRow) -> Result<(), OpError> {

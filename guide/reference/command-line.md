@@ -134,14 +134,16 @@ For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.s
 
 The file has the system's stars, planets, moons, asteroids and belts,
 with their names, deposits, modifiers, anomalies, archaeological sites,
-megastructures and habitats. Colonies, starbases, fleets and ring
-worlds stay behind. `save-system` lists what it left out.
+megastructures, habitats and ring world. Colonies, starbases and fleets
+stay behind. `save-system` lists what it left out.
 
 It reads your game data to tell which megastructures it can keep and
 what the others added to the planets, to tell which flags come from the
 system's initializer, and to note which mods the system uses. If it
 can't find Stellaris, it prints a warning, leaves the megastructures and
-flags behind, and keeps the deposits and modifiers they added.
+flags behind, and keeps the deposits and modifiers they added. The
+frames and ruins of a ring world are megastructures, so they stay behind
+too.
 
 With `--file`, `add-system` also takes `--lane` and `--name`. Without
 `--name`, the system keeps the name it had. The options that roll a

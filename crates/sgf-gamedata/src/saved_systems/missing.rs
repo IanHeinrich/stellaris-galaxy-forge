@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use sgf_core::saved_system::SavedSystem;
 use ts_rs::TS;
 
-use super::{added_marks, bodies, defines_anomaly, refiled};
+use super::{bodies, defines_anomaly, kept_marks, refiled};
 use crate::GameData;
 
 /// What of a saved system an install does not define.
@@ -56,7 +56,9 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         .map(|body| (&body.class, &body.deposits, &body.modifiers));
     let habitats = (system.habitats.iter())
         .map(|habitat| (&habitat.class, &habitat.deposits, &habitat.modifiers));
-    for (class, deposits, modifiers) in placed.chain(habitats) {
+    let sections = (system.sections.iter())
+        .map(|section| (&section.class, &section.deposits, &section.modifiers));
+    for (class, deposits, modifiers) in placed.chain(habitats).chain(sections) {
         let known = gd.planet_classes.get(class).is_some();
         check(known, MissingKind::PlanetClass, class);
         for deposit in deposits {
@@ -85,7 +87,7 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         check(known, MissingKind::DigSite, &site.site_type);
     }
     for row in &system.megastructures {
-        let known = added_marks(gd, &row.kind).is_some();
+        let known = kept_marks(gd, &row.kind).is_some();
         check(known, MissingKind::Megastructure, &row.kind);
     }
     missing

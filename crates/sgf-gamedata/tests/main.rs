@@ -109,6 +109,7 @@ mod roll_body;
 mod sample_install_facts;
 mod save_bodies;
 mod saved_system_finds;
+mod saved_system_rings;
 mod saved_systems;
 mod scenario_ruins;
 mod script_words;

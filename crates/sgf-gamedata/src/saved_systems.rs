@@ -9,10 +9,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::archive;
+use sgf_core::format::save::ring_world::SECTION_FLAG;
 use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
     BodyKind, BodyMarks, BodyName, BodySpec, LaneEnd, MegastructureDismantle, MegastructureMarks,
-    Op, OpError, SpecAnomaly, SpecBody, SpecHabitat, SpecStar, SystemAdd, SystemExtras,
+    Op, OpError, RingMarks, SpecAnomaly, SpecBody, SpecHabitat, SpecStar, SystemAdd, SystemExtras,
 };
 use sgf_core::projections::galaxy::display_name;
 use sgf_core::projections::name::NameTemplate;
@@ -29,7 +30,7 @@ use crate::construction::body_marks::{body_marks, marks};
 use crate::construction::{Effect, Target};
 use crate::generate::body_effects;
 use crate::generate::layouts::star_flags;
-use crate::generate::megastructure::adds_row;
+use crate::generate::megastructure::keeps_row;
 use crate::generate::multi_star::file_star_class;
 use crate::generate::summary::{PickSummary, bodies as layout_bodies, kept_summary};
 use crate::generate::{layouts_for, new_site};
@@ -138,27 +139,48 @@ fn put_by(gd: &GameData, types: &[&MegastructureDef]) -> MegastructureDismantle 
     left
 }
 
-/// The flags the script of the layout `initializer` sets; none for a layout the install lacks, or
-/// an empire's start.
+/// The flags the script of the layout `initializer` sets, none for a layout the install lacks or an
+/// empire's start, and what the install's ring worlds set.
 fn layout_flags(gd: &GameData, initializer: &str) -> LayoutFlags {
+    let ring = gd.ring_marks().clone();
     let Some(init) = own_layout(gd, initializer) else {
-        return LayoutFlags::default();
+        return LayoutFlags {
+            ring,
+            ..LayoutFlags::default()
+        };
     };
     let planet = layout_bodies(init).flat_map(|body| body_effects::flags(&body.effects));
     LayoutFlags {
         star: star_flags(init),
         planet: planet.map(str::to_owned).collect(),
+        ring,
     }
 }
 
-/// Take off `system` the flags `set` lacks.
-fn keep_flags(system: &mut KeptSystem, set: &LayoutFlags) {
+/// Take off `system` the flags and variables `set` lacks. What a ring world sets on its system goes
+/// too when the system is not `ringed`. A section keeps the flag every built one has.
+fn keep_flags(system: &mut KeptSystem, set: &LayoutFlags, ringed: bool) {
     fn of(body: &mut BodySpec, set: &[String]) {
         body.flags.retain(|flag| set.contains(flag));
         body.moons.iter_mut().for_each(|moon| of(moon, set));
     }
-    system.flags.retain(|flag| set.star.contains(flag));
-    of(&mut system.star, &set.planet);
+    let ring = |flags: &[String], flag: &String| ringed && flags.contains(flag);
+    let RingMarks {
+        system_flags,
+        system_variables,
+        star_flags,
+        section_flags,
+    } = &set.ring;
+    (system.flags).retain(|flag| set.star.contains(flag) || ring(system_flags, flag));
+    (system.variables).retain(|variable| ring(system_variables, &variable.name));
+    (system.star.flags).retain(|flag| set.planet.contains(flag) || ring(star_flags, flag));
+    let moons = system.star.moons.iter_mut();
+    moons.for_each(|moon| of(moon, &set.planet));
+    for section in &mut system.sections {
+        (section.flags).retain(|flag| {
+            flag == SECTION_FLAG || set.planet.contains(flag) || section_flags.contains(flag)
+        });
+    }
     let planets = system.planets.iter_mut();
     planets.for_each(|planet| of(planet, &set.planet));
 }
@@ -178,9 +200,10 @@ fn unhide_all(system: &mut KeptSystem) {
 
 /// System `system` of `session`'s save as the file that keeps it, dated `saved`, a real-world
 /// `YYYY-MM-DD`, and what the file leaves behind. The megastructures of the types the add dialog
-/// writes as a row are kept, with their marks, and its habitats. Without an install it keeps no
-/// megastructure, names no mod, and what they left on the system's bodies stays. The flags its
-/// layout's script sets are kept only with an install.
+/// writes as a row or as part of a ring world are kept, with their marks, and so are its habitats
+/// and ring world sections. Without an install it keeps no megastructure, names no mod, and what
+/// they left on the system's bodies stays. The flags its layout's script and its ring world set are
+/// kept only with an install.
 pub fn keep(
     gd: Option<&GameData>,
     session: &Session,
@@ -219,7 +242,7 @@ fn keep_with(
 ) -> Result<Kept, OpError> {
     let types = standing(gd, session, system)?;
     let (mut carried, mut left): (Vec<_>, Vec<_>) =
-        types.into_iter().partition(|def| adds_row(gd, def));
+        types.into_iter().partition(|def| keeps_row(gd, def));
     loop {
         let keys = carried.iter().map(|def| def.key.as_str());
         let gone = left_by(gd, &left, &carried);
@@ -240,8 +263,8 @@ fn keep_with(
     }
 }
 
-/// The mod each class, a habitat's too, the layout and each megastructure type of `system` come
-/// from, by key; the base game's are left out.
+/// The mod each class, a habitat's and a ring world section's too, the layout and each megastructure
+/// type of `system` come from, by key; the base game's are left out.
 fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
     let named = |key: &str, source: Option<String>| Some((key.to_owned(), source?));
     bodies(system)
@@ -260,6 +283,11 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
                 named(&habitat.class, gd.planet_class_source(&habitat.class))
             }),
         )
+        .chain(
+            (system.sections.iter()).filter_map(|section| {
+                named(&section.class, gd.planet_class_source(&section.class))
+            }),
+        )
         .chain(system.megastructures.iter().filter_map(|row| {
             let def = gd.megastructures.get(&row.kind)?;
             named(&row.kind, def.source.clone())
@@ -268,19 +296,19 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
 }
 
 /// What a row of type `kind` leaves on its body and system; `None` for a type the install lacks, or
-/// that the add dialog does not write as a row.
-pub(crate) fn added_marks(gd: &GameData, kind: &str) -> Option<MegastructureMarks> {
+/// that no kept system has.
+pub(crate) fn kept_marks(gd: &GameData, kind: &str) -> Option<MegastructureMarks> {
     let def = gd.megastructures.get(kind)?;
-    adds_row(gd, def).then(|| marks(gd, def))
+    keeps_row(gd, def).then(|| marks(gd, def))
 }
 
-/// Take off `system` each megastructure [`added_marks`] knows nothing of, and what the others say
+/// Take off `system` each megastructure [`kept_marks`] knows nothing of, and what the others say
 /// they left that their types do not leave. Returns the star flags of the types that stay.
 fn fit_megastructures(gd: &GameData, system: &mut KeptSystem) -> Vec<String> {
     let mut flags = Vec::new();
     let (mut hidden, held) = (false, system.megastructures.len());
     system.megastructures.retain_mut(|row| {
-        let Some(marks) = added_marks(gd, &row.kind) else {
+        let Some(marks) = kept_marks(gd, &row.kind) else {
             return false;
         };
         row.at.retain_flags(|flag| marks.flags.contains(flag));
@@ -305,9 +333,9 @@ pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
 /// lacks to the one its stars are filed under, when they can be. Without an install the system
 /// keeps both, its layout uncounted. An anomaly, a dig site or a megastructure of a type the
 /// install lacks is left out, and so is every dig site without an install. So is a flag that
-/// neither its layout nor a megastructure that comes with it sets, whatever the file says, as a
-/// flag can tell the game and the app what made a planet. What the install lacks otherwise is no
-/// refusal: [`missing`] lists it.
+/// neither its layout nor a megastructure or ring world that comes with it sets, whatever the file
+/// says, as a flag can tell the game and the app what made a planet. What the install lacks
+/// otherwise is no refusal: [`missing`] lists it.
 pub fn add_op(
     gd: Option<&GameData>,
     session: &Session,
@@ -329,7 +357,10 @@ pub fn add_op(
         flags.star.extend(fit_megastructures(gd, &mut system));
         flags
     });
-    keep_flags(&mut system, &flags);
+    let types = session.ring_world_types();
+    let ringed = !system.sections.is_empty()
+        || (system.megastructures.iter()).any(|row| types.is_ring_row(&row.kind));
+    keep_flags(&mut system, &flags, ringed);
     let layout = gd.and_then(|gd| layout(gd, &system));
     if let Some(layout) = layout {
         system.initializer.clone_from(&layout.name);
@@ -372,6 +403,7 @@ fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> Syst
             .cloned()
             .collect(),
         megastructures: system.megastructures.clone(),
+        ring_world: system.ring_world(),
         ..SystemExtras::default()
     }
 }

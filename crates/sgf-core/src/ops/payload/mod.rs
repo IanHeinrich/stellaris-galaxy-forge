@@ -7,6 +7,7 @@ mod kept_structures;
 mod leaders;
 mod map;
 mod megastructures;
+mod ring_world;
 
 pub use bodies::*;
 pub use empires::*;
@@ -14,3 +15,4 @@ pub use kept_structures::*;
 pub use leaders::*;
 pub use map::*;
 pub use megastructures::*;
+pub use ring_world::*;

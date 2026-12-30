@@ -125,7 +125,7 @@ describe("My systems in the Add a system window", () => {
     expect(render()).toContain("broken.json");
   });
 
-  it("counts neither a habitat nor a planet of an asteroid class the install lacks, as the row does", async () => {
+  it("counts no habitat, ring world section or planet of an asteroid class the install lacks, as the row does", async () => {
     const body = (id: number, planetClass: string) =>
       planetSummary({ id, class: planetClass, role: "planet", name_key: `Body ${id}` });
     useGameDataStore.setState({
@@ -137,9 +137,18 @@ describe("My systems in the Add a system window", () => {
             change: { structure: { district_set: "habitat", model: "orbital_habitat" } },
           }),
         ],
+        [
+          "pc_ringworld_seam",
+          planetClassView("pc_ringworld_seam", false, null, { ringworld: true }),
+        ],
       ]),
     });
-    const planets = [body(1, "pc_barren"), body(2, "pc_asteroid_of_a_mod"), body(3, "pc_habitat")];
+    const planets = [
+      body(1, "pc_barren"),
+      body(2, "pc_asteroid_of_a_mod"),
+      body(3, "pc_habitat"),
+      body(4, "pc_ringworld_seam"),
+    ];
     mockedIpc.showSavedSystem.mockResolvedValue([
       { node: placedNode(9, -50, -20), details: systemDetails({ id: 9, planets }), roll: null },
     ]);
@@ -148,6 +157,7 @@ describe("My systems in the Add a system window", () => {
     await until(() => expect(shown(render())).toContain("Planets Body 1 "));
     expect(render()).not.toContain("Body 2");
     expect(render()).not.toContain("Body 3");
+    expect(render()).not.toContain("Body 4");
   });
 
   it("says that symmetry doesn't copy a saved system", async () => {

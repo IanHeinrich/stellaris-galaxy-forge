@@ -266,7 +266,8 @@ impl SaveQueries<'_> {
     /// which the megastructures left behind put on its bodies, are left off them; its variables are
     /// not read. Of the flags of the system and its bodies, only those `flags` lists are kept, and
     /// those a kept megastructure left on the system. Its habitats are kept without their colonies,
-    /// but for one round a body left behind. Refused when the body at the system's centre can't be
+    /// but for one round a body left behind, and so are the sections of a ring world, with what
+    /// `flags` says a ring world sets. Refused when the body at the system's centre can't be
     /// written again.
     pub fn keep_system(
         &self,

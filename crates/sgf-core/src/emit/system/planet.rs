@@ -115,6 +115,12 @@ pub struct SpawnedEntry<'a> {
     pub flag_date: &'a str,
     pub entity_name: Option<&'a str>,
     pub megastructure_icon: bool,
+    /// Which of the class's models it takes.
+    pub entity: u32,
+    /// The picture shown in place of its class's.
+    pub picture: Option<&'a str>,
+    pub prevent_anomaly: bool,
+    pub ring: bool,
     /// Timed modifiers.
     pub modifiers: &'a [TimedItem<'a>],
     /// Planet modifiers.
@@ -126,6 +132,8 @@ pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
     let bits = [
         (s.fixed_name, FIXED_NAME_FLAG),
         (s.megastructure_icon, MEGASTRUCTURE_ICON_FLAG),
+        (s.prevent_anomaly, PREVENT_ANOMALY_FLAG),
+        (s.ring, RING_FLAG),
     ];
     entry(
         indent,
@@ -137,7 +145,9 @@ pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
             features: s.features,
             flags: s.flags,
             flag_date: s.flag_date,
+            entity: s.entity,
             entity_name: s.entity_name,
+            picture: s.picture,
             ..Entry::new(s.id, s.class, s.size, s.name, (s.x, s.y), s.system, s.orbit)
         },
     )

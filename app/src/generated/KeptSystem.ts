@@ -3,7 +3,9 @@ import type { BeltSpec } from "./BeltSpec";
 import type { BodyName } from "./BodyName";
 import type { BodySpec } from "./BodySpec";
 import type { KeptDigSite } from "./KeptDigSite";
+import type { KeptSection } from "./KeptSection";
 import type { PrimaryName } from "./PrimaryName";
+import type { ScriptVariable } from "./ScriptVariable";
 import type { SpecAnomaly } from "./SpecAnomaly";
 import type { SpecHabitat } from "./SpecHabitat";
 import type { SpecMegastructure } from "./SpecMegastructure";
@@ -12,10 +14,11 @@ import type { SpecOrbitLine } from "./SpecOrbitLine";
 /**
  * Everything of a system an add can write again, but not where it stands.
  *
- * Of the system's star flags it holds only those its layout's own script or a megastructure it
- * holds sets, and of its bodies' planet flags those its layout's script sets, beside what
- * [`Self::megastructures`] says of their bodies: the others are the marks of the events of the
- * save it is from.
+ * Of the system's star flags it holds only those its layout's own script, a megastructure it
+ * holds or its ring world sets, of its variables those its ring world sets, and of its bodies'
+ * planet flags those its layout's script sets, beside what [`Self::megastructures`] says of their
+ * bodies and what a ring world sets on its star and its sections: the others are the marks of the
+ * events of the save it is from.
  */
 export type KeptSystem = { name: BodyName, star_class: string, initializer: string, star_name: PrimaryName, star: BodySpec, planets: Array<BodySpec>, belts: Array<BeltSpec>, 
 /**
@@ -34,6 +37,16 @@ dig_sites: Array<KeptDigSite>, orbit_lines: Array<SpecOrbitLine>, inner_radius: 
  * Beside [`Self::star`] and [`Self::planets`], which hold none.
  */
 habitats: Array<SpecHabitat>, 
+/**
+ * The sections of a ring world that are planets, beside [`Self::star`] and
+ * [`Self::planets`], which hold none. Its frames and ruins are among
+ * [`Self::megastructures`].
+ */
+sections: Array<KeptSection>, 
+/**
+ * The system's script variables.
+ */
+variables: Array<ScriptVariable>, 
 /**
  * One bypass of a type at most, and one system modifier of a name.
  */

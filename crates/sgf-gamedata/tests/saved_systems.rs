@@ -7,7 +7,7 @@ use sgf_core::ops::{
     Op, PrimaryName, SpecBody, SpecHabitat, SpecMegastructure, SpecMegastructurePlace, SpecStar,
     SystemSpec, TimedModifier,
 };
-use sgf_core::projections::name::NameTemplate;
+use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::saved_system::{KeptSystem, SavedSystem};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
@@ -295,6 +295,11 @@ fn a_megastructure_left_out_takes_its_own_marks_with_it() {
     assert_eq!(rows.len(), 2);
     let body = rows[0].planet.expect("its planet");
     drop(details);
+    let mut elsewhere = NameTemplate::plain("fx_format");
+    elsewhere.variables.push(NameVariable {
+        name: "fx_of".to_owned(),
+        value: NameTemplate::plain("fx_elsewhere"),
+    });
     let spec = NewMegastructure {
         kind: "fx_named".to_owned(),
         at: NewMegastructurePlace::Body {
@@ -302,7 +307,7 @@ fn a_megastructure_left_out_takes_its_own_marks_with_it() {
             body_flags: Vec::new(),
             star_only: false,
         },
-        name: Some(NameTemplate::plain("fx_name")),
+        name: Some(elsewhere),
         ..NewMegastructure::default()
     };
     session

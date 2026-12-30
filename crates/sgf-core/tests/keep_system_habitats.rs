@@ -1,19 +1,21 @@
 //! The habitats of a kept system and the orbitals on its bodies: each as it is added again against
 //! the entry it was read from, what it is named after, what is refused, and undo.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::sync::{LazyLock, Mutex, MutexGuard};
 
-use sgf_core::cst;
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::{BodyName, NamedAfter, NewModifier, Op, SpecBody};
+use sgf_core::ops::{BodyName, NamedAfter, NewModifier, Op, RowName, SpecBody};
 use sgf_core::saved_system::LeftKind;
 use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::consistent_step;
-use common::kept::{add, add_op, bodies, carried, entry, keep, keep_with, left, system_lines};
-use common::{SAMPLE_4_5_LATE, entity_text, free_spots, from_text, holds, text};
+use common::kept::{
+    add, add_op, bodies, carried, differ, entry, keep, keep_with, key_set, left, lines,
+    system_lines, with_entry,
+};
+use common::{SAMPLE_4_5_LATE, entity_text, free_spots, holds};
 
 static LATE_4_5: LazyLock<Mutex<Session>> =
     LazyLock::new(|| Mutex::new(Session::open(SAMPLE_4_5_LATE).expect("open 4.5-late")));
@@ -23,45 +25,6 @@ const KHOR: u32 = 233;
 
 fn late() -> MutexGuard<'static, Session> {
     LATE_4_5.lock().unwrap_or_else(|e| e.into_inner())
-}
-
-/// The save of `session` with its one entry `held` written as `edited`.
-fn with(session: &Session, held: &str, edited: &str) -> Session {
-    let save = text(session);
-    assert_eq!(save.matches(held).count(), 1);
-    from_text(save.replace(held, edited), session.doc().meta().to_vec())
-}
-
-/// Each key of an entry with its values, on one line.
-fn lines(session: &Session, kind: EntityKind, id: u32) -> BTreeMap<String, Vec<String>> {
-    let text = entity_text(session, kind, id);
-    let src = text.as_bytes();
-    let root = cst::parse(src, 0).expect("the entry parses");
-    let mut held: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for line in root.children()[0].children() {
-        let value = std::str::from_utf8(line.value_span().slice(src)).expect("utf-8");
-        let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
-        let key = line.key_str(src).expect("a key").to_owned();
-        held.entry(key).or_default().push(value);
-    }
-    held
-}
-
-/// The keys only `held` has, only `written` has, and those with another value.
-fn differ(
-    held: &BTreeMap<String, Vec<String>>,
-    written: &BTreeMap<String, Vec<String>>,
-    into: &mut [BTreeSet<String>; 3],
-) {
-    for (key, value) in held {
-        match written.get(key) {
-            None => into[0].insert(key.clone()),
-            Some(other) if other != value => into[2].insert(key.clone()),
-            Some(_) => continue,
-        };
-    }
-    let more = written.keys().filter(|key| !held.contains_key(*key));
-    into[1].extend(more.cloned());
 }
 
 fn habitats(session: &Session, system: u32) -> Vec<u32> {
@@ -81,10 +44,6 @@ fn orbitals(session: &Session, system: u32) -> Vec<(String, String, u32)> {
         .collect();
     held.sort();
     held
-}
-
-fn listed(keys: &[&str]) -> BTreeSet<String> {
-    keys.iter().map(|key| (*key).to_owned()).collect()
 }
 
 /// Each written entry against the one it was read from, key by key: habitats round a star with 7
@@ -154,8 +113,8 @@ fn a_habitat_and_its_orbitals_are_written_as_they_were() {
         "owner",
         "save_on_death",
     ];
-    assert_eq!(gone, listed(&colony));
-    assert_eq!(more, listed(&[]));
+    assert_eq!(gone, key_set(&colony));
+    assert_eq!(more, key_set(&[]));
     // Ids of the save, the dates of the flags, the orbit as measured and the colony's flags.
     let ids = [
         "coordinate",
@@ -165,12 +124,12 @@ fn a_habitat_and_its_orbitals_are_written_as_they_were() {
         "orbit",
         "planet_orbitals",
     ];
-    assert_eq!(other, listed(&ids));
+    assert_eq!(other, key_set(&ids));
     let [gone, more, other] = orbital;
-    assert_eq!(gone, listed(&["owner"]));
-    assert_eq!(more, listed(&[]));
+    assert_eq!(gone, key_set(&["owner"]));
+    assert_eq!(more, key_set(&[]));
     // The copy's name has the numerals and the asteroids' names its bodies have now.
-    assert_eq!(other, listed(&["coordinate", "name", "planet"]));
+    assert_eq!(other, key_set(&["coordinate", "name", "planet"]));
 }
 
 /// Khor's habitat has no colony's name, so it takes that of the system it is added in, and another
@@ -252,7 +211,11 @@ fn an_orbital_is_named_after_its_body_or_its_system() {
     let after = |session: &Session, system| -> Vec<NamedAfter> {
         let kept = keep_with(session, system, &types).system;
         let names = kept.megastructures.into_iter().filter_map(|row| row.name);
-        names.map(|name| name.after).collect()
+        let built = names.map(|name| match name {
+            RowName::Built(name) => name.after,
+            RowName::Own(name) => panic!("{name:?}"),
+        });
+        built.collect()
     };
     assert_eq!(after(&session, 43), [NamedAfter::Body; 8]);
 
@@ -270,7 +233,7 @@ fn an_orbital_is_named_after_its_body_or_its_system() {
     });
     let end = open + len.expect("its end") + 1;
     let renamed = format!("{}{name}{}", &held[..open], &held[end..]);
-    let other = with(&session, &held, &renamed);
+    let other = with_entry(&session, &held, &renamed);
     let names = after(&other, 356);
     let system = names.iter().filter(|after| **after == NamedAfter::System);
     assert_eq!((names.len(), system.count()), (5, 1));
@@ -295,7 +258,7 @@ fn a_habitat_the_copy_cannot_have_is_counted() {
         ("planet_size=6", "planet_size=0"),
     ];
     for (from, to) in edits {
-        let other = with(&session, &held, &held.replace(from, to));
+        let other = with_entry(&session, &held, &held.replace(from, to));
         let kept = keep(&other, KHOR);
         assert_eq!(kept.system.habitats, [], "{to}");
         assert_eq!(left(&kept, LeftKind::Habitat), 1, "{to}");

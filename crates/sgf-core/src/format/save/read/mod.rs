@@ -13,6 +13,7 @@ pub(crate) mod holders;
 pub(crate) mod initializer_counter;
 pub(crate) mod keep_habitats;
 pub(crate) mod keep_megastructures;
+pub(crate) mod keep_sections;
 pub(crate) mod keep_system;
 pub(crate) mod megastructures;
 pub(crate) mod name_pool;

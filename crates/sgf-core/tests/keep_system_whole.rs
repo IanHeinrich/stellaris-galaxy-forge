@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::iter;
 use std::mem::take;
 
+use sgf_core::entity::EntityKind;
 use sgf_core::ops::{BULK_ADD_CAP, BodySpec};
 use sgf_core::projections::geometry::STORED_ORBIT_SLACK;
 use sgf_core::saved_system::{FORMAT, Kept, KeptSystem, LeftKind, SavedSystem};
@@ -13,8 +14,8 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::kept::{
-    Entry, FIXED_NAME, MOON, PREVENT_ANOMALY, RING, add_op, bodies, carried, entry, keep_with,
-    left, system_lines,
+    Entry, FIXED_NAME, ICON, MOON, PREVENT_ANOMALY, RING, add_op, bodies, carried, differ, entry,
+    keep_with, key_set, left, lines, system_lines,
 };
 use common::{SAMPLE, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, free_spots, holds};
 
@@ -32,15 +33,64 @@ const NOT_CARRIED: &[&str] = &[
     "surveyed_by",
     // The game makes a body its own when it loads.
     "build_queue",
-    // What its layout and the save's events left on it.
+    // What the save's events left on it, and what an empire's start gave it. The flags a ring
+    // world's build sets are kept.
     "flags",
     "save_on_death",
     // The sky its layout gives it, as Sol's does its planets.
     "atmosphere_color",
     "atmosphere_intensity",
     "atmosphere_width",
-    // Bits of play alone. The ring, moon, fixed name and prevent anomaly bits are compared.
+    // Bits of play alone: that it was surveyed, and that it is a capital. The ring, moon, fixed
+    // name, prevent anomaly and megastructure icon bits are compared.
     "binary_flags",
+];
+
+/// The keys a system has and its copy lacks, in any of the samples.
+const NOT_OF_SYSTEM: &[&str] = &[
+    // The add lays lanes of its own, and a wormhole, counted, or a relay leads elsewhere.
+    "hyperlane",
+    "natural_wormholes",
+    "bypasses",
+    "has_access_to_relay_network",
+    // Counted as fleets, colonies and system modifiers.
+    "fleet_presence",
+    "colonies",
+    "ship_colonies",
+    "timed_modifier",
+    // Who held it, claims it or bars the way.
+    "claims",
+    "previous_owner",
+    "ideology",
+    "inhibitor_owners",
+    "ftl_inhibitor_presence",
+    "aura_presence",
+    // Who has seen it.
+    "discovery",
+    // What play brought over it.
+    "storm_influence_fields",
+    "psionic_aura",
+    // The neighbour whose layout rolled it.
+    "init_parent",
+    // The marks of the save's events: only what its layout, a megastructure or a ring world sets is
+    // kept.
+    "flags",
+    "variables",
+    // Debris and the like, and astral rifts, which no add writes. Nothing counts them.
+    "ambient_object",
+    "astral_rifts",
+];
+
+/// The keys a megastructure has and its copy lacks, in any of the samples.
+const NOT_OF_ROW: &[&str] = &[
+    // No empire owns the copy, which is drawn as its owner's was.
+    "owner",
+    // It stands at the stage it has reached, without the work on the next.
+    "upgrade",
+    // What its owner runs on it.
+    "modules",
+    "overclock_type",
+    "save_on_death",
 ];
 
 /// How a copy may differ from its original in one sample.
@@ -72,7 +122,8 @@ fn sorted(entry: &Entry) -> BTreeSet<&str> {
     entry.features.iter().map(String::as_str).collect()
 }
 
-/// Take the orbit and angle of every body off `system`, in its order, its habitats last.
+/// Take the orbit and angle of every body off `system`, in its order, its habitats and ring world
+/// last.
 fn orbits(system: &mut KeptSystem) -> Vec<(f64, f64)> {
     fn of(body: &mut BodySpec, orbits: &mut Vec<(f64, f64)>) {
         orbits.push((take(&mut body.orbit), take(&mut body.angle)));
@@ -83,6 +134,9 @@ fn orbits(system: &mut KeptSystem) -> Vec<(f64, f64)> {
     bodies.for_each(|body| of(body, &mut orbits));
     for habitat in &mut system.habitats {
         orbits.push((take(&mut habitat.orbit), take(&mut habitat.angle)));
+    }
+    for section in &mut system.sections {
+        orbits.push((take(&mut section.orbit), take(&mut section.angle)));
     }
     orbits
 }
@@ -124,6 +178,8 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
     let mut renumbered = Vec::new();
     let (mut parent_renamed, mut radii) = (0, 0);
     let mut lacks = BTreeSet::new();
+    let mut of_system: [BTreeSet<String>; 3] = Default::default();
+    let mut of_row: [BTreeSet<String>; 3] = Default::default();
     let mut missing: BTreeMap<LeftKind, u32> = BTreeMap::new();
     for ((id, kept), &copy) in kept.iter().zip(&copies) {
         for kind in expected.left.map(|(kind, _)| kind) {
@@ -133,10 +189,10 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
             .into_iter()
             .map(|body| (body, entry(&session, body)))
             .collect();
-        let lines = ["name", "star_class", "initializer", "asteroid_belts"];
+        let alike = ["name", "star_class", "initializer", "asteroid_belts"];
         assert_eq!(
-            system_lines(&session, *id, lines),
-            system_lines(&session, copy, lines),
+            system_lines(&session, *id, alike),
+            system_lines(&session, copy, alike),
             "system {id}"
         );
         let [held, written] = [*id, copy].map(|system| {
@@ -151,6 +207,8 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         );
         let wider = apart[0] > 1e-3;
         radii += usize::from(wider);
+        let whole = |id| lines(&session, EntityKind::System, id);
+        differ(&whole(*id), &whole(copy), &mut of_system);
         // The copy of each original, and what each copy orbits beside what its original does.
         let mut copy_of: HashMap<u32, u32> = HashMap::new();
         let mut parents = Vec::new();
@@ -190,7 +248,7 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
             let apart = (number(&held.orbit) - number(&written.orbit)).abs();
             drawn += usize::from(apart > STORED_ORBIT_SLACK);
             rounded += usize::from(apart > 0.0 && apart <= STORED_ORBIT_SLACK);
-            let compared = RING | MOON | FIXED_NAME | PREVENT_ANOMALY;
+            let compared = RING | MOON | FIXED_NAME | PREVENT_ANOMALY | ICON;
             let differ = (held.flags ^ written.flags) & compared;
             if differ != 0 {
                 bits.push((original, differ));
@@ -215,7 +273,9 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
                 (&row.kind, row.at, on, &row.culture)
                     == (&written.kind, written.at, written.planet, &written.culture)
             });
-            held.remove(same.unwrap_or_else(|| panic!("system {id}: no original of {written:?}")));
+            let same = same.unwrap_or_else(|| panic!("system {id}: no original of {written:?}"));
+            let row = |id| lines(&session, EntityKind::Megastructure, id);
+            differ(&row(held.remove(same).id), &row(written.id), &mut of_row);
         }
         let stayed = left(kept, LeftKind::Megastructure);
         assert_eq!(held.len() as u32, stayed, "system {id}: {held:?}");
@@ -258,6 +318,19 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         let stand = points.iter().zip(&held).all(|(a, b)| meet(a, b));
         assert!(stand, "system {id}: {points:?} {held:?}");
     }
+    for (entry, lacked, explained) in [
+        ("system", &of_system, NOT_OF_SYSTEM),
+        ("megastructure", &of_row, NOT_OF_ROW),
+    ] {
+        let lost = lacked[0].iter();
+        let lost: Vec<&String> = lost
+            .filter(|key| !explained.contains(&key.as_str()))
+            .collect();
+        assert!(lost.is_empty(), "{}: {entry} {lost:?}", expected.path);
+    }
+    // A row drawn in its owner's culture is written with it.
+    let more = key_set(&["graphical_culture"]);
+    assert_eq!((&of_system[1], &of_row[1]), (&BTreeSet::new(), &more));
     assert_eq!(drawn, expected.drawn, "{}: drawn", expected.path);
     assert_eq!(rounded, expected.rounded, "{}: rounded", expected.path);
     bits.sort_unstable();
@@ -286,8 +359,9 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
 fn every_system_of_the_4_4_sample() {
     every_system_is_kept_and_added_back(&Expected {
         path: SAMPLE,
-        drawn: 5937,
-        rounded: 1717,
+        // With its 22 ring world sections, which the game spawns a little past their orbit.
+        drawn: 5958,
+        rounded: 1718,
         bits: &[],
         renumbered: &[
             // The first planet of an empire's start has a fixed name and took a numeral all the
@@ -301,11 +375,10 @@ fn every_system_of_the_4_4_sample() {
         parent_renamed: 10,
         radii: 80,
         left: [
-            (LeftKind::RingSection, 22),
+            (LeftKind::RingSection, 0),
             (LeftKind::Habitat, 0),
             (LeftKind::Body, 0),
-            // Sections of ring worlds.
-            (LeftKind::Megastructure, 9),
+            (LeftKind::Megastructure, 0),
         ],
         lacks: &[
             // An event waiting on it.
@@ -318,7 +391,8 @@ fn every_system_of_the_4_4_sample() {
 fn every_system_of_the_late_4_5_sample() {
     every_system_is_kept_and_added_back(&Expected {
         path: SAMPLE_4_5_LATE,
-        drawn: 4410,
+        // With its 14 ring world sections.
+        drawn: 4424,
         // With its 29 habitats.
         rounded: 1326,
         bits: &[
@@ -336,11 +410,12 @@ fn every_system_of_the_late_4_5_sample() {
         parent_renamed: 42,
         radii: 20,
         left: [
-            (LeftKind::RingSection, 14),
+            (LeftKind::RingSection, 0),
             (LeftKind::Habitat, 0),
+            // Moons of moons, and what orbits those.
             (LeftKind::Body, 18),
-            // 8 sections of ring worlds and 3 quantum catapults.
-            (LeftKind::Megastructure, 11),
+            // Quantum catapults, whose bypass no add writes.
+            (LeftKind::Megastructure, 3),
         ],
         lacks: &[
             // The quantum catapult on it.
@@ -367,8 +442,9 @@ fn every_system_of_the_late_4_5_sample() {
 fn every_system_of_the_late_4_6_sample() {
     every_system_is_kept_and_added_back(&Expected {
         path: SAMPLE_4_6_LATE,
-        drawn: 4155,
-        rounded: 1270,
+        // With its 14 ring world sections.
+        drawn: 4168,
+        rounded: 1271,
         bits: &[
             // Moons whose planet the save no longer has, which stand about the centre.
             (58, MOON),
@@ -392,11 +468,10 @@ fn every_system_of_the_late_4_6_sample() {
         parent_renamed: 16,
         radii: 49,
         left: [
-            (LeftKind::RingSection, 14),
+            (LeftKind::RingSection, 0),
             (LeftKind::Habitat, 0),
             (LeftKind::Body, 0),
-            // Sections of ring worlds.
-            (LeftKind::Megastructure, 8),
+            (LeftKind::Megastructure, 0),
         ],
         lacks: &[
             // The planet the save no longer has.

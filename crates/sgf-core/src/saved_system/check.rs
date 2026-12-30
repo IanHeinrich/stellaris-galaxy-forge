@@ -3,21 +3,22 @@
 use super::{
     ANOMALY_CATEGORY, DIG_SITE_TYPE, INNER_RADIUS, KeptDigSite, KeptSystem, MAX_BELTS, MAX_BODIES,
     MAX_DEPOSITS, MAX_FLAGS, MAX_HABITATS, MAX_MEGASTRUCTURES, MAX_MODIFIERS, MAX_ORBIT_LINES,
-    ORBIT_LINE, check_kept_name,
+    MAX_SECTIONS, MAX_VARIABLES, ORBIT_LINE, check_kept_name,
 };
 use crate::emit::rounded;
 use crate::format::save::HABITAT;
 use crate::format::save::read::planet_entry::is_habitat_class;
 use crate::format::save::ring_world::is_segment;
 use crate::format::save::spec_checks::{
-    check_contents, check_habitat, check_ring, check_structure,
+    check_contents, check_habitat, check_ring, check_section, check_structure,
 };
 use crate::format::save::system_spec::{
     BodyKind, BodySpec, PrimaryName, SpecBody, SpecMegastructure,
 };
 use crate::message::Message;
-use crate::ops::OpError;
+use crate::ops::rules::modifiers::check_variables;
 use crate::ops::rules::{Form, check_text};
+use crate::ops::{OpError, RowName};
 
 /// Whether two of `items` are the same.
 fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
@@ -33,8 +34,8 @@ fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
 
 impl KeptSystem {
     /// Refuse what the add would refuse wherever the system goes, more than a file may hold, and
-    /// what `keep_system` never keeps: a segment of a ring world, a habitat among the bodies and a
-    /// dig site on a star.
+    /// what `keep_system` never keeps: a segment of a ring world or a habitat among the bodies and
+    /// a dig site on a star.
     pub(crate) fn check(&self) -> Result<(), OpError> {
         let bodies = self.bodies();
         let too_much = |b: &&BodySpec| {
@@ -66,6 +67,13 @@ impl KeptSystem {
             || (self.habitats.iter()).any(|habitat| {
                 habitat.deposits.len() > MAX_DEPOSITS || habitat.modifiers.len() > MAX_MODIFIERS
             })
+            || self.sections.len() > MAX_SECTIONS
+            || (self.sections.iter()).any(|section| {
+                section.deposits.len() > MAX_DEPOSITS
+                    || section.modifiers.len() > MAX_MODIFIERS
+                    || section.flags.len() > MAX_FLAGS
+            })
+            || self.variables.len() > MAX_VARIABLES
             || self.megastructures.len() > MAX_MEGASTRUCTURES
             || shared(self.megastructures.iter().filter_map(bypass))
             || modifiers().count() > MAX_MODIFIERS
@@ -95,10 +103,18 @@ impl KeptSystem {
             PrimaryName::Lettered | PrimaryName::System => None,
         };
         let habitats = self.habitats.iter().filter_map(|h| h.name.as_ref());
-        let given = (bodies.iter().filter_map(|b| b.name.as_ref())).chain(habitats);
+        let sections = self.sections.iter().filter_map(|s| s.name.as_ref());
+        let given = (bodies.iter().filter_map(|b| b.name.as_ref()))
+            .chain(habitats)
+            .chain(sections);
         check_kept_name(self.name.text())?;
         for given in given.chain(star_name) {
             check_kept_name(given.name.text())?;
+        }
+        for row in &self.megastructures {
+            if let Some(RowName::Own(name)) = &row.name {
+                check_kept_name(name.text())?;
+            }
         }
         self.check_found()?;
         check_contents(&self.clone().into_spec((0.0, 0.0), false))
@@ -106,7 +122,8 @@ impl KeptSystem {
 
     /// Refuse an anomaly, a dig site, an orbit line, a habitat or a megastructure on a body the
     /// system lacks, a key that would break the save's syntax, a radius no line or system has, and
-    /// a habitat or megastructure [`check_habitat`] or [`check_structure`] refuses.
+    /// a habitat, ring world section or megastructure [`check_habitat`], [`check_section`] or
+    /// [`check_structure`] refuses.
     fn check_found(&self) -> Result<(), OpError> {
         for anomaly in &self.anomalies {
             check_text(ANOMALY_CATEGORY, &anomaly.category, Form::Bare)?;
@@ -122,6 +139,8 @@ impl KeptSystem {
             check_ring(radius, INNER_RADIUS)?;
         }
         self.habitats.iter().try_for_each(check_habitat)?;
+        self.sections.iter().try_for_each(check_section)?;
+        check_variables(&self.variables)?;
         self.megastructures.iter().try_for_each(check_structure)?;
         let places = (self.anomalies.iter().map(|anomaly| anomaly.body))
             .chain(self.dig_sites.iter().map(|site| site.body))

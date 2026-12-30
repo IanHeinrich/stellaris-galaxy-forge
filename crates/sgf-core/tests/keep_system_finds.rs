@@ -54,6 +54,7 @@ fn what_is_found_in_a_system_is_kept_with_it() {
     let flags = LayoutFlags {
         star: vec!["layout_star".to_owned(), "unset_star".to_owned()],
         planet: vec!["layout_moon".to_owned()],
+        ..LayoutFlags::default()
     };
     let again = session
         .save("errors.doing.keep_system")

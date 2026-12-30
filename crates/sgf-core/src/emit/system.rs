@@ -10,8 +10,8 @@ use crate::keys;
 use crate::ops::NewModifier;
 use crate::projections::name::NameTemplate;
 pub(crate) use planet::{
-    ANY_FLAG, ENTITY_NAME_FLAG, FIXED_NAME_FLAG, MOON_FLAG, PREVENT_ANOMALY_FLAG, RING_FLAG,
-    SURVEYED_FLAG,
+    ANY_FLAG, ENTITY_NAME_FLAG, FIXED_NAME_FLAG, MEGASTRUCTURE_ICON_FLAG, MOON_FLAG,
+    PREVENT_ANOMALY_FLAG, RING_FLAG, SURVEYED_FLAG,
 };
 pub use planet::{Orbiting, PlanetEntry, SpawnedEntry, planet_entry, spawned_entry};
 

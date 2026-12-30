@@ -8,8 +8,6 @@ use crate::format::save::entity_in;
 use crate::format::save::read::table_rows::live;
 use crate::format::save::write::place::{self, Place, insert_key};
 use crate::keys;
-use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, OpError, Plan, ScriptVariable, VariableStep};
 use crate::overlay::Anchor;
 use crate::session::Session;
@@ -41,18 +39,6 @@ pub(crate) fn add_missing(edit: &mut Edit, variables: &[ScriptVariable]) -> Resu
     let fresh = |i: usize| coord(variables[i].value);
     let held = |_, held: &str| Some(held.to_owned());
     write(edit, &place::country::VARIABLES, &names, &[], fresh, held)
-}
-
-/// Refuse a variable with a name or a value a save cannot hold, and one listed twice.
-pub(crate) fn check(variables: &[ScriptVariable]) -> Result<(), OpError> {
-    for variable in variables {
-        check_text("errors.what.variable", &variable.name, Form::Bare)?;
-        if !variable.value.is_finite() {
-            return Err(OpError::NotFinite);
-        }
-    }
-    let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
-    listed_once("errors.what.variable", &names, |name| (*name).to_owned())
 }
 
 /// Raise each of `steps`: a held one to its sum, a new one written as the step.

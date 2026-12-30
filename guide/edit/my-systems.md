@@ -30,19 +30,24 @@ keeps:
   new hyperlanes lead to.
 - its habitats, unowned and without their colonies. Their orbitals are
   megastructures, so they come when the others do.
+- its ring world, unowned and without its colonies, each section built,
+  damaged, ruined or still a frame. Ruins and frames are megastructures,
+  so they come when the others do.
 - its [orbit lines](../system/planet-pages.md#show-an-orbit-line) and
   [inner radius](../reference/glossary.md#inner-radius), made larger if its
   planets reach past it
-- the flags its initializer lists for the star and sets on its planets,
-  when the app has your Stellaris folder. An empire's start keeps none.
+- the flags its initializer lists for the star and sets on its planets, and
+  those its ring world set, when the app has your Stellaris folder. An
+  empire's start keeps only its ring world's.
 
 These stay behind:
 
 - colonies, and the empire it belonged to
 - starbases, stations and fleets
-- ring worlds, Quantum Catapults, and other megastructures the app can't
-  add, with what they did to the planets
+- Quantum Catapults and other megastructures the app can't add, with what
+  they did to the planets
 - habitats around something that stays behind
+- whatever orbits or was found on a ring world section
 - the flags that events set on its planets and stars
 - orbit lines around something that stays behind
 
@@ -64,9 +69,10 @@ next number.
 
 The planets get new numbers in order, so a gap left by a deleted planet
 closes. Asteroids take new names. A habitat keeps the name its colony
-had. One that never had a colony is named after the new system. No
-empire owns it. Its archaeological sites start from the first chapter.
-With symmetry on, the system is still added only once.
+had, and so does a ring world section. A habitat that never had a colony
+is named after the new system. No empire owns any of it. Its
+archaeological sites start from the first chapter. With symmetry on, the
+system is still added only once.
 
 ## Rename or delete a saved system
 

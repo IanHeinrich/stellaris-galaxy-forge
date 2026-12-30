@@ -9,6 +9,7 @@ pub(crate) mod construction_deposits;
 pub(crate) mod delete_megastructure;
 pub(crate) mod delete_ring_world;
 pub(crate) mod dismantle;
+pub(crate) mod kept_section;
 pub(crate) mod megastructure_links;
 pub(crate) mod move_megastructure;
 pub(crate) mod remove_megastructure;

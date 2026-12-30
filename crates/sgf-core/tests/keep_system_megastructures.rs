@@ -4,10 +4,10 @@
 use std::sync::{LazyLock, Mutex, MutexGuard};
 
 use sgf_core::ops::{
-    BodyKind, BodyMarks, LaneEnd, NewBypass, NewMegastructure, NewMegastructurePlace, Op,
-    PrimaryName, SpecBody, SpecMegastructure, SpecMegastructurePlace, TimedModifier,
+    BodyKind, BodyMarks, BodyName, LaneEnd, NewBypass, NewMegastructure, NewMegastructurePlace, Op,
+    PrimaryName, RowName, SpecBody, SpecMegastructure, SpecMegastructurePlace, TimedModifier,
 };
-use sgf_core::projections::name::NameTemplate;
+use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::saved_system::{KeptSystem, LeftKind, SavedSystem};
 use sgf_core::session::Session;
 
@@ -216,8 +216,6 @@ fn a_megastructure_the_copy_cannot_have_is_counted() {
         held.sort_unstable();
         (held.join(" "), left(&kept, LeftKind::Megastructure))
     };
-    // A section of a ring world.
-    assert_eq!(counted(&session, 474).1, 1);
     let bare = keep(&session, 296);
     assert_eq!(bare.system.megastructures, []);
     assert_eq!(left(&bare, LeftKind::Megastructure), 4);
@@ -267,8 +265,8 @@ fn a_gateway_of_a_mods_own_type_stays_behind() {
     assert_eq!(left(&kept, LeftKind::Megastructure), 0);
 }
 
-/// A row beside its body keeps its own point, one with a name stays behind, and star flags are kept
-/// for the types that come.
+/// A row beside its body keeps its own point, one named after nothing the copy has stays behind,
+/// one with a name of its own keeps it, and star flags are kept for the types that come.
 #[test]
 fn a_row_keeps_its_own_point_and_the_flags_its_type_sets() {
     let mut session = open_4_5();
@@ -310,17 +308,30 @@ fn a_row_keeps_its_own_point_and_the_flags_its_type_sets() {
     assert_eq!(kept.system.flags, ["fx_built"]);
     assert_eq!(left(&kept, LeftKind::Megastructure), 1);
 
-    let spec = NewMegastructure {
-        kind: "fx_kind".to_owned(),
-        name: Some(NameTemplate::plain("fx_name")),
-        ..NewMegastructure::default()
+    let mut named = |name: NameTemplate| {
+        let spec = NewMegastructure {
+            kind: "fx_kind".to_owned(),
+            name: Some(name),
+            ..NewMegastructure::default()
+        };
+        session
+            .apply(Op::AddMegastructure { system: id, spec })
+            .expect("a named row");
+        keep_with(&session, id, &types)
     };
-    session
-        .apply(Op::AddMegastructure { system: id, spec })
-        .expect("a named row");
-    let again = keep_with(&session, id, &types);
+    let mut elsewhere = NameTemplate::plain("fx_format");
+    elsewhere.variables.push(NameVariable {
+        name: "fx_of".to_owned(),
+        value: NameTemplate::plain("fx_elsewhere"),
+    });
+    let again = named(elsewhere);
     assert_eq!(again.system, kept.system);
     assert_eq!(left(&again, LeftKind::Megastructure), 2);
+    let again = named(NameTemplate::plain("fx_name"));
+    assert_eq!(left(&again, LeftKind::Megastructure), 2);
+    let own = &again.system.megastructures[1].name;
+    let key = BodyName::Fixed("fx_name".to_owned());
+    assert_eq!(own, &Some(RowName::Own(key)));
 }
 
 /// A file may put on a planet what the game builds round a star, and says nothing of that.

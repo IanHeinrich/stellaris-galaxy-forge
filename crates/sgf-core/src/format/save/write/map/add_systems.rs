@@ -22,7 +22,7 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text, counted, labelled, listed, systems as counted_systems};
 use crate::ops::{
     ConstructionModifier, EventTargetOf, LaneEnd, LanePair, MegastructureConstruction,
-    ModifierHost, NewMegastructure, NewMegastructurePlace, Op, OpError, SpecBody,
+    ModifierHost, NewMegastructure, NewMegastructurePlace, Op, OpError, RowName, SpecBody,
 };
 use crate::session::Session;
 use crate::views::details::OrbitLine;
@@ -92,7 +92,7 @@ pub(crate) fn add_op(
         .filter(|_| extras)
         .filter_map(|(add, system)| {
             let radius = add.extras.inner_radius?;
-            takes_inner_radius(s, &add.spec, &add.extras.habitats, radius)
+            takes_inner_radius(s, &add.spec, &add.extras, radius)
                 .then_some(Op::SetInnerRadius { system, radius })
         })
         .collect();
@@ -281,9 +281,15 @@ fn new_row<'r>(
             timed: timed.clone(),
         })
         .collect();
+    let (name, built_name) = match &row.name {
+        Some(RowName::Own(name)) => (Some(name.written()), None),
+        Some(RowName::Built(name)) => (None, Some(name.clone())),
+        None => (None, None),
+    };
     Ok(NewMegastructure {
         kind: row.kind.clone(),
-        built_name: row.name.clone(),
+        name,
+        built_name,
         at,
         culture: row.culture.clone(),
         bypass: row.bypass.clone(),
@@ -297,8 +303,9 @@ fn new_row<'r>(
 
 /// What the add says in the undo list: "Added Seddom #601 with 1 anomaly and 1 lane", or
 /// "Added 3 systems with 2 anomalies" for several, naming the anomalies, dig sites,
-/// habitats, megastructures and ring worlds `planted` writes and counting the `lanes`. A lone
-/// system with none of those extras says what its add says, its lanes counted.
+/// habitats, megastructures and ring worlds `planted` writes and counting the `lanes`. The rows of
+/// a system's ring world count as that one ring world. A lone system with none of those extras says
+/// what its add says, its lanes counted.
 fn describe(
     s: &Session,
     first: u32,
@@ -310,14 +317,27 @@ fn describe(
     let anomalies = count(|op| matches!(op, Op::AddAnomaly { .. }));
     let sites = count(|op| matches!(op, Op::AddDigSite { .. }));
     let habitats = count(|op| matches!(op, Op::AddHabitat { .. }));
-    let rows = count(|op| matches!(op, Op::AddMegastructure { .. }));
-    let rings = count(|op| matches!(op, Op::AddRingWorld { .. }));
+    let types = s.ring_world_types();
+    let mut ringed: BTreeSet<u32> = BTreeSet::new();
+    let mut rows = 0;
+    for op in planted {
+        match op {
+            Op::AddMegastructure { system, spec } if types.is_ring_row(&spec.kind) => {
+                ringed.insert(*system);
+            }
+            Op::AddMegastructure { .. } => rows += 1,
+            Op::AddRingWorld { system, .. } => {
+                ringed.insert(*system);
+            }
+            _ => {}
+        }
+    }
     let mut parts = counted(&[
         (anomalies, "counts.anomaly"),
         (sites, "counts.dig_site"),
         (habitats, "counts.habitat"),
         (rows, "counts.megastructure"),
-        (rings, "counts.ring_world"),
+        (ringed.len(), "counts.ring_world"),
     ]);
     if let [one] = systems
         && parts.is_empty()

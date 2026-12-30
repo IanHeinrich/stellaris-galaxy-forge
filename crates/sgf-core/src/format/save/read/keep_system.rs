@@ -12,6 +12,7 @@ use crate::format::save::galaxy::starbases::station_fleet;
 use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::body_specs::{body_name, spec_of};
 use crate::format::save::read::keep_megastructures::{Structures, modifiers_left, structures};
+use crate::format::save::read::keep_sections::kept_variables;
 use crate::format::save::read::planet_entry::{is_habitat, refused_on};
 use crate::format::save::read_spec::{belts, bodies, written_angle};
 use crate::format::save::ring_world::is_segment;
@@ -28,7 +29,7 @@ use crate::message::Message;
 use crate::ops::rules::bodies::check_deposit_kind;
 use crate::ops::rules::{Form, check_text, named};
 use crate::ops::{
-    BodyMarks, BodyName, BodyNaming, GivenName, MegastructureDismantle, OpError, Subject,
+    BodyMarks, BodyName, BodyNaming, GivenName, MegastructureDismantle, OpError, RingMarks, Subject,
 };
 use crate::projections::geometry::{Body, STORED_ORBIT_SLACK, find, normalised, point};
 use crate::projections::name::NameTemplate;
@@ -66,10 +67,19 @@ pub(crate) fn keep(
         primary,
         kept: Vec::new(),
     };
-    let (star, planets) = reader.read()?;
+    let (mut star, planets) = reader.read()?;
     let star_name = primary_name(s, primary, &name)?;
     let habitats = reader.habitats(&star, &planets)?;
+    let sections = reader.sections()?;
     let structures = reader.structures((&node, src), system, &star, &planets, carried)?;
+    let ringed = |kind: &str| s.ring_world_types().is_ring_row(kind);
+    let ring = match sections.is_empty() && !structures.kept.iter().any(|row| ringed(&row.kind)) {
+        true => &RingMarks::default(),
+        false => &flags.ring,
+    };
+    let (star_node, star_src) = planet_entity(&s.doc, primary)?;
+    let star_flags = [&flags.planet[..], &ring.star_flags].concat();
+    star.flags = kept_flags(&star_node, star_src, &star_flags);
     let mut left = standing(s, system)?;
     left.extend([
         (LeftKind::Megastructure, structures.left),
@@ -95,12 +105,18 @@ pub(crate) fn keep(
         belts: (belts.filter(|belt| check_belt(belt).is_ok()))
             .take(MAX_BELTS)
             .collect(),
-        flags: kept_flags(&node, src, &[&flags.star[..], &structures.flags].concat()),
+        flags: kept_flags(
+            &node,
+            src,
+            &[&flags.star[..], &structures.flags, &ring.system_flags].concat(),
+        ),
+        variables: kept_variables(&node, src, &ring.system_variables),
         anomalies: found.anomalies,
         dig_sites: found.dig_sites,
         orbit_lines: found.orbit_lines,
         inner_radius: found.inner_radius,
         habitats,
+        sections,
         megastructures: structures.kept,
     };
     kept.check()?;
@@ -157,7 +173,7 @@ fn primary_name(s: &Session, primary: u32, system: &NameTemplate) -> Result<Prim
 
 /// `name` as the add can write it, with apostrophes for its quotation marks when it has some;
 /// `None` when it can't be written so either.
-fn writable(name: BodyName) -> Option<BodyName> {
+pub(super) fn writable(name: BodyName) -> Option<BodyName> {
     let fits = |name: &BodyName| check_kept_name(name.text()).is_ok();
     if fits(&name) {
         return Some(name);
@@ -179,7 +195,7 @@ fn star_letter(node: &Node, src: &[u8]) -> Option<StarLetter> {
     }
 }
 
-fn flags(node: &Node, src: &[u8]) -> u32 {
+pub(super) fn flags(node: &Node, src: &[u8]) -> u32 {
     read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0)
 }
 
@@ -220,10 +236,11 @@ struct Found {
 pub(super) struct Reader<'s> {
     pub(super) s: &'s Session,
     gone: &'s MegastructureDismantle,
-    flags: &'s LayoutFlags,
+    pub(super) flags: &'s LayoutFlags,
     pub(super) frame: Vec<Body>,
     primary: u32,
-    /// The bodies read so far, each before what orbits it, then the habitats.
+    /// The bodies read so far, each before what orbits it, then the habitats and the
+    /// sections of a ring world.
     pub(super) kept: Vec<u32>,
 }
 
@@ -338,7 +355,7 @@ impl Reader<'_> {
     }
 
     /// Where the copy has body `id` of the save, `places` being its bodies; `None` for one left
-    /// behind, and for a habitat.
+    /// behind, and for a habitat or a section of a ring world.
     pub(super) fn place<'b>(
         &self,
         places: &[(SpecBody, &'b BodySpec)],
