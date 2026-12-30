@@ -132,6 +132,19 @@
   padding-top: 4px;
 }
 
+.belt-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.belt-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
 .context-submenu {
   position: relative;
   display: flex;
@@ -342,6 +355,14 @@
 
 .add-name {
   overflow-wrap: anywhere;
+}
+
+.add-place {
+  flex: none;
+  max-width: 35%;
+  margin-left: auto;
+  font-size: var(--text-hint);
+  text-align: right;
 }
 
 .add-category,

@@ -11,7 +11,15 @@ import {
 import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { mockedIpc } from "../../test/ipc";
 import { inSystem } from "../../test/session";
-import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
+import {
+  megastructureSummary,
+  megastructureTypeView,
+  orbitClasses,
+  orbitSystem,
+  systemDetails,
+} from "../../test/builders";
+import { offeredAt, spotKey } from "../../lib/megastructures/megastructureSpots";
+import { useMapPlacementStore } from "../pickers/mapPlacementStore";
 import { openFixtureSave, openFixtureScenario, sessionError } from "../editorFixture";
 import { SCENARIO_STAR_BODY } from "../../generated/constants";
 import { useFileSessionStore } from "../fileSessionStore";
@@ -502,5 +510,84 @@ describe("adding a ruin to a scenario system", () => {
     const top = useInspectorStore.getState().stack.at(-1);
     expect(top?.ref).toEqual({ kind: "megastructure", id: RUIN });
     expect(top?.label).toBe("Ruined Dyson Sphere");
+  });
+});
+
+describe("adding a megastructure from a system's page", () => {
+  const STAR = 1;
+  const EARTH = 2;
+
+  beforeEach(async () => {
+    inSystem(
+      systemDetails({
+        id: SYSTEM,
+        inner_radius: 300,
+        planets: orbitSystem({ id: SYSTEM }).planets.filter(({ id }) => id <= EARTH),
+      }),
+    );
+    useGameDataStore.setState({ planetClasses: orbitClasses() });
+    // A relay goes in space only, a nexus around Earth only, and the seal on any body.
+    mockedIpc.getMegastructureFits.mockImplementation(async (_system, spot) => {
+      const kinds =
+        spot.kind === "space"
+          ? ["hyper_relay"]
+          : spot.body === EARTH
+            ? ["think_tank_3", "shroud_seal"]
+            : ["shroud_seal"];
+      return fitsFor(spot).filter(({ kind }) => kinds.includes(kind));
+    });
+    adds().open(SYSTEM, null);
+    await adds().loadFits(0);
+  });
+
+  it("reads what goes around each body and in empty space", () => {
+    expect(adds().places?.map(({ spot }) => spotKey(spot))).toEqual(["body:1", "body:2", "space"]);
+    expect([...offeredAt(adds().places!, null).keys()].sort()).toEqual([
+      "hyper_relay",
+      "shroud_seal",
+      "think_tank_3",
+    ]);
+  });
+
+  it("adds at once around the body chosen, or the first that takes it", async () => {
+    adds().choose(`body:${EARTH}`);
+    expect(await adds().add("shroud_seal")).toBe(true);
+    adds().open(SYSTEM, null);
+    await adds().loadFits(0);
+    await adds().add("shroud_seal");
+    adds().open(SYSTEM, null);
+    await adds().loadFits(0);
+    // The star is chosen, which takes no nexus.
+    adds().choose(`body:${STAR}`);
+    await adds().add("think_tank_3");
+    expect(mockedIpc.addMegastructure.mock.calls.map(([, kind, place]) => [kind, place])).toEqual([
+      ["shroud_seal", { place: "body", body: EARTH }],
+      ["shroud_seal", { place: "body", body: STAR }],
+      ["think_tank_3", { place: "body", body: EARTH }],
+    ]);
+    expect(useMapPlacementStore.getState().waiting).toBeNull();
+  });
+
+  it("closes for empty space and adds where the click is, as the shell places it there", async () => {
+    expect(await adds().add("hyper_relay")).toBe(true);
+    expect(adds().prompt).toBeNull();
+    expect(mockedIpc.addMegastructure).not.toHaveBeenCalled();
+    expect(await useMapPlacementStore.getState().placeAt(-60, 80)).toBe(true);
+    expect(mockedIpc.getMegastructureFits.mock.lastCall).toEqual([
+      SYSTEM,
+      { kind: "space", x: -60, y: 80 },
+    ]);
+    expect(mockedIpc.addMegastructure.mock.calls.map(([, , place]) => place)).toEqual([RELAYED]);
+    expect(useInspectorStore.getState().stack.at(-1)?.ref).toEqual({
+      kind: "megastructure",
+      id: 16,
+    });
+  });
+
+  it("adds nothing when what waits is dropped", async () => {
+    await adds().add("hyper_relay");
+    expect(useMapPlacementStore.getState().drop()).toBe(true);
+    expect(await useMapPlacementStore.getState().placeAt(-60, 80)).toBe(false);
+    expect(mockedIpc.addMegastructure).not.toHaveBeenCalled();
   });
 });

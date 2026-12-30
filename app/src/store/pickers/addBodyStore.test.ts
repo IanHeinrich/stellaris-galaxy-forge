@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { BodyAsk } from "../../api/bodies";
 import type { BodyClassPick } from "../../generated/BodyClassPick";
 import type { PlacedBody } from "../../generated/PlacedBody";
+import { polar } from "../../lib/details/orbits";
 import { ready, WAITING } from "../../lib/read";
 import {
   detail,
@@ -22,6 +23,7 @@ import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 import { useSceneStore } from "../sceneStore";
 import { shownNow, shownPlanet, useAddBodyStore } from "./addBodyStore";
+import { useMapPlacementStore } from "./mapPlacementStore";
 import { REST_MS } from "./restedRoll";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
@@ -31,6 +33,12 @@ const PLANET = 2;
 const DESERT: BodyClassPick = { key: "pc_desert", name: "Desert", min_size: 12, max_size: 25 };
 const BARREN: BodyClassPick = { key: "pc_barren", name: "Barren", min_size: 5, max_size: 15 };
 const window = () => useAddBodyStore.getState();
+const placement = () => useMapPlacementStore.getState();
+/** A click in the system's view on the orbit `radius`, at `angle`. */
+const clickAt = (radius: number, angle: number) => {
+  const { x, y } = polar(0, 0, radius, angle);
+  return placement().placeAt(x, y);
+};
 const rest = () => vi.advanceTimersByTimeAsync(REST_MS);
 const settled = () => vi.advanceTimersByTimeAsync(0);
 const lastAsk = () => mockedIpc.showNewBody.mock.lastCall?.[0];
@@ -266,15 +274,12 @@ it("closes on a planet with no place, and places the one shown on the orbit clic
   expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: 0 });
   expect(mockedIpc.addBody).not.toHaveBeenCalled();
 
-  const placing = [
-    { radius: 88, angle: 45 },
-    { radius: 90, angle: 50 },
-  ].map(window().placeAt);
+  const placing = [clickAt(88, 45), clickAt(90, 50)];
   expect(await Promise.all(placing)).toEqual([true, false]);
   // Its class was drawn on another orbit, so the one shown is asked for by name.
   const clicked = { ...shown, class: "pc_barren", size: 7, radius: 88, angle: 45 };
   expect(mockedIpc.addBody.mock.calls).toEqual([[clicked]]);
-  expect(window().waiting).toBeNull();
+  expect(placement().waiting).toBeNull();
   expect(window().recent).toEqual([]);
 });
 
@@ -284,32 +289,32 @@ it("waits on where the click was refused, and drops the planet on Escape or in a
     window().highlight("pc_desert");
     await rest();
     await window().place();
-    expect(window().waiting?.ask.class).toBe("pc_desert");
+    expect(placement().waiting?.name()).toBe("Desert World");
   };
   await wait();
-  expect(await window().placeAt({ radius: 0, angle: 0 })).toBe(false);
-  expect(window().centreClicked).toBe(true);
+  expect(await clickAt(0, 0)).toBe(false);
+  expect(placement().centreClicked).toBe(true);
   expect(sessionError()).toBeNull();
   expect(mockedIpc.addBody).not.toHaveBeenCalled();
   mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("no room") });
-  expect(await window().placeAt({ radius: 80, angle: 45 })).toBe(false);
-  expect(window().centreClicked).toBe(false);
+  expect(await clickAt(80, 45)).toBe(false);
+  expect(placement().centreClicked).toBe(false);
   expect(sessionError()).toBe("no room");
-  expect(await window().placeAt({ radius: 90, angle: 45 })).toBe(true);
+  expect(await clickAt(90, 45)).toBe(true);
   expect(mockedIpc.addBody.mock.lastCall?.[0]).toMatchObject({ class: "pc_desert", size: null });
   expect(window().recent).toEqual(["pc_desert"]);
 
   await wait();
-  await window().placeAt({ radius: 0, angle: 0 });
-  expect(window().dropWaiting()).toBe(true);
-  expect(window().centreClicked).toBe(false);
-  expect(window().dropWaiting()).toBe(false);
-  expect(await window().placeAt({ radius: 88, angle: 45 })).toBe(false);
+  await clickAt(0, 0);
+  expect(placement().drop()).toBe(true);
+  expect(placement().centreClicked).toBe(false);
+  expect(placement().drop()).toBe(false);
+  expect(await clickAt(88, 45)).toBe(false);
 
   await wait();
   useSceneStore.getState().exitScene();
-  window().noteScene();
-  expect(window().waiting).toBeNull();
+  placement().noteScene();
+  expect(placement().waiting).toBeNull();
   expect(mockedIpc.addBody).toHaveBeenCalledTimes(2);
 });
 

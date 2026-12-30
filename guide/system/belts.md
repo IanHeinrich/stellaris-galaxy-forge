@@ -1,7 +1,7 @@
 ---
 title: Asteroid belts and the inner radius
 description: Add, remove and resize a system's asteroid belts, change their kind, and move the inner radius.
-aliases: [asteroid belt, belt, rubble, inner radius, hyperlane exit, system edge]
+aliases: [asteroid belt, belt, add belt, icy belt, rubble, inner radius, hyperlane exit, system edge]
 ---
 # Asteroid belts and the inner radius <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -20,14 +20,23 @@ because the kinds come from your install.
 
 ![The Belts section of a system's page, with the inner radius and each belt's kind and radius](../images/system/belts-section.png)
 
+## Add a belt
+
+In a Stellaris 4.x save, click "+ Add belt…" under the belts on the
+system's page and pick a kind. The [system view](system-view.md) opens and
+the belt follows the pointer, with its radius beside it. Click where it
+goes, or press <kbd>Esc</kbd> to cancel. Without the game data there are no
+kinds to pick, and the new belt takes the kind of the system's first belt.
+
+In the system view, you can also right-click empty space at the distance
+you want from the star, select Add belt here and pick a kind.
+
 ## Change belts in the system view
 
-In the [system view](system-view.md), hover over a belt or the inner
+In the system view, hover over a belt or the inner
 radius to show its six small ring handles. Drag any handle to change the
 radius. To remove a belt, right-click one of its handles and select
-Remove belt. Its asteroids stay where they are. To add a belt,
-right-click empty space at the distance you want from the star and
-select Add belt here.
+Remove belt. Its asteroids stay where they are.
 
 ## Belts in a scenario <Badge type="info" text="Scenario" />
 

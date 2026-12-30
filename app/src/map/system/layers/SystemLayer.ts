@@ -11,6 +11,11 @@ export interface PasteGhost {
   readonly disc: number;
 }
 
+/** Where a click would put what waits for one: a point, or a belt's circle about the centre. */
+export type PlaceMark =
+  | { readonly kind: "point"; readonly x: number; readonly y: number }
+  | { readonly kind: "belt"; readonly radius: number };
+
 /**
  * What the scene marks: what is under the pointer, the body or wormhole selected, the lane
  * clicked, the body a panel's link names while the pointer is on the link, and the planets being
@@ -30,6 +35,8 @@ export interface SceneHighlight {
   readonly cutBodies: readonly number[];
   /** Where a lone cut planet would land, while the menu that pastes it here is open. */
   readonly pasteGhost: PasteGhost | null;
+  /** Where a click would put what waits for one, under the pointer. */
+  readonly placeMark: PlaceMark | null;
 }
 
 export const NO_HIGHLIGHT: SceneHighlight = Object.freeze({
@@ -41,6 +48,7 @@ export const NO_HIGHLIGHT: SceneHighlight = Object.freeze({
   selectedBodies: [],
   cutBodies: [],
   pasteGhost: null,
+  placeMark: null,
 });
 
 /** One drawn aspect of the system scene, derived from the `SystemContext` it is rebuilt with. */

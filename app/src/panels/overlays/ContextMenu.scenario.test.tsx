@@ -171,7 +171,10 @@ describe("a scenario's system view menus", () => {
       <SceneSpaceMenu target={space} frame={{}} />,
       t(ADD_AMBIENT_OBJECT_HERE_LABEL),
     ).props.onClick();
-    expect(useAmbientObjectAddStore.getState().prompt).toEqual({ system: 0, x: 90, y: -120 });
+    expect(useAmbientObjectAddStore.getState().prompt).toEqual({
+      system: 0,
+      at: { x: 90, y: -120 },
+    });
 
     useFileSessionStore.setState({
       capabilities: { ...SCENARIO_CAPABILITIES, ambient_objects: false },

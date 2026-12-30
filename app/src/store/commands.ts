@@ -28,7 +28,7 @@ import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useAddBodyStore } from "./pickers/addBodyStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
 import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { refKey, useInspectorStore, type Entry } from "./inspectorStore";
 import { useLayoutStore } from "./app/layoutStore";
@@ -328,7 +328,7 @@ function escape(inInput: boolean): void {
     return;
   } else if (useToolStore.getState().tool !== "select") {
     useToolStore.getState().setTool("select");
-  } else if (useAddBodyStore.getState().dropWaiting()) {
+  } else if (useMapPlacementStore.getState().drop()) {
     return;
   } else if (usePlanetMoveStore.getState().clearClipboard()) {
     return;

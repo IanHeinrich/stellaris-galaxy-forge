@@ -6,7 +6,9 @@ vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../../../store/bindStores";
 import { name, planetPage } from "../../../../../store/fixture";
-import { details, land, open, planet, resetStores } from "../../../inspectorFixture";
+import { useAddBodyStore } from "../../../../../store/pickers/addBodyStore";
+import { drawnBy, drawnButton } from "../../../../../test/drawn";
+import { details, land, open, planet, resetStores, SYSTEM } from "../../../inspectorFixture";
 import { WORLD, armStarClasses, landPage, render } from "../bodyPageFixture";
 
 bindStores();
@@ -70,5 +72,27 @@ describe("a planet's moons", () => {
     expect(html).toContain("Barren World");
     expect(html).toContain("Nekkar VIII b");
     expect(html.indexOf("About")).toBeLessThan(html.indexOf("Moons · 2"));
+  });
+
+  it("has a button that adds one where a body can have moons, and no section where it can't", async () => {
+    armStarClasses();
+    await open("save");
+    await land(
+      details({
+        planets: [
+          planet(WORLD, "Nekkar_VIII", { class: "pc_gas_giant" }),
+          planet(745, "Nekkar_VIII_a", { class: "pc_frozen", moon: true, parent: WORLD }),
+          planet(746, "Nekkar_IX", { class: "pc_frozen" }),
+        ],
+      }),
+    );
+    await landPage(planetPage({ id: 746, class: "pc_frozen" }));
+    const html = drawnBy(() => render(746));
+    expect(html).toMatch(/Moons · 0.*>None\.<.*>\+ Add moon…<\/button>/);
+    drawnButton("+ Add moon…").onClick();
+    expect(useAddBodyStore.getState()).toMatchObject({ system: SYSTEM, around: 746 });
+
+    await landPage(planetPage({ id: 745, class: "pc_frozen", parent: WORLD }));
+    expect(render(745)).not.toContain("Moons");
   });
 });

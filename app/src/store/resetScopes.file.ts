@@ -26,6 +26,7 @@ import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
 import { useAddBodyStore } from "./pickers/addBodyStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
 import type { PickerState } from "./pickers/pickerSlice";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useSaveSystemStore } from "./pickers/saveSystemStore";
@@ -79,6 +80,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useGeneratorStore.getState().clearPicks(),
   () => usePlanetLookStore.getState().close(),
   () => useAddBodyStore.getState().close(),
+  () => void useMapPlacementStore.getState().drop(),
   () => useEmpireLookStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useSaveSystemStore.getState().cancel(),

@@ -30,7 +30,7 @@ import { useSystemGeometry } from "../../store/galaxy/systemGeometry";
 import { useToolStore } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
 import { useGivenNames } from "../useBodyName";
-import { useClipboard, useWaitingName, type Clipboard } from "../useCut";
+import { useClipboard, useWaiting, type Clipboard } from "../useCut";
 import { GameDataPanel } from "./GameDataPanel";
 
 const DOCUMENT_KIND: Record<DocumentKind, MessageKey> = {
@@ -304,7 +304,7 @@ function SceneHint({ system }: { system: number }) {
   const given = useGivenNames(details);
   const sceneHint = useMapChromeStore((s) => s.sceneHint);
   const { layout, editing } = useSystemGeometry(system);
-  const waiting = useWaitingName();
+  const waiting = useWaiting();
   const clipboard = useClipboard();
   const selected = useSceneStore((s) =>
     s.bodySelection !== null && s.bodySelection.system === system ? s.bodySelection.ids.length : 0,
@@ -313,7 +313,7 @@ function SceneHint({ system }: { system: number }) {
   if (sceneHint !== null) return <span className="muted">{sceneHint}</span>;
   if (waiting !== null) {
     const key = shortcutLabel("clearSelection");
-    return <span className="muted">{t("chrome.cut_bar.place_line", { what: waiting, key })}</span>;
+    return <span className="muted">{t(waiting.line, { what: waiting.what, key })}</span>;
   }
   if (clipboard !== null) return <ClipboardHint clipboard={clipboard} />;
   if (selected > 1) {

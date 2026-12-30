@@ -2,13 +2,14 @@ import { documentCapabilities, supports } from "../../lib/capabilities";
 import { shownBodyName } from "../../lib/details/labels";
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
+import { t } from "../../lib/i18n";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
-import { placementAt } from "../../lib/planetMove";
+import { orbitText, placementAt } from "../../lib/planetMove";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { noteScenePointer, planetsCanMove } from "../../store/bodies/planetMoveStore";
-import { useAddBodyStore } from "../../store/pickers/addBodyStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
 import type { InputKind } from "../interaction/MapIntent";
@@ -18,6 +19,7 @@ import { OwnedTooltip } from "../ownedTooltip";
 import type { DragStep, HandleRef } from "./drag";
 import type { SystemContext } from "./context";
 import { handleOwnerAt, pickTarget, sameTarget, type SceneTarget } from "./picking";
+import type { PlaceMark } from "./layers/SystemLayer";
 import { STRUCTURE_KINDS } from "./structures/kinds";
 import { structureIn, type StructureKind } from "./structures/structure";
 import { SystemGestureModel, type SystemInput, type SystemIntent } from "./SystemGestureModel";
@@ -32,8 +34,8 @@ function hasPage(ctx: SystemContext, kind: StructureKind, id: number): boolean {
   return supports(documentCapabilities(useFileSessionStore.getState()), needs);
 }
 
-/** Whether a planet picked in its window waits for a click to say where it goes. */
-const placing = () => useAddBodyStore.getState().waiting !== null;
+/** Whether something picked waits for a click to say where it goes. */
+const placing = () => useMapPlacementStore.getState().waiting !== null;
 
 /** What the scene's pointer controller reads from the scene and asks of it. */
 export interface InteractionScene {
@@ -53,6 +55,10 @@ export interface InteractionScene {
   preview(step: DragStep | null): void;
   /** Sends the drag's intent, and keeps its preview until the edit lands. */
   commit(intent: GeometryIntent): void;
+  /** Marks where a click would put what waits for one, or takes the mark down. */
+  aim(mark: PlaceMark | null, belt?: GeometryIntent): void;
+  /** Keeps what is shown until the edit `sent` lands, or drops it once refused. */
+  hold(sent: Promise<boolean>): void;
   /** Whether a released drag's preview is still up, waiting for its edit to land. */
   holding(): boolean;
 }
@@ -87,6 +93,8 @@ export class SystemInteraction {
   private readonly keyListeners: Array<() => void> = [];
   /** Whether the last press held Shift or Ctrl, which makes a click on a body toggle it. */
   private pressToggles = false;
+  /** Whether the scene marks where a click would put what waits for one. */
+  private aiming = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -94,13 +102,17 @@ export class SystemInteraction {
     private readonly scene: InteractionScene,
   ) {
     this.intent = {
-      hover: (target, sx, sy) => this.hover(target, sx, sy),
+      hover: (target, sx, sy) => {
+        if (placing()) this.aim(sx, sy);
+        else this.hover(target, sx, sy);
+      },
       selectLane: (neighbour) => this.scene.selectLane(neighbour),
       enterSystem: (id) => {
         if (canEnterSystem()) useSceneStore.getState().enterSystem(id);
       },
       contextMenu: (target, x, y) => {
         this.lastMove = null;
+        this.stopAiming();
         this.hover(null, x, y);
         if (target.kind === "body" && !this.selected(target.id)) {
           this.selectAlone(target.system, target.id);
@@ -114,7 +126,7 @@ export class SystemInteraction {
         useSceneStore.getState().clearBodies();
         useInspectorStore.getState().popTo(0);
       },
-      place: (wx, wy) => void useAddBodyStore.getState().placeAt(placementAt(wx, wy)),
+      place: (wx, wy) => this.scene.hold(useMapPlacementStore.getState().placeAt(wx, wy)),
       frame: () => this.scene.frame(),
       preview: (step) => this.preview(step),
       commit: (intent) => {
@@ -165,8 +177,43 @@ export class SystemInteraction {
 
   /** Takes down what follows the pointer: the hover, its tooltip and the handles near it. */
   private rest(): void {
+    this.stopAiming();
     this.hover(null, 0, 0);
     this.scene.revealHandles(null);
+  }
+
+  /** Something starts to wait for a click, or no longer does: the pointer shows which. */
+  placingChanged(): void {
+    if (placing()) this.hoverAgain();
+    else this.stopAiming();
+    this.pointer.showCursor();
+  }
+
+  /** Marks where a click at the screen point would put what waits for one, and reads it out there. */
+  private aim(sx: number, sy: number): void {
+    const { waiting } = useMapPlacementStore.getState();
+    if (waiting === null || this.scene.holding()) return;
+    this.hover(null, sx, sy);
+    const { x, y } = this.cam.screenToWorld(sx, sy, this.at);
+    const at = placementAt(x, y);
+    const { system, belt } = waiting;
+    this.aiming = true;
+    if (belt === null) {
+      this.scene.aim({ kind: "point", x, y });
+    } else {
+      const radius = Math.max(1, at.radius);
+      this.scene.aim({ kind: "belt", radius }, { kind: "addBelt", system, beltKind: belt, radius });
+    }
+    const title =
+      belt === null ? orbitText(at) : t("map.system.belt_radius", { radius: String(at.radius) });
+    this.readout.show({ title, lines: [], x: sx, y: sy });
+  }
+
+  private stopAiming(): void {
+    if (!this.aiming) return;
+    this.aiming = false;
+    this.readout.hide();
+    this.scene.aim(null);
   }
 
   /** Keeps a drag under the pointer when the camera moved without it. */

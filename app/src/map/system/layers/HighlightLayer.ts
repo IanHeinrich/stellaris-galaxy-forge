@@ -21,6 +21,7 @@ import { HOVER_GROW as WORMHOLE_HOVER_GROW } from "./WormholesLayer";
 import {
   NO_HIGHLIGHT,
   type PasteGhost,
+  type PlaceMark,
   type SceneHighlight,
   type SystemLayer,
 } from "./SystemLayer";
@@ -50,11 +51,15 @@ const CUT_ALPHA = 0.75;
 const CUT_DASHES = 12;
 /** Where a lone cut planet would be pasted: its orbit dashed, its disc faint as a drag ghost. */
 const PASTE_RING_ALPHA = 0.85;
+/** The cross at the pointer where a click would put something: its ring, and how far its arms reach. */
+const CROSS_RING_PX = 7;
+const CROSS_ARM_PX = 14;
 
 /**
  * The hover ring, the selection rings and the highlighted lane's arrow, and the selected body's
  * walk marks. The moons of a planet selected to move have a fainter ring, and cut bodies a dashed
- * outline. A lone cut planet's paste shows as a ghost. A change of highlight draws again only the
+ * outline. A lone cut planet's paste shows as a ghost, and a cross or a belt's dashed circle where a
+ * click would put what waits for one. A change of highlight draws again only the
  * marks it touches.
  */
 export class HighlightLayer implements SystemLayer {
@@ -64,6 +69,7 @@ export class HighlightLayer implements SystemLayer {
   readonly dragMarks = new Graphics();
   readonly cutRings = new Graphics();
   readonly pasteGhost = new Graphics();
+  readonly placeMark = new Graphics();
   readonly wormholeRing = new Graphics();
   private ctx: SystemContext = EMPTY_SYSTEM_CONTEXT;
   private ref: SceneHighlight = NO_HIGHLIGHT;
@@ -80,6 +86,7 @@ export class HighlightLayer implements SystemLayer {
     this.dragMarks.label = "drag";
     this.cutRings.label = "cut";
     this.pasteGhost.label = "paste-ghost";
+    this.placeMark.label = "place-mark";
     this.wormholeRing.label = "wormhole-ring";
     this.container.addChild(
       this.pasteGhost,
@@ -88,6 +95,7 @@ export class HighlightLayer implements SystemLayer {
       ...this.walk.parts,
       this.wormholeRing,
       this.g,
+      this.placeMark,
     );
   }
 
@@ -126,6 +134,7 @@ export class HighlightLayer implements SystemLayer {
       this.drawDrag(cam, this.ctx.drag);
     }
     if (changed("pasteGhost")) this.drawPasteGhost(cam, ref.pasteGhost);
+    if (changed("placeMark")) this.drawPlaceMark(cam, ref.placeMark);
     const cutMoved = changed("cutBodies");
     if (cutMoved) this.drawCut(cam);
     if (hoverMoved || cutMoved || changed("selectedBody", "selectedBodies", "lane")) {
@@ -273,6 +282,29 @@ export class HighlightLayer implements SystemLayer {
     g.circle(ghost.x, ghost.y, drawnDisc(ghost.disc, cam.scale, DISC_ONLY))
       .fill({ color: HOVER_COLOR, alpha: GHOST_ALPHA / 2 })
       .stroke({ color: ACCENT_COLOR, alpha: PASTE_RING_ALPHA, width });
+  }
+
+  /** The dashed circle of a belt, or the cross of anything else, that a click would put there. */
+  private drawPlaceMark(cam: Camera, mark: PlaceMark | null): void {
+    const g = this.placeMark.clear();
+    if (!mark) return;
+    const px = 1 / cam.scale;
+    if (mark.kind === "belt") {
+      dashedCircle(g, 0, 0, mark.radius, ringDashes(mark.radius, cam.scale));
+    } else {
+      const { x, y } = mark;
+      const [ring, arm] = [CROSS_RING_PX * px, CROSS_ARM_PX * px];
+      g.circle(x, y, ring);
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        g.moveTo(x + dx * ring, y + dy * ring).lineTo(x + dx * arm, y + dy * arm);
+      }
+    }
+    g.stroke({ color: ACCENT_COLOR, width: TARGET_WIDTH_PX * px });
   }
 
   destroy(): void {

@@ -265,6 +265,8 @@
   {"q": "dig site", "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"},
   {"q": "archaeological site", "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"},
   {"q": "asteroid belt", "expect": "system/belts"},
+  {"q": "add belt", "expect": "system/belts#add-a-belt"},
+  {"q": "add icy asteroid belt", "expect": "system/belts#add-a-belt"},
   {"q": "colony", "expect": "system/colonies"},
   {"q": "delete planet", "expect": "system/colonies#delete-a-planet-or-moon"},
   {"q": "system view", "expect": "system/system-view"},

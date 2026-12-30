@@ -59,11 +59,13 @@ describe("a save system's overview", () => {
       "Hyperlanes · 4",
       "Bypasses · 0",
       "Planets · 1",
+      "Belts · 0",
       "Megastructures · 0",
       "Initializer",
     ]);
     expect(html.indexOf('role="group" aria-label="Flags"')).toBeGreaterThan(-1);
-    expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Hyperlanes · 4"));
+    expect(html.indexOf('aria-label="Flags"')).toBeGreaterThan(html.indexOf("Megastructures · 0"));
+    expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Initializer</span>"));
     expect(html).toContain(t(NO_MEGASTRUCTURES));
     expect(html).toContain('role="group" aria-label="Position"');
     expect(html).toContain("System total");

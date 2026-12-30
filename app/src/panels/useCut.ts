@@ -1,11 +1,11 @@
 import { documentCapabilities } from "../lib/capabilities";
-import { bodyClassName } from "../lib/details/labels";
+import type { MessageKey } from "../lib/i18n";
 import type { MovedPlanet, WarningNames } from "../lib/planetMove";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useGameDataStore } from "../store/gameDataStore";
 import { usePlanetMoveStore } from "../store/bodies/planetMoveStore";
-import { shownPlanet, useAddBodyStore } from "../store/pickers/addBodyStore";
+import { useMapPlacementStore } from "../store/pickers/mapPlacementStore";
 import { useBodyLookup } from "./useBodyName";
 
 const NONE: readonly number[] = [];
@@ -42,10 +42,16 @@ export function useClipboard(): Clipboard | null {
   return { kind: "copy", planets: copy.planets, count: copy.copies.length };
 }
 
-/** The class of the planet that waits for a click on the map to say where it goes; null without one. */
-export function useWaitingName(): string | null {
-  const waiting = useAddBodyStore((s) => s.waiting);
-  const names = useGameDataStore((s) => s.names);
-  const planet = waiting === null ? undefined : shownPlanet(waiting);
-  return planet === undefined ? null : bodyClassName(planet.class, names);
+/**
+ * What waits for a click on the map to say where it goes, by name, and what the map says of it;
+ * null without one.
+ */
+export function useWaiting(): { what: string; line: MessageKey } | null {
+  const waiting = useMapPlacementStore((s) => s.waiting);
+  // The name is read again when more names are in.
+  useGameDataStore((s) => s.names);
+  if (waiting === null) return null;
+  const line =
+    waiting.belt === null ? "chrome.cut_bar.place_line" : "chrome.cut_bar.place_belt_line";
+  return { what: waiting.name(), line };
 }

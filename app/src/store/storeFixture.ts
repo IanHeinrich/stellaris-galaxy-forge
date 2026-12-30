@@ -27,6 +27,7 @@ import { useRecentsStore } from "./file/recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
 import { useAddBodyStore } from "./pickers/addBodyStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useSavedSystemsStore } from "./pickers/savedSystemsStore";
 import { useSaveSystemStore } from "./pickers/saveSystemStore";
@@ -61,6 +62,7 @@ const STORES: StoreApi<object>[] = [
   useRecentsStore,
   useSceneStore,
   useAddBodyStore,
+  useMapPlacementStore,
   useAddSystemStore,
   useSavedSystemsStore,
   useSaveSystemStore,

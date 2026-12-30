@@ -24,7 +24,8 @@ Paste item warns you when this will happen. A colony moved into space no
 one owns stays yours.
 
 To paste, right-click another system on the galaxy map, or right-click
-empty space in that system's view, and select Paste.
+empty space in that system's view, and select Paste. The Paste button in
+the Planets section of that system's page does the same.
 <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes into the system you're viewing, or
 into the one system selected on the galaxy map. A single planet goes
 where you right-clicked, or where the pointer is. Several planets go

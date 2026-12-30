@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "../../store/app/languageStore";
+import { PickerField } from "../EditField";
+import type { IconPickerItem } from "../IconPicker";
 import { Icon } from "../parts";
 import "./overlays.css";
 
@@ -7,11 +9,14 @@ import "./overlays.css";
 export function AddRow({
   portrait,
   name,
+  end,
   children,
 }: {
   /** The texture key of its picture. */
   portrait: string | null;
   name: string;
+  /** Said at the row's right edge. */
+  end?: string;
   children?: ReactNode;
 }) {
   return (
@@ -25,7 +30,35 @@ export function AddRow({
         <span className="add-name">{name}</span>
         {children}
       </span>
+      {end !== undefined && <span className="add-place muted">{end}</span>}
     </>
+  );
+}
+
+/** Where in the system the window adds, chosen among `spots`; their words alone where there is one. */
+export function WherePicker({
+  spots,
+  current,
+  onPick,
+}: {
+  spots: readonly IconPickerItem[];
+  current: string;
+  onPick: (key: string) => void;
+}) {
+  const t = useT();
+  const shown = spots.find(({ key }) => key === current);
+  if (shown === undefined) return null;
+  if (spots.length === 1) return <WhereField where={shown.label} />;
+  return (
+    <div className="field">
+      <span>{t("overlays.place.where")}</span>
+      <PickerField
+        label={t("overlays.place.where")}
+        current={shown}
+        items={spots}
+        onPick={onPick}
+      />
+    </div>
   );
 }
 

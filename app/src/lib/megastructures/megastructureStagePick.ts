@@ -56,14 +56,14 @@ const USUAL = { star: "dyson_sphere_5", planet: "think_tank_3", space: "hyper_re
 
 /**
  * The stage the dialog opens on, passing over any the save would refuse here: `last`, the type
- * added last, when it goes here; else a Dyson Sphere on a star, a Science Nexus on a planet or a
+ * added last, when it goes here; else a Dyson Sphere on a star or with no `spot` yet, a Science Nexus on a planet or a
  * Hyper Relay in space, when the base game's section has it; else the first finished stage, base
  * game first; else the first stage at all. When every stage is refused, the first megastructure's
  * finished one.
  */
 export function defaultStage(
   entries: readonly MegastructureEntry[],
-  spot: MegastructureSpot,
+  spot: MegastructureSpot | null,
   last: string | null,
 ): string | null {
   const usable = (list: readonly MegastructureEntry[], key: string | null) =>
@@ -71,7 +71,14 @@ export function defaultStage(
   if (usable(entries, last)) return last;
   const listed = entries.filter((entry) => !entry.unnamed);
   const base = listed.filter((entry) => entry.section === null);
-  const usual = spot.kind === "space" ? USUAL.space : spot.star ? USUAL.star : USUAL.planet;
+  const usual =
+    spot === null
+      ? USUAL.star
+      : spot.kind === "space"
+        ? USUAL.space
+        : spot.star
+          ? USUAL.star
+          : USUAL.planet;
   if (usable(base, usual)) return usual;
   const finished = [...base, ...listed].map(entryDefault).find((key) => usable(entries, key));
   if (finished !== undefined) return finished;
@@ -91,7 +98,7 @@ export function selectedStage(
   entries: readonly MegastructureEntry[],
   visible: readonly MegastructureEntry[],
   picked: string | null,
-  spot: MegastructureSpot,
+  spot: MegastructureSpot | null,
   last: string | null,
 ): { entry: MegastructureEntry; chain: MegastructureChain; stage: MegastructureStage } | null {
   if (picked !== null && findStage(entries, picked) === null) return null;

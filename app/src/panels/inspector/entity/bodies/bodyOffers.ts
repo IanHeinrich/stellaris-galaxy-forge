@@ -1,4 +1,5 @@
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
+import { moonHosts } from "../../../../lib/addBody";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { shownBodyName } from "../../../../lib/details/labels";
 import type { PlanetLook } from "../../../../lib/details/picker";
@@ -33,10 +34,13 @@ export function useBodyOffers({ details, summary, listed }: BodyRead): {
   const star = useIsStar(summary);
   const body = { class: summary.class, moon: summary.moon, ring: summary.ring === true };
   const ringable = listed && hasRingCheckbox(body, planetClasses, starClasses);
+  const moonHost =
+    listed &&
+    moonHosts(details.planets, { planetClasses, starClasses }).some(({ id }) => id === summary.id);
   return {
     name: shownBodyName(summary, given, names),
     star,
-    offers: planetPageOffers(capabilities, { star, ringable, moonHost: false }),
+    offers: planetPageOffers(capabilities, { star, ringable, moonHost }),
   };
 }
 

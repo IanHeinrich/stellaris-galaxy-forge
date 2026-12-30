@@ -24,6 +24,7 @@ import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { DrillRow, Empty, FocusButton, Section, Swatch } from "../../parts";
 import { gatewayActive } from "../../rows";
+import { AddToSystem } from "../AddButtons";
 import { openOnOverview } from "../openOnOverview";
 
 function MegastructureRowView({
@@ -91,7 +92,7 @@ function MegastructureRowView({
   );
 }
 
-/** The system's megastructures; with none, a line on how to add one where the document can. */
+/** The system's megastructures; with the button that adds one where the document can. */
 export function MegastructureSection({
   megastructures,
   system,
@@ -121,6 +122,7 @@ export function MegastructureSection({
           <MegastructureRowView megastructure={megastructure} system={system} />
         )}
         empty={<Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
+        add={<AddToSystem add="megastructure" system={system} />}
       />
     </Section>
   );

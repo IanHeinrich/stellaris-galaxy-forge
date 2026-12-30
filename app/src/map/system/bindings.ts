@@ -1,6 +1,7 @@
 import { useInspectorStore, type EntityRef } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { bindAll, follows, type Binding } from "../follows";
 import { SOURCE_FOLLOWS } from "./sources";
@@ -15,6 +16,8 @@ export interface SceneView {
   linkBody(id: number | null): void;
   /** Marks the planets selected to move, those cut, and where a lone cut planet would be pasted. */
   showMove(): void;
+  /** Something starts to wait for a click that says where it goes, or no longer does. */
+  placingChanged(): void;
   /** Centres the camera on body `id` once the system's layout places it. */
   focusBody(id: number): void;
 }
@@ -37,6 +40,7 @@ const BINDINGS: Array<Binding<SceneView, "bind">> = [
   follows(useSceneStore, [(s) => s.bodySelection], showMove, "bind"),
   follows(usePlanetMoveStore, [(s) => s.cut], showMove, "bind"),
   follows(useMapChromeStore, [(s) => s.contextMenu], showMove),
+  follows(useMapPlacementStore, [(s) => s.waiting], (_s, view) => view.placingChanged()),
 ];
 
 /** Subscribes the scene to every field it follows and applies the ones that stand now. */

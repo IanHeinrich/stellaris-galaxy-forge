@@ -63,7 +63,7 @@ function rowOf(html: string, name: string): string {
 }
 
 describe("the Megastructures and Ambient objects sections", () => {
-  it("show a save's Megastructures with none, saying how to add one", async () => {
+  it("show a save's Megastructures with none", async () => {
     await open("save");
     await land(details());
     const html = overview();
@@ -92,7 +92,8 @@ describe("the Megastructures and Ambient objects sections", () => {
     await land(details({ spawn: systemSpawn({ ambient_objects: [object({})] }) }));
     const html = overview();
     expect(sections(html)).toContain("Ambient objects · 1");
-    expect(html).not.toContain(t(NO_AMBIENT_OBJECTS));
+    const listed = html.slice(html.indexOf("Ambient objects · 1"), html.indexOf("Modifiers · 0"));
+    expect(listed).not.toContain(t(NO_AMBIENT_OBJECTS));
     expect(rowOf(html, "Derelict Ship Object")).toContain(t(AT_A_RANDOM_SPOT));
   });
 

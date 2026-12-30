@@ -24,6 +24,7 @@ import { Chip, SourceChip } from "../../parts";
 import { HeadClose, PageHead } from "../PageHead";
 import { DrillLink, Swatch } from "../parts";
 import { StateValue } from "../states";
+import { AddMenuButton } from "./AddButtons";
 import { AddedSystemBlock } from "./AddedSystemBlock";
 import { kindHover } from "./sections/kindHover";
 import { SaveSystemButton } from "./SaveSystemButton";
@@ -220,6 +221,7 @@ export function Header({ detail }: { detail: SystemDetail }) {
           ))}
         </div>
       )}
+      <AddMenuButton system={system.id} />
     </>
   );
 }

@@ -93,9 +93,10 @@ beside it.
 Select Random or one of the classes you added last to add it at once.
 Select Choose a planet… or Choose a moon… to see every class first.
 
-Add planet on a system's page opens the same list. Select Place on the
+"+ Add planet…" on a system's page opens the same list. Select Place on the
 map there, then click where the planet goes in the system view. Press
-<kbd>Esc</kbd> to cancel. Random picks a class for the next free orbit, and
+<kbd>Esc</kbd> to cancel. "+ Add moon…" on a planet's page adds a moon to
+that planet. Random picks a class for the next free orbit, and
 the planet keeps it wherever you click.
 
 The highlighted class is shown as it would be placed, in a large picture

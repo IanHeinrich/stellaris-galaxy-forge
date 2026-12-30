@@ -188,7 +188,8 @@ installed shows the game's megastructure icon instead.
 Press <kbd>7</kbd> in a system view to hide them, or turn off
 Megastructures and starbases in the Layers menu.
 
-To add a megastructure, right-click a body or empty space. See
+To add a megastructure, right-click a body or empty space, or click
+"+ Add megastructure…" on the system's page. See
 [Add a megastructure](megastructures.md#add-a-megastructure).
 
 ### In a scenario <Badge type="info" text="Scenario" />

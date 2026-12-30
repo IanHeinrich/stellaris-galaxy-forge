@@ -9,10 +9,11 @@ import type { SystemDetails } from "../../generated/SystemDetails";
 import { moonHosts } from "../../lib/addBody";
 import { RANDOM_ROW } from "../../lib/addBodyRows";
 import { notedRecent } from "../../lib/browsePicks";
-import { detailNameKeys } from "../../lib/details/labels";
+import { bodyClassName, detailNameKeys } from "../../lib/details/labels";
 import { hasRingCheckbox } from "../../lib/details/ring";
 import { nextMoonPlace, nextStarRing } from "../../lib/details/orbitReach";
 import type { PlanetLook } from "../../lib/details/picker";
+import { placementAt } from "../../lib/planetMove";
 import { newSeed } from "../../lib/random";
 import { valueOf } from "../../lib/read";
 import { PREF_KEYS } from "../app/prefKeys";
@@ -24,7 +25,7 @@ import { useGalaxyStore } from "../galaxyStore";
 import { registry, requestRegistry } from "../gameData/registryReads";
 import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { latest } from "../reads";
-import { sceneSystem, useSceneStore } from "../sceneStore";
+import { useMapPlacementStore } from "./mapPlacementStore";
 import { restedRoll } from "./restedRoll";
 
 /** The model and the landscape chosen for a new body; null for a random model and the class's own landscape. */
@@ -75,10 +76,6 @@ export interface AddBodyState {
   shown: ShownBody | null;
   /** Why the highlighted row can't be added. */
   failed: string | null;
-  /** The planet a click on the map is to place, once the window has closed on it. */
-  waiting: ShownBody | null;
-  /** The last click for it was at the system's centre, where nothing can orbit. */
-  centreClicked: boolean;
 
   /**
    * Opens the window for system `system`: for a moon of `around`, or for a planet at `at` about the
@@ -107,8 +104,6 @@ export interface AddBodyState {
   noteGameData(): void;
   /** Reads the classes the window lists again, where they couldn't be read, and rolls one. */
   readClasses(): void;
-  /** The map shows something else: a planet waiting to be placed in the system it showed is dropped. */
-  noteScene(): void;
   /** Notes `key` as the class last added. */
   noteRecent(key: string): void;
   /**
@@ -117,10 +112,6 @@ export interface AddBodyState {
    * with no `spot` waits for a click in the system's view instead, which opens.
    */
   place(): Promise<boolean>;
-  /** Adds the planet waiting for a click on the map at `at` about the star. It waits on if refused. */
-  placeAt(at: OrbitPlacement): Promise<boolean>;
-  /** Drops the planet waiting for a click on the map, and says whether there was one. */
-  dropWaiting(): boolean;
 }
 
 const RECENT = prefField(PREF_KEYS.addBodyRecent, [], isStringArray);
@@ -130,8 +121,6 @@ const CLOSED = {
   draft: null,
   shown: null,
   failed: null,
-  waiting: null,
-  centreClicked: false,
 } as const;
 
 const detailsOf = (system: number) => useDetailsStore.getState().details.get(system);
@@ -292,6 +281,7 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     openAt(system, where = {}) {
       const { around = null, at: spot = null } = where;
       opening += 1;
+      useMapPlacementStore.getState().drop();
       requestRegistry("addedPlanetClasses");
       requestRegistry("addedMoonClasses");
       rest({
@@ -308,8 +298,6 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
         draft: null,
         seed: newSeed(),
         shown: null,
-        waiting: null,
-        centreClicked: false,
       });
     },
 
@@ -376,7 +364,6 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     },
 
     noteGameData() {
-      get().dropWaiting();
       if (get().system === null) return;
       if (hasGameData(useGameDataStore.getState())) rest({});
       else get().close();
@@ -385,11 +372,6 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     readClasses() {
       requestRegistry(classesRound(get().around));
       rest({});
-    },
-
-    noteScene() {
-      const { waiting } = get();
-      if (waiting !== null && sceneSystem() !== waiting.ask.system) get().dropWaiting();
     },
 
     noteRecent(key) {
@@ -406,23 +388,15 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
       const shown = shownNow(get());
       if (!wanted.is(want) || shown === null) return false;
       if (!placedLater(get())) return add(opening, shown.ask, shown.ask.class);
-      if (sceneSystem() !== system) useSceneStore.getState().enterSystem(system);
+      const mine = opening;
       get().close();
-      set({ waiting: shown });
-      return true;
-    },
-
-    async placeAt(at) {
-      const { waiting } = get();
-      if (waiting === null || adding === opening) return false;
-      set({ centreClicked: at.radius <= 0 });
-      if (at.radius <= 0) return false;
-      return add(opening, askedAt(waiting, at), waiting.ask.class);
-    },
-
-    dropWaiting() {
-      if (get().waiting === null) return false;
-      set({ waiting: null, centreClicked: false });
+      useMapPlacementStore.getState().wait({
+        system,
+        name: () =>
+          bodyClassName(shownPlanet(shown)?.class ?? "", useGameDataStore.getState().names),
+        belt: null,
+        place: (x, y) => add(mine, askedAt(shown, placementAt(x, y)), shown.ask.class),
+      });
       return true;
     },
   };

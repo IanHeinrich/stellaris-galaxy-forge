@@ -15,7 +15,7 @@ export function AddAmbientObjectItem({ system, x, y }: { system: number; x: numb
   return (
     <RefusableMenuItem
       refusal={gameData ? null : t(AMBIENT_OBJECTS_NEED_GAME_DATA)}
-      run={() => open(system, x, y)}
+      run={() => open(system, { x, y })}
     >
       {t(ADD_AMBIENT_OBJECT_HERE_LABEL)}
     </RefusableMenuItem>

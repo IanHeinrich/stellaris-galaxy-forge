@@ -42,7 +42,7 @@ export type FitsOver = Readonly<Record<string, Partial<MegastructureFit>>>;
  */
 export function dialog(over: FitsOver = {}): string {
   const { prompt } = useMegastructureAddStore.getState();
-  if (prompt !== null) {
+  if (prompt !== null && prompt.spot !== null) {
     const { spot } = prompt;
     const keys = [...useGameDataStore.getState().megastructureTypes.keys()].filter((key) =>
       spot.kind === "space"

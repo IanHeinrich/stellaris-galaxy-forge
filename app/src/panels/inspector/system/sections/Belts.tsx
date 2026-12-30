@@ -12,6 +12,7 @@ import { innerRadiusValue, radiusValue } from "../../../../lib/details/scenarioV
 import { innerOffsetHint } from "../../../../lib/details/spawnFacts";
 import { useT } from "../../../../store/app/languageStore";
 import { LockedRow, Section } from "../../parts";
+import { AddBelt } from "../AddButtons";
 import { RemoveButton } from "../../entity/RowParts";
 import { Hinted, StateValue } from "../../states";
 
@@ -107,7 +108,7 @@ function BeltRows({
 
 /**
  * A system's asteroid belts and inner radius: fields for what the system lets change, plain
- * text for the rest. A scenario system's radii are ranges where the game draws them.
+ * text for the rest, and the button that adds a belt. A scenario system's radii are ranges where the game draws them.
  */
 export function BeltSection({ details }: { details: SystemDetails }) {
   const t = useT();
@@ -120,7 +121,8 @@ export function BeltSection({ details }: { details: SystemDetails }) {
   const inner = details.inner_radius;
   const spawnInner = details.spawn?.inner_radius;
   const radii = details.spawn?.belt_radii;
-  if (inner === null && spawnInner === undefined && belts.length === 0) return null;
+  if (inner === null && spawnInner === undefined && belts.length === 0 && !editing.belts)
+    return null;
   const sender =
     (at: "inner" | number): Send =>
     (intent) =>
@@ -177,6 +179,7 @@ export function BeltSection({ details }: { details: SystemDetails }) {
           ),
         )}
       </div>
+      <AddBelt system={system} />
     </Section>
   );
 }

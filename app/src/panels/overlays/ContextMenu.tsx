@@ -17,6 +17,7 @@ import { NebulaMenu } from "./contextMenu/NebulaMenu";
 import { PreventedMenu } from "./contextMenu/PreventedMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { SpaceMenu } from "./contextMenu/SpaceMenu";
+import { BeltKindMenu, SystemAddMenu } from "./contextMenu/SystemAddMenu";
 import { SystemMenu } from "./contextMenu/SystemMenu";
 import "./overlays.css";
 
@@ -25,11 +26,16 @@ function onRow(target: ContextTarget): boolean {
   return target.kind === "bodyRow" || target.kind === "fleetRow";
 }
 
+/** Whether a button of the page opened the menu, which then hangs from the button. */
+function underButton(target: ContextTarget): boolean {
+  return target.kind === "systemAdd" || target.kind === "beltKinds";
+}
+
 /**
  * The gesture model's right-click menu (ADR 0003). Its place comes in `.map-area` pixels, and it
  * opens right of the pointer, or left of it on a row, since the rows are in the dock at the
- * window's right edge; `usePlacedBeside` keeps it in the window. A menu a row opened gives the
- * focus back to that row as it closes. The map takes no focus, so one opened there gives none.
+ * window's right edge; `usePlacedBeside` keeps it in the window. A menu a row or a button of the
+ * page opened gives the focus back to it as it closes. The map takes no focus, so one opened there gives none.
  */
 export function ContextMenu() {
   const contextMenu = useMapChromeStore((s) => s.contextMenu);
@@ -52,7 +58,9 @@ export function ContextMenu() {
   useOutsidePress(contextMenu !== null, closeContextMenu, ref);
   useEffect(() => {
     if (contextMenu === null) return undefined;
-    const opener = onRow(contextMenu.target) ? (document.activeElement as HTMLElement) : null;
+    const { target } = contextMenu;
+    const onPage = onRow(target) || underButton(target);
+    const opener = onPage ? (document.activeElement as HTMLElement) : null;
     menuItems(ref.current)[0]?.focus();
     if (opener === null) return undefined;
     // As it closes, and before the item picked runs, so a dialog that opens gives focus back too.
@@ -106,6 +114,10 @@ function menuOf(target: ContextTarget, frame: Frame): ReactElement {
       return <SceneSpaceMenu target={target} frame={frame} />;
     case "bodyRow":
       return <BodyRowMenu target={target} frame={frame} />;
+    case "systemAdd":
+      return <SystemAddMenu target={target} frame={frame} />;
+    case "beltKinds":
+      return <BeltKindMenu target={target} frame={frame} />;
     default:
       return target satisfies never;
   }
