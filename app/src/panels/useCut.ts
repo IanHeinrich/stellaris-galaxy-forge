@@ -1,8 +1,11 @@
 import { documentCapabilities } from "../lib/capabilities";
+import { bodyClassName } from "../lib/details/labels";
 import type { MovedPlanet, WarningNames } from "../lib/planetMove";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
+import { useGameDataStore } from "../store/gameDataStore";
 import { usePlanetMoveStore } from "../store/bodies/planetMoveStore";
+import { shownPlanet, useAddBodyStore } from "../store/pickers/addBodyStore";
 import { useBodyLookup } from "./useBodyName";
 
 const NONE: readonly number[] = [];
@@ -37,4 +40,12 @@ export function useClipboard(): Clipboard | null {
   }
   if (copy === null || !takesCopy) return null;
   return { kind: "copy", planets: copy.planets, count: copy.copies.length };
+}
+
+/** The class of the planet that waits for a click on the map to say where it goes; null without one. */
+export function useWaitingName(): string | null {
+  const waiting = useAddBodyStore((s) => s.waiting);
+  const names = useGameDataStore((s) => s.names);
+  const planet = waiting === null ? undefined : shownPlanet(waiting);
+  return planet === undefined ? null : bodyClassName(planet.class, names);
 }

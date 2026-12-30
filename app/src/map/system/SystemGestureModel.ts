@@ -34,6 +34,8 @@ export interface SystemInput {
    * handle is.
    */
   draggable: boolean;
+  /** Whether a planet waits for a click to say where it goes, so a left click only says that. */
+  placing: boolean;
 }
 
 /** What the scene's gestures ask of the scene and the stores. */
@@ -52,6 +54,8 @@ export interface SystemIntent {
   openStructure(system: number, kind: StructureKind, id: number): void;
   /** Takes the inspector back to the system's page. */
   showSystem(): void;
+  /** Puts the planet waiting for its place at (wx, wy). */
+  place(wx: number, wy: number): void;
   /** The scene as a drag starts from it, with no preview. */
   frame(): SystemContext;
   /** Shows where a drag would put things, or drops what was shown. */
@@ -66,6 +70,7 @@ type Press = Tap & {
   system: number | null;
   target: SceneTarget | null;
   draggable: boolean;
+  placing: boolean;
   wx: number;
   wy: number;
 };
@@ -151,8 +156,8 @@ export class SystemGestureModel {
       if (input.system === null) return;
       intent.contextMenu(menuTarget(input.system, input), input.sx, input.sy);
     } else if (input.button === 0) {
-      const { sx, sy, wx, wy, time, system, target, draggable } = input;
-      const press = { sx, sy, wx, wy, time, system, target, draggable };
+      const { sx, sy, wx, wy, time, system, target, draggable, placing } = input;
+      const press = { sx, sy, wx, wy, time, system, target, draggable, placing };
       this.state = { kind: "pressed", press };
     }
   }
@@ -235,7 +240,9 @@ export class SystemGestureModel {
     const last = this.lastExit;
     this.lastExit = null;
     const { target } = press;
-    if (target?.kind === "exit") {
+    if (press.placing) {
+      intent.place(press.wx, press.wy);
+    } else if (target?.kind === "exit") {
       const exit = target.id;
       if (last?.exit === exit && doubles(last, press)) {
         intent.enterSystem(exit);

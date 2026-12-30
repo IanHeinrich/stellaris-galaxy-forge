@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Deleted planet paradisiacal habitat science #6268
+Deleted habitat paradisiacal habitat science #6268
 
 --- gamestate
 +++ gamestate

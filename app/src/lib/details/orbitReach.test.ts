@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { ORBIT_SYSTEM_AT, orbitSystem, saveBody } from "../../test/builders";
 import rules from "../../../../testdata/orbit_rules.json";
 import { ASTEROID, drawnOff, frameOf, LONE, MOON, PLANET, STAR } from "./fixture";
-import { grownInner, grownRadius, innerFloor, nextMoonRing, overlapOf } from "./orbitReach";
+import {
+  grownInner,
+  grownRadius,
+  innerFloor,
+  nextMoonPlace,
+  nextMoonRing,
+  overlapOf,
+} from "./orbitReach";
 import { polar, type BodyPlacement, type Point, type SystemLayout } from "./orbits";
 
 describe("grownInner", () => {
@@ -75,6 +82,28 @@ describe("where a new moon goes and what a body stands on", () => {
       saveBody(7, "pc_barren", [x + 15.3, y], 15.3, 5, LONE),
     ];
     expect(nextMoonRing(frameOf(orbitSystem({ planets })), LONE)).toBeCloseTo(20.3);
+  });
+
+  it("puts moons added one after another clear of those near their orbits, not in a row", () => {
+    const [x, y] = ORBIT_SYSTEM_AT.lonePlanet;
+    const planets = [...orbitSystem().planets];
+    const places = [7, 8, 9, 10, 11].map((id) => {
+      const place = nextMoonPlace(frameOf(orbitSystem({ planets: [...planets] })), LONE);
+      const at = polar(x, y, place.radius, place.angle);
+      planets.push(saveBody(id, "pc_barren", [at.x, at.y], place.radius, 5, LONE));
+      return [place.radius, place.angle];
+    });
+    expect(places).toEqual([
+      [15, 0],
+      [20, 180],
+      [25, 90],
+      [30, 315],
+      [35, 203],
+    ]);
+  });
+
+  it("puts a new moon in the middle of the widest gap the moons near its orbit leave", () => {
+    expect(nextMoonPlace(frameOf(), PLANET)).toEqual({ radius: 25, angle: 325 });
   });
 
   it("finds the body another would stand on, about the same parent", () => {

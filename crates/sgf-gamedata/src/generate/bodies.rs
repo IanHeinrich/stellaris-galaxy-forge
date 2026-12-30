@@ -45,10 +45,11 @@ pub(super) fn rolled_belt(belt: &InitAsteroidBelt, rng: &mut Rng) -> Option<Belt
 }
 
 /// The classes a body added to a save may be, as a moon or as a planet, by key: every class a
-/// random draw can give one, and every class but an asteroid a planet's class could be changed
-/// to, each with a size for one.
+/// random draw can give one and every class a planet's class could be changed to, each with a
+/// size for one. An asteroid is no moon.
 pub fn body_classes(gd: &GameData, moon: bool) -> Vec<&PlanetClassDef> {
-    let offered = |c: &PlanetClassDef| c.can_be_drawn() || (!c.asteroid && !c.change().is_fixed());
+    let offered =
+        |c: &PlanetClassDef| c.can_be_drawn() || !(c.change().is_fixed() || (moon && c.asteroid));
     gd.planet_classes
         .iter()
         .filter(|c| offered(c) && can_be(c, moon))
@@ -270,15 +271,21 @@ impl Deposits<'_> {
     }
 }
 
-/// A body of `class` as `block` writes it: its fixed name and model, and whether the
-/// install makes its class a star. An asteroid with no fixed name is named from the save's
-/// pool, unless it is a moon, which is lettered after its planet.
+/// Whether a body of `class` takes its name from the save's pool of asteroid names: an asteroid
+/// with no name of its own, unless it is a moon, which is lettered after its planet.
+pub(super) fn named_from_pool(class: &PlanetClassDef, named: bool, moon: bool) -> bool {
+    class.asteroid && !named && !moon
+}
+
+/// A body of `class`, a `moon` or not, as `block` writes it: its fixed name and model, whether
+/// the install makes its class a star, and whether it is [`named_from_pool`].
 pub(super) fn body(
     class: &PlanetClassDef,
     size: u32,
     orbit: f64,
     angle: f64,
     block: &InitPlanet,
+    moon: bool,
 ) -> BodySpec {
     let name = fixed_name(block).map(GivenName::fixed);
     BodySpec {
@@ -287,7 +294,7 @@ pub(super) fn body(
         orbit,
         angle: (angle.rem_euclid(360.0) * 100.0).round() / 100.0,
         entity: 0,
-        kind: match (class.star, class.asteroid && name.is_none()) {
+        kind: match (class.star, named_from_pool(class, name.is_some(), moon)) {
             (true, _) => BodyKind::Star,
             (false, true) => BodyKind::Asteroid,
             (false, false) => BodyKind::Planet,

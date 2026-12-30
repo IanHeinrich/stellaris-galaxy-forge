@@ -69,6 +69,8 @@ pub enum TextureKey {
     },
     /// The texture of the game's gas giant ring mesh.
     PlanetRing,
+    /// That ring as the system view wraps it about a planet, with no planet in it.
+    WrappedRing,
     /// A star planet class's sphere baked as the system view shows it.
     StarDisc {
         class: String,
@@ -165,6 +167,9 @@ impl FromStr for TextureKey {
         let bad = || TextureError::BadKey(s.to_owned());
         if s == "planet_ring" {
             return Ok(Self::PlanetRing);
+        }
+        if s == "planet_ring_wrapped" {
+            return Ok(Self::WrappedRing);
         }
         let (kind, rest) = s.split_once(':').ok_or_else(bad)?;
         let key = match kind {
@@ -371,6 +376,7 @@ impl fmt::Display for TextureKey {
                 size(f, *px)
             }
             Self::PlanetRing => f.write_str("planet_ring"),
+            Self::WrappedRing => f.write_str("planet_ring_wrapped"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
             Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),
             Self::Model {

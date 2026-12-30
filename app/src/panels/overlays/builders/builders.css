@@ -275,7 +275,6 @@
 /* Reaches past its own box, which is the planet's. */
 .look-ring {
   overflow: visible;
-  fill: rgb(216 198 160 / 18%);
 }
 
 /* The picture is as tall as a ring is wide, and a ring leaves its top and bottom empty. */

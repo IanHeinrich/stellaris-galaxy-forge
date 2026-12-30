@@ -28,7 +28,7 @@ pub(crate) fn plan_set(
     if old == size {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.planet_size")
-                .arg("body", named_entity(entity, &edit.buf, id))
+                .arg("body", named_entity(s, entity, &edit.buf, id))
                 .arg("size", old.to_string()),
         ));
     }

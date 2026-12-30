@@ -82,7 +82,7 @@ pub(crate) fn plan_set(
     if from.class != class {
         return Err(OpError::refused(
             Message::new("errors.op.planet_class_mismatch")
-                .arg("body", named_entity(&node, src, id))
+                .arg("body", named_entity(s, &node, src, id))
                 .arg("class", class)
                 .arg("from", &from.class),
         ));
@@ -90,7 +90,7 @@ pub(crate) fn plan_set(
     if to.class == class {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.planet_class")
-                .arg("body", named_entity(&node, src, id))
+                .arg("body", named_entity(s, &node, src, id))
                 .arg("class", class),
         ));
     }
@@ -124,7 +124,7 @@ pub(crate) fn plan_set(
     {
         return Err(OpError::refused(
             Message::new("errors.op.colony_planet_class")
-                .arg("body", named_entity(&node, src, id))
+                .arg("body", named_entity(s, &node, src, id))
                 .arg("class", &rule.class),
         ));
     }

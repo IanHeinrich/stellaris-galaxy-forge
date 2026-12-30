@@ -399,7 +399,7 @@ fn check_room(
         let distance = body.body.at.0.hypot(body.body.at.1);
         if is_segment(&read::text(&node, keys::PLANET_CLASS, src)) && overlaps(distance) {
             let planet = body.body.id;
-            let name = named_entity(&node, src, planet);
+            let name = named_entity(s, &node, src, planet);
             return Err(overlap(RingPart::Segment { planet, name }, distance));
         }
     }

@@ -1,4 +1,4 @@
-import { Sprite, type Renderer } from "pixi.js";
+import { Sprite, type Container, type Graphics, type Renderer } from "pixi.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
@@ -17,7 +17,7 @@ import { sources } from "../contextFixture";
 import { blankSceneTextures, stubTextMeasurement, viewport } from "../drawFixture";
 import { BodiesLayer } from "../layers/BodiesLayer";
 import { hazy } from "../layers/bodiesFixture";
-import { drawnDisc, drawnHaze } from "../geometry";
+import { drawnDisc, drawnHaze, SELECTED_GAP_PX } from "../geometry";
 import { framed } from "./framing";
 import { starAlone } from "./starAlone";
 import { pictured, SystemPicture } from "./SystemPicture";
@@ -134,7 +134,74 @@ it("fits two stars far apart to the picture, the system's centre or not, with al
   expect(Math.max(left / 194, top / 144)).toBeCloseTo(1);
 });
 
-it("keeps its layers between pictures, and draws each once", () => {
+/** The picture of the place of `body`, among `planets`, as the window that adds one draws it. */
+const placeOf = (body: number, ...planets: PlanetSummary[]) =>
+  framed(pictured({ system: system(...planets), body }), 150, 132);
+
+const MOON = { ...saveBody(3, "pc_barren", [200, 8], 8, 4, FAR), moon: true };
+const NEW = saveBody(9, "pc_barren", [0, 100], 100, 12, SUN);
+
+it("shows where a new planet goes among the system's others, without their moons, its orbit marked", () => {
+  const { ctx } = placeOf(9, SUN, FAR, MOON, NEW);
+  expect(ctx.bodies.map((b) => b.placement.id)).toEqual([1, 2, 9]);
+  expect(ctx.drag).toMatchObject({ body: 9, tone: "own" });
+  expect(ctx.bodyById.get(9)?.placement.ring).toEqual({ cx: 0, cy: 0, radius: 100 });
+});
+
+it("shows where a new moon goes about its planet, in the middle and large enough to tell them apart", () => {
+  const added = { ...saveBody(9, "pc_barren", [200, -14], 14, 6, FAR), moon: true };
+  const { ctx, scale } = placeOf(9, SUN, FAR, MOON, added);
+  expect(ctx.bodies.map((b) => b.placement.id)).toEqual([2, 3, 9]);
+  const [planet, , moon] = ctx.bodies.map(({ placement: { x, y, disc }, look }) => ({
+    x: x * scale,
+    y: y * scale,
+    r: drawnDisc(disc, scale, look) * scale,
+  }));
+  expect([planet.x, planet.y]).toEqual([0, 0]);
+  expect(ctx.bodyById.get(9)?.placement.ring).toEqual({ cx: 0, cy: 0, radius: 14 });
+  expect(gap(planet, moon)).toBeGreaterThanOrEqual(2);
+  expect(Math.hypot(moon.x, moon.y) + moon.r).toBeGreaterThan(50);
+  expect(ctx.belts).toEqual([]);
+});
+
+it.each([
+  ["below", [200, -14]],
+  ["beside", [214, 0]],
+] as const)("keeps the whole ring round a new moon %s its planet in the picture", (_, at) => {
+  const added = { ...saveBody(9, "pc_barren", [...at], 14, 6, FAR), moon: true };
+  const { ctx, centre, scale } = placeOf(9, SUN, FAR, MOON, added);
+  const { x, y, disc } = ctx.bodyById.get(9)!.placement;
+  const ring = drawnDisc(disc, scale, ctx.bodyById.get(9)!.look) * scale + SELECTED_GAP_PX + 1;
+  const [px, py] = [(x - centre.x) * scale + 75, (y - centre.y) * scale + 66];
+  expect(Math.min(px - ring, py - ring)).toBeGreaterThanOrEqual(0);
+  expect(px + ring).toBeLessThanOrEqual(150);
+  expect(py + ring).toBeLessThanOrEqual(132);
+});
+
+it("draws a small new body larger than the others' least size, as long as it touches nothing", () => {
+  const small = (id: number, x: number, y: number) =>
+    saveBody(id, "pc_barren", [x, y], Math.hypot(x, y), 1, SUN);
+  const radii = (...planets: PlanetSummary[]) => {
+    const { ctx, scale } = placeOf(9, SUN, small(2, 300, 0), ...planets);
+    return new Map(
+      ctx.bodies.map(({ placement: { id, disc }, look }) => [
+        id,
+        drawnDisc(disc, scale, look) * scale,
+      ]),
+    );
+  };
+  const alone = radii(small(9, 0, 150));
+  expect(alone.get(2)).toBeCloseTo(2.1);
+  expect(alone.get(9)).toBeCloseTo(4.2);
+
+  const beside = radii(small(3, 18, 150), small(9, 0, 150));
+  const { scale } = placeOf(9, SUN, small(2, 300, 0), small(3, 18, 150), small(9, 0, 150));
+  expect(beside.get(9)).toBeLessThan(4.2);
+  expect(18 * scale - beside.get(3)! - beside.get(9)!).toBeGreaterThanOrEqual(1.99);
+});
+
+/** A picture's own objects: what it draws with, and the canvas it draws into. */
+const drawing = () => {
   const render = vi.fn();
   const renderer = {
     resolution: 1,
@@ -149,7 +216,21 @@ it("keeps its layers between pictures, and draws each once", () => {
     height: 0,
     getContext: () => ({ drawImage: copied }),
   } as unknown as HTMLCanvasElement;
-  const picture = new SystemPicture(renderer);
+  return { render, copied, canvas, picture: new SystemPicture(renderer) };
+};
+
+it("draws a new body over its dashed orbit, and the orbit over the rest", () => {
+  const { render, canvas, picture } = drawing();
+  picture.show({ system: system(SUN, FAR, NEW), body: 9 }, { canvas, width: 150, height: 132 });
+  const { children } = render.mock.calls[0][0].container as Container;
+  const at = (label: string) => children.findIndex((child) => child.label === label);
+  expect(at("drag")).toBeGreaterThan(at("orbits"));
+  expect(at("bodies")).toBe(at("drag") + 1);
+  expect((children[at("drag")] as Graphics).context.instructions).not.toEqual([]);
+});
+
+it("keeps its layers between pictures, and draws each once", () => {
+  const { render, copied, canvas, picture } = drawing();
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   expect(render).toHaveBeenCalledTimes(2);

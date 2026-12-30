@@ -3,10 +3,12 @@ import { shownBodyName } from "../../lib/details/labels";
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
+import { placementAt } from "../../lib/planetMove";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { noteScenePointer, planetsCanMove } from "../../store/bodies/planetMoveStore";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
 import type { InputKind } from "../interaction/MapIntent";
@@ -29,6 +31,9 @@ function hasPage(ctx: SystemContext, kind: StructureKind, id: number): boolean {
   if (needs === null) return false;
   return supports(documentCapabilities(useFileSessionStore.getState()), needs);
 }
+
+/** Whether a planet picked in its window waits for a click to say where it goes. */
+const placing = () => useAddBodyStore.getState().waiting !== null;
 
 /** What the scene's pointer controller reads from the scene and asks of it. */
 export interface InteractionScene {
@@ -109,6 +114,7 @@ export class SystemInteraction {
         useSceneStore.getState().clearBodies();
         useInspectorStore.getState().popTo(0);
       },
+      place: (wx, wy) => void useAddBodyStore.getState().placeAt(placementAt(wx, wy)),
       frame: () => this.scene.frame(),
       preview: (step) => this.preview(step),
       commit: (intent) => {
@@ -123,7 +129,7 @@ export class SystemInteraction {
       (kind, e) => this.input(kind, e),
       {
         handle: (input) => this.model.handle(input, this.intent),
-        cursor: () => this.model.cursor(),
+        cursor: () => this.model.cursor() || (placing() ? "crosshair" : ""),
         busy: () => this.model.busy(),
       },
       {
@@ -349,7 +355,7 @@ export class SystemInteraction {
     return {
       system: ctx.id,
       target,
-      draggable: !this.scene.holding() && movable(ctx, target),
+      draggable: !placing() && !this.scene.holding() && movable(ctx, target),
     };
   }
 
@@ -368,6 +374,7 @@ export class SystemInteraction {
       ctrl: e.ctrlKey === true || e.metaKey === true,
       scale: this.cam.scale,
       time: e.timeStamp,
+      placing: placing(),
       ...picked,
     };
     if (kind === "down") this.pressToggles = input.shift || input.ctrl;

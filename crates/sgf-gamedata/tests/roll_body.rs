@@ -33,11 +33,14 @@ fn a_lone_body_is_rolled_from_the_classes_that_spawn_where_it_stands() {
             .map(|c| c.key.as_str())
             .collect()
     };
-    assert_eq!(keys(false), ["pc_meadow", "pc_puff", "pc_rock"]);
+    assert_eq!(
+        keys(false),
+        ["pc_boulder", "pc_meadow", "pc_puff", "pc_rock"]
+    );
     assert_eq!(
         keys(true),
         ["pc_meadow", "pc_rock"],
-        "pc_puff cannot be a moon"
+        "neither pc_puff nor an asteroid can be a moon"
     );
 
     let mut near = BTreeSet::new();

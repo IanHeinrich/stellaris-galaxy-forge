@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import type { CountRange } from "../../../../generated/CountRange";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
+import { BODIES_NEED_GAME_DATA } from "../../../../lib/addBody";
 import { nameSpan, type GivenName } from "../../../../lib/details/spawnNames";
 import { boundsText, isUnrolledClass } from "../../../../lib/details/labels";
 import { resourceRows } from "../../../../lib/details/resources";
@@ -23,9 +24,10 @@ import {
 } from "../../../../lib/details/spawnFacts";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
+import { useAddBodyStore } from "../../../../store/pickers/addBodyStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
 import { Icon } from "../../../parts";
 import { InspectorList } from "../../InspectorList";
@@ -220,6 +222,7 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const starClasses = useGameDataStore((s) => s.starClasses);
   const bodies = useCanEdit("bodies");
   const addable = useCanEdit("add_bodies");
+  const gameData = useGameDataStore(hasGameData);
   const rolled = useCanEdit("rolled_layout");
   const enterable = useFileSessionStore(canEnterSystem);
   const inView = useSceneSystem() === details.id;
@@ -312,7 +315,20 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
           </Hinted>
         </div>
       )}
-      {addable && <div className="muted ins-hint">{t("system.planets.add_hint")}</div>}
+      {addable && (
+        <div className="ins-added-actions">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            disabled={!gameData}
+            title={gameData ? undefined : t(BODIES_NEED_GAME_DATA)}
+            onClick={() => useAddBodyStore.getState().openAt(details.id)}
+          >
+            {t("edits.add_body.add_planet")}
+          </button>
+          <span className="muted">{t("system.planets.add_hint")}</span>
+        </div>
+      )}
       {rolled && <InitializerHint />}
     </Section>
   );

@@ -8,19 +8,18 @@
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity><dress>`, `landscape:<key>[:px<pixels>]`,
 //! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
 //! `leader_trait:<key>`,
-//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`, where a
-//! dress is `[:ring][:haze:<class>][:px<pixels>]`.
+//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]`, `planet_ring` and
+//! `planet_ring_wrapped`, where a dress is `[:ring][:haze:<class>][:px<pixels>]`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
 use base64::prelude::*;
+use image::RgbaImage;
 use image::imageops::{self, FilterType};
-use image::{ImageFormat, RgbaImage};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -37,6 +36,7 @@ mod layers;
 mod lookups;
 mod model;
 pub(crate) mod planet_disc;
+mod png;
 mod shatter;
 mod sphere;
 mod star_disc;
@@ -49,6 +49,7 @@ pub(crate) use lookups::Lookups;
 pub use lookups::StarBody;
 pub(crate) use model::{Assets, MODELS_DIR, NO_CULTURE};
 pub use model::{ModelBounds, ModelPlacement};
+use png::{encode_png, png_size};
 pub use star_disc::StarAtmosphere;
 pub(crate) use star_disc::{WORLDGFX, Worlds};
 
@@ -70,7 +71,7 @@ impl TextureKey {
             Self::StarClass { icon } => Ok(format!("gfx/map/star_classes/{icon}.dds")),
             Self::Deposit { icon } => Ok(format!("{DEPOSIT_ICONS}/{icon}.dds")),
             Self::Icon { path } => Ok(format!("{ICONS}/{path}")),
-            Self::PlanetRing => Ok(PLANET_RING.to_owned()),
+            Self::PlanetRing | Self::WrappedRing => Ok(PLANET_RING.to_owned()),
             Self::Flag { category, file } | Self::Symbol { category, file } => {
                 Ok(emblem_path(category, file))
             }
@@ -349,6 +350,7 @@ enum Job {
         /// Drawn with room for a ring and a haze, whether there is any or not.
         surrounded: bool,
     },
+    WrappedRing(Input),
     ShatteredDisc {
         input: Input,
         seed: u32,
@@ -488,6 +490,7 @@ impl Job {
                 colours: flag::resolve_colours(colours, colour)?,
                 px: *px,
             }),
+            TextureKey::WrappedRing => Ok(Self::WrappedRing(Input::resolve(layout, PLANET_RING)?)),
             TextureKey::Symbol { .. } => Ok(Self::White(Input::resolve(layout, &key.rel_path()?)?)),
             _ => Ok(Self::Whole(Input::resolve(layout, &key.rel_path()?)?)),
         }
@@ -661,6 +664,7 @@ impl Job {
                 let ring = ring.as_ref().map(Input::decode).transpose()?;
                 Ok(surroundings::surround(&disc, ring.as_ref(), *haze))
             }
+            Self::WrappedRing(input) => Ok(surroundings::ring(&input.decode()?)),
             Self::ShatteredDisc { input, seed } => Ok(shatter::shatter(
                 &planet_disc::bake(&input.decode_near(planet_disc::source_width(None))?, None),
                 u64::from(*seed),
@@ -708,24 +712,6 @@ impl Job {
     }
 }
 
-fn encode_png(image: &RgbaImage) -> Result<Vec<u8>, TextureError> {
-    let mut png = Cursor::new(Vec::new());
-    image
-        .write_to(&mut png, ImageFormat::Png)
-        .map_err(|e| TextureError::Encode(e.to_string()))?;
-    Ok(png.into_inner())
-}
-
-/// Width and height from the IHDR chunk; zeros for anything that is not a PNG.
-fn png_size(png: &[u8]) -> (u32, u32) {
-    let field = |at: usize| {
-        png.get(at..at + 4)
-            .and_then(|b| b.try_into().ok())
-            .map_or(0, u32::from_be_bytes)
-    };
-    (field(16), field(20))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -766,6 +752,7 @@ mod tests {
                 haze: None,
                 surrounded: false,
             },
+            Job::WrappedRing(input()),
             Job::ShatteredDisc {
                 input: input(),
                 seed: 1,

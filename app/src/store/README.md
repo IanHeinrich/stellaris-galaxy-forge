@@ -107,11 +107,12 @@ the window is drawn from which slice.
   `pickerSlice` the registry, and lists it again when it lands.
 - `pickers/browseSlice.ts` is what every large browse dialog keeps, for
   `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
-  `pickers/starPickerStore.ts`. `pickers/shownSystems.ts` is the roll the first
-  two show in their picture, made once the highlight rests, and their read of
-  the special systems. `pickers/starBuilderStore.ts` keeps the choices of
-  a multi-star system and the roll of it shown, `pickers/restedRoll.ts` rolls a choice
-  once it has rested, and `galaxy/specialLinks.ts` the lanes a special system
+  `pickers/starPickerStore.ts`. `pickers/addBodyStore.ts` keeps its own search and group, and a
+  planet that waits for a click in the system view to say where it goes.
+  `pickers/restedRoll.ts` rolls what a window that adds something shows, once the choice has
+  rested, so that what is placed is what was shown. `pickers/shownSystems.ts` is that roll of the
+  first two, and their read of the special systems. `pickers/starBuilderStore.ts` keeps the
+  choices of a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
   would take.
 - `flagStore.ts`, `pickers/flagPickerStore.ts`: the flag catalogue and flag
   edits.

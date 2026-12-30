@@ -98,7 +98,7 @@ fn a_planet_moved_along_its_ring_takes_its_moon_with_it() {
     );
     assert_eq!(
         result.entry.description.to_string(),
-        "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur I a #586"
+        "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur Ia #586"
     );
     assert_eq!(result.details_stale, [1]);
     assert_near(offset(&session, 1, 586, 585), moon, "the moon's step");
@@ -119,7 +119,7 @@ fn a_planet_moved_past_the_inner_radius_grows_it() {
     assert_eq!(
         result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its \
-         moon Xu Nur I a #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
+         moon Xu Nur Ia #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
     );
     assert!(result.subjects.contains(&Subject::System(1)));
     let details = session.details().expect("details");
@@ -281,11 +281,11 @@ fn body_edits_are_refused() {
         ),
         (
             set_parent(26, 807, Some(810), 20.0, 0.0),
-            "Can't make star Scorom #807 orbit Scorom II a #810, because that is one of its own moons.",
+            "Can't make star Scorom #807 orbit Scorom IIa #810, because that is one of its own moons.",
         ),
         (
             set_parent(1, 588, Some(586), 20.0, 0.0),
-            "Can't make Xu Nur III #588 orbit Xu Nur I a #586, because a moon can't have moons.",
+            "Can't make Xu Nur III #588 orbit Xu Nur Ia #586, because a moon can't have moons.",
         ),
         (
             set_parent(1, 588, Some(584), 20.0, 0.0),
@@ -297,7 +297,7 @@ fn body_edits_are_refused() {
         ),
         (
             set_parent(1, 590, Some(589), 20.0, 0.0),
-            "No need to change what Xu Nur IV a #590 orbits, because it's already that way.",
+            "No need to change what Xu Nur IVa #590 orbits, because it's already that way.",
         ),
         (
             set_parent(1, 588, None, 20.0, 0.0),

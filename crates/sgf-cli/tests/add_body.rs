@@ -31,10 +31,42 @@ fn add_body_rolls_a_body_from_a_seed_and_writes_it() {
     }
     ok(&moon);
     let text = stdout(&moon);
-    assert!(text.contains("Added moon Meissa IV a #"), "{text}");
+    assert!(text.contains("Added moon Meissa IVa #"), "{text}");
     assert!(text.contains("of Meissa IV #138 in Meissa #408"), "{text}");
     assert!(text.contains("(pc_desert, size 8)"), "{text}");
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));
+}
+
+#[test]
+fn add_body_adds_an_asteroid_class_as_a_moon() {
+    let dir = tempfile::tempdir().unwrap();
+    let out_path = dir.path().join("rolled.sav");
+    let moon = sgf(&[
+        "add-body",
+        SAMPLE_4_5,
+        "408",
+        "--moon-of",
+        "138",
+        "--class",
+        "pc_asteroid",
+        "--size",
+        "4",
+        "--radius",
+        "15",
+        "--angle",
+        "90",
+        "--seed",
+        "7",
+        "--no-mods",
+        "-o",
+        out_path.to_str().unwrap(),
+    ]);
+    if without_install(&moon) {
+        return;
+    }
+    ok(&moon);
+    let text = stdout(&moon);
+    assert!(text.contains("Added moon Meissa IVa #"), "{text}");
 }
 
 #[test]

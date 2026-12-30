@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Moved planet #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line
+Moved star #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line
 touched: [45]
 … and 2 other issues
 

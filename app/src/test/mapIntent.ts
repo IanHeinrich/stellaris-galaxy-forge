@@ -81,6 +81,7 @@ export function sceneRecorder(frame?: SystemContext): Recorder<SystemIntent> {
     openWormhole: true,
     openStructure: true,
     showSystem: true,
+    place: true,
     frame: true,
     preview: true,
     commit: true,
@@ -161,6 +162,7 @@ export function sceneAt(
     system: SCENE_SYSTEM,
     target: null,
     draggable: false,
+    placing: false,
     ...extra,
   };
 }

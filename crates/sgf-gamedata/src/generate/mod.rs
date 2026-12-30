@@ -21,6 +21,7 @@ use choose::roll_star;
 use roller::Roller;
 use walker::Planets;
 
+mod add_body;
 mod apart;
 mod bodies;
 pub mod body_effects;
@@ -43,6 +44,7 @@ pub mod summary;
 pub(crate) mod varies;
 mod walker;
 
+pub use add_body::{BodyAsk, BodyLook, PlacedBody, body_for_save, body_shown};
 pub(crate) use bodies::belt;
 pub use bodies::{BodyRoll, DEPOSIT_EFFECTS, body_classes, roll_body};
 pub(crate) use choose::{layouts_for, star_pick_layouts};
@@ -57,9 +59,8 @@ pub(crate) use megastructure::{SpawnedAt, layout_structures, spawned_row};
 pub use placing::{PlacedSystem, Placing};
 pub(crate) use save::model_built;
 pub use save::{
-    BodyAsk, BuiltSystem, ForSaveError, Pick, PickAt, StarCount, SystemAsk, SystemPick,
-    added_among, body_for_save, for_save, for_save_many, joined_op, pick_op, reroll, settle_name,
-    special_op, systems_op,
+    BuiltSystem, ForSaveError, Pick, PickAt, StarCount, SystemAsk, SystemPick, added_among,
+    for_save, for_save_many, joined_op, pick_op, reroll, settle_name, special_op, systems_op,
 };
 
 /// Separates the deposit draw from the system draw of the same seed.

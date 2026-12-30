@@ -14,6 +14,7 @@ import {
   MODELS_NEED_GAME_DATA,
   takesStarModels,
 } from "../../../lib/details/planetModel";
+import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { useT } from "../../../store/app/languageStore";
 import {
@@ -39,7 +40,14 @@ interface PaneProps {
 }
 
 /** The install's models as tiles, the class's own first. */
-export function ModelPane({ planet, star = false, own, value, onChange }: PaneProps) {
+export function ModelPane({
+  planet,
+  star = false,
+  own,
+  value,
+  onChange,
+  noModel,
+}: PaneProps & { noModel?: MessageKey }) {
   const t = useT();
   const read = useRegistry("planetModels");
   const find = valueOf(useShownRegistry("planetModels", false));
@@ -54,12 +62,13 @@ export function ModelPane({ planet, star = false, own, value, onChange }: PanePr
     planet.class,
     bodyClassName(planet.class, names),
     own,
+    noModel,
   );
   return (
     <TilePane
       label={t("entity.model.label")}
       search={t("entity.look.search_models")}
-      name={modelLabel(find, value)}
+      name={modelLabel(find, value, noModel)}
       className="look-models"
       tiles={rows.map((row) => {
         const model = row.key === DEFAULT_MODEL ? null : row.key;
@@ -119,6 +128,7 @@ export function LookPanes({
   parts,
   own,
   value,
+  noModel,
   onChange,
 }: {
   planet: LookPlanet;
@@ -128,6 +138,8 @@ export function LookPanes({
   /** How the planet looks now. */
   own: PlanetLook;
   value: PlanetLook;
+  /** What no model of its own is called, where that isn't "Default". */
+  noModel?: MessageKey;
   /** Takes the part that was chosen. */
   onChange: (part: Partial<PlanetLook>) => void;
 }) {
@@ -147,6 +159,7 @@ export function LookPanes({
               star={star}
               own={own.model}
               value={value.model}
+              noModel={noModel}
               onChange={(model) => onChange({ model })}
             />
           )}

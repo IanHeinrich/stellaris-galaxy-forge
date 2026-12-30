@@ -1,7 +1,7 @@
 //! What a system's walks do with each body they place: its star, its planets, a star's planets
 //! and a planet's moons.
 
-use sgf_core::ops::{BodyKind, GivenName};
+use sgf_core::ops::GivenName;
 
 use super::GenerateError;
 use super::bodies::body;
@@ -138,10 +138,7 @@ impl<'g> Bodies<'g> for Moons<'g> {
             return Ok(());
         };
         let size = roller.size(block, class, true)?;
-        let mut spec = body(class, size, placed.orbit, placed.angle, block);
-        if spec.kind == BodyKind::Asteroid {
-            spec.kind = BodyKind::Planet;
-        }
+        let spec = body(class, size, placed.orbit, placed.angle, block, true);
         self.moons.push(Rolled { spec, block });
         Ok(())
     }

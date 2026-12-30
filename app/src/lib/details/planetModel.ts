@@ -25,9 +25,13 @@ function modelWords(entity: string): string {
   return numberedWords(entity.replace(/_entity$/, ""));
 }
 
-/** The label of `current`: its model's, its key's words where no model matches, or Default. */
-export function modelLabel(find: Find<PlanetModelChoice> | null, current: string | null): string {
-  if (current === null) return t(DEFAULT_MODEL_LABEL);
+/** The label of `current`: its model's, its key's words where no model matches, or `none` for null. */
+export function modelLabel(
+  find: Find<PlanetModelChoice> | null,
+  current: string | null,
+  none: MessageKey = DEFAULT_MODEL_LABEL,
+): string {
+  if (current === null) return t(none);
   return find?.((m) => m.entity === current)?.label ?? modelWords(current);
 }
 
@@ -62,7 +66,7 @@ export function classOfStarModel(
 }
 
 /**
- * Default, then the models the game uses on `planetClass` under "Usual for" the class's name, then
+ * `none`, then the models the game uses on `planetClass` under "Usual for" the class's name, then
  * every other. A model the planet has that `models` lacks is listed with the usual ones, by its key's words.
  */
 export function modelRows(
@@ -70,6 +74,7 @@ export function modelRows(
   planetClass: string,
   className: string,
   current: string | null,
+  none: MessageKey = DEFAULT_MODEL_LABEL,
 ): GroupedRow[] {
   const usualGroup = t("details.model.usual_group", { className });
   const usual: GroupedRow[] = [];
@@ -82,5 +87,5 @@ export function modelRows(
   if (current !== null && !models.some((m) => m.entity === current)) {
     usual.unshift({ key: current, label: modelWords(current), group: usualGroup });
   }
-  return [{ key: DEFAULT_MODEL, label: t(DEFAULT_MODEL_LABEL) }, ...usual, ...other];
+  return [{ key: DEFAULT_MODEL, label: t(none) }, ...usual, ...other];
 }

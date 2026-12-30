@@ -16,6 +16,9 @@ use super::StarAtmosphere;
 /// How many points a side of a pixel is averaged over.
 const SAMPLES: u32 = 2;
 
+/// How many pixels wide the planet is that a ring with none in it is wrapped about.
+const RING_DISC: u32 = 512;
+
 /// A colour times its own alpha, then the alpha.
 type Light = [f64; 4];
 
@@ -66,6 +69,11 @@ pub(super) fn surround(
         }
         pixel(sum)
     })
+}
+
+/// The ring [`surround`] draws from `strip` about a planet, alone.
+pub(super) fn ring(strip: &RgbaImage) -> RgbaImage {
+    surround(&RgbaImage::new(RING_DISC, RING_DISC), Some(strip), None)
 }
 
 /// The ring's own light at (`x`, `y`), in radii of the disc with `y` down, and whether that is

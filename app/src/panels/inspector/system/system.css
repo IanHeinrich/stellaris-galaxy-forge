@@ -302,6 +302,11 @@ button.ins-reroll {
   font-size: var(--text-hint);
 }
 
+.ins-added-actions > button {
+  flex: none;
+  max-width: 100%;
+}
+
 button.ins-danger {
   padding: 1px 8px;
   font-size: var(--text-control);

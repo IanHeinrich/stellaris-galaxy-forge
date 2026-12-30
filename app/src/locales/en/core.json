@@ -1,4 +1,6 @@
 {
+  "core.body.asteroid": "asteroid #{id}",
+  "core.body.asteroid_named": "asteroid {name} #{id}",
   "core.body.habitat": "habitat #{id}",
   "core.body.habitat_named": "habitat {name} #{id}",
   "core.body.moon": "moon #{id}",

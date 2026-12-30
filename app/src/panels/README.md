@@ -7,7 +7,7 @@ and the pictures, facts and options of the one highlighted), `browser/` (the doc
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser, which picks a scenario system's initializer or adds one, with the rows, pictures and facts
 of `addSystem/`), `inspector/` (the
-right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
+right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip, and in `add/` the "Add a planet" window),
 `search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
 pick, which several browse dialogs show), `starBuilder/` (the choices and the
 result of the builder of a multi-star system) and `starPicker/` ("Choose a star": every star a
@@ -56,7 +56,7 @@ primitives three or more panels use (`.badge`, `.swatch`, `.tri`, `.filter-input
 `aria-checked` or `aria-selected`). Everything else belongs to the folder that draws it, imported
 by the components that folder owns. A folder has at most one stylesheet of its
 own, nested folders included. `overlays/` is the exception, with `loading.css`
-beside `overlays.css` and `builders/builders.css` for the builders there. `inspector/selection/` and `overlays/contextMenu/` have no
+beside `overlays.css`, `builders/builders.css` for the builders there and `add/add.css`. `inspector/selection/` and `overlays/contextMenu/` have no
 stylesheet, and `inspector/system/sections/` has none of its own. The
 `panels/` root's own components, such as `IconPicker`, keep theirs in
 `panels.css`.
@@ -100,8 +100,8 @@ moves cut planets, and so changes the system a planet page's System field shows.
 
 For a planet, `LookPanes` (the model and landscape tiles, with the line that
 only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
-`PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
-isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
+`PlanetLook` and give back the part that was chosen. They send no edit, so the "Choose a look" page of
+`overlays/add/`, for a planet that isn't there yet, shows them too. `LookField` is the page's row, which opens `LookWindow` through
 `planetLookStore`. The window reads its planet as the page does and holds only what the player chose,
 so an edit made meanwhile shows in it and Save changes doesn't take that edit back. It closes when
 the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the

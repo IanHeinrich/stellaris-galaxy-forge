@@ -6,6 +6,7 @@ use crate::common;
 use image::RgbaImage;
 use sgf_core::planet_art::RING_MAJOR;
 use sgf_gamedata::GameData;
+use sgf_gamedata::textures::TextureKey;
 use tempfile::TempDir;
 
 const CLASSES: &str = "pc_painted = {
@@ -186,6 +187,23 @@ fn a_planet_has_its_ring_and_atmosphere_about_the_same_disc() {
         shown == plain.pixels().filter(|px| px.0[3] > 0).count()
     };
     assert!(empty(&bare), "a class without an atmosphere adds nothing");
+}
+
+/// The ring round a body whose picture is no disc, which the app draws in two halves about it.
+#[test]
+fn the_ring_alone_is_the_one_about_a_planet() {
+    let (_dir, gd) = painted();
+    let ring = common::bake_disc(&gd, "planet_ring_wrapped");
+    let ringed = common::bake_disc(&gd, "planet_disc:pc_painted:ring:px512");
+    assert_eq!(ring.dimensions(), ringed.dimensions());
+    for (x, y) in [(1.75, 0.0), (-1.75, 0.0), (0.0, 1.3), (0.0, -1.3)] {
+        assert_eq!(at(&ring, 512, x, y), WHITE, "the ring at ({x}, {y})");
+    }
+    for (x, y) in [(0.0, 0.0), (1.25, 0.0), (0.0, 1.7)] {
+        assert_eq!(at(&ring, 512, x, y), [0; 4], "clear at ({x}, {y})");
+    }
+    let key: TextureKey = "planet_ring_wrapped".parse().unwrap();
+    assert_eq!(key.to_string(), "planet_ring_wrapped");
 }
 
 #[test]

@@ -9,6 +9,7 @@ use crate::format::save::added::rows;
 use crate::format::save::galaxy::fleets::orbited_planet;
 use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::megastructures::{self, Tied};
+use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read::table_rows::live;
 use crate::format::save::ring_world::{BASE_RING, RING_SLACK, is_segment, on_ring};
 use crate::format::save::write::bodies::remove_planet::{Deletion, Scope, dug};
@@ -21,7 +22,7 @@ use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::number;
-use crate::ops::rules::{counted, named, named_body, with_parts};
+use crate::ops::rules::{counted, named, with_parts};
 use crate::ops::{OpError, Plan, RingFlags, Subject};
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
@@ -111,9 +112,7 @@ pub(crate) fn plan_delete(
     let colonised = deletion.teardowns.as_slice();
     match colonised.first().and_then(Teardown::planet) {
         Some(planet) if colonised.len() == 1 => {
-            let (node, src) = planet_entity(doc, planet)?;
-            let planet = named_body(&read::name(&node, src), planet);
-            parts.push(Message::new("ops.the_colony_on").arg("planet", planet));
+            parts.push(Message::new("ops.the_colony_on").arg("planet", named_planet(s, planet)?));
         }
         Some(_) => parts.push(Message::new("counts.colony").count(colonised.len())),
         None => {}

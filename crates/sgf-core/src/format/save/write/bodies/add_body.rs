@@ -13,7 +13,7 @@ use crate::format::save::read::asteroid_names::{self, Pool};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::megastructures::check_planet;
 use crate::format::save::read::planet_entry::{
-    body_is_star, named_entity, named_planet, planet_kept, refused_on,
+    body_is_star, named_entity, named_planet, planet_kept, planet_word, refused_on,
 };
 use crate::format::save::spec_checks::check_body;
 use crate::format::save::system_spec::body_spec;
@@ -30,6 +30,7 @@ use crate::format::save::write::map::remove_system::return_asteroid_names_of;
 use crate::format::save::write::megastructures::add_habitat;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
+use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_placement;
@@ -171,13 +172,15 @@ pub(crate) fn plan_add(
         .iter()
         .map(|body| reach(&after, body))
         .fold(0.0, f64::max);
+    let names = &s.graph.names;
     let added = match spec.moon_of {
         Some(parent) => Message::new("ops.added_moon")
-            .arg("moon", named_as(BodyWord::Moon, &name, id))
+            .arg("moon", named_as(names, BodyWord::Moon, &name, id))
             .arg("planet", named_planet(s, parent)?),
-        None => {
-            Message::new("ops.added_planet").arg("planet", named_as(BodyWord::Planet, &name, id))
-        }
+        None => Message::new("ops.added_planet").arg(
+            "planet",
+            named_as(names, planet_word(s, &spec.class), &name, id),
+        ),
     };
     let added = added
         .arg("system", named(&s.graph, system))
@@ -359,8 +362,7 @@ fn check_spec(spec: &NewBody) -> Result<(), OpError> {
 }
 
 /// Body `parent` of the system, refused as a moon's parent when it is a star, a moon or an
-/// asteroid. An asteroid is named from the save's pool of asteroid names, as a system read
-/// back as a spec tells one.
+/// asteroid.
 fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Result<Body, OpError> {
     let host = stored
         .iter()
@@ -370,17 +372,15 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
             system,
         })?;
     let (node, src) = planet_entity(&s.doc, parent)?;
-    let star = body_is_star(s, stored, parent)?
-        || stored
-            .iter()
-            .any(|b| b.body.parent == Some(parent) && !b.moon);
-    if asteroid_names::parts(&read::name(&node, src)).is_some() {
-        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
-    }
-    let reason = if star {
-        Message::new("errors.reason.moon_round_star").arg("body", named_entity(&node, src, parent))
+    let class = read::text(&node, keys::PLANET_CLASS, src);
+    let reason = if body_is_star(s, stored, parent)? {
+        Message::new("errors.reason.moon_round_star")
+            .arg("body", named_entity(s, &node, src, parent))
     } else if host.moon {
-        Message::new("errors.reason.moon_round_moon").arg("body", named_entity(&node, src, parent))
+        Message::new("errors.reason.moon_round_moon")
+            .arg("body", named_entity(s, &node, src, parent))
+    } else if s.star_classes().is_asteroid(&class) {
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     } else {
         return Ok(host.body);
     };

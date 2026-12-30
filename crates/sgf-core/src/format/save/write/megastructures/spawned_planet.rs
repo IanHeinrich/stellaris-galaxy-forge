@@ -68,7 +68,7 @@ pub(crate) fn host<'a>(
             kind,
             MegastructureRefusal::RoundSatellite {
                 body,
-                planet: named_entity(&node, src, body),
+                planet: named_entity(s, &node, src, body),
                 parent,
                 orbits: named_planet(s, parent)?,
             },

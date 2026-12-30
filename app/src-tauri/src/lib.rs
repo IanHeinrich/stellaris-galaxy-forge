@@ -77,6 +77,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::add_built_system,
             commands::remove_added_systems,
             commands::add_body,
+            commands::show_new_body,
             commands::get_body_classes,
             commands::add_megastructure,
             commands::add_habitat,

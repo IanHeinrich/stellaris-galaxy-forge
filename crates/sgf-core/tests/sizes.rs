@@ -209,7 +209,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/generate/save.rs",
-        700,
+        600,
         "Rolls for a save; the types that say what to roll can move out.",
     ),
     (

@@ -7,26 +7,32 @@ import { useRested } from "./useRested";
 import "../../panels.css";
 import "./builders.css";
 
+/** The game's ring as the system view wraps it about a planet. */
+const RING_KEY = "planet_ring_wrapped";
 const RING_TURN = (RING_ART.tilt * 180) / Math.PI;
-/** The ring's bands, from its outer edge in, as shares of its outer radius. */
-const BANDS = [
-  [1, 0.94],
-  [0.92, 0.84],
-  [0.82, 0.77],
-  [0.73, RING_ART.inner],
-];
-/** The near half of a ring about a planet of radius 1, seen from straight above it. */
-const HALF_RING = BANDS.map(([from, to]) => {
-  const [outer, inner] = [from * RING_ART.major, to * RING_ART.major];
-  return `M${outer} 0A${outer} ${outer} 0 0 1 ${-outer} 0H${-inner}A${inner} ${inner} 0 0 0 ${inner} 0Z`;
-}).join("");
+/** How far the ring reaches from the middle of a planet of radius 1, and across. */
+const REACH = RING_ART.major;
+const ACROSS = 2 * REACH;
 
-/** Half of a ring as wide and as tilted as the system view's; the far half goes behind the planet. */
+/** Half of the system view's ring, cut along its tilt; the far half goes behind the planet. */
 function HalfRing({ far = false }: { far?: boolean }) {
-  const flat = far ? -RING_ART.flattening : RING_ART.flattening;
+  const url = useTextureUrl([RING_KEY]);
+  if (url === undefined) return null;
+  const half = { x: -REACH, y: far ? -REACH : 0, width: ACROSS, height: REACH };
   return (
     <svg className="look-ring" viewBox="-1 -1 2 2" aria-hidden="true">
-      <path d={HALF_RING} transform={`rotate(${RING_TURN}) scale(1 ${flat})`} />
+      <g transform={`rotate(${RING_TURN})`}>
+        <svg {...half} viewBox={`${half.x} ${half.y} ${half.width} ${half.height}`}>
+          <image
+            href={url}
+            x={-REACH}
+            y={-REACH}
+            width={ACROSS}
+            height={ACROSS}
+            transform={`rotate(${-RING_TURN})`}
+          />
+        </svg>
+      </g>
     </svg>
   );
 }

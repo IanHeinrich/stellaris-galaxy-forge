@@ -45,6 +45,7 @@ import { details, land, open, planet, resetStores, SYSTEM } from "../../inspecto
 import { landPage, STAR, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
 import { LookWindow } from "./LookWindow";
+import { Picture } from "./Picture";
 
 bindStores();
 
@@ -495,6 +496,21 @@ describe("the look window", () => {
     expect(asked).toContain("model:none:wreck_entity:px512");
     expect(asked.filter((key) => key.startsWith("planet_model:wreck_entity"))).toEqual([]);
     expect(asked).toContain("planet_model:arctic_02_entity");
+  });
+});
+
+describe("a picture", () => {
+  it("draws the game's ring round a 3D model, half of it behind and half in front", () => {
+    const key = "model:none:wreck_entity:px512";
+    const drawn = (ring: boolean) =>
+      renderToStaticMarkup(
+        <Picture pictures={[{ key, framed: false, ring }]} className="look-planet" alt="Wreck" />,
+      );
+    const pieces = [...drawn(true).matchAll(/<ima?ge? (?:href|src)="tex:([^"]+)"/g)].map(
+      ([, piece]) => piece,
+    );
+    expect(pieces).toEqual(["planet_ring_wrapped", key, "planet_ring_wrapped"]);
+    expect(drawn(false)).not.toContain("planet_ring");
   });
 });
 

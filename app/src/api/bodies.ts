@@ -1,13 +1,15 @@
 /**
  * The planets and moons of the open save: reading, moving, copying, pasting and adding them.
- * Command and argument names match `app/src-tauri/src/commands/bodies.rs`.
+ * Command and argument names match `app/src-tauri/src/commands/bodies.rs` and `add_body.rs` there.
  */
 import { invoke } from "./invoke";
 import type { Added } from "../generated/Added";
 import type { BodyClassPick } from "../generated/BodyClassPick";
+import type { BodyLook } from "../generated/BodyLook";
 import type { NewBody } from "../generated/NewBody";
 import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
+import type { PlacedBody } from "../generated/PlacedBody";
 import type { PlanetMoveCheck } from "../generated/PlanetMoveCheck";
 import type { PlanetMoveTargets } from "../generated/PlanetMoveTargets";
 import type { PlanetPage } from "../generated/PlanetPage";
@@ -73,29 +75,31 @@ export function pasteBodiesOp(
   return invoke<Op>("paste_bodies_op", { system, copies, at });
 }
 
-/**
- * Calls `add_body`: roll a body from `seed` into system `system`, a moon of `parent` or a planet
- * for null, `radius` out at `angle` degrees. A null `planetClass` or `size` is drawn. The command's
- * doc says what it rolls and refuses.
- */
-export function addBody(
-  system: number,
-  parent: number | null,
-  planetClass: string | null,
-  size: number | null,
-  radius: number,
-  angle: number,
-  seed: number,
-): Promise<Added> {
-  return invoke<Added>("add_body", {
-    system,
-    parent,
-    class: planetClass,
-    size,
-    radius,
-    angle,
-    seed,
-  });
+/** A body to roll into a system of the open save. */
+export interface BodyAsk {
+  system: number;
+  /** The planet it is a moon of; null for a planet. */
+  parent: number | null;
+  /** Null for a class drawn at its orbit. */
+  class: string | null;
+  /** Null for one drawn from its class's range. */
+  size: number | null;
+  /** Where it stands about what it orbits, the angle in degrees. */
+  radius: number;
+  angle: number;
+  seed: number;
+  /** Null for the look a body is added with where none was asked for. */
+  look: BodyLook | null;
+}
+
+/** Calls `add_body`: rolls `ask`'s body into its system. The command's doc says what it refuses. */
+export function addBody(ask: BodyAsk): Promise<Added> {
+  return invoke<Added>("add_body", { ...ask });
+}
+
+/** Calls `show_new_body`: `ask`'s system with the body `addBody` adds. Nothing is written. */
+export function showNewBody(ask: BodyAsk): Promise<PlacedBody> {
+  return invoke<PlacedBody>("show_new_body", { ...ask });
 }
 
 /**

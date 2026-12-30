@@ -30,7 +30,7 @@ pub(crate) fn plan_set(
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
     if entity.is_some_and(|entity| s.star_classes().hides(&class, entity)) {
-        return Err(star_refused(&node, src, id, StarEdit::Model));
+        return Err(star_refused(s, &node, src, id, StarEdit::Model));
     }
     let held = read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned);
     if held.as_deref() == entity {
@@ -39,7 +39,7 @@ pub(crate) fn plan_set(
             None => Message::new("errors.unchanged.no_planet_model"),
         };
         return Err(OpError::unchanged(
-            unchanged.arg("body", named_entity(&node, src, id)),
+            unchanged.arg("body", named_entity(s, &node, src, id)),
         ));
     }
 
