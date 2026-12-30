@@ -4,7 +4,7 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
 import { starText } from "../../lib/addSystem";
 import type { AddEntry } from "../../lib/addSystemRows";
-import { isAsteroidClass } from "../../lib/details/spawnFacts";
+import { isAsteroidClass, isHabitatClass } from "../../lib/details/spawnFacts";
 import { t } from "../../lib/i18n";
 import { arrangementsOf } from "../../lib/multiStar";
 import { valueOf } from "../../lib/read";
@@ -69,7 +69,7 @@ export function useRowFacts(entry: AddEntry): string[] {
   }
 }
 
-/** The planets of `systems`, none of their stars, moons or asteroids; null before they are known. */
+/** The planets of `systems`, none of their stars, moons, asteroids or habitats; null before they are known. */
 export function usePlanets(
   systems: readonly PlacedSystem[] | null,
 ): readonly PlanetSummary[] | null {
@@ -78,7 +78,10 @@ export function usePlanets(
     () =>
       systems?.flatMap((system) =>
         system.details.planets.filter(
-          (body) => body.role === "planet" && !isAsteroidClass(body.class, planetClasses),
+          (body) =>
+            body.role === "planet" &&
+            !isAsteroidClass(body.class, planetClasses) &&
+            !isHabitatClass(body.class, planetClasses),
         ),
       ) ?? null,
     [systems, planetClasses],

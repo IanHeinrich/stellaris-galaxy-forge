@@ -20,6 +20,7 @@ pub mod ring_world;
 pub(crate) mod searched;
 pub mod site;
 pub(crate) mod spec_checks;
+pub(crate) mod spec_habitat;
 pub(crate) mod spec_megastructure;
 pub mod system_spec;
 pub(crate) mod version;

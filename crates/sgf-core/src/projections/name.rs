@@ -15,6 +15,9 @@ const STAR_NAME: &str = "STAR_NAME_";
 pub(crate) const ASTEROID_NAME: &str = "ASTEROID_NAME_FORMAT";
 pub(crate) const ASTEROID_PREFIX_VAR: &str = "prefix";
 pub(crate) const ASTEROID_SUFFIX_VAR: &str = "suffix";
+/// The key of a habitat no colony has named, and its variable, which the system's name fills in.
+pub(crate) const HABITAT_NAME: &str = "HABITAT_PLANET_NAME";
+pub(crate) const SYSTEM_NAME_VAR: &str = "prev.solar_system.GetName";
 
 use crate::as_u32;
 use crate::cst::Node;

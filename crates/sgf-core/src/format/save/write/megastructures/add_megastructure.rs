@@ -30,6 +30,7 @@ use crate::format::save::write::id_list::append;
 use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::construction;
 use crate::format::save::write::megastructures::megastructure_links::{self, NewRow, write_rows};
+use crate::format::save::write::megastructures::row_name::{built_name, check_built, check_name};
 use crate::format::save::write::megastructures::spawned_planet::{self, Spawned, add_round};
 use crate::format::save::write::place;
 use crate::format::save::write::shared::{check_culture, row_culture, tie};
@@ -99,6 +100,9 @@ pub(crate) fn plan_add(
     check_text("errors.what.megastructure_type", &new.kind, Form::Bare)?;
     if let Some(name) = &new.name {
         check_name(name)?;
+    }
+    if let Some(built) = &new.built_name {
+        check_built(built)?;
     }
     check_culture(new.culture.as_deref())?;
     if let Some(planet) = &new.planet {
@@ -205,6 +209,10 @@ pub(crate) fn plan_add(
     if let Some(built) = &new.construction {
         construction::check(s, &new.kind, system, new.owner, built)?;
     }
+    let built = match &new.built_name {
+        Some(name) => Some(built_name(s, system, body, name, &refuse)?),
+        None => None,
+    };
     let culture = row_culture(plan, &s.doc, new.owner, new.culture.as_deref())?;
 
     // The planet goes first, so that the system lists it with its other bodies, before a
@@ -230,7 +238,7 @@ pub(crate) fn plan_add(
         None => None,
     };
     let row = NewRow {
-        name: new.name.as_ref(),
+        name: built.as_ref().or(new.name.as_ref()),
         kind: &new.kind,
         at,
         owner: new.owner,
@@ -309,16 +317,6 @@ pub(crate) fn plan_add(
         Some((_, _, reached)) => grow_past(plan, s, system, reached, description),
         None => Ok(description),
     }
-}
-
-/// Refuse a row name with a key or variable that cannot be written.
-fn check_name(name: &NameTemplate) -> Result<(), OpError> {
-    check_text("errors.what.name_key", &name.key, Form::Quoted)?;
-    for variable in &name.variables {
-        check_text("errors.what.name_variable", &variable.name, Form::Quoted)?;
-        check_name(&variable.value)?;
-    }
-    Ok(())
 }
 
 /// Whether `a` and `b` are written as the same point.

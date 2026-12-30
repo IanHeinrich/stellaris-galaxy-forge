@@ -17,8 +17,8 @@ use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
 use crate::format::save::system_spec::{
-    BeltSpec, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecMegastructure, SpecOrbitLine,
-    SystemSpec, order,
+    BeltSpec, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecHabitat, SpecMegastructure,
+    SpecOrbitLine, SystemSpec, order,
 };
 use crate::message::Message;
 use crate::ops::rules::check_name;
@@ -47,8 +47,9 @@ pub(crate) const MAX_MODIFIERS: usize = 100;
 pub(crate) const MAX_FLAGS: usize = 100;
 pub(crate) const MAX_ORBIT_LINES: usize = 100;
 pub(crate) const MAX_MEGASTRUCTURES: usize = 100;
-/// Each body's class, each megastructure's type, the star class and the layout.
-const MAX_MODS: usize = MAX_BODIES + MAX_MEGASTRUCTURES + 2;
+pub(crate) const MAX_HABITATS: usize = 100;
+/// Each body's and habitat's class, each megastructure's type, the star class and the layout.
+const MAX_MODS: usize = MAX_BODIES + MAX_HABITATS + MAX_MEGASTRUCTURES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
 
@@ -117,6 +118,9 @@ pub struct KeptSystem {
     pub orbit_lines: Vec<SpecOrbitLine>,
     #[serde(default)]
     pub inner_radius: Option<f64>,
+    /// Beside [`Self::star`] and [`Self::planets`], which hold none.
+    #[serde(default)]
+    pub habitats: Vec<SpecHabitat>,
     /// One bypass of a type at most, and one system modifier of a name.
     #[serde(default)]
     pub megastructures: Vec<SpecMegastructure>,
@@ -239,8 +243,10 @@ pub enum LeftKind {
     Starbase,
     /// The fleets and stations standing there, without the starbases' own.
     Fleet,
-    /// One the editor does not add, that has a name, or that stands on a body left behind.
+    /// One the editor does not add, that has a name built from neither its body's nor its
+    /// system's, or that stands on a body left behind.
     Megastructure,
+    /// One round a body left behind, or that no file may hold.
     Habitat,
     /// A segment of a ring world.
     RingSection,

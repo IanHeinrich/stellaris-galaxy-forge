@@ -172,14 +172,15 @@ impl SaveQueries<'_> {
 
     /// The op that adds `systems` to the save, the one way a save takes new systems: an
     /// [`Op::AddSystemFromSpec`] per system, the `j`th taking the next system id plus `j` and its
-    /// spec's own lanes dropped; then each system's extras, its anomalies and dig sites, orbit
-    /// lines and inner radius only with `extras` and its global event targets whatever it says,
-    /// leaving out a target whose name the save already holds; then one [`Op::AddLanePairs`] laying
-    /// `lanes` between new and held systems. The extras name the ids the new bodies take. It is one
-    /// [`Op::Batch`] described as `description`, or by what it adds when that is `None`, and then a
-    /// lone system with nothing beside it is its add alone. Refused before any op is built when
-    /// there are none or more than [`crate::ops::BULK_ADD_CAP`], when one stands on the point of
-    /// another system or of a new one before it, and when a lane end names no system.
+    /// spec's own lanes dropped; then each system's extras, its anomalies, dig sites, habitats and
+    /// megastructures, orbit lines and inner radius only with `extras` and its global event targets
+    /// whatever it says, leaving out a target whose name the save already holds; then one
+    /// [`Op::AddLanePairs`] laying `lanes` between new and held systems. The extras name the ids
+    /// the new bodies take. It is one [`Op::Batch`] described as `description`, or by what it adds
+    /// when that is `None`, and then a lone system with nothing beside it is its add alone. Refused
+    /// before any op is built when there are none or more than [`crate::ops::BULK_ADD_CAP`], when
+    /// one stands on the point of another system or of a new one before it, and when a lane end
+    /// names no system.
     pub fn add_systems_op(
         &self,
         systems: Vec<SystemAdd>,
@@ -259,12 +260,13 @@ impl SaveQueries<'_> {
 
     /// Everything of system `system` an add can write again, as it stands with the unsaved edits,
     /// and a count of what is left behind. The megastructures of the types `carried` holds are
-    /// kept, but for one with a name, on a body left behind, or with a bypass
-    /// [`Op::AddMegastructure`](crate::ops::Op::AddMegastructure) refuses, each with the modifiers
-    /// it left on the system. The modifiers and deposits `gone` lists, which the megastructures
-    /// left behind put on its bodies, are left off them; its variables are not read. Of the flags
-    /// of the system and its bodies, only those `flags` lists are kept, and those a kept
-    /// megastructure left on the system. Refused when the body at the system's centre can't be
+    /// kept, but for one with a name built from neither its body's nor the system's, on a body left
+    /// behind, or with a bypass [`Op::AddMegastructure`](crate::ops::Op::AddMegastructure) refuses,
+    /// each with the modifiers it left on the system. The modifiers and deposits `gone` lists,
+    /// which the megastructures left behind put on its bodies, are left off them; its variables are
+    /// not read. Of the flags of the system and its bodies, only those `flags` lists are kept, and
+    /// those a kept megastructure left on the system. Its habitats are kept without their colonies,
+    /// but for one round a body left behind. Refused when the body at the system's centre can't be
     /// written again.
     pub fn keep_system(
         &self,

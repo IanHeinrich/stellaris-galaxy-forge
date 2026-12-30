@@ -216,9 +216,6 @@ fn a_megastructure_the_copy_cannot_have_is_counted() {
         held.sort_unstable();
         (held.join(" "), left(&kept, LeftKind::Megastructure))
     };
-    // Its two orbitals have names.
-    let gun = ("dyson_gun_1 hyper_relay".to_owned(), 2);
-    assert_eq!(counted(&session, 92), gun);
     // A section of a ring world.
     assert_eq!(counted(&session, 474).1, 1);
     let bare = keep(&session, 296);
@@ -279,6 +276,7 @@ fn a_row_keeps_its_own_point_and_the_flags_its_type_sets() {
     let mut system = typed_system(PrimaryName::System);
     let beside = |kind: &str, flags: &[&str]| SpecMegastructure {
         kind: kind.to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Beside {
             body: SpecBody::Moon { of: 0, index: 0 },
             x: -12.5,
@@ -343,6 +341,7 @@ fn a_file_with_a_megastructure_on_the_wrong_kind_of_body_is_added() {
     assert_eq!(saved.system.planets[0].kind, BodyKind::Planet);
     saved.system.megastructures = vec![SpecMegastructure {
         kind: "dyson_swarm_1".to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Body {
             body: SpecBody::Planet { index: 0 },
             body_flags: Vec::new(),

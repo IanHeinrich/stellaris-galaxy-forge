@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+pub use crate::format::save::spec_habitat::SpecHabitat;
 pub use crate::format::save::spec_megastructure::{SpecMegastructure, SpecMegastructurePlace};
 use crate::message::Message;
 use crate::ops::{BodyNaming, GivenName, NewBody, NewModifier, NewRingWorld};
@@ -303,6 +304,7 @@ pub struct SystemExtras {
     pub anomalies: Vec<SpecAnomaly>,
     pub dig_sites: Vec<SpecDigSite>,
     pub event_targets: Vec<SpecEventTarget>,
+    pub habitats: Vec<SpecHabitat>,
     /// The `megastructures` rows its script spawns, in the order it spawns them, or a kept system
     /// had.
     pub megastructures: Vec<SpecMegastructure>,
@@ -321,10 +323,11 @@ impl SystemExtras {
     }
 
     /// It holds something an add writes only when asked to: an anomaly, a dig site, a
-    /// megastructure, an orbit line or an inner radius.
+    /// habitat, a megastructure, an orbit line or an inner radius.
     pub fn optional(&self) -> bool {
         !(self.anomalies.is_empty()
             && self.dig_sites.is_empty()
+            && self.habitats.is_empty()
             && self.megastructures.is_empty()
             && self.ring_world.is_none()
             && self.orbit_lines.is_empty()

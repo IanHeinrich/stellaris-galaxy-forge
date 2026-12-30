@@ -52,6 +52,7 @@ fn the_complex_and_its_restored_version_are_added_as_a_habitat() {
                     },
                     system_name: Some("prev.solar_system.GetName".to_owned()),
                     orbital: orbital.clone(),
+                    kept: None,
                 },
                 "{key}"
             );

@@ -3,15 +3,17 @@
 
 use crate::emit::coord;
 use crate::format::save::read::megastructures::{BODY_FLAGS, BYPASS_KINDS};
+use crate::format::save::read::planet_entry::is_habitat_class;
+use crate::format::save::spec_habitat::habitat_flags;
 use crate::format::save::system_spec::{
-    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecMegastructure, SpecMegastructurePlace,
-    SystemSpec,
+    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecBody, SpecHabitat, SpecMegastructure,
+    SpecMegastructurePlace, SystemSpec,
 };
 use crate::message::Message;
-use crate::ops::rules::bodies::{check_deposit_kind, check_radius};
+use crate::ops::rules::bodies::{check_deposit_kind, check_placement, check_radius};
 use crate::ops::rules::modifiers::{check_new, check_timed, listed_once};
 use crate::ops::rules::{Form, check_name, check_text};
-use crate::ops::{MegastructureRefusal, OpError, RefusedStructure};
+use crate::ops::{MegastructureRefusal, NamedAfter, OpError, RefusedStructure};
 
 /// The furthest a body or a belt may be from what it goes round, far past what any system
 /// reaches.
@@ -178,6 +180,50 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
     Ok(())
 }
 
+/// Refuse a habitat [`crate::ops::Op::AddHabitat`] would refuse wherever the system goes: one round
+/// a moon, of another planet's class, at no distance or too far out, with a text that would break
+/// the save's syntax or a flag no habitat has.
+pub(crate) fn check_habitat(habitat: &SpecHabitat) -> Result<(), OpError> {
+    let refuse = |reason| OpError::MegastructureRefused {
+        kind: RefusedStructure::Habitat,
+        reason: Box::new(MegastructureRefusal::Other(reason)),
+    };
+    if let SpecBody::Moon { .. } | SpecBody::SatelliteMoon { .. } = habitat.host {
+        return Err(refuse(
+            Message::new("errors.reason.habitat_round_moon").arg("body", habitat.host.named()),
+        ));
+    }
+    if !is_habitat_class(&habitat.class) {
+        return Err(refuse(
+            Message::new("errors.reason.not_a_habitat_class").arg("class", &habitat.class),
+        ));
+    }
+    if habitat.size == 0 {
+        return Err(OpError::ZeroPlanetSize);
+    }
+    check_placement(habitat.orbit, habitat.angle)?;
+    check_distance(habitat.orbit)?;
+    if let Some(entity) = &habitat.entity_name {
+        check_text("errors.what.entity_name", entity, Form::Bare)?;
+    }
+    let known = habitat_flags();
+    if let Some(flag) = habitat.flags.iter().find(|flag| !known.contains(flag)) {
+        return Err(refuse(
+            Message::new("errors.reason.not_a_habitat_flag").arg("flag", flag),
+        ));
+    }
+    listed_once("errors.what.flag", &habitat.flags, String::clone)?;
+    habitat
+        .deposits
+        .iter()
+        .try_for_each(|deposit| check_deposit_kind(deposit))?;
+    check_new(&habitat.modifiers)?;
+    match &habitat.name {
+        Some(given) => check_name(given.name.text()),
+        None => Ok(()),
+    }
+}
+
 /// Refuse a megastructure [`crate::ops::Op::AddMegastructure`] would refuse wherever the system
 /// goes: a text that would break the save's syntax, a point too far out, a body flag no
 /// megastructure leaves, a bypass the editor has not tried and a modifier of 0 days.
@@ -194,6 +240,13 @@ pub(crate) fn check_structure(row: &SpecMegastructure) -> Result<(), OpError> {
         && !BYPASS_KINDS.contains(&bypass.kind.as_str())
     {
         return Err(refuse(Message::new("errors.reason.add_untested")));
+    }
+    if let Some(name) = &row.name {
+        check_text("errors.what.name_key", &name.key, Form::Bare)?;
+        check_text("errors.what.name_variable", &name.variable, Form::Bare)?;
+        if name.after == NamedAfter::Body && row.at.body().is_none() {
+            return Err(refuse(Message::new("errors.reason.named_after_nothing")));
+        }
     }
     let flags = row.at.body_flags();
     let known = |flag: &&String| BODY_FLAGS.contains(&flag.as_str());

@@ -3,6 +3,8 @@
 //! megastructures come from, what of it an install lacks, the star class and layout it is added
 //! under, and how a list shows it.
 
+mod missing;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -10,7 +12,7 @@ use sgf_core::archive;
 use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
     BodyKind, BodyMarks, BodyName, BodySpec, LaneEnd, MegastructureDismantle, MegastructureMarks,
-    Op, OpError, SpecAnomaly, SpecBody, SystemAdd, SystemExtras,
+    Op, OpError, SpecAnomaly, SpecBody, SpecHabitat, SpecStar, SystemAdd, SystemExtras,
 };
 use sgf_core::projections::galaxy::display_name;
 use sgf_core::projections::name::NameTemplate;
@@ -19,6 +21,8 @@ use sgf_core::saved_system::{
 };
 use sgf_core::session::{SaveQueries, Session};
 use ts_rs::TS;
+
+pub use missing::{MissingContent, MissingKind, missing};
 
 use crate::GameData;
 use crate::construction::body_marks::{body_marks, marks};
@@ -33,31 +37,6 @@ use crate::initializers::Initializer;
 use crate::install::walk::once;
 use crate::registries::megastructures::MegastructureDef;
 use crate::special::category;
-
-/// What of a saved system an install does not define.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct MissingContent {
-    pub kind: MissingKind,
-    pub key: String,
-    /// The mod it comes from, by name, when the file says.
-    pub source: Option<String>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export)]
-pub enum MissingKind {
-    StarClass,
-    PlanetClass,
-    Deposit,
-    Modifier,
-    PlanetFeature,
-    AsteroidBelt,
-    Anomaly,
-    DigSite,
-    Megastructure,
-}
 
 /// A saved system as the Add a system window lists it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -199,9 +178,9 @@ fn unhide_all(system: &mut KeptSystem) {
 
 /// System `system` of `session`'s save as the file that keeps it, dated `saved`, a real-world
 /// `YYYY-MM-DD`, and what the file leaves behind. The megastructures of the types the add dialog
-/// writes as a row are kept, with their marks. Without an install it keeps none, names no mod, and
-/// what they left on the system's bodies stays. The flags its layout's script sets are kept only
-/// with an install.
+/// writes as a row are kept, with their marks, and its habitats. Without an install it keeps no
+/// megastructure, names no mod, and what they left on the system's bodies stays. The flags its
+/// layout's script sets are kept only with an install.
 pub fn keep(
     gd: Option<&GameData>,
     session: &Session,
@@ -261,8 +240,8 @@ fn keep_with(
     }
 }
 
-/// The mod each class, the layout and each megastructure type of `system` come from, by key; the
-/// base game's are left out.
+/// The mod each class, a habitat's too, the layout and each megastructure type of `system` come
+/// from, by key; the base game's are left out.
 fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
     let named = |key: &str, source: Option<String>| Some((key.to_owned(), source?));
     bodies(system)
@@ -276,69 +255,15 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
             &system.initializer,
             gd.initializer_source(&system.initializer),
         ))
+        .chain(
+            (system.habitats.iter()).filter_map(|habitat| {
+                named(&habitat.class, gd.planet_class_source(&habitat.class))
+            }),
+        )
         .chain(system.megastructures.iter().filter_map(|row| {
             let def = gd.megastructures.get(&row.kind)?;
             named(&row.kind, def.source.clone())
         }))
-        .collect()
-}
-
-/// What `saved` holds that the install does not define, each once, by kind and key. Its
-/// initializer is not listed, nor a star class that [`add_op`] replaces.
-pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
-    let system = &saved.system;
-    let mut missing: BTreeSet<(MissingKind, &str)> = BTreeSet::new();
-    let mut check = |known: bool, kind: MissingKind, key| {
-        if !known {
-            missing.insert((kind, key));
-        }
-    };
-    let star_class = system.star_class.as_str();
-    let known = gd.star_classes.get(star_class).is_some() || refiled(gd, system).is_some();
-    check(known, MissingKind::StarClass, star_class);
-    for belt in &system.belts {
-        let known = gd.asteroid_belts.get(&belt.kind).is_some();
-        check(known, MissingKind::AsteroidBelt, &belt.kind);
-    }
-    for body in bodies(system) {
-        let known = gd.planet_classes.get(&body.class).is_some();
-        check(known, MissingKind::PlanetClass, &body.class);
-        for deposit in &body.deposits {
-            let known = gd.deposits.get(deposit).is_some();
-            check(known, MissingKind::Deposit, deposit);
-        }
-        for held in &body.modifiers {
-            // With no days it is written as its feature alone, and `modifier` is only a guess
-            // from the feature's name.
-            if !held.days.is_empty() {
-                let known = gd.static_modifiers.get(&held.modifier).is_some();
-                check(known, MissingKind::Modifier, &held.modifier);
-            }
-            if let Some(feature) = &held.feature {
-                let known = gd.planet_modifiers.get(feature).is_some();
-                check(known, MissingKind::PlanetFeature, feature);
-            }
-        }
-    }
-    for anomaly in &system.anomalies {
-        let known = defines_anomaly(gd, &anomaly.category);
-        check(known, MissingKind::Anomaly, &anomaly.category);
-    }
-    for site in &system.dig_sites {
-        let known = gd.dig_site_start(&site.site_type).is_some();
-        check(known, MissingKind::DigSite, &site.site_type);
-    }
-    for row in &system.megastructures {
-        let known = added_marks(gd, &row.kind).is_some();
-        check(known, MissingKind::Megastructure, &row.kind);
-    }
-    missing
-        .into_iter()
-        .map(|(kind, key)| MissingContent {
-            kind,
-            key: key.to_owned(),
-            source: saved.mods.get(key).cloned(),
-        })
         .collect()
 }
 
@@ -425,6 +350,14 @@ fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> Syst
         let body = system.body(at);
         body.is_some_and(|body| session.star_classes().is_star_body(&body.class))
     };
+    // The game takes a habitat round a companion's planet only while the companion is a star.
+    let orbits_star = |habitat: &&SpecHabitat| match habitat.host {
+        SpecBody::Satellite {
+            star: SpecStar::Companion(index),
+            ..
+        } => on_star(SpecBody::Planet { index }),
+        _ => true,
+    };
     let site = |site: &KeptDigSite| match on_star(site.body) {
         true => None,
         false => new_site(gd?, site.body, site.site_type.clone()),
@@ -434,6 +367,10 @@ fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> Syst
         dig_sites: system.dig_sites.iter().filter_map(site).collect(),
         orbit_lines: system.orbit_lines.clone(),
         inner_radius: system.inner_radius,
+        habitats: (system.habitats.iter())
+            .filter(orbits_star)
+            .cloned()
+            .collect(),
         megastructures: system.megastructures.clone(),
         ..SystemExtras::default()
     }

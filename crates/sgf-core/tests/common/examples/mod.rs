@@ -276,6 +276,7 @@ pub fn sol_habitat() -> Op {
             },
             system_name: Some("prev.solar_system.GetName".to_owned()),
             orbital: None,
+            kept: None,
         },
     }
 }

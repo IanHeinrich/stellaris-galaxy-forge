@@ -101,6 +101,19 @@ export function isAsteroidClass(
     : view.asteroid === true;
 }
 
+/** Whether a class is a habitat's, which the save lists among the planets. */
+export function isHabitatClass(
+  planetClass: string,
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+): boolean {
+  const change = planetClasses.get(planetClass)?.change;
+  return (
+    typeof change === "object" &&
+    "structure" in change &&
+    change.structure.district_set === "habitat"
+  );
+}
+
 /** What the system's head says of an unknown count: a script places the bodies. */
 export const PLANETS_FROM_SCRIPT: MessageKey = "details.spawn.planets_from_script";
 

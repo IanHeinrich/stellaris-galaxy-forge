@@ -3,15 +3,16 @@
 use std::collections::BTreeSet;
 
 use sgf_core::ops::{
-    BodyName, BodySpec, GivenName, NewMegastructure, NewMegastructurePlace, NewModifier, Op,
-    PrimaryName, SpecBody, SpecMegastructure, SpecMegastructurePlace, SystemSpec, TimedModifier,
+    BodyKind, BodyName, BodySpec, GivenName, NewMegastructure, NewMegastructurePlace, NewModifier,
+    Op, PrimaryName, SpecBody, SpecHabitat, SpecMegastructure, SpecMegastructurePlace, SpecStar,
+    SystemSpec, TimedModifier,
 };
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::saved_system::{KeptSystem, SavedSystem};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::multi_star::file_star_class;
-use sgf_gamedata::generate::summary::{Feature, Presence, Span};
+use sgf_gamedata::generate::summary::{Feature, PlantingKind, Presence, Span};
 use sgf_gamedata::saved_systems::{
     MissingContent, MissingKind, add_op, keep, missing, name_text, summary,
 };
@@ -60,6 +61,7 @@ fn kinds(saved: &SavedSystem) -> Vec<&str> {
 fn megastructure(kind: &str, body: SpecBody) -> SpecMegastructure {
     SpecMegastructure {
         kind: kind.to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Body {
             body,
             body_flags: Vec::new(),
@@ -122,6 +124,97 @@ fn a_megastructure_is_kept_with_what_it_left() {
     assert_eq!(modifiers(&again.star), modifiers(&whole.system.star));
     session.undo().expect("undo");
     assert_eq!(common::written(&session), before);
+}
+
+fn habitat(host: SpecBody) -> SpecHabitat {
+    SpecHabitat {
+        host,
+        class: "pc_habitat".to_owned(),
+        size: 6,
+        orbit: 9.899,
+        angle: 315.0,
+        entity_name: None,
+        flags: Vec::new(),
+        deposits: vec!["d_not_here".to_owned()],
+        modifiers: vec![NewModifier::permanent("m_not_here")],
+        name: None,
+    }
+}
+
+/// A habitat with eight orbitals round it, kept and added to the save and to one of 4.6.
+#[test]
+fn a_habitat_and_its_orbitals_come_with_the_system() {
+    let Some(gd) = INSTALL.as_ref() else {
+        return;
+    };
+    let session = fitted(SAMPLE_4_5_LATE, gd);
+    let whole = kept(Some(gd), &session, 43);
+    let orbitals = |saved: &SavedSystem| {
+        let kinds = kinds(saved).into_iter();
+        kinds.filter(|kind| kind.ends_with("_orbital")).count()
+    };
+    assert_eq!((whole.system.habitats.len(), orbitals(&whole)), (1, 8));
+    assert_eq!(whole.mods, [].into());
+    assert_eq!(missing(gd, &whole), []);
+    let card = summary(Some(gd), &whole.system);
+    let habitat = &card.comes_with[0];
+    assert_eq!(habitat.kind, PlantingKind::Habitat);
+    assert_eq!(habitat.name, "Orbital Habitat");
+    let rows = (card.comes_with.iter()).filter(|planting| planting.key.ends_with("_orbital"));
+    assert_eq!(rows.count(), 2, "each type once");
+    for mut session in [session, fitted(SAMPLE_4_6_LATE, gd)] {
+        let op = add_op(Some(gd), &session, &whole, SPOT, None, &[]).expect("an op");
+        let id = session.apply(op).expect("the add").created.systems[0];
+        let again = kept(Some(gd), &session, id);
+        assert_eq!((again.system.habitats.len(), orbitals(&again)), (1, 8));
+        let [habitat, held] = [&again, &whole].map(|saved| &saved.system.habitats[0]);
+        assert_eq!(habitat.name, held.name);
+        assert_eq!(habitat.flags, held.flags);
+    }
+}
+
+/// The class of a habitat, its deposits and its modifiers are looked up as a planet's are, and one round a planet
+/// of a companion that is no star on the install is left out, as the game takes none there.
+#[test]
+fn a_habitat_is_judged_by_the_install() {
+    let class = "pc_habitat = { entity = \"e\" }\npc_lamp = { star = yes }\n";
+    let (_dir, far) = common::hand_written_with_mods(
+        &[("common/planet_classes/none.txt", "")],
+        &[("Far Stars", &[("common/planet_classes/far.txt", class)])],
+    );
+    let mut saved = sample();
+    let planet = SpecBody::Planet { index: 0 };
+    saved.system.habitats = vec![habitat(planet)];
+    let (_bare_dir, bare) = common::hand_written(&[("common/planet_classes/none.txt", "")]);
+    let lacks = |gd: &GameData, key: &str| missing(gd, &saved).iter().any(|item| item.key == key);
+    assert!(lacks(&bare, "pc_habitat"));
+    assert!(!lacks(&far, "pc_habitat"));
+    assert!(lacks(&far, "d_not_here"));
+    assert!(lacks(&far, "m_not_here"));
+
+    let mut session = open_4_5();
+    let op = add_op(Some(&far), &session, &saved, SPOT, None, &[]).expect("an op");
+    let id = session.apply(op).expect("the add").created.systems[0];
+    let again = kept(Some(&far), &session, id);
+    assert_eq!(again.mods["pc_habitat"], "Far Stars");
+    session.undo().expect("undo");
+
+    let moon = saved.system.planets[2].moons[0].clone();
+    saved.system.planets[1].kind = BodyKind::Star;
+    saved.system.planets[1].star_letter = None;
+    saved.system.planets[1].moons = vec![moon];
+    let satellite = SpecBody::Satellite {
+        star: SpecStar::Companion(1),
+        index: 0,
+    };
+    saved.system.habitats = vec![habitat(planet), habitat(satellite)];
+    for (class, comes) in [("pc_m_star", 2), ("pc_not_here", 1)] {
+        saved.system.planets[1].class = class.to_owned();
+        let op = add_op(None, &session, &saved, SPOT, None, &[]).expect("an op");
+        let id = session.apply(op).expect("the add").created.systems[0];
+        assert_eq!(kept(None, &session, id).system.habitats.len(), comes);
+        session.undo().expect("undo");
+    }
 }
 
 const MARKS: &str = "fx_kept = {

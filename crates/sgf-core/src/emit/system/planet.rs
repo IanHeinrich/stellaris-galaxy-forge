@@ -100,6 +100,8 @@ pub struct SpawnedEntry<'a> {
     pub class: &'a str,
     pub size: u32,
     pub name: &'a NameTemplate,
+    /// The name is the effect's own rather than one a colony gave.
+    pub fixed_name: bool,
     /// Relative to the system's centre.
     pub x: f64,
     pub y: f64,
@@ -115,20 +117,24 @@ pub struct SpawnedEntry<'a> {
     pub megastructure_icon: bool,
     /// Timed modifiers.
     pub modifiers: &'a [TimedItem<'a>],
+    /// Planet modifiers.
+    pub features: &'a [&'a str],
+    pub deposits: &'a [u32],
 }
 
 pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
-    let icon = if s.megastructure_icon {
-        MEGASTRUCTURE_ICON_FLAG
-    } else {
-        0
-    };
+    let bits = [
+        (s.fixed_name, FIXED_NAME_FLAG),
+        (s.megastructure_icon, MEGASTRUCTURE_ICON_FLAG),
+    ];
     entry(
         indent,
         &Entry {
-            binary_flags: FIXED_NAME_FLAG | ANY_FLAG | icon,
+            binary_flags: with_any(&bits),
+            deposits: s.deposits,
             moon_of: s.moon_of,
             modifiers: s.modifiers,
+            features: s.features,
             flags: s.flags,
             flag_date: s.flag_date,
             entity_name: s.entity_name,
@@ -278,6 +284,11 @@ fn binary_flags(p: &PlanetEntry<'_>) -> u32 {
         (p.ring, RING_FLAG),
         (Orbiting::moon_bit(p.moon_of), MOON_FLAG),
     ];
+    with_any(&bits)
+}
+
+/// The bits set, with the one the game sets beside any.
+fn with_any(bits: &[(bool, u32)]) -> u32 {
     let flags: u32 = bits
         .iter()
         .filter(|(set, _)| *set)

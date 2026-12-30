@@ -636,10 +636,11 @@ pub enum Op {
     /// `spawn_habitat_effect` leaves one, with no owner and no colony. It orbits `body` at
     /// `habitat.at`, or when habitats orbit `body` already, at that radius and halfway across the
     /// widest gap between their angles. With `habitat.orbital`, the row a restored Habitat Central
-    /// Complex leaves is written too, unless the body has one. A body that orbits a planet, as a
-    /// moon or a habitat does, a placement that is not finite or not past 0, a size of 0, and a
-    /// class, name, variable, model, type, culture or flag that cannot be written are refused.
-    /// Stellaris 4.x save documents only.
+    /// Complex leaves is written too, unless the body has one. With `habitat.kept` it stands at
+    /// `habitat.at` whatever orbits `body`, with the deposits, modifiers and name that holds. A body that
+    /// orbits a planet, as a moon or a habitat does, a placement that is not finite or not past 0,
+    /// a size of 0, and a class, name, variable, model, type, culture or flag that cannot be
+    /// written are refused. Stellaris 4.x save documents only.
     AddHabitat {
         body: u32,
         habitat: NewHabitat,

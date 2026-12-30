@@ -120,11 +120,12 @@ pub struct StoryKept {
 pub enum PlantingKind {
     Anomaly,
     DigSite,
+    Habitat,
     Megastructure,
 }
 
-/// An anomaly category, dig site type or megastructure type a layout plants, with its
-/// localised name.
+/// An anomaly category, dig site type or megastructure type a layout plants, or a habitat's class,
+/// with its localised name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Planting {

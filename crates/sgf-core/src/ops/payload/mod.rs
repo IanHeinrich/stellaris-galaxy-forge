@@ -3,12 +3,14 @@
 
 mod bodies;
 mod empires;
+mod kept_structures;
 mod leaders;
 mod map;
 mod megastructures;
 
 pub use bodies::*;
 pub use empires::*;
+pub use kept_structures::*;
 pub use leaders::*;
 pub use map::*;
 pub use megastructures::*;

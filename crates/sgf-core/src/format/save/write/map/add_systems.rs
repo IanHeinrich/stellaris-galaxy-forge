@@ -30,8 +30,9 @@ use crate::views::details::OrbitLine;
 /// The op that adds `systems` to the save: an [`Op::AddSystemFromSpec`] per system in order, the
 /// `j`th taking the next system id plus `j` and each spec's own lanes dropped; then for each
 /// system, with `extras`, an [`Op::AddAnomaly`] and an [`Op::AddDigSite`] per one its extras plant,
-/// an [`Op::AddMegastructure`] per row they spawn, an [`Op::AddRingWorld`] for their ring world and
-/// an [`Op::AddOrbitalLine`] per line they draw, and whatever `extras` says an
+/// an [`Op::AddHabitat`] per habitat, an [`Op::AddMegastructure`] per row they spawn, an
+/// [`Op::AddRingWorld`] for their ring world and an [`Op::AddOrbitalLine`] per line they draw, and
+/// whatever `extras` says an
 /// [`Op::AddEventTarget`] per target they save whose name the save does not hold yet, the last of a
 /// name saved twice; then one [`Op::AddLanePairs`] laying `lanes` when there are any, and with
 /// `extras` the rows of the relays, which join the relays the lanes lead to as they are written,
@@ -91,7 +92,7 @@ pub(crate) fn add_op(
         .filter(|_| extras)
         .filter_map(|(add, system)| {
             let radius = add.extras.inner_radius?;
-            takes_inner_radius(s, &add.spec, radius)
+            takes_inner_radius(s, &add.spec, &add.extras.habitats, radius)
                 .then_some(Op::SetInnerRadius { system, radius })
         })
         .collect();
@@ -120,8 +121,8 @@ pub(crate) fn add_op(
 }
 
 /// The ops that write each system's extras, the `j`th system taking id `first + j`: its anomalies,
-/// dig sites, megastructures, ring world and orbit lines when `extras`, and its event targets but
-/// those whose name the save holds, a name saved twice taking the last.
+/// dig sites, habitats, megastructures, ring world and orbit lines when `extras`, and its event
+/// targets but those whose name the save holds, a name saved twice taking the last.
 fn planted(
     s: &Session,
     first: u32,
@@ -174,6 +175,12 @@ fn planted(
                     site_type: site.site_type.clone(),
                     difficulty: site.difficulty,
                     days: site.days,
+                });
+            }
+            for habitat in &add.extras.habitats {
+                ops.push(Op::AddHabitat {
+                    body: body(habitat.host)?,
+                    habitat: habitat.as_new(),
                 });
             }
             let mut flagged: Vec<(SpecBody, &str)> = (add.spec.order().into_iter())
@@ -276,6 +283,7 @@ fn new_row<'r>(
         .collect();
     Ok(NewMegastructure {
         kind: row.kind.clone(),
+        built_name: row.name.clone(),
         at,
         culture: row.culture.clone(),
         bypass: row.bypass.clone(),
@@ -289,8 +297,8 @@ fn new_row<'r>(
 
 /// What the add says in the undo list: "Added Seddom #601 with 1 anomaly and 1 lane", or
 /// "Added 3 systems with 2 anomalies" for several, naming the anomalies, dig sites,
-/// megastructures and ring worlds `planted` writes and counting the `lanes`. A lone system
-/// with none of those extras says what its add says, its lanes counted.
+/// habitats, megastructures and ring worlds `planted` writes and counting the `lanes`. A lone
+/// system with none of those extras says what its add says, its lanes counted.
 fn describe(
     s: &Session,
     first: u32,
@@ -301,11 +309,13 @@ fn describe(
     let count = |matches: fn(&Op) -> bool| planted.iter().filter(|op| matches(op)).count();
     let anomalies = count(|op| matches!(op, Op::AddAnomaly { .. }));
     let sites = count(|op| matches!(op, Op::AddDigSite { .. }));
+    let habitats = count(|op| matches!(op, Op::AddHabitat { .. }));
     let rows = count(|op| matches!(op, Op::AddMegastructure { .. }));
     let rings = count(|op| matches!(op, Op::AddRingWorld { .. }));
     let mut parts = counted(&[
         (anomalies, "counts.anomaly"),
         (sites, "counts.dig_site"),
+        (habitats, "counts.habitat"),
         (rows, "counts.megastructure"),
         (rings, "counts.ring_world"),
     ]);

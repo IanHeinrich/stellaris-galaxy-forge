@@ -12,5 +12,6 @@ pub(crate) mod dismantle;
 pub(crate) mod megastructure_links;
 pub(crate) mod move_megastructure;
 pub(crate) mod remove_megastructure;
+pub(crate) mod row_name;
 pub(crate) mod set_megastructure_type;
 pub(crate) mod spawned_planet;

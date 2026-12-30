@@ -46,6 +46,16 @@ fn set(json: &mut Value, at: &str, value: Value) {
     }
 }
 
+/// A habitat round the star, with the fields of `more` in place of its own.
+fn habitat(more: Value) -> Value {
+    let mut habitat = json!({
+        "host": "Star", "class": "pc_habitat", "size": 6, "orbit": 19.798, "angle": 315.0,
+    });
+    let more = more.as_object().expect("fields").clone();
+    habitat.as_object_mut().expect("a habitat").extend(more);
+    habitat
+}
+
 #[test]
 fn a_saved_system_reads_back_as_it_was_written() {
     let saved = saved();
@@ -156,6 +166,25 @@ fn text_that_would_break_out_of_its_place_in_a_save_is_refused() {
             "/system/megastructures",
             json!([{ "kind": "a", "at": { "Free": { "x": 1.0, "y": 2.0 } }, "culture": "c\"" }]),
         ),
+        (
+            "/system/megastructures",
+            json!([{ "kind": "a", "at": { "Free": { "x": 1.0, "y": 2.0 } },
+                "name": { "key": "K\" }", "variable": "v", "after": "System" } }]),
+        ),
+        (
+            "/system/habitats",
+            json!([habitat(json!({ "entity_name": "e }" }))]),
+        ),
+        (
+            "/system/habitats",
+            json!([habitat(json!({ "deposits": ["d_a=5"] }))]),
+        ),
+        (
+            "/system/habitats",
+            json!([habitat(
+                json!({ "name": { "name": { "Typed": "a\nb" }, "fixed": false } })
+            )]),
+        ),
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
@@ -197,6 +226,7 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     };
     let timed = |days: u32| json!([{ "modifier": "m", "days": days }]);
     let rows = "/system/megastructures";
+    let held = "/system/habitats";
     let edits = [
         (rows, json!(vec![row(json!({})); 101]), much),
         (rows, json!(vec![row(json!({ "bypass": relay })); 2]), much),
@@ -228,6 +258,62 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
             rows,
             json!([row(json!({ "at": { "Free": { "x": 1e9, "y": 0.0 } } }))]),
             far,
+        ),
+        (
+            rows,
+            json!([row(
+                json!({ "name": { "key": "K", "variable": "v", "after": "Body" } })
+            )]),
+            "it stands at none",
+        ),
+        (held, json!(vec![habitat(json!({})); 101]), much),
+        (
+            held,
+            json!([habitat(json!({ "deposits": vec!["d_a"; 101] }))]),
+            much,
+        ),
+        (
+            held,
+            json!([habitat(json!({ "class": "pc_barren" }))]),
+            "not a habitat's class",
+        ),
+        (
+            held,
+            json!([habitat(json!({ "size": 0 }))]),
+            "size can't be zero",
+        ),
+        (
+            held,
+            json!([habitat(
+                json!({ "modifiers": vec![json!({ "modifier": "m", "days": [-1] }); 2] })
+            )]),
+            "twice as",
+        ),
+        (held, json!([habitat(json!({ "orbit": 0.0 }))]), "above 0"),
+        (held, json!([habitat(json!({ "orbit": 1e9 }))]), far),
+        (
+            held,
+            json!([habitat(json!({ "flags": ["habitat_level_11"] }))]),
+            "not a planet flag a habitat has",
+        ),
+        (
+            held,
+            json!([habitat(json!({ "flags": ["habitat", "habitat"] }))]),
+            "twice",
+        ),
+        (
+            held,
+            json!([habitat(
+                json!({ "host": { "Moon": { "of": 2, "index": 0 } } })
+            )]),
+            "put a habitat round a moon",
+        ),
+        (
+            held,
+            json!([habitat(
+                json!({ "name": { "name": { "Typed": long }, "fixed": true } })
+            )]),
+            name,
         ),
         ("/system/planets/0/orbit", json!(1.7e308), far),
         ("/system/planets/0/orbit", json!(-100_001.0), far),
@@ -286,7 +372,13 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
         json!({ "Satellite": { "star": "Primary", "index": usize::MAX } }),
     ];
     for body in nowhere {
-        for (at, held) in [
+        let mut hosted = vec![(
+            "/system/habitats",
+            json!([habitat(json!({ "host": body }))]),
+        )];
+        // A moon is refused as a host whether or not it is there.
+        hosted.retain(|_| body.get("Moon").is_none());
+        for (at, held) in hosted.into_iter().chain([
             (
                 "/system/anomalies",
                 json!([{ "body": body, "category": "cat_a" }]),
@@ -303,7 +395,7 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
                 "/system/megastructures",
                 json!([{ "kind": "a", "at": { "Body": { "body": body } } }]),
             ),
-        ] {
+        ]) {
             let error = edited(|json| set(json, at, held)).expect_err(at);
             assert!(
                 text(&error).contains("in it for something"),
@@ -360,7 +452,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/mods", json!({ "pc_modded": "A\u{1b}Mod" })),
         ("/mods", json!({ long.as_str(): "A mod" })),
         ("/mods", json!({ "pc\u{0}": "A mod" })),
-        ("/mods", mods(1_103)),
+        ("/mods", mods(1_203)),
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
@@ -373,7 +465,7 @@ fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
         ("/game", json!("")),
         ("/game", json!("\u{e9}".repeat(256))),
         ("/mods", json!({ "pc_modded": "A \"Mod\" \u{592a}" })),
-        ("/mods", mods(1_102)),
+        ("/mods", mods(1_202)),
     ] {
         edited(|json| set(json, at, value)).expect(at);
     }

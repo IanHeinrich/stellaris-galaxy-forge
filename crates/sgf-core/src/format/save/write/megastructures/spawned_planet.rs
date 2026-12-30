@@ -9,11 +9,12 @@
 //! [`Op::AddMegastructure`]: crate::ops::Op::AddMegastructure
 
 use crate::document::Document;
-use crate::emit::system::{SpawnedEntry, TimedItem, spawned_entry};
+use crate::emit::system::{SpawnedEntry, TimedItem, items_and_features, spawned_entry};
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::planet_entity;
 use crate::format::save::read::bodies::Stored;
 use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
+use crate::format::save::write::bodies::deposits::write_deposit;
 use crate::format::save::write::bodies::planet_entry::list_moon;
 use crate::format::save::write::id_list::list_planets;
 use crate::format::save::write::megastructures::megastructure_links;
@@ -21,7 +22,9 @@ use crate::format::save::write::shared::write_slot;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::{check_flags, check_timed, listed_once};
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Emitted, MegastructureRefusal, NewPlanet, OpError, Plan, RefusedStructure};
+use crate::ops::{
+    Emitted, MegastructureRefusal, NewModifier, NewPlanet, OpError, Plan, RefusedStructure,
+};
 use crate::projections::geometry::{Body, point, reach};
 use crate::projections::name::NameTemplate;
 use crate::session::Session;
@@ -88,10 +91,16 @@ pub(crate) struct Spawned<'a> {
     /// The body it orbits; `None` round the system's centre.
     pub(crate) moon_of: Option<u32>,
     pub(crate) megastructure_icon: bool,
+    /// The name is the effect's own rather than one a colony gave.
+    pub(crate) fixed_name: bool,
+    /// Deposit types, which the caller has checked.
+    pub(crate) deposits: &'a [String],
+    /// What it has beside `planet`'s modifiers, which the caller has checked.
+    pub(crate) modifiers: &'a [NewModifier],
 }
 
-/// Write `spawned` into the next slot of `planets`, in `system`, its flags dated `date`,
-/// and return the body it is. The system's list and the `moons` of what it orbits are the
+/// Write `spawned` into the next slot of `planets`, in `system`, its flags dated `date`, with its
+/// deposits, and return the body it is. The system's list and the `moons` of what it orbits are the
 /// caller's.
 pub(crate) fn write(
     plan: &mut Plan,
@@ -103,17 +112,25 @@ pub(crate) fn write(
 ) -> Result<Body, OpError> {
     let slot = planets.take();
     let id = slot.id();
-    let modifiers: Vec<TimedItem<'_>> = spawned
-        .planet
-        .modifiers
-        .iter()
+    let (kept, features) = items_and_features(spawned.modifiers);
+    let own = spawned.planet.modifiers.iter();
+    let modifiers: Vec<TimedItem<'_>> = own
         .map(|m| TimedItem::new(&m.modifier, m.written_days()))
+        .chain(kept)
         .collect();
+    let mut deposits = Vec::with_capacity(spawned.deposits.len());
+    if !spawned.deposits.is_empty() {
+        let mut table = SlotTable::deposits(doc)?;
+        for kind in spawned.deposits {
+            deposits.push(write_deposit(plan, doc, &mut table, kind, id)?);
+        }
+    }
     let entry = SpawnedEntry {
         id,
         class: &spawned.planet.class,
         size: spawned.planet.size,
         name: spawned.name,
+        fixed_name: spawned.fixed_name,
         x: spawned.at.0,
         y: spawned.at.1,
         system,
@@ -124,6 +141,8 @@ pub(crate) fn write(
         entity_name: spawned.planet.model.as_deref(),
         megastructure_icon: spawned.megastructure_icon,
         modifiers: &modifiers,
+        features: &features,
+        deposits: &deposits,
     };
     let emitted = Emitted::Planet { id, system };
     write_slot(plan, doc, slot, planets, emitted, |indent| {
@@ -153,6 +172,9 @@ impl<'a> Spawned<'a> {
             orbit: planet.at.radius,
             moon_of: Some(host.body.id),
             megastructure_icon: false,
+            fixed_name: true,
+            deposits: &[],
+            modifiers: &[],
         }
     }
 }

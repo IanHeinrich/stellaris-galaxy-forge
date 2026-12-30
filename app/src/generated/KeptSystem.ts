@@ -5,6 +5,7 @@ import type { BodySpec } from "./BodySpec";
 import type { KeptDigSite } from "./KeptDigSite";
 import type { PrimaryName } from "./PrimaryName";
 import type { SpecAnomaly } from "./SpecAnomaly";
+import type { SpecHabitat } from "./SpecHabitat";
 import type { SpecMegastructure } from "./SpecMegastructure";
 import type { SpecOrbitLine } from "./SpecOrbitLine";
 
@@ -29,6 +30,10 @@ anomalies: Array<SpecAnomaly>,
  * One a body at most, and none on a star.
  */
 dig_sites: Array<KeptDigSite>, orbit_lines: Array<SpecOrbitLine>, inner_radius: number | null, 
+/**
+ * Beside [`Self::star`] and [`Self::planets`], which hold none.
+ */
+habitats: Array<SpecHabitat>, 
 /**
  * One bypass of a type at most, and one system modifier of a name.
  */

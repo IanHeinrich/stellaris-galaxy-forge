@@ -28,6 +28,8 @@ keeps:
 - its megastructures, unowned and at the stage they have reached, when the
   app has your Stellaris folder. A saved hyper relay joins the relays its
   new hyperlanes lead to.
+- its habitats, unowned and without their colonies. Their orbitals are
+  megastructures, so they come when the others do.
 - its [orbit lines](../system/planet-pages.md#show-an-orbit-line) and
   [inner radius](../reference/glossary.md#inner-radius), made larger if its
   planets reach past it
@@ -38,8 +40,9 @@ These stay behind:
 
 - colonies, and the empire it belonged to
 - starbases, stations and fleets
-- habitats and their orbitals, ring worlds, Quantum Catapults, and other
-  megastructures the app can't add, with what they did to the planets
+- ring worlds, Quantum Catapults, and other megastructures the app can't
+  add, with what they did to the planets
+- habitats around something that stays behind
 - the flags that events set on its planets and stars
 - orbit lines around something that stays behind
 
@@ -60,9 +63,10 @@ next number.
 ![The Add a system window at My systems, with five saved systems and the picture, planets and place on the map of the highlighted one](../images/edit/my-systems.png)
 
 The planets get new numbers in order, so a gap left by a deleted planet
-closes. Asteroids take new names. No empire owns it. Its archaeological
-sites start from the first chapter. With symmetry on, the system is still
-added only once.
+closes. Asteroids take new names. A habitat keeps the name its colony
+had. One that never had a colony is named after the new system. No
+empire owns it. Its archaeological sites start from the first chapter.
+With symmetry on, the system is still added only once.
 
 ## Rename or delete a saved system
 

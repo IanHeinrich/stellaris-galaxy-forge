@@ -2,14 +2,16 @@
 
 use super::{
     ANOMALY_CATEGORY, DIG_SITE_TYPE, INNER_RADIUS, KeptDigSite, KeptSystem, MAX_BELTS, MAX_BODIES,
-    MAX_DEPOSITS, MAX_FLAGS, MAX_MEGASTRUCTURES, MAX_MODIFIERS, MAX_ORBIT_LINES, ORBIT_LINE,
-    check_kept_name,
+    MAX_DEPOSITS, MAX_FLAGS, MAX_HABITATS, MAX_MEGASTRUCTURES, MAX_MODIFIERS, MAX_ORBIT_LINES,
+    ORBIT_LINE, check_kept_name,
 };
 use crate::emit::rounded;
 use crate::format::save::HABITAT;
 use crate::format::save::read::planet_entry::is_habitat_class;
 use crate::format::save::ring_world::is_segment;
-use crate::format::save::spec_checks::{check_contents, check_ring, check_structure};
+use crate::format::save::spec_checks::{
+    check_contents, check_habitat, check_ring, check_structure,
+};
 use crate::format::save::system_spec::{
     BodyKind, BodySpec, PrimaryName, SpecBody, SpecMegastructure,
 };
@@ -31,8 +33,8 @@ fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
 
 impl KeptSystem {
     /// Refuse what the add would refuse wherever the system goes, more than a file may hold, and
-    /// what `keep_system` never keeps: a segment of a ring world, a habitat and a dig site on a
-    /// star.
+    /// what `keep_system` never keeps: a segment of a ring world, a habitat among the bodies and a
+    /// dig site on a star.
     pub(crate) fn check(&self) -> Result<(), OpError> {
         let bodies = self.bodies();
         let too_much = |b: &&BodySpec| {
@@ -60,6 +62,10 @@ impl KeptSystem {
             || self.dig_sites.len() > MAX_BODIES
             || shared(self.anomalies.iter().map(|anomaly| anomaly.body))
             || shared(self.dig_sites.iter().map(|site| site.body))
+            || self.habitats.len() > MAX_HABITATS
+            || (self.habitats.iter()).any(|habitat| {
+                habitat.deposits.len() > MAX_DEPOSITS || habitat.modifiers.len() > MAX_MODIFIERS
+            })
             || self.megastructures.len() > MAX_MEGASTRUCTURES
             || shared(self.megastructures.iter().filter_map(bypass))
             || modifiers().count() > MAX_MODIFIERS
@@ -88,7 +94,8 @@ impl KeptSystem {
             PrimaryName::Named(given) => Some(given),
             PrimaryName::Lettered | PrimaryName::System => None,
         };
-        let given = bodies.iter().filter_map(|b| b.name.as_ref());
+        let habitats = self.habitats.iter().filter_map(|h| h.name.as_ref());
+        let given = (bodies.iter().filter_map(|b| b.name.as_ref())).chain(habitats);
         check_kept_name(self.name.text())?;
         for given in given.chain(star_name) {
             check_kept_name(given.name.text())?;
@@ -97,9 +104,9 @@ impl KeptSystem {
         check_contents(&self.clone().into_spec((0.0, 0.0), false))
     }
 
-    /// Refuse an anomaly, a dig site, an orbit line or a megastructure on a body the system lacks,
-    /// a key that would break the save's syntax, a radius no line or system has, and a
-    /// megastructure [`check_structure`] refuses.
+    /// Refuse an anomaly, a dig site, an orbit line, a habitat or a megastructure on a body the
+    /// system lacks, a key that would break the save's syntax, a radius no line or system has, and
+    /// a habitat or megastructure [`check_habitat`] or [`check_structure`] refuses.
     fn check_found(&self) -> Result<(), OpError> {
         for anomaly in &self.anomalies {
             check_text(ANOMALY_CATEGORY, &anomaly.category, Form::Bare)?;
@@ -114,10 +121,12 @@ impl KeptSystem {
         if let Some(radius) = self.inner_radius {
             check_ring(radius, INNER_RADIUS)?;
         }
+        self.habitats.iter().try_for_each(check_habitat)?;
         self.megastructures.iter().try_for_each(check_structure)?;
         let places = (self.anomalies.iter().map(|anomaly| anomaly.body))
             .chain(self.dig_sites.iter().map(|site| site.body))
             .chain(self.orbit_lines.iter().filter_map(|line| line.around))
+            .chain(self.habitats.iter().map(|habitat| habitat.host))
             .chain(self.megastructures.iter().filter_map(|row| row.at.body()));
         let held: Vec<SpecBody> = self.order().into_iter().map(|(at, _)| at).collect();
         for at in places {
