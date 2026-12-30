@@ -25,7 +25,7 @@ import { GameText } from "../GameText";
 import { Icon } from "../parts";
 import { useNamed } from "../useNamed";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
 /**
  * A tile's caption: its stage's short name, as the row's label already names the megastructure.
@@ -224,15 +224,19 @@ export function MegastructureDetail({
     <aside className="browse-detail add-detail" aria-label={t("overlays.megastructure.selected")}>
       {preview !== null && (
         <>
-          {type?.portrait ? (
-            <Icon className="add-banner" keys={[type.portrait]} />
-          ) : (
-            <Icon className="add-picture" keys={megastructureThumbKeys(type, culture)} />
-          )}
-          <h2>{preview.label}</h2>
-          {preview.stage !== null && <div className="muted">{preview.stage}</div>}
+          <div className={type?.portrait ? "add-head over" : "add-head"}>
+            {type?.portrait ? (
+              <Icon className="add-banner" keys={[type.portrait]} />
+            ) : (
+              <Icon className="add-picture" keys={megastructureThumbKeys(type, culture)} />
+            )}
+            <div className="add-title">
+              <h2>{preview.label}</h2>
+              {preview.stage !== null && <div className="muted">{preview.stage}</div>}
+              {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
+            </div>
+          </div>
           {preview.refused !== null && <p className="add-refusal">{preview.refused}</p>}
-          {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
         </>
       )}
       {children}

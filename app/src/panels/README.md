@@ -58,7 +58,7 @@ primitives three or more panels use (`.badge`, `.swatch`, `.tri`, `.filter-input
 `aria-checked` or `aria-selected`). Everything else belongs to the folder that draws it, imported
 by the components that folder owns. A folder has at most one stylesheet of its
 own, nested folders included. `overlays/` is the exception, with `loading.css`
-beside `overlays.css`, `builders/builders.css` for the builders there and `add/add.css`. `inspector/selection/` and `overlays/contextMenu/` have no
+and `addWindows.css` beside `overlays.css`, `builders/builders.css` for the builders there and `add/add.css`. `inspector/selection/` and `overlays/contextMenu/` have no
 stylesheet, and `inspector/system/sections/` has none of its own. The
 `panels/` root's own components, such as `IconPicker`, keep theirs in
 `panels.css`.

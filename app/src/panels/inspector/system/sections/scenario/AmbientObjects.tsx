@@ -21,6 +21,7 @@ import { byText } from "../../../listFilter";
 import { DrillLink, DrillRow, Empty, Section } from "../../../parts";
 import { openBody } from "../../../entity/bodies/openBody";
 import { useSystemBodyNamer } from "../../../../useBodyName";
+import { AddToSystem } from "../../AddButtons";
 import { openOnOverview } from "../../openOnOverview";
 
 /** The body an ambient object is created at, opening its page. */
@@ -84,7 +85,7 @@ function ambientRows(objects: readonly AmbientObject[]): AmbientRow[] {
 /**
  * The ambient objects the initializer and the scenario's own block create: each by its type, where
  * it stands and where it comes from, those with nothing to tell them apart in one row with their
- * number. With none, a line on how to add one where the document can.
+ * number. Its button adds one where the document can.
  */
 export function AmbientObjectSection({
   system,
@@ -109,6 +110,7 @@ export function AmbientObjectSection({
         itemKey={(row) => row.key}
         filter={{ pick: byText(({ object }) => [named(object.kind)]) }}
         empty={<Empty>{t(NO_AMBIENT_OBJECTS)}</Empty>}
+        add={<AddToSystem add="ambientObject" system={system} />}
         row={({ object, count }) => {
           const mark = originMark(object.origin, editable);
           const id = editableId(object.origin);

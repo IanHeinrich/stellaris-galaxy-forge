@@ -18,6 +18,25 @@
   padding: 6px 2px 2px;
 }
 
+.pl-dep-add > .edit-note {
+  margin-top: 4px;
+}
+
+.pl-dep-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pl-dep-buttons > .edit-note {
+  flex-basis: 100%;
+}
+
+.pl-dep-buttons > button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 /* Only the list scrolls: it takes what the rest leaves of the picker's fixed height. */
 .dp {
   box-sizing: border-box;

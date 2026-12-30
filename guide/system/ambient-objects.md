@@ -12,12 +12,14 @@ starts. Adding needs the game data loaded.
 
 ## Add an ambient object
 
-1. Open the system in the system view.
-2. Right-click empty space where the object goes and select Add ambient
-   object here.
-3. Pick an object from the list. Type in the box above the list to
+1. Click "+ Add ambient object…" on the system's page.
+2. Pick an object from the list. Type in the box above the list to
    filter it.
-4. Click the Add button.
+3. Click "Place on the map", then click where the object goes in the system
+   view. Press <kbd>Esc</kbd> to cancel.
+
+In the system view, you can also right-click empty space where the object
+goes and select Add ambient object here.
 
 The object's page opens in the Inspector. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>
 to take it out again.

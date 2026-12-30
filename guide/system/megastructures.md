@@ -13,7 +13,7 @@ data loaded.
 
 In the [system view](system-view.md), each megastructure looks as it does
 in the game. A system with no megastructures still shows the
-Megastructures section in the Inspector, with a line on how to add one.
+Megastructures section in the Inspector, with the button that adds one.
 
 ![A system with a Dyson Sphere, as it looks in the game](../images/system/megastructures.png)
 
@@ -21,6 +21,20 @@ Megastructures section in the Inspector, with a line on how to add one.
 
 You can add any stage of the megastructures in the base game and your
 enabled mods, ruins included.
+
+From the system's page:
+
+1. Click "+ Add megastructure…" under the megastructures.
+2. Pick a megastructure from the list. Each says at the right whether it
+   goes around a star, around a planet or in empty space. The groups on the
+   left list only one of those, or only ruins.
+3. Click a stage, then choose the star, planet or empty space in Where.
+   Where lists only the places that take that stage.
+4. Click the Add button. For empty space it says "Place on the map". Click
+   where the megastructure goes in the system view, or press
+   <kbd>Esc</kbd> to cancel.
+
+From the system view:
 
 1. Open the system in the system view.
 2. Right-click where the megastructure goes:
@@ -284,6 +298,9 @@ In a scenario, you can add a ruined megastructure to a system, move it
 and delete it. The game places it in the system when a new game starts.
 The list holds the ruins the game's initializers place with no owner,
 such as a ruined Gateway, and the ones your enabled mods place.
+
+From the system's page, click "+ Add megastructure…" and follow the steps
+in [Add a megastructure](#add-a-megastructure). From the system view:
 
 1. Open the system in the system view.
 2. Right-click where the ruin goes:

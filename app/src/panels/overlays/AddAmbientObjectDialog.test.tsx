@@ -43,7 +43,7 @@ beforeEach(async () => {
   await openWith(SCENARIO_RESULT);
   inSystem(systemDetails({ id: 0 }));
   useGameDataStore.setState({ status: "ready" });
-  useAmbientObjectAddStore.setState({ prompt: { system: 0, x: 0, y: 112 }, last: null });
+  useAmbientObjectAddStore.setState({ prompt: { system: 0, at: { x: 0, y: 112 } }, last: null });
 });
 
 describe("the Add ambient object browser", () => {
@@ -63,7 +63,9 @@ describe("the Add ambient object browser", () => {
     useGameDataStore.setState({ planetClasses: orbitClasses(), ambientObjects: ready(new Map()) });
     const { frame } = systemGeometry(0);
     const star = mainStarPoint(frame.layout, frame.details);
-    useAmbientObjectAddStore.setState({ prompt: { system: 0, x: star.x, y: star.y + 112 } });
+    useAmbientObjectAddStore.setState({
+      prompt: { system: 0, at: { x: star.x, y: star.y + 112 } },
+    });
     expect(dialog()).toContain("At orbit 112 · 90°");
   });
 
@@ -126,9 +128,9 @@ describe("the Add ambient object browser", () => {
       ),
     });
     const html = dialog();
-    expect(html).toContain("Add an ambient object in");
+    expect(html).toContain("Add an ambient object to");
     expect(html).toContain("At orbit 112 · 90°");
-    expect(html).toContain('aria-label="Filter ambient objects"');
+    expect(html).toContain('aria-label="Search ambient objects"');
     const list = html.slice(html.indexOf('aria-label="Ambient objects"'));
     const order = [t(PLACED_IN_SYSTEMS), "Derelict Ship", t(OTHER_OBJECTS), "Ion Storm"].map(
       (text) => list.indexOf(text),

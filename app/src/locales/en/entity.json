@@ -563,6 +563,7 @@
   "entity.modifiers.remove_feature": "Remove this planet feature",
   "entity.modifiers.remove": "Remove this modifier",
   "entity.modifiers.title": "Modifiers",
+  "entity.moons.none": "None.",
   "entity.moons.title": "Moons",
   "entity.surveys.spread": {
     "one": "{count} of {n} empire",

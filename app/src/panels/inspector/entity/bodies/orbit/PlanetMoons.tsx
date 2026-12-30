@@ -5,13 +5,17 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
 import { InspectorList } from "../../../InspectorList";
 import { byText } from "../../../listFilter";
-import { Section } from "../../../parts";
+import { Empty, Section } from "../../../parts";
+import { AddMoon } from "../../../system/AddButtons";
 import { PlanetRow } from "../../../system/sections/Planets";
 import type { PlanetSectionProps } from "../planetSection";
 import { useGivenNames } from "../../../../useBodyName";
 
-/** The moons around the body, as its system's details list them, each opening its own page. */
-export function PlanetMoons({ read }: PlanetSectionProps) {
+/**
+ * The moons around the body, as its system's details list them, each opening its own page, and the
+ * button that adds one to a body that can have it.
+ */
+export function PlanetMoons({ read, offers }: PlanetSectionProps) {
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
@@ -20,7 +24,7 @@ export function PlanetMoons({ read }: PlanetSectionProps) {
   const { details, summary } = read;
   const given = useGivenNames(details);
   const moons = details.planets.filter((p) => p.parent === summary.id);
-  if (moons.length === 0) return null;
+  if (moons.length === 0 && !offers.addMoon) return null;
   return (
     <Section id="planet.moons" title={t("entity.moons.title")} count={moons.length}>
       <InspectorList
@@ -37,6 +41,8 @@ export function PlanetMoons({ read }: PlanetSectionProps) {
             editHint={bodyEditHint(moon.class, bodies, planetClasses, starClasses)}
           />
         )}
+        empty={<Empty>{t("entity.moons.none")}</Empty>}
+        add={offers.addMoon && <AddMoon system={details.id} body={summary.id} />}
       />
     </Section>
   );

@@ -269,7 +269,6 @@
   "edits.add_body.needs_game_data": "Load game data to add a planet or moon.",
   "edits.add_body.choose_planet": "Choose a planet…",
   "edits.add_body.choose_moon": "Choose a moon…",
-  "edits.add_body.add_planet": "Add planet",
   "edits.add_body.planet_title": "Add a planet",
   "edits.add_body.moon_title": "Add a moon",
   "edits.add_body.search": "Search planet classes",

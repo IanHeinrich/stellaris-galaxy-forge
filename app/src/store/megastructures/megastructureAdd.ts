@@ -13,16 +13,25 @@ import { hostMoonsOf, hostMoonsSent } from "../../lib/megastructures/hostMoonsAd
 import { t } from "../../lib/i18n/index";
 import {
   leftOutNotice,
+  refusalSentence,
   MEGASTRUCTURES_NEED_GAME_DATA,
   NOT_PLACED,
 } from "../../lib/megastructures/megastructureCopy";
 import { type MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import {
   fitsByKind,
+  fitOf,
   placeOf,
   type MegastructureFits,
 } from "../../lib/megastructures/megastructureFits";
+import { megastructureAddForm, rolledBody } from "../../lib/megastructures/megastructureAddForm";
+import { spotKey, spotTaking, type SpotFits } from "../../lib/megastructures/megastructureSpots";
 import { ALL_FINISHED } from "../../lib/megastructures/ringWorldAdd";
+import { documentCapabilities } from "../../lib/capabilities";
+import { nextStarRing } from "../../lib/details/orbitReach";
+import { polar } from "../../lib/details/orbits";
+import { isStar } from "../../lib/details/starBody";
+import { useDetailsStore } from "../detailsStore";
 import { runAnswered } from "../editor/editorEdits";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGameDataStore } from "../gameDataStore";
@@ -30,11 +39,16 @@ import { megastructureEntry, useInspectorStore } from "../inspectorStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { latest } from "../reads";
 import { useSceneStore } from "../sceneStore";
+import { systemGeometry } from "../galaxy/systemGeometry";
+import { useMapPlacementStore } from "../pickers/mapPlacementStore";
 
-/** Where the dialog adds: a spot of system `system`'s view. */
+/**
+ * Where the dialog adds: a spot of system `system`'s view, or, for null, one of the system's that
+ * is chosen in the dialog.
+ */
 export interface MegastructureAddPrompt {
   system: number;
-  spot: MegastructureSpot;
+  spot: MegastructureSpot | null;
 }
 
 interface MegastructureAddState {
@@ -73,8 +87,20 @@ interface MegastructureAddState {
   clearing: RingWorldClearing | null;
   /** Why what clearing takes couldn't be read. */
   clearingError: string | null;
-  /** Opens the dialog for `spot` of system `system`; without game data, says why not instead. */
-  open(system: number, spot: MegastructureSpot): boolean;
+  /**
+   * What goes at each spot of the system a dialog without a spot chooses from, its bodies first
+   * and empty space last; null until read, and in a dialog opened at a spot.
+   */
+  places: readonly SpotFits[] | null;
+  /** The spot chosen among `places`, as `spotKey` names it; null for the first that takes the pick. */
+  chosen: string | null;
+  /**
+   * Opens the dialog for `spot` of system `system`, or for null to choose the spot in it; without
+   * game data, says why not instead.
+   */
+  open(system: number, spot: MegastructureSpot | null): boolean;
+  /** Chooses the spot `key` names, for each pick that goes there. */
+  choose(key: string): void;
   cancel(): void;
   /** Sets quadrant `quadrant`, 0 for A, to `stage`. */
   setRingStage(quadrant: number, stage: RingStage): void;
@@ -106,7 +132,8 @@ interface MegastructureAddState {
    * construction were left out, when any were. The planet changes class or size as the type's
    * build changes it, unless the dialog keeps it, and the moons of the body go as its build removes
    * them, unless the dialog keeps them or the save refuses to remove them. A type whose finished stage is a habitat adds
-   * the habitat round the body as a planet instead, and selects it with its page open.
+   * the habitat round the body as a planet instead, and selects it with its page open. Empty space
+   * chosen in the dialog waits for a click in the system's view that says where.
    */
   add(kind: string, stage?: string): Promise<boolean>;
   /**
@@ -121,6 +148,8 @@ interface MegastructureAddState {
 const CLOSED = {
   prompt: null,
   fits: null,
+  places: null,
+  chosen: null,
   fitsAt: null,
   fitsError: null,
   clearingFor: null,
@@ -143,6 +172,29 @@ function addSpot(spot: MegastructureSpot): AddSpot {
   return spot.kind === "body" ? { kind: "body", body: spot.body } : spot;
 }
 
+/**
+ * The spots a dialog opened for the whole of `system` chooses from: each body the document adds one
+ * around, then empty space, asked about on the next free orbit. Null until the system is read.
+ */
+function spotsOf(system: number): MegastructureSpot[] | null {
+  const details = useDetailsStore.getState().details.get(system);
+  if (details === undefined) return null;
+  const data = useGameDataStore.getState();
+  const form = megastructureAddForm(documentCapabilities(useFileSessionStore.getState()));
+  const bodies = details.planets.flatMap((planet): MegastructureSpot[] => {
+    const star = isStar(planet, data);
+    const refusal = form.bodyRefusal({ id: planet.id, star, rolled: rolledBody(planet) });
+    return refusal === null ? [{ kind: "body", body: planet.id, star, class: planet.class }] : [];
+  });
+  const free = polar(0, 0, nextStarRing(systemGeometry(system).frame, null), 0);
+  return [...bodies, { kind: "space", x: free.x, y: free.y }];
+}
+
+/** What goes at `spot` of system `system`, as the shell answers. */
+async function readFits(system: number, spot: MegastructureSpot): Promise<MegastructureFits> {
+  return fitsByKind(await ipc.getMegastructureFits(system, addSpot(spot)));
+}
+
 export const useMegastructureAddStore = create<MegastructureAddState>((set, get) => ({
   ...CLOSED,
   last: null,
@@ -157,6 +209,7 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
       useFileSessionStore.getState().setError(t(MEGASTRUCTURES_NEED_GAME_DATA));
       return false;
     }
+    useMapPlacementStore.getState().drop();
     set({
       ...closed(),
       prompt: { system, spot },
@@ -171,6 +224,10 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
 
   cancel() {
     if (get().prompt !== null) set(closed());
+  },
+
+  choose(key) {
+    set({ chosen: key });
   },
 
   setRingStage(quadrant, stage) {
@@ -200,13 +257,19 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
 
   async loadFits(generation) {
     const { prompt, fitsAt } = get();
-    const at = `${useGameDataStore.getState().version}:${generation}`;
-    if (prompt === null || fitsAt === at) return;
+    if (prompt === null) return;
+    const { system, spot } = prompt;
+    const spots = spot === null ? spotsOf(system) : [spot];
+    if (spots === null) return;
+    const at = `${useGameDataStore.getState().version}:${generation}:${spots.map(spotKey).join()}`;
+    if (fitsAt === at) return;
     const mine = fitsAsk.next();
     set({ fitsAt: at, fitsError: null });
     try {
-      const fits = fitsByKind(await ipc.getMegastructureFits(prompt.system, addSpot(prompt.spot)));
-      if (fitsAsk.is(mine)) set({ fits });
+      const read = await Promise.all(spots.map((each) => readFits(system, each)));
+      if (!fitsAsk.is(mine)) return;
+      if (spot !== null) set({ fits: read[0] });
+      else set({ places: spots.map((each, i) => ({ spot: each, fits: read[i] })) });
     } catch (e) {
       if (fitsAsk.is(mine)) set({ fitsAt: null, fitsError: ipc.errorMessage(e) });
     }
@@ -239,34 +302,50 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
   },
 
   async add(kind, stage = kind) {
-    const { prompt, keepPlanet, keepMoonsOf, fits } = get();
+    const { prompt, places, chosen, keepPlanet, keepMoonsOf, fits: spotFits } = get();
     if (prompt === null) return false;
     set(closed());
-    const { system, spot } = prompt;
+    const { system } = prompt;
+    const place = places === null ? undefined : spotTaking(places, stage, chosen);
+    const spot = prompt.spot ?? place?.spot;
     const data = useGameDataStore.getState();
-    if (data.megastructureTypes.get(kind)?.habitat === true && spot.kind === "body") {
+    if (data.megastructureTypes.get(kind)?.habitat === true && spot?.kind === "body") {
       const habitat = await runAnswered(() => ipc.addHabitat(system, spot.body, kind));
       if (habitat === null) return false;
       set({ last: stage });
       useSceneStore.getState().showBody(system, habitat.planets[0]);
       return true;
     }
-    const at = fits === null ? null : placeOf(fits, kind);
-    if (at === null) {
-      useFileSessionStore.getState().setError(t(NOT_PLACED));
-      return false;
+    /** Adds the row where `fits` place it, and opens its page. */
+    const addRow = async (read: () => Promise<MegastructureFits | null>): Promise<boolean> => {
+      const added = await runAnswered(async () => {
+        const fits = await read();
+        const at = fits === null ? null : placeOf(fits, kind);
+        if (at === null) {
+          const refusal = fitOf(fits, kind)?.refusal ?? null;
+          throw new Error(refusal === null ? t(NOT_PLACED) : refusalSentence(refusal));
+        }
+        const moons = hostMoonsSent(hostMoonsOf(fits, kind), keepMoonsOf, kind);
+        return ipc.addMegastructure(system, kind, at, keepPlanet, moons);
+      });
+      if (added === null) return false;
+      set({ last: stage });
+      useMapChromeStore.getState().showSceneLayer("megastructures");
+      const name = megastructureName(kind, data.names);
+      useInspectorStore.getState().openFromMap(megastructureEntry(added.megastructures[0], name));
+      const notice = leftOutNotice(name, added.unsure.length, added.unwritten.length);
+      if (notice !== null) useFileSessionStore.getState().setNotice(notice);
+      return true;
+    };
+    if (prompt.spot === null && spot?.kind === "space") {
+      useMapPlacementStore.getState().wait({
+        system,
+        name: () => megastructureName(kind, useGameDataStore.getState().names),
+        belt: null,
+        place: (x, y) => addRow(() => readFits(system, { kind: "space", x, y })),
+      });
+      return true;
     }
-    const moons = hostMoonsSent(hostMoonsOf(fits, kind), keepMoonsOf, kind);
-    const added = await runAnswered(() =>
-      ipc.addMegastructure(system, kind, at, keepPlanet, moons),
-    );
-    if (added === null) return false;
-    set({ last: stage });
-    useMapChromeStore.getState().showSceneLayer("megastructures");
-    const name = megastructureName(kind, data.names);
-    useInspectorStore.getState().openFromMap(megastructureEntry(added.megastructures[0], name));
-    const notice = leftOutNotice(name, added.unsure.length, added.unwritten.length);
-    if (notice !== null) useFileSessionStore.getState().setNotice(notice);
-    return true;
+    return addRow(async () => spotFits ?? place?.fits ?? null);
   },
 }));

@@ -87,7 +87,8 @@ describe("a scenario system's Modifiers section", () => {
     );
     const html = overview();
     expect(sections(html)).toContain("Modifiers · 2");
-    expect(html).not.toContain(`>${t(NO_SYSTEM_MODIFIERS)}<`);
+    const listed = html.slice(html.indexOf("Modifiers · 2"));
+    expect(listed).not.toContain(`>${t(NO_SYSTEM_MODIFIERS)}<`);
 
     const own = rowOf(html, "Veil of Scorn");
     expect(own).toContain('aria-label="Remove Veil of Scorn"');

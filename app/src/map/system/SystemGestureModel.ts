@@ -34,7 +34,7 @@ export interface SystemInput {
    * handle is.
    */
   draggable: boolean;
-  /** Whether a planet waits for a click to say where it goes, so a left click only says that. */
+  /** Whether something waits for a click to say where it goes, so a left click only says that. */
   placing: boolean;
 }
 
@@ -54,7 +54,7 @@ export interface SystemIntent {
   openStructure(system: number, kind: StructureKind, id: number): void;
   /** Takes the inspector back to the system's page. */
   showSystem(): void;
-  /** Puts the planet waiting for its place at (wx, wy). */
+  /** Puts what waits for its place at (wx, wy). */
   place(wx: number, wy: number): void;
   /** The scene as a drag starts from it, with no preview. */
   frame(): SystemContext;

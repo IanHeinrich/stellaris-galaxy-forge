@@ -16,6 +16,7 @@ import { openFixtureSave } from "../../../store/editorFixture";
 import { editResult } from "../../../store/fixture";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { shownNow, useAddBodyStore } from "../../../store/pickers/addBodyStore";
+import { useMapPlacementStore } from "../../../store/pickers/mapPlacementStore";
 import {
   namedPlanets,
   orbitClasses,
@@ -338,7 +339,7 @@ it("says a planet with no place goes where the map is clicked, and a moon where 
   await settled();
   draw();
   drawnButton("Place on the map").onClick();
-  await until(() => expect(window().waiting).not.toBeNull());
+  await until(() => expect(useMapPlacementStore.getState().waiting).not.toBeNull());
   expect(draw()).toBe("");
   expect(mockedIpc.addBody).not.toHaveBeenCalled();
 });

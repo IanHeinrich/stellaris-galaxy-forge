@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import type { CountRange } from "../../../../generated/CountRange";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
-import { BODIES_NEED_GAME_DATA } from "../../../../lib/addBody";
 import { nameSpan, type GivenName } from "../../../../lib/details/spawnNames";
 import { boundsText, isUnrolledClass } from "../../../../lib/details/labels";
 import { resourceRows } from "../../../../lib/details/resources";
@@ -24,10 +23,9 @@ import {
 } from "../../../../lib/details/spawnFacts";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
-import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
+import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
-import { useAddBodyStore } from "../../../../store/pickers/addBodyStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
 import { Icon } from "../../../parts";
 import { InspectorList } from "../../InspectorList";
@@ -37,6 +35,7 @@ import { Hinted, NeverPlaced, StateValue } from "../../states";
 import { BodyChips } from "../../entity/bodies/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
 import { openOnOverview } from "../openOnOverview";
+import { AddPlanet } from "../AddButtons";
 import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";
 import { PlanetIcon } from "../../PlanetIcon";
@@ -221,8 +220,6 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const classes = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const bodies = useCanEdit("bodies");
-  const addable = useCanEdit("add_bodies");
-  const gameData = useGameDataStore(hasGameData);
   const rolled = useCanEdit("rolled_layout");
   const enterable = useFileSessionStore(canEnterSystem);
   const inView = useSceneSystem() === details.id;
@@ -287,6 +284,7 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
         id="system.planets"
         items={blocks}
         empty={<Empty>{t("system.planets.none")}</Empty>}
+        add={<AddPlanet system={details.id} />}
         itemKey={({ body }) => body.id}
         filter={{
           pick: byText(({ body, copies, count }) => [
@@ -313,20 +311,6 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
           >
             {t(EVERY_BODY_FROM)}
           </Hinted>
-        </div>
-      )}
-      {addable && (
-        <div className="ins-added-actions">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            disabled={!gameData}
-            title={gameData ? undefined : t(BODIES_NEED_GAME_DATA)}
-            onClick={() => useAddBodyStore.getState().openAt(details.id)}
-          >
-            {t("edits.add_body.add_planet")}
-          </button>
-          <span className="muted">{t("system.planets.add_hint")}</span>
         </div>
       )}
       {rolled && <InitializerHint />}

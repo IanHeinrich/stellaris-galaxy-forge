@@ -53,6 +53,7 @@
   "map.spawns.script_line": "Spawn point · Paint a Galaxy {script}",
   "map.spawns.title": "Spawn point",
   "map.spawns.weight_line": "Spawn point · weight {weight}",
+  "map.system.belt_radius": "r {radius}",
   "map.system.handle_belt": "Belt · {kind} · r {radius}",
   "map.system.handle_inner": "Inner radius · r {radius}",
   "map.system.lane_hint": "{lane} · length {length}",

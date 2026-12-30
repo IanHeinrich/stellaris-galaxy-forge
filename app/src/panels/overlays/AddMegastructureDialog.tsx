@@ -20,6 +20,16 @@ import {
   matchingEntries,
   selectedStage,
 } from "../../lib/megastructures/megastructureStagePick";
+import {
+  entryGroups,
+  offeredAt,
+  placeGroups,
+  placeWords,
+  ruinsApart,
+  spotKey,
+  spotsTaking,
+  spotTaking,
+} from "../../lib/megastructures/megastructureSpots";
 import { orbitalComes } from "../../lib/megastructures/megastructureFits";
 import {
   CLEARING_LOADING,
@@ -59,13 +69,13 @@ import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { useHeadingTree } from "../browseDialog/useHeadingTree";
 import { WindowFoot } from "../browseDialog/WindowFoot";
 import { ReadLine } from "../ReadLine";
-import { AddRow, WhereField } from "./AddParts";
+import { AddRow, WhereField, WherePicker } from "./AddParts";
 import { HostMoonsPicks } from "./HostMoonsPicks";
 import { MegastructureDetail, MegastructureStages } from "./MegastructureParts";
 import { PlanetChangePicks } from "./PlanetChangePicks";
 import { RingWorldPicks } from "./RingWorldPicks";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
 const NO_KEYS: readonly string[] = [];
 
@@ -82,14 +92,15 @@ function ringPreview(
     : preview;
 }
 
-/** The Add megastructure window, while the system view's menu has asked for it. */
+/** The Add megastructure window, while it has been asked for. */
 export function AddMegastructureDialog() {
   const prompt = useMegastructureAddStore((s) => s.prompt);
   return prompt === null ? null : <AddMegastructureForm prompt={prompt} />;
 }
 
 /**
- * Adds a megastructure where the system view's menu was opened: a megastructure picked from the
+ * Adds a megastructure where the system view's menu was opened, or where the player chooses in the
+ * window when the system's page opened it: a megastructure picked from the
  * list and one of its stages from the tiles beside it, with what that stage is and does. It goes to
  * the system's owner, as the game gives it on load.
  */
@@ -105,10 +116,14 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const clearingError = useMegastructureAddStore((s) => s.clearingError);
   const loadClearing = useMegastructureAddStore((s) => s.loadClearing);
   const keepPlanet = useMegastructureAddStore((s) => s.keepPlanet);
-  const fits = useMegastructureAddStore((s) => s.fits);
+  const spotFits = useMegastructureAddStore((s) => s.fits);
+  const pagePlaces = useMegastructureAddStore((s) => s.places);
+  const chosen = useMegastructureAddStore((s) => s.chosen);
+  const choose = useMegastructureAddStore((s) => s.choose);
   const fitsError = useMegastructureAddStore((s) => s.fitsError);
   const loadFits = useMegastructureAddStore((s) => s.loadFits);
-  const { system, spot } = prompt;
+  const { system } = prompt;
+  const anywhere = prompt.spot === null;
   const form = useFileSessionStore((s) => megastructureAddForm(documentCapabilities(s)));
   const generation = useOpCheckStore((s) => s.generations.get(system) ?? 0);
   const dataVersion = useGameDataStore((s) => s.version);
@@ -122,20 +137,32 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const bodyName = useSystemBodyNames(system);
   const typeKeys = useMemo(() => [...types.keys()], [types]);
   useNamed(typeKeys);
+  const places = useMemo(() => {
+    if (prompt.spot === null) return pagePlaces;
+    return spotFits === null ? null : [{ spot: prompt.spot, fits: spotFits }];
+  }, [prompt.spot, pagePlaces, spotFits]);
   const entries = useTextMemo(
-    () => (fits === null ? [] : megastructureEntries(types, names, fits, ringSize)),
-    [types, names, fits, ringSize],
+    () =>
+      places === null
+        ? []
+        : megastructureEntries(types, names, offeredAt(places, chosen), ringSize),
+    [types, names, places, chosen, ringSize],
   );
   const [picked, setPicked] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const named = matchingEntries(entries, "");
+  const ruins = ruinsApart(named, types);
   const { tree, inGroup } = useHeadingTree(
     t("overlays.megastructure.groups"),
-    matchingEntries(entries, ""),
-    entryHeading,
+    named,
+    anywhere && places !== null
+      ? (entry) => entryGroups(entry, places, types, ruins)
+      : entryHeading,
+    anywhere ? placeGroups() : undefined,
   );
   const visible = matchingEntries(entries, query).filter(inGroup);
   const byKey = new Map(visible.map((entry) => [entry.key, entry]));
-  const found = selectedStage(entries, visible, picked, spot, last);
+  const found = selectedStage(entries, visible, picked, prompt.spot, last);
   // What the window opened on is a pick from then on: a reload that loses it picks no other.
   if (picked === null && found !== null) setPicked(found.stage.key);
   const text = useGameTexts(
@@ -146,17 +173,23 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const type = found === null ? undefined : types.get(found.stage.variant);
   const culture = ownerCulture(owner, details.values(), countries);
   const ownerCountry = owner === null ? undefined : countries.get(owner);
-  const where = whereText(spot, spot.kind === "body" ? bodyName(spot.body)?.text : undefined);
+  // The spot the pick is added at, or the first one while nothing is picked.
+  const here =
+    places === null || found === null ? places?.[0] : spotTaking(places, found.stage.key, chosen);
+  const spot = prompt.spot ?? here?.spot ?? null;
+  const fits = here?.fits ?? null;
+  const body = spot?.kind === "body" ? spot : null;
+  const planetText = body === null ? undefined : bodyName(body.body)?.text;
   const orbitHosted =
     type?.habitat_orbital === true && found !== null && orbitalComes(fits, found.stage.variant);
   const ring = found?.stage.ring === true;
-  const planetChange = found?.stage.refused === null ? planetChangeAt(type, spot) : null;
+  const planetChange =
+    found?.stage.refused === null && spot !== null ? planetChangeAt(type, spot) : null;
   const moonsChoice =
-    found?.stage.refused === null && spot.kind === "body"
+    found?.stage.refused === null && body !== null
       ? hostMoonsChoice(type, hostMoonsOf(fits, found.stage.variant))
       : null;
-  const spotClass = spot.kind === "body" ? (spot.class ?? null) : null;
-  const planetText = spot.kind === "body" ? bodyName(spot.body)?.text : undefined;
+  const spotClass = body?.class ?? null;
   const planetNote =
     planetChange === null
       ? ""
@@ -185,9 +218,11 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   };
   const footer = footerLine(kind, owner !== null, orbitHosted, planetNote);
 
+  // A window for the whole system reads its spots once the system itself is read.
+  const systemRead = details.get(system);
   useEffect(() => {
     void loadFits(generation);
-  }, [generation, dataVersion, loadFits]);
+  }, [generation, dataVersion, systemRead, loadFits]);
 
   useEffect(() => {
     if (ring) void loadClearing();
@@ -227,7 +262,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
     />
   );
   const unread =
-    fits === null
+    places === null
       ? fitsLine
       : entries.length === 0 && <span className="muted">{t(NO_MEGASTRUCTURE_FITS)}</span>;
 
@@ -239,7 +274,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
       searchLabel={t("overlays.megastructure.filter")}
       query={query}
       onQuery={setQuery}
-      hint={fits !== null && fitsError !== null ? fitsLine : undefined}
+      hint={places !== null && fitsError !== null ? fitsLine : undefined}
       tree={tree}
       keys={[...byKey.keys()]}
       rows={{
@@ -249,9 +284,11 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
         heading: (key) => entryHeading(byKey.get(key)!),
         none: t("overlays.megastructure.no_match"),
         renderRow: (key) => {
-          const { portrait, label, category, summary } = byKey.get(key)!;
+          const entry = byKey.get(key)!;
+          const { portrait, label, category, summary } = entry;
+          const end = anywhere && places !== null ? placeWords(entry, places) : undefined;
           return (
-            <AddRow portrait={portrait} name={label}>
+            <AddRow portrait={portrait} name={label} end={end}>
               {category !== null && (
                 <span className="add-category muted" title={category}>
                   {category}
@@ -293,7 +330,20 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
           {found === null
             ? !unread && <div className="muted">{t("overlays.megastructure.none_selected")}</div>
             : stagePicks(found)}
-          <WhereField where={where} />
+          {prompt.spot !== null && <WhereField where={whereText(prompt.spot, planetText)} />}
+          {anywhere && places !== null && found !== null && spot !== null && (
+            <WherePicker
+              spots={spotsTaking(places, found.stage.key).map((each) => ({
+                key: spotKey(each.spot),
+                label:
+                  each.spot.kind === "space"
+                    ? t("megastructures.in_space")
+                    : whereText(each.spot, bodyName(each.spot.body)?.text),
+              }))}
+              current={spotKey(spot)}
+              onPick={choose}
+            />
+          )}
           {form.owner && (
             <div className="field">
               <span>{t("overlays.megastructure.owner")}</span>
@@ -309,7 +359,11 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
           note={clears && clearing !== null ? clearingWarning(clearing, nameOf) : footer}
           noteClassName={clears ? "warn" : undefined}
           action={
-            found === null ? t("overlays.megastructure.add") : addLabel(found.stage, found.chain)
+            found === null
+              ? t("overlays.megastructure.add")
+              : anywhere && spot?.kind === "space"
+                ? t("browser.kind.place")
+                : addLabel(found.stage, found.chain)
           }
           disabled={!addable}
           onCancel={cancel}

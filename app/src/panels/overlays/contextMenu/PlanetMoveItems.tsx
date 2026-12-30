@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { OrbitPlacement } from "../../../generated/OrbitPlacement";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { shortcutLabel } from "../../../lib/keys";
@@ -31,47 +31,52 @@ const CUT_KEY = shortcutLabel("cutPlanets");
 const COPY_KEY = shortcutLabel("copyPlanets");
 const PASTE_KEY = shortcutLabel("pastePlanets");
 
+/** A paste as its item or button shows it. */
+interface PasteControl {
+  label: string;
+  disabled: boolean;
+  /** Why it can't be made, or all it warns of. */
+  title: string | undefined;
+  /** The planets are cut from this very system. */
+  here: boolean;
+  /** The first thing it warns of. */
+  warning: string | null;
+  run: () => unknown;
+}
+
 /**
- * Paste, while planets are cut or copied: a copy, or a lone cut planet, at `at` where given, and
- * a cut group into the next free orbits. A refused paste of a cut stays, disabled, with the refusal on hover; a warned
- * one says the first warning under its label and lists them all on hover. The cut planets' own
- * system is refused without asking the core. A copy pastes into any system, its own included.
+ * Draws the paste into `system` while planets are cut or copied: a copy, or a lone cut planet, at
+ * `at` where given, and a cut group into the next free orbits. A refused paste of a cut stays,
+ * disabled, with the refusal on hover. The cut planets' own system is refused without asking the
+ * core. A copy pastes into any system, its own included.
  */
-export function PasteItem({
+export function PasteOffer({
   system,
   at,
-  className,
+  children,
 }: {
   system: number;
   at?: OrbitPlacement | null;
-  className?: string;
+  children: (paste: PasteControl) => ReactNode;
 }) {
   const clipboard = useClipboard();
   const paste = usePlanetMoveStore((s) => s.paste);
   if (clipboard === null) return null;
   const place = clipboard.kind === "copy" || clipboard.count === 1 ? (at ?? null) : null;
   const label = pasteLabel(clipboard.planets, place);
+  const run = () => paste(system, place);
   if (clipboard.kind === "copy") {
-    return (
-      <MenuItem className={className} shortcut={PASTE_KEY} run={() => paste(system, place)}>
-        {label}
-      </MenuItem>
-    );
+    return children({ label, disabled: false, title: undefined, here: false, warning: null, run });
   }
   if (clipboard.fromId === system) {
-    return (
-      <MenuItem
-        className={className}
-        disabled
-        title={alreadyThere(clipboard.planets, clipboard.from)}
-        shortcut={PASTE_KEY}
-        run={() => undefined}
-      >
-        {label}
-      </MenuItem>
-    );
+    const title = alreadyThere(clipboard.planets, clipboard.from);
+    return children({ label, disabled: true, title, here: true, warning: null, run });
   }
-  return <CheckedPaste system={system} place={place} label={label} className={className} />;
+  return (
+    <CheckedPaste system={system} place={place} label={label} run={run}>
+      {children}
+    </CheckedPaste>
+  );
 }
 
 /**
@@ -82,38 +87,59 @@ function CheckedPaste({
   system,
   place,
   label,
-  className,
+  run,
+  children,
 }: {
   system: number;
   place: OrbitPlacement | null;
-  label: string;
-  className?: string;
-}) {
-  const t = useT();
-  const paste = usePlanetMoveStore((s) => s.paste);
+  children: (paste: PasteControl) => ReactNode;
+} & Pick<PasteControl, "label" | "run">) {
   const read = usePasteCheck(system, place);
   const check = valueOf(read);
   const names = useWarningNames();
   const refusal = check?.refusal ? messageText(check.refusal) : null;
   const warnings = refusal === null ? (check?.warnings ?? []) : [];
-  const line = warningLine(warnings, names);
-  const classes = [className, line !== null && "hinted"].filter(Boolean).join(" ");
+  return children({
+    label,
+    disabled: read.kind === "waiting" || refusal !== null,
+    title:
+      read.kind === "failed"
+        ? read.message
+        : (refusal ?? (warnings.length > 0 ? warningLines(warnings, names).join("\n") : undefined)),
+    here: false,
+    warning: warningLine(warnings, names),
+    run,
+  });
+}
+
+/** The menus' Paste. One that warns says the first warning under its label. */
+export function PasteItem({
+  system,
+  at,
+  className,
+}: {
+  system: number;
+  at?: OrbitPlacement | null;
+  className?: string;
+}) {
+  const t = useT();
   return (
-    <MenuItem
-      className={classes === "" ? undefined : classes}
-      disabled={read.kind === "waiting" || refusal !== null}
-      title={
-        read.kind === "failed"
-          ? read.message
-          : (refusal ??
-            (warnings.length > 0 ? warningLines(warnings, names).join("\n") : undefined))
-      }
-      shortcut={PASTE_KEY}
-      run={() => paste(system, place)}
-    >
-      {label}
-      {line !== null && <span className="warn">{t("overlays.menu.warning_line", { line })}</span>}
-    </MenuItem>
+    <PasteOffer system={system} at={at}>
+      {({ label, disabled, title, warning, run }) => (
+        <MenuItem
+          className={[className, warning !== null && "hinted"].filter(Boolean).join(" ")}
+          disabled={disabled}
+          title={title}
+          shortcut={PASTE_KEY}
+          run={run}
+        >
+          {label}
+          {warning !== null && (
+            <span className="warn">{t("overlays.menu.warning_line", { line: warning })}</span>
+          )}
+        </MenuItem>
+      )}
+    </PasteOffer>
   );
 }
 

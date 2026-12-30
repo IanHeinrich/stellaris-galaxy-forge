@@ -25,6 +25,8 @@ import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
 import { useT } from "../../../../../store/app/languageStore";
+import { useAddRefusal } from "../../../../../store/pickers/systemAdds";
+import { EditNote } from "../../../../EditField";
 import { SelectField } from "../../../../chrome/tools/SelectField";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
@@ -70,20 +72,17 @@ export function FeZoneSection({ system }: { system: SystemNode }) {
 function NoZone({ system }: { system: SystemNode }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
-  const refusal = addFeZoneRefusal(system, systems);
+  const off = useAddRefusal("zone");
+  const refusal = off ?? addFeZoneRefusal(system, systems);
   return (
     <>
       <div className="ins-line">{t("system.fe_zone.none")}</div>
       <div className="ins-actions">
-        <button
-          type="button"
-          disabled={refusal !== null}
-          title={refusal ?? undefined}
-          onClick={() => void addFeZone(system.id)}
-        >
+        <button type="button" disabled={refusal !== null} onClick={() => void addFeZone(system.id)}>
           {t("system.fe_zone.add")}
         </button>
       </div>
+      {refusal !== null && <EditNote>{refusal}</EditNote>}
     </>
   );
 }

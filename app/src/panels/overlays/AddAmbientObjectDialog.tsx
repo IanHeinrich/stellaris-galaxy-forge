@@ -32,9 +32,9 @@ import { useHeadingTree } from "../browseDialog/useHeadingTree";
 import { WindowFoot } from "../browseDialog/WindowFoot";
 import { AddRow, WhereField } from "./AddParts";
 import "../panels.css";
-import "./overlays.css";
+import "./addWindows.css";
 
-/** The Add ambient object window, while the system view's menu has asked for it. */
+/** The Add ambient object window, while it has been asked for. */
 export function AddAmbientObjectDialog() {
   const prompt = useAmbientObjectAddStore((s) => s.prompt);
   return prompt === null ? null : <AddAmbientObjectForm prompt={prompt} />;
@@ -96,7 +96,8 @@ function KeyLine({ view }: { view: AmbientObjectView }) {
 const NO_VIEWS: ReadonlyMap<string, AmbientObjectView> = new Map();
 
 /**
- * Adds an ambient object where the system view's menu was opened: an object picked from the list,
+ * Adds an ambient object where the system view's menu was opened, or from the system's page where
+ * a click on the map then says: an object picked from the list,
  * searched by name, shown beside it. While the objects are read again the old list stays, and
  * nothing is added from it, as an object it lists may be gone.
  */
@@ -113,7 +114,7 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   const [systemName] = useSystemNames([prompt.system]);
   const entries = useMemo(() => ambientObjectEntries(views ?? NO_VIEWS), [views]);
   const shared = useTextMemo(() => namesakes(entries), [entries]);
-  const at = aboutMainStar(prompt, mainStarPoint(frame.layout, frame.details));
+  const at = prompt.at && aboutMainStar(prompt.at, mainStarPoint(frame.layout, frame.details));
   const [picked, setPicked] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const { tree, inGroup } = useHeadingTree(
@@ -183,12 +184,12 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
           ) : (
             !unread && <div className="muted">{t("overlays.ambient.none_selected")}</div>
           )}
-          <WhereField where={whereText({ kind: "space", ...at }, undefined)} />
+          {at && <WhereField where={whereText({ kind: "space", ...at }, undefined)} />}
         </aside>
       }
       foot={
         <WindowFoot
-          action={t("overlays.ambient.add")}
+          action={at ? t("overlays.ambient.add") : t("browser.kind.place")}
           disabled={!addable}
           onCancel={cancel}
           onAct={confirm}

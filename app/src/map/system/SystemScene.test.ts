@@ -7,7 +7,7 @@ vi.mock("../../store/galaxy/systemGeometry", async (original) => ({
 }));
 
 import { Texture, type Renderer } from "pixi.js";
-import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
@@ -18,7 +18,7 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useAddBodyStore } from "../../store/pickers/addBodyStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import {
@@ -265,12 +265,14 @@ describe("the system scene's name plates", () => {
 });
 
 describe("a planet waiting for its place in the system scene", () => {
-  afterEach(() => useAddBodyStore.setState(useAddBodyStore.getInitialState()));
+  afterEach(() => useMapPlacementStore.setState(useMapPlacementStore.getInitialState()));
 
   it("goes on the orbit clicked, on a body too, which neither opens nor moves", () => {
-    const placeAt = vi.fn(() => Promise.resolve(true));
+    const place = vi.fn(() => Promise.resolve(true));
     useSceneStore.getState().clearBodies();
-    useAddBodyStore.setState({ waiting: { ask: { system: SYSTEM } } as never, placeAt });
+    useMapPlacementStore
+      .getState()
+      .wait({ system: SYSTEM, name: () => "Barren", belt: null, place });
     detailsLand(SYSTEM);
     const canvas = recordingCanvas();
     const shown = entered(canvas);
@@ -279,8 +281,31 @@ describe("a planet waiting for its place in the system scene", () => {
     expect(canvas.style.cursor).toBe("crosshair");
     canvas.fire("pointerdown", earth.x, earth.y);
     canvas.fire("pointerup", earth.x, earth.y);
-    expect(placeAt.mock.calls).toEqual([[{ radius: 90, angle: 0 }]]);
+    expect(place.mock.calls).toEqual([[90, 0]]);
     expect(useSceneStore.getState().bodySelection).toBeNull();
+  });
+
+  it("draws a belt at the pointer with how far out it is, until it no longer waits", () => {
+    const belt = "icy_asteroid_belt";
+    const place = vi.fn(() => Promise.resolve(true));
+    useFileSessionStore.setState({ capabilities: SAVE_CAPABILITIES });
+    useMapPlacementStore.getState().wait({ system: SYSTEM, name: () => belt, belt, place });
+    detailsLand(SYSTEM);
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const at = shown.cam.worldToScreen(120, -160);
+    canvas.fire("pointermove", at.x, at.y);
+    shown.tick();
+    const drawn = () => shown.context().belts.map(({ radius }) => radius);
+    expect(drawn()).toEqual([200]);
+    expect(useMapChromeStore.getState().tooltip?.title).toBe("r 200");
+
+    useMapPlacementStore.getState().drop();
+    shown.placingChanged();
+    shown.tick();
+    expect(drawn()).toEqual([]);
+    expect(useMapChromeStore.getState().tooltip).toBeNull();
+    expect(place).not.toHaveBeenCalled();
   });
 });
 

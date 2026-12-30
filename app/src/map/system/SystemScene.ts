@@ -13,7 +13,7 @@ import type { Tip } from "../layers/details/Hover";
 import type { Scene } from "../Scene";
 import { runEach } from "../mapFailure";
 import { bindSystemScene, type SceneView } from "./bindings";
-import type { DragStep, HandleRef } from "./drag";
+import { NO_MARKS, type DragStep, type HandleRef } from "./drag";
 import { fitScale, zoomLimits } from "./camera";
 import { addDrawnLayers } from "./drawnLayers";
 import {
@@ -32,9 +32,17 @@ import { isStructure, STRUCTURE_KINDS } from "./structures/kinds";
 import { HandlesLayer } from "./layers/HandlesLayer";
 import { HighlightLayer } from "./layers/HighlightLayer";
 import { LabelsLayer, sceneModels } from "./layers/LabelsLayer";
-import { NO_HIGHLIGHT, type SceneHighlight, type SystemLayer } from "./layers/SystemLayer";
+import {
+  NO_HIGHLIGHT,
+  type PlaceMark,
+  type SceneHighlight,
+  type SystemLayer,
+} from "./layers/SystemLayer";
 import { bakeSceneTextures, releaseSceneTextures, type SceneTextures } from "./layers/textures";
 import { SystemInteraction, type InteractionScene } from "./SystemInteraction";
+
+/** What the scene shows over what the stores give: where an intent would put things, and its marks. */
+type ScenePreview = Pick<DragStep, "intent" | "marks">;
 
 /**
  * One system's bodies, orbits, belts, megastructures, starbases, wormholes and hyperlane exits,
@@ -62,7 +70,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   /** The fleets drawn have changed since a frame last looked at what the pointer rests on. */
   private regrouped = false;
   /** A drag's last step, shown in place of `base` until it is dropped or the edit lands. */
-  private step: DragStep | null = null;
+  private step: ScenePreview | null = null;
   /** The step was released and sent; it stays until the system's details are replaced. */
   private held = false;
   /** The step changed since a frame last applied it. */
@@ -193,13 +201,17 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
    * would show the old place until the fresh details land. An edit refused drops it.
    */
   commit(intent: GeometryIntent): void {
+    this.hold(applyGeometry(intent));
+  }
+
+  hold(sent: Promise<boolean>): void {
     this.held = true;
     const step = this.step;
     this.showLane();
     const drop = () => {
       if (this.held && this.step === step) this.setStep(null);
     };
-    applyGeometry(intent).then((applied) => {
+    sent.then((applied) => {
       if (!applied) drop();
     }, drop);
   }
@@ -208,7 +220,18 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     return this.held && this.step !== null;
   }
 
-  private setStep(step: DragStep | null): void {
+  /** What a click would add shows nothing of its own but a belt, whose pieces are drawn there. */
+  aim(mark: PlaceMark | null, belt?: GeometryIntent): void {
+    this.setHighlight({ placeMark: mark });
+    if (belt) this.setStep({ intent: belt, marks: NO_MARKS });
+    else if (!this.held) this.setStep(null);
+  }
+
+  placingChanged(): void {
+    if (this.shown) this.interaction.placingChanged();
+  }
+
+  private setStep(step: ScenePreview | null): void {
     if (step === null && this.step === null) return;
     this.step = step;
     this.held = false;

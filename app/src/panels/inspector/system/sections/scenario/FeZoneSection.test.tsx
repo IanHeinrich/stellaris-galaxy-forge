@@ -107,9 +107,10 @@ describe("a scenario system's fallen empire zone", () => {
       systems.set(s.id, s);
     });
     useGalaxyStore.setState({ systems });
-    const button = overview().match(/<button[^>]*>Add zone<\/button>/)![0];
+    const html = overview();
+    const button = html.match(/<button[^>]*>Add zone<\/button>/)![0];
     expect(button).toContain("disabled=");
-    expect(button).toContain("No clear space for a ring at distance 40");
+    expect(html).toContain(">No clear space for a ring at distance 40<");
   });
 
   it("shows the zone's type, direction, distance and fallback, each with its hint", async () => {

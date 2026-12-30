@@ -16,7 +16,8 @@ On a map for Paint a Galaxy, right-click a system and select "Add fallen
 empire zone". Drag the zone's ring to move it. To choose what the fallen
 empire connects to, drag from a system's ring onto the zone's ring.
 
-A system's page has Add zone in its Fallen empire zone section too.
+A system's page has Add zone in its Fallen empire zone section too, and
+Fallen empire zone in the "+ Add…" menu under the system's name.
 
 ![A scenario system's page, with its Spawn point, Fallen empire zone and Initializer sections](../images/scenario/scenario-system-inspector.png)
 

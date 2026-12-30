@@ -102,11 +102,10 @@ export const OVERVIEW_SECTIONS: Record<OverviewKey, OverviewSection> = {
 };
 
 /**
- * A system the document holds: its flags first, which a save edits there, then as the save
- * writes it, its lanes before its contents.
+ * A system the document holds, as the save writes it: its lanes before its contents, and its flags
+ * after what can be added to it.
  */
 const HELD_ORDER: readonly OverviewKey[] = [
-  "flags",
   "lanes",
   "bypasses",
   "wormholePair",
@@ -115,6 +114,7 @@ const HELD_ORDER: readonly OverviewKey[] = [
   "orbitLines",
   "station",
   "megastructures",
+  "flags",
   "military",
   "utility",
   "initializer",

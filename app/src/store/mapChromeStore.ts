@@ -63,7 +63,11 @@ export type ContextTarget =
   /** A body's row in an inspector list, on the galaxy or in any system's view. */
   | { kind: "bodyRow"; system: number; id: number }
   /** A fleet's row there. */
-  | { kind: "fleetRow"; system: number; id: number };
+  | { kind: "fleetRow"; system: number; id: number }
+  /** "+ Add…" on a system's page. */
+  | { kind: "systemAdd"; system: number }
+  /** "+ Add belt…" there. */
+  | { kind: "beltKinds"; system: number };
 
 /** A context menu for a system, a lane or empty space, anchored in map-area pixels. */
 export interface ContextMenu {

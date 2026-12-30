@@ -65,20 +65,18 @@ describe("the Planets section", () => {
     expect(line).not.toContain("–");
   });
 
-  it("says how to add one in a save, and that a scenario's initializer decides them", async () => {
-    const add = "Right-click in the system view to add a planet or moon.";
+  it("has a button to add one in a save, and says that a scenario's initializer decides them", async () => {
+    const add = ">+ Add planet…</button>";
     const decided = "The initializer decides this system&#x27;s planets.";
     await open("save");
     await land(details({ planets: [planet(100, "Tarkin")] }));
     expect(overview()).toContain(add);
     expect(overview()).not.toContain(decided);
-    expect(overview()).toContain(">Add planet</button>");
 
     await open("scenario");
     await land(details({ planets: [planet(100, "Tarkin")] }));
     expect(overview()).toContain(decided);
     expect(overview()).not.toContain(add);
-    expect(overview()).not.toContain(">Add planet</button>");
 
     await open("scenario");
     expect(overview()).not.toContain(decided);

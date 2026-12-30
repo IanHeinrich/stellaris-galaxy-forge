@@ -77,7 +77,7 @@ beforeEach(async () => {
 
 /** Opens the dialog, `last` being the object added last. */
 function open(last: string | null) {
-  useAmbientObjectAddStore.setState({ prompt: { system: 0, x: 0, y: 112 }, last });
+  useAmbientObjectAddStore.setState({ prompt: { system: 0, at: { x: 0, y: 112 } }, last });
   return opened();
 }
 

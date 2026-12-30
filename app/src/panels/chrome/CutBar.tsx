@@ -2,28 +2,28 @@ import type { MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import { copiedLabel, movingLabel } from "../../lib/planetMove";
 import { useT } from "../../store/app/languageStore";
-import { useAddBodyStore } from "../../store/pickers/addBodyStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { richMessage } from "../richMessage";
-import { useClipboard, useWaitingName } from "../useCut";
+import { useClipboard, useWaiting } from "../useCut";
 import "./chrome.css";
 import "../panels.css";
 
 /**
  * What waits for a paste, at the top centre of the map in either view until it is pasted or
- * cancelled; on a narrow map it drops below the crumb. A copy stays after a paste. A planet that
+ * cancelled; on a narrow map it drops below the crumb. A copy stays after a paste. What
  * waits for a click to say where it goes takes its place meanwhile, and the bar says why a click
  * placed nothing.
  */
 export function CutBar() {
   useT();
   const clipboard = useClipboard();
-  const waiting = useWaitingName();
-  const centreClicked = useAddBodyStore((s) => s.centreClicked);
+  const waiting = useWaiting();
+  const centreClicked = useMapPlacementStore((s) => s.centreClicked);
   if (waiting !== null) {
     return centreClicked ? (
-      <Bar line="chrome.cut_bar.centre_line" what={waiting} refused />
+      <Bar line="chrome.cut_bar.centre_line" what={waiting.what} refused />
     ) : (
-      <Bar line="chrome.cut_bar.place_line" what={waiting} />
+      <Bar line={waiting.line} what={waiting.what} />
     );
   }
   if (clipboard === null) return null;
