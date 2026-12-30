@@ -12,6 +12,7 @@ import { useRegistry } from "../../../store/gameData/registryReads";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/app/languageStore";
 import {
+  joinsNew,
   spawnWeightFor,
   useInitializerBrowserStore,
 } from "../../../store/pickers/initializerBrowserStore";
@@ -61,7 +62,9 @@ export function SpaceMenu({
         <MenuItem
           className="menu-item"
           hint={t("overlays.menu.default_system")}
-          run={() => addSystemAt(target.x, target.y, defaultKey, spawnWeightFor(defaultKey))}
+          run={() =>
+            addSystemAt(target.x, target.y, defaultKey, spawnWeightFor(defaultKey), joinsNew())
+          }
         >
           {standing === undefined ? defaultKey : messageText(standing.label)}
         </MenuItem>

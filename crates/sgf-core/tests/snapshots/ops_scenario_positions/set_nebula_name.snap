@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Renamed nebula 0 from "NAME_N_Heart_Galaxy" to "Heart of the Galaxy"
+Renamed N Heart Galaxy to Heart of the Galaxy
 touched: []
 warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
 … and 3 other issues

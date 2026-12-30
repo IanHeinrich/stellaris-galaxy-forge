@@ -13,7 +13,7 @@ import { templateName } from "../names";
 import { jumpsFrom, jumpsText } from "../planetMove";
 import type { Read } from "../read";
 import { t, type MessageKey } from "../i18n";
-import { listed } from "../text";
+import { listed, searchText } from "../text";
 import type { PrecursorChoice } from "./precursors";
 
 /** How many hyperlane jumps from an empire's systems a region system counts as near its space. */
@@ -323,9 +323,9 @@ const MIN_SEARCH = 3;
  * precursor's name.
  */
 export function searchesPrecursors(text: string, regions: readonly PrecursorChoice[]): boolean {
-  const typed = text.trim().toLowerCase();
-  const words = [t("edits.precursors.search_word").toLowerCase(), ENGLISH_WORD];
-  const names = regions.map((region) => region.name.toLowerCase());
+  const typed = searchText(text.trim());
+  const words = [searchText(t("edits.precursors.search_word")), ENGLISH_WORD];
+  const names = regions.map((region) => searchText(region.name));
   if (words.includes(typed) || names.includes(typed)) return true;
   if (typed.length < MIN_SEARCH) return false;
   if (words.some((word) => word.startsWith(typed) || typed.includes(word))) return true;

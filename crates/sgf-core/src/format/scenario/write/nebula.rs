@@ -48,7 +48,7 @@ pub(super) fn add_nebula(
     );
     let text = cst::with_eol(&text, cst::eol_at(s.doc.original(), scenario.insert_at));
     plan.emit(Emitted::Nebula(added.index), scenario.insert_at, text);
-    Ok(added.describe())
+    Ok(added.describe(&s.graph))
 }
 
 pub(super) fn remove_nebula(
@@ -84,5 +84,5 @@ pub(super) fn set_name(
     let set = nebula_rules::decide_name(&s.graph, index, name)?;
     plan.edit_nebula(&s.doc, index)?
         .set_scalar(&[keys::NAME], quoted(&set.to))?;
-    Ok(set.describe())
+    Ok(set.describe(&s.graph))
 }

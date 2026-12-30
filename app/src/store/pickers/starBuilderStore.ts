@@ -328,7 +328,7 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
         const built = { layout, stars, starClass, planets };
         if (!(await addBuiltSystemAt(shown.seed, point.x, point.y, built, join))) return false;
       } finally {
-        adding = null;
+        if (adding === point) adding = null;
       }
       if (get().point === point) get().close();
       return true;

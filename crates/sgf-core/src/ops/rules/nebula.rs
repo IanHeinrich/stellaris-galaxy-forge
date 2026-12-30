@@ -9,11 +9,11 @@
 //! moves.
 
 use crate::emit::{coord, rounded};
-use crate::message::Message;
+use crate::message::{Message, MessageArg};
 use crate::ops::OpError;
 use crate::ops::rules::{check_name, named, systems, with_clauses};
-use crate::projections::galaxy::{GalaxyGraph, Nebula, nearest_prospective};
-use crate::projections::name::NameTemplate;
+use crate::projections::galaxy::{Galaxy, GalaxyGraph, Nebula, nearest_prospective};
+use crate::projections::name::{NameTemplate, looks_like_key};
 
 /// The largest radius an op will write. The sample galaxy is 500 across, so this is a
 /// guard against a stray keystroke rather than a rule the game states.
@@ -36,7 +36,7 @@ pub(crate) struct Prospect {
 /// Where a cloud stands and where it is going, with the systems its radius reaches on
 /// either side of the move.
 pub(crate) struct NebulaMove {
-    pub name: String,
+    pub name: MessageArg,
     /// The centre as it will be written, rounded to the five decimals the file holds.
     pub to: (f64, f64),
     pub covered_before: usize,
@@ -59,7 +59,7 @@ pub(crate) struct NebulaAdd {
 /// The cloud an op is erasing and where its members go.
 pub(crate) struct NebulaRemove {
     pub index: usize,
-    pub name: String,
+    pub name: MessageArg,
     /// The cloud as it stands.
     pub nebula: Nebula,
     pub changes: Vec<Membership>,
@@ -77,7 +77,7 @@ pub(crate) struct NebulaName {
 /// A cloud's radius before and after, and who that moves.
 pub(crate) struct NebulaRadius {
     pub index: usize,
-    pub name: String,
+    pub name: MessageArg,
     /// `None` when the save's own radius can't be read.
     pub from: Option<f64>,
     pub to: f64,
@@ -109,7 +109,7 @@ pub(crate) fn decide_move(
             .count()
     };
     Ok(NebulaMove {
-        name: nebula.display_name(),
+        name: named_nebula(graph, index),
         to,
         covered_before: match nebula.knows_extent() {
             true => reaches(nebula.x, nebula.y),
@@ -178,7 +178,7 @@ pub(crate) fn decide_remove(graph: &GalaxyGraph, index: usize) -> Result<NebulaR
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     Ok(NebulaRemove {
         index,
-        name: nebula.display_name(),
+        name: named_nebula(graph, index),
         nebula,
         changes,
     })
@@ -203,7 +203,7 @@ pub(crate) fn decide_radius(
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     Ok(NebulaRadius {
         index,
-        name: nebula.display_name(),
+        name: named_nebula(graph, index),
         from: nebula.unplaced.radius.is_none().then_some(nebula.radius),
         to,
         changes,
@@ -312,10 +312,29 @@ fn check_radius(radius: f64) -> Result<(), OpError> {
     Ok(())
 }
 
+/// What a sentence calls the `index`th cloud: its name as the map shows it, or "nebula 3" when it
+/// has none.
+pub(crate) fn named_nebula(galaxy: &Galaxy, index: usize) -> MessageArg {
+    match galaxy.shown_name(&galaxy.nebulae[index].name) {
+        shown if shown.is_empty() => Message::new("errors.at.nebula")
+            .arg("id", index.to_string())
+            .into(),
+        shown => shown.into(),
+    }
+}
+
+/// `name`, given to a cloud, as the map shows it.
+fn typed(galaxy: &Galaxy, name: &str) -> String {
+    galaxy.shown_name(&NameTemplate {
+        literal: !looks_like_key(name),
+        ..NameTemplate::plain(name)
+    })
+}
+
 impl NebulaMove {
     pub fn describe(&self) -> Message {
         Message::new("ops.moved_nebula")
-            .arg("nebula", &self.name)
+            .arg("nebula", self.name.clone())
             .arg("x", coord(self.to.0))
             .arg("y", coord(self.to.1))
             .arg("systems", systems(self.covered_after))
@@ -324,10 +343,10 @@ impl NebulaMove {
 }
 
 impl NebulaAdd {
-    pub fn describe(&self) -> Message {
+    pub fn describe(&self, graph: &GalaxyGraph) -> Message {
         let added = match self.name.is_empty() {
             true => Message::new("ops.added_nebula"),
-            false => Message::new("ops.added_named_nebula").arg("name", &self.name),
+            false => Message::new("ops.added_named_nebula").arg("name", typed(graph, &self.name)),
         };
         let added = added
             .arg("x", coord(self.x))
@@ -350,7 +369,7 @@ impl NebulaRemove {
             .count();
         let released = Message::new("ops.clause.released").count(released);
         Message::new("ops.removed_nebula")
-            .arg("name", &self.name)
+            .arg("name", self.name.clone())
             .arg(
                 "detail",
                 with_clauses(released, joins_elsewhere(graph, &self.changes, self.index)),
@@ -359,11 +378,10 @@ impl NebulaRemove {
 }
 
 impl NebulaName {
-    pub fn describe(&self) -> Message {
+    pub fn describe(&self, graph: &GalaxyGraph) -> Message {
         let renamed = Message::new("ops.renamed_nebula")
-            .arg("index", self.index.to_string())
-            .arg("old", &self.from)
-            .arg("new", &self.to);
+            .arg("old", named_nebula(graph, self.index))
+            .arg("new", typed(graph, &self.to));
         let dropped = self
             .dropped_variables
             .then(|| Message::new("ops.clause.dropped_name_variables"));
@@ -377,7 +395,9 @@ impl NebulaRadius {
             Some(from) => Message::new("ops.set_nebula_radius").arg("before", coord(from)),
             None => Message::new("ops.set_unread_nebula_radius"),
         };
-        let set = set.arg("nebula", &self.name).arg("radius", coord(self.to));
+        let set = set
+            .arg("nebula", self.name.clone())
+            .arg("radius", coord(self.to));
         with_clauses(set, traffic(&self.changes, self.index))
     }
 }
@@ -392,7 +412,7 @@ pub(crate) fn describe_membership(
     changes
         .iter()
         .map(|c| {
-            let nebula = graph.nebulae[c.nebula].display_name();
+            let nebula = named_nebula(graph, c.nebula);
             let clause = match (name_systems, c.joined) {
                 (true, true) => Message::new("ops.clause.system_joined_nebula"),
                 (true, false) => Message::new("ops.clause.system_left_nebula"),
@@ -437,7 +457,7 @@ fn joins_elsewhere(graph: &GalaxyGraph, changes: &[Membership], except: usize) -
         .map(|(index, count)| {
             Message::new("ops.clause.count_joined_nebula")
                 .count(count)
-                .arg("nebula", graph.nebulae[index].display_name())
+                .arg("nebula", named_nebula(graph, index))
         })
         .collect()
 }

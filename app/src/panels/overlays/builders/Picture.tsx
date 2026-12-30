@@ -2,8 +2,8 @@ import { useState } from "react";
 import { RING_ART } from "../../../generated/constants";
 import { useT } from "../../../store/app/languageStore";
 import { useFirstMakeable, useTextureUrl } from "../../useTextureUrl";
-import type { PlanetPicture } from "./look";
-import { useRested } from "./useRested";
+import { REST_MS, type PlanetPicture } from "./look";
+import { useSettled } from "../../useSettled";
 import "../../panels.css";
 import "./builders.css";
 
@@ -50,7 +50,7 @@ export function Picture({
   const t = useT();
   const keys = pictures.map(({ key }) => key);
   const asked = keys.join(" ");
-  const rested = useRested(asked) === asked;
+  const rested = useSettled(asked, REST_MS) === asked;
   const at = useFirstMakeable(keys);
   const url = useTextureUrl(rested && at >= 0 ? [keys[at]] : []);
   const landed = rested && at >= 0 && url !== undefined ? { ...pictures[at], url } : null;

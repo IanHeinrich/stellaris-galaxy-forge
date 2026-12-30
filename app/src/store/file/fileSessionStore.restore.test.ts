@@ -54,7 +54,7 @@ describe("restoring over the open file with unsaved changes", () => {
     expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
     expect(session()).toMatchObject({
       dirty: true,
-      saveError: "The last save failed: disk full",
+      saveError: "disk full",
     });
   });
 

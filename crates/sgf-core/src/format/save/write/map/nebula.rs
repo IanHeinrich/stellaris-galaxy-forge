@@ -28,7 +28,7 @@ use crate::message::{Message, MessageList};
 use crate::ops::relies::{unread_nebula, unread_row};
 use crate::ops::rules::nebula::{
     Membership, NebulaMove, Prospect, all_systems, decide_add, decide_membership, decide_move,
-    decide_name, decide_radius, decide_remove, prospective,
+    decide_name, decide_radius, decide_remove, named_nebula, prospective,
 };
 use crate::ops::rules::{named, with_clauses};
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject, SystemMove};
@@ -204,7 +204,7 @@ pub(crate) fn plan_add(
     );
     plan.emit(Emitted::Nebula(added.index), at, text);
     name_pool::take(plan, &s.doc, &[keys::NEBULA_NAMES], &added.name)?;
-    Ok(added.describe())
+    Ok(added.describe(&s.graph))
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, index: usize) -> Result<Message, OpError> {
@@ -244,7 +244,7 @@ pub(crate) fn plan_set_turbulent(
         .nebulae
         .get(index)
         .ok_or(OpError::UnknownNebula(index))?;
-    let name = nebula.display_name();
+    let name = named_nebula(&s.graph, index);
     let state = match turbulent {
         true => Message::new("errors.unchanged.nebula_turbulent"),
         false => Message::new("errors.unchanged.nebula_calm"),
@@ -340,7 +340,7 @@ pub(crate) fn plan_set_name(
         (&set.from, &set.to),
         staying,
     )?;
-    Ok(set.describe())
+    Ok(set.describe(&s.graph))
 }
 
 /// How many nebulae besides the `index`th are named `name`: a pool entry taken for the

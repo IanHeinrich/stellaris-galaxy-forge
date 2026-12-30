@@ -76,3 +76,11 @@ it("calls the shell through api/invoke.ts, which logs what fails", () => {
     .map(([file]) => `app/src/${file}`);
   expect(direct, "Import `invoke` from api/invoke.ts in these files").toEqual([]);
 });
+
+it("compares what a filter types through searchText, which minds no accents", () => {
+  const direct = Object.entries(SOURCES)
+    .filter(([file]) => file !== "lib/text.ts")
+    .filter(([, source]) => /\.toLowerCase\(\)\s*\.includes\(/.test(source))
+    .map(([file]) => `app/src/${file}`);
+  expect(direct, "Compare with `searchText` from lib/text.ts in these files").toEqual([]);
+});

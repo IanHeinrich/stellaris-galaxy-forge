@@ -3,6 +3,7 @@ import type { SystemNode } from "../../../generated/SystemNode";
 import { addedChipTitle } from "../../../lib/addSystem";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { planetCountValue, starValue } from "../../../lib/details/scenarioValues";
+import { badgedKinds } from "../../../lib/empires/countryKinds";
 import { capabilityFor } from "../../../lib/entities";
 import { nodeName } from "../../../lib/names";
 import { kindLabel } from "../../../lib/special";
@@ -140,7 +141,9 @@ export function Header({ detail }: { detail: SystemDetail }) {
   const starClass = names.get(system.star_class) ?? system.star_class;
   const multiple = useStarClassLabel(system, starClass);
   const starLabel = rolled ? starClass : multiple;
-  const kinds = special?.kinds ?? [];
+  const holder = useGalaxyStore((s) => (ownerId === null ? undefined : s.countries.get(ownerId)));
+  const countryTypes = useGameDataStore((s) => s.countryTypes);
+  const kinds = badgedKinds(special?.kinds ?? [], holder, countryTypes);
   return (
     <>
       <PageHead

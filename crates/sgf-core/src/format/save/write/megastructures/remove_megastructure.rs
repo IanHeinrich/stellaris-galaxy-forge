@@ -19,7 +19,7 @@ use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity_in, system_statement};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{listed, named, with_parts};
+use crate::ops::rules::{listed, named, type_name, with_parts};
 use crate::ops::{
     AddedKind, BodyMarks, MegastructureConstruction, OpError, ParseAt, Plan, Subject,
 };
@@ -68,7 +68,7 @@ pub(crate) fn plan_remove(
     deposits.settle(plan, &s.doc)?;
     let removed = Message::new("ops.removed_megastructure")
         .arg("id", id.to_string())
-        .arg("kind", &tied.kind)
+        .arg("kind", type_name(&s.graph.names, &tied.kind))
         .arg("system", named(&s.graph, system));
     Ok(with_parts(
         removed,

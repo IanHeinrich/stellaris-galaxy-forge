@@ -173,7 +173,7 @@ pub(super) fn unread_positions(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         issues.push(Issue::new(
             IssueCode::PositionUnread,
             Message::new("validation.nebula_unread")
-                .arg("nebula", nebula.display_name())
+                .arg("nebula", g.shown_name(&nebula.name))
                 .arg("text", text),
             Vec::new(),
         ));

@@ -78,8 +78,8 @@
   "validation.damaged.zone": "Zone #{id}",
   "validation.damaged.zone_slot": "Zone slot #{id}",
   "validation.disconnected": {
-    "one": "galaxy has {n} component, {baseline} at load; newly separated: {systems}",
-    "other": "galaxy has {n} components, {baseline} at load; newly separated: {systems}"
+    "one": "The galaxy has {n} component, {baseline} at load; newly separated: {systems}",
+    "other": "The galaxy has {n} components, {baseline} at load; newly separated: {systems}"
   },
   "validation.duplicate_system_effect": {
     "one": "{system} has {n} effect block. The game runs only the last, so move what you need into it.",
@@ -106,9 +106,9 @@
   "validation.header_empires": "Header allows {empires} but the file has {seats}. Update the empire counts.",
   "validation.header_fallen_empires": "Header allows {empires} but the map has {zones}. Update the empire counts.",
   "validation.header_marauders": "Header allows {marauders} but the map has {homes}. Update the empire counts.",
-  "validation.home_initializer": "system {system} is an empire seat on {initializer}, not a generic home initializer",
-  "validation.home_replaced_generic": "system {system} is an empire seat on {initializer}, and the export gave it a generic start",
-  "validation.home_replaced_plain": "system {system} is an empire seat on {initializer}, and the export gave it an ordinary system",
+  "validation.home_initializer": "System {system} is an empire seat on {initializer}, not a generic home initializer",
+  "validation.home_replaced_generic": "System {system} is an empire seat on {initializer}, and the export gave it a generic start",
+  "validation.home_replaced_plain": "System {system} is an empire seat on {initializer}, and the export gave it an ordinary system",
   "validation.isolated": "system {system} has no hyperlanes",
   "validation.isolated_l_gate": "system {system} has no hyperlanes and is reached only through its L-Gate, once the L-Gates are open",
   "validation.l_cluster_system": "{system} sits where the game places the L-Cluster.",
@@ -126,9 +126,9 @@
   "validation.marauder_no_bases": "{home} is the marauder clan {clan} home with no outposts beside it. A clan is its home and two outposts hyperlaned to it.",
   "validation.marauder_one_base": "{home} is the marauder clan {clan} home with one outpost beside it. A clan is its home and two outposts hyperlaned to it.",
   "validation.megastructure_away_from_planet": "{megastructure} stands in {system}, but {body}, which it is built at, is in {home}.",
-  "validation.nebula_outside": "system {system} ({name}) is listed in nebula {nebula} but lies {distance} from its centre, beyond its radius {radius}",
-  "validation.nebula_unlisted": "system {system} ({name}) lies {distance} from the centre of nebula {nebula} (radius {radius}) but no nebula lists it",
-  "validation.out_of_bounds": "system {system} is {distance} from the centre, beyond the {limit} a system may stand (the galaxy radius is {radius})",
+  "validation.nebula_outside": "System {system} ({name}) is listed in {nebula} but lies {distance} from its centre, beyond its radius {radius}",
+  "validation.nebula_unlisted": "System {system} ({name}) lies {distance} from the centre of {nebula} (radius {radius}) but no nebula lists it",
+  "validation.out_of_bounds": "System {system} is {distance} from the centre, beyond the {limit} a system may stand (the galaxy radius is {radius})",
   "validation.player_seat_duplicate": {
     "one": "The player's seat is on {n} system: the player starts on only one.",
     "other": "The player's seat is on {n} systems: the player starts on only one."

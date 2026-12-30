@@ -83,11 +83,11 @@ function Yields({ yields }: { yields: readonly ResourceAmountView[] }) {
 }
 
 function Clearing({ view }: { view: DepositTypeView }) {
-  useT();
+  const t = useT();
   const clearing = view.clearing;
   if (clearing === null) return null;
   const techs = listed(
-    clearing.techs.map((t) => t.name),
+    clearing.techs.map((tech) => tech.name),
     "comma",
   );
   const cost = clearing.cost.map((c) => (
@@ -96,16 +96,16 @@ function Clearing({ view }: { view: DepositTypeView }) {
       {thousands(c.amount)}
     </span>
   ));
+  const days = clearing.days === null ? null : msg("counts.day", { n: clearing.days });
+  const costs = cost.length > 0;
+  // One the game never lets a colony clear, such as a nature preserve, has none of the three.
+  if (!costs && days === null && techs === "") return null;
   return (
     <span className="l3">
-      {clearing.days === null
-        ? richMessage("entity.deposits.clears_for", { cost })
-        : richMessage(
-            "entity.deposits.clears_for_in",
-            { cost },
-            { days: msg("counts.day", { n: clearing.days }) },
-          )}
-      {techs !== "" && ` · ${techs}`}
+      {costs && days === null && richMessage("entity.deposits.clears_for", { cost })}
+      {costs && days !== null && richMessage("entity.deposits.clears_for_in", { cost }, { days })}
+      {!costs && days !== null && t("entity.deposits.clears_in", { days })}
+      {techs !== "" && (costs || days !== null ? ` · ${techs}` : techs)}
     </span>
   );
 }

@@ -340,10 +340,7 @@ button.master.init[aria-pressed="true"] {
 }
 
 /* A diagnostic's message is a path or two: one line, cut with an ellipsis, whole in the tooltip. */
-.menu-item.diag > .muted {
-  flex: none;
-}
-.menu-item.diag > span:last-child {
+.menu-item.diag > span {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;

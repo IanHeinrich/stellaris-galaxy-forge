@@ -20,6 +20,7 @@ import { Empty } from "../../../parts";
 import { RadiusAngleFields } from "../../../RadiusAngleFields";
 import { useGeometryEdit } from "../../../useGeometryEdit";
 import { useSystemBodyNamer } from "../../../../useBodyName";
+import { useCentreName } from "../../../../useCentreName";
 
 const THE_STAR = "star";
 const ORIGIN: Point = { x: 0, y: 0 };
@@ -81,6 +82,7 @@ function OrbitsField({
 }) {
   const t = useT();
   const named = useSystemBodyNamer(system);
+  const centre = useCentreName(system);
   const nameOf = (id: number) => named(id) ?? `#${id}`;
   const { layout, editing, frame } = geometry;
   const own = editing.bodies.get(body.id);
@@ -90,7 +92,7 @@ function OrbitsField({
         (b) => b.id !== body.id && editing.bodies.get(b.id)?.host && (b.star || own?.asMoon),
       );
   const byKind = [...hosts.filter((b) => b.star), ...hosts.filter((b) => !b.star)];
-  const star: IconPickerItem = { key: THE_STAR, label: t("entity.orbit.the_star") };
+  const star: IconPickerItem = { key: THE_STAR, label: centre ?? t("entity.orbit.the_star") };
   const items = [star, ...byKind.map((b) => ({ key: String(b.id), label: nameOf(b.id) }))];
   // A moon whose planet is missing is drawn with no parent, but the details still name its planet.
   const parent =

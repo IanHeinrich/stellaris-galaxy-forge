@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Removed nebula "Phantom Streak Miasma" (8 systems released)
+Removed Phantom Streak Miasma (8 systems released)
 touched: [17, 30, 35, 59, 69, 108, 127, 130, 134, 140, 157, 164, 181, 248, 256, 277, 331, 348, 354, 360, 401, 415, 438, 461, 463, 503, 623, 625, 639, 780]
 … and 2 other issues
 

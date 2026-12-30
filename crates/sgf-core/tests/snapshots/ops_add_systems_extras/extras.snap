@@ -6,7 +6,7 @@ Added 2 systems with 2 anomalies and 1 dig site
 touched: [601, 602]
 warning system_isolated: system 601 has no hyperlanes
 warning system_isolated: system 602 has no hyperlanes
-warning disconnected: galaxy has 4 components, 2 at load; newly separated: 601, 602
+warning disconnected: The galaxy has 4 components, 2 at load; newly separated: 601, 602
 … and 3 other issues
 
 --- gamestate

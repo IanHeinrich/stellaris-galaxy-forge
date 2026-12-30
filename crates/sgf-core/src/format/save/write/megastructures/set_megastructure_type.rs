@@ -11,7 +11,7 @@ use crate::format::save::write::megastructures::megastructure_links::leaves;
 use crate::format::save::write::place::{self, Place};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named, named_megastructure};
+use crate::ops::rules::{Form, changed_types, check_text, named, named_megastructure};
 use crate::ops::{
     BodyMarks, Edit, FlagHolder, MegastructureEdit, MegastructureLeaves, MegastructureMarks,
     ModifierHost, OpError, Plan, Subject,
@@ -187,11 +187,12 @@ pub(crate) fn plan_set_type(
     });
     change(plan, s, system, owner, [&taking, &to.construction])?;
 
+    let (old, new) = changed_types(&s.graph.names, &tied.kind, kind);
     Ok(Message::new("ops.changed_megastructure_type")
         .arg("id", id.to_string())
-        .arg("old", &tied.kind)
+        .arg("old", old)
         .arg("system", named(&s.graph, system))
-        .arg("new", kind))
+        .arg("new", new))
 }
 
 fn shown(s: &Session, tied: &Tied) -> Message {

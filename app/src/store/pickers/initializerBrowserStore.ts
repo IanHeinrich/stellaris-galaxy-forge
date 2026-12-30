@@ -156,6 +156,9 @@ export function spawnWeightFor(key: string | null): number | null {
   return entry !== null && isEmpireSpawn(entry) ? 1 : null;
 }
 
+/** Whether a new system is joined to the systems near it, as last chosen in the window. */
+export const joinsNew = (): boolean => JOIN.read();
+
 /**
  * One op for the whole assignment, whether it writes to one system or to many. The weight a
  * spawn point carries is its own op: assigning an initializer leaves whatever weight stands.

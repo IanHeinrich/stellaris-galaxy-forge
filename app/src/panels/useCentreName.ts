@@ -1,10 +1,10 @@
-import { isCentreStar } from "../../../lib/details/orbitReach";
-import { useSystemNames } from "../../../store/browserRows";
-import { useSystemGeometry } from "../../../store/galaxy/systemGeometry";
-import { useSystemBodyNamer } from "../../useBodyName";
+import { isCentreStar } from "../lib/details/orbitReach";
+import { useSystemNames } from "../store/browserRows";
+import { useSystemGeometry } from "../store/galaxy/systemGeometry";
+import { useSystemBodyNamer } from "./useBodyName";
 
 /**
- * What a new planet of `system` goes round, by name, where the system has several stars: the one
+ * What a planet of `system` goes round, by name, where the system has several stars: the one
  * at its centre, or the system itself when they all stand off it. Null where it has one star.
  */
 export function useCentreName(system: number): string | null {

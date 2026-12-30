@@ -83,9 +83,20 @@ describe("a starbase's page", () => {
     landStation();
     const text = shown(render());
     expect(text).toContain("Level Starhold Type Shipyard");
-    expect(text).toContain("Hull 10,000 / 25,000 Station Ossa Station › Shipyard yes");
+    expect(text).toContain("Hull 10,000 / 25,000 Station Ossa Station ›");
+    expect(text, "its type says so").not.toContain("Shipyard yes");
     expect(text).not.toMatch(/starbase_|sshipyard|STARBASE_|1207|95/);
     expect(text).not.toMatch(/queue|Construction/i);
+  });
+
+  it("says that a starbase of another type has a shipyard", () => {
+    const addr = { kind: "starbase" as const, id: STARBASE };
+    const overview = OVERVIEW.map((f) =>
+      f.label.key === ("core.field.type" as string) ? sent("type", "strade_hub") : f,
+    );
+    const view = entityView("starbase", { addr, overview });
+    holdPage("view", { addr, path: view.path }, view);
+    expect(shown(render())).toMatch(/Type Trade Hub .*Shipyard yes/);
   });
 
   it("uses the game's own names where it has them", () => {
@@ -102,7 +113,7 @@ describe("a starbase's page", () => {
   });
 
   it("leaves the station's place empty until its name is read", () => {
-    expect(shown(render())).toContain("Station Shipyard yes");
+    expect(shown(render())).toMatch(/Station$/);
     expect(render()).not.toContain(String(STATION));
   });
 });

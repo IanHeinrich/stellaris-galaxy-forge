@@ -228,8 +228,7 @@ export async function whileSaving<T>(
 
 /** Puts why a save didn't land on the session, where it stays until one does. */
 function saveFailed(e: unknown): Partial<FileSessionState> {
-  const saveError = t("status.save.failed", { why: ipc.errorMessage(e) });
-  return { saveError, error: null, errorKind: null };
+  return { saveError: ipc.errorMessage(e), error: null, errorKind: null };
 }
 
 /** Puts why any other write didn't land on the session. */

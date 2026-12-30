@@ -150,8 +150,10 @@ fn left_line(left: &LeftBehind) -> String {
         LeftKind::Anomaly => ("anomaly", "anomalies"),
         LeftKind::DigSite => ("dig site", "dig sites"),
         LeftKind::Wormhole => ("wormhole", "wormholes"),
+        LeftKind::AstralRift => ("astral rift", "astral rifts"),
         LeftKind::SystemModifier => ("system modifier", "system modifiers"),
         LeftKind::Body => ("other body", "other bodies"),
+        LeftKind::AmbientObject => ("ambient object", "ambient objects"),
     };
     counted(left.count, one, many)
 }

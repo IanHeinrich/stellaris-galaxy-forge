@@ -9,7 +9,7 @@ use crate::format::scenario::placed::{
     self, PER_SYSTEM, Placed, STAR_BODY, SYSTEMS, ambient_object_id, ruin_id,
 };
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named, named_megastructure, polar};
+use crate::ops::rules::{Form, check_text, named, named_megastructure, polar, type_name};
 use crate::ops::{
     Edit, MegastructureEdit, MegastructurePlace, MegastructureRefusal, NewMegastructure,
     NewMegastructurePlace, OpError, Plan, RefusedStructure,
@@ -182,7 +182,7 @@ pub(super) fn add_megastructure(
     effect_block::splice(edit, block.as_ref(), &[], &[text])?;
     plan.created().megastructures.push(id);
     Ok(Message::new("ops.added_ruin")
-        .arg("kind", &spec.kind)
+        .arg("kind", type_name(&s.graph.names, &spec.kind))
         .arg("system", &name))
 }
 
@@ -231,7 +231,7 @@ pub(super) fn move_megastructure(
     let (span, kind) = (spawn.span, spawn.kind.clone());
     edit.bytes().replace_span(span, text);
     let description = Message::new("ops.moved_ruin")
-        .arg("kind", kind)
+        .arg("kind", type_name(&s.graph.names, &kind))
         .arg("system", name)
         .arg("from", polar(old))
         .arg("to", polar((x, y)));
@@ -253,7 +253,7 @@ pub(super) fn remove_megastructure(
     let (span, kind) = (spawn.span, spawn.kind.clone());
     effect_block::splice(edit, block.as_ref(), &[span], &[])?;
     let description = Message::new("ops.removed_ruin")
-        .arg("kind", kind)
+        .arg("kind", type_name(&s.graph.names, &kind))
         .arg("system", name);
     Ok(description)
 }

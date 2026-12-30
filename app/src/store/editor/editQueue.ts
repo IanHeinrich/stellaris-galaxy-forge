@@ -1,4 +1,5 @@
 import { isEditableTarget } from "../../lib/keys";
+import { returnFocus } from "../app/focusReturning";
 
 /**
  * The one place that knows which edits were asked for and have not landed. Saving and leaving ask
@@ -66,5 +67,5 @@ export function commitTyped(): void {
   const field = document.activeElement as HTMLElement | null | undefined;
   if (field == null || !editsOnBlur(field) || field.closest('[role="dialog"]')) return;
   field.blur();
-  if (field.isConnected) field.focus({ preventScroll: true });
+  if (field.isConnected) returnFocus(field, { preventScroll: true });
 }

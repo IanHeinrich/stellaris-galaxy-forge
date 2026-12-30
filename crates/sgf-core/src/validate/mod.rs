@@ -120,7 +120,7 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                         Message::new("validation.nebula_outside")
                             .arg("system", system.id.to_string())
                             .arg("name", g.shown_name(&system.name))
-                            .arg("nebula", nebula.display_name())
+                            .arg("nebula", g.shown_name(&nebula.name))
                             .arg("distance", format!("{d:.2}"))
                             .arg("radius", nebula.radius.to_string()),
                         vec![system.id],
@@ -135,7 +135,7 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                             .arg("system", system.id.to_string())
                             .arg("name", g.shown_name(&system.name))
                             .arg("distance", format!("{:.2}", distance(nebula)))
-                            .arg("nebula", nebula.display_name())
+                            .arg("nebula", g.shown_name(&nebula.name))
                             .arg("radius", nebula.radius.to_string()),
                         vec![system.id],
                     ));

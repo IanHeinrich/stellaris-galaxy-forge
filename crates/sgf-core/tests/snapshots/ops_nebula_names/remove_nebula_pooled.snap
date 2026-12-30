@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Removed nebula "Yinarim Nebula" (4 systems released; 1 joined Demons Eye Nebula)
+Removed Yinarim Nebula (4 systems released; 1 joined Demons Eye Nebula)
 --- before
 +++ after
 @@ -6175,6 +6175,7 @@

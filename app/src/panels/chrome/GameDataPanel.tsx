@@ -4,7 +4,7 @@ import type { GameDataSummary } from "../../generated/GameDataSummary";
 import type { ModView } from "../../generated/ModView";
 import type { Progress } from "../../generated/Progress";
 import { messageText, msg, t, wordingText } from "../../lib/i18n";
-import { phaseLabel } from "../../lib/text";
+import { phaseLabel, searchText } from "../../lib/text";
 import {
   LOCATE_USER_DIR,
   lacksPlayset,
@@ -40,7 +40,6 @@ function DiagnosticRows({ diagnostics }: { diagnostics: DiagnosticView[] }) {
     <div className="menu-list">
       {diagnostics.map((d, i) => (
         <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
-          <span className="muted">{d.kind}</span>
           <span>{messageText(d.message)}</span>
         </div>
       ))}
@@ -85,8 +84,8 @@ function ModRow({ mod }: { mod: ModView }) {
 function ModsSection({ mods }: { mods: ModView[] }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const filtered = needle === "" ? mods : mods.filter((m) => m.name.toLowerCase().includes(needle));
+  const needle = searchText(query.trim());
+  const filtered = needle === "" ? mods : mods.filter((m) => searchText(m.name).includes(needle));
   return (
     <>
       <div className="menu-section">

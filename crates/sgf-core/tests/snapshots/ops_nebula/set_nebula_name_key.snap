@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Renamed nebula 0 from "Sea of Ghosts" to "NAME_N_Maw"
+Renamed Sea of Ghosts to N Maw
 touched: []
 … and 3 other issues
 

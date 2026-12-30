@@ -3,16 +3,15 @@
 
 use std::collections::BTreeMap;
 
-use crate::as_u32;
 use crate::cst::Node;
 use crate::emit::system::{FIXED_NAME_FLAG, PREVENT_ANOMALY_FLAG};
 use crate::emit::{coord, rounded};
 use crate::entity::facts::planet::made_by_structure;
-use crate::format::save::galaxy::starbases::station_fleet;
 use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::body_specs::{body_name, spec_of};
 use crate::format::save::read::keep_megastructures::{Structures, modifiers_left, structures};
 use crate::format::save::read::keep_sections::kept_variables;
+use crate::format::save::read::keep_standing::standing;
 use crate::format::save::read::planet_entry::{is_habitat, refused_on};
 use crate::format::save::read_spec::{belts, bodies, written_angle};
 use crate::format::save::ring_world::is_segment;
@@ -80,7 +79,7 @@ pub(crate) fn keep(
     let (star_node, star_src) = planet_entity(&s.doc, primary)?;
     let star_flags = [&flags.planet[..], &ring.star_flags].concat();
     star.flags = kept_flags(&star_node, star_src, &star_flags);
-    let mut left = standing(s, system)?;
+    let mut left = standing(s, system, (&node, src))?;
     left.extend([
         (LeftKind::Megastructure, structures.left),
         (
@@ -132,28 +131,6 @@ pub(crate) fn keep(
             .map(|(kind, count)| LeftBehind { kind, count })
             .collect(),
     })
-}
-
-/// What stands in the system besides its bodies, what is found on them and its megastructures.
-fn standing(s: &Session, system: u32) -> Result<BTreeMap<LeftKind, u32>, OpError> {
-    let mut left = BTreeMap::new();
-    let details = s.details()?;
-    let Some(raw) = details.raw(system) else {
-        return Ok(left);
-    };
-    let mut stations = Vec::new();
-    for starbase in &raw.starbases {
-        stations.extend(station_fleet(&s.doc, starbase.id)?);
-    }
-    let fleets = raw.fleets.iter().filter(|f| !stations.contains(&f.id));
-    let colonies = raw.planets.iter().filter(|p| p.colonised);
-    left.extend([
-        (LeftKind::Colony, as_u32(colonies.count())),
-        (LeftKind::Starbase, as_u32(raw.starbases.len())),
-        (LeftKind::Fleet, as_u32(fleets.count())),
-        (LeftKind::Wormhole, as_u32(raw.wormholes.len())),
-    ]);
-    Ok(left)
 }
 
 /// How the star `primary` of the system named `system` is named. A name built from variables is

@@ -31,7 +31,8 @@ import { SelectField } from "../../chrome/tools/SelectField";
 import { ToggleField } from "../../EditField";
 import { TileList } from "./TileList";
 import { TilePane } from "./TilePane";
-import { useRested } from "./useRested";
+import { REST_MS } from "./look";
+import { useSettled } from "../../useSettled";
 
 interface PanesProps {
   /** The empire as it is now. */
@@ -91,7 +92,7 @@ function BackgroundPane({ country, draft, onChange }: PanesProps) {
   const t = useT();
   const { backgrounds } = useGameDataStore((s) => s.flagParts);
   const { background } = lookWith(country, draft);
-  const colors = useRested(draftedCountry(country, draft).colors.join(" ")).split(" ");
+  const colors = useSettled(draftedCountry(country, draft).colors.join(" "), REST_MS).split(" ");
   const own = country.flag_background;
   if (own === null) return null;
   const tile = (file: string) => backgroundTile(file, own, colors);

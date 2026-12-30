@@ -200,7 +200,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
       try {
         if (!(await add(point, shown))) return false;
       } finally {
-        adding = null;
+        if (adding === point) adding = null;
       }
       get().noteRecent(shown.key);
       if (get().point === point) get().close();

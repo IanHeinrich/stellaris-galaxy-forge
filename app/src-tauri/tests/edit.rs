@@ -450,7 +450,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
         invoke(&w, "apply_op", json!({ "op": honest })).expect("the install's rules allow it");
     assert_eq!(
         changed.entry.description.to_string(),
-        "Set the class of Xu Nur I #585 from pc_barren to pc_ocean"
+        "Set the class of Xu Nur I #585 from Barren World to Ocean World"
     );
 }
 

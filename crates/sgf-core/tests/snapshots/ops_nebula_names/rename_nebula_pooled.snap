@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Renamed nebula 9 from "Picaress_Drift" to "Yinarim_Nebula"
+Renamed Picaress Drift to Yinarim Nebula
 --- before
 +++ after
 @@ -6223,7 +6223,7 @@

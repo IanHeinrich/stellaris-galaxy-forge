@@ -216,6 +216,7 @@
 .edit-text input {
   flex: 1;
   min-width: 0;
+  text-overflow: ellipsis;
   padding: 0;
   font: inherit;
   color: inherit;
@@ -313,10 +314,11 @@
   color: var(--fg-muted);
 }
 
-/* Every block shares one label column, so fields start at the same place on every page. */
+/* Every block shares one label column, so fields start at the same place on every page. It is
+   wider only in a block with a word that wouldn't fit, in the language and font shown. */
 .edit-grid {
   display: grid;
-  grid-template-columns: var(--edit-label-width) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, var(--edit-label-width)) minmax(0, 1fr);
   gap: 4px 10px;
   align-items: center;
 }
@@ -328,7 +330,8 @@
 
 .edit-label {
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 130px;
+  overflow-wrap: break-word;
   color: var(--fg-muted);
 }
 
@@ -342,6 +345,11 @@
 .edit-grid.amounts {
   grid-template-columns: minmax(0, 1fr) 62px;
   gap: 4px 6px;
+}
+
+.amounts > .edit-label,
+.game-setup > .edit-label {
+  max-width: none;
 }
 
 .edit-grid.amounts.two {
@@ -568,7 +576,7 @@
 
 .combo-option {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
   gap: 8px;
   padding: 3px 6px;
   white-space: nowrap;
@@ -594,12 +602,13 @@
   vertical-align: middle;
 }
 
+.combo-label,
 .combo-detail {
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--fg-muted);
 }
 
+.combo-detail,
 .combo-aside {
   color: var(--fg-muted);
 }

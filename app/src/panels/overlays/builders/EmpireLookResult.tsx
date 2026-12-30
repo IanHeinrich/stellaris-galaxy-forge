@@ -14,7 +14,8 @@ import { useT } from "../../../store/app/languageStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { Picture } from "./Picture";
-import { useRested } from "./useRested";
+import { REST_MS } from "./look";
+import { useSettled } from "../../useSettled";
 
 /** How wide the flag is baked: a little more than it is ever shown at, twice the game's own art. */
 const FLAG_PX = 420;
@@ -64,11 +65,12 @@ export function EmpireLookResult({
   const index = useGalaxyStore((s) => countryIndex(s.countries, country.id));
   const flag = empireFlagKey(country);
   const label = name.trim() || unread;
-  const empire = useRested(
+  const empire = useSettled(
     useMemo(
       () => ({ label, country, colors: ownerColors(country, index, palette) }),
       [label, country, index, palette],
     ),
+    REST_MS,
   );
   return (
     <div className="look-result">

@@ -99,7 +99,7 @@ fn a_cloud_moved_over_the_members_of_a_damaged_nebula_leaves_them_as_they_were()
         );
         assert_eq!(
             applied(&mut session, away(7)),
-            "Moved  to (0, 200); its radius now covers 6 systems (was 3)"
+            "Moved nebula 7 to (0, 200); its radius now covers 6 systems (was 3)"
         );
         assert_eq!(dressed(&session, &MEMBERS), clouds(["258", "257", "251"]));
     }

@@ -598,3 +598,15 @@ fn a_system_name_no_save_can_hold_is_refused() {
         "{refused:?}"
     );
 }
+
+/// Schlein (22) of 4.6-late has neither; system 3 of 4.5-late lists four ambient objects and a
+/// rift.
+#[test]
+fn astral_rifts_and_ambient_objects_are_counted() {
+    let kept = keep(&late(&LATE_4_5), 3);
+    assert_eq!(left(&kept, LeftKind::AstralRift), 1);
+    assert_eq!(left(&kept, LeftKind::AmbientObject), 4);
+    let kept = keep(&late(&LATE_4_6), 22);
+    assert_eq!(left(&kept, LeftKind::AstralRift), 0);
+    assert_eq!(left(&kept, LeftKind::AmbientObject), 0);
+}

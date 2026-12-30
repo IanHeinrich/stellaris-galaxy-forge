@@ -5,7 +5,8 @@
 //! `NAME_` / `STAR_NAME_` / `SPEC_` prefix, underscores read as spaces. A localised
 //! name, when the resolver knows one, is matched as well; a name built from a template
 //! matches on any key in it. A system's flags and planet classes match on their localised
-//! names too. Hits come back grouped by kind, star types first, at most `limit` of each.
+//! names too, and an empire on its whole name as the install fills it in. Hits come back
+//! grouped by kind, star types first, at most `limit` of each.
 
 mod star_types;
 mod systems;
@@ -159,7 +160,12 @@ fn countries(
         .countries
         .iter()
         .enumerate()
-        .filter_map(|(i, c)| rank_template(&c.name, needle, resolve).map(|r| (r, c.id, i)))
+        .filter_map(|(i, c)| {
+            let whole = g.names.filled(&c.name);
+            let shown = whole.and_then(|name| rank(&name.trim().to_lowercase(), needle));
+            let ranks = rank_template(&c.name, needle, resolve).into_iter();
+            ranks.chain(shown).min().map(|r| (r, c.id, i))
+        })
         .collect();
     ranked.sort_unstable();
     ranked

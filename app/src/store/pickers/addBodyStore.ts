@@ -360,7 +360,11 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
       if (details === undefined || shown?.details === details) return;
       const hosts = moonHosts(details.planets, useGameDataStore.getState());
       if (around !== null && !hosts.some((host) => host.id === around)) get().setAround(null);
-      else rest({ at: placeAbout(system, around, spot) });
+      else {
+        // The player asked for nothing else, so a body waiting to be placed still is.
+        set({ at: placeAbout(system, around, spot), failed: null });
+        void rolls.now();
+      }
     },
 
     noteGameData() {
@@ -384,9 +388,17 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
       const { system, failed } = get();
       if (system === null || failed !== null || adding === opening) return false;
       const want = wanted.next();
-      if (shownNow(get()) === null) await rolls.land();
-      const shown = shownNow(get());
-      if (!wanted.is(want) || shown === null) return false;
+      let shown = shownNow(get());
+      while (shown === null) {
+        const details = detailsOf(system);
+        await rolls.land();
+        if (!wanted.is(want)) return false;
+        shown = shownNow(get());
+        if (shown !== null) break;
+        if (detailsOf(system) === details) return false;
+        // Its system was edited meanwhile, as by the add before this one.
+        get().noteSystem();
+      }
       if (!placedLater(get())) return add(opening, shown.ask, shown.ask.class);
       const mine = opening;
       get().close();

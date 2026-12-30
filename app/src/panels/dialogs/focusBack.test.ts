@@ -6,12 +6,13 @@ vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact()
 import { pressKey } from "../../store/commands";
 import { openFixtureSave } from "../../store/editorFixture";
 import { useEditorStore } from "../../store/editorStore";
+import { focusReturning } from "../../store/app/focusReturning";
 import { useSceneStore } from "../../store/sceneStore";
 import { resetStores } from "../../store/storeFixture";
 import { hookHost } from "../../test/hookHost";
 import { Dialog } from "../Dialog";
 import { focusLeft, type Place } from "../focusLeft";
-import { followFocus, focusReturning, useFocusThroughOff } from "./focusBack";
+import { followFocus, useFocusThroughOff } from "./focusBack";
 
 interface Control {
   name: string;

@@ -36,6 +36,20 @@ export function isMarauder(country: CountryNode | undefined): boolean {
   return country !== undefined && MARAUDER_FALLBACK.test(country.country_type);
 }
 
+/**
+ * The kinds of `kinds` that a system of `owner` is badged with. One laid out for a fallen empire
+ * can be empty or another's by now, so that kind is told only while a fallen empire holds it.
+ */
+export function badgedKinds(
+  kinds: readonly SpecialKind[],
+  owner: CountryNode | undefined,
+  types: CountryTypes,
+): readonly SpecialKind[] {
+  return territoryKind(owner, types) === "fallen_empire"
+    ? kinds
+    : kinds.filter((kind) => kind !== "fallen_empire");
+}
+
 const FALLEN_EMPIRE_FALLBACK = /^(awakened_)?fallen_empire$/;
 
 /** The special kind a whole territory stands for, when the country is a clan or a fallen empire. */

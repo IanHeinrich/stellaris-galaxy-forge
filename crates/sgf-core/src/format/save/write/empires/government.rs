@@ -12,7 +12,7 @@ use crate::format::save::write::text_list;
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{Form, check_text, named_country, refused_of};
+use crate::ops::rules::{Form, check_text, named_country, refused_of, type_name};
 use crate::ops::{Edit, OpError, Plan, PreFtlGovernment};
 use crate::projections::read;
 use crate::session::Session;
@@ -256,7 +256,7 @@ fn drop_seats(plan: &mut Plan, doc: &Document, rows: &[u32]) -> Result<(), OpErr
     tombstone_all(plan, doc, &dead)
 }
 
-/// The name of the ethic or civic `key`, or the key itself without game data.
+/// [`type_name`] of the ethic or civic `key`.
 fn named(s: &Session, key: &str) -> String {
-    s.graph.names.get(key).unwrap_or_else(|| key.to_owned())
+    type_name(&s.graph.names, key)
 }

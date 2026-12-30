@@ -44,6 +44,7 @@ describe("the game data panel", () => {
     expect(at("Couldn&#x27;t read 00_events.txt")).toBeLessThan(at("Overrides · 1"));
     expect(html).toMatch(/<button[^>]* aria-expanded="false">.*?Overrides · 1<\/button>/);
     expect(html).not.toContain("pc_barren comes from");
+    expect(html, "the kind's key").not.toContain("parse_error");
   });
 
   it("says what couldn't be read after the game data loaded, until it is read", async () => {

@@ -10,6 +10,9 @@ use sgf_core::views::OrbitPlacement;
 use sgf_gamedata::LoadOptions;
 use sgf_gamedata::generate::{BodyAsk, BuiltSystem, HostMoons};
 
+#[macro_use]
+mod stdout;
+
 mod cli;
 mod commands;
 

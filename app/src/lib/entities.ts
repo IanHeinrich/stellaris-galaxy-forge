@@ -3,6 +3,7 @@ import { NULL_ID } from "../generated/constants";
 import type { EntityKind } from "../generated/EntityKind";
 import type { ScalarForm } from "../generated/ScalarForm";
 import { t, type MessageKey } from "./i18n";
+import { searchText } from "./text";
 
 /** What a value reads as, with the title it needs when the text alone does not say it. */
 export interface ValueText {
@@ -86,6 +87,6 @@ export function capabilityFor(kind: EntityKind): CapabilityFlag | undefined {
 /** Whether a row answers the filter, which narrows by key and by value alike. */
 export function rowMatches(label: string, value: string, needle: string): boolean {
   if (needle === "") return true;
-  const query = needle.toLowerCase();
-  return label.toLowerCase().includes(query) || value.toLowerCase().includes(query);
+  const query = searchText(needle);
+  return searchText(label).includes(query) || searchText(value).includes(query);
 }

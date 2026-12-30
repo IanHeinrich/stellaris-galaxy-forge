@@ -31,7 +31,7 @@ import type { PickerItem } from "../entity/picker/PickerMenu";
 import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
 import { useT, useTextMemo } from "../../../store/app/languageStore";
 import { FlagMap } from "./FlagMap";
-import { useSettled } from "./useSettled";
+import { useSettled } from "../../useSettled";
 import "./flags.css";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */

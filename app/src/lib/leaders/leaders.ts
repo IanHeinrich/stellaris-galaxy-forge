@@ -7,7 +7,7 @@ import type { LeaderView } from "../../generated/LeaderView";
 import type { Op } from "../../generated/Op";
 import { formatLocale, t, type MessageKey } from "../i18n";
 import { displayTemplate, leaderName, readableKey } from "../names";
-import { listed } from "../text";
+import { listed, searchText } from "../text";
 
 /** The class whose number Stellaris fixes for each empire, so one added or removed is undone. */
 export const ENVOY = "envoy";
@@ -128,11 +128,11 @@ export function matchingLeaders(
   query: string,
   data: LeaderData,
 ): readonly LeaderView[] {
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   if (needle === "") return leaders;
   return leaders.filter((leader) =>
     [leaderName(leader), rankedClass(leader, data), leaderRole(leader, data)].some((text) =>
-      text.toLowerCase().includes(needle),
+      searchText(text).includes(needle),
     ),
   );
 }

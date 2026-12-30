@@ -7,9 +7,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { focusReturning } from "../store/app/focusReturning";
 import { comboMatches, firstHighlight } from "./comboMatches";
 import { EditRow } from "./EditField";
-import { focusReturning } from "./dialogs/focusBack";
 import { listStep } from "./gridKeys";
 import { ENTER, ESCAPE } from "./keys";
 import "./panels.css";
@@ -48,7 +48,7 @@ export function ComboRowContent({ item }: { item: ComboItem }) {
 /**
  * A choice typed for: the field shows `value` until something is typed, and focusing it lists
  * `items` in their order, filtered by what is typed. Arrows move, Enter picks, Escape or leaving the field closes it.
- * Given the focus back as a dialog closes, it stays closed until it is typed in, clicked or an
+ * Given the focus back, as a dialog closes or a save is asked for, it stays closed until it is typed in, clicked or an
  * arrow is pressed.
  * `note` is told the highlighted row while the list is open, and shows as the list's last line;
  * told null while it is closed, it shows under the field.

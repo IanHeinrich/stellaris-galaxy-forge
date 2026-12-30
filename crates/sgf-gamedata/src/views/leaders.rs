@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::projections::galaxy::LocalisedNames;
@@ -168,8 +168,16 @@ impl GameData {
             .collect();
         let loc = Arc::clone(&self.loc);
         let formats = Arc::clone(&self.loc);
+        // Listing the models reads many scripts, so it waits for the first edit of one.
+        let gd = self.clone();
+        let models: OnceLock<HashMap<String, String>> = OnceLock::new();
+        let labels = move || {
+            let choices = gd.planet_model_choices().into_iter();
+            choices.map(|model| (model.entity, model.label)).collect()
+        };
         LocalisedNames::new(move |key| loc.get(key).or_else(|| tiers.get(key).cloned()))
             .with_format(move |name| formats.resolve_template(name))
+            .with_models(move |entity| models.get_or_init(&labels).get(entity).cloned())
     }
 
     /// Every trait a leader can have, in definition order.

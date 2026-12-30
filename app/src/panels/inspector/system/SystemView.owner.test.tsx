@@ -63,6 +63,38 @@ async function openOwned(kind: "save" | "scenario", owner: SystemNode["owner"]) 
   await land(details());
 }
 
+it("badges a system laid out for a fallen empire as one only while a fallen empire holds it", async () => {
+  useGameDataStore.setState({
+    special: new Map([
+      [
+        SYSTEM,
+        {
+          id: SYSTEM,
+          primary: "fallen_empire",
+          kinds: ["fallen_empire", "holy_world"],
+          initializer: "fallen_empire_init_01",
+          initializer_known: true,
+          source_file: null,
+          flags: [],
+          countries: [],
+          label: "Fallen empire",
+          label_is_generated_name: false,
+        },
+      ],
+    ]),
+  });
+  const badges = async (owner: number | null) => {
+    await openOwned("save", owner);
+    const html = overview();
+    return [t("edits.special.fallen_empire.label"), t("edits.special.holy_world.label")].filter(
+      (label) => html.includes(`>${label}</span>`),
+    );
+  };
+  expect(await badges(null)).toEqual(["Holy world"]);
+  expect(await badges(1)).toEqual(["Holy world"]);
+  expect(await badges(3)).toEqual(["Fallen empire", "Holy world"]);
+});
+
 const draw = () => drawnBy(overview);
 const combo = () => drawnField(ComboField, t("core.field.owner"));
 

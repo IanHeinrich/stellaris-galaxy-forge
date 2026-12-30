@@ -27,7 +27,7 @@ use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::tombstone_all;
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, counted, with_removed};
+use crate::ops::rules::{Form, changed_types, check_text, counted, with_removed};
 use crate::ops::{ClassChange, DistrictChange, Edit, OpError, Plan, PlanetClassRule, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
@@ -131,10 +131,11 @@ pub(crate) fn plan_set(
 
     let edit = plan.edit_planet(&s.doc, id, system)?;
     write_look(edit, &node, src, to, model)?;
+    let (old, new) = changed_types(&s.graph.names, &class, &to.class);
     let set = Message::new("ops.set_body_class")
         .arg("body", named_planet(s, id)?)
-        .arg("old", &class)
-        .arg("new", &to.class);
+        .arg("old", old)
+        .arg("new", new);
     let Some(held) = Districts::read(&s.doc, &node, src, districts)? else {
         return Ok(set);
     };

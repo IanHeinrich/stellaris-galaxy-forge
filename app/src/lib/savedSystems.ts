@@ -52,8 +52,10 @@ const LEFT_COUNTS: Record<LeftKind, MessageKey> = {
   anomaly: "counts.anomaly",
   dig_site: "counts.dig_site",
   wormhole: "counts.wormhole",
+  astral_rift: "counts.astral_rift",
   system_modifier: "counts.system_modifier",
   body: "counts.body",
+  ambient_object: "counts.ambient_object",
 };
 
 /** "1 colony, 3 fleets and stations": what of a system isn't saved with it. */

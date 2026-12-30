@@ -283,11 +283,14 @@ pub enum LeftKind {
     /// One on a body left behind, on a habitat or ring world section, or on a star.
     DigSite,
     Wormhole,
+    AstralRift,
     /// A timed modifier of the system itself.
     SystemModifier,
     /// A body the add has no place for, such as a moon of a moon, or one under a body left out or
     /// round a ring world section.
     Body,
+    /// One the system lists, such as debris, a wreck or a nebula's cloud.
+    AmbientObject,
 }
 
 /// A saved system's file.
