@@ -20,8 +20,8 @@ import { useRested } from "./useRested";
 const FLAG_PX = 420;
 
 const SAMPLES = [
-  { view: "near", caption: "entity.country.zoomed_in", alt: "entity.country.border_near" },
-  { view: "far", caption: "entity.country.zoomed_out", alt: "entity.country.border_far" },
+  { view: "near", alt: "entity.country.border_near" },
+  { view: "far", alt: "entity.country.border_far" },
 ] as const;
 
 /** The galaxy map's own drawing of `empire`'s border, seen from `view`. */
@@ -96,11 +96,8 @@ export function EmpireLookResult({
         </span>
       </span>
       <div className="empire-borders">
-        {SAMPLES.map(({ view, caption, alt }) => (
-          <figure key={view}>
-            <BorderSample empire={empire} view={view} label={t(alt)} />
-            <figcaption className="muted">{t(caption)}</figcaption>
-          </figure>
+        {SAMPLES.map(({ view, alt }) => (
+          <BorderSample key={view} empire={empire} view={view} label={t(alt)} />
         ))}
       </div>
     </div>

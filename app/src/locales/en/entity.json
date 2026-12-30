@@ -650,8 +650,6 @@
   "entity.country.edit_look": "Edit name, flag and colours",
   "entity.country.look_title": "Edit name, flag and colours · {name}",
   "entity.country.needs_name": "Type a name for the empire",
-  "entity.country.zoomed_in": "Zoomed in",
-  "entity.country.zoomed_out": "Zoomed out",
   "entity.country.border_near": "The empire's border on the map, zoomed in",
   "entity.country.border_far": "The empire's territory on the map, zoomed out",
   "entity.country.empire_name": "Empire name",
