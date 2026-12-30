@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Moved star Carmenekke #1205 from orbit 220.02 at 128.38° to orbit 220.02 at 100°, with Carmenekke I #1206, Carmenekke I a #1207, Carmenekke II #1208, Carmenekke II a #1209 and Carmenekke III #1210
+Moved star Carmenekke #1205 from orbit 220.02 at 128.38° to orbit 220.02 at 100°, with Carmenekke I #1206, Carmenekke Ia #1207, Carmenekke II #1208, Carmenekke IIa #1209 and Carmenekke III #1210
 
 --- gamestate
 +++ gamestate

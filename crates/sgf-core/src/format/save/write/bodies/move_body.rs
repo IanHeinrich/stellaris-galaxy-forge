@@ -25,7 +25,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::{check_parent, check_placement, movable, placed};
-use crate::ops::rules::{BodyWord, listed as listing, named, with_clauses};
+use crate::ops::rules::{BodyWord, body_name, listed as listing, named, with_clauses};
 use crate::ops::{Edit, OpError, Parent, Plan};
 use crate::projections::geometry::{
     Body, centre, descendants, drawn_radius, moved_reach, normalised, system_reach,
@@ -64,13 +64,13 @@ pub(crate) fn plan_move(
     write_points(plan, s, system, &stored, &after, body)?;
     let carried = carry_lines(plan, &s.doc, [system, system], &before, &old, moved.orbit)?;
     let from = where_it_was(&before, &old);
-    let label = label_of(&stored, body);
+    let label = label_of(s, &stored, body)?;
     let moved = Message::new("ops.moved_body_in_system")
-        .arg("body", named_planet_as(&s.doc, label, body)?)
+        .arg("body", named_planet_as(s, label, body)?)
         .arg("from", from)
         .arg("radius", number(radius))
         .arg("angle", number(normalised(angle)));
-    let (moved, with_moons) = carrying(s, &before, body, label, moved)?;
+    let (moved, with_moons) = carrying(s, &stored, &before, body, moved)?;
     let description = match (!carried.is_empty(), with_moons) {
         (false, _) => moved,
         (true, false) => Message::new("ops.with_orbit_line").arg("edit", moved),
@@ -120,17 +120,16 @@ pub(crate) fn plan_parent(
     }
     write_points(plan, s, system, &stored, &after, body)?;
 
-    let kind = kind_of(&stored, body);
     let made = match parent {
         Some(parent) if star => Message::new("ops.made_planet_of")
-            .arg("parent", named_planet_as(&s.doc, BodyWord::Star, parent)?),
+            .arg("parent", named_planet_as(s, BodyWord::Star, parent)?),
         Some(parent) => Message::new("ops.made_moon_of").arg("parent", named_planet(s, parent)?),
-        None if kind == "moon" => Message::new("ops.made_planet"),
+        None if holds_moon_bit(&stored, body) => Message::new("ops.made_planet"),
         None => Message::new("ops.made_planet_of_centre"),
     };
-    let label = label_of(&stored, body);
-    let made = made.arg("body", named_planet_as(&s.doc, label, body)?);
-    let (description, _) = carrying(s, &before, body, label, made)?;
+    let label = label_of(s, &stored, body)?;
+    let made = made.arg("body", named_planet_as(s, label, body)?);
+    let (description, _) = carrying(s, &stored, &before, body, made)?;
     let reach = moved_reach(&after, body);
     grow(plan, s, system, &before, reach, description)
 }
@@ -149,29 +148,24 @@ fn frame_of(
     if planet_system(&node, src, body)? != system {
         return Err(OpError::NotABody { body, system });
     }
-    check_segment_stays(&node, src, body)?;
+    check_segment_stays(s, &node, src, body)?;
     frame(s, system)
 }
 
-/// "moon" for a body holding the moon bit, else "planet".
-fn kind_of(stored: &[Stored], id: u32) -> &'static str {
-    if stored.iter().any(|b| b.body.id == id && b.moon) {
-        "moon"
-    } else {
-        "planet"
-    }
+/// Whether body `id` holds the moon bit.
+fn holds_moon_bit(stored: &[Stored], id: u32) -> bool {
+    stored.iter().any(|b| b.body.id == id && b.moon)
 }
 
-/// How a description names body `id`: "moon" for a body holding the moon bit, "star" for one
-/// that bodies without the bit orbit, else "planet".
-fn label_of(stored: &[Stored], id: u32) -> BodyWord {
-    if stored.iter().any(|b| b.body.id == id && b.moon) {
+/// The word a description names body `id` by.
+fn label_of(s: &Session, stored: &[Stored], id: u32) -> Result<BodyWord, OpError> {
+    Ok(if holds_moon_bit(stored, id) {
         BodyWord::Moon
-    } else if stored.iter().any(|b| b.body.parent == Some(id) && !b.moon) {
+    } else if body_is_star(s, stored, id)? {
         BodyWord::Star
     } else {
         BodyWord::Planet
-    }
+    })
 }
 
 fn find(bodies: &[Body], id: u32) -> &Body {
@@ -262,26 +256,28 @@ fn where_it_was(bodies: &[Body], body: &Body) -> Message {
         .arg("angle", number(angle))
 }
 
-/// `edit`, "with its moon Lachium I a #586", or for a star "with Lachium I #328 and Lachium II
-/// #329", naming every body under `id` labelled `label` by name and id, or by id alone when
-/// it has no name to show; `edit` alone when there is none. True when it names any.
+/// `edit`, "with its moon Lachium Ia #586", or "with Lachium I #328 and Lachium II #329" when a
+/// planet or a habitat is among them, naming every body under `id` by name and id, or by id alone
+/// when it has no name to show; `edit` alone when there is none. True when it names any.
 fn carrying(
     s: &Session,
+    stored: &[Stored],
     bodies: &[Body],
     id: u32,
-    label: BodyWord,
     edit: Message,
 ) -> Result<(Message, bool), OpError> {
     let mut under = Vec::new();
+    let mut moons = true;
     for m in descendants(bodies, id) {
+        moons &= holds_moon_bit(stored, m);
         let (node, src) = planet_entity(&s.doc, m)?;
-        under.push(match read::name(&node, src).shown() {
+        under.push(match body_name(&s.graph.names, &read::name(&node, src)) {
             shown if shown.is_empty() => format!("#{m}"),
             shown => format!("{shown} #{m}"),
         });
     }
-    let with = match (label, under.len()) {
-        (BodyWord::Star, _) => "ops.with",
+    let with = match (moons, under.len()) {
+        (false, _) => "ops.with",
         (_, 1) => "ops.with_its_moon",
         _ => "ops.with_its_moons",
     };

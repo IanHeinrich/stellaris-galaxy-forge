@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { useFeZoneFitStore } from "../../store/editor/feZoneEdits";
@@ -30,6 +31,7 @@ import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
 import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { AddBodyWindow } from "./add/AddBodyWindow";
 import { EmpireLookWindow } from "./builders/EmpireLookWindow";
 import { LookWindow } from "./builders/LookWindow";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
@@ -155,6 +157,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: LookWindow,
     useOpen: () => usePlanetLookStore((s) => s.planet),
     close: () => usePlanetLookStore.getState().close(),
+  },
+  {
+    Shown: AddBodyWindow,
+    useOpen: () => useAddBodyStore((s) => s.system),
+    close: () => useAddBodyStore.getState().close(),
   },
   {
     Shown: EmpireLookWindow,

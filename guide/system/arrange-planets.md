@@ -1,7 +1,7 @@
 ---
 title: Arrange planets and moons
 description: Move planets, moons and stars inside a system, and add new planets and moons.
-aliases: [move planet, drag planet, orbit, make moon, add planet, add moon, new planet, lock orbit, binary system, trinary, inner radius, move orbital ring, move station, mining station, research station]
+aliases: [move planet, drag planet, orbit, make moon, add planet, add moon, add asteroid, new planet, choose a look, lock orbit, binary system, trinary, inner radius, move orbital ring, move station, mining station, research station]
 ---
 # Arrange planets and moons <Badge type="tip" text="Save" />
 
@@ -85,12 +85,37 @@ mods.
 ## Add planets and moons
 
 In a Stellaris 4.x save, right-click empty space in the system view and
-select Add planet here. Select Random, or a planet class from the list.
-Each class shows the sizes it comes in. The planet goes where you
-right-clicked.
+select Add planet here. The planet goes where you right-clicked. To add
+a moon, right-click a planet and select Add moon. The moon goes on the
+next free moon orbit of its planet, clear of the moons on the orbits
+beside it.
 
-To add a moon, right-click a planet and select Add moon. The moon goes
-on the next free moon orbit of its planet.
+Select Random or one of the classes you added last to add it at once.
+Select Choose a planet… or Choose a moon… to see every class first.
+
+Add planet on a system's page opens the same list. Select Place on the
+map there, then click where the planet goes in the system view. Press
+<kbd>Esc</kbd> to cancel. Random picks a class for the next free orbit, and
+the planet keeps it wherever you click.
+
+The highlighted class is shown as it would be placed, in a large picture
+with its name and size. Under it are the choices that class has:
+
+- Size is Random until you click Choose. Then set it with the slider or type
+  it. The coloured part of the slider is the sizes the class has in the game.
+  You can go smaller or larger: the slider ends at twice the largest of them,
+  and the field takes any number.
+- Ring gives a planet a ring or takes it away.
+- Look opens a second page with every model and landscape, as
+  [Edit look](planet-pages.md) does for a planet that is already there.
+  Confirm look keeps what you chose and Back drops it. A look changes
+  nothing else about the planet.
+- Orbit shows where it goes. Around puts it around the star, or around a
+  planet as a moon. The list leaves out the classes a moon can't have. In a
+  binary or trinary system a new planet goes around the star at the centre.
+  Drag it to another star once it is added.
+
+Shuffle rolls another one, and Place adds the one in the picture.
 
 Galaxy Forge rolls the rest by the game's rules, read from your install.
 Random picks a class that suits the orbit. The size comes from the
@@ -100,7 +125,8 @@ and deposits. Adding it is one edit, so one undo takes it away.
 
 - A new planet takes the numeral after the system's highest, so a planet
   added to Meissa after Meissa IV is Meissa V. A moon takes the letter
-  after its planet's moons, so the first moon of Meissa IV is Meissa IV a.
+  after its planet's moons, so the first moon of Meissa IV is Meissa IVa.
+  An asteroid gets a name like the game's other asteroids.
 - Stars, moons and asteroids can't be given a moon.
 - Adding a planet or moon needs game data loaded.
 - If a new planet or moon sits past the system's inner radius, the inner

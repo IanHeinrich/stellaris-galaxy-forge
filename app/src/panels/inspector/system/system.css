@@ -304,6 +304,7 @@ button.ins-reroll {
 
 .ins-added-actions > button {
   flex: none;
+  max-width: 100%;
   align-self: center;
   padding: 1px 8px;
   font-size: var(--text-control);

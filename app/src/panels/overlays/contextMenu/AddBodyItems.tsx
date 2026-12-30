@@ -1,15 +1,25 @@
-import { BODIES_NEED_GAME_DATA, RANDOM_BODY_LABEL, sizeRange } from "../../../lib/addBody";
+import {
+  BODIES_NEED_GAME_DATA,
+  CHOOSE_MOON_LABEL,
+  CHOOSE_PLANET_LABEL,
+  RANDOM_BODY_LABEL,
+  sizeRange,
+} from "../../../lib/addBody";
+import { recentPicks } from "../../../lib/addBodyRows";
 import { PLANET_ICON_KEYS, planetTint } from "../../../lib/details/icons";
 import { valueOf } from "../../../lib/read";
 import { toCss } from "../../../lib/visual/color";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/app/languageStore";
-import { requestRegistry, useRegistry } from "../../../store/gameData/registryReads";
+import { useRegistry } from "../../../store/gameData/registryReads";
+import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
 
 import { Icon } from "../../parts";
-import { ReadLine } from "../../ReadLine";
 import { MenuItem } from "./MenuItem";
 import { Submenu } from "./Submenu";
+
+/** How many of the classes last added the menu lists. */
+const RECENT_SHOWN = 3;
 
 /** A class's art, as the game draws its planets in lists. */
 function ClassArt({ planetClass }: { planetClass: string }) {
@@ -24,26 +34,32 @@ function ClassArt({ planetClass }: { planetClass: string }) {
 }
 
 /**
- * A submenu of what a new planet, or with `moon` a new moon, can be: a random body first, then
- * each class with its art and the sizes a random one of it is drawn from. Picking one runs `add`
- * with the class, or null for a random one. Without game data the entry stays, disabled, with
- * the reason under it.
+ * A submenu of what a new planet, or with `moon` a new moon, can be: a random body, the classes
+ * last added that it can take, and the window with every class, which `choose` opens. Picking one
+ * of the others runs `add` with the class, or null for a random one. Without game data the entry
+ * stays, disabled, with the reason under it.
  */
 export function AddBodyItems({
   label,
   moon,
   className,
   add,
+  choose,
 }: {
   label: string;
   moon: boolean;
   className?: string;
-  add: (planetClass: string | null) => unknown;
+  add: (planetClass: string | null) => Promise<boolean>;
+  choose: () => void;
 }) {
   const t = useT();
   const gameData = useGameDataStore((s) => s.status === "ready");
-  const registry = moon ? "addedMoonClasses" : "addedPlanetClasses";
-  const classes = useRegistry(registry);
+  const classes = useRegistry(moon ? "addedMoonClasses" : "addedPlanetClasses");
+  const recent = useAddBodyStore((s) => s.recent);
+  const picks = recentPicks(valueOf(classes) ?? [], recent).slice(0, RECENT_SHOWN);
+  const addAgain = async (planetClass: string) => {
+    if (await add(planetClass)) useAddBodyStore.getState().noteRecent(planetClass);
+  };
   return (
     <Submenu
       label={label}
@@ -54,23 +70,20 @@ export function AddBodyItems({
       <MenuItem className="menu-item" run={() => add(null)}>
         {t(RANDOM_BODY_LABEL)}
       </MenuItem>
-      <ReadLine
-        read={classes}
-        waiting={t("overlays.menu.reading_classes")}
-        className="context-menu-note muted"
-        onRetry={() => requestRegistry(registry)}
-      />
-      {(valueOf(classes) ?? []).map((pick, i) => (
+      {picks.map((pick, i) => (
         <MenuItem
           key={pick.key}
           className={i === 0 ? "menu-item pick-row context-menu-separated" : "menu-item pick-row"}
-          run={() => add(pick.key)}
+          run={() => addAgain(pick.key)}
         >
           <ClassArt planetClass={pick.key} />
           {pick.name}
           <span className="count">{sizeRange(pick)}</span>
         </MenuItem>
       ))}
+      <MenuItem className="menu-item context-menu-separated" run={choose}>
+        {t(moon ? CHOOSE_MOON_LABEL : CHOOSE_PLANET_LABEL)}
+      </MenuItem>
     </Submenu>
   );
 }

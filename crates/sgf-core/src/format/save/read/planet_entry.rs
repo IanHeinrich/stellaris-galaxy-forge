@@ -9,10 +9,9 @@ use crate::format::save::read_spec::bodies;
 use crate::format::save::{HABITAT, planet_entity, planet_system, ring_world};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{BodyWord, filled_name, named_as, named_body};
+use crate::ops::rules::{BodyWord, named_as, named_body};
 use crate::ops::{OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
-use crate::projections::name::literal;
 use crate::projections::read;
 use crate::session::Session;
 
@@ -46,24 +45,21 @@ impl<'s> PlanetEntry<'s> {
             primary,
             s.star_classes(),
         )) {
-            return Err(star_refused(&entry.node, entry.src, id, edit));
+            return Err(star_refused(s, &entry.node, entry.src, id, edit));
         }
         Ok(entry)
     }
 }
 
-/// What a description calls body `id`: [`named_body`] over its name as the loaded install fills
-/// it in, else as the save holds it, or [`named_as`] a star for a star, whose name is often its
-/// system's.
+/// What a description calls body `id`: [`named_body`], or [`named_as`] a star for a star, whose
+/// name is often its system's.
 pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let primary = bodies(&s.doc, system)?.first() == Some(&id);
-    let held = read::name(&node, src);
-    let name = filled_name(&s.graph.names, &held).map_or(held, |shown| literal(&shown));
     Ok(
         match is_star(role(&s.doc, &node, src, primary, s.star_classes())) {
-            true => named_as(BodyWord::Star, &name, id),
-            false => named_body(&name, id),
+            true => named_as(&s.graph.names, BodyWord::Star, &read::name(&node, src), id),
+            false => named_entity(s, &node, src, id),
         },
     )
 }
@@ -99,23 +95,47 @@ pub(crate) fn refused_on(s: &Session, key: &'static str, id: u32) -> OpError {
 }
 
 /// What a description calls the body whose entity is `node`: [`named_body`] over its name.
-pub(crate) fn named_entity(node: &Node, src: &[u8], id: u32) -> Message {
-    named_body(&read::name(node, src), id)
+pub(crate) fn named_entity(s: &Session, node: &Node, src: &[u8], id: u32) -> Message {
+    named_body(&s.graph.names, &read::name(node, src), id)
 }
 
 /// The refusal of `edit` on star `id`, whose entity is `node`.
-pub(crate) fn star_refused(node: &Node, src: &[u8], id: u32, edit: StarEdit) -> OpError {
+pub(crate) fn star_refused(
+    s: &Session,
+    node: &Node,
+    src: &[u8],
+    id: u32,
+    edit: StarEdit,
+) -> OpError {
     OpError::StarRefused {
         body: id,
-        name: named_entity(node, src, id),
+        name: named_entity(s, node, src, id),
         edit,
     }
 }
 
-/// [`named_planet`] for a body of kind `kind` ("moon Lachium I a #2448").
-pub(crate) fn named_planet_as(doc: &Document, kind: BodyWord, id: u32) -> Result<Message, OpError> {
-    let (node, src) = planet_entity(doc, id)?;
-    Ok(named_as(kind, &read::name(&node, src), id))
+/// [`named_as`] for body `id`, a `kind` by where it stands ("moon Lachium Ia #2448"). A planet is
+/// called a habitat or an asteroid where it is one.
+pub(crate) fn named_planet_as(s: &Session, kind: BodyWord, id: u32) -> Result<Message, OpError> {
+    let (node, src) = planet_entity(&s.doc, id)?;
+    let kind = match kind {
+        BodyWord::Planet if is_habitat(&node, src) => BodyWord::Habitat,
+        BodyWord::Planet => planet_word(s, &read::text(&node, keys::PLANET_CLASS, src)),
+        kind => kind,
+    };
+    Ok(named_as(&s.graph.names, kind, &read::name(&node, src), id))
+}
+
+/// The word for a body of planet class `class` that is no star or moon. An asteroid is told by its
+/// class, since it stays one under a name the player gave it.
+pub(crate) fn planet_word(s: &Session, class: &str) -> BodyWord {
+    if is_habitat_class(class) {
+        BodyWord::Habitat
+    } else if s.star_classes().is_asteroid(class) {
+        BodyWord::Asteroid
+    } else {
+        BodyWord::Planet
+    }
 }
 
 /// What the body whose entity is `node` is in its system, `primary` saying whether the
@@ -149,10 +169,15 @@ pub(crate) fn anomaly_on<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
 }
 
 /// Refuse moving or copying ring world segment `body` on its own.
-pub(crate) fn check_segment_stays(node: &Node, src: &[u8], body: u32) -> Result<(), OpError> {
+pub(crate) fn check_segment_stays(
+    s: &Session,
+    node: &Node,
+    src: &[u8],
+    body: u32,
+) -> Result<(), OpError> {
     if ring_world::is_segment(&read::text(node, keys::PLANET_CLASS, src)) {
         return Err(OpError::refused(
-            Message::new("errors.op.ring_segment").arg("body", named_entity(node, src, body)),
+            Message::new("errors.op.ring_segment").arg("body", named_entity(s, node, src, body)),
         ));
     }
     Ok(())

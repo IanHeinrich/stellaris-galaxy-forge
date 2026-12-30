@@ -15,6 +15,11 @@ pub struct BodyClassPick {
     pub name: String,
     pub min_size: u32,
     pub max_size: u32,
+    /// `Some(true)` for a class a colony can settle and no species starts on, as a gaia or a
+    /// relic world; `None` otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub special: Option<bool>,
 }
 
 /// A star class a rolled system may have, named as the game names it, with the weights
@@ -42,6 +47,7 @@ impl GameData {
                     name: self.class_name(&class.key),
                     min_size: range.min.round() as u32,
                     max_size: range.max.round() as u32,
+                    special: (class.colonizable && !class.initial).then_some(true),
                 })
             })
             .collect();

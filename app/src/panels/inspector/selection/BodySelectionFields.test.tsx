@@ -227,7 +227,7 @@ describe("several selected bodies' ring", () => {
 describe("several selected bodies' deposits", () => {
   it("lists who has each type, and adds one to each body without it", async () => {
     const text = shown(page());
-    expect(text).toContain("Deposits · 1 type · 1 blocker");
+    expect(text).toContain("Deposits and blockers · 1 type · 1 blocker");
     expect(text).toContain("on 2 of 5 · Meissa I, Meissa III");
     expect(text).toContain("on 1 of 5 · Meissa I");
     expect(text.match(/Blocker/g), "the one blocker, marked as one").toHaveLength(1);

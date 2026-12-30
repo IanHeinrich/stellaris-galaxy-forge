@@ -1,24 +1,22 @@
-//! The save's side of a rolled system: what a system or body added to a save, or one
-//! rolled again, is built from, named after its pool and given its Resource Abundance. And
-//! the model a planet made a built world takes.
+//! The save's side of a rolled system: what a system added to a save, or one rolled again, is
+//! built from, named after its pool and given its Resource Abundance. And the model a planet
+//! made a built world takes.
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::get_planet_page;
 use sgf_core::message::Message;
 use sgf_core::ops::rules::added_statement;
 use sgf_core::ops::{
-    BULK_ADD_CAP, BodyName, BodyNaming, ClassChange, GivenName, LaneEnd, NewBody, Op, OpError,
-    PlanetClassRule, SystemAdd, SystemSpec,
+    BULK_ADD_CAP, ClassChange, LaneEnd, Op, OpError, PlanetClassRule, SystemAdd, SystemSpec,
 };
 use sgf_core::session::Session;
-use sgf_core::views::{ErrorKind, OrbitPlacement, SgfError};
+use sgf_core::views::{ErrorKind, SgfError};
 use ts_rs::TS;
 
 use super::cluster::statements_op;
 use super::megastructure::{culture, owner};
 use super::{
-    BLACK_HOLE, BodyRoll, GenerateError, generate, generate_built, generate_stars,
-    layout_system_for, roll_body,
+    BLACK_HOLE, GenerateError, generate, generate_built, generate_stars, layout_system_for,
 };
 use crate::GameData;
 use crate::construction::spawned::built_model;
@@ -553,68 +551,6 @@ pub struct SystemAsk {
     pub pick: SystemPick,
 }
 
-/// A body asked of a save's system: what is fixed of it, the rest drawn by the roll.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BodyAsk {
-    pub system: u32,
-    /// The planet it is a moon of; a planet when `None`.
-    pub parent: Option<u32>,
-    /// Drawn at its orbit when `None`.
-    pub class: Option<String>,
-    /// Drawn from its class's range when `None`.
-    pub size: Option<u32>,
-    /// Where it stands from what it orbits.
-    pub at: OrbitPlacement,
-    /// Named as the game names a new body when `None`.
-    pub name: Option<String>,
-}
-
-/// The `AddBody` that adds `ask` to `session`'s save, rolled from `seed` as [`roll_body`]
-/// rolls a body about the system's star at the save's Resource Abundance: a moon banded by how
-/// far its planet stands from the star, else a planet banded by its own radius.
-pub fn body_for_save(
-    gd: &GameData,
-    session: &Session,
-    seed: u64,
-    ask: BodyAsk,
-) -> Result<Op, ForSaveError> {
-    let node = session
-        .system(ask.system)
-        .ok_or(ForSaveError::NoSystem(ask.system))?;
-    let radius = ask.at.radius;
-    let orbit = match ask.parent {
-        Some(parent) => standing(session, ask.system, parent).unwrap_or(radius),
-        None => radius,
-    };
-    let roll = BodyRoll {
-        star_class: &node.star_class,
-        class: ask.class.as_deref(),
-        size: ask.size,
-        moon: ask.parent.is_some(),
-        orbit,
-        abundance: gd.deposit_defines.abundance(session.resource_abundance()),
-    };
-    let body = roll_body(gd, seed, &roll)?;
-    Ok(Op::AddBody {
-        system: ask.system,
-        spec: NewBody {
-            class: body.class,
-            size: body.size,
-            moon_of: ask.parent,
-            naming: ask.name.map_or(BodyNaming::Numbered, |name| {
-                BodyNaming::Named(GivenName {
-                    name: BodyName::Typed(name),
-                    fixed: false,
-                })
-            }),
-            deposits: body.deposits,
-            ring: body.ring,
-            ..NewBody::default()
-        },
-        at: ask.at,
-    })
-}
-
 /// The model planet `body` takes as the built world `to`: the one the game would name as the
 /// planet's owner built it, or its system's owner for a planet with none.
 pub(crate) fn model_built(
@@ -629,13 +565,6 @@ pub(crate) fn model_built(
     let planet = get_planet_page(session.doc(), body).ok()?;
     let owner = planet.owner.or_else(|| owner(session, planet.system?));
     built_model(gd, &to.class, culture(session, owner).as_deref())
-}
-
-/// How far planet `id` of `system` stands from the system's centre.
-fn standing(session: &Session, system: u32, id: u32) -> Option<f64> {
-    let details = session.details().ok()?;
-    let planet = details.raw(system)?.planets.iter().find(|p| p.id == id)?;
-    planet.at.map(|(x, y)| x.hypot(y)).or(planet.orbit)
 }
 
 /// The system `system` of `session`'s save rolled again from `seed` as `pick`, keeping its

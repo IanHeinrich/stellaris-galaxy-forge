@@ -69,7 +69,7 @@ fn a_body_nobody_surveyed_gets_the_list_entry_the_name_and_the_bit() {
             open_4_6,
             585,
             "unsurveyed_4_6",
-            "Soiu VII b #585",
+            "Soiu VIIb #585",
             "binary_flags=588",
         ),
     ] {

@@ -27,7 +27,7 @@ use crate::as_u32;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc;
 use crate::format::save::galaxy::bypasses::natural_wormholes;
-use crate::format::save::read::asteroid_names::{self, Pool};
+use crate::format::save::read::asteroid_names::Pool;
 use crate::format::save::read::initializer_counter::counted;
 use crate::format::save::read::planet_entry::label_planet;
 use crate::format::save::read_spec::bodies;
@@ -399,7 +399,7 @@ pub(crate) fn return_asteroid_names_of(
             continue;
         };
         let name = read::name(&node, src);
-        let Some((prefix, suffix)) = asteroid_names::parts(&name) else {
+        let Some((prefix, suffix)) = name.asteroid_parts() else {
             continue;
         };
         let held = (prefix.to_owned(), suffix.to_owned());

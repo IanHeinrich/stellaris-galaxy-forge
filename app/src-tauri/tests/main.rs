@@ -42,6 +42,7 @@ mod scenario;
 mod send_bug_report;
 mod session;
 mod set_system_owner;
+mod shown_body;
 mod shown_system;
 mod system_modifier;
 mod update;

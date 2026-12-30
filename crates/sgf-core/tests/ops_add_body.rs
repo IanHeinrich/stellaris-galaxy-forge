@@ -9,7 +9,7 @@ use sgf_core::views::OrbitPlacement;
 
 use crate::common;
 use common::diff::snapshot_step;
-use common::examples::{ADDED_BODY, meissa_v};
+use common::examples::{ADDED_BODY, meissa_v, sol_habitat};
 use common::{current, open, open_4_5, open_edited_sample, text};
 
 fn body(class: &str, size: u32) -> NewBody {
@@ -100,8 +100,51 @@ fn a_planet_added_to_an_unowned_system_takes_the_next_numeral() {
     assert_eq!(numerals(&entry), ["V"]);
 }
 
-/// Meissa IV (138) has no moons. Its first is Meissa IV a, with the moon bit and `moon_of`,
-/// and Meissa IV gains a `moons` list; the second is Meissa IV b. The first reaches 160, past
+/// An asteroid is called one, by both halves of the name it takes from the save's pool, and so
+/// are its move and its deletion.
+#[test]
+fn an_asteroid_is_described_by_its_whole_name() {
+    let mut session = open_4_5();
+    let spec = NewBody {
+        naming: BodyNaming::Asteroid,
+        ..body("pc_asteroid", 5)
+    };
+    let result = session
+        .apply(add(408, spec, 90.0, 10.0))
+        .expect("an asteroid");
+    let id = added(&result);
+    assert_eq!(
+        result.entry.description.to_string(),
+        format!(
+            "Added asteroid LR-9-Y71 #{id} to Meissa #408 (pc_asteroid, size 5) at orbit 90 at 10°"
+        )
+    );
+    let moved = session
+        .apply(Op::MoveBody {
+            system: 408,
+            body: id,
+            radius: 95.0,
+            angle: 10.0,
+        })
+        .expect("moved");
+    let moved = moved.entry.description.to_string();
+    assert!(
+        moved.starts_with(&format!("Moved asteroid LR-9-Y71 #{id} ")),
+        "{moved}"
+    );
+    let name = "Far Rock".to_owned();
+    session
+        .apply(Op::RenameBody { body: id, name })
+        .expect("renamed");
+    let deleted = session.apply(Op::DeleteBody { body: id }).expect("deleted");
+    assert_eq!(
+        deleted.entry.description.to_string(),
+        format!("Deleted asteroid Far Rock #{id}")
+    );
+}
+
+/// Meissa IV (138) has no moons. Its first is Meissa IVa, with the moon bit and `moon_of`,
+/// and Meissa IV gains a `moons` list; the second is Meissa IVb. The first reaches 160, past
 /// Meissa IV but inside the inner radius of 175, so the radii stay. The second takes a slot past
 /// the table's end, so it comes first in the ascending list.
 #[test]
@@ -116,7 +159,7 @@ fn moons_added_to_a_planet_are_lettered_in_turn() {
     assert_eq!(
         first.entry.description.to_string(),
         format!(
-            "Added moon Meissa IV a #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
+            "Added moon Meissa IVa #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
         )
     );
     assert!(
@@ -225,6 +268,61 @@ fn a_body_added_and_deleted_leaves_the_bytes_as_they_were() {
         assert_eq!(current(&session), before, "{op:?}");
         session.apply(op.clone()).expect("add it again");
         assert_eq!(current(&session), with_body, "{op:?}");
+    }
+}
+
+/// A habitat orbits its planet without the moon bit, as a planet orbits a companion star. Planet 327
+/// of the 4.4 sample is such a star, with planets of its own.
+#[test]
+fn a_planet_with_a_habitat_takes_a_moon_and_a_star_does_not() {
+    let mut session = open_4_5();
+    session.apply(sol_habitat()).expect("a habitat");
+    let result = session
+        .apply(add(169, moon("pc_barren", 5, 4), 20.0, 0.0))
+        .expect("a moon of its planet");
+    let entry = common::entity_text(&session, EntityKind::Planet, added(&result));
+    assert!(entry.contains("\t\t\tmoon_of=4\n"), "{entry}");
+
+    common::assert_refusals(
+        &mut open(),
+        [(
+            add(278, moon("pc_barren", 5, 327), 20.0, 0.0),
+            "Can't add a moon to Proxima Centauri #327, because it's a star. A moon needs a planet to orbit.",
+        )],
+    );
+}
+
+/// Each vanilla class the game makes an asteroid is one without an install to say so, whatever
+/// the body is called.
+#[test]
+fn an_asteroid_is_told_by_its_class() {
+    for class in [
+        "pc_asteroid",
+        "pc_ice_asteroid",
+        "pc_rare_crystal_asteroid",
+        "pc_crystal_asteroid",
+        "pc_cutholoid",
+        "pc_junk",
+    ] {
+        let mut session = open_4_5();
+        let spec = NewBody {
+            naming: BodyNaming::Asteroid,
+            ..body(class, 5)
+        };
+        let result = session.apply(add(408, spec, 90.0, 10.0)).expect(class);
+        let said = result.entry.description.to_string();
+        assert!(said.starts_with("Added asteroid LR-9-Y71 #"), "{said}");
+
+        let id = added(&result);
+        let name = "Far Rock".to_owned();
+        session
+            .apply(Op::RenameBody { body: id, name })
+            .expect("renamed");
+        let refused = (
+            add(408, moon("pc_barren", 5, id), 10.0, 0.0),
+            "There can't be moons round an asteroid.",
+        );
+        common::assert_refusals(&mut session, [refused]);
     }
 }
 

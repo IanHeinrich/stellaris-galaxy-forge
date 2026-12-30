@@ -38,7 +38,7 @@ fn a_habitat_is_added_round_a_planet_and_a_star_and_undone() {
     assert_eq!(added.planets, [id]);
     assert_eq!(
         added.edit.entry.description.to_string(),
-        format!("Added habitat Alari system #{id} round planet #4 in Alar #169")
+        format!("Added Alar Habitat Complex #{id} round planet Mondak's Retreat #4 in Alar #169")
     );
     assert!(
         added
@@ -94,7 +94,7 @@ fn a_type_that_is_no_habitat_and_a_moon_are_refused() {
     assert!(
         moon.message
             .to_string()
-            .contains("planet #3 orbits Alaria #2,"),
+            .contains("Lastargavin's Shelter #3 orbits Alaria #2,"),
         "{}",
         moon.message
     );

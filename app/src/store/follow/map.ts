@@ -12,6 +12,7 @@ import { useInspectorStore } from "../inspectorStore";
 import { useLayoutStore } from "../app/layoutStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { usePlanetMoveStore } from "../bodies/planetMoveStore";
+import { useAddBodyStore } from "../pickers/addBodyStore";
 import { currentBarMode, sceneSystem, useSceneStore } from "../sceneStore";
 import { flagBrushPaintsRegion, toolAllowed, useToolStore } from "../toolStore";
 
@@ -152,6 +153,7 @@ export function followScene(): void {
   useSceneStore.subscribe((state, previous) => {
     if (state.visit !== previous.visit) enteredSystem();
     else if (state.scene.kind === "galaxy" && previous.scene.kind === "system") exitedSystem();
+    if (state.scene !== previous.scene) useAddBodyStore.getState().noteScene();
   });
 }
 

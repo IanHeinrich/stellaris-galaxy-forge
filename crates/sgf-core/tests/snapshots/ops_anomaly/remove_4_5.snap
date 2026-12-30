@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni V a #185
+Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni Va #185
 
 --- gamestate
 +++ gamestate

@@ -101,8 +101,9 @@ view.
   new orbits. Add, move and remove asteroid belts, and give a planet a
   ring or take it away.
 - **Add and delete planets.** Right-click empty space to add a planet, or
-  right-click a planet to add a moon or delete it. A new planet gets its
-  size and deposits from the game's rules. Stars can't be deleted.
+  right-click a planet to add a moon or delete it. See each class before
+  you place it, and choose its size, ring and look. Stars can't be
+  deleted.
 - **Copy and move planets.** Cut planets, then paste them into another
   system. A planet takes its moons and its own mining or research station
   with it. Copy and paste planets to add new ones, in the same save or

@@ -42,7 +42,7 @@ fn planet<'a>(
     let names: Vec<String> = flags.iter().map(|f| f.flag.clone()).collect();
     check_flags("errors.what.planet_flag", &names)?;
     if bodies(&s.doc, system)?.first() == Some(&id) {
-        return Err(star_refused(&node, src, id, StarEdit::Modifier));
+        return Err(star_refused(s, &node, src, id, StarEdit::Modifier));
     }
     Ok((node, src, system))
 }

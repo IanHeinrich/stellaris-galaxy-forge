@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Made moon Xu Nur IV a #590 a planet
+Made moon Xu Nur IVa #590 a planet
 
 --- gamestate
 +++ gamestate

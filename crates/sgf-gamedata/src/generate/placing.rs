@@ -2,6 +2,7 @@
 //! adds, read from a copy of the document before anything is written.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::format::save::details::DetailsProjection;
 use sgf_core::ops::{Op, OpError};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::{Session, Trial};
@@ -108,21 +109,33 @@ impl Placing {
     }
 }
 
+impl PlacedSystem {
+    /// System `id` of the save `session` holds, as `details` reads it.
+    pub(super) fn of_save(
+        gd: &GameData,
+        session: &Session,
+        details: &DetailsProjection,
+        id: u32,
+    ) -> Option<Self> {
+        let node = session.system(id)?.clone();
+        let details = gd.save_system_details(details, id, &node.star_class)?;
+        Some(Self {
+            node,
+            details,
+            roll: None,
+        })
+    }
+}
+
 /// The systems `op` adds to a save, in the order it adds them, as the save shows each once they
 /// are added. Nothing is written.
 pub fn shown(gd: &GameData, session: &Session, op: Op) -> Result<Vec<PlacedSystem>, OpError> {
     let trial = session.trial(op)?;
     let details = trial.details()?;
-    let systems = trial.systems().iter().filter_map(|&id| {
-        let node = trial.session().system(id)?.clone();
-        let details = gd.save_system_details(&details, id, &node.star_class)?;
-        Some(PlacedSystem {
-            node,
-            details,
-            roll: None,
-        })
-    });
-    Ok(systems.collect())
+    let systems = trial.systems().iter();
+    Ok(systems
+        .filter_map(|&id| PlacedSystem::of_save(gd, trial.session(), &details, id))
+        .collect())
 }
 
 /// The systems `trial` adds to a scenario, as the roll `seed` of their initializers gives them.

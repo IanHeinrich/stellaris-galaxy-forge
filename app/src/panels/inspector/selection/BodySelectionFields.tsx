@@ -254,7 +254,7 @@ function DepositsSection({
     ...(blockers.length > 0 ? [t("counts.blocker", { n: blockers.length })] : []),
   ].join(" · ");
   return (
-    <Section id="bodies.deposits" title={t("entity.deposits.title")} summary={summary}>
+    <Section id="bodies.deposits" title={t("entity.deposits.section")} summary={summary}>
       <InspectorList
         id="bodies.deposits"
         items={[...features, ...blockers]}

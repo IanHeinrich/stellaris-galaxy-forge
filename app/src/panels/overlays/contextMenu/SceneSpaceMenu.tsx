@@ -11,6 +11,7 @@ import { backToGalaxy } from "../../../store/commands";
 import { useT } from "../../../store/app/languageStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { applyGeometry, useSystemGeometry } from "../../../store/galaxy/systemGeometry";
+import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
 import { AddAmbientObjectItem } from "./AddAmbientObjectItem";
 import { AddBodyItems } from "./AddBodyItems";
 import { AddMegastructureItem } from "./AddMegastructureItem";
@@ -54,6 +55,11 @@ export function SceneSpaceMenu({
           moon={false}
           add={(planetClass) =>
             addBodyAt(target.system, placementAt(target.x, target.y), null, planetClass)
+          }
+          choose={() =>
+            useAddBodyStore
+              .getState()
+              .openAt(target.system, { at: placementAt(target.x, target.y) })
           }
         />
       )}

@@ -27,16 +27,16 @@ describe("adding a planet or moon to a save system", () => {
 
     expect(await addBodyAt(0, at, null, "pc_desert")).toBe(true);
 
-    const [system, parent, planetClass, size, radius, angle, seed] =
-      mockedIpc.addBody.mock.calls[0];
-    expect([system, parent, planetClass, size, radius, angle]).toEqual([
-      0,
-      null,
-      "pc_desert",
-      null,
-      150,
-      307,
-    ]);
+    const [{ seed, ...ask }] = mockedIpc.addBody.mock.calls[0];
+    expect(ask).toEqual({
+      system: 0,
+      parent: null,
+      class: "pc_desert",
+      size: null,
+      radius: 150,
+      angle: 307,
+      look: null,
+    });
     expect(Number.isSafeInteger(seed)).toBe(true);
     expect(editor().history.undo).toHaveLength(1);
     const { stack } = useInspectorStore.getState();
@@ -51,7 +51,14 @@ describe("adding a planet or moon to a save system", () => {
       ambient_objects: [],
     });
     expect(await addBodyAt(0, { radius: 25, angle: 0 }, 2)).toBe(true);
-    expect(mockedIpc.addBody.mock.calls[0].slice(0, 6)).toEqual([0, 2, null, null, 25, 0]);
+    expect(mockedIpc.addBody.mock.calls[0][0]).toMatchObject({
+      system: 0,
+      parent: 2,
+      class: null,
+      size: null,
+      radius: 25,
+      angle: 0,
+    });
   });
 
   it("reports a refusal and opens nothing", async () => {

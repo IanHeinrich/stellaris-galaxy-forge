@@ -1,0 +1,198 @@
+/* The "Add a planet" window's rows, picture and choices, inside the browse dialog. */
+.ab-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 2px 10px 2px 6px;
+}
+
+.ab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ab-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ab-random {
+  color: var(--fg-muted);
+  border: 1px dashed var(--border);
+}
+
+.ab-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-line {
+  display: block;
+  font-size: var(--text-note);
+}
+
+/* The large picture gives way as the window gets shorter, so where the body goes stays in view. */
+.ab-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.ab-detail > * {
+  flex: none;
+}
+
+.ab-detail > .edit-block {
+  margin: 10px 0 0;
+}
+
+.ab-detail .edit-grid {
+  gap: 8px 10px;
+}
+
+.ab-picture {
+  position: relative;
+  padding: 0 12px;
+  flex: 1 1 0;
+  min-height: 110px;
+  overflow: hidden;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+.ab-scaled {
+  height: 100%;
+}
+
+.ab-scaled > .look-planet {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: visible;
+  background: none;
+  border: none;
+}
+
+.ab-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 12px 8px;
+  background: linear-gradient(transparent, var(--star-ground));
+}
+
+/* Every field fills its column, so they all end at the same edge. */
+.ab-detail .edit-cell > *,
+.ab-look {
+  width: 100%;
+}
+
+/* The slider and its number, starting where the fields do. */
+.ab-size {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+/* The sizes the game gives are coloured on the track, between the thumb's middle at each end. */
+.ab-size > input[type="range"] {
+  --thumb: 16px;
+  --reach: calc(100% - var(--thumb));
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--thumb);
+  margin: 0;
+  background: none;
+}
+
+.ab-size > input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--border) calc(var(--thumb) / 2 + var(--reach) * var(--from) - 2px),
+    var(--accent) 0 calc(var(--thumb) / 2 + var(--reach) * var(--to) + 2px),
+    var(--border) 0
+  );
+}
+
+.ab-size > input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+/* What the colour on the slider is. */
+.ab-usual {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-hint);
+  color: var(--fg-muted);
+}
+
+.ab-usual::before {
+  content: "";
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.ab-look {
+  text-align: left;
+}
+
+.ab-look-said {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.ab-landscape {
+  flex: none;
+  width: 36px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.ab-landscape img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ab-where {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ab-around {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ab-map {
+  display: block;
+  width: 110px;
+  height: 97px;
+  background: var(--star-ground);
+  border-radius: 4px;
+}

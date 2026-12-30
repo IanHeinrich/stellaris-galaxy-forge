@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Added flag sgf_marker to ZR- 866 #7
+Added flag sgf_marker to ZR-866 #7
 
 --- gamestate
 +++ gamestate

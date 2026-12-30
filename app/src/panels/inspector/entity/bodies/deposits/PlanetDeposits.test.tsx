@@ -59,7 +59,7 @@ describe("a colony's deposits", () => {
     armColonyData();
 
     const html = render(WORLD);
-    expect(html).toContain("Deposits · 5");
+    expect(html).toContain("Deposits and blockers · 5");
     expect(html).toContain('class="pl-caps"');
     expect(html).toMatch(/<b>\+6<\/b> Max Agriculture Districts/);
     expect(html).toMatch(/<b>\+4<\/b> Max Mining Districts/);
@@ -115,7 +115,7 @@ describe("an unowned world's deposits", () => {
     });
 
     const html = render(WORLD);
-    expect(html).toContain("Deposits · 3 · 2 blockers");
+    expect(html).toContain("Deposits and blockers · 3 · 2 blockers");
     expect(html.match(/(?<=class="l1">)(Frozen Gas Lake|Massive Glacier|Active Volcano)/g)).toEqual(
       ["Frozen Gas Lake", "Massive Glacier", "Active Volcano"],
     );
@@ -362,7 +362,7 @@ describe("deposits without game data", () => {
     );
 
     const html = render(WORLD);
-    expect(html).toContain("Deposits · 3");
+    expect(html).toContain("Deposits and blockers · 3");
     expect(html).toContain('<span class="l1 mono">d_mineral_fields</span>');
     expect(html).toContain("×2");
     expect(html).toContain("Hides d_crystalline_caverns");

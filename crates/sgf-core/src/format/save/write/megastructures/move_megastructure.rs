@@ -174,7 +174,7 @@ fn to_body(
             s,
             tied,
             Message::new("errors.reason.stays_with_its_planet")
-                .arg("body", named_entity(&old, old_src, from)),
+                .arg("body", named_entity(s, &old, old_src, from)),
         ));
     }
     if body == from {
@@ -196,7 +196,7 @@ fn to_body(
             s,
             tied,
             Message::new("errors.reason.flags_unknown_target")
-                .arg("body", named_entity(&target, src, body))
+                .arg("body", named_entity(s, &target, src, body))
                 .arg("megastructure", other(first)),
         ));
     }
@@ -205,7 +205,7 @@ fn to_body(
             s,
             tied,
             Message::new("errors.reason.flags_unknown_source")
-                .arg("body", named_entity(&old, old_src, from))
+                .arg("body", named_entity(s, &old, old_src, from))
                 .arg("megastructure", other(&sharing[0])),
         ));
     }
@@ -214,7 +214,7 @@ fn to_body(
             s,
             tied,
             Message::new("errors.refusal.holds_orbital")
-                .arg("planet", named_entity(&target, src, body)),
+                .arg("planet", named_entity(s, &target, src, body)),
         ));
     }
     let target_flags = flags_of(&target, src);
@@ -242,8 +242,8 @@ fn to_body(
             s,
             tied,
             Message::new("errors.reason.furnace_only")
-                .arg("hidden", named_entity(&old, old_src, from))
-                .arg("star", named_entity(&target, src, body)),
+                .arg("hidden", named_entity(s, &old, old_src, from))
+                .arg("star", named_entity(s, &target, src, body)),
         ));
     }
     // A furnace on a star leaves the star's model as it is, so only its flag marks it there.

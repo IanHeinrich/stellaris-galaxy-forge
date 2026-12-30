@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Surveyed Gedexus I a #585 for AofB #22
+Surveyed Gedexus Ia #585 for AofB #22
 
 --- gamestate
 +++ gamestate

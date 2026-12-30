@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::entity::facts::planet::is_star_class;
+use crate::entity::facts::planet::{is_asteroid_class, is_star_class};
 use crate::format::scenario::FeZone;
 use crate::projections::galaxy::marauder::MarauderRole;
 use crate::projections::galaxy::{SpawnModifier, SpawnScript, display_template};
@@ -239,13 +239,15 @@ impl SystemNode {
     }
 }
 
-/// What the loaded install says of stars that neither a save nor a scenario writes down.
-/// The default is what is known without an install: a body is a star by its class's name, and
-/// no scenario system has a star class.
+/// What the loaded install says of stars and asteroids that neither a save nor a scenario writes
+/// down. The default is what is known without an install: a body is a star or an asteroid by its
+/// class's name, and no scenario system has a star class.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StarClasses {
     /// The planet classes the install flags as stars.
     pub bodies: Option<HashSet<String>>,
+    /// The planet classes the install flags as asteroids.
+    pub asteroids: Option<HashSet<String>>,
     /// The star class of a scenario system of each initializer that names one. An initializer
     /// that draws from a random list is not here: the game picks that star at generation.
     pub initializers: HashMap<String, String>,
@@ -257,6 +259,14 @@ impl StarClasses {
         match &self.bodies {
             Some(bodies) => bodies.contains(class),
             None => is_star_class(class),
+        }
+    }
+
+    /// Whether a body of planet class `class` is an asteroid.
+    pub fn is_asteroid(&self, class: &str) -> bool {
+        match &self.asteroids {
+            Some(asteroids) => asteroids.contains(class),
+            None => is_asteroid_class(class),
         }
     }
 

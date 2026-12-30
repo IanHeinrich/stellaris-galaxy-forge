@@ -35,6 +35,7 @@ import { details, land, open, planet, resetStores, SYSTEM } from "../../inspecto
 import { landPage, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
 import { modelThumb, planetPictures } from "./look";
+import { Picture } from "./Picture";
 import { LookWindow } from "./LookWindow";
 
 bindStores();
@@ -527,6 +528,19 @@ describe("a planet's pictures", () => {
       dressed("planet_disc:pc_x:ring:haze:pc_x:px512"),
       bare("sprite:GFX_x", true),
     ]);
+  });
+
+  it("draw the game's ring round a 3D model, half of it behind and half in front", () => {
+    const picture = bare("model:none:wreck_entity:px512", true);
+    const drawn = (ring: boolean) =>
+      renderToStaticMarkup(
+        <Picture pictures={[{ ...picture, ring }]} className="look-planet" alt="Wreck" />,
+      );
+    const pieces = [...drawn(true).matchAll(/<ima?ge? (?:href|src)="tex:([^"]+)"/g)].map(
+      ([, key]) => key,
+    );
+    expect(pieces).toEqual(["planet_ring_wrapped", picture.key, "planet_ring_wrapped"]);
+    expect(drawn(false)).not.toContain("planet_ring");
   });
 
   it("show the icon of a class drawn from it", () => {

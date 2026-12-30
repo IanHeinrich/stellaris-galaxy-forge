@@ -87,6 +87,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::show_saved_system,
             commands::add_saved_system,
             commands::add_body,
+            commands::show_new_body,
             commands::get_body_classes,
             commands::add_megastructure,
             commands::add_habitat,

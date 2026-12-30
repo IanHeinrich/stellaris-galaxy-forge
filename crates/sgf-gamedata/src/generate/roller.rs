@@ -161,7 +161,7 @@ impl<'g> Roller<'g> {
         let size = self.size(block, class, false)?;
         let spec = BodySpec {
             kind: BodyKind::Star,
-            ..body(class, size, placed.orbit, placed.angle, block)
+            ..body(class, size, placed.orbit, placed.angle, block, false)
         };
         let about = self.about;
         if let Some(share) = self.share(&key) {
@@ -243,7 +243,7 @@ impl<'g> Roller<'g> {
         Ok(Some(RolledPlanet {
             spec: BodySpec {
                 ring,
-                ..body(class, size, orbit, angle, block)
+                ..body(class, size, orbit, angle, block, false)
             },
             block,
             moons,

@@ -81,8 +81,8 @@ describe("a save star body's page", () => {
     expect(html.match(PICKER)?.[0]).not.toContain("disabled");
     expect(html).toContain('<span class="edit-label">Size</span>');
     expect(html).toMatch(/<input type="number"[^>]*aria-label="Size"[^>]*value="30"/);
-    expect(html.indexOf("Star type")).toBeLessThan(html.indexOf("Deposits · 1"));
-    expect(html.indexOf("Deposits · 1")).toBeLessThan(html.indexOf("About"));
+    expect(html.indexOf("Star type")).toBeLessThan(html.indexOf("Deposits and blockers · 1"));
+    expect(html.indexOf("Deposits and blockers · 1")).toBeLessThan(html.indexOf("About"));
     expect(html).toContain("Energy Credits");
     expect(html).toContain("+ Add anomaly…");
     expect(html).toContain('title="Open the system&#x27;s page"');

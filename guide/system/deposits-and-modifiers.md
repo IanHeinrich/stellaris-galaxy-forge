@@ -81,8 +81,8 @@ food and supertensiles. Add one to an asteroid to build that site there.
 
 ## What a scenario planet can roll <Badge type="info" text="Scenario" />
 
-In a scenario, the Deposits and Modifiers sections list what the
-initializer states. Under them, a heading such as "Can also roll · 3
+In a scenario, the Deposits and blockers and the Modifiers sections list
+what the initializer states. Under them, a heading such as "Can also roll · 3
 resources" starts what the game can roll for the planet. When the
 initializer states none, it reads "Can roll · 4 resources". A modifier
 the initializer adds shows how long it lasts, such as "lasts 360 days"
@@ -110,7 +110,7 @@ and the deposits that give it. The blockers are counted on one line,
 such as "Blockers: 5 kinds", and deposits that give no resource on an
 Other line. Hover over the count to see their names. When the
 initializer states deposits too, the same list is in the Deposits
-section, under "Can also roll".
+and blockers section, under "Can also roll".
 
 Planet features are listed the same way, likeliest first, each with a
 bar and its percentage. A percentage there is how likely the first
@@ -134,7 +134,7 @@ what every class could give. Click a class's icon or row to see the
 planet as that class. A line under the list then reads, for example,
 "If it rolls Toxic World". The Size row shows that class's
 range, and the Ring row shows its ring chance. The Deposits and
-Modifiers sections list what the planet can roll as that class, as on
+blockers and the Modifiers sections list what the planet can roll as that class, as on
 a planet whose class the initializer sets. Each shows a bar with its
 percentage where Galaxy Forge can work out the odds, and only its name
 where it can't.

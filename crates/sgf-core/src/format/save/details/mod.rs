@@ -87,7 +87,7 @@ impl DetailsProjection {
         details
     }
 
-    /// Project only `systems`, which an op added with the bodies `planets`, as [`Self::build`]
+    /// Project only `systems`, whose bodies are `planets`, as an op left them, as [`Self::build`]
     /// projects every system. What the countries are is taken from `before`, the details the
     /// document had before the op, and read from `doc` without them.
     pub(crate) fn of_added(

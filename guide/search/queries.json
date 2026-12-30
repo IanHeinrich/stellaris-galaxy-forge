@@ -49,6 +49,8 @@
   {"q": "change habitat to synaptic lathe", "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"},
   {"q": "star class", "expect": "edit/stars"},
   {"q": "add planet", "expect": "system/arrange-planets#add-planets-and-moons"},
+  {"q": "choose the size of a new planet", "expect": "system/arrange-planets#add-planets-and-moons"},
+  {"q": "add an asteroid", "expect": "system/arrange-planets#add-planets-and-moons"},
   {"q": "move orbital ring", "expect": "system/arrange-planets#move-planets-and-moons"},
   {"q": "mining station moves with planet", "expect": "system/arrange-planets#move-planets-and-moons"},
   {"q": "move planet to another system", "expect": "system/copy-and-move-planets#move-planets-to-another-system"},

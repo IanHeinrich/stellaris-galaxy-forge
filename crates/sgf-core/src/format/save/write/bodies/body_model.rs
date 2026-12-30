@@ -32,7 +32,7 @@ pub(crate) fn plan_set(
             None => Message::new("errors.unchanged.no_planet_model"),
         };
         return Err(OpError::unchanged(
-            unchanged.arg("body", named_entity(&node, src, id)),
+            unchanged.arg("body", named_entity(s, &node, src, id)),
         ));
     }
 

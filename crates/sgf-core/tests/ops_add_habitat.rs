@@ -141,6 +141,25 @@ fn a_second_habitat_goes_opposite_the_first() {
     assert_eq!(current(&session), session.doc().original());
 }
 
+/// A habitat orbits its planet without the moon bit, as a planet orbits a star.
+#[test]
+fn a_planet_with_a_habitat_is_moved_as_a_planet() {
+    let mut session = open_4_5();
+    let habitat = added_id(&session.apply(sol_habitat()).expect("a habitat"));
+    let moved = session
+        .apply(Op::MoveBody {
+            system: ALARI,
+            body: 4,
+            radius: 200.0,
+            angle: 0.0,
+        })
+        .expect("moved");
+    let moved = moved.entry.description.to_string();
+    assert!(moved.starts_with("Moved planet #4 from"), "{moved}");
+    let with = format!(", with Alari system #{habitat}");
+    assert!(moved.contains(&with), "{moved}");
+}
+
 /// Three habitats stand at 315°, 135° and the middle of a gap, and undoing the deletion of
 /// the first puts the bytes back.
 #[test]

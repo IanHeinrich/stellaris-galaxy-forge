@@ -8,6 +8,7 @@
  * what a move carries, has no counterpart in the core, and no case pins it or `grownInner`'s
  * measure of the reach.
  */
+import type { OrbitPlacement } from "../../generated/OrbitPlacement";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemRadii } from "../../generated/SystemRadii";
 import {
@@ -47,18 +48,47 @@ export function nextMoonRing(
   return Math.max(...moons.map((b) => storedRadius(frame, b))) + MOON_RING_STEP;
 }
 
-/** The orbit a new planet of a star off the centre takes when none orbits it yet. */
+/** How far from a new moon's orbit another moon's is for the new one to stand clear of it. */
+const NEAR_MOON_RINGS = 2 * MOON_RING_STEP;
+
+/**
+ * Where a new moon of `host` goes when no spot is chosen for it: on its next free orbit, in the
+ * middle of the widest gap between the moons on the orbits near that one.
+ */
+export function nextMoonPlace(
+  frame: Pick<GeometryFrame, "layout" | "details">,
+  host: number,
+): OrbitPlacement {
+  const radius = nextMoonRing(frame, host);
+  const near = frame.layout.bodies.filter(
+    (b) =>
+      b.parent === host &&
+      b.ring &&
+      radius - storedRadius(frame, b) <= NEAR_MOON_RINGS + STORED_ORBIT_SLACK,
+  );
+  const angles = near.map((b) => Math.round(b.angle) % 360).sort((a, b) => a - b);
+  if (angles.length === 0) return { radius, angle: 0 };
+  const gapAfter = (i: number) => (angles[i + 1] ?? angles[0] + 360) - angles[i];
+  const widest = angles.reduce((best, _, i) => (gapAfter(i) > gapAfter(best) ? i : best), 0);
+  return { radius, angle: Math.round(angles[widest] + gapAfter(widest) / 2) % 360 };
+}
+
+/** The orbit a new planet of a star takes when none orbits it yet. */
 const STAR_RING_FIRST = 30;
 
 /** How much further out than a star's outermost planet a new one of it goes. */
 const STAR_RING_STEP = 25;
 
-/** The orbit a new planet of `star` takes: the first star ring, or one step past its outermost planet. */
+/**
+ * The orbit a new planet of `star`, or of the star at the centre for null, takes: the first star
+ * ring, or one step past its outermost planet.
+ */
 export function nextStarRing(
   frame: Pick<GeometryFrame, "layout" | "details">,
-  star: number,
+  star: number | null,
 ): number {
-  const planets = frame.layout.bodies.filter((b) => b.parent === star && b.ring);
+  const { layout } = frame;
+  const planets = layout.bodies.filter((b) => orbitParent(layout, b) === star && b.ring);
   if (planets.length === 0) return STAR_RING_FIRST;
   return Math.max(...planets.map((b) => storedRadius(frame, b))) + STAR_RING_STEP;
 }
