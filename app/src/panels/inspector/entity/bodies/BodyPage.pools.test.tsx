@@ -332,7 +332,7 @@ describe("the deposits and features a scenario body can roll", () => {
       '<span class="ins-group-title">What it can roll</span><span class="ins-group-tail">3 resources</span>',
     );
     expect(poolRows(row(html, "Deposits"))).toEqual([]);
-    expect(html).not.toContain('class="ins-sec-title">Deposits');
+    expect(html).not.toContain('class="ins-sec-title">Deposits and blockers');
     expect(html).not.toContain("Can roll");
 
     openGroups("planet.deposits.roll");
@@ -446,7 +446,7 @@ describe("the deposits and features a scenario body can roll", () => {
     expect(features).toContain('aria-expanded="false"');
     expect(features).toContain('<span class="ins-group-tail">3 planet features</span>');
     expect(features).not.toContain("Obsidian Lakes");
-    expect(html).not.toContain('class="ins-sec-title">Deposits');
+    expect(html).not.toContain('class="ins-sec-title">Deposits and blockers');
     expect(html).not.toContain('class="ins-sec-title">Modifiers');
 
     openGroups("planet.deposits.roll", "planet.features.roll");
@@ -599,7 +599,7 @@ describe("the deposits and features a scenario body can roll", () => {
       expect(row(html, label)).not.toContain("What it can roll");
       expect(hintOf(label)).toBe("The game rolls these to suit the class the planet gets.");
     }
-    expect(html).not.toContain('class="ins-sec-title">Deposits');
+    expect(html).not.toContain('class="ins-sec-title">Deposits and blockers');
     expect(html).not.toContain('class="ins-sec-title">Modifiers');
   });
 

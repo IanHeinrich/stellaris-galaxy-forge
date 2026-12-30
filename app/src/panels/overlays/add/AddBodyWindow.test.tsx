@@ -180,7 +180,7 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   window().highlight("pc_asteroid");
   await settled();
   const asteroid = draw();
-  expect(asteroid).toContain('min="1" max="50"');
+  expect(asteroid).toContain('min="1" max="10"');
   expect(asteroid).toContain("In the game: 5<");
   expect(asteroid).toContain("Random size");
   expect(asteroid).not.toContain("Give it a ring");

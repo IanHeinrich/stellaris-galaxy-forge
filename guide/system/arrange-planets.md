@@ -107,8 +107,8 @@ it, and under that a small one of where it goes, with its orbit marked.
   once it is added.
 - Size is random until you move the slider or type a number. The coloured
   part of the slider is the sizes the class has in the game. You can go
-  smaller or larger: the slider ends at 50, and the field takes any number.
-  Random size goes back to one the game would pick.
+  smaller or larger: the slider ends at twice the largest of them, and the
+  field takes any number. Random size goes back to one the game would pick.
 - Give it a ring adds a ring to a planet or takes it away.
 - Choose look… opens a second page with every model and landscape, as
   [Edit look](planet-pages.md) does for a planet that is already there.

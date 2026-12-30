@@ -71,8 +71,8 @@ function AroundField({ system, around }: { system: number; around: number | null
   );
 }
 
-/** The sizes the slider covers, as far as the largest class; a larger one is typed. */
-const SLIDER_MAX = 50;
+/** How many times the class's largest size the slider runs to; a larger one is typed. */
+const SLIDER_REACH = 2;
 
 /** The size of a body of `pick`'s class, with the sizes the game gives it marked. */
 function SizeField({ pick, rolled }: { pick: BodyClassPick; rolled: number | null }) {
@@ -85,7 +85,7 @@ function SizeField({ pick, rolled }: { pick: BodyClassPick; rolled: number | nul
       <SliderOption
         label={SIZE_LABEL}
         hint="edits.add_body.size_hint"
-        range={{ min: 1, max: Math.max(SLIDER_MAX, max) }}
+        range={{ min: 1, max: max * SLIDER_REACH }}
         usual={{ min, max }}
         typed={{ min: 1 }}
         value={sizeOf(pick, size) ?? rolled ?? min}

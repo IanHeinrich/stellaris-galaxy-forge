@@ -18,6 +18,8 @@
 - A new moon stands clear of its planet's other moons. Moons added one after
   another used to stand in a row.
 - A planet's page says what an orbit line is.
+- The Deposits section of a planet's page is now called Deposits and blockers,
+  as it lists both.
 
 ### Fixed
 

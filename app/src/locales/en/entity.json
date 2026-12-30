@@ -532,6 +532,7 @@
   "entity.deposits.each": "each",
   "entity.deposits.side_effect": "{effects} with {tech}",
   "entity.deposits.remove_one": "Remove one deposit of this type",
+  "entity.deposits.section": "Deposits and blockers",
   "entity.deposits.title": "Deposits",
   "entity.deposits.blocker": "Blocker",
   "entity.dig_site.remove_excavating": "Remove this archaeological site. The ship excavating it stops on the game's first day.",

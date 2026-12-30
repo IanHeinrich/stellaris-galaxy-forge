@@ -110,7 +110,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   return (
     <Section
       id="planet.deposits"
-      title={t("entity.deposits.title")}
+      title={t("entity.deposits.section")}
       count={deposits.count}
       summary={blocked > 0 ? t("counts.blocker", { n: blocked }) : undefined}
     >
