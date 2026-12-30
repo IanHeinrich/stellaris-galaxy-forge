@@ -17,6 +17,7 @@ export const CLASSES_TITLE: MessageKey = "details.class.titles";
 
 /** The line under the field. */
 export const CLASS_LOOK_NOTE: MessageKey = "details.class.look_note";
+export const STAR_LOOK_NOTE: MessageKey = "details.class.star_look_note";
 
 /** The line under the field when it changes several planets. */
 export const CLASSES_LOOK_NOTE: MessageKey = "details.class.looks_note";

@@ -262,8 +262,6 @@ export interface PlanetEditAdapter<R extends RowRefs = RowRefs> {
    * one edit; nothing when none does.
    */
   setLook(name: string, look: Partial<PlanetLook>, current: PlanetLook): Promise<boolean>;
-  /** Gives the body the landscape `key`, or takes `current` off back to its class's; nothing when unchanged. */
-  setLandscape(key: string, current: string | null): Promise<boolean>;
   /** Keeps a line at the body's orbit, or drops the one it keeps; nothing when it already is so. */
   setKeptLine(keep: boolean): Promise<boolean>;
   /**

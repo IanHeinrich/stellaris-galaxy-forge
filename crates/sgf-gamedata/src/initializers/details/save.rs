@@ -39,8 +39,8 @@ impl GameData {
     }
 
     /// What the install says of stars and asteroids, for a session: the planet classes flagged
-    /// `star` and `asteroid`, and the star class each initializer that names one gives a scenario
-    /// system.
+    /// `star` and `asteroid`, the star class each initializer that names one gives a scenario
+    /// system, and which stars don't show which models.
     pub fn session_star_classes(&self) -> StarClasses {
         let classes = |flagged: fn(&PlanetClassDef) -> bool| {
             let classes = self.planet_classes.iter().filter(|c| flagged(c));
@@ -57,6 +57,13 @@ impl GameData {
                     Some((i.name.clone(), class.to_owned()))
                 })
                 .collect(),
+            ordinary: self
+                .planet_classes
+                .iter()
+                .filter(|c| c.star && !c.draws_as_planet())
+                .map(|c| c.key.clone())
+                .collect(),
+            hiding: self.models_hiding_stars(),
         }
     }
 }

@@ -15,12 +15,16 @@ export interface PlanetFacts {
 export const NO_BODY: PlanetFacts = { star: false, ringable: false, moonHost: false };
 
 export interface PlanetOffers {
-  /** A planet's name, size and landscape. */
+  /** A planet's name and size. */
   planetFields: boolean;
-  /** A star's type, size and landscape. */
+  /** A star's type and size. */
   starFields: boolean;
-  /** A planet's class and model. */
+  /** A planet's class. */
   planetClass: boolean;
+  /** The model a body is drawn from, a star too. */
+  model: boolean;
+  /** The picture behind a body in the planet view, a star too. */
+  landscape: boolean;
   modifiers: boolean;
   digSite: boolean;
   /** The game places some anomalies on stars, so a star takes one too. */
@@ -54,6 +58,8 @@ export function planetPageOffers(
     planetFields: capabilities.bodies && planet,
     starFields: capabilities.bodies && facts.star,
     planetClass: capabilities.planet_classes && planet,
+    model: capabilities.planet_classes,
+    landscape: capabilities.bodies,
     modifiers: capabilities.modifiers && planet,
     digSite: capabilities.dig_sites && planet,
     anomaly: capabilities.anomalies,

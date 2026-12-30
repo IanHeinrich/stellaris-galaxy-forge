@@ -10,7 +10,9 @@ import {
   DEFAULT_MODEL,
   modelLabel,
   modelRows,
+  modelsFor,
   MODELS_NEED_GAME_DATA,
+  takesStarModels,
 } from "../../../lib/details/planetModel";
 import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
@@ -22,12 +24,14 @@ import {
 } from "../../../store/gameData/registryReads";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { ReadLine } from "../../ReadLine";
-import { modelThumb, type LookParts, type LookPlanet } from "./look";
+import { modelThumb, starThumb, type LookParts, type LookPlanet } from "./look";
 import { TilePane } from "./TilePane";
 
 /** What a pane of `planet`'s look shows and gives back. */
 interface PaneProps {
   planet: LookPlanet;
+  /** Whether it is a star. */
+  star?: boolean;
   /** What the planet has now, which stays on offer where the install lacks it; null for the class's. */
   own: string | null;
   /** What is chosen; null for the class's own. */
@@ -38,6 +42,7 @@ interface PaneProps {
 /** The install's models as tiles, the class's own first. */
 export function ModelPane({
   planet,
+  star = false,
   own,
   value,
   onChange,
@@ -48,9 +53,12 @@ export function ModelPane({
   const find = valueOf(useShownRegistry("planetModels", false));
   const ready = useGameDataStore(hasGameData);
   const names = useGameDataStore((s) => s.names);
-  const view = useGameDataStore((s) => s.planetClasses.get(planet.class));
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  const starClasses = useGameDataStore((s) => s.starClasses);
+  const view = planetClasses.get(planet.class);
+  const ofStar = takesStarModels(star, view);
   const rows = modelRows(
-    valueOf(read) ?? [],
+    modelsFor(valueOf(read) ?? [], view, ofStar),
     planet.class,
     bodyClassName(planet.class, names),
     own,
@@ -62,10 +70,13 @@ export function ModelPane({
       search={t("entity.look.search_models")}
       name={modelLabel(find, value, noModel)}
       className="look-models"
-      tiles={rows.map((row) => ({
-        ...row,
-        art: modelThumb(planet, view, row.key === DEFAULT_MODEL ? null : row.key),
-      }))}
+      tiles={rows.map((row) => {
+        const model = row.key === DEFAULT_MODEL ? null : row.key;
+        const art = ofStar
+          ? starThumb(planet.class, model, { planetClasses, starClasses })
+          : modelThumb(planet, view, model);
+        return { ...row, art };
+      })}
       chosen={value ?? DEFAULT_MODEL}
       note={
         <ReadLine
@@ -113,6 +124,7 @@ export function LandscapePane({ planet, own, value, onChange }: PaneProps) {
  */
 export function LookPanes({
   planet,
+  star = false,
   parts,
   own,
   value,
@@ -120,6 +132,8 @@ export function LookPanes({
   onChange,
 }: {
   planet: LookPlanet;
+  /** Whether it is a star. */
+  star?: boolean;
   parts: LookParts;
   /** How the planet looks now. */
   own: PlanetLook;
@@ -131,16 +145,18 @@ export function LookPanes({
 }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
+  const onlyLook = star ? "entity.look.only_look_star" : "entity.look.only_look";
   return (
     <div className="look-panes">
       <div className="look-panes-inner">
         <p className="muted look-only">
-          {t("entity.look.only_look", { className: bodyClassName(planet.class, names) })}
+          {t(onlyLook, { className: bodyClassName(planet.class, names) })}
         </p>
         <div className="look-row">
           {parts.model && (
             <ModelPane
               planet={planet}
+              star={star}
               own={own.model}
               value={value.model}
               noModel={noModel}

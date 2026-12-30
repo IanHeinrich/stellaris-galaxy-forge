@@ -315,7 +315,8 @@ pub enum Op {
     /// A save system's `star_class` and the `planet_class` of each of its star bodies, each written
     /// as given. Which bodies are stars and what they become is the caller's to say from the
     /// install's star classes; each must be one the system lists, once. A body whose class changes
-    /// loses its own landscape, its `picture`, as in [`Op::SetBodyClass`]. Save documents only.
+    /// loses its own model and landscape, its `entity_name` and `picture`, as in
+    /// [`Op::SetBodyClass`]. Save documents only.
     SetStarClass {
         system: u32,
         class: String,
@@ -438,11 +439,14 @@ pub enum Op {
         body: u32,
         ring: bool,
     },
-    /// A save planet's model: `entity_name="<entity>"` written on the line after its `entity=N`,
+    /// A save body's model: `entity_name="<entity>"` written on the line after its `entity=N`,
     /// which stays, or rewritten in place, or removed with the `binary_flags` bit an initializer's
-    /// model sets when `None`. The model is written as given, on any class: only one that is not an
-    /// identifier is refused, and so are a star and a model already as asked. A class change in
-    /// game drops the model. Stellaris 4.x save documents only.
+    /// model sets when `None`. A star takes one as any body does and keeps its class's colour and
+    /// light. The model is written as given, on any class: one that is not an identifier and a
+    /// model already as asked are refused, and so is one the install gives planets, on a star the
+    /// install says doesn't show it: any but one drawn as a planet, as a brown dwarf is. With no
+    /// install, or on a star of a class it lacks, that is not known and no such model is refused.
+    /// A class change drops the model. Stellaris 4.x save documents only.
     SetBodyModel {
         body: u32,
         entity: Option<String>,

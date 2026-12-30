@@ -108,7 +108,10 @@ beforeEach(async () => {
       { key: "pc_asteroid", name: "Asteroid", min_size: 5, max_size: 5 },
     ]),
     addedMoonClasses: ready([barren]),
-    planetModels: ready([{ entity: "wreck_entity", label: "Wreck", classes: [] }]),
+    planetModels: ready([
+      { entity: "wreck_entity", label: "Wreck", classes: [] },
+      { entity: "hole_entity", label: "Black Hole", classes: ["pc_black_hole"], star: true },
+    ]),
     planetLandscapes: ready([]),
   });
   useDetailsStore.setState({ details: new Map([[0, systemDetails({ id: 0, planets })]]) });
@@ -264,6 +267,7 @@ it("chooses a look on a second page, which Back leaves unchanged and Confirm loo
   expect(page).toContain("This only changes how it looks.");
   expect(page).toContain("<h2>Model · Random</h2>");
   expect(page).not.toContain("Default");
+  expect(page).not.toContain("Black Hole");
   expect(page).not.toContain("Ring</label>");
 
   const pick = () => {

@@ -150,11 +150,16 @@ pub struct PlanetClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub ringworld: Option<bool>,
-    /// `Some(true)` for a star class not drawn with the star shader (`star_gfx = no`; vanilla:
-    /// `pc_t_star`, `pc_rift_star`, `pc_protostar`); `None` otherwise.
+    /// `Some(true)` for a star class drawn as a planet is, with neither the star shader nor a
+    /// drawing of its own (vanilla: `pc_t_star` and `pc_protostar`); `None` otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub draws_as_planet: Option<bool>,
+    /// `Some(true)` for a star class drawn as an astral rift's crystals, with no star's surface
+    /// (`astral_rift_gfx = yes`, vanilla: `pc_rift_star`); `None` otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub astral_rift: Option<bool>,
     /// `Some(true)` for a planet class with no surface map to bake into a disc, drawn from
     /// its icon alone (vanilla: habitats, ring world segments and broken worlds); `None`
     /// otherwise.
@@ -202,6 +207,12 @@ pub struct PlanetClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub body_model: Option<String>,
+    /// The model of a star class that adds light or a hole to the star's own surface, and so shows
+    /// on a star of another class given it (vanilla: a black hole's, a neutron star's, a pulsar's
+    /// and a toxoid star's). `None` for any other class.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub star_model: Option<String>,
 }
 
 /// A modifier that makes a planet a terraforming candidate, from the install's
@@ -245,7 +256,8 @@ impl GameData {
                     .candidate(&pc.key, &self.static_modifiers),
                 asteroid: marker(pc.asteroid),
                 ringworld: marker(pc.ringworld),
-                draws_as_planet: marker(pc.star && !pc.star_gfx),
+                draws_as_planet: marker(pc.draws_as_planet()),
+                astral_rift: marker(pc.star && pc.astral_rift_gfx),
                 flat_art: marker(self.flat_art(&pc.key)),
                 shattered: marker(self.shattered(&pc.key)),
                 moonless: marker(!pc.can_be_moon),
@@ -256,6 +268,7 @@ impl GameData {
                 models: self.class_models(&pc.key),
                 disc_scale: self.disc_scale(pc),
                 body_model: self.body_model(pc),
+                star_model: self.star_model(pc),
             })
             .collect()
     }

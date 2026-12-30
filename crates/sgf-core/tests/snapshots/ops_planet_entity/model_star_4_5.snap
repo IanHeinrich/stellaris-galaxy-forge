@@ -1,0 +1,16 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave star Xu Nur #584 the model pulsar_entity
+
+--- gamestate
++++ gamestate
+@@ -110062,6 +110062,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=0
++			entity_name="pulsar_entity"
+ 			deposits=
+ 			{
+ 				864

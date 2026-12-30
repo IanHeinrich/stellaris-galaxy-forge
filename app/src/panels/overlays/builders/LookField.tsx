@@ -2,6 +2,7 @@ import { bodyClassName } from "../../../lib/details/labels";
 import type { PlanetLook } from "../../../lib/details/picker";
 import { landscapeRow } from "../../../lib/details/planetLandscape";
 import { modelLabel, MODEL_TITLE } from "../../../lib/details/planetModel";
+import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { listed } from "../../../lib/text";
 import { useT } from "../../../store/app/languageStore";
@@ -12,7 +13,7 @@ import { EditRow } from "../../EditField";
 import "./builders.css";
 
 /**
- * The Look row of the page of planet `body` of `system`: what it has in place of its class's own
+ * The Look row of the page of planet or star `body` of `system`: what it has in place of its class's own
  * look, and the button that opens the window to change it.
  */
 export function LookField({
@@ -20,11 +21,14 @@ export function LookField({
   body,
   planetClass,
   current,
+  title = MODEL_TITLE,
 }: {
   system: number;
   body: number;
   planetClass: string;
   current: PlanetLook;
+  /** The button's hover text. */
+  title?: MessageKey;
 }) {
   const t = useT();
   const open = usePlanetLookStore((s) => s.open);
@@ -50,7 +54,7 @@ export function LookField({
           type="button"
           className="edit-field look-edit"
           aria-haspopup="dialog"
-          title={t(MODEL_TITLE)}
+          title={t(title)}
           onClick={() => open(system, body)}
         >
           <span className="edit-field-icon" aria-hidden="true">

@@ -1,8 +1,21 @@
+import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
+import type { PlanetModelChoice } from "../../../generated/PlanetModelChoice";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import type { SystemDetails } from "../../../generated/SystemDetails";
+import type { SystemNode } from "../../../generated/SystemNode";
 import type { PlanetLook } from "../../../lib/details/picker";
+import { classOfStarModel } from "../../../lib/details/planetModel";
+import type { StarFacts } from "../../../lib/details/starBody";
+import type { Find } from "../../../lib/read";
 import { bodyModelKey } from "../../../lib/megastructures/structures";
-import { drawnFrom, planetIconKeys, planetLook, type BodyLook } from "../../../map/system/look";
+import {
+  drawnFrom,
+  planetIconKeys,
+  planetLook,
+  showsStarModel,
+  type BodyLook,
+} from "../../../map/system/look";
 
 /** What a planet's pictures read of it besides its look: its class and what is its own. */
 export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "culture">;
@@ -53,6 +66,46 @@ export function modelThumb(
 }
 
 /**
+ * The small picture of a star of class `planetClass` with the star `model`, or its class's own
+ * where that is null: the icon of the class the model is of. A model whose rays the large picture
+ * leaves out has none.
+ */
+export function starThumb(
+  planetClass: string,
+  model: string | null,
+  facts: StarFacts,
+): readonly string[] {
+  if (model === null) return planetIconKeys(facts.planetClasses.get(planetClass)).large;
+  if (!showsStarModel(model, facts)) return [];
+  return planetIconKeys(classOfStarModel(model, facts.planetClasses)).large;
+}
+
+/** What the large picture of a star leaves out, which only the game shows. */
+export type LeftOut = "rays" | "crystals" | "parts";
+
+/**
+ * What the large picture of a star of class `planetClass` with `model`, or its class's own where that
+ * is null, leaves out, as far as the install says; null for a star shown whole or a model not read
+ * yet. A model it lists for no star or planet may have parts of any kind.
+ */
+export function leftOut(
+  planetClass: string,
+  model: string | null,
+  find: Find<PlanetModelChoice> | null,
+  facts: StarFacts,
+): LeftOut | null {
+  const view = facts.planetClasses.get(planetClass);
+  const shown = model ?? view?.star_model;
+  if (shown === undefined) return view?.astral_rift === true ? "crystals" : null;
+  if (showsStarModel(shown, facts)) return null;
+  if (model === null) return "rays";
+  if (find === null) return null;
+  const listed = find(({ entity }) => entity === model);
+  if (listed === undefined) return view?.draws_as_planet === true ? null : "parts";
+  return listed.star === true ? "rays" : null;
+}
+
+/**
  * The large pictures of `planet` with `look`, the first that can be made shown: a built world's
  * model, the model it names, its class's disc, then its class's icon.
  */
@@ -72,6 +125,36 @@ export function planetPictures(
   });
   const icons = planetIconKeys(view).large;
   return [...pictures, ...icons.map((key) => ({ key, framed: false, ring }))];
+}
+
+/** `node` with nothing in it but `star`, at its centre, drawn from `model` or its class's own. */
+export function aloneWith(
+  node: SystemNode,
+  details: SystemDetails,
+  star: PlanetSummary,
+  model: string | null,
+): PlacedSystem {
+  const placed: PlanetSummary = {
+    ...star,
+    parent: null,
+    layout: star.layout && { ...star.layout, at: [0, 0] },
+    entity_name: model ?? undefined,
+  };
+  return {
+    node,
+    details: {
+      ...details,
+      planets: [placed],
+      starbase: null,
+      other_starbases: [],
+      fleets_present: [],
+      megastructures: [],
+      belts: [],
+      wormholes: [],
+      orbit_lines: [],
+    },
+    roll: null,
+  };
 }
 
 /** The large picture of the landscape whose small one is `art`. */

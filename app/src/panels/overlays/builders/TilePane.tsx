@@ -37,7 +37,7 @@ function Thumb({ keys }: { keys: readonly string[] }) {
 
 /**
  * A builder's choice made by eye: every tile whose name matches the search, under its heading.
- * `name` is what is chosen.
+ * `name` is what is chosen. Down and Enter in the search choose the first match and go to the tiles.
  */
 export function TilePane({
   label,
@@ -77,7 +77,9 @@ export function TilePane({
     if (e.key !== ENTER && e.key !== "ArrowDown") return;
     // Enter would submit the window's form.
     e.preventDefault();
-    if (shown.length > 0) list.current?.focus();
+    if (shown.length === 0) return;
+    if (words !== "") onChoose(shown[0].key);
+    list.current?.focus();
   };
 
   return (

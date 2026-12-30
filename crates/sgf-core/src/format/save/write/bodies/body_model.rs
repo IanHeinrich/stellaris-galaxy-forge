@@ -1,11 +1,14 @@
-//! A save planet's model: `entity_name="<entity>"` on the line after its `entity=N`, the
+//! A save body's model: `entity_name="<entity>"` on the line after its `entity=N`, the
 //! index of its class's random variant, which stays. The game draws the named model on any
 //! class, whatever bit 2 of `binary_flags` says. That bit marks a model an initializer set,
 //! so a model is written without it, as `set_planet_entity` writes one, and goes with the
-//! model it marked.
+//! model it marked. A star not drawn as a planet doesn't show a
+//! planet's model: the game shows nothing, a blank disc or a glassy ball.
 
 use crate::emit::system::ENTITY_NAME_FLAG;
-use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::read::planet_entry::{
+    PlanetEntry, named_entity, named_planet, star_refused,
+};
 use crate::format::save::write::bodies::planet_entry::{set_flag, write_quoted};
 use crate::format::save::write::place;
 use crate::keys;
@@ -24,7 +27,11 @@ pub(crate) fn plan_set(
     if let Some(entity) = entity {
         check_text("errors.what.planet_model", entity, Form::Bare)?;
     }
-    let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Model)?;
+    let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
+    let class = read::text(&node, keys::PLANET_CLASS, src);
+    if entity.is_some_and(|entity| s.star_classes().hides(&class, entity)) {
+        return Err(star_refused(s, &node, src, id, StarEdit::Model));
+    }
     let held = read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned);
     if held.as_deref() == entity {
         let unchanged = match entity {

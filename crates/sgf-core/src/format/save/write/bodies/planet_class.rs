@@ -21,7 +21,6 @@ use crate::format::save::read::megastructures::names_holder;
 use crate::format::save::read::planet_entry::{
     PlanetEntry, named_entity, named_planet, refused_on,
 };
-use crate::format::save::write::bodies::body_model::write_entity_name;
 use crate::format::save::write::bodies::planet_entry::write_class;
 use crate::format::save::write::id_list::unlist;
 use crate::format::save::write::lists;
@@ -52,12 +51,12 @@ fn write_look(
     to: &PlanetClassRule,
     model: Option<&str>,
 ) -> Result<(), OpError> {
-    write_class(edit, &to.class)?;
+    write_class(edit, &to.class, model)?;
     let entity = read::scalar_u32(node, keys::ENTITY, src);
     if entity.is_some_and(|entity| entity != 0 && entity >= to.models) {
         edit.set_scalar(&[keys::ENTITY], "0")?;
     }
-    write_entity_name(edit, model)
+    Ok(())
 }
 
 /// A save planet's class, written as the game's `change_pc` writes one: `planet_class` becomes

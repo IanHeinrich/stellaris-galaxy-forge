@@ -1,6 +1,7 @@
-//! The models a save planet's page offers: every entity the install and its mods give a
-//! planet, from the `entity` of an initializer's `planet` and `moon` blocks and from every
-//! `set_planet_entity` in the scripts, with the planet classes each is used on.
+//! The models a save body's page offers. A planet's are every entity the install and its mods
+//! give a planet, from the `entity` of an initializer's `planet` and `moon` blocks and from every
+//! `set_planet_entity` in the scripts, with the planet classes each is used on. A star's are the
+//! star models that attach something to the star. Any other changes nothing but its size.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
@@ -39,12 +40,16 @@ pub struct PlanetModelChoice {
     pub label: String,
     /// The planet classes the install uses it on, by key, sorted.
     pub classes: Vec<String>,
+    /// `Some(true)` for a star's model, offered to a star and to no planet; `None` for a planet's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub star: Option<bool>,
 }
 
 impl GameData {
-    /// Every model a planet's page offers, by label. A model named with an owner's graphical
-    /// culture is left out, since the save names the culture's own model, and so are a
-    /// star's models and a planet class named in place of a model, which resets it.
+    /// Every model a planet's page offers, then every one a star's does, each by label. A model
+    /// named with an owner's graphical culture is left out, since the save names the culture's
+    /// own model, and so is a planet class named in place of a model, which resets it.
     pub fn planet_model_choices(&self) -> Vec<PlanetModelChoice> {
         let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for init in self.initializers.iter() {
@@ -84,13 +89,13 @@ impl GameData {
             .filter(|c| c.star)
             .filter_map(|c| c.entity.as_deref())
             .collect();
+        let mut star_models = self.star_models(&found, &stars);
         let mut choices: Vec<(PlanetModelChoice, Option<&str>)> = found
             .into_iter()
             .filter(|(entity, _)| {
                 self.planet_classes.get(entity).is_none()
                     && !bases.iter().any(|(_, base)| base == entity)
-                    && !stars.contains(entity.as_str())
-                    && !entity.ends_with("_star_entity")
+                    && !is_star_model(entity, &stars)
                     && !DENIED.contains(&entity.as_str())
             })
             .map(|(entity, mut classes)| {
@@ -100,14 +105,53 @@ impl GameData {
                     label: self.model_label(&entity, &bases),
                     classes: classes.into_iter().collect(),
                     entity,
+                    star: None,
                 };
                 (choice, own)
             })
             .collect();
         self.tell_apart(&mut choices);
         let mut choices: Vec<PlanetModelChoice> = choices.into_iter().map(|(c, _)| c).collect();
-        choices.sort_by(|a, b| a.label.cmp(&b.label).then(a.entity.cmp(&b.entity)));
+        for models in [&mut choices, &mut star_models] {
+            models.sort_by(|a, b| a.label.cmp(&b.label).then(a.entity.cmp(&b.entity)));
+        }
+        choices.append(&mut star_models);
         choices
+    }
+
+    /// The models that show on a star: its class's own, and those of `found` the scripts set on a
+    /// star, that attach something to it. `stars` are the star classes' entities.
+    fn star_models(
+        &self,
+        found: &BTreeMap<String, BTreeSet<String>>,
+        stars: &BTreeSet<&str>,
+    ) -> Vec<PlanetModelChoice> {
+        let mut models: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for class in self.planet_classes.iter() {
+            if let Some(entity) = self.star_model(class) {
+                models.entry(entity).or_default().push(class.key.clone());
+            }
+        }
+        for entity in found.keys() {
+            if is_star_model(entity, stars) && self.models().attaches(entity) {
+                models.entry(entity.clone()).or_default();
+            }
+        }
+        models
+            .into_iter()
+            .map(|(entity, mut classes)| {
+                classes.sort();
+                PlanetModelChoice {
+                    label: match classes.first() {
+                        Some(class) => self.loc.name(class).unwrap_or_else(|| readable(class)),
+                        None => self.model_label(&entity, &[]),
+                    },
+                    classes,
+                    entity,
+                    star: Some(true),
+                }
+            })
+            .collect()
     }
 
     fn models_of_bodies(
@@ -251,6 +295,11 @@ fn readable(key: &str) -> String {
         })
         .collect();
     words.join(" ")
+}
+
+/// Whether `entity` is a star's model: a class's own among `stars`, or one named as they are.
+fn is_star_model(entity: &str, stars: &BTreeSet<&str>) -> bool {
+    stars.contains(entity) || entity.ends_with("_star_entity")
 }
 
 fn sets_planet_entity(src: &[u8]) -> bool {

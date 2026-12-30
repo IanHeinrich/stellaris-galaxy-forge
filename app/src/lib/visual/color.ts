@@ -10,6 +10,14 @@ export function mixColor(a: number, b: number, share: number): number {
   return channel(16) | channel(8) | channel(0);
 }
 
+/** `color` as light as its hue and saturation allow. */
+export function brightest(color: number): number {
+  const channels = [16, 8, 0].map((shift) => (color >> shift) & 0xff);
+  const most = Math.max(...channels, 1);
+  const [r, g, b] = channels.map((channel) => Math.round((channel * 255) / most));
+  return (r << 16) | (g << 8) | b;
+}
+
 /** `0x4ade80` → `#4ade80`. */
 export function toCss(color: number): string {
   return `#${color.toString(16).padStart(6, "0")}`;

@@ -11,7 +11,9 @@ import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers"
 import { useListed } from "../../inspector/entity/bodies/useListed";
 import { chosen } from "./draft";
 import { LookPanes } from "./LookPanes";
+import { LeftOutNote } from "./LeftOutNote";
 import { LookResult } from "./LookResult";
+import { StarPicture } from "./StarPicture";
 
 /**
  * The window on the planet of `read`, as it is now with what the player has chosen over it, so an
@@ -19,7 +21,7 @@ import { LookResult } from "./LookResult";
  */
 function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
   const t = useT();
-  const { name, offers } = useBodyOffers(read);
+  const { name, star, offers } = useBodyOffers(read);
   const [draft, setDraft] = useState<Partial<PlanetLook>>({});
   const [saving, setSaving] = useState(false);
   const look = lookOf(read, offers);
@@ -38,14 +40,19 @@ function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
     value: { ...current, ...draft },
     onChange: (part: Partial<PlanetLook>) => setDraft((held) => chosen(held, part, current)),
   };
+  const { model } = shown.value;
+  const picture = star ? (
+    <StarPicture details={read.details} star={read.summary} model={model} />
+  ) : undefined;
+  const note = star ? <LeftOutNote planetClass={read.summary.class} model={model} /> : undefined;
   return (
     <BuilderDialog
       title={t("entity.look.title", { name })}
       className="look-window"
       onClose={onClose}
       onSubmit={() => void save()}
-      choices={<LookPanes {...shown} own={current} />}
-      result={<LookResult {...shown} />}
+      choices={<LookPanes {...shown} star={star} own={current} />}
+      result={<LookResult {...shown} picture={picture} note={note} />}
       foot={
         <WindowFoot
           action={t("entity.look.save")}
@@ -69,7 +76,7 @@ function OnPlanet({ kind, system, id }: { kind: DocumentKind; system: number; id
   return "read" in answer ? <Shown read={answer.read} onClose={close} /> : null;
 }
 
-/** The window that changes how a planet looks, over the map. */
+/** The window that changes how a planet or a star looks, over the map. */
 export function LookWindow() {
   const planet = usePlanetLookStore((s) => s.planet);
   const kind = useFileSessionStore((s) => s.kind);

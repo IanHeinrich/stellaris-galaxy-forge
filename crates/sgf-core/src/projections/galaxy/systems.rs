@@ -251,6 +251,10 @@ pub struct StarClasses {
     /// The star class of a scenario system of each initializer that names one. An initializer
     /// that draws from a random list is not here: the game picks that star at generation.
     pub initializers: HashMap<String, String>,
+    /// The star classes that don't show a model of `hiding`; none where that is not known.
+    pub ordinary: HashSet<String>,
+    /// The models the install gives planets and the stars drawn as planets are.
+    pub hiding: HashSet<String>,
 }
 
 impl StarClasses {
@@ -260,6 +264,11 @@ impl StarClasses {
             Some(bodies) => bodies.contains(class),
             None => is_star_class(class),
         }
+    }
+
+    /// Whether a star of planet class `class` doesn't show `model`: it is blank or can't be seen.
+    pub fn hides(&self, class: &str, model: &str) -> bool {
+        self.ordinary.contains(class) && self.hiding.contains(model)
     }
 
     /// Whether a body of planet class `class` is an asteroid.

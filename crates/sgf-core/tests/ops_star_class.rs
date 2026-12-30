@@ -10,7 +10,7 @@ use sgf_core::session::{OpResult, Session};
 use crate::common;
 use common::edit::planet_text;
 use common::examples;
-use common::{current, open, open_4_5, reprojected};
+use common::{current, open, open_4_5, open_4_6, reprojected};
 
 fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
     Op::SetStarClass {
@@ -135,6 +135,28 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
         .apply(set(1, "sc_g", &[(584, "pc_g_star")]))
         .expect("the old class again");
     assert_eq!(landscape(&session), None, "the landscape stays gone");
+}
+
+/// The Infernals' events give the 4.6 sample's red giant 553648128 a model of its own, which the
+/// game's `change_pc` takes off with the old class.
+#[test]
+fn a_stars_own_model_goes_with_its_old_type() {
+    let model = |session: &Session| {
+        let page = get_planet_page(session.doc(), 553_648_128).expect("the star's page");
+        page.entity_name
+    };
+    let mut session = open_4_6();
+    let step = common::field_step(
+        &mut session,
+        "model_goes_4_6",
+        set(459, "sc_g", &[(553_648_128, "pc_g_star")]),
+        model,
+    );
+    assert_eq!(
+        step.before.as_deref(),
+        Some("red_giant_tunnel_faint_class_star_entity")
+    );
+    assert_eq!(step.after, None);
 }
 
 #[test]

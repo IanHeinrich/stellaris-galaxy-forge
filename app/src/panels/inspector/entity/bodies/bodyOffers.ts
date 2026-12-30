@@ -40,14 +40,14 @@ export function useBodyOffers({ details, summary, listed }: BodyRead): {
   };
 }
 
-/** How the planet of `read` looks and which parts of that `offers` can change; null for none. */
+/** How the planet or star of `read` looks and which parts of that `offers` can change; null for none. */
 export function lookOf(
   { page, summary }: BodyRead,
   offers: PlanetOffers,
 ): { parts: LookParts; current: PlanetLook } | null {
   const parts = {
-    model: offers.planetClass,
-    landscape: offers.planetFields && page !== null,
+    model: offers.model,
+    landscape: offers.landscape && page !== null,
     ring: offers.ring,
   };
   if (!Object.values(parts).some(Boolean)) return null;

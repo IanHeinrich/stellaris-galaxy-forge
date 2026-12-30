@@ -91,17 +91,24 @@ pub(super) fn entity_surface(
     (draws, surface)
 }
 
-/// How many models the game numbers for `entity`: `<entity>_01_entity`,
-/// `<entity>_02_entity` … in a row, else 1 for an entity of that name alone, else 0.
-pub(crate) fn model_count(assets: &Assets, entity: &str) -> u32 {
-    let known = |name: &str| assets.defined(name).is_some_and(|e| e.surface.is_some());
-    let numbered = (1..)
-        .take_while(|n| known(&format!("{entity}_{n:02}_entity")))
-        .count();
-    match numbered {
-        0 => u32::from(known(&format!("{entity}_entity")) || known(entity)),
-        n => u32::try_from(n).unwrap_or(u32::MAX),
+/// The models the game numbers for `entity`: `<entity>_01_entity`, `<entity>_02_entity` … in a
+/// row, else the one entity of that name alone, else none.
+pub(crate) fn numbered_models(assets: &Assets, entity: &str) -> Vec<String> {
+    let known = |name: &String| assets.defined(name).is_some_and(|e| e.surface.is_some());
+    let numbered: Vec<String> = (1..)
+        .map(|n| format!("{entity}_{n:02}_entity"))
+        .take_while(known)
+        .collect();
+    if !numbered.is_empty() {
+        return numbered;
     }
+    let alone = [format!("{entity}_entity"), entity.to_owned()];
+    alone.into_iter().find(known).into_iter().collect()
+}
+
+/// How many models the game numbers for `entity`: those of [`numbered_models`].
+pub(crate) fn model_count(assets: &Assets, entity: &str) -> u32 {
+    u32::try_from(numbered_models(assets, entity).len()).unwrap_or(u32::MAX)
 }
 
 /// Whether the model of `entity` draws nothing: the first name the game tries for it that the
