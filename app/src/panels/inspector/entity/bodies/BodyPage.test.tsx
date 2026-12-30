@@ -209,7 +209,7 @@ describe.each(KINDS)("a $kind body's shared fields", ({ kind, edits }) => {
     );
     expect(html, "system link").toContain('title="Open the system&#x27;s page"');
 
-    expect(html, "deposit count").toContain("Deposits · 2");
+    expect(html, "deposit count").toContain("Deposits and blockers · 2");
     expect(html, "deposit type").toContain('<span class="l1 mono">d_mineral_fields</span>');
     expect(html, "deposit multiple").toContain("×2");
     expect(html.includes('aria-label="Remove d_mineral_fields"'), "deposit remove").toBe(edits);
@@ -245,7 +245,7 @@ describe("a save body its system's details can't list", () => {
     const html = render(WORLD);
     expect(html).toContain('<span class="name">Nekkar I</span>');
     expect(html).toMatch(/<input type="text" aria-label="Name"/);
-    expect(html).toContain("Deposits · 1");
+    expect(html).toContain("Deposits and blockers · 1");
     expect(html).toContain('aria-label="Remove d_mineral_fields"');
     expect(html).toContain("+ Add modifier…");
     expect(html).toContain("Moons · 1");

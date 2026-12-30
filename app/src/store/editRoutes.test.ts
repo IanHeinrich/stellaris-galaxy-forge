@@ -107,6 +107,7 @@ it("knows the wrappers that change the document", () => {
     "addRandomSystem",
     "addRandomSystems",
     "addRingWorld",
+    "addSavedSystem",
     "addSpecialCluster",
     "addSpecialSystem",
     "applyOp",

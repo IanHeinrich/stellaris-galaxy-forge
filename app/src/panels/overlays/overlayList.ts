@@ -12,6 +12,8 @@ import { useMegastructureAddStore } from "../../store/megastructures/megastructu
 import { useBugReportStore } from "../../store/app/bugReportStore";
 import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
+import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
+import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
 import { useEmpireLookStore } from "../../store/pickers/empireLookStore";
 import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
@@ -24,6 +26,8 @@ import { OpenModeDialog } from "../file/OpenModeDialog";
 import { OpenSheet } from "../file/OpenSheet";
 import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
 import { InitializerBrowser } from "../initializers/Browser";
+import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
+import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
 import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
@@ -168,6 +172,16 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: AddSystemWindow,
     useOpen: () => useAddSystemStore((s) => s.point),
     close: () => useAddSystemStore.getState().close(),
+  },
+  {
+    Shown: RenameSystemDialog,
+    useOpen: () => useSavedSystemsStore((s) => s.renaming),
+    close: () => useSavedSystemsStore.getState().cancelRename(),
+  },
+  {
+    Shown: SaveSystemDialog,
+    useOpen: () => useSaveSystemStore((s) => s.system),
+    close: () => useSaveSystemStore.getState().cancel(),
   },
   {
     Shown: StarBuilder,

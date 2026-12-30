@@ -113,7 +113,9 @@ the window is drawn from which slice.
   rested, so that what is placed is what was shown. `pickers/shownSystems.ts` is that roll of the
   first two, and their read of the special systems. `pickers/starBuilderStore.ts` keeps the
   choices of a multi-star system, and `galaxy/specialLinks.ts` the lanes a special system
-  would take.
+  would take. `pickers/savedSystemsStore.ts` lists My systems for the "Add a system"
+  window, `pickers/savedSystemActions.ts` is what that window does to one, and
+  `pickers/saveSystemStore.ts` keeps the dialog that saves one.
 - `flagStore.ts`, `pickers/flagPickerStore.ts`: the flag catalogue and flag
   edits.
 - `browserRows.ts`, `galaxy/bypassSelectors.ts`: what the dock's lists and the

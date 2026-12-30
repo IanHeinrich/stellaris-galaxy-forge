@@ -34,6 +34,7 @@ pub mod span;
 pub mod synth;
 pub mod validate;
 pub mod views;
+pub mod whole_file;
 
 pub use span::Span;
 

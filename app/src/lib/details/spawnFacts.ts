@@ -20,6 +20,7 @@ import type { StatedFeatures } from "../../generated/StatedFeatures";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemSpawn } from "../../generated/SystemSpawn";
 import type { UnknownClass } from "../../generated/UnknownClass";
+import { ASTEROID_CLASS_PREFIX } from "../../generated/constants";
 import { dedent, scriptTokens } from "../scriptText";
 import { msg, t, type MessageKey } from "../i18n";
 import { keyWords } from "../text";
@@ -89,12 +90,15 @@ export function planetCounts(
   return { planets: exactly(planets), moons: exactly(moons), asteroids: exactly(asteroids) };
 }
 
-/** Whether a class is an asteroid's, as the game data's flag says. */
+/** Whether a class is an asteroid's, as the core tells: by the install's flag, or by its key where the install lacks it. */
 export function isAsteroidClass(
   planetClass: string,
   planetClasses: ReadonlyMap<string, PlanetClassView>,
 ): boolean {
-  return planetClasses.get(planetClass)?.asteroid === true;
+  const view = planetClasses.get(planetClass);
+  return view === undefined
+    ? planetClass.startsWith(ASTEROID_CLASS_PREFIX)
+    : view.asteroid === true;
 }
 
 /** What the system's head says of an unknown count: a script places the bodies. */

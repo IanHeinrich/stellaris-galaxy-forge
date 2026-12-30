@@ -3,6 +3,7 @@
 pub mod backups;
 pub mod document;
 pub mod game_data;
+pub mod saved_systems;
 
 use std::sync::{Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};

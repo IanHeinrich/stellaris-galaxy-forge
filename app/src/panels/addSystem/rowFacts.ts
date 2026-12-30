@@ -4,6 +4,7 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { Span } from "../../generated/Span";
 import { starText } from "../../lib/addSystem";
 import type { AddEntry } from "../../lib/addSystemRows";
+import { isAsteroidClass } from "../../lib/details/spawnFacts";
 import { t } from "../../lib/i18n";
 import { arrangementsOf } from "../../lib/multiStar";
 import { valueOf } from "../../lib/read";
@@ -30,8 +31,10 @@ export function useRandomPlanets(entry: AddEntry): Span | null {
   };
 }
 
-/** A special system's stars, planets and belts, or a cluster's systems and planets, as words. */
-export function specialFacts(entry: Extract<AddEntry, { kind: "layout" | "cluster" }>): string[] {
+/** A special or saved system's stars, planets and belts, or a cluster's systems and planets, as words. */
+export function specialFacts(
+  entry: Extract<AddEntry, { kind: "layout" | "cluster" | "saved" }>,
+): string[] {
   const { summary } = entry.pick;
   const belts =
     summary.belts.max > 0 && summary.belts.min === summary.belts.max
@@ -52,7 +55,8 @@ export function useRowFacts(entry: AddEntry): string[] {
     case "stars":
       return random === null ? [] : [planetsText(random)];
     case "layout":
-    case "cluster": {
+    case "cluster":
+    case "saved": {
       const with_ = entry.pick.summary.comes_with ?? [];
       return [
         ...specialFacts(entry),
@@ -74,7 +78,7 @@ export function usePlanets(
     () =>
       systems?.flatMap((system) =>
         system.details.planets.filter(
-          (body) => body.role === "planet" && planetClasses.get(body.class)?.asteroid !== true,
+          (body) => body.role === "planet" && !isAsteroidClass(body.class, planetClasses),
         ),
       ) ?? null,
     [systems, planetClasses],

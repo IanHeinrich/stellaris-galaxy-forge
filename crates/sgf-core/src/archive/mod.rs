@@ -4,6 +4,7 @@ mod meta;
 mod read;
 mod replace;
 mod settings;
+mod temp_file;
 mod write;
 
 use std::io;
@@ -17,10 +18,11 @@ use crate::scan::ScanError;
 pub use meta::{MetaFlag, SaveMeta, parse_meta, read_meta_only};
 pub use read::{RawSave, UnpackLimits, read_sav, read_sav_within};
 pub(crate) use read::{check_sav_bytes, read_sav_bytes};
-pub(crate) use replace::{DiskStamp, clear_left_behind, not_saved};
+pub(crate) use replace::{DiskStamp, not_saved, patiently, persist_new, refuses_replacing};
 pub use replace::{Place, Written};
 pub(crate) use settings::galaxy_settings;
 pub use settings::{GalaxySettings, read_galaxy_settings, read_galaxy_settings_within};
+pub(crate) use temp_file::{clear_left_behind, plain_temp_beside, temp_beside};
 pub(crate) use write::write_bytes_with;
 pub use write::{write_sav, write_sav_with, write_text_with};
 

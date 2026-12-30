@@ -87,8 +87,8 @@ describe("a save star body's page", () => {
     expect(html).toContain("Edit look");
     expect(html).not.toContain('<span class="edit-label">Landscape</span>');
     expect(html).toContain(RESETS);
-    expect(html.indexOf("Star type")).toBeLessThan(html.indexOf("Deposits · 1"));
-    expect(html.indexOf("Deposits · 1")).toBeLessThan(html.indexOf("About"));
+    expect(html.indexOf("Star type")).toBeLessThan(html.indexOf("Deposits and blockers · 1"));
+    expect(html.indexOf("Deposits and blockers · 1")).toBeLessThan(html.indexOf("About"));
     expect(html).toContain("Energy Credits");
     expect(html).toContain("+ Add anomaly…");
     expect(html).toContain('title="Open the system&#x27;s page"');

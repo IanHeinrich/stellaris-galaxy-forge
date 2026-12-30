@@ -26,6 +26,10 @@ fn saved() -> SavedSystem {
     }
 }
 
+fn text(error: &SavedSystemError) -> String {
+    error.message("Emberfall.json").to_string()
+}
+
 fn edited(edit: impl FnOnce(&mut Value)) -> Result<SavedSystem, SavedSystemError> {
     let mut json = serde_json::from_slice(FIRST).expect("json");
     edit(&mut json);
@@ -59,8 +63,9 @@ fn a_file_of_a_newer_format_says_so_whatever_else_it_holds() {
     let error = SavedSystem::from_json(newer.as_bytes()).expect_err("newer");
     assert!(matches!(error, SavedSystemError::Newer), "{error:?}");
     assert_eq!(
-        error.to_string(),
-        "This system was saved by a newer version of Galaxy Forge."
+        text(&error),
+        "\"Emberfall.json\" was saved by a newer version of Galaxy Forge. Update the app to \
+         use it."
     );
 }
 
@@ -78,7 +83,10 @@ fn a_file_that_is_no_saved_system_is_refused() {
     ] {
         let error = SavedSystem::from_json(junk).expect_err("junk");
         assert!(matches!(error, SavedSystemError::NotASystem), "{error:?}");
-        assert_eq!(error.to_string(), "This file isn't a saved system.");
+        assert_eq!(
+            text(&error),
+            "\"Emberfall.json\" isn't a Galaxy Forge system."
+        );
     }
     for unknown in ["/system", "/system/star", "/system/planets/0/name"] {
         let error = edited(|json| {
@@ -185,7 +193,7 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     ];
     for (at, value, why) in edits {
         let error = edited(|json| set(json, at, value)).expect_err(at);
-        assert!(error.to_string().contains(why), "{at}: {error}");
+        assert!(text(&error).contains(why), "{at}: {error:?}");
     }
     // The fixture's star is 1 of 2.
     let letters = [
@@ -199,8 +207,8 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     for (at, value) in letters {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
-            error.to_string().contains("No star here can be star"),
-            "{at}: {error}"
+            text(&error).contains("No star here can be star"),
+            "{at}: {error:?}"
         );
     }
     for (at, value) in [
@@ -209,6 +217,66 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     ] {
         edited(|json| set(json, at, value)).expect(at);
     }
+}
+
+#[test]
+fn what_the_file_says_of_itself_is_a_date_and_short_plain_text() {
+    let long = "x".repeat(257);
+    let mods = |n: usize| -> Value {
+        let mods = (0..n).map(|i| (format!("pc_{i}"), json!("A mod")));
+        Value::Object(mods.collect())
+    };
+    for (at, value) in [
+        ("/saved", json!("")),
+        ("/saved", json!("yesterday")),
+        ("/saved", json!("2026-12-27 ")),
+        ("/saved", json!("2026-1-2")),
+        ("/saved", json!("+026-01-02")),
+        ("/saved", json!("2026/12/27")),
+        ("/saved", json!("2026-13-01")),
+        ("/saved", json!("2026-02-29")),
+        ("/saved", json!("2026-12-\u{e9}")),
+        ("/game", json!(long)),
+        ("/game", json!("v4.5\n")),
+        ("/app", json!(long)),
+        ("/app", json!("1.0\u{7}")),
+        ("/mods", json!({ "pc_modded": long })),
+        ("/mods", json!({ "pc_modded": "A\u{1b}Mod" })),
+        ("/mods", json!({ long.as_str(): "A mod" })),
+        ("/mods", json!({ "pc\u{0}": "A mod" })),
+        ("/mods", mods(1_003)),
+    ] {
+        let error = edited(|json| set(json, at, value)).expect_err(at);
+        assert!(
+            matches!(error, SavedSystemError::NotASystem),
+            "{at}: {error:?}"
+        );
+    }
+    for (at, value) in [
+        ("/saved", json!("2024-02-29")),
+        ("/game", json!("")),
+        ("/game", json!("\u{e9}".repeat(256))),
+        ("/mods", json!({ "pc_modded": "A \"Mod\" \u{592a}" })),
+        ("/mods", mods(1_002)),
+    ] {
+        edited(|json| set(json, at, value)).expect(at);
+    }
+}
+
+#[test]
+fn a_system_is_kept_without_what_its_file_may_not_say() {
+    let system = saved().system;
+    let mods = [
+        ("pc_modded".to_owned(), format!("A\n{}", "x".repeat(300))),
+        ("pc_".repeat(100), "A mod".to_owned()),
+    ];
+    let game = format!("v4.5\u{0}{}", "x".repeat(300));
+    let kept = SavedSystem::new(system, &game, "2026-12-27".to_owned(), mods.into());
+    assert_eq!(kept.game, format!("v4.5{}", "x".repeat(252)));
+    let named = ("pc_modded".to_owned(), format!("A{}", "x".repeat(255)));
+    assert_eq!(kept.mods, BTreeMap::from([named]));
+    let read = SavedSystem::from_json(kept.to_json().as_bytes()).expect("read");
+    assert_eq!(read, kept);
 }
 
 #[test]
@@ -225,8 +293,8 @@ fn what_no_kept_system_holds_is_refused() {
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
-            error.to_string().contains("can't be saved with a system"),
-            "{at}: {error}"
+            text(&error).contains("can't be saved with a system"),
+            "{at}: {error:?}"
         );
     }
 }

@@ -28,6 +28,7 @@ import { useSceneStore } from "./sceneStore";
 import { useAddBodyStore } from "./pickers/addBodyStore";
 import type { PickerState } from "./pickers/pickerSlice";
 import { useAddSystemStore } from "./pickers/addSystemStore";
+import { useSaveSystemStore } from "./pickers/saveSystemStore";
 import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
@@ -80,6 +81,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useAddBodyStore.getState().close(),
   () => useEmpireLookStore.getState().close(),
   () => useAddSystemStore.getState().close(),
+  () => useSaveSystemStore.getState().cancel(),
   () => useInitializerBrowserStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
   () => useStarPickerStore.getState().close(),

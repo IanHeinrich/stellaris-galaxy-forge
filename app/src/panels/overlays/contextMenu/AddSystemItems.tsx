@@ -1,5 +1,5 @@
 import type { StarClassPick } from "../../../store/gameData/generatorStore";
-import { SPECIAL_GROUP } from "../../../lib/addSystemRows";
+import { SAVED_GROUP, SPECIAL_GROUP } from "../../../lib/addSystemRows";
 import { useT } from "../../../store/app/languageStore";
 import { useAddSystemStore } from "../../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../../store/pickers/starBuilderStore";
@@ -38,7 +38,10 @@ export function StarClassItems({
     ));
 }
 
-/** The ways to every other system: the window, at the group last used or at the special ones, and the builder. */
+/**
+ * The ways to every other system: the window, at the group last used, at the special ones or at My
+ * systems, and the builder.
+ */
 export function MoreSystemsItems({ x, y }: { x: number; y: number }) {
   const t = useT();
   const openWindow = useAddSystemStore((s) => s.openAt);
@@ -50,6 +53,9 @@ export function MoreSystemsItems({ x, y }: { x: number; y: number }) {
       </MenuItem>
       <MenuItem className="menu-item" run={() => openWindow({ x, y }, SPECIAL_GROUP)}>
         {t("overlays.menu.special")}
+      </MenuItem>
+      <MenuItem className="menu-item" run={() => openWindow({ x, y }, SAVED_GROUP)}>
+        {t("overlays.menu.saved_systems")}
       </MenuItem>
       <MenuItem className="menu-item" run={() => openBuilder({ x, y })}>
         {t("overlays.menu.build_stars")}

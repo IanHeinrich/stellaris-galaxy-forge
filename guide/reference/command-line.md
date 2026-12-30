@@ -49,7 +49,7 @@ systems, lanes and nebulae. It changes nothing.
   places a single copy, and `--from <other.sav>` copies from another
   save.
 - Save a system to a file: `save-system`. See
-  [Take a system to another save](#take-a-system-to-another-save).
+  [`save-system` and `add-system --file`](#save-system-and-add-system-file).
 - Decode a game texture to a PNG: `texture <key> -o <file.png>`, with a
   key such as `star_class:g_star`.
 
@@ -124,7 +124,7 @@ If the backup is damaged, `restore` says so and changes nothing.
 
 For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.sav`.
 
-## Take a system to another save
+## `save-system` and `add-system --file`
 
 1. Run `sgf save-system game.sav --system 123 -o reach.json` to write
    system 123 to `reach.json`. If the file is already there, it's

@@ -26,6 +26,7 @@ import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeS
 import { removeMarauderClan } from "../../../store/editor/marauderEdits";
 import { swapSystems } from "../../../store/editor/positionEdits";
 import { deletableSystems, removeSystems } from "../../../store/editor/removalEdits";
+import { useSaveSystemStore } from "../../../store/pickers/saveSystemStore";
 import { canEnterSystem, useSceneStore } from "../../../store/sceneStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
@@ -39,7 +40,7 @@ import { useSelected, useZoneLink, useZones } from "./menuState";
 
 /**
  * The menu on a system: the cut or copied planets pasted there, its lanes to the selection, its
- * scenario roles and its removal.
+ * scenario roles, saving it to My systems and its removal.
  */
 export function SystemMenu({
   target,
@@ -61,6 +62,7 @@ export function SystemMenu({
   const gameData = useGameDataStore((s) => s.status === "ready");
   const enterable = useFileSessionStore(canEnterSystem);
   const enterSystem = useSceneStore((s) => s.enterSystem);
+  const openSaveSystem = useSaveSystemStore((s) => s.openFor);
 
   const system = systems.get(target.id);
   const inSelection = selection.includes(target.id);
@@ -183,6 +185,11 @@ export function SystemMenu({
         >
           {t("overlays.menu.remove_marauder_clan", { clan: String(clanOf(role)) })}
           <span className="muted">{t(REMOVE_CLAN_HINT)}</span>
+        </MenuItem>
+      )}
+      {capabilities.added_systems && !inBulk && (
+        <MenuItem className="context-menu-separated" run={() => openSaveSystem(target.id)}>
+          {t("overlays.menu.save_system")}
         </MenuItem>
       )}
       {deletable === "held" && !inBulk && (

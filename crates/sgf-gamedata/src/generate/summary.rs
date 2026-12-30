@@ -2,6 +2,8 @@
 //! star class, or Random. Built from the layouts' own counts and ranges, not from rolls, and
 //! merged across the layouts a pick draws from.
 
+mod kept;
+
 use serde::{Deserialize, Serialize};
 use sgf_core::session::Session;
 use ts_rs::TS;
@@ -21,6 +23,8 @@ use crate::generate::{GenerateError, layout_structures, layouts_for, star_classe
 use crate::initializers::spawn_rolls::BodySpans;
 use crate::initializers::{BodyClass, InitPlanet, Initializer};
 use crate::loc::localisation::Localisation;
+
+pub(crate) use kept::kept_summary;
 
 /// The smallest and largest number a pick can give.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -433,8 +437,8 @@ pub fn star_pick_summary(
         return Err(GenerateError::NoLayoutFor(class.to_owned()));
     }
     let mut summary = merge(gd, &layouts, Drawn::One);
-    summary.star_classes = vec![named(gd, class)];
-    summary.star_description = description(gd, class);
+    summary.star_classes = vec![named(&gd.loc, class)];
+    summary.star_description = description(&gd.loc, class);
     let systems = session.graph().systems.values();
     summary.in_galaxy = Some(systems.filter(|s| s.star_class == class).count() as u32);
     Ok(summary)
@@ -555,6 +559,10 @@ enum Drawn {
 
 fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
     let reaches: Vec<Reach> = layouts.iter().map(|init| reach(gd, init)).collect();
+    merge_reaches(&gd.loc, &reaches, drawn)
+}
+
+fn merge_reaches(loc: &Localisation, reaches: &[Reach], drawn: Drawn) -> PickSummary {
     let spanned = |pick: fn(&Reach) -> Span| {
         let (fewest, most) = (
             reaches.iter().map(|r| pick(r).min),
@@ -573,7 +581,7 @@ fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
     };
     let features = |pick: fn(&Reach) -> &Vec<String>, name: &dyn Fn(&str) -> String| {
         let mut keys: Vec<String> = Vec::new();
-        for reach in &reaches {
+        for reach in reaches {
             for key in pick(reach) {
                 push(&mut keys, key);
             }
@@ -591,19 +599,19 @@ fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
         n if n == reaches.len() || drawn == Drawn::All => Presence::Every,
         _ => Presence::SomeLayouts,
     };
-    let loc = |key: &str| gd.loc.name_or_readable(key);
+    let text = |key: &str| loc.name_or_readable(key);
     let mut stars: Vec<String> = Vec::new();
-    for reach in &reaches {
+    for reach in reaches {
         for star in &reach.stars {
             push(&mut stars, star);
         }
     }
     let star_description = match stars.as_slice() {
-        [only] => description(gd, only),
+        [only] => description(loc, only),
         _ => None,
     };
     PickSummary {
-        star_classes: stars.iter().map(|key| named(gd, key)).collect(),
+        star_classes: stars.iter().map(|key| named(loc, key)).collect(),
         star_description,
         planets: spanned(|r| r.planets),
         max_moons: reaches.iter().map(|r| r.max_moons).max().unwrap_or(0),
@@ -614,9 +622,9 @@ fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
         }),
         belt_kinds: features(|r| &r.belt_kinds, &Localisation::readable),
         asteroids: spanned(|r| r.asteroids),
-        named_bodies: features(|r| &r.named, &loc),
-        notable_classes: features(|r| &r.notable, &loc),
-        modifiers: features(|r| &r.modifiers, &loc),
+        named_bodies: features(|r| &r.named, &text),
+        notable_classes: features(|r| &r.notable, &text),
+        modifiers: features(|r| &r.modifiers, &text),
         rings: presence(|r| r.rings),
         dlc: None,
         max_instances: None,
@@ -627,13 +635,13 @@ fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
     }
 }
 
-fn named(gd: &GameData, key: &str) -> Named {
+fn named(loc: &Localisation, key: &str) -> Named {
     Named {
         key: key.to_owned(),
-        name: gd.loc.name_or_readable(key),
+        name: loc.name_or_readable(key),
     }
 }
 
-fn description(gd: &GameData, star_class: &str) -> Option<String> {
-    gd.loc.description(&format!("{star_class}_desc"))
+fn description(loc: &Localisation, star_class: &str) -> Option<String> {
+    loc.description(&format!("{star_class}_desc"))
 }

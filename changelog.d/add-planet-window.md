@@ -5,7 +5,8 @@
   with a large picture of it and a small one of where it goes. Place adds the
   one in the picture.
 - Choose the size, ring, model and landscape of a planet as you add it, and
-  what it orbits.
+  what it orbits. The size can be larger or smaller than the game makes, and
+  the slider marks the game's own range.
 - Add asteroids to a system.
 - Add a planet from a system's page. Choose it, then click where it goes in the
   system view.
@@ -16,6 +17,9 @@
   last. The full list of classes is in the new window.
 - A new moon stands clear of its planet's other moons. Moons added one after
   another used to stand in a row.
+- A planet's page says what an orbit line is.
+- The Deposits section of a planet's page is now called Deposits and blockers,
+  as it lists both.
 
 ### Fixed
 

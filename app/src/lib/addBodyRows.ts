@@ -79,12 +79,26 @@ export function bodyRows(
   return [...(random ? [RANDOM_ROW] : []), ...found.map((pick) => pick.key)];
 }
 
+/** Whether a class is habitable, in words. */
+const habitableLine = ({ key }: BodyClassPick, classes: Classes) =>
+  t(
+    classes.get(key)?.habitable === true
+      ? "edits.add_body.is_habitable"
+      : "edits.add_body.not_habitable",
+  );
+
 /** What stands under a class's name: whether it is habitable, and the sizes it comes in. */
-export function classLine({ key, min_size: min, max_size: max }: BodyClassPick, classes: Classes) {
-  const habitable = classes.get(key)?.habitable === true;
+export function classLine(pick: BodyClassPick, classes: Classes) {
+  const { min_size: min, max_size: max } = pick;
   const size =
     min === max
       ? t("edits.add_body.one_size", { size: String(min) })
       : t("edits.add_body.sizes", { min: String(min), max: String(max) });
-  return `${t(habitable ? "edits.add_body.is_habitable" : "edits.add_body.not_habitable")} · ${size}`;
+  return `${habitableLine(pick, classes)} · ${size}`;
 }
+
+/** What is written of a body of `pick`'s class, with its size once it is rolled or chosen. */
+export const bodyLine = (pick: BodyClassPick, size: number | null, classes: Classes) =>
+  size === null
+    ? habitableLine(pick, classes)
+    : classLine({ ...pick, min_size: size, max_size: size }, classes);

@@ -31,13 +31,16 @@ import { mockedIpc } from "../../../test/ipc";
 import { stubPrefs } from "../../../test/prefs";
 import { until } from "../../../test/wait";
 import { BuilderDialog } from "../../browseDialog/BuilderDialog";
-import { SelectField } from "../../chrome/tools/SelectField";
+import { RadioButtons } from "../../chrome/tools/RadioButtons";
+import { PickerField } from "../../EditField";
 import { planetPictures } from "../builders/look";
 import { AddBodyWindow } from "./AddBodyWindow";
 
 const PLANET = 2;
 const window = () => useAddBodyStore.getState();
 const draw = () => drawnBy(() => renderToStaticMarkup(<AddBodyWindow />));
+const sizeButtons = () =>
+  drawnField(RadioButtons as never, "Size") as unknown as { onPick(way: string): void };
 const settled = () => until(() => expect(shownNow(window())).not.toBeNull());
 const rows = (html: string) => [...html.matchAll(/id="ab-row-([^"]+)"/g)].map((m) => m[1]);
 const groups = (html: string) =>
@@ -154,15 +157,28 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   await settled();
   const random = draw();
   expect(random).not.toContain('type="range"');
-  expect(random).not.toContain("Give it a ring");
+  expect(random).not.toContain(">Ring</span>");
   expect(random).not.toContain("Choose look…");
   expect(random).toContain("size 14");
 
   window().highlight("pc_desert");
   await settled();
   const html = draw();
-  expect(html).toContain('min="12" max="25"');
-  expect(html).toContain("Give it a ring");
+  expect(html).toContain("Habitable · size 14");
+  expect(html).not.toContain('type="range"');
+  expect(html).not.toContain("In the game");
+  sizeButtons().onPick("chosen");
+  await settled();
+  expect(window().shown?.ask.size).toBe(14);
+  const sized = draw();
+  expect(sized).toContain('min="1" max="50"');
+  expect(sized).toContain('style="--from:0.224');
+  expect(sized).toContain("In the game: 12 to 25");
+  sizeButtons().onPick("random");
+  await settled();
+  expect(window().shown?.ask.size).toBeNull();
+  expect(draw()).not.toContain('type="range"');
+  expect(html).toContain(">Ring</span>");
   expect(html).toContain("Choose look…");
   const view = useGameDataStore.getState().planetClasses.get("pc_desert");
   const [{ key }] = planetPictures({ id: 20, class: "pc_desert", entity: 1 }, view, {
@@ -174,36 +190,50 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   window().highlight("pc_asteroid");
   await settled();
   const asteroid = draw();
-  expect(asteroid).not.toContain('type="range"');
-  expect(asteroid).not.toContain("Give it a ring");
+  sizeButtons().onPick("chosen");
+  await settled();
+  expect(draw()).toContain("In the game: 5<");
+  expect(asteroid).not.toContain(">Ring</span>");
+});
+
+it("says what a planet goes round, with nothing to choose where no planet takes moons", async () => {
+  const [star] = orbitSystem({ id: 0 }).planets;
+  useDetailsStore.setState({
+    details: new Map([[0, systemDetails({ id: 0, planets: namedPlanets([star]) })]]),
+  });
+  window().openAt(0);
+  await settled();
+  const html = draw();
+  expect(html).not.toContain('aria-haspopup="listbox"');
+  expect(html).toContain("The star");
 });
 
 it("goes round the star or any planet that takes moons, with a moon's classes and title", async () => {
   window().openAt(0);
   await settled();
   draw();
-  const around = drawnField(SelectField as never, "Around") as unknown as {
-    choices: { value: string }[];
-    onChange(value: string): void;
+  const around = drawnField(PickerField as never, "Around") as unknown as {
+    items: { key: string }[];
+    onPick(key: string): void;
   };
-  expect(around.choices.map(({ value }) => value)).toEqual(["star", "2", "5"]);
-  around.onChange(String(PLANET));
+  expect(around.items.map(({ key }) => key)).toEqual(["star", "2", "5"]);
+  around.onPick(String(PLANET));
   await settled();
   const html = draw();
   expect(html).toContain('aria-label="Add a moon"');
   expect(rows(html)).toEqual(["random", "pc_barren"]);
   expect(html).toContain("Moon of P2");
   window().highlight("pc_barren");
-  expect(draw()).not.toContain("Give it a ring");
+  expect(draw()).not.toContain(">Ring</span>");
 });
 
 it("names the star a planet goes round where the system has several", async () => {
   const around = () =>
     (
-      drawnField(SelectField as never, "Around") as unknown as {
-        choices: { value: string; label?: string; text?: string }[];
+      drawnField(PickerField as never, "Around") as unknown as {
+        items: { key: string; label: string }[];
       }
-    ).choices[0];
+    ).items[0];
   const show = (...stars: PlanetSummary[]) => {
     const list = namedPlanets([...stars, ...orbitSystem({ id: 0 }).planets.slice(1)]);
     useDetailsStore.setState({
@@ -216,14 +246,14 @@ it("names the star a planet goes round where the system has several", async () =
   window().openAt(0, { at: { radius: 148, angle: 0 } });
   await settled();
   expect(show(star)).toContain("Orbit 148 around Sol");
-  expect(around()).toEqual({ value: "star", label: "entity.orbit.the_star" });
+  expect(around()).toEqual({ key: "star", label: "The star" });
   expect(show(star, second)).toContain("Orbit 148 around P1");
-  expect(around()).toEqual({ value: "star", text: "P1" });
+  expect(around()).toEqual({ key: "star", label: "P1" });
   // With every star off the centre, what it goes round is the system itself.
   expect(show(saveBody(1, "pc_g_star", [0, -90], 90, 30), second)).toContain(
     "Orbit 148 around Sol",
   );
-  expect(around()).toEqual({ value: "star", text: "Sol" });
+  expect(around()).toEqual({ key: "star", label: "Sol" });
 });
 
 it("chooses a look on a second page, which Back leaves unchanged and Confirm look keeps", async () => {
@@ -238,7 +268,7 @@ it("chooses a look on a second page, which Back leaves unchanged and Confirm loo
   expect(page).toContain("<h2>Model · Random</h2>");
   expect(page).not.toContain("Default");
   expect(page).not.toContain("Black Hole");
-  expect(page).not.toContain(">Ring<");
+  expect(page).not.toContain("Ring</label>");
 
   const pick = () => {
     const tile = lastDrawn(

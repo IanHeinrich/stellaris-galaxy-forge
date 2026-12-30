@@ -139,7 +139,7 @@ it("rolls a choice only once it has rested, and drops the answer to one before i
   expect(window().shown?.ask.size).toBe(11);
 });
 
-it("takes a size to the nearest the class comes in, and keeps the one asked for", async () => {
+it("takes a size asked for in another class to the nearest the game gives this one", async () => {
   window().openAt(0);
   window().highlight("pc_desert");
   window().setSize(25);
@@ -149,6 +149,23 @@ it("takes a size to the nearest the class comes in, and keeps the one asked for"
   window().highlight("pc_desert");
   await rest();
   expect(lastAsk()?.size).toBe(25);
+});
+
+it("takes any size from 1 up for the class it is asked for", async () => {
+  window().openAt(0);
+  window().highlight("pc_desert");
+  for (const [asked, size] of [
+    [60, 60],
+    [3, 3],
+    [0, 1],
+  ]) {
+    window().setSize(asked);
+    await rest();
+    expect(lastAsk()?.size).toBe(size);
+  }
+  window().setSize(null);
+  await rest();
+  expect(lastAsk()?.size).toBeNull();
 });
 
 it("drops the look with the class, and what Back leaves", async () => {

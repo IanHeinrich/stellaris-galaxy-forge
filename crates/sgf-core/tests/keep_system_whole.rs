@@ -210,7 +210,7 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
             format: FORMAT,
             app: String::new(),
             game: String::new(),
-            saved: String::new(),
+            saved: "2026-12-27".to_owned(),
             mods: BTreeMap::new(),
             system: kept.system.clone(),
         };

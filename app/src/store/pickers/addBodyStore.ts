@@ -59,8 +59,11 @@ export interface AddBodyState {
   highlighted: string;
   /** The classes last added, the newest first; remembered. */
   recent: string[];
-  /** The size asked for, taken to the nearest its class comes in; null for a random one. */
-  size: number | null;
+  /**
+   * The size asked for and the class it was asked for: that class takes it whatever it is, another
+   * the nearest the game gives it. Null for a random one.
+   */
+  size: { value: number; class: string } | null;
   /** Whether it has a ring; null for the class's chance of one. */
   ring: boolean | null;
   look: ChosenLook;
@@ -89,7 +92,8 @@ export interface AddBodyState {
   highlight(key: string | null): void;
   /** Puts it round the planet `around`, or the star for null. */
   setAround(around: number | null): void;
-  setSize(size: number): void;
+  /** Asks for `size` in the class highlighted, or for a random one again. */
+  setSize(size: number | null): void;
   setRing(ring: boolean): void;
   openLook(): void;
   setDraft(part: Partial<ChosenLook>): void;
@@ -132,9 +136,11 @@ const CLOSED = {
 
 const detailsOf = (system: number) => useDetailsStore.getState().details.get(system);
 
-/** `size` as near as `pick` comes to it. */
-export function sizeWithin({ min_size, max_size }: BodyClassPick, size: number): number {
-  return Math.min(Math.max(Math.round(size), min_size), max_size);
+/** The size `size` asks for in a body of `pick`'s class. */
+export function sizeOf(pick: BodyClassPick, size: AddBodyState["size"]): number | null {
+  if (size === null) return null;
+  const { min_size: min, max_size: max, key } = pick;
+  return size.class === key ? size.value : Math.min(Math.max(size.value, min), max);
 }
 
 /** The list of classes a body round `around`, or round the star for null, can be. */
@@ -171,7 +177,7 @@ function askOf(state: AddBodyState): BodyAsk | null {
     system,
     parent: around,
     class: random ? null : highlighted,
-    size: size === null || pick === undefined ? null : sizeWithin(pick, size),
+    size: pick === undefined ? null : sizeOf(pick, size),
     radius: at.radius,
     angle: at.angle,
     seed,
@@ -332,7 +338,12 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
       });
     },
 
-    setSize: (size) => rest({ size }),
+    setSize(size) {
+      const { highlighted } = get();
+      rest({
+        size: size === null ? null : { value: Math.max(1, Math.round(size)), class: highlighted },
+      });
+    },
     setRing: (ring) => rest({ ring }),
 
     openLook: () => set({ draft: get().look }),

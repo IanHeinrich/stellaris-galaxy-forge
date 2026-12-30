@@ -115,7 +115,7 @@ describe("a scenario body's page", () => {
     expect(head).toContain(">colonised</span>");
     expect(head).toContain(">capital</span>");
     expect(head).not.toContain("pre-FTL");
-    expect(html).toContain("Deposits · 2");
+    expect(html).toContain("Deposits and blockers · 2");
     expect(html).toContain('<span class="l1 mono">d_mineral_fields</span>');
     expect(html).not.toContain("row-remove");
     expect(html).not.toContain("+ Add deposit or blocker…");

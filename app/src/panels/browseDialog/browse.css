@@ -193,8 +193,10 @@
   text-transform: uppercase;
 }
 
+/* On Linux a scrolling list is a layer of its own, where star art blends only with what the row paints. */
 .browse-row {
   cursor: pointer;
+  background: var(--bg-panel);
 }
 
 .browse-row:hover {

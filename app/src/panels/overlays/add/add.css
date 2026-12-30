@@ -48,11 +48,19 @@
   flex: none;
 }
 
+.ab-detail > .edit-block {
+  margin: 10px 0 0;
+}
+
+.ab-detail .edit-grid {
+  gap: 8px 10px;
+}
+
 .ab-picture {
+  position: relative;
+  padding: 0 12px;
   flex: 1 1 0;
   min-height: 110px;
-  max-height: 340px;
-  margin-bottom: 8px;
   overflow: hidden;
   background: var(--star-ground);
   border-radius: 4px;
@@ -71,54 +79,120 @@
   border: none;
 }
 
-.ab-fields {
-  gap: 6px;
+.ab-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 12px 8px;
+  background: linear-gradient(transparent, var(--star-ground));
 }
 
-.ab-fields > .browse-fact {
-  align-items: baseline;
+/* Every field fills its column, so they all end at the same edge. */
+.ab-detail .edit-cell > *,
+.ab-look {
+  width: 100%;
 }
 
-.ab-fields > .tool-option {
+/* The slider and its number, starting where the fields do. */
+.ab-size {
+  grid-column: 2;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
-  gap: 8px;
-  font-size: inherit;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+/* The sizes the game gives are coloured on the track, between the thumb's middle at each end. */
+.ab-size > input[type="range"] {
+  --thumb: 16px;
+  --reach: calc(100% - var(--thumb));
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--thumb);
+  margin: 0;
+  background: none;
+}
+
+.ab-size > input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--border) calc(var(--thumb) / 2 + var(--reach) * var(--from) - 2px),
+    var(--accent) 0 calc(var(--thumb) / 2 + var(--reach) * var(--to) + 2px),
+    var(--border) 0
+  );
+}
+
+.ab-size > input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+/* What the colour on the slider is. */
+.ab-usual {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-hint);
   color: var(--fg-muted);
 }
 
-.ab-fields > .tool-option > input[type="range"] {
-  width: 100%;
-  min-width: 0;
+.ab-usual::before {
+  content: "";
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
 }
 
 .ab-look {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
+  text-align: left;
+}
+
+.ab-look-said {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.ab-landscape {
+  flex: none;
+  width: 36px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.ab-landscape img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .ab-where {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: 12px;
+}
+
+.ab-around {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .ab-map {
   display: block;
-  width: 150px;
-  height: 132px;
+  width: 110px;
+  height: 97px;
   background: var(--star-ground);
   border-radius: 4px;
-}
-
-.ab-map.ab-later {
-  display: grid;
-  place-content: center;
-  background: none;
-  text-align: center;
-  overflow-wrap: anywhere;
 }

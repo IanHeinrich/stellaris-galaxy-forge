@@ -1,0 +1,90 @@
+---
+title: My systems
+description: Save a system you built to a list in the app, add it to your other saves, and share it as a file.
+aliases: [saved systems, save a system, copy a system, custom system, story system, system template, export a system, import a system, share a system, missing mod]
+---
+# My systems <Badge type="tip" text="Save" />
+
+Save a system you built, then add it to any other save. My systems is a
+list stored on your PC. It works with saves from Stellaris 4.0 or
+later.
+
+## Save a system to your list
+
+1. Right-click the system on the map and select "Save to My systems…". The
+   button is also on the system's page in the Inspector. Any system works,
+   including the ones the game made.
+2. Change the name if you like.
+3. Click Save.
+
+The system is saved as it is in the app now, with the edits you haven't
+saved yet. Your open save doesn't change.
+
+A saved system has its stars, planets, moons, asteroids and belts, with
+their names, looks, deposits, planetary features and modifiers.
+
+These stay behind:
+
+- colonies, and the empire it belonged to
+- starbases, stations and fleets
+- megastructures, habitats and ring worlds, with what they did to the
+  planets
+- anomalies and archaeological sites
+- the flags of its planets and stars
+
+The dialog lists what this system leaves behind.
+
+To save a system again after changing it, use the same name. Click Replace
+to update the one in your list, or "Keep both" to save this one under the
+next number.
+
+## Add a saved system to another save
+
+1. Right-click empty space on the map and select "Add system here", then
+   "My systems…". The [Add a system window](add-systems.md#preview-a-new-system)
+   opens at your list.
+2. Click a system to see it, and where it goes on the galaxy map.
+3. Press Place or <kbd>Enter</kbd>.
+
+![The Add a system window at My systems, with five saved systems and the picture, planets and place on the map of the highlighted one](../images/edit/my-systems.png)
+
+The planets get new numbers in order, so a gap left by a deleted planet
+closes. Asteroids take new names. No empire owns it. With symmetry on,
+the system is still added only once.
+
+## Rename or delete a saved system
+
+Click the system in the "Add a system" window. Rename, Export… and Delete
+are under its facts. Deleting one can't be undone, but the systems you
+already added from it stay in their saves.
+
+## Share a system as a file
+
+Export… writes the system to a file you can send to another player.
+
+To add a file you were sent, open My systems in the "Add a system" window
+and click Import…. You can pick several files at once. When you already
+have a system with that name, the new one gets the next number.
+
+## A system that needs a mod
+
+A saved system can have planets, stars, deposits or modifiers from a mod.
+When that mod isn't on, the row is marked "Missing mod", and the pane says
+what is missing. You can still add the system. In Stellaris 4.6.2:
+
+- A planet or star of a type the game doesn't have can't be seen.
+- A deposit, modifier or planetary feature it doesn't have is removed.
+- An asteroid belt of a type it doesn't have looks like a rocky belt.
+
+Turn the mod on before you add the system to get all of it.
+
+## Where the list is stored
+
+Your systems are files in the app's data folder:
+
+- Windows: `%APPDATA%\io.github.ianheinrich.galaxyforge\my-systems`
+- macOS: `~/Library/Application Support/io.github.ianheinrich.galaxyforge/my-systems`
+- Linux: `~/.local/share/io.github.ianheinrich.galaxyforge/my-systems`
+
+An app update leaves them alone. The Windows uninstaller deletes them only if
+you tick "Delete the application data", so export the ones you need first.

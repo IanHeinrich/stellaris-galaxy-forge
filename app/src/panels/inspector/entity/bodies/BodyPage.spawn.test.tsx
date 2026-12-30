@@ -168,7 +168,7 @@ describe("a scenario body's page", () => {
     expect(row(html, "Ring")).toContain("No");
     expect(row(html, "Model")).toContain("Continental Planet Earth");
     expect(hintOf("Model")).toBe('<span class="mono">continental_planet_earth_entity</span>');
-    expect(html).toContain("Deposits · 1");
+    expect(html).toContain("Deposits and blockers · 1");
     expect(html).toContain("d_engineering_10");
     expect(html).toContain(
       "Only these. The initializer clears the deposits the game rolls, then adds these.",
@@ -239,7 +239,7 @@ describe("a scenario body's page", () => {
       '<span class="ins-set-by">Size: from <span class="mono">@gatria_size</span></span>',
     );
     expect(html).not.toContain('<span class="k">Deposits</span>');
-    expect(html).not.toContain('class="ins-sec-title">Deposits');
+    expect(html).not.toContain('class="ins-sec-title">Deposits and blockers');
   });
 
   it("gives an unknown class its reason, and an anomaly the initializer places with no remove button", async () => {
