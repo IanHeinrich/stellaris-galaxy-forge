@@ -181,6 +181,7 @@
   "entity.orbit.angle_hint": "Where it stands on its orbit, in degrees",
   "entity.orbit.measured_from": "Measured from {name}",
   "entity.orbit_line.title": "Orbit line",
+  "entity.orbit_line.what": "The faint circle along an orbit in the system view. Most planets and moons have one.",
   "entity.orbit_line.own_line": "Own line",
   "entity.orbit_line.has_one": "Its class has one",
   "entity.orbit_line.has_none": "Its class has none",

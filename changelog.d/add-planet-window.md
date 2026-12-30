@@ -17,6 +17,7 @@
   last. The full list of classes is in the new window.
 - A new moon stands clear of its planet's other moons. Moons added one after
   another used to stand in a row.
+- A planet's page says what an orbit line is.
 
 ### Fixed
 

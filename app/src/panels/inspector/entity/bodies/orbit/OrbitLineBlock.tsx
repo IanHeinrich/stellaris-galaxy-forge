@@ -8,6 +8,7 @@ export function OrbitLineBlock({ body, edits }: { body: PlanetSummary; edits: Pl
   const t = useT();
   return (
     <EditBlock title={t("entity.orbit_line.title")}>
+      <EditNote>{t("entity.orbit_line.what")}</EditNote>
       <EditRow label={t("entity.orbit_line.own_line")}>
         {body.own_line ? t("entity.orbit_line.has_one") : t("entity.orbit_line.has_none")}
       </EditRow>
