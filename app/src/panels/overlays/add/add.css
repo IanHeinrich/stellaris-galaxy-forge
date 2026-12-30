@@ -72,11 +72,11 @@
 }
 
 .ab-fields {
-  gap: 6px;
+  gap: 8px;
 }
 
 .ab-fields > .browse-fact {
-  align-items: baseline;
+  align-items: center;
 }
 
 .ab-fields > .tool-option {
@@ -92,14 +92,20 @@
   min-width: 0;
 }
 
-/* Says what the colour on the slider above is, beginning where the slider does. */
+/* What the colour on the slider above is, beginning where the slider does, and Random. */
+.ab-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: -2px;
+  padding-left: 104px;
+}
+
 .ab-usual {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: -4px;
-  padding-left: 104px;
-  font-size: var(--text-hint);
   color: var(--fg-muted);
 }
 
@@ -111,23 +117,47 @@
   background: var(--accent);
 }
 
-.ab-fields > .check-row {
-  margin-top: 0;
+.ab-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
 }
 
-.ab-look {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
+.ab-tick {
+  justify-self: start;
+}
+
+.ab-fields > .browse-fact:has(.ab-look) {
+  align-items: baseline;
+}
+
+.ab-look > .look-landscape {
+  width: 120px;
+  min-height: 0;
 }
 
 .ab-where {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 12px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ab-around {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--text-note);
+}
+
+.ab-around > .k {
+  color: var(--fg-muted);
 }
 
 .ab-map {

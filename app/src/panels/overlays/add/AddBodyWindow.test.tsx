@@ -151,7 +151,7 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   await settled();
   const random = draw();
   expect(random).not.toContain('type="range"');
-  expect(random).not.toContain("Give it a ring");
+  expect(random).not.toContain(">Ring</span>");
   expect(random).not.toContain("Choose look…");
   expect(random).toContain("size 14");
 
@@ -161,14 +161,14 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   expect(html).toContain('min="1" max="50"');
   expect(html).toContain('class="usual-slider" style="--from:0.224');
   expect(html).toContain("In the game: 12 to 25");
-  const randomSize = /<input type="checkbox"( checked="")?\/>Random size/;
+  const randomSize = /<input type="checkbox"( checked="")?\/>Random</;
   expect(html.match(randomSize)?.[1]).toBeDefined();
   window().setSize(30);
   await settled();
   const sized = draw();
   expect(sized.match(randomSize)).not.toBeNull();
   expect(sized.match(randomSize)?.[1]).toBeUndefined();
-  expect(html).toContain("Give it a ring");
+  expect(html).toContain(">Ring</span>");
   expect(html).toContain("Choose look…");
   const view = useGameDataStore.getState().planetClasses.get("pc_desert");
   const [{ key }] = planetPictures({ id: 20, class: "pc_desert", entity: 1 }, view, {
@@ -182,8 +182,8 @@ it("offers a size, ring and look for a class, and none of them for a random plan
   const asteroid = draw();
   expect(asteroid).toContain('min="1" max="10"');
   expect(asteroid).toContain("In the game: 5<");
-  expect(asteroid).toContain("Random size");
-  expect(asteroid).not.toContain("Give it a ring");
+  expect(asteroid).toContain("/>Random<");
+  expect(asteroid).not.toContain(">Ring</span>");
 });
 
 it("goes round the star or any planet that takes moons, with a moon's classes and title", async () => {
@@ -202,7 +202,7 @@ it("goes round the star or any planet that takes moons, with a moon's classes an
   expect(rows(html)).toEqual(["random", "pc_barren"]);
   expect(html).toContain("Moon of P2");
   window().highlight("pc_barren");
-  expect(draw()).not.toContain("Give it a ring");
+  expect(draw()).not.toContain(">Ring</span>");
 });
 
 it("names the star a planet goes round where the system has several", async () => {
@@ -245,7 +245,7 @@ it("chooses a look on a second page, which Back leaves unchanged and Confirm loo
   expect(page).toContain("This only changes how it looks.");
   expect(page).toContain("<h2>Model · Random</h2>");
   expect(page).not.toContain("Default");
-  expect(page).not.toContain(">Ring<");
+  expect(page).not.toContain("Ring</label>");
 
   const pick = () => {
     const tile = lastDrawn(

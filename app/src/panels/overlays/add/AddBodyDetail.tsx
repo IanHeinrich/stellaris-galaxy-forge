@@ -1,7 +1,7 @@
 import type { BodyClassPick } from "../../../generated/BodyClassPick";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { moonHosts, RANDOM_BODY_LABEL } from "../../../lib/addBody";
-import { classLine } from "../../../lib/addBodyRows";
+import { habitableLine } from "../../../lib/addBodyRows";
 import { bodyClassName } from "../../../lib/details/labels";
 import { landscapeRow } from "../../../lib/details/planetLandscape";
 import { modelLabel } from "../../../lib/details/planetModel";
@@ -24,6 +24,7 @@ import {
 import { SliderOption } from "../../chrome/toolFields";
 import { SelectField } from "../../chrome/tools/SelectField";
 import { BrowseFact } from "../../specialPicker/PickNotes";
+import { ToggleField } from "../../EditField";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { landscapePicture, planetPictures } from "../builders/look";
 import { Picture } from "../builders/Picture";
@@ -57,7 +58,8 @@ function AroundField({ system, around }: { system: number; around: number | null
       : { value: STAR, text: centre };
   const hosts = moonHosts(planets ?? [], { planetClasses, starClasses });
   return (
-    <BrowseFact label={t("edits.add_body.around")}>
+    <div className="ab-around">
+      <span className="k">{t("edits.add_body.around")}</span>
       <SelectField
         label={t("edits.add_body.around")}
         value={around === null ? STAR : String(around)}
@@ -67,7 +69,7 @@ function AroundField({ system, around }: { system: number; around: number | null
         ]}
         onChange={(value) => setAround(value === STAR ? null : Number(value))}
       />
-    </BrowseFact>
+    </div>
   );
 }
 
@@ -92,19 +94,19 @@ function SizeField({ pick, rolled }: { pick: BodyClassPick; rolled: number | nul
         field={t(SIZE_LABEL)}
         onChange={setSize}
       />
-      <span className="ab-usual">
-        {min === max
-          ? t("edits.add_body.size_in_game", { size: min })
-          : t("edits.add_body.sizes_in_game", { min, max })}
-      </span>
-      <label className="check-row">
-        <input
-          type="checkbox"
+      <div className="ab-under">
+        <span className="ab-usual">
+          {min === max
+            ? t("edits.add_body.size_in_game", { size: min })
+            : t("edits.add_body.sizes_in_game", { min, max })}
+        </span>
+        <ToggleField
+          label={t(RANDOM_BODY_LABEL)}
+          title={t("edits.add_body.random_size_hint")}
           checked={size === null}
-          onChange={(e) => setSize(e.currentTarget.checked ? null : (rolled ?? min))}
+          onChange={(random) => setSize(random ? null : (rolled ?? min))}
         />
-        {t("edits.add_body.random_size")}
-      </label>
+      </div>
     </>
   );
 }
@@ -138,6 +140,9 @@ function LookRow({ planetClass }: { planetClass: string }) {
         <button type="button" aria-haspopup="dialog" onClick={openLook}>
           {t("edits.add_body.choose_look")}
         </button>
+        {look.landscape !== null && (
+          <ChosenLandscape planetClass={planetClass} landscape={look.landscape} />
+        )}
       </span>
     </BrowseFact>
   );
@@ -169,7 +174,7 @@ function BodyPicture({ planet }: { planet: PlanetSummary | undefined }) {
   );
 }
 
-/** The landscape chosen for it, beside where it goes. */
+/** The landscape chosen for it. */
 function ChosenLandscape({ planetClass, landscape }: { planetClass: string; landscape: string }) {
   const t = useT();
   const find = valueOf(useShownRegistry("planetLandscapes", true));
@@ -186,7 +191,8 @@ function ChosenLandscape({ planetClass, landscape }: { planetClass: string; land
 
 /**
  * The highlighted class, or a random one for null, as the body would be placed: a large picture,
- * what can be chosen of it, and where it goes in the system, or that a click will say.
+ * what can be chosen of it, and then where it goes in the system with what it goes round, or that a
+ * click will say.
  */
 export function AddBodyDetail({
   system,
@@ -204,7 +210,6 @@ export function AddBodyDetail({
   const later = useAddBodyStore(placedLater);
   const ring = useAddBodyStore((s) => s.ring);
   const setRing = useAddBodyStore((s) => s.setRing);
-  const landscape = useAddBodyStore((s) => s.look.landscape);
   const classes = useGameDataStore((s) => s.planetClasses);
   const names = useGameDataStore((s) => s.names);
   // The last picture stays while the next is made, but its size and ring are not the next one's.
@@ -216,11 +221,10 @@ export function AddBodyDetail({
       <BodyPicture planet={planet} />
       <div className="browse-detail-name">{name}</div>
       <div className="muted">
-        {pick === null ? t("edits.add_body.as_the_game_picks") : classLine(pick, classes)}
+        {pick === null ? t("edits.add_body.as_the_game_picks") : habitableLine(pick, classes)}
       </div>
       {refused !== null && <div className="pick-note warn">{refused}</div>}
       <div className="browse-facts ab-fields">
-        <AroundField system={system} around={around} />
         {pick === null ? (
           own !== undefined && (
             <BrowseFact label={t("edits.add_body.this_one")}>
@@ -237,13 +241,15 @@ export function AddBodyDetail({
           <>
             <SizeField pick={pick} rolled={own?.size ?? null} />
             {takesRing(pick.key, around) && (
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={ring ?? own?.ring === true}
-                  onChange={(e) => setRing(e.currentTarget.checked)}
-                />
-                {t("edits.add_body.give_ring")}
+              <label className="browse-fact" title={t("entity.body_page.ring_hint")}>
+                <span className="k">{t("entity.common.ring")}</span>
+                <span className="edit-field edit-toggle ab-tick">
+                  <input
+                    type="checkbox"
+                    checked={ring ?? own?.ring === true}
+                    onChange={(e) => setRing(e.currentTarget.checked)}
+                  />
+                </span>
               </label>
             )}
             <LookRow planetClass={pick.key} />
@@ -261,9 +267,7 @@ export function AddBodyDetail({
             label={t("edits.add_body.where")}
           />
         )}
-        {pick !== null && landscape !== null && (
-          <ChosenLandscape planetClass={pick.key} landscape={landscape} />
-        )}
+        <AroundField system={system} around={around} />
       </div>
     </div>
   );
