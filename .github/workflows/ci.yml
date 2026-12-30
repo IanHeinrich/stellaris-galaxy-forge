@@ -168,11 +168,14 @@ jobs:
       - name: Unit tests
         if: matrix.shard == 0
         run: cargo test --workspace --lib --bins
-      - name: Integration and doc tests outside sgf-core
+      # One command a step: PowerShell, the default on Windows, gives a step the result of its last
+      # command alone, so a failed test before it would not fail the job.
+      - name: Integration tests outside sgf-core
         if: matrix.shard == 0
-        run: |
-          cargo test --workspace --exclude sgf-core --test integration
-          cargo test --workspace --doc
+        run: cargo test --workspace --exclude sgf-core --test integration
+      - name: Doc tests
+        if: matrix.shard == 0
+        run: cargo test --workspace --doc
       # A release branch cut from an older tag takes main's workflows and may lack this binary.
       - name: sgf-core sample counts
         if: ${{ matrix.shard == 0 && hashFiles('crates/sgf-core/tests/sample_counts/**') != '' }}
