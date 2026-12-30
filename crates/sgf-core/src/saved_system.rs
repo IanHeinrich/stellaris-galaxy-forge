@@ -3,9 +3,16 @@
 //!
 //! [`keep_system`]: crate::session::SaveQueries::keep_system
 
+pub mod library;
+mod naming;
+
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{self, Read};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
+use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
 use crate::format::save::read::planet_entry::is_habitat_class;
@@ -14,7 +21,7 @@ use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{BeltSpec, BodySpec, PrimaryName, SystemSpec};
 use crate::message::Message;
 use crate::ops::rules::check_name;
-use crate::ops::{BodyName, OpError};
+use crate::ops::{BodyName, GivenName, OpError};
 
 /// The [`SavedSystem::format`] this version writes. A file with a field its reader does not know
 /// is refused, so any new field, in [`KeptSystem`] or a type it holds, raises this. Every older
@@ -24,6 +31,9 @@ pub const FORMAT: u32 = 1;
 /// The most bytes a saved system's file may have.
 pub const MAX_BYTES: usize = 1024 * 1024;
 
+/// What the key of an asteroid's planet class starts with, to tell one the install lacks.
+pub const ASTEROID_CLASS_PREFIX: &str = "pc_asteroid";
+
 /// The most a [`KeptSystem`] holds, so that a small file can't make a huge save. Modded systems
 /// hold a few dozen of each.
 pub(crate) const MAX_BODIES: usize = 1_000;
@@ -32,8 +42,27 @@ pub(crate) const MAX_BELTS: usize = 100;
 pub(crate) const MAX_DEPOSITS: usize = 100;
 /// Of one body.
 pub(crate) const MAX_MODIFIERS: usize = 100;
+/// Each body's class, the star class and the layout.
+const MAX_MODS: usize = MAX_BODIES + 2;
 /// In characters.
 const MAX_NAME: usize = 256;
+
+/// Whether `text` is no longer than a name, on one line.
+fn is_plain(text: &str) -> bool {
+    text.chars().count() <= MAX_NAME && !text.contains(char::is_control)
+}
+
+/// Whether `text` is a day as [`today`] writes it.
+fn is_day(text: &str) -> bool {
+    let mut parts = text.splitn(3, '-');
+    let mut number = || parts.next()?.parse::<u16>().ok();
+    let mut day = || {
+        let (year, month, day) = (number()?, number()?, number()?);
+        let month = Month::try_from(u8::try_from(month).ok()?).ok()?;
+        Date::from_calendar_date(year.into(), month, u8::try_from(day).ok()?).ok()
+    };
+    day().is_some_and(|day| day.to_string() == text)
+}
 
 /// Refuse a name no saved system holds.
 pub(crate) fn check_kept_name(name: &str) -> Result<(), OpError> {
@@ -66,6 +95,18 @@ pub struct KeptSystem {
 }
 
 impl KeptSystem {
+    /// Name the system `name` as typed, and its star too when the star has the system's name as
+    /// its own.
+    pub fn rename(&mut self, name: String) {
+        let name = BodyName::Typed(name);
+        if let PrimaryName::Named(GivenName { name: star, .. }) = &mut self.star_name
+            && star.text() == self.name.text()
+        {
+            *star = name.clone();
+        }
+        self.name = name;
+    }
+
     /// The spec that adds the system at `at`. `capped` says whether the layout has
     /// `max_instances` in the install, as [`SystemSpec::capped`] does.
     pub fn into_spec(self, (x, y): (f64, f64), capped: bool) -> SystemSpec {
@@ -207,8 +248,10 @@ pub struct SavedSystem {
 }
 
 /// Why a file can't be opened as a saved system.
-#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum SavedSystemError {
+    /// The system could not read it, for this reason.
+    Unreadable(String),
     TooLarge,
     NotASystem,
     /// Its format is above [`FORMAT`].
@@ -218,28 +261,79 @@ pub enum SavedSystemError {
 }
 
 impl SavedSystemError {
-    /// The refusal as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        match self {
+    /// The refusal of the file `file`, a name or a path, as the player reads it.
+    pub fn message(&self, file: &str) -> Message {
+        let message = match self {
+            Self::Unreadable(detail) => {
+                Message::new("errors.saved_system.unreadable").arg("detail", detail)
+            }
             Self::TooLarge => Message::new("errors.saved_system.too_large"),
             Self::NotASystem => Message::new("errors.saved_system.not_a_system"),
             Self::Newer => Message::new("errors.saved_system.newer"),
             Self::Contents(reason) => {
-                Message::new("errors.saved_system.contents").arg("reason", reason.clone())
+                Message::new("errors.saved_system.contents").arg("reason", reason)
             }
-        }
+        };
+        message.arg("file", file)
     }
 }
 
-impl std::fmt::Display for SavedSystemError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
+/// Today where the player is, as [`SavedSystem::saved`] holds it.
+pub fn today() -> String {
+    let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
+    now.date().to_string()
 }
 
 impl SavedSystem {
+    /// `system`, of a save the game version `game` wrote, saved on the day `saved`. What of
+    /// `game` and `mods` a file may not hold is left out.
+    pub fn new(
+        system: KeptSystem,
+        game: &str,
+        saved: String,
+        mods: BTreeMap<String, String>,
+    ) -> Self {
+        let plain = |text: &str| -> String {
+            let shown = text.chars().filter(|c| !c.is_control());
+            shown.take(MAX_NAME).collect()
+        };
+        let mods = mods.into_iter().filter(|(key, _)| is_plain(key));
+        Self {
+            format: FORMAT,
+            app: crate::VERSION.to_owned(),
+            game: plain(game),
+            saved,
+            mods: mods.map(|(key, name)| (key, plain(&name))).collect(),
+            system,
+        }
+    }
+
+    /// Whether what the file says beside the system is what the app writes there.
+    fn is_labelled(&self) -> bool {
+        let mut mods = self.mods.iter();
+        is_day(&self.saved)
+            && is_plain(&self.app)
+            && is_plain(&self.game)
+            && mods.len() <= MAX_MODS
+            && mods.all(|(key, name)| is_plain(key) && is_plain(name))
+    }
+
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("every key is text")
+    }
+
+    /// The system in the file at `path`, of which no more is read than shows it to be too large.
+    pub fn read(path: &Path) -> Result<Self, SavedSystemError> {
+        let unreadable = |e: io::Error| SavedSystemError::Unreadable(e.to_string());
+        let file = File::open(path).map_err(unreadable)?;
+        if file.metadata().map_err(unreadable)?.len() > MAX_BYTES as u64 {
+            return Err(SavedSystemError::TooLarge);
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(unreadable)?;
+        Self::from_json(&bytes)
     }
 
     /// The system in the file `bytes`, refused when the add would refuse it anywhere.
@@ -262,6 +356,9 @@ impl SavedSystem {
             return Err(SavedSystemError::Newer);
         }
         let saved: Self = serde_json::from_slice(bytes).map_err(not_a_system)?;
+        if !saved.is_labelled() {
+            return Err(SavedSystemError::NotASystem);
+        }
         (saved.system.check()).map_err(|e| SavedSystemError::Contents(e.message()))?;
         Ok(saved)
     }

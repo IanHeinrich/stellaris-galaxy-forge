@@ -305,11 +305,14 @@ button.ins-reroll {
 .ins-added-actions > button {
   flex: none;
   max-width: 100%;
-}
-
-button.ins-danger {
+  align-self: center;
   padding: 1px 8px;
   font-size: var(--text-control);
+}
+
+.ins-save-system {
+  align-self: flex-start;
+  white-space: nowrap;
 }
 
 button.ins-danger:hover:not(:disabled) {

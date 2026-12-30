@@ -111,6 +111,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Select and move systems', link: '/edit/select-and-move' },
       { text: 'Hyperlanes', link: '/edit/hyperlanes' },
       { text: 'Add and delete systems', link: '/edit/add-systems' },
+      { text: 'My systems', link: '/edit/my-systems' },
       { text: 'Brushes and symmetry', link: '/edit/brushes' },
       { text: 'Draw shapes of systems', link: '/edit/shapes' },
       { text: 'System heights', link: '/edit/heights' },

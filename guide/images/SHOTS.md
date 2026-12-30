@@ -22,8 +22,8 @@ pages don't need editing.
   `system/system-view.png`, `system/megastructures.png`, the three
   `edit/shape-*.png` shots, the Paint and Connect brush options,
   `edit/add-system-menu.png`, `edit/star-builder.png` and `edit/special-picker.png` were taken
-  that way, on Stellaris 4.5.2 game data. `start/window.png`, `edit/system-inspector.png` and
-  `edit/territory-marks.png` were too, on 4.6.2 game data.
+  that way, on Stellaris 4.5.2 game data. `start/window.png`, `edit/system-inspector.png`,
+  `edit/territory-marks.png` and `edit/my-systems.png` were too, on 4.6.2 game data.
   `safety/backups.png` and `start/file-menu.png` were too, and show nothing from the game data.
 - The dock is 340 pixels wide. Drag its left edge to set it.
 - Saved as PNG at 1x, cropped to the part of the window the page talks
@@ -75,6 +75,7 @@ The Issues, Changes and added-system shots show those edits.
 | `edit/add-system-menu.png` | `edit/add-systems.md` | Add system here with Random system, the common stars, More systems…, Special systems… and Build a multi-star system… | Right-click empty space and hover Add system here. |
 | `edit/star-builder.png` | `edit/add-systems.md` | The multi-star system builder | Right-click empty space, select Add system here, then Build a multi-star system…. Pick 3 stars, Two distant companions and B, K and B stars, with Join to nearby systems ticked. |
 | `edit/special-picker.png` | `edit/add-systems.md` | The Add a system window at the special systems: the groups with the build button under them, rows with their stars and tags, and Seddom's picture, facts, small map and options | On the 4.5 day-one sample, right-click an empty spot just outside the galaxy's west edge, hover Add system here and select Special systems…. Click Seddom, which shows both options, and tick Join to nearby systems. Crop to the window. |
+| `edit/my-systems.png` | `edit/my-systems.md` | The Add a system window at My systems, with five saved systems | On the 4.5 day-one sample, save five systems of different stars under names of your own. Right-click empty space, hover Add system here and select My systems…. Click one and tick Join to nearby systems. Crop to the window. |
 | `edit/added-system-inspector.png` | `edit/add-systems.md` | An added system's page | Select Alphecca #601 after adding it. |
 | `edit/connect-brush-options.png` | `edit/brushes.md` | The Connect lanes brush and its options | Press C with the Size at 40 and hover the tool so its tooltip shows. |
 | `edit/paint-brush-options.png` | `edit/brushes.md` | The Paint brush options | In the Paint a Galaxy scenario, press B with Size 400 and Lanes on New and nearby. Crop the option bar. |

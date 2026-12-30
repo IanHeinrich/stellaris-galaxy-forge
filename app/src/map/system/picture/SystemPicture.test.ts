@@ -200,8 +200,8 @@ it("draws a small new body larger than the others' least size, as long as it tou
   expect(18 * scale - beside.get(3)! - beside.get(9)!).toBeGreaterThanOrEqual(1.99);
 });
 
-/** A picture's own objects: what it draws with, and the canvas it draws into. */
-const drawing = () => {
+/** A picture whose renderer draws nothing, and where it is copied to. */
+function made() {
   const render = vi.fn();
   const renderer = {
     resolution: 1,
@@ -216,11 +216,23 @@ const drawing = () => {
     height: 0,
     getContext: () => ({ drawImage: copied }),
   } as unknown as HTMLCanvasElement;
-  return { render, copied, canvas, picture: new SystemPicture(renderer) };
-};
+  return { picture: new SystemPicture(renderer), render, copied, canvas };
+}
+
+it("draws a system whose star and planet are of classes the install lacks", () => {
+  const sun = saveBody(1, "pc_mod_star", [0, 0], 0, 20);
+  const shown = system(sun, saveBody(2, "pc_mod_world", [200, 0], 200, 12, sun));
+  const { picture, copied, canvas } = made();
+  picture.show(
+    { ...shown, node: { ...shown.node, star_class: "sc_mod" } },
+    { canvas, width: 300, height: 200 },
+  );
+  expect(copied).toHaveBeenCalledTimes(1);
+  expect(drawnIn(sun, saveBody(2, "pc_mod_world", [200, 0], 200, 12, sun))).toHaveLength(2);
+});
 
 it("draws a new body over its dashed orbit, and the orbit over the rest", () => {
-  const { render, canvas, picture } = drawing();
+  const { render, canvas, picture } = made();
   picture.show({ system: system(SUN, FAR, NEW), body: 9 }, { canvas, width: 150, height: 132 });
   const { children } = render.mock.calls[0][0].container as Container;
   const at = (label: string) => children.findIndex((child) => child.label === label);
@@ -230,7 +242,7 @@ it("draws a new body over its dashed orbit, and the orbit over the rest", () => 
 });
 
 it("keeps its layers between pictures, and draws each once", () => {
-  const { render, copied, canvas, picture } = drawing();
+  const { picture, render, copied, canvas } = made();
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   expect(render).toHaveBeenCalledTimes(2);

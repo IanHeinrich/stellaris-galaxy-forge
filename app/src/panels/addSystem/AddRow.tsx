@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { specialMarks, type LayoutAdd } from "../../lib/addSystem";
-import { entryKey, entryName, type AddEntry } from "../../lib/addSystemRows";
+import { entryKey, entryName, type AddEntry, type SavedEntry } from "../../lib/addSystemRows";
 import { useT } from "../../store/app/languageStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { LockGlyph } from "../Glyph";
@@ -52,6 +52,18 @@ function Tags({ entry }: { entry: Special }) {
   );
 }
 
+/** What sets a saved system apart: that a mod it needs isn't loaded. */
+function SavedTags({ entry }: { entry: SavedEntry }) {
+  const t = useT();
+  return (
+    <span className="as-tags">
+      {entry.pick.missing.length > 0 && (
+        <span className="as-tag warn">{t("fields.saved_system.missing_mod")}</span>
+      )}
+    </span>
+  );
+}
+
 /**
  * One row: its star as on the galaxy map, its name over what it holds, its tags and its pin. It is
  * drawn again only when its own entry changes, as the highlight runs down hundreds of them.
@@ -70,7 +82,13 @@ export const AddRow = memo(function AddRow({ entry }: { entry: AddEntry }) {
         {name}
         {facts.length > 0 && <span className="muted as-facts">{facts.join(" · ")}</span>}
       </span>
-      {entry.kind === "layout" || entry.kind === "cluster" ? <Tags entry={entry} /> : <span />}
+      {entry.kind === "layout" || entry.kind === "cluster" ? (
+        <Tags entry={entry} />
+      ) : entry.kind === "saved" ? (
+        <SavedTags entry={entry} />
+      ) : (
+        <span />
+      )}
       <PinStar name={name} pinned={pinned} onToggle={() => togglePin(key)} />
     </>
   );

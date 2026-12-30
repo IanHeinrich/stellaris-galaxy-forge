@@ -227,7 +227,7 @@ export function Detail({
         {at !== null && (
           <SymmetryNote
             at={at}
-            special={entry?.kind === "cluster" ? "cluster" : false}
+            uncopied={entry?.kind === "cluster" ? "cluster" : undefined}
             className="pick-note muted"
           />
         )}

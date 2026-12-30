@@ -4,6 +4,9 @@ import type { ClusterMember } from "../../generated/ClusterMember";
 import type { ClusterPick } from "../../generated/ClusterPick";
 import type { SpecialCluster } from "../../generated/SpecialCluster";
 import type { PickSummary } from "../../generated/PickSummary";
+import type { MessageRef } from "../../generated/MessageRef";
+import type { SavedSystemList } from "../../generated/SavedSystemList";
+import type { SavedSystemPick } from "../../generated/SavedSystemPick";
 import type { SpecialLayout } from "../../generated/SpecialLayout";
 import type { SpecialPick } from "../../generated/SpecialPick";
 import { msg } from "../../lib/i18n";
@@ -54,6 +57,28 @@ export function clusterPick(
 /** One system of a cluster's roll, called `name`, whose place is taken. */
 export function clusterMember(name: string, over: Partial<ClusterMember> = {}): ClusterMember {
   return { layout: "ratling_1_1", name, x: 0, y: 0, star_class: "sc_m", refused: null, ...over };
+}
+
+/** One of My systems called `name`, whose id is the same: a class M star with four planets, missing nothing. */
+export function savedSystem(
+  name: string,
+  over: Partial<SavedSystemPick> = {},
+  card: Partial<PickSummary> = {},
+): SavedSystemPick {
+  return {
+    id: name,
+    name: { Typed: name },
+    saved: "2025-11-28",
+    game: "4.6.2",
+    summary: pickSummary({ planets: { min: 4, max: 4 }, ...card }),
+    missing: [],
+    ...over,
+  };
+}
+
+/** My systems holding `systems`, and why each other file there can't be read. */
+export function savedList(systems: SavedSystemPick[], unread: MessageRef[] = []): SavedSystemList {
+  return { systems, unread };
 }
 
 /** An arrangement of the builder: a close pair at the centre unless its stars are given. */

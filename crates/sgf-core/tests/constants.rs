@@ -26,6 +26,7 @@ use sgf_core::ops::{
 };
 use sgf_core::planet_art;
 use sgf_core::prepare::{PrepareChoice, PreparePreset, PrepareRow};
+use sgf_core::saved_system::ASTEROID_CLASS_PREFIX;
 use sgf_core::views::Capabilities;
 
 use crate::common;
@@ -88,6 +89,11 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "What an L-Cluster system's initializer, or one of its star flags, starts with.",
         "LCLUSTER_PREFIX",
         format!("{LCLUSTER_PREFIX:?}"),
+    );
+    constant(
+        "What an asteroid's planet class starts with, to tell one the install lacks.",
+        "ASTEROID_CLASS_PREFIX",
+        format!("{ASTEROID_CLASS_PREFIX:?}"),
     );
     constant(
         "How close the game lets a system it spawns stand to another.",

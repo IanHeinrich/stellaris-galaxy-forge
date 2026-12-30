@@ -6,8 +6,10 @@ use sgf_core::ops::{BodyName, BodySpec, GivenName, Op, PrimaryName, SystemSpec};
 use sgf_core::saved_system::SavedSystem;
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::multi_star::file_star_class;
+use sgf_gamedata::generate::summary::{Feature, Presence, Span};
 use sgf_gamedata::saved_systems::{
-    MissingContent, MissingKind, add_op, keep, megastructures_left, missing,
+    MissingContent, MissingKind, add_op, keep, megastructures_left, missing, name_text, summary,
 };
 
 use crate::common::{self, INSTALL, SAMPLE_4_5_LATE, SAMPLE_4_6_LATE, SPOT, open_4_5, open_4_6};
@@ -177,6 +179,8 @@ fn what_the_install_lacks_is_listed_once_with_its_mod() {
     assert_eq!(missing(gd, &saved), []);
     let system = &mut saved.system;
     system.star_class = "sc_not_here".to_owned();
+    // With a star it lacks, no class can stand in for the system's own.
+    system.star.class = "pc_not_here".to_owned();
     system.initializer = "init_not_here".to_owned();
     system.belts[0].kind = "belt_not_here".to_owned();
     system.planets[0].class = "pc_not_here".to_owned();
@@ -207,6 +211,75 @@ fn what_the_install_lacks_is_listed_once_with_its_mod() {
     let plain = &spec.initializer;
     let init = gd.initializers.get(plain).expect("a layout it has");
     assert_eq!(init.usage.as_deref(), Some("misc_system_init"), "{plain}");
+}
+
+#[test]
+fn a_star_class_the_install_lacks_gives_way_to_the_one_its_stars_have() {
+    let Some(gd) = INSTALL.as_ref() else {
+        return;
+    };
+    let mut saved = sample();
+    saved.system.star_class = "sc_not_here".to_owned();
+    let stars = ["pc_g_star", "pc_m_star"].map(str::to_owned);
+    let filed = file_star_class(gd, &stars, None).expect("a class").class;
+    assert_eq!(added(Some(gd), &saved, None).star_class, filed);
+    assert_eq!(missing(gd, &saved), []);
+    let card = summary(Some(gd), &saved.system);
+    assert_eq!(card.star_classes[0].key, filed);
+    assert_eq!(card.notable_classes, [], "its class says it has both stars");
+    assert_eq!(added(None, &saved, None).star_class, "sc_not_here");
+}
+
+#[test]
+fn a_name_reads_as_the_app_shows_it() {
+    let key = |key: &str| BodyName::Fixed(key.to_owned());
+    let typed = BodyName::Typed("NAME_Sol".to_owned());
+    for gd in [None, INSTALL.as_ref()] {
+        assert_eq!(name_text(gd, &key("NAME_Sol")), "Sol");
+        assert_eq!(name_text(gd, &key("NAME_Not_Here")), "Not Here");
+        assert_eq!(name_text(gd, &typed), "NAME_Sol");
+    }
+}
+
+#[test]
+fn a_kept_systems_card_counts_what_it_holds() {
+    let mut saved = sample();
+    saved.system.planets[0].class = "pc_not_here".to_owned();
+    let exactly = |n| Span { min: n, max: n };
+    let keys = |features: &[Feature]| -> Vec<String> {
+        assert!(features.iter().all(|feature| feature.every));
+        features.iter().map(|feature| feature.key.clone()).collect()
+    };
+    let bare = summary(None, &saved.system);
+    assert_eq!(bare.star_classes[0].name, "Sc Binary 1");
+    assert_eq!(bare.notable_classes, []);
+    let mut cards = vec![bare];
+    if let Some(gd) = INSTALL.as_ref() {
+        let card = summary(Some(gd), &saved.system);
+        assert_ne!(card.star_classes[0].name, "Sc Binary 1");
+        assert_eq!(card.named_bodies[1].name, "Proxima Centauri");
+        let unknown = &card.notable_classes[0];
+        assert_eq!(unknown.key, "pc_not_here");
+        assert_eq!(unknown.name, "Pc Not Here");
+        cards.push(card);
+    }
+    for card in cards {
+        assert_eq!(card.planets, exactly(2));
+        assert_eq!(card.asteroids, exactly(1));
+        assert_eq!(card.belts, exactly(saved.system.belts.len() as u32));
+        assert_eq!((card.moons, card.max_moons), (Presence::Every, 1));
+        assert_eq!(card.rings, Presence::Every);
+        assert_eq!(card.in_galaxy, None);
+        let named = ["New Hope's End", "NAME_Proxima_Centauri"];
+        assert_eq!(keys(&card.named_bodies), named);
+        assert_eq!(card.named_bodies[0].name, "New Hope's End");
+        let modifiers = [
+            "harvested_resources_mining",
+            "atmospheric_hallucinogen",
+            "drone_deviancy",
+        ];
+        assert_eq!(keys(&card.modifiers), modifiers);
+    }
 }
 
 #[test]

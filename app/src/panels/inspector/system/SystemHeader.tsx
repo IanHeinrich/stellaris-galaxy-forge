@@ -26,6 +26,7 @@ import { DrillLink, Swatch } from "../parts";
 import { StateValue } from "../states";
 import { AddedSystemBlock } from "./AddedSystemBlock";
 import { kindHover } from "./sections/kindHover";
+import { SaveSystemButton } from "./SaveSystemButton";
 import { StarMismatchNote } from "./StarClassLine";
 import { HeightRow } from "./SystemHeight";
 import { OwnerBlock } from "./SystemOwner";
@@ -232,8 +233,9 @@ function HeldSystemRemoval({ system }: { system: number }) {
   return <RemovalAction target={{ kind: "system", system, id: system, name }} />;
 }
 
-/** What every overview opens with: what the system is, where it sits, and its removal from a save. */
+/** What every overview opens with: what the system is, where it sits, and what is done with it whole. */
 export function OverviewHead({ detail }: { detail: SystemDetail }) {
+  const canSave = useCanEdit("added_systems");
   return (
     <>
       <Header detail={detail} />
@@ -241,6 +243,11 @@ export function OverviewHead({ detail }: { detail: SystemDetail }) {
       <OwnerBlock key={`owner-${detail.system.id}`} system={detail.system} />
       <PositionBlock system={detail.system} />
       <SurveyBlock systems={[detail.system.id]} />
+      {!detail.system.added && canSave && (
+        <div className="pl-remove">
+          <SaveSystemButton system={detail.system.id} />
+        </div>
+      )}
       <HeldSystemRemoval system={detail.system.id} />
     </>
   );

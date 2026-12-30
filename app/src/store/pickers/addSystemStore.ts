@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { COMMON_GROUP, placingOf } from "../../lib/addSystemRows";
+import { COMMON_GROUP, placingOf, savedKey } from "../../lib/addSystemRows";
 import type { Pt } from "../../lib/geometry/pt";
 import { newSeed } from "../../lib/random";
 import { WAITING, type Read } from "../../lib/read";
@@ -11,9 +11,11 @@ import {
   addSpecialClusterAt,
   addSpecialSystemAt,
 } from "../editor/systemAddEdits";
+import { addSavedSystemAt } from "../editor/savedSystemAdd";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { browseSlice, type BrowseState } from "./browseSlice";
+import { useSavedSystemsStore } from "./savedSystemsStore";
 import {
   shownNow,
   shownRolls,
@@ -28,7 +30,7 @@ export { shownNow };
 export interface AddSystemState extends BrowseState, ShownState {
   /** Where the system goes, or a cluster's home; null while the window is closed. */
   point: Pt | null;
-  /** The special systems the open document offers, read each time the window opens. */
+  /** The special systems the open document offers, read each time the window opens, as My systems are. */
   special: Read<SpecialEntry[]>;
   /** Whether a special system comes with its anomalies, dig sites and megastructures; remembered. */
   extras: boolean;
@@ -47,6 +49,8 @@ export interface AddSystemState extends BrowseState, ShownState {
    * staying meanwhile, and closes where there is none left to read.
    */
   noteGameData(): void;
+  /** The saved system `id` changed: a window that shows it shows it as it is now. */
+  noteSaved(id: string): void;
   setExtras(extras: boolean): void;
   setJoin(join: boolean): void;
   /** Rolls the highlighted row again from a new seed. */
@@ -81,13 +85,24 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
   function add({ x, y }: Pt, { key, seed, extras, cluster }: ShownSystems): Promise<boolean> {
     const { join } = get();
     const placing = placingOf(key);
-    if (placing.kind === "cluster") {
-      const near = join && cluster !== null ? rolledSystems(cluster) : null;
-      return addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
+    switch (placing.kind) {
+      case "saved":
+        return addSavedSystemAt(placing.id, x, y, join);
+      case "cluster": {
+        const near = join && cluster !== null ? rolledSystems(cluster) : null;
+        return addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
+      }
+      case "system":
+        return placing.pick.kind === "layout"
+          ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
+          : addRolledSystemAt(seed, x, y, placing.pick, join);
     }
-    return placing.pick.kind === "layout"
-      ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
-      : addRolledSystemAt(seed, x, y, placing.pick, join);
+  }
+
+  /** Reads the rows that aren't special systems: the generated systems, and My systems. */
+  function readRows() {
+    useGeneratorStore.getState().refreshPicks();
+    void useSavedSystemsStore.getState().read();
   }
 
   const browse = browseSlice(set, get, {
@@ -127,12 +142,13 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         shown: null,
       });
       rolls.rest();
-      useGeneratorStore.getState().refreshPicks();
+      readRows();
       special.open();
     },
 
     close() {
       special.clear();
+      useSavedSystemsStore.getState().cancelRename();
       rolls.drop();
       set({ point: null, roll: null, shown: null, failed: null });
     },
@@ -147,8 +163,14 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
         get().close();
         return;
       }
-      useGeneratorStore.getState().refreshPicks();
+      readRows();
       void special.again();
+    },
+
+    noteSaved(id) {
+      const { point, highlighted, shuffle } = get();
+      // The new seed is what keeps the system shown so far from being placed.
+      if (point !== null && highlighted === savedKey(id)) shuffle();
     },
 
     setExtras(extras) {
