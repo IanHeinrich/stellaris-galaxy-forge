@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use crate::as_u32;
 use crate::cst::Node;
-use crate::emit::coord;
 use crate::emit::system::{FIXED_NAME_FLAG, PREVENT_ANOMALY_FLAG};
+use crate::emit::{coord, rounded};
 use crate::entity::facts::planet::made_by_structure;
 use crate::format::save::galaxy::starbases::station_fleet;
 use crate::format::save::read::bodies::frame_bodies;
@@ -181,14 +181,17 @@ fn flags(node: &Node, src: &[u8]) -> u32 {
     read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0)
 }
 
-/// The flags of `node` that `kept` lists.
+/// The flags of `node` that `kept` lists, each once.
 fn kept_flags(node: &Node, src: &[u8], kept: &[String]) -> Vec<String> {
-    let mut names: Vec<String> = read::entity_flags(node, src)
-        .into_iter()
-        .map(|flag| flag.name)
-        .filter(|name| kept.contains(name))
-        .filter(|name| check_text("errors.what.flag", name, Form::Bare).is_ok())
-        .collect();
+    let mut names: Vec<String> = Vec::new();
+    for flag in read::entity_flags(node, src) {
+        if kept.contains(&flag.name)
+            && !names.contains(&flag.name)
+            && check_text("errors.what.flag", &flag.name, Form::Bare).is_ok()
+        {
+            names.push(flag.name);
+        }
+    }
     names.truncate(MAX_FLAGS);
     names
 }
@@ -382,7 +385,7 @@ impl Reader<'_> {
         }
         for line in &raw.orbit_lines {
             let around = line.around.map(|body| place(body).map(|(at, _)| at));
-            if around != Some(None) && check_ring(line.orbit, ORBIT_LINE).is_ok() {
+            if around != Some(None) && check_ring(rounded(line.orbit), ORBIT_LINE).is_ok() {
                 found.orbit_lines.push(SpecOrbitLine {
                     orbit: line.orbit,
                     around: around.flatten(),

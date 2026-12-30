@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use time::{Date, Month, OffsetDateTime};
 use ts_rs::TS;
 
+use crate::emit::rounded;
 use crate::format::save::HABITAT;
 use crate::format::save::read::planet_entry::is_habitat_class;
 use crate::format::save::ring_world::is_segment;
@@ -59,14 +60,14 @@ pub(crate) const DIG_SITE_TYPE: &str = "errors.what.dig_site_type";
 pub(crate) const ORBIT_LINE: &str = "errors.what.orbit_line_orbit";
 pub(crate) const INNER_RADIUS: &str = "errors.what.system_inner_radius";
 
-/// Whether two of `bodies` are the same.
-fn shared(bodies: impl Iterator<Item = SpecBody>) -> bool {
+/// Whether two of `items` are the same.
+fn shared<T: PartialEq>(items: impl IntoIterator<Item = T>) -> bool {
     let mut seen = Vec::new();
-    for body in bodies {
-        if seen.contains(&body) {
+    for item in items {
+        if seen.contains(&item) {
             return true;
         }
-        seen.push(body);
+        seen.push(item);
     }
     false
 }
@@ -193,10 +194,12 @@ impl KeptSystem {
             b.deposits.len() > MAX_DEPOSITS
                 || b.modifiers.len() > MAX_MODIFIERS
                 || b.flags.len() > MAX_FLAGS
+                || shared(&b.flags)
         };
         if bodies.len() > MAX_BODIES
             || self.belts.len() > MAX_BELTS
             || self.flags.len() > MAX_FLAGS
+            || shared(&self.flags)
             || self.orbit_lines.len() > MAX_ORBIT_LINES
             || self.anomalies.len() > MAX_BODIES
             || self.dig_sites.len() > MAX_BODIES
@@ -245,7 +248,8 @@ impl KeptSystem {
             check_text(DIG_SITE_TYPE, &site.site_type, Form::Bare)?;
         }
         for line in &self.orbit_lines {
-            check_ring(line.orbit, ORBIT_LINE)?;
+            // As the add writes it, so that none is written as 0.
+            check_ring(rounded(line.orbit), ORBIT_LINE)?;
         }
         if let Some(radius) = self.inner_radius {
             check_ring(radius, INNER_RADIUS)?;

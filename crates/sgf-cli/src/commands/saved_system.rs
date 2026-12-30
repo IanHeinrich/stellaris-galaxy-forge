@@ -55,7 +55,7 @@ pub fn add(
     let saved = SavedSystem::read(adding.file)
         .map_err(|e| e.message(&adding.file.display().to_string()).to_string())?;
     let mut session = Session::open(sav)?;
-    let gd = named_or_found(opts, "adding the system as its file has it")?;
+    let gd = named_or_found(opts, "adding the system without its dig sites and flags")?;
     GameData::fit(gd.as_ref(), &mut session);
     let lanes: Vec<(LaneEnd, LaneEnd)> = adding
         .lanes

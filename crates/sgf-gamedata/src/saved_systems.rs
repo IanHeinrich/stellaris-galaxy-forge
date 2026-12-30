@@ -152,11 +152,10 @@ fn left_by(gd: &GameData, types: &[&MegastructureDef]) -> MegastructureDismantle
     left
 }
 
-/// The flags the script of `system`'s own layout sets; none for a layout the install lacks, or an
-/// empire's start.
-fn layout_flags(gd: &GameData, session: &Session, system: u32) -> LayoutFlags {
-    let node = session.graph().systems.get(&system);
-    let Some(init) = node.and_then(|node| own_layout(gd, &node.initializer)) else {
+/// The flags the script of the layout `initializer` sets; none for a layout the install lacks, or
+/// an empire's start.
+fn layout_flags(gd: &GameData, initializer: &str) -> LayoutFlags {
+    let Some(init) = own_layout(gd, initializer) else {
         return LayoutFlags::default();
     };
     let planet = layout_bodies(init).flat_map(|body| body_effects::flags(&body.effects));
@@ -164,6 +163,18 @@ fn layout_flags(gd: &GameData, session: &Session, system: u32) -> LayoutFlags {
         star: star_flags(init),
         planet: planet.map(str::to_owned).collect(),
     }
+}
+
+/// Take off `system` the flags `set` lacks.
+fn keep_flags(system: &mut KeptSystem, set: &LayoutFlags) {
+    fn of(body: &mut BodySpec, set: &[String]) {
+        body.flags.retain(|flag| set.contains(flag));
+        body.moons.iter_mut().for_each(|moon| of(moon, set));
+    }
+    system.flags.retain(|flag| set.star.contains(flag));
+    of(&mut system.star, &set.planet);
+    let planets = system.planets.iter_mut();
+    planets.for_each(|planet| of(planet, &set.planet));
 }
 
 /// Give the bodies an Arc Furnace hides their class's own model again.
@@ -192,7 +203,12 @@ pub fn keep(
         gone = left_by(gd, &types);
         hidden = types.iter().any(|def| marks(gd, def).furnace_model);
     }
-    let flags = gd.map_or_else(LayoutFlags::default, |gd| layout_flags(gd, session, system));
+    let node = session.graph().systems.get(&system);
+    let flags = gd
+        .zip(node)
+        .map_or_else(LayoutFlags::default, |(gd, node)| {
+            layout_flags(gd, &node.initializer)
+        });
     let mut kept = save.keep_system(system, &gone, &flags)?;
     if hidden {
         unhide(&mut kept.system.star);
@@ -286,8 +302,9 @@ pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
 /// empire's start and a layout the install lacks give way to a plain layout, and a star class it
 /// lacks to the one its stars are filed under, when they can be. Without an install the system
 /// keeps both, its layout uncounted. An anomaly or a dig site of a type the install lacks is left
-/// out, and so is every dig site without an install. What the install lacks otherwise is no
-/// refusal: [`missing`] lists it.
+/// out, and so is every dig site without an install. So is a flag its layout does not set, whatever
+/// the file says, as a flag can tell the game and the app what made a planet. What the install
+/// lacks otherwise is no refusal: [`missing`] lists it.
 pub fn add_op(
     gd: Option<&GameData>,
     session: &Session,
@@ -304,6 +321,10 @@ pub fn add_op(
     if let Some(star_class) = gd.and_then(|gd| refiled(gd, &system)) {
         system.star_class = star_class;
     }
+    let flags = gd.map_or_else(LayoutFlags::default, |gd| {
+        layout_flags(gd, &system.initializer)
+    });
+    keep_flags(&mut system, &flags);
     let layout = gd.and_then(|gd| layout(gd, &system));
     if let Some(layout) = layout {
         system.initializer.clone_from(&layout.name);

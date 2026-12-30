@@ -272,7 +272,7 @@ fn every_system_of_the_4_4_sample() {
             &[1400, 1401, 1402],
         ],
         parent_renamed: 10,
-        radii: 81,
+        radii: 80,
         left: [
             (LeftKind::RingSection, 22),
             (LeftKind::Habitat, 0),
@@ -306,7 +306,7 @@ fn every_system_of_the_late_4_5_sample() {
             &[522, 525, 1221, 1228],
         ],
         parent_renamed: 42,
-        radii: 25,
+        radii: 20,
         left: [
             (LeftKind::RingSection, 14),
             (LeftKind::Habitat, 29),
@@ -360,7 +360,7 @@ fn every_system_of_the_late_4_6_sample() {
             &[1568, 1569, 1571],
         ],
         parent_renamed: 16,
-        radii: 53,
+        radii: 49,
         left: [
             (LeftKind::RingSection, 14),
             (LeftKind::Habitat, 0),

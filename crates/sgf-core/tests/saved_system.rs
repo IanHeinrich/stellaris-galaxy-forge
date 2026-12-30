@@ -176,7 +176,7 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     let line = |orbit: f64| json!({ "orbit": orbit, "around": null });
     let anomaly = json!({ "body": { "Planet": { "index": 0 } }, "category": "cat_a" });
     let site = json!({ "body": { "Planet": { "index": 0 } }, "site_type": "site_a" });
-    let above = "above zero";
+    let above = "above 0";
     let far = "can't be further out than 100000";
     let name = "can't be longer than 256 characters";
     let much = "than a saved system can hold";
@@ -210,6 +210,10 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
         ("/system/dig_sites", json!(vec![site; 2]), much),
         ("/system/orbit_lines", json!([line(100_001.0)]), far),
         ("/system/orbit_lines", json!([line(0.0)]), above),
+        // It would be written as 0.
+        ("/system/orbit_lines", json!([line(1e-9)]), above),
+        ("/system/flags", json!(["a", "a"]), much),
+        ("/system/planets/0/flags", json!(["a", "a"]), much),
         ("/system/inner_radius", json!(100_001.0), far),
         ("/system/inner_radius", json!(-1.0), above),
         (

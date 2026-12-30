@@ -95,7 +95,7 @@ fn a_kept_systems_finds_are_added_as_nobody_has_touched_them() {
         name: name.to_owned(),
     };
     let finds = [
-        planting(PlantingKind::Anomaly, "FX_CAT", "Fx Cat"),
+        planting(PlantingKind::Anomaly, "FX_CAT", "FX CAT"),
         planting(PlantingKind::DigSite, "site_fx", "Site Fx"),
     ];
     for install in [Some(&gd), None] {
@@ -123,6 +123,32 @@ fn flags_are_kept_only_when_the_install_says_the_layout_sets_them() {
     assert!(saved.system.flags.is_empty());
     assert!(saved.system.planets[0].flags.is_empty());
     assert_eq!(saved.system.anomalies.len(), 1);
+}
+
+/// A flag can say that a megastructure made a planet, which a file from another player may not.
+#[test]
+fn a_flag_the_layout_does_not_set_is_left_out_of_the_add() {
+    let (_dir, gd) = install(&FINDS);
+    let (_, mut saved) = dug(&gd, Some(&gd));
+    let session = fitted(&gd);
+    saved.system.flags.push("fx_event_flag".to_owned());
+    saved.system.star.flags.push("megastructure".to_owned());
+    let planet = &mut saved.system.planets[0].flags;
+    planet.push("megastructure".to_owned());
+    let flags = |gd, saved: &SavedSystem| {
+        let op = added(gd, &session, saved);
+        let Op::AddSystemFromSpec { spec } = members(&op)[0] else {
+            panic!("the add first");
+        };
+        let bodies = [&spec.star, &spec.planets[0]].map(|body| body.flags.clone());
+        (spec.flags.clone(), bodies)
+    };
+    let one = |flag: &str| vec![flag.to_owned()];
+    let set = (one("fx_star_flag"), [vec![], one("fx_planet_flag")]);
+    assert_eq!(flags(Some(&gd), &saved), set);
+    assert_eq!(flags(None, &saved), (vec![], [vec![], vec![]]));
+    saved.system.initializer = "fx_not_here".to_owned();
+    assert_eq!(flags(Some(&gd), &saved), (vec![], [vec![], vec![]]));
 }
 
 #[test]

@@ -44,7 +44,7 @@ fn add_file(dir: &TempDir, file: &Path, extra: &[&str]) -> (Output, PathBuf) {
 }
 
 /// The system of the save at `path` that stands at [`AT`], read back.
-fn read_back(path: &Path) -> KeptSystem {
+fn read_back(path: &Path, flags: &LayoutFlags) -> KeptSystem {
     let session = Session::open(path).expect("open the written save");
     let systems = &session.graph().systems;
     let id = systems
@@ -55,13 +55,24 @@ fn read_back(path: &Path) -> KeptSystem {
     session
         .save("errors.doing.keep_system")
         .expect("a save")
-        .keep_system(
-            id,
-            &MegastructureDismantle::default(),
-            &LayoutFlags::default(),
-        )
+        .keep_system(id, &MegastructureDismantle::default(), flags)
         .expect("the added system")
         .system
+}
+
+/// Every flag of `system`, which its layout sets.
+fn flags_of(system: &KeptSystem) -> LayoutFlags {
+    fn of(body: &BodySpec, flags: &mut Vec<String>) {
+        flags.extend(body.flags.iter().cloned());
+        body.moons.iter().for_each(|moon| of(moon, flags));
+    }
+    let mut planet = Vec::new();
+    of(&system.star, &mut planet);
+    system.planets.iter().for_each(|body| of(body, &mut planet));
+    LayoutFlags {
+        star: system.flags.clone(),
+        planet,
+    }
 }
 
 /// Round where `body` stands, since a save holds a point to five decimals.
@@ -101,7 +112,7 @@ fn a_system_saved_from_one_save_is_added_to_another_whole() {
     assert_eq!(sgf(&["validate", text(&sav)]).status.code(), Some(0));
     let mut expected = saved.system;
     expected.name = BodyName::Typed("Ian's Rest".to_owned());
-    let mut added = read_back(&sav);
+    let mut added = read_back(&sav, &flags_of(&expected));
     // An install may replace the layout it lacks.
     added.initializer.clone_from(&expected.initializer);
     for system in [&mut added, &mut expected] {
@@ -115,7 +126,7 @@ fn a_file_keeps_its_names_without_a_new_one() {
     let dir = tempfile::tempdir().unwrap();
     let (out, sav) = add_file(&dir, Path::new(FIRST), &[]);
     ok(&out);
-    let added = read_back(&sav);
+    let added = read_back(&sav, &LayoutFlags::default());
     assert_eq!(added.name, BodyName::Typed("O'Neill's Reach".to_owned()));
     let planet = added.planets[0].name.as_ref().expect("a name of its own");
     assert_eq!(planet.name.text(), "New Hope's End");
@@ -170,7 +181,10 @@ fn what_the_install_lacks_is_warned_of_with_its_mod_and_still_added() {
         1,
         "{said}"
     );
-    assert_eq!(read_back(&sav).planets[0].class, "pc_not_here");
+    assert_eq!(
+        read_back(&sav, &LayoutFlags::default()).planets[0].class,
+        "pc_not_here"
+    );
 }
 
 #[test]
