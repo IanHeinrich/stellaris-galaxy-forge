@@ -125,13 +125,21 @@ describe("My systems in the Add a system window", () => {
     expect(render()).toContain("broken.json");
   });
 
-  it("counts a planet of an asteroid class the install lacks as the row does", async () => {
+  it("counts neither a habitat nor a planet of an asteroid class the install lacks, as the row does", async () => {
     const body = (id: number, planetClass: string) =>
       planetSummary({ id, class: planetClass, role: "planet", name_key: `Body ${id}` });
     useGameDataStore.setState({
-      planetClasses: new Map([["pc_barren", planetClassView("pc_barren", false)]]),
+      planetClasses: new Map([
+        ["pc_barren", planetClassView("pc_barren", false)],
+        [
+          "pc_habitat",
+          planetClassView("pc_habitat", false, null, {
+            change: { structure: { district_set: "habitat", model: "orbital_habitat" } },
+          }),
+        ],
+      ]),
     });
-    const planets = [body(1, "pc_barren"), body(2, "pc_asteroid_of_a_mod")];
+    const planets = [body(1, "pc_barren"), body(2, "pc_asteroid_of_a_mod"), body(3, "pc_habitat")];
     mockedIpc.showSavedSystem.mockResolvedValue([
       { node: placedNode(9, -50, -20), details: systemDetails({ id: 9, planets }), roll: null },
     ]);
@@ -139,6 +147,7 @@ describe("My systems in the Add a system window", () => {
     picker().highlight("saved:Parvus");
     await until(() => expect(shown(render())).toContain("Planets Body 1 "));
     expect(render()).not.toContain("Body 2");
+    expect(render()).not.toContain("Body 3");
   });
 
   it("says that symmetry doesn't copy a saved system", async () => {

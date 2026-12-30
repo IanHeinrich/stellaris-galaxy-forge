@@ -139,6 +139,20 @@ fn a_system_saved_from_one_save_is_added_to_another_whole() {
     assert_eq!(added, expected);
 }
 
+/// A habitat comes with or without an install.
+#[test]
+fn a_habitat_comes_without_its_colony() {
+    let dir = tempfile::tempdir().unwrap();
+    let (out, file) = save_system(&dir, "43");
+    let said = stdout(&out);
+    assert!(said.contains(", 1 habitat, "), "{said}");
+    assert!(said.contains("left behind: 1 colony\n"), "{said}");
+    let (out, sav) = add_file(&dir, &file, &[]);
+    ok(&out);
+    assert!(stdout(&out).contains("1 habitat"), "{}", stdout(&out));
+    assert_eq!(sgf(&["validate", text(&sav)]).status.code(), Some(0));
+}
+
 #[test]
 fn a_file_keeps_its_names_without_a_new_one() {
     let dir = tempfile::tempdir().unwrap();

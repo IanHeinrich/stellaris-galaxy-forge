@@ -38,13 +38,16 @@ pub fn carried(session: &Session) -> BodyMarks {
         .flat_map(|raw| &raw.megastructures);
     let kinds: BTreeSet<&str> = rows.map(|row| row.kind.as_str()).collect();
     let marks = |kind: &str| MegastructureMarks {
-        flags: [
-            "has_megastructure",
-            "has_arc_furnace",
-            "ruined_orbital_ring_planet",
-        ]
-        .map(str::to_owned)
-        .to_vec(),
+        flags: match kind.ends_with("_orbital") {
+            true => vec!["has_orbital".to_owned()],
+            false => [
+                "has_megastructure",
+                "has_arc_furnace",
+                "ruined_orbital_ring_planet",
+            ]
+            .map(str::to_owned)
+            .to_vec(),
+        },
         modifiers: match kind {
             "shroud_seal" => vec!["shroud_seal_modifier".to_owned()],
             _ => Vec::new(),
@@ -104,6 +107,7 @@ fn system_add(system: KeptSystem, at: (f64, f64)) -> SystemAdd {
             dig_sites: system.dig_sites.iter().map(site).collect(),
             orbit_lines: system.orbit_lines.clone(),
             inner_radius: system.inner_radius,
+            habitats: system.habitats.clone(),
             megastructures: system.megastructures.clone(),
             ..SystemExtras::default()
         },

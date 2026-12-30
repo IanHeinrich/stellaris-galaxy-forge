@@ -30,7 +30,9 @@ use crate::format::save::write::shared::{
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
 use crate::message::Message;
-use crate::ops::rules::{BodyWord, Form, check_text, named, named_as, with_parts};
+use crate::ops::rules::bodies::check_deposit_kind;
+use crate::ops::rules::modifiers::check_new;
+use crate::ops::rules::{BodyWord, Form, check_name, check_text, named, named_as, with_parts};
 use crate::ops::{
     FlagHolder, HabitatOrbital, NewHabitat, OpError, ParseAt, Plan, RefusedStructure,
 };
@@ -59,7 +61,8 @@ pub const ORBITAL_TYPES: [&str; 2] = ["habitat_major_orbital", "habitat_minor_or
 /// named with the system's name, with its owner and its own culture or else the owner's: the system
 /// and the owner list it, and `body` names it in `megastructure=<id>`, or from 4.6 its
 /// `megastructures` list, and gets the flag `has_orbital`. A body that has `has_orbital` already
-/// gets the habitat without the orbital.
+/// gets the habitat without the orbital. One with `habitat.kept` stands at its own angle, with the
+/// name, the deposits and the modifiers that gives.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -76,16 +79,28 @@ pub(crate) fn plan_add(
         _ => None,
     };
 
-    let angle = farthest(habitat_angles(s, &stored, host)?)
-        .unwrap_or_else(|| normalised(habitat.planet.at.angle));
-    let name = system_named(
-        s,
-        system,
-        &habitat.planet.name,
-        habitat.system_name.as_deref(),
-    )?;
+    let gap = match habitat.kept {
+        Some(_) => None,
+        None => farthest(habitat_angles(s, &stored, host)?),
+    };
+    let angle = gap.unwrap_or_else(|| normalised(habitat.planet.at.angle));
+    let given = habitat.kept.as_ref().and_then(|kept| kept.name.as_ref());
+    let name = match given {
+        Some(given) => given.name.written(),
+        None => system_named(
+            s,
+            system,
+            &habitat.planet.name,
+            habitat.system_name.as_deref(),
+        )?,
+    };
     let date = today(&s.doc)?.hours().to_string();
-    let spawned = Spawned::round(host, &habitat.planet, &name, angle);
+    let spawned = Spawned {
+        fixed_name: given.is_none_or(|given| given.fixed),
+        deposits: habitat.kept.as_ref().map_or(&[], |kept| &kept.deposits),
+        modifiers: habitat.kept.as_ref().map_or(&[], |kept| &kept.modifiers),
+        ..Spawned::round(host, &habitat.planet, &name, angle)
+    };
     let (id, reached) = add_round(plan, s, system, &stored, &spawned, &date)?;
     let orbital = match orbital {
         Some(orbital) => {
@@ -140,6 +155,15 @@ fn check(habitat: &NewHabitat) -> Result<(), OpError> {
     spawned_planet::check(&habitat.planet, Form::Bare)?;
     if let Some(variable) = &habitat.system_name {
         check_text("errors.what.name_variable", variable, Form::Bare)?;
+    }
+    if let Some(kept) = &habitat.kept {
+        kept.deposits
+            .iter()
+            .try_for_each(|deposit| check_deposit_kind(deposit))?;
+        check_new(&kept.modifiers)?;
+        if let Some(given) = &kept.name {
+            check_name(given.name.text())?;
+        }
     }
     if let Some(orbital) = &habitat.orbital {
         check_text("errors.what.megastructure_type", &orbital.kind, Form::Bare)?;

@@ -6,6 +6,7 @@ use ts_rs::TS;
 
 #[cfg(doc)]
 use crate::ops::Op;
+use crate::ops::{BuiltName, KeptHabitat};
 use crate::projections::name::NameTemplate;
 use crate::views::OrbitPlacement;
 
@@ -25,6 +26,10 @@ pub struct NewHabitat {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub orbital: Option<HabitatOrbital>,
+    /// What it has when it stood in a save before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kept: Option<KeptHabitat>,
 }
 
 /// The finished `megastructures` row [`Op::AddHabitat`] writes round the habitat's body, as
@@ -194,6 +199,10 @@ pub struct NewMegastructure {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub name: Option<NameTemplate>,
+    /// A name built as the row is written, in place of `name`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub built_name: Option<BuiltName>,
     pub at: NewMegastructurePlace,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

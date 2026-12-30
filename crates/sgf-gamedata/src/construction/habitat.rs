@@ -104,6 +104,7 @@ fn of_layout(
         planet: new_planet(planet, name.key.clone(), planet.size?, culture),
         system_name,
         orbital,
+        kept: None,
     })
 }
 

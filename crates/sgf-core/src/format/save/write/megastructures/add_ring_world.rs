@@ -127,6 +127,9 @@ pub(crate) fn plan_add(
                         orbit,
                         moon_of: None,
                         megastructure_icon: segment.megastructure_icon,
+                        fixed_name: true,
+                        deposits: &[],
+                        modifiers: &[],
                     };
                     let body =
                         spawned_planet::write(plan, &s.doc, system, &mut planets, &planet, &date)?;

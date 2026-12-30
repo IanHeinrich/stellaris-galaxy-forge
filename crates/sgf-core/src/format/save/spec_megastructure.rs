@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::format::save::system_spec::SpecBody;
-use crate::ops::{NewBypass, TimedModifier};
+use crate::ops::{BuiltName, NewBypass, TimedModifier};
 
 /// A `megastructures` row of type `kind`, written finished, with no owner.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -13,6 +13,9 @@ use crate::ops::{NewBypass, TimedModifier};
 #[ts(export)]
 pub struct SpecMegastructure {
     pub kind: String,
+    /// The name of a habitat's orbital, built from what it is named after once that is added.
+    #[serde(default)]
+    pub name: Option<BuiltName>,
     pub at: SpecMegastructurePlace,
     /// The graphical culture it is drawn in; `None` for none.
     #[serde(default)]

@@ -6,12 +6,15 @@ use crate::emit::coord;
 use crate::entity::facts::megastructure;
 use crate::format::save::added::row;
 use crate::format::save::planet_entity;
-use crate::format::save::read::megastructures::BODY_FLAGS;
+use crate::format::save::read::megastructures::{BODY_FLAGS, HAS_ORBITAL};
 use crate::format::save::spec_checks::check_structure;
 use crate::format::save::system_spec::{SpecBody, SpecMegastructure, SpecMegastructurePlace};
 use crate::keys;
 use crate::ops::rules::modifiers::check_timed;
-use crate::ops::{BodyMarks, MegastructureMarks, NewBypass, OpError, TimedModifier};
+use crate::ops::{
+    BodyMarks, BuiltName, MegastructureMarks, NamedAfter, NewBypass, OpError, TimedModifier,
+};
+use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::saved_system::{MAX_MEGASTRUCTURES, MAX_MODIFIERS};
 use crate::session::Session;
@@ -30,9 +33,9 @@ pub(crate) struct Structures {
 
 /// Those of `rows`, the megastructures of the system whose entry is `node`, that `carried` holds
 /// the type of, without an upgrade in progress. `place` gives where the copy has a body of the
-/// save, and the body's point. Left behind are one with a name, one on a body the copy lacks, as it
-/// does one a megastructure made, one that stands for another bypass than an add writes or for a
-/// second of a type, and what no file may hold.
+/// save, and the body's point. Left behind are one with a name [`built_name`] can't tell, one on a
+/// body the copy lacks, as it does one a megastructure made, one that stands for another bypass
+/// than an add writes or for a second of a type, and what no file may hold.
 pub(crate) fn structures(
     s: &Session,
     (node, src): (&Node, &[u8]),
@@ -41,10 +44,11 @@ pub(crate) fn structures(
     place: impl Fn(u32) -> Option<(SpecBody, (f64, f64))>,
 ) -> Result<Structures, OpError> {
     let mut timed = timed_modifiers(node, src);
+    let system = read::name(node, src);
     let mut found = Structures::default();
     for summary in rows {
         let read = match carried.of(&summary.kind) {
-            Some(marks) => spec_of(s, summary, marks, &place)?.map(|spec| (spec, marks)),
+            Some(marks) => spec_of(s, summary, marks, &system, &place)?.map(|spec| (spec, marks)),
             _ => None,
         };
         let fits = |spec: &SpecMegastructure| {
@@ -88,20 +92,34 @@ fn timed_modifiers(node: &Node, src: &[u8]) -> Vec<TimedModifier> {
     timed
 }
 
-/// The row of `summary`, whose type leaves `marks`; `None` when it is left behind.
+/// The row of `summary` in the system named `system`, whose type leaves `marks`; `None` when it is
+/// left behind.
 fn spec_of(
     s: &Session,
     summary: &MegastructureSummary,
     marks: &MegastructureMarks,
+    system: &NameTemplate,
     place: impl Fn(u32) -> Option<(SpecBody, (f64, f64))>,
 ) -> Result<Option<SpecMegastructure>, OpError> {
     let held = row(&s.doc, Table::Megastructure, summary.id)?;
     let (Some(held), Some((x, y))) = (held, summary.at) else {
         return Ok(None);
     };
-    if held.node.find(keys::NAME, held.src).is_some() {
-        return Ok(None);
-    }
+    let name = match held.node.find(keys::NAME, held.src) {
+        None => None,
+        Some(_) => {
+            let body = summary
+                .planet
+                .and_then(|id| planet_entity(&s.doc, id).ok())
+                .map(|(node, src)| read::name(&node, src));
+            let orbital = marks.flags.iter().any(|flag| flag == HAS_ORBITAL);
+            let name = read::name(&held.node, held.src);
+            let Some(built) = built_name(name, body.as_ref(), system, orbital) else {
+                return Ok(None);
+            };
+            Some(built)
+        }
+    };
     let bypass = match megastructure::read(&held.node, held.src).bypass {
         None => None,
         Some(id) => {
@@ -143,11 +161,50 @@ fn spec_of(
     };
     Ok(Some(SpecMegastructure {
         kind: summary.kind.clone(),
+        name,
         at,
         culture: summary.culture.clone(),
         bypass,
         system_modifiers: Vec::new(),
     }))
+}
+
+/// How the add builds `name` again, that of a row on the body named `body` in the system named
+/// `system`: a key with one variable, which holds the name of either. An `orbital` that has
+/// neither's was named after its body before that was given another. `None` for any other name.
+fn built_name(
+    name: NameTemplate,
+    body: Option<&NameTemplate>,
+    system: &NameTemplate,
+    orbital: bool,
+) -> Option<BuiltName> {
+    let [variable] = &name.variables[..] else {
+        return None;
+    };
+    let holds = |other: &NameTemplate| reads_alike(&variable.value, other);
+    let after = if body.is_some_and(holds) {
+        NamedAfter::Body
+    } else if holds(system) {
+        NamedAfter::System
+    } else if orbital && body.is_some() {
+        NamedAfter::Body
+    } else {
+        return None;
+    };
+    Some(BuiltName {
+        variable: variable.name.clone(),
+        key: name.key,
+        after,
+    })
+}
+
+/// Whether two names read the same: the game leaves out the `literal=yes` of a numeral in some of
+/// the names it copies.
+fn reads_alike(a: &NameTemplate, b: &NameTemplate) -> bool {
+    a.key == b.key
+        && a.variables.len() == b.variables.len()
+        && (a.variables.iter().zip(&b.variables))
+            .all(|(a, b)| a.name == b.name && reads_alike(&a.value, &b.value))
 }
 
 /// How many timed modifiers the system whose entry is `node` has that neither `gone` nor a kept

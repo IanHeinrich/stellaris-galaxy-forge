@@ -68,6 +68,7 @@ pub(crate) fn keep(
     };
     let (star, planets) = reader.read()?;
     let star_name = primary_name(s, primary, &name)?;
+    let habitats = reader.habitats(&star, &planets)?;
     let structures = reader.structures((&node, src), system, &star, &planets, carried)?;
     let mut left = standing(s, system)?;
     left.extend([
@@ -99,6 +100,7 @@ pub(crate) fn keep(
         dig_sites: found.dig_sites,
         orbit_lines: found.orbit_lines,
         inner_radius: found.inner_radius,
+        habitats,
         megastructures: structures.kept,
     };
     kept.check()?;
@@ -182,7 +184,7 @@ fn flags(node: &Node, src: &[u8]) -> u32 {
 }
 
 /// The flags of `node` that `kept` lists, each once.
-fn kept_flags(node: &Node, src: &[u8], kept: &[String]) -> Vec<String> {
+pub(super) fn kept_flags(node: &Node, src: &[u8], kept: &[String]) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     for flag in read::entity_flags(node, src) {
         if kept.contains(&flag.name)
@@ -198,7 +200,7 @@ fn kept_flags(node: &Node, src: &[u8], kept: &[String]) -> Vec<String> {
 
 /// What a body orbits, which decides what an add takes there.
 #[derive(Clone, Copy)]
-enum Round {
+pub(super) enum Round {
     Centre,
     Star,
     Planet,
@@ -215,14 +217,14 @@ struct Found {
     inner_radius: Option<f64>,
 }
 
-struct Reader<'s> {
-    s: &'s Session,
+pub(super) struct Reader<'s> {
+    pub(super) s: &'s Session,
     gone: &'s MegastructureDismantle,
     flags: &'s LayoutFlags,
-    frame: Vec<Body>,
+    pub(super) frame: Vec<Body>,
     primary: u32,
-    /// The bodies read so far, each before what orbits it.
-    kept: Vec<u32>,
+    /// The bodies read so far, each before what orbits it, then the habitats.
+    pub(super) kept: Vec<u32>,
 }
 
 impl Reader<'_> {
@@ -291,7 +293,7 @@ impl Reader<'_> {
 
     /// The body `node` holds, without what orbits it and what of it the add can't write. A moon
     /// has no ring, and one named from the asteroid pool is lettered.
-    fn spec(
+    pub(super) fn spec(
         &self,
         body: &Body,
         node: &Node,
@@ -336,8 +338,8 @@ impl Reader<'_> {
     }
 
     /// Where the copy has body `id` of the save, `places` being its bodies; `None` for one left
-    /// behind.
-    fn place<'b>(
+    /// behind, and for a habitat.
+    pub(super) fn place<'b>(
         &self,
         places: &[(SpecBody, &'b BodySpec)],
         id: u32,

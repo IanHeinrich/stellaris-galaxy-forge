@@ -1,7 +1,7 @@
 //! The card of a system the player saved: what [`super::merge`] shows of a layout, but exact,
 //! since nothing of it is rolled.
 
-use sgf_core::ops::{BodyKind, BodyName, BodySpec};
+use sgf_core::ops::{BodyKind, BodyName, BodySpec, GivenName, NewModifier};
 use sgf_core::saved_system::KeptSystem;
 
 use super::{Drawn, Feature, PickSummary, PlantingKind, Reach, Span, merge_reaches, plant, push};
@@ -49,16 +49,13 @@ pub(crate) fn kept_summary(
     let of_class = |class: &str| own.is_some_and(|own| own.planet_keys().any(|key| key == class));
     let mut named_bodies: Vec<Feature> = Vec::new();
     let mut modifiers: Vec<Feature> = Vec::new();
-    add_modifiers(gd, loc, &mut modifiers, &system.star);
+    add_modifiers(gd, loc, &mut modifiers, &system.star.modifiers);
     let mut bodies = around;
     bodies.reverse();
     while let Some(body) = bodies.pop() {
         bodies.extend(body.moons.iter().rev());
         if let Some(given) = &body.name {
-            add(&mut named_bodies, given.name.text(), || match &given.name {
-                BodyName::Typed(name) => name.clone(),
-                BodyName::Fixed(key) => loc.name_or_readable(key),
-            });
+            add_name(loc, &mut named_bodies, given);
         }
         let unknown = |gd: &GameData| gd.planet_classes.get(&body.class).is_none();
         if let Some(gd) = gd
@@ -68,7 +65,13 @@ pub(crate) fn kept_summary(
         {
             push(&mut reach.notable, &body.class);
         }
-        add_modifiers(gd, loc, &mut modifiers, body);
+        add_modifiers(gd, loc, &mut modifiers, &body.modifiers);
+    }
+    for habitat in &system.habitats {
+        if let Some(given) = &habitat.name {
+            add_name(loc, &mut named_bodies, given);
+        }
+        add_modifiers(gd, loc, &mut modifiers, &habitat.modifiers);
     }
     let mut comes_with = Vec::new();
     for anomaly in &system.anomalies {
@@ -86,6 +89,9 @@ pub(crate) fn kept_summary(
             plant(&mut comes_with, loc, PlantingKind::DigSite, &site.site_type);
         }
     }
+    for habitat in &system.habitats {
+        plant(&mut comes_with, loc, PlantingKind::Habitat, &habitat.class);
+    }
     for row in &system.megastructures {
         if gd.is_none_or(|gd| added_marks(gd, &row.kind).is_some()) {
             plant(&mut comes_with, loc, PlantingKind::Megastructure, &row.kind);
@@ -99,14 +105,21 @@ pub(crate) fn kept_summary(
     }
 }
 
-/// The modifiers of `body`, one written as its feature alone by the feature.
+fn add_name(loc: &Localisation, to: &mut Vec<Feature>, given: &GivenName) {
+    add(to, given.name.text(), || match &given.name {
+        BodyName::Typed(name) => name.clone(),
+        BodyName::Fixed(key) => loc.name_or_readable(key),
+    });
+}
+
+/// The modifiers `held`, one written as its feature alone by the feature.
 fn add_modifiers(
     gd: Option<&GameData>,
     loc: &Localisation,
     to: &mut Vec<Feature>,
-    body: &BodySpec,
+    held: &[NewModifier],
 ) {
-    for held in &body.modifiers {
+    for held in held {
         let key = match (&held.feature, held.days.is_empty()) {
             (Some(feature), true) => feature,
             _ => &held.modifier,

@@ -7,6 +7,7 @@ mod planet;
 
 use super::{DEFAULT_SYSTEM_HEIGHT, Lines, coord, hyperlane_block, lane_entry, quoted};
 use crate::keys;
+use crate::ops::NewModifier;
 use crate::projections::name::NameTemplate;
 pub(crate) use planet::{
     ANY_FLAG, ENTITY_NAME_FLAG, FIXED_NAME_FLAG, MOON_FLAG, PREVENT_ANOMALY_FLAG, RING_FLAG,
@@ -267,6 +268,19 @@ impl<'a> TimedItem<'a> {
             multiplier: None,
         }
     }
+}
+
+/// The timed items of `modifiers`, one for each of a modifier's days, and their planet features.
+pub(crate) fn items_and_features(modifiers: &[NewModifier]) -> (Vec<TimedItem<'_>>, Vec<&str>) {
+    let items = modifiers.iter().flat_map(|m| {
+        m.days.iter().map(|&days| TimedItem {
+            modifier: &m.modifier,
+            days,
+            multiplier: m.multiplier,
+        })
+    });
+    let features = modifiers.iter().filter_map(|m| m.feature.as_deref());
+    (items.collect(), features.collect())
 }
 
 /// A `timed_modifier` block of `items`, for an entity that has none.

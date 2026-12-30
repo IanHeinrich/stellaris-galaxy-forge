@@ -73,6 +73,7 @@ pub(crate) fn typed_system(star_name: PrimaryName) -> KeptSystem {
         dig_sites: Vec::new(),
         orbit_lines: Vec::new(),
         inner_radius: Some(240.0),
+        habitats: Vec::new(),
         megastructures: Vec::new(),
     }
 }
@@ -334,7 +335,7 @@ fn the_days_left_of_a_modifier_are_kept() {
 }
 
 #[test]
-fn ring_sections_and_habitats_are_left_behind() {
+fn ring_sections_are_left_behind() {
     let session = late(&LATE_4_5);
     let ring = keep(&session, 474);
     assert_eq!(ring.system.star.class, "pc_m_giant_star");
@@ -342,12 +343,6 @@ fn ring_sections_and_habitats_are_left_behind() {
     let count = |kind, count| LeftBehind { kind, count };
     assert_eq!(left(&ring, LeftKind::RingSection), 9);
     assert_eq!(ring.left[1], count(LeftKind::Starbase, 4));
-
-    let khor = keep(&session, 233);
-    assert_eq!(left(&khor, LeftKind::Habitat), 1);
-    assert_eq!(left(&khor, LeftKind::RingSection), 0);
-    assert_eq!(khor.system.planets.len(), 6);
-    assert!(khor.system.star.moons.is_empty());
 }
 
 #[test]

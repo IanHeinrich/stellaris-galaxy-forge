@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use crate::NULL_ID;
 use crate::document::Document;
 use crate::emit::system::{
-    Orbiting, PlanetEntry, SystemEntry, TimedItem, planet_entry, system_entry,
+    Orbiting, PlanetEntry, SystemEntry, items_and_features, planet_entry, system_entry,
 };
 use crate::emit::{coord, roman, rounded};
 use crate::entity::views::EntityKind;
@@ -21,7 +21,7 @@ use crate::format::save::read::dates::day_one;
 use crate::format::save::read::initializer_counter::{anchor, counted};
 use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{
-    BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, StarLetter, SystemSpec, polar,
+    BodyKind, BodySpec, PrimaryName, SpecBody, SpecHabitat, SpecStar, StarLetter, SystemSpec, polar,
 };
 use crate::format::save::write::bodies::deposits::write_deposit;
 use crate::format::save::write::map::initializer_counter;
@@ -36,7 +36,7 @@ use crate::ops::rules::systems::{check_place_known, check_reach};
 use crate::ops::rules::{labelled, named, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
-use crate::projections::geometry::{self, SystemRadii, system_reach};
+use crate::projections::geometry::{self, SystemRadii, point, system_reach};
 use crate::projections::name::{
     MOON_NAME, NameTemplate, PLANET_NAME, format, letter, literal, star_name_keys,
 };
@@ -203,12 +203,17 @@ fn worked_radius(radii: SystemRadii, layout: &[Placed<'_>]) -> f64 {
     radii.inner_about(layout.iter().map(|b| b.reach).fold(0.0, f64::max))
 }
 
-/// Whether `radius` differs from the inner radius an add gives `spec`, and
-/// [`crate::ops::Op::SetInnerRadius`] takes it for the system once it is added.
-pub(crate) fn takes_inner_radius(s: &Session, spec: &SystemSpec, radius: f64) -> bool {
+/// Whether `radius` differs from the inner radius an add gives `spec` with `habitats`, and
+/// [`crate::ops::Op::SetInnerRadius`] takes it for the system once they are added.
+pub(crate) fn takes_inner_radius(
+    s: &Session,
+    spec: &SystemSpec,
+    habitats: &[SpecHabitat],
+    radius: f64,
+) -> bool {
     let layout = layout(spec, Vec::new());
     let id = |place: usize| u32::try_from(place).unwrap_or(NULL_ID);
-    let frame: Vec<geometry::Body> = layout
+    let mut frame: Vec<geometry::Body> = layout
         .iter()
         .enumerate()
         .map(|(place, body)| geometry::Body {
@@ -221,7 +226,24 @@ pub(crate) fn takes_inner_radius(s: &Session, spec: &SystemSpec, radius: f64) ->
     let belts: Vec<f64> = (spec.belts.iter())
         .map(|belt| rounded(belt.inner_radius))
         .collect();
-    let worked = worked_radius(s.radii(), &layout);
+    let mut worked = worked_radius(s.radii(), &layout);
+    for habitat in habitats {
+        let Some(host) = spec.body_place(habitat.host).map(|host| frame[host]) else {
+            continue;
+        };
+        let (x, y) = point(host.at, habitat.orbit, habitat.angle);
+        let body = geometry::Body {
+            id: id(frame.len()),
+            parent: Some(host.id),
+            at: (rounded(x), rounded(y)),
+            orbit: rounded(habitat.orbit),
+        };
+        frame.push(body);
+        let reach = geometry::reach(&frame, &body);
+        if reach > worked {
+            worked = s.radii().inner_about(reach);
+        }
+    }
     let least = s
         .radii()
         .inner_floor(system_reach(&frame, &belts), rounded(worked));
@@ -378,24 +400,7 @@ pub(crate) fn write_body(
             .ok_or(OpError::MissingKey(keys::DEPOSIT))?;
         held.push(write_deposit(plan, doc, deposits, kind, planet)?);
     }
-    let modifiers: Vec<TimedItem<'_>> = body
-        .spec
-        .modifiers
-        .iter()
-        .flat_map(|m| {
-            m.days.iter().map(|&days| TimedItem {
-                modifier: &m.modifier,
-                days,
-                multiplier: m.multiplier,
-            })
-        })
-        .collect();
-    let features: Vec<&str> = body
-        .spec
-        .modifiers
-        .iter()
-        .filter_map(|m| m.feature.as_deref())
-        .collect();
+    let (modifiers, features) = items_and_features(&body.spec.modifiers);
     let flag_date = flag_date(doc, &body.spec.flags)?;
     let entry = PlanetEntry {
         id: planet,

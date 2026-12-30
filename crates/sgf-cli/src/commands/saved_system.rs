@@ -83,7 +83,7 @@ pub fn add(
 }
 
 /// `Lachium sc_g (basic_init_01): 1 star, 5 planets, 2 moons, 0 asteroids, 1 belt, 1 anomaly, 0 dig
-/// sites, 2 megastructures`.
+/// sites, 1 habitat, 2 megastructures`.
 fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
     // What stands at the centre is the system's star, whatever its class.
     let (mut stars, mut planets, mut moons, mut asteroids) = (1, 0, 0, 0);
@@ -105,7 +105,7 @@ fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
         }
     }
     format!(
-        "{} {} ({}): {}, {}, {}, {}, {}, {}, {}, {}",
+        "{} {} ({}): {}, {}, {}, {}, {}, {}, {}, {}, {}",
         system.name.text(),
         system.star_class,
         system.initializer,
@@ -116,6 +116,7 @@ fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
         counted(as_count(system.belts.len()), "belt", "belts"),
         counted(as_count(system.anomalies.len()), "anomaly", "anomalies"),
         counted(as_count(system.dig_sites.len()), "dig site", "dig sites"),
+        counted(as_count(system.habitats.len()), "habitat", "habitats"),
         counted(
             as_count(system.megastructures.len()),
             "megastructure",

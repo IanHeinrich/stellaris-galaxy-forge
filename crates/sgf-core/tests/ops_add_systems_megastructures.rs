@@ -19,6 +19,7 @@ use common::{current, open_4_5, planet_ids};
 fn on(at: SpecBody, kind: &str) -> SpecMegastructure {
     SpecMegastructure {
         kind: kind.to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Body {
             body: at,
             body_flags: Vec::new(),
@@ -61,6 +62,7 @@ fn with_rows() -> SystemAdd {
     spec.planets = vec![body("pc_gas_giant", 20, 80.0, 120.0, 0)];
     let dyson = SpecMegastructure {
         kind: "dyson_sphere_ruined".to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Free { x: 0.0, y: 0.0 },
         culture: None,
         bypass: None,

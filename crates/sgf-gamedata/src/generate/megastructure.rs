@@ -538,6 +538,7 @@ fn add_op(
         spec: NewMegastructure {
             kind: def.key.clone(),
             name: None,
+            built_name: None,
             at,
             owner,
             culture: own_culture(gd, &def.key, owner),
@@ -568,6 +569,7 @@ pub(crate) fn spawned_row(
     };
     SpecMegastructure {
         kind: def.key.clone(),
+        name: None,
         at,
         culture: unowned_culture(gd, &def.key, culture),
         bypass: None,

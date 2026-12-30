@@ -72,7 +72,10 @@ export function keptPlanets(planets: number, moons: number): string {
   });
 }
 
-/** How many moons are saved with a system: a habitat, a ring world section and what orbits either stay. */
+/**
+ * How many moons are saved with a system. A habitat, which is no moon, is among what the system
+ * comes with; a ring world section, and what orbits it or a habitat, stays behind.
+ */
 export function keptMoons(
   { planets }: SystemDetails,
   classes: ReadonlyMap<string, PlanetClassView>,

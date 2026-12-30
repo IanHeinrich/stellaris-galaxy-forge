@@ -72,7 +72,7 @@ fn sorted(entry: &Entry) -> BTreeSet<&str> {
     entry.features.iter().map(String::as_str).collect()
 }
 
-/// Take the orbit and angle of every body off `system`, in its order.
+/// Take the orbit and angle of every body off `system`, in its order, its habitats last.
 fn orbits(system: &mut KeptSystem) -> Vec<(f64, f64)> {
     fn of(body: &mut BodySpec, orbits: &mut Vec<(f64, f64)>) {
         orbits.push((take(&mut body.orbit), take(&mut body.angle)));
@@ -81,6 +81,9 @@ fn orbits(system: &mut KeptSystem) -> Vec<(f64, f64)> {
     let mut orbits = Vec::new();
     let bodies = iter::once(&mut system.star).chain(&mut system.planets);
     bodies.for_each(|body| of(body, &mut orbits));
+    for habitat in &mut system.habitats {
+        orbits.push((take(&mut habitat.orbit), take(&mut habitat.angle)));
+    }
     orbits
 }
 
@@ -316,7 +319,8 @@ fn every_system_of_the_late_4_5_sample() {
     every_system_is_kept_and_added_back(&Expected {
         path: SAMPLE_4_5_LATE,
         drawn: 4410,
-        rounded: 1297,
+        // With its 29 habitats.
+        rounded: 1326,
         bits: &[
             // A moon the save has without the bit.
             (1268, MOON),
@@ -333,15 +337,15 @@ fn every_system_of_the_late_4_5_sample() {
         radii: 20,
         left: [
             (LeftKind::RingSection, 14),
-            (LeftKind::Habitat, 29),
+            (LeftKind::Habitat, 0),
             (LeftKind::Body, 18),
-            // 8 sections of ring worlds, 82 orbitals and 3 quantum catapults.
-            (LeftKind::Megastructure, 93),
+            // 8 sections of ring worlds and 3 quantum catapults.
+            (LeftKind::Megastructure, 11),
         ],
         lacks: &[
-            // The orbital on it.
+            // The quantum catapult on it.
             "megastructure",
-            // Its moons were all habitats.
+            // Its one moon is among the bodies left behind.
             "moons",
             // An event waiting on it.
             "delayed_event",

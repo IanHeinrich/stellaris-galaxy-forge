@@ -133,8 +133,8 @@ For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.s
    to add it to another save.
 
 The file has the system's stars, planets, moons, asteroids and belts,
-with their names, deposits, modifiers, anomalies, archaeological sites
-and megastructures. Colonies, starbases, fleets, habitats and ring
+with their names, deposits, modifiers, anomalies, archaeological sites,
+megastructures and habitats. Colonies, starbases, fleets and ring
 worlds stay behind. `save-system` lists what it left out.
 
 It reads your game data to tell which megastructures it can keep and
