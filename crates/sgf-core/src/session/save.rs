@@ -170,16 +170,15 @@ impl SaveQueries<'_> {
     }
 
     /// The op that adds `systems` to the save, the one way a save takes new systems: an
-    /// [`Op::AddSystemFromSpec`] per system, the `j`th taking the next system id plus `j`
-    /// and its spec's own lanes dropped; then each system's extras, its anomalies and dig
-    /// sites, orbit lines and inner radius only with `extras` and its global event targets whatever it says, leaving out
-    /// a target whose name the save already holds; then one [`Op::AddLanePairs`] laying
-    /// `lanes` between new and held systems. The extras name the ids the new bodies take.
-    /// It is one [`Op::Batch`] described as `description`, or by what it adds when that is
-    /// `None`, and then a lone system with nothing beside it is its add alone. Refused
-    /// before any op is built when there are none or more than
-    /// [`crate::ops::BULK_ADD_CAP`], when one stands on the point of another system or
-    /// of a new one before it, and when a lane end names no system.
+    /// [`Op::AddSystemFromSpec`] per system, the `j`th taking the next system id plus `j` and its
+    /// spec's own lanes dropped; then each system's extras, its anomalies and dig sites, orbit
+    /// lines and inner radius only with `extras` and its global event targets whatever it says,
+    /// leaving out a target whose name the save already holds; then one [`Op::AddLanePairs`] laying
+    /// `lanes` between new and held systems. The extras name the ids the new bodies take. It is one
+    /// [`Op::Batch`] described as `description`, or by what it adds when that is `None`, and then a
+    /// lone system with nothing beside it is its add alone. Refused before any op is built when
+    /// there are none or more than [`crate::ops::BULK_ADD_CAP`], when one stands on the point of
+    /// another system or of a new one before it, and when a lane end names no system.
     pub fn add_systems_op(
         &self,
         systems: Vec<SystemAdd>,

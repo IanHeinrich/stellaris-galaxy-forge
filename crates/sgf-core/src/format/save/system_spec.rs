@@ -278,7 +278,8 @@ pub struct BeltSpec {
 }
 
 /// One system an add writes: its spec, and what goes beside its bodies: what its layout's own
-/// script makes, or what a kept system had there, which the add writes with the op that writes each.
+/// script makes, or what a kept system had there, which the add writes with the op that writes
+/// each.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SystemAdd {
     pub spec: SystemSpec,

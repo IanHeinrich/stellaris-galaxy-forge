@@ -58,9 +58,8 @@ struct Expected {
     /// How many more are numbered after what their parent is called now, where the save still has
     /// what it was called when they were named.
     parent_renamed: usize,
-    /// How many systems have an inner and outer radius more than 2 from the original's. The add
-    /// works them out from where its bodies stand, and the game from orbits up to 2 off that; past
-    /// it, the original was sized for more than the copy holds.
+    /// How many copies are wider than their original, whose stored radius is less than its own
+    /// bodies need, so the add keeps the one it works out.
     radii: usize,
     /// The bodies no copy has, by what they are left out as.
     left: [(LeftKind, u32); 3],
@@ -140,7 +139,12 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         });
         let apart = [0, 1].map(|i| (held[i] - written[i]).abs());
         assert!((apart[0] - apart[1]).abs() < 1e-3, "system {id}: {apart:?}");
-        radii += usize::from(apart[0] > 2.0);
+        assert!(
+            held[0] <= written[0] + 1e-3,
+            "system {id}: {held:?} {written:?}"
+        );
+        let wider = apart[0] > 1e-3;
+        radii += usize::from(wider);
         // The copy of each original, and what each copy orbits beside what its original does.
         let mut copy_of: HashMap<u32, u32> = HashMap::new();
         let mut parents = Vec::new();
@@ -219,6 +223,9 @@ fn every_system_is_kept_and_added_back(expected: &Expected) {
         let again = keep(&session, copy);
         assert_eq!(again.left, [], "system {id}");
         let (mut again, mut first) = (again.system, kept.system.clone());
+        if wider {
+            again.inner_radius = first.inner_radius;
+        }
         let (points, held) = (orbits(&mut again), orbits(&mut first));
         assert_eq!(again, first, "system {id}");
         let stand = points.iter().zip(&held).all(|(a, b)| meet(a, b));

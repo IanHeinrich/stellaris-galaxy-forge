@@ -136,6 +136,25 @@ fn text_that_would_break_out_of_its_place_in_a_save_is_refused() {
             "{at}: {error:?}"
         );
     }
+    let body = json!({ "Planet": { "index": 0 } });
+    for (at, value) in [
+        ("/system/flags", json!(["a } b"])),
+        ("/system/planets/0/flags", json!(["a=b"])),
+        (
+            "/system/anomalies",
+            json!([{ "body": body, "category": "cat_a }" }]),
+        ),
+        (
+            "/system/dig_sites",
+            json!([{ "body": body, "site_type": "site\"" }]),
+        ),
+    ] {
+        let error = edited(|json| set(json, at, value)).expect_err(at);
+        assert!(
+            matches!(error, SavedSystemError::Contents(_)),
+            "{at}: {error:?}"
+        );
+    }
     let days = edited(|json| {
         *json
             .pointer_mut("/system/planets/0/modifiers/0/days/0")
@@ -154,6 +173,10 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
         json!({ "class": "pc_barren", "size": 9, "orbit": 9.0, "angle": 0.0, "entity": 0 });
     let belt = json!({ "kind": "rocky_asteroid_belt", "inner_radius": 50.0 });
     let modifier = |n: usize| json!({ "modifier": format!("m{n}"), "days": [-1] });
+    let line = |orbit: f64| json!({ "orbit": orbit, "around": null });
+    let anomaly = json!({ "body": { "Planet": { "index": 0 } }, "category": "cat_a" });
+    let site = json!({ "body": { "Planet": { "index": 0 } }, "site_type": "site_a" });
+    let above = "above zero";
     let far = "can't be further out than 100000";
     let name = "can't be longer than 256 characters";
     let much = "than a saved system can hold";
@@ -180,6 +203,15 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
             json!(vec!["d_energy_5"; 101]),
             much,
         ),
+        ("/system/flags", json!(vec!["a"; 101]), much),
+        ("/system/star/flags", json!(vec!["a"; 101]), much),
+        ("/system/orbit_lines", json!(vec![line(9.0); 101]), much),
+        ("/system/anomalies", json!(vec![anomaly.clone(); 2]), much),
+        ("/system/dig_sites", json!(vec![site; 2]), much),
+        ("/system/orbit_lines", json!([line(100_001.0)]), far),
+        ("/system/orbit_lines", json!([line(0.0)]), above),
+        ("/system/inner_radius", json!(100_001.0), far),
+        ("/system/inner_radius", json!(-1.0), above),
         (
             "/system/planets/0/modifiers",
             json!((0..101).map(modifier).collect::<Vec<_>>()),
@@ -194,6 +226,34 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     for (at, value, why) in edits {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(text(&error).contains(why), "{at}: {error:?}");
+    }
+    // The fixture has three planets, and the first has no moon.
+    let nowhere = [
+        json!({ "Planet": { "index": 3 } }),
+        json!({ "Moon": { "of": 0, "index": 0 } }),
+        json!({ "Satellite": { "star": "Primary", "index": usize::MAX } }),
+    ];
+    for body in nowhere {
+        for (at, held) in [
+            (
+                "/system/anomalies",
+                json!([{ "body": body, "category": "cat_a" }]),
+            ),
+            (
+                "/system/dig_sites",
+                json!([{ "body": body, "site_type": "site_a" }]),
+            ),
+            (
+                "/system/orbit_lines",
+                json!([{ "orbit": 9.0, "around": body }]),
+            ),
+        ] {
+            let error = edited(|json| set(json, at, held)).expect_err(at);
+            assert!(
+                text(&error).contains("in it for something"),
+                "{at}: {error:?}"
+            );
+        }
     }
     // The fixture's star is 1 of 2.
     let letters = [
@@ -282,7 +342,14 @@ fn a_system_is_kept_without_what_its_file_may_not_say() {
 #[test]
 fn what_no_kept_system_holds_is_refused() {
     for (at, value) in [
-        ("/system/star/flags", json!(["unique_star"])),
+        (
+            "/system/dig_sites",
+            json!([{ "body": "Star", "site_type": "site_a" }]),
+        ),
+        (
+            "/system/dig_sites",
+            json!([{ "body": { "Planet": { "index": 2 } }, "site_type": "site_a" }]),
+        ),
         ("/system/planets/0/flags", json!(["habitat"])),
         ("/system/planets/0/class", json!("pc_ringworld_habitable")),
         ("/system/planets/0/class", json!("pc_habitat")),
@@ -307,7 +374,10 @@ fn the_first_formats_file_opens_and_is_added() {
     let mut session = Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
     let at = free_spots(&session, 1, 20.0)[0];
     let id = add(&mut session, saved.system.clone(), at);
-    assert_eq!(keep(&session, id).system, saved.system);
+    // The first files say nothing of a radius, so the add works one out.
+    let mut kept = keep(&session, id).system;
+    assert!(kept.inner_radius.take().is_some());
+    assert_eq!(kept, saved.system);
 
     let [star, planet, asteroid, companion, giant, moon] = bodies(&session, id)[..] else {
         panic!("six bodies");

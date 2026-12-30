@@ -1,6 +1,6 @@
-//! What the install adds to a system kept in a file: what the megastructures of its save put on
-//! its bodies, the flags its layout sets, the mods its classes and layout come from, what of it an install lacks, the star
-//! class and layout it is added under, and how a list shows it.
+//! What the install adds to a system kept in a file: what the megastructures of its save put on its
+//! bodies, the flags its layout sets, the mods its classes and layout come from, what of it an
+//! install lacks, the star class and layout it is added under, and how a list shows it.
 
 use std::collections::{BTreeMap, BTreeSet};
 

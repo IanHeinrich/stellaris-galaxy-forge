@@ -23,20 +23,20 @@ use crate::ops::{
 use crate::session::Session;
 use crate::views::details::OrbitLine;
 
-/// The op that adds `systems` to the save: an [`Op::AddSystemFromSpec`] per system in order,
-/// the `j`th taking the next system id plus `j` and each spec's own lanes dropped; then for
-/// each system, with `extras`, an [`Op::AddAnomaly`] and an [`Op::AddDigSite`] per one its
-/// extras plant, an [`Op::AddMegastructure`] per row they spawn, an [`Op::AddRingWorld`] for
-/// their ring world and an [`Op::AddOrbitalLine`] per line they draw, and whatever `extras` says an [`Op::AddEventTarget`] per target they save
-/// whose name the save does not hold yet, the last of a name saved twice; then one
-/// [`Op::AddLanePairs`] laying `lanes` when there are any, and with `extras` an
-/// [`Op::SetInnerRadius`] per system whose own radius the bodies fit in. The new bodies' ids are those the
-/// planet table hands out next, in the order the specs list them. All of it is one
-/// [`Op::Batch`] described as `description`. Without one it is described by what it adds,
-/// and a lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused
-/// with nothing applied when there are no systems, more than [`BULK_ADD_CAP`], a system on the
-/// point of another or of a new one before it, a lane end that names neither a new system nor
-/// one the document holds, or an extra on a body its spec lacks.
+/// The op that adds `systems` to the save: an [`Op::AddSystemFromSpec`] per system in order, the
+/// `j`th taking the next system id plus `j` and each spec's own lanes dropped; then for each
+/// system, with `extras`, an [`Op::AddAnomaly`] and an [`Op::AddDigSite`] per one its extras plant,
+/// an [`Op::AddMegastructure`] per row they spawn, an [`Op::AddRingWorld`] for their ring world and
+/// an [`Op::AddOrbitalLine`] per line they draw, and whatever `extras` says an
+/// [`Op::AddEventTarget`] per target they save whose name the save does not hold yet, the last of a
+/// name saved twice; then one [`Op::AddLanePairs`] laying `lanes` when there are any, and with
+/// `extras` an [`Op::SetInnerRadius`] per system whose own radius the bodies fit in. The new
+/// bodies' ids are those the planet table hands out next, in the order the specs list them. All of
+/// it is one [`Op::Batch`] described as `description`. Without one it is described by what it adds,
+/// and a lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused with
+/// nothing applied when there are no systems, more than [`BULK_ADD_CAP`], a system on the point of
+/// another or of a new one before it, a lane end that names neither a new system nor one the
+/// document holds, or an extra on a body its spec lacks.
 pub(crate) fn add_op(
     s: &Session,
     mut systems: Vec<SystemAdd>,
@@ -109,8 +109,8 @@ pub(crate) fn add_op(
 }
 
 /// The ops that write each system's extras, the `j`th system taking id `first + j`: its anomalies,
-/// dig sites, megastructures, ring world and orbit lines when `extras`, and its event targets but those whose
-/// name the save holds, a name saved twice taking the last.
+/// dig sites, megastructures, ring world and orbit lines when `extras`, and its event targets but
+/// those whose name the save holds, a name saved twice taking the last.
 fn planted(
     s: &Session,
     first: u32,
