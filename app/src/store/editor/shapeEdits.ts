@@ -18,9 +18,12 @@ function pathNow() {
   return shapePath(useFileSessionStore.getState().capabilities);
 }
 
-/** `pending`'s selection arranged again on the galaxy as it is now, as one Batch; throws where the preview would refuse it. */
-function arrangeOp(pending: PendingShape): Op | null {
-  const arranged = placementNow(pending)?.arranged;
+/**
+ * `pending`'s selection arranged again on the galaxy as it is now, each system where `shown` put
+ * it, as one Batch; throws where the preview would refuse it.
+ */
+function arrangeOp(pending: PendingShape, shown: ShapePreview): Op | null {
+  const arranged = placementNow(pending, shown.arranged?.moves)?.arranged;
   if (!arranged) return null;
   if (arranged.refusal !== null) throw new Error(arranged.refusal);
   return arrangeSystems(arranged, arrangeDescription(pending, arranged));
@@ -37,8 +40,8 @@ function laidOut(pending: PendingShape): ShapePreview | null {
  * Lays `pending` out again on the galaxy as it is when its turn comes, under the same seed, so an
  * edit queued ahead is built on, and sends it the way the document takes it.
  */
-function sendShape(pending: PendingShape): Promise<EditResult | null> {
-  if (pending.purpose.kind === "arrange") return runOp(() => arrangeOp(pending));
+function sendShape(pending: PendingShape, shown: ShapePreview): Promise<EditResult | null> {
+  if (pending.purpose.kind === "arrange") return runOp(() => arrangeOp(pending, shown));
   const lead = placeLead(pending);
   const path = pathNow();
   switch (path) {
@@ -72,7 +75,7 @@ export async function placePendingShape(): Promise<boolean> {
   const shown = shapePreview();
   if (pending === null || shown === null || shown.points.length === 0) return false;
   if (refused(shapeRefusal(shown, pathNow()))) return false;
-  const sent = sendShape(pending);
+  const sent = sendShape(pending, shown);
   useToolStore.setState({ pendingShape: null, placingShape: shown });
   let placed = false;
   try {

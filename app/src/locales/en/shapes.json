@@ -44,6 +44,8 @@
   "shapes.option.exact.hint": "Type exact numbers for the shape's position, size and rotation.",
   "shapes.option.centre_at.label": "Centre",
   "shapes.option.centre_at.hint": "Move the shape's centre to these coordinates.",
+  "shapes.option.together.label": "Keep linked systems together",
+  "shapes.option.together.hint": "Put systems joined by lanes near each other, so fewer lanes cross. With this off, each system goes to the nearest free point.",
   "shapes.option.also_outer.label": "Also remove lanes to other systems",
   "shapes.option.also_outer.hint": "Remove the lanes from the selected systems to the rest of the map too.",
   "shapes.option.galaxy_form.label": "Galaxy shape",

@@ -148,7 +148,8 @@ the window is drawn from which slice.
   `app/layoutStore.ts`: which view shows, what the Inspector looks at, the menus
   and tooltip over the map, and the dock.
 - `editor/shapePreview.ts`, `editor/heightPreviewStore.ts`: what a pending edit
-  would do.
+  would do. `editor/settleSeats.ts` improves an Arrange's preview once its shape
+  is left alone.
 - `file/openScreenStore.ts`, `file/openScreenStore.backups.ts`,
   `file/recentsStore.ts`: the Open screen.
 - `galaxy/watchlistStore.ts`, `galaxy/lgateStore.ts`, `app/languageStore.ts`,

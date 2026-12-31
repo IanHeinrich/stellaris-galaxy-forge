@@ -58,6 +58,11 @@ export class SegmentIndex<P extends Pt = Pt> {
     return i;
   }
 
+  /** Every segment added, those taken out since among them. */
+  all(): ReadonlyArray<Segment<P>> {
+    return this.segments;
+  }
+
   /** Takes out the segment `add` numbered `i`, so no query finds it again. */
   remove(i: number): void {
     const { a, b } = this.segments[i];
