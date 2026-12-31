@@ -16,10 +16,10 @@ Warnings are worth a look, such as a system with no hyperlanes, which
 you may have meant.
 
 <Annotated :marks="[
-  { n: 1, box: [8, 63, 320, 24], label: 'From my edits, Already in the file, Everything' },
-  { n: 2, box: [8, 90, 200, 20], label: 'Show one kind of issue' },
-  { n: 3, box: [8, 118, 330, 160], label: 'An issue: what it means, what to do, and the systems it affects' },
-  { n: 4, box: [238, 232, 72, 20], label: 'A fix button' }
+  { n: 1, box: [8, 62, 320, 46], label: 'From my edits, Already in the file, Everything' },
+  { n: 2, box: [8, 110, 232, 30], label: 'Show one kind of issue' },
+  { n: 3, box: [8, 150, 324, 164], label: 'An issue: what it means, what to do, and the systems it affects' },
+  { n: 4, box: [231, 260, 78, 20], label: 'A fix button' }
 ]">
 
 ![The Issues tab on From my edits, showing a split galaxy with Join islands and a system with no hyperlanes](../images/safety/issues-tab.png)

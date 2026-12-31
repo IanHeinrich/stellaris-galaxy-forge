@@ -43,7 +43,7 @@ keeps:
 These stay behind:
 
 - colonies, and the empire it belonged to
-- starbases, stations and fleets
+- starbases, stations, fleets and rifts
 - Quantum Catapults and other megastructures the app can't add, with what
   they did to the planets
 - habitats around something that stays behind

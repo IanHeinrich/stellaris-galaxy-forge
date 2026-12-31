@@ -116,6 +116,8 @@ with its name and size. Under it are the choices that class has:
   binary or trinary system a new planet goes around the star at the centre.
   Drag it to another star once it is added.
 
+![The Add a planet window on Gaia World, with the classes on the left, and the planet's picture, size, ring, look and orbit on the right](../images/system/add-planet.png)
+
 Shuffle rolls another one, and Place adds the one in the picture.
 
 Galaxy Forge rolls the rest by the game's rules, read from your install.

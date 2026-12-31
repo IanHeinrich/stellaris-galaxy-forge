@@ -1,8 +1,8 @@
 """Frames the README and Workshop images as plates in the app's colours.
 
 Run from the repo root: py scripts/plates.py [name ...]
-With no names it builds every plate. It needs Pillow, ffmpeg on PATH and the
-Segoe UI fonts that come with Windows. workshop/README.md says how to add one.
+With no names it builds every plate. It needs Pillow, ffmpeg on PATH and either
+Segoe UI, which comes with Windows, or Noto Sans. workshop/README.md says how to add one.
 """
 import subprocess
 import sys
@@ -28,7 +28,8 @@ TAGS = {'save': [('SAVE', (150, 200, 255))],
         'scenario': [('SCENARIO', (245, 195, 95))],
         'both': [('SAVE', (150, 200, 255)), ('SCENARIO', (245, 195, 95))],
         None: []}
-SEMI = r'C:\Windows\Fonts\seguisb.ttf'
+FONTS = (r'C:\Windows\Fonts\seguisb.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf')
+SEMI = next((f for f in FONTS if Path(f).exists()), FONTS[0])
 
 WIDTH, PAD, HEAD = 800, 16, 48
 INNER = WIDTH - 2 * PAD
@@ -160,11 +161,12 @@ PLATES = {
                                   'Cut a lane', 'Connect a selection']),
     'rotate': lambda: gif(MEDIA / 'rotate.gif', SRC / 'rotate.gif',
                           'Rotate a selection', 'both'),
-    'special-picker': lambda: single(MEDIA / 'special-picker.png', SRC / 'special-picker.png',
-                                     'Special systems', 'both'),
+    'special-picker': lambda: single(MEDIA / 'special-picker.png',
+                                     GUIDE / 'edit' / 'special-picker.png',
+                                     'Add a system', 'save'),
     'star-builder': lambda: single(MEDIA / 'star-builder.png',
                                    GUIDE / 'edit' / 'star-builder.png',
-                                   'Build a binary or trinary', 'save'),
+                                   'Build a multi-star system', 'save'),
     'heights': lambda: gif(MEDIA / 'heights.gif', SRC / 'heights.gif',
                            'Raise and sink systems', 'save'),
     'system-view': lambda: gif(SHARED / 'system-view.gif', SRC / 'system-view.gif',
@@ -174,7 +176,7 @@ PLATES = {
                                   'Add a megastructure', 'save'),
     'planet-empire': lambda: pair(MEDIA / 'planet-empire.png',
                                   (SRC / 'planet-page.png', 'Planet page', 'save'),
-                                  (SRC / 'empire-flag.png', 'Empire flag and colours', 'save')),
+                                  (SRC / 'empire-page.png', 'Empire page', 'save')),
     'scenario': lambda: single(SHARED / 'scenario.png', SRC / 'scenario.png',
                                'A scenario open in Galaxy Forge', 'scenario'),
     'scenario-editing': lambda: gif(SHARED / 'scenario-editing.gif',

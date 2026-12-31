@@ -29,12 +29,12 @@ the Saves tab, a save shows the name you gave it in the game, with its
 date underneath.
 
 <Annotated :marks="[
-  { n: 1, box: [19, 55, 1010, 36], label: 'Filter the list by empire, campaign, file, scenario or mod' },
-  { n: 2, box: [11, 109, 115, 125], label: 'All, Recent, Saves and Scenarios tabs' },
-  { n: 3, box: [143, 112, 610, 600], label: 'Saves grouped by campaign, newest first' },
-  { n: 4, box: [766, 112, 270, 600], label: 'Details of the selected save' },
-  { n: 5, box: [18, 724, 195, 30], label: 'New scenario… and Browse…' },
-  { n: 6, box: [843, 724, 190, 30], label: 'Open as scenario, or Open' }
+  { n: 1, box: [15, 52, 1010, 37], label: 'Filter the list by empire, campaign, file, scenario or mod' },
+  { n: 2, box: [7, 106, 115, 125], label: 'All, Recent, Saves and Scenarios tabs' },
+  { n: 3, box: [143, 104, 610, 606], label: 'Saves grouped by campaign, newest first' },
+  { n: 4, box: [766, 104, 264, 606], label: 'Details of the selected save' },
+  { n: 5, box: [15, 721, 207, 29], label: 'New scenario… and Browse…' },
+  { n: 6, box: [834, 721, 191, 29], label: 'Open as scenario, or Open' }
 ]">
 
 ![The Open screen on the All tab, with Recent and Saves lists and the selected save's details on the right](../images/start/open-screen.png)

@@ -51,6 +51,8 @@ The ruler you designed and the paragons look as they do in the game. The save
 doesn't say which face any other leader has, so the page shows one their
 species can have. Point at the portrait to see whether it may differ.
 
+![The page of the scientist Haghonon, with their portrait, post, name, level, age, empire and traits](../images/edit/leader-page.png)
+
 To go through the list, use the arrows at the top of a leader's page. They
 open the previous or next leader.
 
@@ -113,6 +115,8 @@ Add, and they join with their own portrait, level and traits. One who died
 or left can be added again. When a paragon already serves another empire,
 click Move here to bring them over. Legendary and renowned paragons have the
 game's coloured stripe, and their rank stands before their class.
+
+![The Add a leader window on the legendary paragons, with Captain Ness's portrait and traits on the right](../images/edit/add-leader.png)
 
 Some paragons start a story when the game hires them. Adding Sero or
 Seralune starts theirs:

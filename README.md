@@ -80,7 +80,7 @@ to continue the same campaign.
 
 ![Dragging the rotate handle to turn a selection of systems a quarter turn](docs/media/rotate.gif)
 
-![The Special list with Federation's End selected, showing its star, planets and what it comes without](docs/media/special-picker.png)
+![The Add a system window with Seddom picked: its groups and systems, and the system's picture, place on the map, planets and what comes with it](docs/media/special-picker.png)
 
 ![Building a multi-star system: the number of stars, an arrangement and a star for each slot on the left, and the system they make on the right](docs/media/star-builder.png)
 
@@ -134,7 +134,7 @@ lowered cap. [System view](https://ianheinrich.github.io/stellaris-galaxy-forge/
 [Planet pages](https://ianheinrich.github.io/stellaris-galaxy-forge/system/planet-pages)
 in the user guide go through each of these.
 
-![A Gaia World's page with its name, size, class, orbit and deposits, beside an empire's page with the emblem picker open](docs/media/planet-empire.png)
+![A Gaia World's page with its name, size, class, orbit and deposits, beside an empire's page with its flag, stored resources and leaders](docs/media/planet-empire.png)
 
 ## Making a galaxy for a new game
 

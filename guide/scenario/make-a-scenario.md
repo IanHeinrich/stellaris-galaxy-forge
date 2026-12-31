@@ -24,10 +24,10 @@ There are three ways to make one:
   [Prepare for a new game](prepare.md).
 
 <Annotated :marks="[
-  { n: 1, box: [15, 57, 262, 140], label: 'Start from a blank canvas' },
-  { n: 2, box: [284, 57, 262, 140], label: 'Start from a galaxy the game made' },
-  { n: 3, box: [15, 208, 530, 82], label: 'Name, size and core radius' },
-  { n: 4, box: [15, 347, 530, 75], label: 'For the Paint a Galaxy mod' }
+  { n: 1, box: [15, 58, 262, 137], label: 'Start from a blank canvas' },
+  { n: 2, box: [284, 58, 262, 137], label: 'Start from a galaxy the game made' },
+  { n: 3, box: [15, 198, 532, 106], label: 'Name, size and core radius' },
+  { n: 4, box: [15, 337, 532, 84], label: 'For the Paint a Galaxy mod' }
 ]">
 
 ![The New scenario dialog, with Blank canvas and A galaxy from the game, the name, size and core radius, and the Paint a Galaxy checkbox](../images/scenario/new-scenario-dialog.png)

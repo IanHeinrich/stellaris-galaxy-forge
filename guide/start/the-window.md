@@ -9,17 +9,17 @@ The map fills the middle of the window. The menus and layer buttons are
 above it, the tool strip is on the left and the dock is on the right.
 
 <Annotated :legend="false" :marks="[
-  { n: 1, box: [40, 12, 340, 32], label: 'Menus' },
-  { n: 2, box: [380, 12, 66, 32], label: 'Search' },
-  { n: 3, box: [959, 5, 480, 44], label: 'Layer buttons and the Layers menu' },
-  { n: 4, box: [2, 57, 34, 272], label: 'Tool strip' },
+  { n: 1, box: [44, 12, 206, 30], label: 'Menus' },
+  { n: 2, box: [384, 12, 60, 30], label: 'Search' },
+  { n: 3, box: [978, 5, 484, 44], label: 'Layer buttons and the Layers menu' },
+  { n: 4, box: [2, 57, 34, 282], label: 'Tool strip' },
   { n: 5, x: 330, y: 560, label: 'Map' },
-  { n: 6, box: [1248, 55, 336, 50], label: 'Dock tabs' },
-  { n: 7, box: [1248, 110, 336, 855], label: 'Inspector' },
-  { n: 8, box: [2, 900, 36, 60], label: 'Undo and redo' },
-  { n: 9, box: [1052, 922, 185, 40], label: 'Tilt' },
-  { n: 10, box: [0, 968, 1240, 25], x: 620, y: 968, label: 'Status bar' },
-  { n: 11, box: [1405, 968, 175, 24], label: 'Game data button' }
+  { n: 6, box: [1262, 55, 336, 50], label: 'Dock tabs' },
+  { n: 7, box: [1262, 110, 336, 862], label: 'Inspector' },
+  { n: 8, box: [2, 906, 36, 62], label: 'Undo and redo' },
+  { n: 9, box: [1064, 922, 180, 42], label: 'Tilt' },
+  { n: 10, box: [0, 978, 1240, 22], x: 620, y: 978, label: 'Status bar' },
+  { n: 11, box: [1414, 979, 184, 20], label: 'Game data button' }
 ]">
 
 ![The Galaxy Forge window with a save open, its parts numbered 1 to 11](../images/start/window.png)
