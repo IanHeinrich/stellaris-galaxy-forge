@@ -110,7 +110,8 @@ fn lists_on_one_line(src: &[u8]) -> Vec<u8> {
     out
 }
 
-/// `src` with each opening brace on its key's line, as the game wrote it until 3.9.
+/// `src` with each opening brace on its key's line. The game did so until 3.9, but those saves have no
+/// blank lines either: `3.4.sav` stands for them.
 fn braces_beside_keys(src: &[u8]) -> Vec<u8> {
     let mut out: Vec<u8> = Vec::with_capacity(src.len());
     for line in src.split_inclusive(|&b| b == b'\n') {
