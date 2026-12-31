@@ -9,6 +9,7 @@ import { HelpLink } from "../HelpLink";
 import { LaneDensitySlider, LaneIslandsCheckbox } from "../LaneDensitySlider";
 import { NumberField } from "./tools/NumberField";
 import { SelectField } from "./tools/SelectField";
+import "./tools/optionPanels.css";
 
 /** One section of a tool's panel under its heading, which carries the help link of tool `helpFor`. */
 export function OptionsSection({
