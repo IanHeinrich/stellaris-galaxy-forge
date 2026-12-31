@@ -115,23 +115,9 @@
     "text": "{classes}を表示",
     "from": "097de9c4"
   },
-  "fields.tile_picker.group_label": {
-    "text": "{label}のグループ",
-    "from": "1e72d67a"
-  },
-  "fields.initializers.random_label": {
-    "text": "ランダム (イニシャライザーなし)",
-    "from": "47a1d032"
-  },
-  "fields.initializers.used_title": {
-    "text": {
-      "other": "このドキュメントの星系{n}個が使用中"
-    },
-    "from": "f36a13df"
-  },
-  "fields.initializers.bodies_badge": {
-    "text": "惑星{n}個",
-    "from": "233c86dc"
+  "fields.initializers.on_map": {
+    "text": "この地図に{count}個",
+    "from": "3e0525ba"
   },
   "fields.initializers.needs_game_data": {
     "text": "ゲームデータを読み込むと、インストール先とMODが定義するイニシャライザーから選べます。",
@@ -139,11 +125,11 @@
   },
   "fields.initializers.default": {
     "text": "既定",
-    "from": "37a8eec1"
+    "from": "21b111cb"
   },
   "fields.initializers.current": {
     "text": "現在",
-    "from": "97b05602"
+    "from": "e0d1b682"
   },
   "fields.initializers.unpin_named": {
     "text": "{name}のピン留めを外す",
@@ -161,25 +147,9 @@
     "text": "ピン留め (Ctrl+D)",
     "from": "533119c0"
   },
-  "fields.initializers.spawn_weight": {
-    "text": "帝国のスポーン：{code}を書き込み",
-    "from": "d6ac6906"
-  },
-  "fields.initializers.spawn_weight_label": {
-    "text": "スポーンの重み",
-    "from": "f3d222bc"
-  },
-  "fields.initializers.random": {
-    "text": "ランダム",
-    "from": "67bc4844"
-  },
-  "fields.initializers.no_initializer": {
-    "text": "イニシャライザーなし",
-    "from": "f5ebb338"
-  },
-  "fields.initializers.random_note": {
-    "text": "銀河の生成時に、星系の内容をゲームが決めます。",
-    "from": "0577738d"
+  "fields.initializers.example": {
+    "text": "これは一例です。銀河の生成時に、ゲームが内容をランダムに決定します。",
+    "from": "2c9e3f9e"
   },
   "fields.initializers.resources": {
     "text": "資源",
@@ -205,73 +175,31 @@
     "text": "隣接星系",
     "from": "24be7e7c"
   },
-  "fields.initializers.source": {
-    "text": "提供元",
-    "from": "0e570ca6"
-  },
   "fields.initializers.in_use": {
-    "text": "使用中",
-    "from": "750af77a"
+    "text": "この地図で使用中",
+    "from": "0ee95496"
   },
-  "fields.initializers.unused": {
-    "text": "このドキュメントでこれを使う星系はありません",
-    "from": "0ff9ad36"
+  "fields.initializers.change": {
+    "text": "{name}を変更",
+    "from": "0363a167"
   },
-  "fields.initializers.used": {
+  "fields.initializers.change_many": {
     "text": {
-      "other": "このドキュメントの星系{n}個が使用中"
+      "other": "星系{n}個を変更"
     },
-    "from": "f36a13df"
-  },
-  "fields.initializers.new_system_at": {
-    "text": "{at}に新しい星系",
-    "from": "5c42ef8c"
-  },
-  "fields.initializers.assign_to": {
-    "text": "{name}に割り当て",
-    "from": "f1c3dcb6"
-  },
-  "fields.initializers.assign_to_many": {
-    "text": {
-      "other": "星系{n}個に割り当て"
-    },
-    "from": "01b77c6e"
-  },
-  "fields.initializers.dialog_label": {
-    "text": "イニシャライザーを選択",
-    "from": "6a275dbd"
+    "from": "50212f78"
   },
   "fields.initializers.search": {
-    "text": "イニシャライザーを検索",
-    "from": "01bd72c1"
+    "text": "名前、惑星、スクリプト名、ファイルで検索",
+    "from": "d0c22f98"
   },
   "fields.initializers.help_topic": {
-    "text": "イニシャライザー",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.groups": {
-    "text": "イニシャライザーのグループ",
-    "from": "c0778c6f"
-  },
-  "fields.initializers.list": {
-    "text": "イニシャライザー",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.reading": {
-    "text": "イニシャライザーを読み込み中……",
-    "from": "9dec831c"
-  },
-  "fields.initializers.hints_create": {
-    "text": "↑/↓で移動 · Enterで作成 · Shift+Enterで作成して開いたまま · Ctrl+Dでピン留め · Escで閉じる",
-    "from": "e66b39c8"
-  },
-  "fields.initializers.hints_assign": {
-    "text": "↑/↓で移動 · Enterで割り当て · Shift+Enterで割り当てて開いたまま · Ctrl+Dでピン留め · Escで閉じる",
-    "from": "1f45676f"
+    "text": "検索できる内容",
+    "from": "ddeec2fa"
   },
   "fields.initializers.default_title": {
-    "text": "指定がないとき、新しい星系の元になるイニシャライザーです。",
-    "from": "ea000bbd"
+    "text": "何もない場所を右クリックしたとき、先頭に表示します",
+    "from": "e30f34d8"
   },
   "fields.initializers.clear_default": {
     "text": "既定を解除",
@@ -289,17 +217,13 @@
     "text": "☆ ピン留め",
     "from": "dab38bf9"
   },
-  "fields.initializers.create": {
-    "text": "作成",
-    "from": "4759498a"
-  },
-  "fields.initializers.assign": {
-    "text": "割り当て",
-    "from": "8ece895c"
+  "fields.initializers.use": {
+    "text": "この星系を使用",
+    "from": "ee180bf3"
   },
   "fields.special_picker.in_galaxy": {
-    "text": "すでにこの銀河にあります",
-    "from": "99ae4ad2"
+    "text": "この銀河にあり",
+    "from": "e7adff01"
   },
   "fields.special_picker.extras": {
     "text": "アノマリー、考古学調査地点、巨大構造物も追加",
@@ -312,22 +236,6 @@
   "fields.special_picker.needs_dlc": {
     "text": "{dlc}が必要ですが、このセーブデータにはありません",
     "from": "95f6076c"
-  },
-  "fields.special_picker.unpin_named": {
-    "text": "{name}のピン留めを外す",
-    "from": "55a598ec"
-  },
-  "fields.special_picker.pin_named": {
-    "text": "{name}をピン留め",
-    "from": "f71c261d"
-  },
-  "fields.special_picker.unpin_titled": {
-    "text": "ピン留めを外す (Ctrl+D)",
-    "from": "1971cef9"
-  },
-  "fields.special_picker.pin_titled": {
-    "text": "ピン留め (Ctrl+D)",
-    "from": "533119c0"
   },
   "fields.special_picker.refused": {
     "text": "{name}：{reason}",
@@ -345,26 +253,6 @@
     "text": "星系",
     "from": "d9148b16"
   },
-  "fields.special_picker.dialog_label": {
-    "text": "特殊な星系を追加",
-    "from": "561369d2"
-  },
-  "fields.special_picker.search": {
-    "text": "特殊な星系を検索",
-    "from": "796233b8"
-  },
-  "fields.special_picker.groups": {
-    "text": "特殊な星系のグループ",
-    "from": "615ba0b6"
-  },
-  "fields.special_picker.list": {
-    "text": "特殊な星系",
-    "from": "e50d755a"
-  },
-  "fields.special_picker.reading": {
-    "text": "特殊な星系を読み込み中……",
-    "from": "eb8086a9"
-  },
   "fields.special_picker.new_systems_around": {
     "text": {
       "other": "{spot}の周囲に新しい星系{n}個"
@@ -375,18 +263,6 @@
     "text": "{spot}に新しい星系",
     "from": "8b598b13"
   },
-  "fields.special_picker.hints": {
-    "text": "↑/↓で移動 · Enterで配置 · Ctrl+Dでピン留め · Escで閉じる",
-    "from": "fc883d83"
-  },
-  "fields.special_picker.unpin_button": {
-    "text": "★ ピン留めを外す",
-    "from": "47a05121"
-  },
-  "fields.special_picker.pin_button": {
-    "text": "☆ ピン留め",
-    "from": "dab38bf9"
-  },
   "fields.special_picker.shuffle": {
     "text": "シャッフル",
     "from": "317cb3a7"
@@ -395,29 +271,195 @@
     "text": "配置",
     "from": "e9463dcc"
   },
+  "fields.add_system.title": {
+    "text": "星系を追加",
+    "from": "a8f79de9"
+  },
+  "fields.add_system.search": {
+    "text": "恒星、名前、惑星、含まれるもので検索",
+    "from": "10401b30"
+  },
+  "fields.add_system.groups": {
+    "text": "星系のグループ",
+    "from": "812d4a89"
+  },
+  "fields.add_system.list": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "fields.add_system.nothing_found": {
+    "text": "見つかりませんでした。",
+    "from": "eb1fa112"
+  },
+  "fields.add_system.reading": {
+    "text": "星系を読み込み中……",
+    "from": "c481c9b8"
+  },
+  "fields.add_system.unique": {
+    "text": "ユニーク",
+    "from": "3a727530"
+  },
+  "fields.add_system.picture": {
+    "text": "{name}の外観",
+    "from": "bf7eac3f"
+  },
+  "fields.add_system.map_picture": {
+    "text": "銀河地図での位置",
+    "from": "56d55392"
+  },
+  "fields.add_system.random_planets": {
+    "text": "ランダムな惑星",
+    "from": "d208cf76"
+  },
+  "fields.add_system.no_planets": {
+    "text": "惑星なし",
+    "from": "4852e93c"
+  },
+  "fields.add_system.planets_between": {
+    "text": {
+      "other": "惑星{min}～{n}個"
+    },
+    "from": "7178e0da"
+  },
+  "fields.add_system.planets_rolled": {
+    "text": "{count}個 (候補は{min}～{max}個)",
+    "from": "6e513c5e"
+  },
+  "fields.add_system.in_this_galaxy": {
+    "text": "この銀河の数",
+    "from": "e7adff01"
+  },
+  "fields.saved_system.save_title": {
+    "text": "マイ星系に保存",
+    "from": "d35a9871"
+  },
+  "fields.saved_system.reading": {
+    "text": "星系を読み込み中……",
+    "from": "9cbfc4c9"
+  },
+  "fields.saved_system.name": {
+    "text": "名前",
+    "from": "dcd1d522"
+  },
+  "fields.saved_system.planets_and_moons": {
+    "text": "{planets}、{moons}",
+    "from": "f48e11ea"
+  },
+  "fields.saved_system.stays_behind": {
+    "text": "保存されないもの",
+    "from": "75a19c70"
+  },
+  "fields.saved_system.taken": {
+    "text": "{name}という名前の星系がすでにあります ({day}に保存)。",
+    "from": "d111e074"
+  },
+  "fields.saved_system.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "fields.saved_system.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "fields.saved_system.keep_both": {
+    "text": "両方を残す",
+    "from": "93672212"
+  },
+  "fields.saved_system.replace": {
+    "text": "置き換え",
+    "from": "95e15439"
+  },
+  "fields.saved_system.none": {
+    "text": "保存した星系はまだありません。地図で星系を右クリックして「マイ星系に保存…」を選ぶか、ファイルから読み込んでください。",
+    "from": "d4a7b3d0"
+  },
+  "fields.saved_system.saved": {
+    "text": "保存日",
+    "from": "b5c120b3"
+  },
+  "fields.saved_system.needs": {
+    "text": "必要なもの",
+    "from": "5f9bbdd1"
+  },
+  "fields.saved_system.missing_mod": {
+    "text": "MOD不足",
+    "from": "3218605d"
+  },
+  "fields.saved_system.rename": {
+    "text": "名前を変更",
+    "from": "3064d79a"
+  },
+  "fields.saved_system.rename_title": {
+    "text": "{name}の名前を変更",
+    "from": "e84e258e"
+  },
+  "fields.saved_system.export": {
+    "text": "書き出し…",
+    "from": "4a4c59c5"
+  },
+  "fields.saved_system.delete": {
+    "text": "削除",
+    "from": "e2d0a549"
+  },
+  "fields.saved_system.import": {
+    "text": "読み込み…",
+    "from": "ea94509e"
+  },
+  "fields.saved_system.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "fields.add_system.symmetry_adds": {
+    "text": {
+      "other": "対称により星系を全部で{n}個配置し、内容は1個ずつランダムに決定します。"
+    },
+    "from": "b64aab81"
+  },
+  "fields.add_system.symmetry_left_out": {
+    "text": {
+      "other": "空きがないため、コピー{n}個を除外しました。"
+    },
+    "from": "7f553e32"
+  },
+  "fields.add_system.symmetry_saved": {
+    "text": "保存した星系は対称ではコピーされません。",
+    "from": "a6b4454b"
+  },
+  "fields.add_system.symmetry_special": {
+    "text": "特殊な星系は対称ではコピーされません。",
+    "from": "964c5a73"
+  },
+  "fields.add_system.symmetry_cluster": {
+    "text": "クラスターは対称ではコピーされません。",
+    "from": "703681df"
+  },
   "fields.star_picker.more": {
-    "text": "その他の恒星…（{count}）",
+    "text": "その他の恒星… ({count})",
     "from": "a63ae32b"
   },
   "fields.star_picker.more_hint": {
     "text": "連星、三重連星、MODが追加する恒星を含む、すべての恒星から選びます。",
     "from": "b8d83d79"
   },
-  "fields.star_picker.title_add": {
-    "text": "新しい星系の恒星を選択",
-    "from": "0c055586"
-  },
-  "fields.star_picker.place": {
-    "text": "配置",
-    "from": "e9463dcc"
-  },
   "fields.star_picker.title_one": {
     "text": "恒星を選択",
     "from": "d4176867"
   },
+  "fields.star_picker.title_class": {
+    "text": "恒星種類を選択",
+    "from": "7767d000"
+  },
+  "fields.star_picker.title_set": {
+    "text": "恒星の組み合わせを選択",
+    "from": "1c7d9859"
+  },
   "fields.star_picker.title_mix": {
     "text": "ミックスの恒星を選択",
     "from": "94d44ac4"
+  },
+  "fields.star_picker.reading": {
+    "text": "恒星種類を読み込み中……",
+    "from": "3f6dfb1f"
   },
   "fields.star_picker.search": {
     "text": "恒星を検索",
@@ -453,6 +495,26 @@
     "text": "この恒星を使用",
     "from": "3af5b5c7"
   },
+  "fields.star_picker.use_class": {
+    "text": "この種類を使用",
+    "from": "b57bb187"
+  },
+  "fields.star_picker.use_set": {
+    "text": "この組み合わせを使用",
+    "from": "04c35668"
+  },
+  "fields.star_picker.for": {
+    "text": "{name}用",
+    "from": "8d8ddbc6"
+  },
+  "fields.star_picker.back": {
+    "text": "戻る",
+    "from": "76900f1b"
+  },
+  "fields.star_picker.systems": {
+    "text": "この恒星の星系",
+    "from": "e336fb83"
+  },
   "fields.star_builder.reading": {
     "text": "配置パターンを読み込み中……",
     "from": "a4c9d044"
@@ -461,9 +523,9 @@
     "text": "多連星系を作成",
     "from": "daeb6dd9"
   },
-  "fields.star_builder.cancel": {
-    "text": "キャンセル",
-    "from": "19766ed6"
+  "fields.star_builder.how_many": {
+    "text": "恒星の数",
+    "from": "a3e61ebb"
   },
   "fields.star_builder.place": {
     "text": "配置",
@@ -485,13 +547,25 @@
     "text": "恒星{n}",
     "from": "19442dfc"
   },
-  "fields.star_builder.unused_slot": {
-    "text": "この配置パターンに3番目の恒星はありません",
-    "from": "91c79c83"
+  "fields.star_builder.game_sets": {
+    "text": "または、ゲームの組み合わせを使用",
+    "from": "c9a3355a"
+  },
+  "fields.star_builder.more_sets": {
+    "text": "その他の組み合わせ… ({count})",
+    "from": "160bae15"
   },
   "fields.star_builder.map_icon": {
     "text": "銀河地図上の表示",
     "from": "7d998450"
+  },
+  "fields.star_builder.own_stars": {
+    "text": "実際の恒星どおり",
+    "from": "60e9252b"
+  },
+  "fields.star_builder.closest": {
+    "text": "最も近いもの：{name}",
+    "from": "2e0c8830"
   },
   "fields.star_builder.no_planets": {
     "text": "惑星なし",
@@ -500,10 +574,6 @@
   "fields.star_builder.join": {
     "text": "近くの星系とつなぐ",
     "from": "f416b164"
-  },
-  "fields.star_builder.planets_note": {
-    "text": "惑星は、選んだ恒星に合わせて生成されます。",
-    "from": "bbd3747d"
   },
   "fields.spawn.flag": {
     "text": "フラグ：{flag}",

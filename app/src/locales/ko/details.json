@@ -177,6 +177,10 @@
     "text": "그 밖의 항목",
     "from": "cd6c5f59"
   },
+  "details.picker.other_matches": {
+    "text": "그 밖의 검색 결과",
+    "from": "995d381b"
+  },
   "details.picker.more_effects": {
     "text": "+{n}개 더",
     "from": "405502ba"
@@ -233,21 +237,13 @@
     "text": "탐사로 발견",
     "from": "de124059"
   },
-  "details.dig_site.chip_events": {
-    "text": "이벤트 전용",
-    "from": "902b274e"
-  },
-  "details.dig_site.found_by_surveys": {
-    "text": "탐사로 발견",
-    "from": "7812437d"
-  },
   "details.dig_site.event_only": {
-    "text": "이벤트 전용",
-    "from": "81b98dab"
+    "text": "이벤트로만 등장",
+    "from": "f9a1de39"
   },
-  "details.dig_site.effect": {
-    "text": "{stages} · {found}",
-    "from": "3d08e023"
+  "details.dig_site.difficulty": {
+    "text": "난이도 {difficulty}",
+    "from": "f6f54c0d"
   },
   "details.dig_site.finished": {
     "text": "완료",
@@ -304,6 +300,18 @@
   "details.deposit.title_described": {
     "text": "{gives}. {description}",
     "from": "a27e6cdd"
+  },
+  "details.deposit.blocker": {
+    "text": "차단물",
+    "from": "8cd6bbc7"
+  },
+  "details.deposit.blockers": {
+    "text": "차단물",
+    "from": "cb9b9d5c"
+  },
+  "details.deposit.all_blockers": {
+    "text": "모든 차단물",
+    "from": "131a8934"
   },
   "details.deposit.cleared_by": {
     "text": "제거 조건",
@@ -383,9 +391,17 @@
     "text": "유형을 변경하면 행성의 외형이 초기화됩니다.",
     "from": "31ab0f1b"
   },
+  "details.class.star_look_note": {
+    "text": "종류를 변경하면 항성의 외형이 초기화됩니다.",
+    "from": "d3ef89b9"
+  },
   "details.class.looks_note": {
     "text": "유형을 변경하면 각 행성의 외형이 초기화됩니다.",
     "from": "5e8917e9"
+  },
+  "details.class.removes": {
+    "text": "{class} 유형으로 변경하면 {removed}가 제거됩니다.",
+    "from": "9ff92942"
   },
   "details.class.needs_game_data": {
     "text": "유형을 고르려면 게임 데이터를 불러오십시오.",
@@ -461,6 +477,18 @@
     "text": "이 행성의 페이지를 열어 이름, 보정치, 매장지, 이상 현상을 변경합니다",
     "from": "a4bd4af0"
   },
+  "details.landscape.default": {
+    "text": "{className}(유형 기본값)",
+    "from": "667acec2"
+  },
+  "details.landscape.reading": {
+    "text": "풍경을 읽는 중...",
+    "from": "c1c0d675"
+  },
+  "details.landscape.needs_game_data": {
+    "text": "풍경을 고르려면 게임 데이터를 불러오십시오.",
+    "from": "7d85202e"
+  },
   "details.model.default": {
     "text": "기본",
     "from": "21b111cb"
@@ -468,6 +496,14 @@
   "details.model.title": {
     "text": "행성의 외형을 변경합니다. 테라포밍처럼 게임에서 유형이 바뀌면 그 유형의 외형으로 돌아갑니다.",
     "from": "ba6dbb11"
+  },
+  "details.model.star_title": {
+    "text": "항성의 외형을 변경합니다. 종류를 변경하면 그 유형의 외형으로 돌아갑니다.",
+    "from": "7fc2fe6c"
+  },
+  "details.model.reading": {
+    "text": "모델을 읽는 중...",
+    "from": "6e09c778"
   },
   "details.model.needs_game_data": {
     "text": "모델을 고르려면 게임 데이터를 불러오십시오.",
@@ -480,6 +516,10 @@
   "details.model.other_group": {
     "text": "기타 모델",
     "from": "1b8bc2ba"
+  },
+  "details.pre_ftl.needs_game_data": {
+    "text": "시대를 고르려면 게임 데이터를 불러오십시오.",
+    "from": "5fc37318"
   },
   "details.removal.delete_planet": {
     "text": "행성 삭제",
@@ -497,6 +537,98 @@
     "text": "식민지 제거",
     "from": "21905979"
   },
+  "details.removal.remove_civilisation": {
+    "text": "문명 제거",
+    "from": "42f7b1f9"
+  },
+  "details.removal.ask.delete": {
+    "text": "{what}(을)를 삭제하시겠습니까?",
+    "from": "c51e2624"
+  },
+  "details.removal.ask.delete_in": {
+    "text": "{system}의 {name}(을)를 삭제하시겠습니까?",
+    "from": "40e72c97"
+  },
+  "details.removal.ask.delete_ring_world": {
+    "text": "{system}의 링 월드를 삭제하시겠습니까?",
+    "from": "d01f7ad5"
+  },
+  "details.removal.ask.remove_colony": {
+    "text": "{name}의 식민지를 제거하시겠습니까?",
+    "from": "54b6757c"
+  },
+  "details.removal.ask.remove_civilisation": {
+    "text": "은하에서 {name}(을)를 제거하시겠습니까?",
+    "from": "2463133a"
+  },
+  "details.removal.goes.planet": {
+    "text": "행성이 저장 게임에서 제거됩니다.",
+    "from": "8956bd3f"
+  },
+  "details.removal.goes.moon": {
+    "text": "위성이 저장 게임에서 제거됩니다.",
+    "from": "b319a417"
+  },
+  "details.removal.goes.only_moon_colony": {
+    "text": "위성의 식민지도 팝, 건물, 방위군, 오비탈 링(있는 경우)과 함께 삭제됩니다.",
+    "from": "f4ece472"
+  },
+  "details.removal.goes.moon_colonies": {
+    "text": {
+      "other": "위성 {n}개의 식민지도 팝, 건물, 방위군, 오비탈 링(있는 경우)과 함께 삭제됩니다."
+    },
+    "from": "637791b4"
+  },
+  "details.removal.goes.colony": {
+    "text": "식민지도 함께 삭제됩니다: {parts}.",
+    "from": "86e03e83"
+  },
+  "details.removal.goes.colony_and_only_moon": {
+    "text": "식민지도 함께 삭제됩니다: {parts}. 위성의 식민지도 삭제됩니다.",
+    "from": "73ed01dc"
+  },
+  "details.removal.goes.colony_and_moons": {
+    "text": {
+      "other": "식민지도 함께 삭제됩니다: {parts}. 위성 {n}개의 식민지도 삭제됩니다."
+    },
+    "from": "58ec8ba1"
+  },
+  "details.removal.goes.removed_colony": {
+    "text": "함께 제거됩니다: {parts}. 행성은 소유자 없이 남습니다.",
+    "from": "8ca8f604"
+  },
+  "details.removal.goes.from_save": {
+    "text": "저장 게임에서 제거됩니다.",
+    "from": "a382b638"
+  },
+  "details.removal.goes.from_save_kept": {
+    "text": "저장 게임에서 제거됩니다. 게임 데이터를 불러오지 않아, 건설로 생긴 보정치는 남습니다.",
+    "from": "a8615b7f"
+  },
+  "details.removal.goes.from_scenario": {
+    "text": "시나리오에서 제거됩니다.",
+    "from": "f31f6016"
+  },
+  "details.removal.goes.civilisation_choice": {
+    "text": "이 문명의 식민지, 팝, 함대도 함께 제거됩니다. 모성은 그대로 두거나 죽은 행성으로 만들 수 있습니다.",
+    "from": "01112aba"
+  },
+  "details.removal.goes.civilisation_planet": {
+    "text": "이 문명의 식민지, 팝, 함대도 함께 제거됩니다. 모성은 소유자 없이 남습니다.",
+    "from": "ce4c4739"
+  },
+  "details.removal.goes.civilisation_unread": {
+    "text": "이 문명의 식민지, 팝, 함대도 함께 제거됩니다. 모성은 소유자 없이 남습니다. 죽은 행성으로 남기려면 먼저 게임 데이터를 불러오십시오.",
+    "from": "ac8a9e0f"
+  },
+  "details.removal.leave_planet": {
+    "text": "행성 유지",
+    "from": "5f3cb077"
+  },
+  "details.removal.leave_tomb_world": {
+    "text": "죽은 행성으로 남기기",
+    "from": "fb3f7063"
+  },
   "details.removal.colony_parts": {
     "text": "{pops}, 방위군, 오비탈 링(있는 경우)",
     "from": "fba1c51e"
@@ -510,34 +642,6 @@
       "other": "{name} 및 위성 {n}개"
     },
     "from": "f4d82f10"
-  },
-  "details.removal.delete_planet_plain": {
-    "text": "{what}(을)를 삭제하시겠습니까? 행성이 저장 게임에서 제거됩니다.",
-    "from": "0f43690f"
-  },
-  "details.removal.delete_moon_plain": {
-    "text": "{what}(을)를 삭제하시겠습니까? 위성이 저장 게임에서 제거됩니다.",
-    "from": "a6f9b04e"
-  },
-  "details.removal.delete_moon_colonies": {
-    "text": {
-      "other": "{what}(을)를 삭제하시겠습니까? 위성 {n}개의 식민지도 팝, 건물, 방위군, 오비탈 링과 함께 삭제됩니다."
-    },
-    "from": "3ddd3acc"
-  },
-  "details.removal.delete_colony": {
-    "text": "{what}(을)를 삭제하시겠습니까? 식민지도 함께 삭제됩니다: {parts}.",
-    "from": "967da2ea"
-  },
-  "details.removal.delete_colony_and_moons": {
-    "text": {
-      "other": "{what}(을)를 삭제하시겠습니까? 식민지도 함께 삭제됩니다: {parts}. 위성 {n}개의 식민지도 함께 삭제됩니다."
-    },
-    "from": "e6c8c265"
-  },
-  "details.removal.remove_colony_question": {
-    "text": "{name} 식민지를 제거하시겠습니까? 함께 제거되는 대상: {parts}. 행성은 소유자 없이 남습니다.",
-    "from": "43f06a48"
   },
   "details.removal.delete_ring_world": {
     "text": "링 월드 삭제",
@@ -553,14 +657,6 @@
     },
     "from": "49200b52"
   },
-  "details.removal.ring_question": {
-    "text": "{system}의 링 월드를 삭제하시겠습니까? {removed}",
-    "from": "1502bb5e"
-  },
-  "details.removal.ring_question_settled": {
-    "text": "{system}의 링 월드를 삭제하시겠습니까? {removed} {settled}",
-    "from": "c21384f9"
-  },
   "details.removal.ring_colony": {
     "text": "{planet}의 식민지도 함께 삭제됩니다: {parts}.",
     "from": "8703ac30"
@@ -573,33 +669,13 @@
     "text": "거대 구조물 삭제",
     "from": "e9a32174"
   },
-  "details.removal.megastructure_save": {
-    "text": "{name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다.",
-    "from": "f95c02a8"
-  },
-  "details.removal.megastructure_save_in": {
-    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다.",
-    "from": "4ef802a5"
-  },
-  "details.removal.megastructure_save_kept": {
-    "text": "{name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다. 게임 데이터를 불러오지 않았으므로 건설로 생긴 보정치는 남습니다.",
-    "from": "dac2efa8"
-  },
-  "details.removal.megastructure_save_in_kept": {
-    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다. 게임 데이터를 불러오지 않았으므로 건설로 생긴 보정치는 남습니다.",
-    "from": "09c56ecf"
-  },
-  "details.removal.megastructure_scenario": {
-    "text": "{name}(을)를 삭제하시겠습니까? 시나리오에서 제거됩니다.",
-    "from": "39c7afba"
-  },
-  "details.removal.megastructure_scenario_in": {
-    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 시나리오에서 제거됩니다.",
-    "from": "64f089f2"
-  },
   "details.removal.delete_system": {
     "text": "성계 삭제",
     "from": "f9852319"
+  },
+  "details.removal.delete_fleet": {
+    "text": "함대 삭제",
+    "from": "ec99caf3"
   },
   "details.geometry_reason.star": {
     "text": "성계 중심의 항성은 제자리에 있음",
@@ -676,6 +752,10 @@
   "details.geometry_reason.ambient_object_elsewhere": {
     "text": "그 배경 물체는 이 성계에 없음",
     "from": "beb8818c"
+  },
+  "details.geometry_reason.fleet_elsewhere": {
+    "text": "그 함대는 이 성계에 없음",
+    "from": "f108cc35"
   },
   "details.drag_hint.free": {
     "text": "드래그하여 이동 · Ctrl: 궤도 또는 각도 고정 · Shift: 15° 단위 · Esc: 취소",
@@ -1449,9 +1529,9 @@
     "text": "{name} 유형이 나올 경우",
     "from": "13083797"
   },
-  "details.spawn.class_rolls_failed": {
-    "text": "{name} 유형일 때 무엇이 나오는지 Galaxy Forge가 알 수 없습니다.",
-    "from": "841c98c6"
+  "details.spawn.class_rolls_unreadable": {
+    "text": "{name} 유형일 때 무작위로 정해지는 항목을 읽을 수 없습니다: {error}",
+    "from": "0afad7de"
   },
   "details.spawn.blockers_label": {
     "text": "차단물",
@@ -1883,6 +1963,14 @@
     "text": "중립 함대",
     "from": "63448f79"
   },
+  "details.fleets.guardian": {
+    "text": "수호자",
+    "from": "1d228f25"
+  },
+  "details.fleets.monster": {
+    "text": "우주 동물",
+    "from": "3a241d59"
+  },
   "details.icons.pre_ftl": {
     "text": "초광속 이전 문명",
     "from": "a68f576b"
@@ -1918,12 +2006,12 @@
     "from": "14518433"
   },
   "details.placed.no_megastructures": {
-    "text": "없음. 성계 지도에서 우클릭하여 추가하십시오.",
-    "from": "677b2f32"
+    "text": "없음.",
+    "from": "903ea500"
   },
   "details.placed.no_ambient_objects": {
-    "text": "없음. 성계 지도의 빈 곳을 우클릭하여 추가하십시오.",
-    "from": "7e5cfe14"
+    "text": "없음.",
+    "from": "903ea500"
   },
   "details.placed.no_system_modifiers": {
     "text": "없음",

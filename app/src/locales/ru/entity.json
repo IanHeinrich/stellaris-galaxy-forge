@@ -47,6 +47,18 @@
     "text": "червоточина",
     "from": "e868c470"
   },
+  "entity.kind.leader": {
+    "text": "лидер",
+    "from": "4d5b6609"
+  },
+  "entity.kind.species": {
+    "text": "раса",
+    "from": "1559d6aa"
+  },
+  "entity.damaged": {
+    "text": "{name} (повреждено)",
+    "from": "09fd5a3e"
+  },
   "entity.common.about": {
     "text": "Сведения",
     "from": "4efca0d1"
@@ -79,6 +91,18 @@
     "text": "Добавить: {name}",
     "from": "2cc06c85"
   },
+  "entity.picker.added": {
+    "text": "Добавлено",
+    "from": "6b02e0d3"
+  },
+  "entity.picker.added_run": {
+    "text": "Добавлено {count}: {names}",
+    "from": "6ec3510d"
+  },
+  "entity.picker.added_times": {
+    "text": "{name} ×{count}",
+    "from": "002c3a11"
+  },
   "entity.picker.search_name_placeholder": {
     "text": "Поиск по названию",
     "from": "121c9cb1"
@@ -86,6 +110,18 @@
   "entity.anomaly_picker.name": {
     "text": "Добавить аномалию",
     "from": "73463a15"
+  },
+  "entity.anomaly_picker.title": {
+    "text": "Добавить аномалию ({name})",
+    "from": "04788568"
+  },
+  "entity.anomaly_picker.act": {
+    "text": "Добавить аномалию",
+    "from": "2687cbd9"
+  },
+  "entity.anomaly_picker.placeholder": {
+    "text": "Поиск по названию или описанию",
+    "from": "ad27aaae"
   },
   "entity.anomaly_picker.search_name": {
     "text": "Поиск аномалий",
@@ -119,6 +155,14 @@
     "text": "Добавить место раскопок",
     "from": "cc0b19a3"
   },
+  "entity.dig_site_picker.title": {
+    "text": "Добавить место раскопок ({name})",
+    "from": "235597b2"
+  },
+  "entity.dig_site_picker.act": {
+    "text": "Добавить место",
+    "from": "7187353f"
+  },
   "entity.dig_site_picker.search_name": {
     "text": "Поиск мест раскопок",
     "from": "ed01fb6b"
@@ -151,39 +195,31 @@
     "text": "Добавить: {amount} {name}",
     "from": "7a7b0ad2"
   },
+  "entity.deposit_picker.ask": {
+    "text": "Добавить: {name}?",
+    "from": "6936756c"
+  },
   "entity.deposit_picker.add_anyway": {
     "text": "Все равно добавить",
     "from": "d0652ad3"
   },
-  "entity.deposit_picker.blockers_name": {
-    "text": "Добавить препятствия",
-    "from": "0fb62fdf"
+  "entity.deposit_picker.name": {
+    "text": "Добавить залежи и препятствия",
+    "from": "567f40b4"
   },
-  "entity.deposit_picker.deposits_name": {
-    "text": "Добавить залежи",
-    "from": "4200f4df"
+  "entity.deposit_picker.title": {
+    "text": "Добавить залежи и препятствия ({name})",
+    "from": "faf3dc81"
   },
-  "entity.deposit_picker.blockers_search_name": {
-    "text": "Поиск препятствий",
-    "from": "42606f07"
+  "entity.deposit_picker.search_name": {
+    "text": "Поиск залежей и препятствий",
+    "from": "f475dad3"
   },
-  "entity.deposit_picker.deposits_search_name": {
-    "text": "Поиск залежей",
-    "from": "957fb49c"
-  },
-  "entity.deposit_picker.blockers_placeholder": {
+  "entity.deposit_picker.placeholder": {
     "text": "Поиск по названию или эффекту",
     "from": "5f631ffe"
   },
-  "entity.deposit_picker.deposits_placeholder": {
-    "text": "Поиск по названию, ресурсу или категории",
-    "from": "df7a2d45"
-  },
-  "entity.deposit_picker.blockers_chips_name": {
-    "text": "Фильтры препятствий",
-    "from": "b81ddcbf"
-  },
-  "entity.deposit_picker.deposits_chips_name": {
+  "entity.deposit_picker.chips_name": {
     "text": "Категории залежей",
     "from": "a9e0b0f5"
   },
@@ -195,21 +231,13 @@
     "text": "Нет подходящих типов залежей",
     "from": "9d6f9e32"
   },
-  "entity.deposit_picker.blockers_opener_label": {
-    "text": "+ Добавить препятствие…",
-    "from": "c67aaa26"
+  "entity.deposit_picker.opener_label": {
+    "text": "+ Залежь или препятствие…",
+    "from": "94ab5e69"
   },
-  "entity.deposit_picker.deposits_opener_label": {
-    "text": "+ Добавить залежь…",
-    "from": "28c7f552"
-  },
-  "entity.deposit_picker.blockers_opener_title": {
-    "text": "Добавляет препятствия любого типа. Сначала идут те, которые игра размещает на этой планете.",
-    "from": "1a313600"
-  },
-  "entity.deposit_picker.deposits_opener_title": {
-    "text": "Добавляет залежи любого типа. Сначала идут те, которые игра размещает на этой планете.",
-    "from": "792a3d1a"
+  "entity.deposit_picker.opener_title": {
+    "text": "Добавляет залежи и препятствия любого типа. Те, что игра размещает на этой планете, идут первыми.",
+    "from": "0c6ba8fc"
   },
   "entity.deposit_picker.opener_needs_game_data": {
     "text": "Для добавления залежи нужны данные игры",
@@ -335,6 +363,14 @@
     "text": "Не удалось прочитать червоточину: {error}",
     "from": "50708f68"
   },
+  "entity.data.unreadable.leader": {
+    "text": "Не удалось прочитать лидера: {error}",
+    "from": "4dcf961c"
+  },
+  "entity.data.unreadable.species": {
+    "text": "Не удалось прочитать расу: {error}",
+    "from": "ca5781b2"
+  },
   "entity.data.reading.system": {
     "text": "Чтение системы…",
     "from": "9cbfc4c9"
@@ -382,6 +418,14 @@
   "entity.data.reading.wormhole": {
     "text": "Чтение червоточины…",
     "from": "612b3e83"
+  },
+  "entity.data.reading.leader": {
+    "text": "Чтение лидера…",
+    "from": "0210b30f"
+  },
+  "entity.data.reading.species": {
+    "text": "Чтение расы…",
+    "from": "0b3d8347"
   },
   "entity.data.empty": {
     "text": "Здесь ничего не записано.",
@@ -460,6 +504,14 @@
     "text": "Открыть червоточину #{id}",
     "from": "47f3ce1a"
   },
+  "entity.view.open_kind.leader": {
+    "text": "Открыть лидера #{id}",
+    "from": "453caa89"
+  },
+  "entity.view.open_kind.species": {
+    "text": "Открыть расу #{id}",
+    "from": "671da447"
+  },
   "entity.view.no_overview.system": {
     "text": "Обзора системы пока нет; на вкладке «Данные» показаны все поля, записанные в сохранении.",
     "from": "29a163f5"
@@ -507,6 +559,14 @@
   "entity.view.no_overview.wormhole": {
     "text": "Обзора червоточины пока нет; на вкладке «Данные» показаны все поля, записанные в сохранении.",
     "from": "3d9dfd6e"
+  },
+  "entity.view.no_overview.leader": {
+    "text": "Обзора лидера пока нет; на вкладке «Данные» показаны все поля, записанные в сохранении.",
+    "from": "cc4d8d73"
+  },
+  "entity.view.no_overview.species": {
+    "text": "Обзора расы пока нет; на вкладке «Данные» показаны все поля, записанные в сохранении.",
+    "from": "05f397fc"
   },
   "entity.view.lists_nothing.system": {
     "text": "У системы нет собственных списков.",
@@ -556,6 +616,14 @@
     "text": "У червоточины нет собственных списков.",
     "from": "2f9a3e38"
   },
+  "entity.view.lists_nothing.leader": {
+    "text": "У лидера нет собственных списков.",
+    "from": "35068652"
+  },
+  "entity.view.lists_nothing.species": {
+    "text": "У расы нет собственных списков.",
+    "from": "38fe3506"
+  },
   "entity.view.nothing_to_show": {
     "text": "Нечего показать: {name}.",
     "from": "31db7263"
@@ -567,6 +635,26 @@
   "entity.initializer_source.reading": {
     "text": "Чтение инициализатора «{name}»…",
     "from": "ed45d32b"
+  },
+  "entity.fleet.title": {
+    "text": "Флотилия",
+    "from": "2bb4f92c"
+  },
+  "entity.fleet.find_hint": {
+    "text": "Введите название, чтобы найти систему, в которую переместить эту флотилию",
+    "from": "71e5be10"
+  },
+  "entity.fleet.orders_go": {
+    "text": "При перемещении сбросятся приказы и патрулирование.",
+    "from": "cd0b6d96"
+  },
+  "entity.fleet.orbits_hint": {
+    "text": "Ставит флотилию на орбиту планеты, спутника или звезды",
+    "from": "dec803f1"
+  },
+  "entity.fleet.no_orbit": {
+    "text": "Без планеты и звезды",
+    "from": "95812b81"
   },
   "entity.position.title": {
     "text": "Положение",
@@ -632,6 +720,10 @@
     "text": "Линия орбиты",
     "from": "33863feb"
   },
+  "entity.orbit_line.what": {
+    "text": "Бледный круг вдоль орбиты в виде системы. Он есть у большинства планет и спутников.",
+    "from": "ebcabb8b"
+  },
   "entity.orbit_line.own_line": {
     "text": "Своя линия",
     "from": "0110422e"
@@ -675,6 +767,1007 @@
   "entity.spread.remove_from": {
     "text": "Убрать у выбранных: {count}",
     "from": "1e7b882f"
+  },
+  "entity.knowledge.title": {
+    "text": "Знание карты",
+    "from": "dc07aa9d"
+  },
+  "entity.knowledge.systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "entity.knowledge.systems_known": {
+    "text": "Известно {known} из {total}",
+    "from": "c11a1ed0"
+  },
+  "entity.knowledge.bodies": {
+    "text": "Тела",
+    "from": "f80ef175"
+  },
+  "entity.knowledge.bodies_surveyed": {
+    "text": "Изучено {known} из {total}",
+    "from": "04e3789c"
+  },
+  "entity.knowledge.survey_all": {
+    "text": "Изучить все тела",
+    "from": "76327e8b"
+  },
+  "entity.knowledge.reveal_all": {
+    "text": "Открыть галактику",
+    "from": "409ac25f"
+  },
+  "entity.knowledge.anomalies_wait": {
+    "text": {
+      "one": "Тел с аномалией, которую государство не найдет, если изучить их здесь: {n}.",
+      "few": "Тел с аномалией, которую государство не найдет, если изучить их здесь: {n}.",
+      "many": "Тел с аномалией, которую государство не найдет, если изучить их здесь: {n}.",
+      "other": "Тел с аномалией, которую государство не найдет, если изучить их здесь: {n}."
+    },
+    "from": "53b82087"
+  },
+  "entity.knowledge.unreadable": {
+    "text": "Не удалось прочитать, что это государство знает о карте: {error}",
+    "from": "b362ae29"
+  },
+  "entity.stored.title": {
+    "text": "Запасы ресурсов",
+    "from": "21bacba0"
+  },
+  "entity.stored.hint": {
+    "text": "Запасы государства. Если задать 0, у государства ничего не останется.",
+    "from": "69c64a30"
+  },
+  "entity.stored.over_limit": {
+    "text": "Некоторые запасы превышают базовый предел. В конце месяца игра продаст или спишет то, что государство не может хранить.",
+    "from": "d9cd6295"
+  },
+  "entity.stored.from_mods": {
+    "text": "Из модов",
+    "from": "4d476d56"
+  },
+  "entity.stored.unknown": {
+    "text": "Нет в данных игры",
+    "from": "5d8ab87a"
+  },
+  "entity.stored.filter": {
+    "text": "Фильтр по названию или моду",
+    "from": "949cf08b"
+  },
+  "entity.stored.unreadable": {
+    "text": "Не удалось прочитать ресурсы этого государства: {error}",
+    "from": "25727e58"
+  },
+  "entity.leaders.heading": {
+    "text": "Лидеры",
+    "from": "1fb13407"
+  },
+  "entity.leaders.title": {
+    "text": "Лидеры · {count}",
+    "from": "3b0b87ff"
+  },
+  "entity.leaders.unreadable": {
+    "text": "Не удалось прочитать лидеров этого государства: {error}",
+    "from": "89061afb"
+  },
+  "entity.leaders.filter": {
+    "text": "Фильтр по имени, классу или должности",
+    "from": "1fcd9f3d"
+  },
+  "entity.leaders.none_match": {
+    "text": "Нет подходящих лидеров",
+    "from": "02cb6127"
+  },
+  "entity.leaders.level_and_age": {
+    "text": "Уровень {level} · возраст {age}",
+    "from": "50d88de2"
+  },
+  "entity.leaders.age": {
+    "text": "Возраст {age}",
+    "from": "1829d20b"
+  },
+  "entity.leaders.level": {
+    "text": "Уровень {level}",
+    "from": "a811eec0"
+  },
+  "entity.leaders.of_rank": {
+    "text": "{rank}: {n}",
+    "from": "423f6682"
+  },
+  "entity.leaders.envoys": {
+    "text": "Послы",
+    "from": "bd8a22f3"
+  },
+  "entity.government.title": {
+    "text": "Правительство",
+    "from": "c71e90d2"
+  },
+  "entity.government.unreadable": {
+    "text": "Не удалось прочитать правительство этого государства: {error}",
+    "from": "326d7bdf"
+  },
+  "entity.government.authority": {
+    "text": "Форма правления",
+    "from": "b80e403d"
+  },
+  "entity.government.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.ethics.title": {
+    "text": "Принципы",
+    "from": "1be437b9"
+  },
+  "entity.ethics.title_points": {
+    "text": "Принципы · очки: {used} из {points}",
+    "from": "bf6c34d1"
+  },
+  "entity.ethics.expects": {
+    "text": "Stellaris ожидает, что на принципы потрачено очков: {points}. У этого государства: {used}.",
+    "from": "cfb7df25"
+  },
+  "entity.ethics.remove": {
+    "text": "Убрать этот принцип",
+    "from": "18bb4e3d"
+  },
+  "entity.ethics.last": {
+    "text": "У государства должен оставаться хотя бы один принцип. Добавьте еще один или такой, который его заменит.",
+    "from": "25548737"
+  },
+  "entity.ethics.cost": {
+    "text": {
+      "one": "{n} очко",
+      "few": "{n} очка",
+      "many": "{n} очков",
+      "other": "{n} очка"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.ethics.cost_and_replaces": {
+    "text": {
+      "one": "{n} очко · вместо: {name}",
+      "few": "{n} очка · вместо: {name}",
+      "many": "{n} очков · вместо: {name}",
+      "other": "{n} очка · вместо: {name}"
+    },
+    "from": "50c54dd2"
+  },
+  "entity.ethics.over": {
+    "text": "Тогда будет занято очков: {cost} из {points}. Сначала уберите один из принципов.",
+    "from": "3172cebe"
+  },
+  "entity.civics.title": {
+    "text": "Гражданские модели",
+    "from": "e2655fa2"
+  },
+  "entity.civics.none": {
+    "text": "Нет гражданских моделей",
+    "from": "2c946a23"
+  },
+  "entity.civics.remove": {
+    "text": "Убрать эту гражданскую модель",
+    "from": "e8575704"
+  },
+  "entity.civics.remove_seat": {
+    "text": "Убрать эту гражданскую модель и ее место в совете. Лидер, который его занимает, останется у государства.",
+    "from": "66ee85e5"
+  },
+  "entity.civics.seat_unsure": {
+    "text": "У этой гражданской модели может быть свое место в совете. Чтобы убрать ее, загрузите данные игры и мод, из которого она взята.",
+    "from": "11cfa5c7"
+  },
+  "entity.civics.inactive": {
+    "text": "Не действует в игре. Мешает следующей реформе.",
+    "from": "2cf380cf"
+  },
+  "entity.civics.needs": {
+    "text": "Требуется: {name}",
+    "from": "5ba3be2c"
+  },
+  "entity.civics.needs_one_of": {
+    "text": "Требуется одно из: {names}",
+    "from": "fb1ca95a"
+  },
+  "entity.civics.needs_one_of_count": {
+    "text": "Требуется одно из {count} условий",
+    "from": "14e543f8"
+  },
+  "entity.civics.excludes": {
+    "text": "Несовместимо с: {names}",
+    "from": "9cc336bd"
+  },
+  "entity.civics.nomads_only": {
+    "text": "Только для кочевых государств",
+    "from": "689bf575"
+  },
+  "entity.civics.no_nomads": {
+    "text": "Не для кочевых государств",
+    "from": "f6498785"
+  },
+  "entity.civics.other_countries": {
+    "text": "Не для государств этого вида",
+    "from": "db6aabbb"
+  },
+  "entity.civics.start_effects": {
+    "text": "Ее эффекты начала игры не сработают.",
+    "from": "8371d61a"
+  },
+  "entity.leader.title": {
+    "text": "Лидер",
+    "from": "3f53871b"
+  },
+  "entity.leader.dismiss": {
+    "text": "Уволить",
+    "from": "48845bff"
+  },
+  "entity.leader.dismiss_question": {
+    "text": "Уволить: {name} ({empire})?",
+    "from": "165a0a94"
+  },
+  "entity.leader.ask_ruler": {
+    "text": "Уволить правителя: {name} ({empire})?",
+    "from": "4903f261"
+  },
+  "entity.leader.goes_posted": {
+    "text": "Освободится должность: {role}.",
+    "from": "858d7fa7"
+  },
+  "entity.leader.goes_ruler": {
+    "text": "Место займет преемник, или игра создаст нового правителя.",
+    "from": "be7cfc27"
+  },
+  "entity.leader.unnamed": {
+    "text": "Лидер #{id}",
+    "from": "5a9749f1"
+  },
+  "entity.leader.ruler": {
+    "text": "Правитель",
+    "from": "b2eb0fa2"
+  },
+  "entity.leader.heir": {
+    "text": "Преемник",
+    "from": "65bb059e"
+  },
+  "entity.leader.ranked_class": {
+    "text": "{class} ({rank})",
+    "from": "b497a9e4"
+  },
+  "entity.leader.office_and_posting": {
+    "text": "{office} · {posting}",
+    "from": "96e90980"
+  },
+  "entity.leader.face_varies": {
+    "text": "Лицо этого лидера выбирает Stellaris, поэтому там оно может выглядеть иначе.",
+    "from": "ae7798a8"
+  },
+  "entity.leader.not_renamable": {
+    "text": "В сохранении этой версии Stellaris лидеров нельзя переименовать.",
+    "from": "022cd026"
+  },
+  "entity.leader.trait_picks": {
+    "text": {
+      "one": "Доступен выбор черт в игре: {n}.",
+      "few": "Доступен выбор черт в игре: {n}.",
+      "many": "Доступен выбор черт в игре: {n}.",
+      "other": "Доступен выбор черт в игре: {n}."
+    },
+    "from": "fabed3f1"
+  },
+  "entity.leader.no_trait_picks": {
+    "text": "Повышение уровня здесь не даст выбора черт.",
+    "from": "68d0c462"
+  },
+  "entity.leader.over_top_level": {
+    "text": "Самый высокий уровень в Stellaris — {level}.",
+    "from": "313ca1d1"
+  },
+  "entity.leader.age": {
+    "text": "Возраст",
+    "from": "39b7370f"
+  },
+  "entity.leader.traits": {
+    "text": "Черты",
+    "from": "e0ab4adb"
+  },
+  "entity.leader.no_traits": {
+    "text": "Нет черт",
+    "from": "61faca60"
+  },
+  "entity.leader.trait_level": {
+    "text": "{kind} · уровень {level}",
+    "from": "3170c028"
+  },
+  "entity.leader.remove_trait": {
+    "text": "Убрать эту черту",
+    "from": "be795dce"
+  },
+  "entity.leader.trait.basic": {
+    "text": "Черта",
+    "from": "28e3e479"
+  },
+  "entity.leader.trait.veteran": {
+    "text": "Черта ветерана",
+    "from": "280ab7a4"
+  },
+  "entity.leader.trait.subclass": {
+    "text": "Класс «Ветеран»",
+    "from": "7627a0af"
+  },
+  "entity.leader.trait.destiny": {
+    "text": "Судьбоносная черта",
+    "from": "ec908d4b"
+  },
+  "entity.leader.trait.negative": {
+    "text": "Отрицательная черта",
+    "from": "2cf18841"
+  },
+  "entity.leader.trait_when.ruler": {
+    "text": "Для правителя",
+    "from": "34306cc4"
+  },
+  "entity.leader.trait_when.gestalt": {
+    "text": "Для государств с гештальт-сознанием",
+    "from": "63a16c29"
+  },
+  "entity.leader.trait_when.hive_mind": {
+    "text": "Для коллективных разумов",
+    "from": "b78be92a"
+  },
+  "entity.leader.trait_when.wilderness": {
+    "text": "Для дикого сознания",
+    "from": "e1a58d57"
+  },
+  "entity.leader.trait_when.machine": {
+    "text": "Для государств машин",
+    "from": "7211fe90"
+  },
+  "entity.leader.trait_when.machine_intelligence": {
+    "text": "Для машинных разумов",
+    "from": "bce32ba0"
+  },
+  "entity.leader.trait_when.individual_machine": {
+    "text": "Для машин-индивидуалистов",
+    "from": "112aa989"
+  },
+  "entity.leader.trait_when.nomadic": {
+    "text": "Для кочевых государств",
+    "from": "b0a8d404"
+  },
+  "entity.leader.trait_except.ruler": {
+    "text": "Кроме правителя",
+    "from": "c21195e5"
+  },
+  "entity.leader.trait_except.gestalt": {
+    "text": "Кроме государств с гештальт-сознанием",
+    "from": "5548acf0"
+  },
+  "entity.leader.trait_except.hive_mind": {
+    "text": "Кроме коллективных разумов",
+    "from": "a2da4652"
+  },
+  "entity.leader.trait_except.wilderness": {
+    "text": "Кроме дикого сознания",
+    "from": "b747cb0c"
+  },
+  "entity.leader.trait_except.machine": {
+    "text": "Кроме государств машин",
+    "from": "22130884"
+  },
+  "entity.leader.trait_except.machine_intelligence": {
+    "text": "Кроме машинных разумов",
+    "from": "6b1be72d"
+  },
+  "entity.leader.trait_except.individual_machine": {
+    "text": "Кроме машин-индивидуалистов",
+    "from": "9eac30ec"
+  },
+  "entity.leader.trait_except.nomadic": {
+    "text": "Кроме кочевых государств",
+    "from": "9692633a"
+  },
+  "entity.leader.trait_per_level": {
+    "text": "За каждый уровень лидера",
+    "from": "ae275c02"
+  },
+  "entity.leader.trait_unlisted": {
+    "text": "Есть и другие эффекты, которые зависят от государства или хода игры.",
+    "from": "23e48dc5"
+  },
+  "entity.leader.trait_other_empires": {
+    "text": "Действует только в государствах других видов.",
+    "from": "29575063"
+  },
+  "entity.leader.trait_place_and_when": {
+    "text": "{place} · {when}",
+    "from": "7ef9c78a"
+  },
+  "entity.leader.posting": {
+    "text": "Назначение",
+    "from": "c634dcb2"
+  },
+  "entity.leader.no_posting": {
+    "text": "Без назначения",
+    "from": "fb58d164"
+  },
+  "entity.leader.posting.ship": {
+    "text": "Корабль",
+    "from": "40970cf7"
+  },
+  "entity.leader.posting.planet": {
+    "text": "Планета",
+    "from": "b6e39578"
+  },
+  "entity.leader.posting.army": {
+    "text": "Армия",
+    "from": "99b3c466"
+  },
+  "entity.leader.posting.empire": {
+    "text": "Государство",
+    "from": "bb577d43"
+  },
+  "entity.leader.posting.federation": {
+    "text": "Федерация",
+    "from": "f8c6e801"
+  },
+  "entity.leader.posting.galactic_community": {
+    "text": "Галактическое сообщество",
+    "from": "39571d81"
+  },
+  "entity.leader.posting.first_contact": {
+    "text": "Первый контакт",
+    "from": "a1193de3"
+  },
+  "entity.leader.posting.spy_network": {
+    "text": "Агентурная сеть",
+    "from": "fdfb60df"
+  },
+  "entity.leader.posting.sector": {
+    "text": "Сектор",
+    "from": "31a231c0"
+  },
+  "entity.leader.posting.research": {
+    "text": "Исследования",
+    "from": "979d6300"
+  },
+  "entity.leader.open_empire": {
+    "text": "Открыть страницу государства",
+    "from": "22722f12"
+  },
+  "entity.leader.hired": {
+    "text": "Дата найма",
+    "from": "3493e099"
+  },
+  "entity.ethic_picker.name": {
+    "text": "Добавить принцип",
+    "from": "40c1896b"
+  },
+  "entity.ethic_picker.search_name": {
+    "text": "Поиск принципов",
+    "from": "a84374bc"
+  },
+  "entity.ethic_picker.reading": {
+    "text": "Чтение принципов…",
+    "from": "67aea1d3"
+  },
+  "entity.ethic_picker.none_match": {
+    "text": "Нет подходящих принципов",
+    "from": "8ec0a00b"
+  },
+  "entity.ethic_picker.opener_label": {
+    "text": "+ Добавить принцип…",
+    "from": "9ede5980"
+  },
+  "entity.ethic_picker.opener_title": {
+    "text": "Добавляет принцип. Если он противоположен одному из принципов государства, то заменит его.",
+    "from": "40ee47e0"
+  },
+  "entity.ethic_picker.opener_needs_game_data": {
+    "text": "Для добавления принципа нужны данные игры",
+    "from": "a0aa9418"
+  },
+  "entity.civic_picker.name": {
+    "text": "Добавить гражданскую модель",
+    "from": "df148518"
+  },
+  "entity.civic_picker.title": {
+    "text": "Добавить гражданскую модель ({name})",
+    "from": "58327920"
+  },
+  "entity.civic_picker.has_it": {
+    "text": "У этого государства она уже есть",
+    "from": "0034cbc2"
+  },
+  "entity.civic_picker.search_name": {
+    "text": "Поиск гражданских моделей",
+    "from": "6f189d20"
+  },
+  "entity.civic_picker.placeholder": {
+    "text": "Поиск по названию или эффекту",
+    "from": "5f631ffe"
+  },
+  "entity.civic_picker.chips_name": {
+    "text": "Фильтры гражданских моделей",
+    "from": "5b16e4ac"
+  },
+  "entity.civic_picker.chip_fits": {
+    "text": "Подходит государству",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.chip_corporate": {
+    "text": "Корпорация",
+    "from": "a0347299"
+  },
+  "entity.civic_picker.chip_gestalt": {
+    "text": "Гештальт",
+    "from": "b65ad7fe"
+  },
+  "entity.civic_picker.fits_title": {
+    "text": "Подходит этому государству",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.unknown_title": {
+    "text": "Может не подойти",
+    "from": "7e271131"
+  },
+  "entity.civic_picker.fails_title": {
+    "text": "Не подходит этому государству",
+    "from": "e80472bc"
+  },
+  "entity.civic_picker.locked": {
+    "text": "Нельзя добавить через реформу",
+    "from": "40bf3ae2"
+  },
+  "entity.civic_picker.reading": {
+    "text": "Чтение гражданских моделей…",
+    "from": "3166a959"
+  },
+  "entity.civic_picker.none_match": {
+    "text": "Нет подходящих гражданских моделей",
+    "from": "a2172bdf"
+  },
+  "entity.civic_picker.opener_label": {
+    "text": "+ Добавить модель…",
+    "from": "27949feb"
+  },
+  "entity.civic_picker.opener_title": {
+    "text": "Добавляет любую гражданскую модель. Подходящие этому государству идут первыми.",
+    "from": "7061126c"
+  },
+  "entity.civic_picker.opener_needs_game_data": {
+    "text": "Для добавления гражданской модели нужны данные игры",
+    "from": "2bf4a141"
+  },
+  "entity.resource_picker.name": {
+    "text": "Добавить ресурс",
+    "from": "3b25ab8b"
+  },
+  "entity.resource_picker.search_name": {
+    "text": "Поиск ресурсов",
+    "from": "dd886aee"
+  },
+  "entity.resource_picker.reading": {
+    "text": "Чтение ресурсов…",
+    "from": "eb343cb9"
+  },
+  "entity.resource_picker.none_match": {
+    "text": "Нет подходящих ресурсов",
+    "from": "25ff20eb"
+  },
+  "entity.resource_picker.opener_label": {
+    "text": "+ Добавить ресурс…",
+    "from": "351f2057"
+  },
+  "entity.resource_picker.opener_title": {
+    "text": "Добавляет ресурс, которого у государства нет",
+    "from": "3ab19b3b"
+  },
+  "entity.resource_picker.opener_needs_game_data": {
+    "text": "Для добавления ресурса нужны данные игры",
+    "from": "a9deda9d"
+  },
+  "entity.resource_picker.base_game": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "entity.leader_picker.name": {
+    "text": "Добавить лидера",
+    "from": "916599f9"
+  },
+  "entity.leader_picker.title": {
+    "text": "Добавить лидера ({name})",
+    "from": "5ba4e07e"
+  },
+  "entity.leader_picker.search_name": {
+    "text": "Поиск лидеров",
+    "from": "2b5baca3"
+  },
+  "entity.leader_picker.placeholder": {
+    "text": "Поиск по имени, классу или черте",
+    "from": "7e334946"
+  },
+  "entity.leader_picker.chips_name": {
+    "text": "Классы лидеров",
+    "from": "c05c9774"
+  },
+  "entity.leader_picker.reading_paragons": {
+    "text": "Чтение парагонов…",
+    "from": "29ea1c43"
+  },
+  "entity.leader_picker.reading": {
+    "text": "Чтение кандидатов…",
+    "from": "dafdd651"
+  },
+  "entity.leader_picker.candidates": {
+    "text": "Кандидаты",
+    "from": "fdc9c0f6"
+  },
+  "entity.leader_picker.new_leader": {
+    "text": "Новый лидер",
+    "from": "9a213980"
+  },
+  "entity.leader_picker.paragons": {
+    "text": "Парагоны",
+    "from": "28c51e0d"
+  },
+  "entity.leader_picker.all_paragons": {
+    "text": "Все парагоны",
+    "from": "a0880b8a"
+  },
+  "entity.leader_picker.no_candidates": {
+    "text": "У этого государства нет кандидатов.",
+    "from": "cae912ea"
+  },
+  "entity.leader_picker.takes_none": {
+    "text": "Это государство не принимает лидеров",
+    "from": "d9f42d30"
+  },
+  "entity.leader_picker.hire": {
+    "text": "Нанять",
+    "from": "cba8bbf6"
+  },
+  "entity.leader_picker.hire_named": {
+    "text": "Нанять: {name}",
+    "from": "8d5c8187"
+  },
+  "entity.leader_picker.hired": {
+    "text": "Лидер нанят: {name}",
+    "from": "c0eca3d1"
+  },
+  "entity.leader_picker.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.leader_picker.moved": {
+    "text": "Перемещено сюда: {name}",
+    "from": "ecf45fa6"
+  },
+  "entity.leader_picker.move_here": {
+    "text": "Переместить сюда",
+    "from": "56f12477"
+  },
+  "entity.leader_picker.move_named": {
+    "text": "Переместить сюда: {name}",
+    "from": "c95eaf81"
+  },
+  "entity.leader_picker.serves": {
+    "text": "На службе у государства «{empire}»",
+    "from": "5fb287e7"
+  },
+  "entity.leader_picker.already_here": {
+    "text": "Уже в этом государстве",
+    "from": "0dde01d6"
+  },
+  "entity.leader_picker.gone": {
+    "text": "Лидер погиб или ушел, его можно добавить снова",
+    "from": "d377749b"
+  },
+  "entity.leader_picker.story": {
+    "text": "История этого лидера не начнется",
+    "from": "0aaa4e70"
+  },
+  "entity.leader_picker.story_sero": {
+    "text": "Через день игры на столичной планете появятся предразумные существа",
+    "from": "3e56d990"
+  },
+  "entity.leader_picker.story_seralune": {
+    "text": "Ее история начнется примерно через два года игры",
+    "from": "545957da"
+  },
+  "entity.leader_picker.story_seralune_stays": {
+    "text": "Пока история не закончится, игра не даст ее уволить",
+    "from": "7cd377e8"
+  },
+  "entity.leader_picker.minds_ethics": {
+    "text": "Может пасть духом или уйти, если изменятся принципы государства",
+    "from": "aa2d9af9"
+  },
+  "entity.leader_picker.rolls_traits": {
+    "text": "Появится без черт, которые игра выбрала бы случайно",
+    "from": "2e965f82"
+  },
+  "entity.leader_picker.left_out": {
+    "text": "Наем в игре дает больше, чем добавление здесь",
+    "from": "0e46d12d"
+  },
+  "entity.leader_picker.gray_arrives": {
+    "text": "Прибудет через день игры",
+    "from": "673a06af"
+  },
+  "entity.leader_picker.gray_form": {
+    "text": "Затем выберите форму в окне «Контакты» (F10)",
+    "from": "adc487fa"
+  },
+  "entity.leader_picker.gray_second": {
+    "text": "Если L-скопление пусто, позже игра может привести второго Серого",
+    "from": "461c20ce"
+  },
+  "entity.leader_picker.gray_player_only": {
+    "text": "Добавить нельзя: выбрать форму может только игрок",
+    "from": "7ea9fc24"
+  },
+  "entity.leader_picker.gray_added": {
+    "text": "В пути: {name}",
+    "from": "4e2a11f7"
+  },
+  "entity.leader_picker.gray_on_the_way": {
+    "text": "Уже добавлено: прибудет через день игры",
+    "from": "673a6247"
+  },
+  "entity.leader_picker.gray_on_the_way_to": {
+    "text": "Уже в пути к государству «{empire}»",
+    "from": "6e95c752"
+  },
+  "entity.leader_picker.gray_present": {
+    "text": "Уже есть в этом сохранении",
+    "from": "fcc71cd9"
+  },
+  "entity.leader_picker.refused_changes_form": {
+    "text": "Добавить нельзя: превращается в корабль или армию",
+    "from": "cf6189f2"
+  },
+  "entity.leader_picker.refused_ship": {
+    "text": "Добавить нельзя: прибывает на собственном корабле",
+    "from": "53d642c6"
+  },
+  "entity.leader_picker.refused_state": {
+    "text": "Добавить нельзя: наем меняет и государство",
+    "from": "cc309b9b"
+  },
+  "entity.leader_picker.refused_looks_vary": {
+    "text": "Добавить нельзя: в каждой игре выглядит по-разному",
+    "from": "57f4bd5e"
+  },
+  "entity.leader_picker.refused_unreadable": {
+    "text": "Добавить нельзя: в файлах игры недостаточно сведений",
+    "from": "01679b67"
+  },
+  "entity.leader_picker.opener_label": {
+    "text": "+ Добавить лидера…",
+    "from": "bc35d7f0"
+  },
+  "entity.leader_picker.opener_title": {
+    "text": "Нанимает кандидата или добавляет нового лидера или парагона",
+    "from": "b65eb681"
+  },
+  "entity.leader_picker.opener_needs_game_data": {
+    "text": "Для добавления лидера нужны данные игры",
+    "from": "a88a0826"
+  },
+  "entity.trait_picker.name": {
+    "text": "Добавить черты",
+    "from": "576b15bf"
+  },
+  "entity.trait_picker.title": {
+    "text": "Добавить черту ({name})",
+    "from": "d7d26e1d"
+  },
+  "entity.trait_picker.search_name": {
+    "text": "Поиск черт",
+    "from": "1b6d6740"
+  },
+  "entity.trait_picker.placeholder": {
+    "text": "Поиск по названию, классу или эффекту",
+    "from": "41c5cd2c"
+  },
+  "entity.trait_picker.has_it": {
+    "text": "У этого лидера она уже есть",
+    "from": "af3696d2"
+  },
+  "entity.trait_picker.has_higher": {
+    "text": "У этого лидера уже есть ее более высокий уровень",
+    "from": "c4613629"
+  },
+  "entity.trait_picker.levels": {
+    "text": "Уровни 1–{last}",
+    "from": "abd0485a"
+  },
+  "entity.trait_picker.level": {
+    "text": "Уровень {level}",
+    "from": "a811eec0"
+  },
+  "entity.trait_picker.level_field": {
+    "text": "Уровень черты",
+    "from": "1cb70c61"
+  },
+  "entity.trait_picker.chips_name": {
+    "text": "Виды черт",
+    "from": "6973b5e5"
+  },
+  "entity.trait_picker.reading": {
+    "text": "Чтение черт…",
+    "from": "d7fa2925"
+  },
+  "entity.trait_picker.none_match": {
+    "text": "Нет подходящих черт",
+    "from": "f12a75f7"
+  },
+  "entity.trait_picker.opener_label": {
+    "text": "+ Добавить черту…",
+    "from": "8f6ba25e"
+  },
+  "entity.trait_picker.opener_title": {
+    "text": "Добавляет любую черту независимо от класса и уровня лидера",
+    "from": "89b04c55"
+  },
+  "entity.trait_picker.opener_needs_game_data": {
+    "text": "Для добавления черты нужны данные игры",
+    "from": "fc870b4d"
+  },
+  "entity.trait_picker.chip_basic": {
+    "text": "Обычные",
+    "from": "309955e0"
+  },
+  "entity.trait_picker.chip_veteran": {
+    "text": "Ветеранские",
+    "from": "abcf0f13"
+  },
+  "entity.trait_picker.chip_subclass": {
+    "text": "Классы «Ветеран»",
+    "from": "671580f9"
+  },
+  "entity.trait_picker.chip_destiny": {
+    "text": "Судьбоносные",
+    "from": "373d3683"
+  },
+  "entity.trait_picker.chip_negative": {
+    "text": "Отрицательные",
+    "from": "9f7bdabb"
+  },
+  "entity.trait_picker.class_title": {
+    "text": "Черты: {class}",
+    "from": "de07383f"
+  },
+  "entity.trait_picker.other_classes": {
+    "text": "Другие классы",
+    "from": "30cedacd"
+  },
+  "entity.trait_picker.replaces": {
+    "text": "Заменяет: {names}",
+    "from": "230779aa"
+  },
+  "entity.trait_picker.excludes": {
+    "text": "Исключает: {names}",
+    "from": "177f0036"
+  },
+  "entity.trait_picker.needs_dlc": {
+    "text": "Игра предлагает ее только с DLC {dlc}",
+    "from": "783fbffe"
+  },
+  "entity.trait_picker.gain_effect": {
+    "text": "При добавлении здесь не произойдет то, что игра делает, когда лидер получает эту черту.",
+    "from": "372a0f84"
+  },
+  "entity.trait_picker.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.species.heading": {
+    "text": "Расы",
+    "from": "56205e12"
+  },
+  "entity.species.block_title": {
+    "text": "Расы · {count}",
+    "from": "36beedbe"
+  },
+  "entity.species.list_unreadable": {
+    "text": "Не удалось прочитать расы этого государства: {error}",
+    "from": "8ff47150"
+  },
+  "entity.species.with_subspecies": {
+    "text": "с подрасами: {n}",
+    "from": "1afc7b98"
+  },
+  "entity.species.filter": {
+    "text": "Фильтр по названию или признаку",
+    "from": "811dea0c"
+  },
+  "entity.species.none_match": {
+    "text": "Нет подходящих рас",
+    "from": "f86f824c"
+  },
+  "entity.species.founder": {
+    "text": "Раса основателей",
+    "from": "1b814e5c"
+  },
+  "entity.species.base": {
+    "text": "Исходная раса",
+    "from": "3003d90c"
+  },
+  "entity.species.same_traits": {
+    "text": "Те же признаки, что у исходной расы",
+    "from": "468b6b79"
+  },
+  "entity.species.open": {
+    "text": "Открыть страницу расы",
+    "from": "3af93e50"
+  },
+  "entity.species.traits_title": {
+    "text": "Признаки · {count}",
+    "from": "c716ec2d"
+  },
+  "entity.species.trait.positive": {
+    "text": "Положительный признак",
+    "from": "329168f7"
+  },
+  "entity.species.trait.climate": {
+    "text": "Климатический признак",
+    "from": "90c39daf"
+  },
+  "entity.species.trait_unlisted": {
+    "text": "Могут быть и другие эффекты, которые зависят от планеты или государства.",
+    "from": "b6c713d4"
+  },
+  "entity.species.not_offered_with": {
+    "text": "Игра не предлагает это вместе с: {names}",
+    "from": "79d45554"
+  },
+  "entity.species.one_climate": {
+    "text": "Обычно у расы одно климатическое предпочтение",
+    "from": "01d487f7"
+  },
+  "entity.species.no_climate": {
+    "text": "Без климатического предпочтения пригодность большинства планет ниже.",
+    "from": "b7446540"
+  },
+  "entity.species.every_empire": {
+    "text": "Изменения коснутся всех государств с этой расой: {count}.",
+    "from": "5378719a"
+  },
+  "entity.species.pops_by_empire": {
+    "text": "Поселения по государствам",
+    "from": "6ccb3f9e"
+  },
+  "entity.species.other_versions": {
+    "text": "Другие версии: {name}",
+    "from": "dfb0c09b"
+  },
+  "entity.species_picker.opener_title": {
+    "text": "Добавляет любой признак независимо от класса расы",
+    "from": "c4457736"
+  },
+  "entity.species_picker.has_it": {
+    "text": "У этой расы он уже есть",
+    "from": "64ee6cfe"
+  },
+  "entity.species_picker.points": {
+    "text": {
+      "one": "{n} очко",
+      "few": "{n} очка",
+      "many": "{n} очков",
+      "other": "{n} очка"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.species_picker.chip_positive": {
+    "text": "Положительные",
+    "from": "14e9f4e3"
+  },
+  "entity.species_picker.chip_climate": {
+    "text": "Климат",
+    "from": "b5690169"
+  },
+  "entity.species_picker.not_offered": {
+    "text": "В игре этой расе не предлагается",
+    "from": "e59d4b5b"
   },
   "entity.size.change": {
     "text": "Изменить размер тела",
@@ -740,6 +1833,14 @@
     "text": "Не удалось прочитать текст червоточины: {error}",
     "from": "4a506822"
   },
+  "entity.source.unreadable.leader": {
+    "text": "Не удалось прочитать текст лидера: {error}",
+    "from": "dfa47a3c"
+  },
+  "entity.source.unreadable.species": {
+    "text": "Не удалось прочитать текст расы: {error}",
+    "from": "84b82ad0"
+  },
   "entity.source.reading.system": {
     "text": "Чтение текста системы…",
     "from": "637e2f74"
@@ -788,6 +1889,14 @@
     "text": "Чтение текста червоточины…",
     "from": "a357da62"
   },
+  "entity.source.reading.leader": {
+    "text": "Чтение текста лидера…",
+    "from": "436bd63a"
+  },
+  "entity.source.reading.species": {
+    "text": "Чтение текста расы…",
+    "from": "33d3a283"
+  },
   "entity.source.truncated.system": {
     "text": "Показан первый мебибайт текста системы.",
     "from": "c44f3c8c"
@@ -835,6 +1944,14 @@
   "entity.source.truncated.wormhole": {
     "text": "Показан первый мебибайт текста червоточины.",
     "from": "2c8ab1cd"
+  },
+  "entity.source.truncated.leader": {
+    "text": "Показан первый мебибайт текста лидера.",
+    "from": "f138138d"
+  },
+  "entity.source.truncated.species": {
+    "text": "Показан первый мебибайт текста расы.",
+    "from": "54bca213"
   },
   "entity.star.no_choice": {
     "text": "В данных игры нет других типов звезд",
@@ -904,13 +2021,9 @@
     "text": "Открыть страницу государства",
     "from": "22722f12"
   },
-  "entity.colony.species_pops": {
-    "text": "{name}: {pops}",
-    "from": "4916eba8"
-  },
   "entity.colony.species_fallback": {
-    "text": "раса #{id}",
-    "from": "57d96eb9"
+    "text": "Раса #{id}",
+    "from": "8afba444"
   },
   "entity.colony.title": {
     "text": "Колония",
@@ -960,6 +2073,10 @@
     "text": "Расчистка: {cost} за {days}",
     "from": "6fd510cf"
   },
+  "entity.deposits.clears_in": {
+    "text": "Расчистка за {days}",
+    "from": "bd5b6331"
+  },
   "entity.deposits.hides": {
     "text": "Скрывает: {name}",
     "from": "5732281b"
@@ -976,13 +2093,17 @@
     "text": "Убрать одну залежь этого типа",
     "from": "cdfc61bc"
   },
+  "entity.deposits.section": {
+    "text": "Залежи и препятствия",
+    "from": "3a5c15af"
+  },
   "entity.deposits.title": {
     "text": "Залежи",
     "from": "1b34932b"
   },
-  "entity.deposits.blockers_heading": {
-    "text": "Препятствия · {count}",
-    "from": "dc722d96"
+  "entity.deposits.blocker": {
+    "text": "Препятствие",
+    "from": "8cd6bbc7"
   },
   "entity.dig_site.remove_excavating": {
     "text": "Убирает это место раскопок. Корабль, который ведет раскопки, остановится в первый день игры.",
@@ -996,9 +2117,93 @@
     "text": "Место раскопок",
     "from": "e00ef15a"
   },
+  "entity.landscape.label": {
+    "text": "Ландшафт",
+    "from": "e658d3ae"
+  },
   "entity.model.label": {
     "text": "Модель",
     "from": "5e2c614c"
+  },
+  "entity.look.label": {
+    "text": "Вид",
+    "from": "a0de5719"
+  },
+  "entity.look.edit": {
+    "text": "Изменить вид",
+    "from": "725c402e"
+  },
+  "entity.look.class_own": {
+    "text": "Обычный для класса",
+    "from": "b66fea13"
+  },
+  "entity.look.set_model": {
+    "text": "Модель: {name}",
+    "from": "63da5b6e"
+  },
+  "entity.look.set_landscape": {
+    "text": "Ландшафт: {name}",
+    "from": "f5d453ac"
+  },
+  "entity.look.title": {
+    "text": "Внешний вид: {name}",
+    "from": "f95a6e98"
+  },
+  "entity.look.only_look": {
+    "text": "Меняется только внешний вид. Класс останется прежним ({className}), с той же пригодностью и районами.",
+    "from": "528c2317"
+  },
+  "entity.look.only_look_star": {
+    "text": "Меняется только внешний вид. Класс останется прежним ({className}) и по-прежнему будет определять цвет и свет звезды.",
+    "from": "d662ef28"
+  },
+  "entity.look.chosen": {
+    "text": "{part} · {name}",
+    "from": "97c50837"
+  },
+  "entity.look.search_models": {
+    "text": "Поиск моделей",
+    "from": "10421935"
+  },
+  "entity.look.search_landscapes": {
+    "text": "Поиск ландшафтов",
+    "from": "a89ed1e1"
+  },
+  "entity.look.in_system_view": {
+    "text": "В виде системы",
+    "from": "9dac8e82"
+  },
+  "entity.look.rays_in_game": {
+    "text": "Лучи этой модели видны только в игре.",
+    "from": "e64c842a"
+  },
+  "entity.look.crystals_in_game": {
+    "text": "Кристаллы этой звезды видны только в игре.",
+    "from": "75436e30"
+  },
+  "entity.look.parts_in_game": {
+    "text": "Некоторые части этой модели могут быть видны только в игре.",
+    "from": "d5be40b2"
+  },
+  "entity.look.on_planet_screen": {
+    "text": "Ландшафт на экране планеты",
+    "from": "40742630"
+  },
+  "entity.look.on_star_screen": {
+    "text": "Ландшафт на экране звезды",
+    "from": "f836becf"
+  },
+  "entity.look.no_picture": {
+    "text": "Для этого нет картинки",
+    "from": "7d129922"
+  },
+  "entity.look.save": {
+    "text": "Сохранить изменения",
+    "from": "dd0ae7a5"
+  },
+  "entity.look.unchanged": {
+    "text": "Пока ничего не изменено",
+    "from": "4a6976d1"
   },
   "entity.modifiers.remove_feature": {
     "text": "Убрать эту особенность планеты",
@@ -1012,9 +2217,30 @@
     "text": "Модификаторы",
     "from": "072da57f"
   },
+  "entity.moons.none": {
+    "text": "Нет.",
+    "from": "903ea500"
+  },
   "entity.moons.title": {
     "text": "Спутники",
     "from": "31bce7e1"
+  },
+  "entity.surveys.spread": {
+    "text": {
+      "one": "Государств: {count} из {n}",
+      "few": "Государств: {count} из {n}",
+      "many": "Государств: {count} из {n}",
+      "other": "Государств: {count} из {n}"
+    },
+    "from": "dfdc5e28"
+  },
+  "entity.surveys.owned": {
+    "text": "Этой системой владеет {empire}, поэтому игра считает, что это государство изучило здесь все тела.",
+    "from": "c237997a"
+  },
+  "entity.surveys.anomaly_waits": {
+    "text": "Государство, которое вы отметите здесь, не найдет аномалию.",
+    "from": "d878cbb1"
   },
   "entity.system_field.reading_targets": {
     "text": "Чтение систем, куда можно переместить планету…",
@@ -1039,6 +2265,22 @@
   "entity.system_field.empty": {
     "text": "Нет подходящих систем",
     "from": "4f2da26e"
+  },
+  "entity.empire_field.unowned": {
+    "text": "Без владельца",
+    "from": "f53b1c2d"
+  },
+  "entity.empire_field.find_hint": {
+    "text": "Поиск государства по названию",
+    "from": "d7f728c8"
+  },
+  "entity.empire_field.more": {
+    "text": "Продолжайте вводить, чтобы сократить список",
+    "from": "fd526156"
+  },
+  "entity.empire_field.empty": {
+    "text": "Нет подходящих государств",
+    "from": "19d0d30d"
   },
   "entity.modifier_picker.has_it": {
     "text": "Есть",
@@ -1071,6 +2313,10 @@
   "entity.modifier_picker.name": {
     "text": "Добавить модификаторы",
     "from": "9a939257"
+  },
+  "entity.modifier_picker.title": {
+    "text": "Добавить модификатор ({name})",
+    "from": "d83ba839"
   },
   "entity.modifier_picker.search_name": {
     "text": "Поиск модификаторов",
@@ -1133,6 +2379,14 @@
     "text": "Дни",
     "from": "e08c0aa8"
   },
+  "entity.modifier_duration.wrong_days": {
+    "text": "Введите целое число дней, не меньше 1",
+    "from": "35e3c4c1"
+  },
+  "entity.modifier_duration.too_many_days": {
+    "text": "Введите число дней не больше {n}",
+    "from": "f0e8aaee"
+  },
   "entity.megastructure.title": {
     "text": "Мегасооружение",
     "from": "576a40aa"
@@ -1152,10 +2406,6 @@
   "entity.wormhole.not_in_system": {
     "text": "Этой червоточины нет в системе.",
     "from": "5110b88e"
-  },
-  "entity.wormhole.reading": {
-    "text": "Чтение системы…",
-    "from": "9cbfc4c9"
   },
   "entity.wormhole.leads_to": {
     "text": "Ведет в",
@@ -1201,10 +2451,6 @@
     "text": "нет",
     "from": "140bedbf"
   },
-  "entity.country.backgrounds": {
-    "text": "Фоны",
-    "from": "16a0b5fa"
-  },
   "entity.country.flag": {
     "text": "Флаг",
     "from": "55212797"
@@ -1213,29 +2459,53 @@
     "text": "Эмблема",
     "from": "c80a99ef"
   },
-  "entity.country.emblem_hint": {
-    "text": "Эмблема в центре флага",
-    "from": "dc6409a0"
+  "entity.country.search_emblems": {
+    "text": "Поиск эмблем",
+    "from": "6dee0f30"
+  },
+  "entity.country.emblem_category": {
+    "text": "Категория эмблем",
+    "from": "bc013bc8"
+  },
+  "entity.country.all_emblems": {
+    "text": "Все ({count})",
+    "from": "a58a7734"
   },
   "entity.country.background": {
     "text": "Фон",
     "from": "ea2b8a87"
   },
-  "entity.country.background_hint": {
-    "text": "Узор за эмблемой",
-    "from": "0df129e3"
+  "entity.country.search_backgrounds": {
+    "text": "Поиск фонов",
+    "from": "4ea00374"
   },
-  "entity.country.primary": {
-    "text": "Основной",
-    "from": "efe10c80"
+  "entity.country.colours": {
+    "text": "Цвета",
+    "from": "88f20221"
+  },
+  "entity.country.colour_chosen": {
+    "text": "Цвета · {part}: {name}",
+    "from": "cd10a9df"
+  },
+  "entity.country.colour_is": {
+    "text": "{part}: {name}",
+    "from": "e6cb8d2c"
+  },
+  "entity.country.colour_of": {
+    "text": "Какой цвет изменить",
+    "from": "0600efa9"
+  },
+  "entity.country.colour_primary": {
+    "text": "Основной (флаг)",
+    "from": "ac5eac02"
   },
   "entity.country.primary_hint": {
     "text": "Главный цвет флага",
     "from": "f3691a7c"
   },
-  "entity.country.secondary": {
-    "text": "Дополнительный",
-    "from": "62f2ccff"
+  "entity.country.colour_secondary": {
+    "text": "Дополнительный (флаг)",
+    "from": "401da88c"
   },
   "entity.country.secondary_hint": {
     "text": "Второй цвет флага",
@@ -1245,45 +2515,53 @@
     "text": "Чтобы показать этот флаг, сохранению нужен мод {mod}.",
     "from": "38901899"
   },
-  "entity.country.map_colours": {
-    "text": "Цвета карты",
-    "from": "0d95e36e"
-  },
   "entity.country.independent_hint": {
-    "text": "Включено: граница и заливка используют цвета ниже. Выключено: они берутся из основного и дополнительного цветов флага.",
-    "from": "0a0156bb"
+    "text": "Включено: у границы и заливки свои цвета. Выключено: на карте используются цвета флага.",
+    "from": "be8ba75f"
   },
-  "entity.country.border": {
-    "text": "Граница",
-    "from": "3b4bdff3"
+  "entity.country.colour_border": {
+    "text": "Граница на карте",
+    "from": "fdccf487"
   },
   "entity.country.border_hint": {
     "text": "Цвет границы государства на карте",
     "from": "9c42a08c"
   },
-  "entity.country.fill": {
-    "text": "Заливка",
-    "from": "033955d4"
+  "entity.country.colour_fill": {
+    "text": "Заливка на карте",
+    "from": "a67fbe8a"
   },
   "entity.country.fill_hint": {
     "text": "Цвет, которым закрашена территория государства на карте",
     "from": "99b93be0"
   },
-  "entity.country.flag_primary": {
-    "text": "основной цвет флага",
-    "from": "27a5c689"
-  },
-  "entity.country.flag_secondary": {
-    "text": "дополнительный цвет флага",
-    "from": "f8123935"
-  },
   "entity.country.map_uses_flag": {
-    "text": "На карте используются основной и дополнительный цвета флага.",
-    "from": "6a20c610"
+    "text": "На карте используются цвета флага.",
+    "from": "b82226be"
   },
   "entity.country.empire": {
     "text": "Государство",
     "from": "bb577d43"
+  },
+  "entity.country.edit_look": {
+    "text": "Изменить название, флаг и цвета",
+    "from": "ca713c0c"
+  },
+  "entity.country.look_title": {
+    "text": "Название, флаг и цвета · {name}",
+    "from": "a6f4319a"
+  },
+  "entity.country.needs_name": {
+    "text": "Введите название государства",
+    "from": "efbf48c3"
+  },
+  "entity.country.border_near": {
+    "text": "Граница государства на карте в крупном масштабе",
+    "from": "7c519955"
+  },
+  "entity.country.border_far": {
+    "text": "Территория государства на карте в мелком масштабе",
+    "from": "2c5f6888"
   },
   "entity.country.empire_name": {
     "text": "Название государства",
@@ -1297,21 +2575,21 @@
     "text": "Эпоха",
     "from": "39b7370f"
   },
-  "entity.country.government": {
-    "text": "Правительство",
-    "from": "c71e90d2"
+  "entity.country.origin": {
+    "text": "Происхождение",
+    "from": "d3e1c5f8"
   },
-  "entity.country.government_locked": {
-    "text": "Редактор пока не умеет менять правительство государства.",
-    "from": "9d62b450"
-  },
-  "entity.country.on_data_tab": {
-    "text": "на вкладке «Данные»",
-    "from": "ed665751"
+  "entity.country.origin_unreadable": {
+    "text": "Не удалось прочитать: {error}",
+    "from": "8988c290"
   },
   "entity.country.capital": {
     "text": "Столица",
     "from": "1a1cf792"
+  },
+  "entity.country.capital_named": {
+    "text": "Столица: {name}",
+    "from": "0c099f7e"
   },
   "entity.country.select_capital": {
     "text": "Выделить столичную систему",
@@ -1320,6 +2598,35 @@
   "entity.country.systems": {
     "text": "Системы",
     "from": "d9148b16"
+  },
+  "entity.pre_ftl.title": {
+    "text": "Досветовая цивилизация",
+    "from": "a68f576b"
+  },
+  "entity.pre_ftl.count": {
+    "text": {
+      "one": "{n} досветовая цивилизация",
+      "few": "{n} досветовые цивилизации",
+      "many": "{n} досветовых цивилизаций",
+      "other": "{n} досветовой цивилизации"
+    },
+    "from": "4cf29bcd"
+  },
+  "entity.pre_ftl.age": {
+    "text": "Эпоха",
+    "from": "39b7370f"
+  },
+  "entity.pre_ftl.set_age": {
+    "text": "Задать досветовую эпоху",
+    "from": "de8d19dc"
+  },
+  "entity.pre_ftl.choose": {
+    "text": "Выбрать…",
+    "from": "7ca41615"
+  },
+  "entity.pre_ftl.buildings_note": {
+    "text": "Старые сооружения останутся, пока цивилизация не перейдет в следующую эпоху.",
+    "from": "f8d6f1de"
   },
   "entity.precursor.take_back": {
     "text": "Забрать у этого государства: {name}",

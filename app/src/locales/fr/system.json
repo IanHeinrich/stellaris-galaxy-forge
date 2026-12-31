@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Ajouter…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Ajouter à ce système",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Ajouter une planète…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Ajouter une lune…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Ajouter une ceinture…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Types de ceinture",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Ajouter une mégastructure…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Ajouter un objet d'ambiance…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Planète ou lune…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Ceinture",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Mégastructure…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Objet d'ambiance…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Modificateur…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Agencement",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "Flags",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "Filtrer par nom ou propriétaire",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "one": "{n} vaisseau · {power}",
@@ -334,6 +390,10 @@
   "system.head.day_one_title": {
     "text": "Un événement donne ce système à l'empire le premier jour de la partie.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "Vous ne pouvez pas renommer un système qui était déjà dans la sauvegarde.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Nom du système",
@@ -495,10 +555,6 @@
     "text": "lune",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Planètes · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "anneau",
     "from": "16b97458"
@@ -566,10 +622,6 @@
   "system.lanes.wayline_title": {
     "text": "Un tronçon d'un réseau de lignes relais",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "dans l'onglet Hyperlignes",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Ajouter les avant-postes manquants",
@@ -690,6 +742,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "habitable, non revendiquée",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "L'initialiseur décide des planètes de ce système.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "lune",
@@ -851,30 +907,6 @@
     "text": "cible d'événement",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "événements",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "initialiseur",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on_actions",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "effet de scénario",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "effets scriptés",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "initialiseurs générés",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Scripts · {count}",
     "from": "9ed55120"
@@ -1022,6 +1054,34 @@
   "system.station.wayline_network": {
     "text": "Réseau de lignes relais {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Reconnaissance et révélation",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Reconnaître",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Retirer la reconnaissance",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Révéler",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "Ce système appartient à {empire} : le jeu considère que cet empire y a reconnu tous les corps.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "{n} de ces systèmes appartient à {empire} : le jeu considère que cet empire y a reconnu tous les corps.",
+      "many": "{n} de ces systèmes appartiennent à {empire} : le jeu considère que cet empire y a reconnu tous les corps.",
+      "other": "{n} de ces systèmes appartiennent à {empire} : le jeu considère que cet empire y a reconnu tous les corps."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "Impossible de lire le contenu : {error}",

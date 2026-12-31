@@ -5,6 +5,12 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "other": "배경 물체 {n}개"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "other": "이상 현상 {n}개"
@@ -22,6 +28,12 @@
       "other": "소행성 {n}개"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "other": "아스트랄 균열 {n}개"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -143,6 +155,12 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "other": "지구 {n}개 전부"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "other": "몰락한 제국 {n}개"
@@ -173,6 +191,12 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "other": "함대 및 기지 {n}개"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "other": "폴더 {n}개"
@@ -196,6 +220,12 @@
       "other": "게이트웨이 {n}개"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "other": "거주지 {n}개"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -250,6 +280,12 @@
       "other": "항로 길이 {n}개"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "other": "지도자 {n}명"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -347,6 +383,12 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "other": "링 월드 구획 {n}개"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "other": "폐허가 된 구획 {n}개"
@@ -370,6 +412,12 @@
       "other": "구획 {n}개"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "other": "함선 {n}척"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -413,11 +461,23 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "other": "아종 {n}개"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "other": "성계 {n}개"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "other": "성계 보정치 {n}개"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -442,6 +502,12 @@
       "other": "웜홀 {n}쌍"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "other": "웜홀 {n}개"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

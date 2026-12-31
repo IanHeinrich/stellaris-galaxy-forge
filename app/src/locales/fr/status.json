@@ -15,9 +15,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge n'a pas pu vérifier si ce fichier se trouve dans le dossier cloud de Steam. Steam peut y écraser un fichier avec la copie cloud.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge n'a pas pu vérifier si l'une de vos modifications est incomplète. Pour laisser ce fichier tel quel, cliquez sur Annuler et enregistrez une copie avec « Enregistrer sous… ».",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge n'a pas pu vérifier si le jeu est lancé. Pendant qu'il tourne, le jeu peut enregistrer par-dessus ce fichier et effacer vos modifications.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "Enregistrer sans cette vérification ?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge n'a pas pu vérifier si certaines de vos modifications sont désactivées. Une modification désactivée peut endommager la sauvegarde.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Sauvegarde Steam Cloud",
-    "from": "4d7fc48b"
+    "text": "Enregistrer dans le dossier cloud de Steam ?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}, version remplacée ({when})",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "Annuler",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem} : {why}",
@@ -39,17 +67,29 @@
     "text": "Impossible de lire l'anneau-monde dans {name} : rien n'a été supprimé",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "Annuler",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "Enregistrer vos modifications dans {name} ?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "Abandonner",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "Les modifications non enregistrées seront perdues.",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "Abandonner les modifications non enregistrées ?",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "Enregistrer",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "Enregistrer sous…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "Ne pas enregistrer",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name} : non enregistré",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "Le fichier {file} a été déplacé ou supprimé. « Enregistrer » le réécrit.",
@@ -58,6 +98,18 @@
   "status.disk.reloaded": {
     "text": "Le fichier {file} a été rechargé après un changement sur le disque.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "L'une de vos modifications est peut-être incomplète, car Galaxy Forge a rencontré un problème en la faisant. Pour laisser ce fichier tel quel, cliquez sur Annuler et enregistrez une copie avec « Enregistrer sous… ».",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "Enregistrer par-dessus ce fichier ?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "Votre dernière modification n'a pas été faite, car le fichier ouvert a été remplacé avant.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "Ajoutez d'abord un système. Une zone d'empire déchu appartient à l'un de vos systèmes.",
@@ -75,13 +127,85 @@
     "text": "Ajouté : {name}, sur {holders}",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "Pendant qu'il tourne, le jeu peut enregistrer par-dessus ce fichier et effacer vos modifications. Revenez au menu principal ou fermez le jeu avant de jouer cette sauvegarde.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "Enregistrer pendant que le jeu est lancé ?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire} n'a aucune colonie hors de ce système : {system}. Le jeu supprime un empire qui n'a pas de colonie. Si vous jouez {empire}, vous devrez continuer avec un autre empire.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "Donner {system} ?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "Donner ces systèmes ?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "Donner",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "one": "Supprimer {name} ? {n} système en sortira.",
-      "many": "Supprimer {name} ? {n} de systèmes en sortiront.",
-      "other": "Supprimer {name} ? {n} systèmes en sortiront."
+      "one": "{empires} n'aurait plus aucune colonie. Le jeu supprime un empire qui n'a pas de colonie. Si vous jouez {empires}, vous devrez continuer avec un autre empire.",
+      "many": "{empires} n'auraient plus aucune colonie. Le jeu supprime un empire qui n'a pas de colonie. Si vous jouez l'un d'eux, vous devrez continuer avec un autre empire.",
+      "other": "{empires} n'auraient plus aucune colonie. Le jeu supprime un empire qui n'a pas de colonie. Si vous jouez l'un d'eux, vous devrez continuer avec un autre empire."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "Impossible de lire {name} : rien n'a été donné",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "Impossible de lire les systèmes marqués : rien n'a changé",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "one": "Et {n} autre, dans l'onglet Problèmes.",
+      "many": "Et {n} autres, dans l'onglet Problèmes.",
+      "other": "Et {n} autres, dans l'onglet Problèmes."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "Copie enregistrée : {path}. La sauvegarde que vous avez ouverte est intacte, et vos modifications sont toujours ouvertes.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "Enregistrer comme copie",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "Rien n'a été enregistré. Vos modifications ont laissé un lien rompu qui peut faire planter le jeu ou casser un trou de ver :\n\n{findings}\n\nVos modifications sont toujours ouvertes. Merci de signaler ce bug, en joignant la copie et la sauvegarde que vous avez ouverte.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "Enregistrer la version modifiée comme copie ?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "Vos modifications ont laissé dans cette sauvegarde des liens qui se contredisent :\n\n{findings}\n\nIl se peut que le jeu charge la sauvegarde et continue, ou qu'une partie cesse de fonctionner. Merci de signaler ce bug.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "Enregistrer avec des liens qui se contredisent ?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "one": "{n} système en sortira.",
+      "many": "{n} de systèmes en sortiront.",
+      "other": "{n} systèmes en sortiront."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "Tous les formats pris en charge",
@@ -94,6 +218,26 @@
   "status.paint_mod.saved_into": {
     "text": "Enregistré dans le mod Paint a Galaxy. Dans Stellaris, lancez une nouvelle partie et choisissez la taille « {size} ».",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "{name} : enregistré dans Mes systèmes.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Système Galaxy Forge",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "Supprimer {name} de Mes systèmes ?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "Cette action est irréversible. Les systèmes que vous avez déjà ajoutés à partir de celui-ci restent dans leurs sauvegardes.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "Supprimer",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "une planète",
@@ -123,12 +267,140 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "Supprimer les systèmes ajoutés",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge n'a pas pu vérifier si ce fichier se trouve dans le dossier cloud de Steam. Steam peut y écraser un fichier.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "Supprimer les systèmes",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} Enregistrez cette copie si vous voulez la garder.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "Le fichier {file} a été restauré à la version remplacée ({when}).",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris est lancé et peut enregistrer par-dessus ce fichier. Revenez au menu principal ou fermez Stellaris avant de jouer cette sauvegarde.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge n'a pas pu vérifier si Stellaris est lancé. Pendant qu'il tourne, Stellaris peut enregistrer par-dessus ce fichier.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "Cette copie de secours n'existe plus : rien n'a été modifié.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "Le fichier actuel devient une copie de secours : vous pourrez le restaurer à son tour.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file} est déjà identique à cette copie de secours.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge n'a pas pu vérifier si le fichier est toujours là. Si c'est le cas, il devient une copie de secours : vous pourrez le restaurer à son tour.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "Restaurer",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file} revient à la version remplacée ({when}).",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "Restaurer cette copie de secours ?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "Le dernier enregistrement a échoué : {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "Enregistrer quand même",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "À certains emplacements symétriques, aucun système ne correspond : rien n'y a changé.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "one": "{n} de vos modifications peut faire planter la sauvegarde : {titles}.",
+      "many": "{n} de vos modifications peuvent faire planter la sauvegarde : {titles}.",
+      "other": "{n} de vos modifications peuvent faire planter la sauvegarde : {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "one": "{n} de vos modifications peut faire planter la sauvegarde dans Stellaris {version} : {titles}.",
+      "many": "{n} de vos modifications peuvent faire planter la sauvegarde dans Stellaris {version} : {titles}.",
+      "other": "{n} de vos modifications peuvent faire planter la sauvegarde dans Stellaris {version} : {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "one": "{n} de vos modifications peut supprimer des éléments qu'elle ne devrait pas toucher : {titles}.",
+      "many": "{n} de vos modifications peuvent supprimer des éléments qu'elles ne devraient pas toucher : {titles}.",
+      "other": "{n} de vos modifications peuvent supprimer des éléments qu'elles ne devraient pas toucher : {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "one": "{n} de vos modifications peut supprimer des éléments qu'elle ne devrait pas toucher dans Stellaris {version} : {titles}.",
+      "many": "{n} de vos modifications peuvent supprimer des éléments qu'elles ne devraient pas toucher dans Stellaris {version} : {titles}.",
+      "other": "{n} de vos modifications peuvent supprimer des éléments qu'elles ne devraient pas toucher dans Stellaris {version} : {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "one": "Enregistrer avec une modification désactivée ?",
+      "many": "Enregistrer avec des modifications désactivées ?",
+      "other": "Enregistrer avec des modifications désactivées ?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "one": "{n} de vos modifications n'a pas encore été vérifiée en jeu : {titles}.",
+      "many": "{n} de vos modifications n'ont pas encore été vérifiées en jeu : {titles}.",
+      "other": "{n} de vos modifications n'ont pas encore été vérifiées en jeu : {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "one": "{n} de vos modifications n'a pas encore été vérifiée avec Stellaris {version} : {titles}.",
+      "many": "{n} de vos modifications n'ont pas encore été vérifiées avec Stellaris {version} : {titles}.",
+      "other": "{n} de vos modifications n'ont pas encore été vérifiées avec Stellaris {version} : {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "one": "{n} de vos modifications ne fonctionne pas correctement en jeu : {titles}.",
+      "many": "{n} de vos modifications ne fonctionnent pas correctement en jeu : {titles}.",
+      "other": "{n} de vos modifications ne fonctionnent pas correctement en jeu : {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "one": "{n} de vos modifications ne fonctionne pas correctement dans Stellaris {version} : {titles}.",
+      "many": "{n} de vos modifications ne fonctionnent pas correctement dans Stellaris {version} : {titles}.",
+      "other": "{n} de vos modifications ne fonctionnent pas correctement dans Stellaris {version} : {titles}."
+    },
+    "from": "2794a41a"
   }
 }

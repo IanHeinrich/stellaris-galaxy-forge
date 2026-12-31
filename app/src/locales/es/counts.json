@@ -7,6 +7,14 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "one": "{n} objeto ambiental",
+      "many": "{n} de objetos ambientales",
+      "other": "{n} objetos ambientales"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "one": "{n} anomalía",
@@ -30,6 +38,14 @@
       "other": "{n} asteroides"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "one": "{n} grieta astral",
+      "many": "{n} de grietas astrales",
+      "other": "{n} grietas astrales"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -191,6 +207,14 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "one": "el único distrito",
+      "many": "los {n} de distritos",
+      "other": "los {n} distritos"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "one": "{n} imperio caído",
@@ -231,6 +255,14 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "one": "{n} flota o estación",
+      "many": "{n} de flotas y estaciones",
+      "other": "{n} flotas y estaciones"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "one": "{n} carpeta",
@@ -262,6 +294,14 @@
       "other": "{n} portales"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "one": "{n} hábitat",
+      "many": "{n} de hábitats",
+      "other": "{n} hábitats"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -334,6 +374,14 @@
       "other": "{n} longitudes de hipervía"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "one": "{n} líder",
+      "many": "{n} de líderes",
+      "other": "{n} líderes"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -463,6 +511,14 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "one": "{n} sección de mundo anillo",
+      "many": "{n} de secciones de mundo anillo",
+      "other": "{n} secciones de mundo anillo"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "one": "{n} sección en ruinas",
@@ -494,6 +550,14 @@
       "other": "{n} secciones"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "one": "{n} nave",
+      "many": "{n} de naves",
+      "other": "{n} naves"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -551,6 +615,14 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "one": "{n} subespecie",
+      "many": "{n} de subespecies",
+      "other": "{n} subespecies"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "one": "{n} sistema",
@@ -558,6 +630,14 @@
       "other": "{n} sistemas"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "one": "{n} modificador de sistema",
+      "many": "{n} de modificadores de sistema",
+      "other": "{n} modificadores de sistema"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -590,6 +670,14 @@
       "other": "{n} pares de agujeros de gusano"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "one": "{n} agujero de gusano",
+      "many": "{n} de agujeros de gusano",
+      "other": "{n} agujeros de gusano"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

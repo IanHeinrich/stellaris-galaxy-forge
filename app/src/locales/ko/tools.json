@@ -257,6 +257,26 @@
     "text": "플래그 브러시",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "영토",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system}의 소유자는 이미 {empire}입니다.",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system}에는 이미 소유자가 없습니다.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "{system}에 식민지가 있어 소유자를 없앨 수 없습니다.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Paint a Galaxy 모드용",
     "from": "239af89b"
@@ -294,16 +314,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "이 시나리오는 Paint a Galaxy 모드용으로 작성되었습니다. 플레이 세트에서 Paint a Galaxy 모드가 활성화되어 있지 않아, 활성화하기 전까지는 이 지도가 게임에서 오류를 일으킵니다.",
-    "from": "563072ad"
+    "text": "이 시나리오는 Paint a Galaxy 모드용으로 작성되었으며, 모드가 없으면 게임에서 오류가 생깁니다.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Paint a Galaxy 모드용으로 이 시나리오를 열고 있습니다. 플레이 세트에서 Paint a Galaxy 모드가 활성화되어 있지 않아, 활성화하기 전까지는 이 지도가 게임에서 오류를 일으킵니다.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "이 시나리오는 Paint a Galaxy 모드용으로 작성되지 않았습니다. 체크하면 모드용으로 편집합니다.",
-    "from": "86ba5700"
+    "text": "Paint a Galaxy 모드용으로 이 시나리오를 열고 있습니다. 모드가 없으면 게임에서 오류가 생깁니다.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "다시 경고하지 않기",

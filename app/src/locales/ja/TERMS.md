@@ -193,6 +193,18 @@ The pair {a} <-> {b} is the one place where a space stands before を, so the se
 | save (noun) / save (verb)                              | セーブデータ / 保存                                             | `SAVED_GAMES`, `SAVE`; autosave オートセーブ. Not セーブファイル                                              |
 | scenario / static galaxy scenario                      | シナリオ / 静的銀河シナリオ                                     | `CDV_SCENARIO`                                                                                                |
 | new game / a game / campaign / day one / at game start | ニューゲーム / 1回のプレイ / キャンペーン / 初日 / ゲーム開始時 | `FRONT_START`                                                                                                 |
+| leader / leader class / ruler / heir                   | リーダー / クラス / 統治者 / 後継者                             | `LEADER`, `RULER`, `HEIR`. Counter 人                                                                         |
+| hire / dismiss (a leader); posting                     | 雇用 / 解雇; 配属先                                             | `LEADER_POOL_VIEW_TITLE`, `DISMISS_LEADER`. Dismiss a notice → 閉じる                                         |
+| paragon / envoy / Gray                                 | パラゴン / 使節 / グレイ                                        | `CLASS_TIER_RENOWNED`, `concept_envoy`, `NAME_Gray`                                                           |
+| civic / ethic / authority / council seat               | 国是 / 志向 / 統治形態 / 評議会職                               | `concept_civic`, `ETHIC`, `GOVERNMENT_AUTHORITY`. Ethics points: ポイント                                     |
+| gestalt / machine empire / individualist machine       | ゲシュタルト / 機械帝国 / 個体的機械                            | `ethic_gestalt_consciousness`, `galcom_individual_machine`; Wilderness ウィルダネス                           |
+| veteran class / veteran, destiny, negative trait       | 熟練クラス / 熟練特性, 運命の特性, ネガティブ特性               | `veteran_class`, `SPECIES_MOD_NEGATIVE_TRAITS`                                                                |
+| founder species / subspecies / climate preference      | 創設種族 / 亜種 / 居住適性                                      | `FOUNDER_SPECIES`, `PLANET_CLASS_PREFERENCE_TRAITS`                                                           |
+| tomb world / astral rift                               | 死の惑星 / 天体の裂け目                                         | `pc_nuked`, `ASTRAL_RIFT`. Counter か所 for rifts                                                             |
+| age (pre-FTL)                                          | 時代                                                            | a person's age is 年齢, {n}歳                                                                                 |
+| survey (as a state) / reveal                           | 調査済みにする, 未調査に戻す / 開示                             | the edits that set what an empire knows of the map                                                            |
+| give away (a system)                                   | 譲渡                                                            | to an empire. Make unowned → 未領有に変更                                                                     |
+| naval capacity / command limit                         | 宇宙軍許容量 / 指揮上限                                         | `NAVY_SIZE_TITLE`, `COMMAND_LIMIT`. Other settings as `FE_*` says them                                        |
 
 ### MODとスクリプト
 
@@ -257,6 +269,13 @@ The pair {a} <-> {b} is the one place where a space stands before を, so the se
 | component / island                                     | 連結グループ / 島                                                           | Join islands → 島をつなぐ                                                        |
 | game data / install (noun)                             | ゲームデータ / Stellarisのインストール先                                    | "Locate Stellaris…" → Stellarisの場所を指定…                                     |
 | click, right-click, drag, hover, tick                  | クリック, 右クリック, ドラッグ, ポインターを合わせる, チェックを入れる/外す |                                                                                  |
+| look / model / landscape                               | 外観 / モデル / 景観                                                        | the landscape is the picture on a planet's screen                                |
+| My systems                                             | マイ星系                                                                    | quoted 「マイ星系」; a saved system → 保存した星系                               |
+| version of a file / restore                            | 版 / 復元                                                                   | for backups. A game or app version stays バージョン                              |
+| mark (a system for the Territory tool)                 | マーク                                                                      | Confirm 確定, Clear 消去; the tool is 領土                                       |
+| damaged (part of a save)                               | 破損した                                                                    | a megastructure is 損傷した                                                      |
+| turned off (an edit)                                   | 無効                                                                        | A setting's On/Off → オン/オフ                                                   |
+| report a bug / report                                  | バグを報告 / 報告                                                           |                                                                                  |
 
 ## 4. 訳さないもの
 

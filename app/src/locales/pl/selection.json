@@ -29,6 +29,10 @@
     "text": "niektórych zaznaczonych układów nie ma już w galaktyce",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "Prekursorzy i flagi",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "Ustaw dla wszystkich ({count})",
     "from": "a5829a5c"
@@ -86,17 +90,13 @@
     "text": "Hiperlinie",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "Usuń hiperlinie",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "Długości",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "Dodaj hiperlinie",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "Istniejące hiperlinie",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "Połącz",
@@ -247,17 +247,9 @@
     "text": "Planety",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "Pokaż wszystkie: {count}",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "Pokaż mniej",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "i jeszcze {count}",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "Nie udało się odczytać, dokąd można je przenieść: {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "Działania",

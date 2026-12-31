@@ -3,9 +3,17 @@
     "text": "フラグはありません。",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "フラグ",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "スクリプトのフラグ",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "フラグ · {n}",
@@ -28,6 +36,12 @@
   "flags.picker.chips_name": {
     "text": "フラグのグループ",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "other": "星系{n}個に印を付けた銀河地図"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "フラグを追加",
@@ -54,12 +68,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "ペイントするフラグを選択",
-    "from": "c603abe9"
+    "text": "フラグを選択",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "「{name}」をペイント",
-    "from": "20fe9005"
+    "text": "「{name}」を使用",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "ほかのフラグ…",
@@ -84,6 +98,14 @@
   "flags.picker.search_name": {
     "text": "フラグを検索",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "{name}にフラグを追加",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "このフラグを使用",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "この先駆種族を選んだ状態で、帝国の「先駆種族」ブロックを開きます",
@@ -136,14 +158,6 @@
   "flags.select.title": {
     "text": "このフラグのあるすべての星系を選択",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "{n}個すべてを表示",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "表示を減らす",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "{name}を持たない惑星すべてに追加",

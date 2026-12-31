@@ -1,4 +1,8 @@
 {
+  "common.time.day_and_time": {
+    "text": "{day}, {time}",
+    "from": "6602a889"
+  },
   "common.time.just_now": {
     "text": "agora há pouco",
     "from": "7ddb44d8"
@@ -34,5 +38,9 @@
   "common.percent": {
     "text": "{percent}%",
     "from": "02a35530"
+  },
+  "common.read.failed": {
+    "text": "Não foi possível ler esta lista: {message}",
+    "from": "82599cf0"
   }
 }

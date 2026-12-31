@@ -15,9 +15,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "O Galaxy Forge não conseguiu verificar se este arquivo está na pasta da Steam Cloud. A Steam pode sobrescrever um arquivo dessa pasta com a cópia da nuvem.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "O Galaxy Forge não conseguiu verificar se uma das suas alterações está incompleta. Para deixar este arquivo como está, clique em Cancelar e salve uma cópia com “Salvar como…”.",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "O Galaxy Forge não conseguiu verificar se o jogo está aberto. O jogo pode salvar por cima deste arquivo enquanto está aberto e desfazer suas alterações.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "Salvar sem esta verificação?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "O Galaxy Forge não conseguiu verificar se alguma das suas alterações está desativada. Uma alteração desativada pode danificar o jogo salvo.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Jogo salvo na Steam Cloud",
-    "from": "4d7fc48b"
+    "text": "Salvar na pasta da Steam Cloud?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file} (substituído: {when})",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "Cancelar",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}: {why}",
@@ -39,17 +67,29 @@
     "text": "Não foi possível ler o mundo-anel em {name}, então nada foi excluído",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "Cancelar",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "Salvar suas alterações em {name}?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "Descartar",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "As alterações que você não salvar serão perdidas.",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "Descartar as alterações não salvas?",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "Salvar",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "Salvar como…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "Não salvar",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name} não foi salvo",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "O arquivo {file} foi movido ou excluído. Salvar grava o arquivo de novo.",
@@ -58,6 +98,18 @@
   "status.disk.reloaded": {
     "text": "O arquivo {file} foi recarregado depois de mudar no disco.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "Uma das suas alterações pode estar incompleta, porque o Galaxy Forge encontrou um problema ao fazê-la. Para deixar este arquivo como está, clique em Cancelar e salve uma cópia com “Salvar como…”.",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "Salvar por cima deste arquivo?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "Sua última alteração não foi feita porque o arquivo aberto foi substituído antes.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "Adicione um sistema primeiro. Uma zona de império caído pertence a um dos seus sistemas.",
@@ -75,13 +127,85 @@
     "text": "Adicionado a {holders}: {name}",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "O jogo pode salvar por cima deste arquivo enquanto está aberto e desfazer suas alterações. Saia para o menu principal ou feche o jogo antes de jogar este arquivo.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "Salvar com o jogo aberto?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire} não tem colônias fora de {system}. O jogo remove impérios sem colônias. Se você joga com {empire}, terá de continuar com outro império.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "Entregar {system} a outro império?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "Entregar estes sistemas a outro império?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "Entregar",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "one": "Excluir {name}? {n} sistema sairá dela.",
-      "many": "Excluir {name}? {n} de sistemas sairão dela.",
-      "other": "Excluir {name}? {n} sistemas sairão dela."
+      "one": "Não restaria nenhuma colônia a {empires}. O jogo remove impérios sem colônias. Se você joga com {empires}, terá de continuar com outro império.",
+      "many": "Não restaria nenhuma colônia a {empires}. O jogo remove impérios sem colônias. Se você joga com um deles, terá de continuar com outro império.",
+      "other": "Não restaria nenhuma colônia a {empires}. O jogo remove impérios sem colônias. Se você joga com um deles, terá de continuar com outro império."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "Não foi possível ler {name}, então nada foi entregue",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "Não foi possível ler os sistemas marcados, então nada mudou",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "one": "E mais {n}, na aba Problemas.",
+      "many": "E mais {n}, na aba Problemas.",
+      "other": "E mais {n}, na aba Problemas."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "Uma cópia foi salva em {path}. O jogo salvo que você abriu está como antes, e suas alterações continuam abertas.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "Salvar como cópia",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "Nada foi salvo. Suas alterações deixaram um vínculo quebrado que pode travar o jogo ou quebrar um buraco de minhoca:\n\n{findings}\n\nSuas alterações continuam abertas. Relate isto como bug e envie a cópia junto com o jogo salvo que você abriu.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "Salvar a versão alterada como cópia?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "Suas alterações deixaram vínculos divergentes neste jogo salvo:\n\n{findings}\n\nO jogo pode carregar o jogo salvo e seguir normalmente, ou parte dele pode parar de funcionar. Relate isto como bug.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "Salvar com vínculos divergentes?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "one": "{n} sistema sairá dela.",
+      "many": "{n} de sistemas sairão dela.",
+      "other": "{n} sistemas sairão dela."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "Todos os compatíveis",
@@ -94,6 +218,26 @@
   "status.paint_mod.saved_into": {
     "text": "Salvo no mod Paint a Galaxy. No Stellaris, inicie um novo jogo e escolha o tamanho {size}.",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "Salvo em Meus sistemas: {name}.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Sistema do Galaxy Forge",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "Excluir {name} de Meus sistemas?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "Isto não pode ser desfeito. Os sistemas que você já adicionou a partir dele continuam nos jogos salvos.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "Excluir",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "planeta",
@@ -123,12 +267,140 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "Excluir sistemas adicionados",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "O Galaxy Forge não conseguiu verificar se este arquivo está na pasta da Steam Cloud. A Steam pode sobrescrever um arquivo dessa pasta.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "Excluir sistemas",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} Salve esta cópia se quiser mantê-la.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "{file} voltou à versão substituída ({when}).",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "O Stellaris está aberto e pode salvar por cima deste arquivo. Saia para o menu principal ou feche o Stellaris antes de jogar este arquivo.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "O Galaxy Forge não conseguiu verificar se o Stellaris está aberto. O Stellaris pode salvar por cima deste arquivo enquanto está aberto.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "Este backup não existe mais, então nada foi alterado.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "O arquivo como está agora vira um backup, então você pode restaurá-lo de novo.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file} já é igual a este backup.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "O Galaxy Forge não conseguiu verificar se o arquivo ainda está lá. Se estiver, ele vira um backup, então você pode restaurá-lo de novo.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "Restaurar",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file} volta à versão substituída ({when}).",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "Restaurar este backup?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "O último salvamento falhou: {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "Salvar assim mesmo",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "Nenhum sistema corresponde em alguns dos lugares simétricos, então nada mudou ali.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "one": "{n} das suas alterações pode fazer o jogo salvo travar: {titles}.",
+      "many": "{n} das suas alterações podem fazer o jogo salvo travar: {titles}.",
+      "other": "{n} das suas alterações podem fazer o jogo salvo travar: {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "one": "{n} das suas alterações pode fazer o jogo salvo travar no Stellaris {version}: {titles}.",
+      "many": "{n} das suas alterações podem fazer o jogo salvo travar no Stellaris {version}: {titles}.",
+      "other": "{n} das suas alterações podem fazer o jogo salvo travar no Stellaris {version}: {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "one": "{n} das suas alterações pode remover o que não deveria: {titles}.",
+      "many": "{n} das suas alterações podem remover o que não deveriam: {titles}.",
+      "other": "{n} das suas alterações podem remover o que não deveriam: {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "one": "No Stellaris {version}, {n} das suas alterações pode remover o que não deveria: {titles}.",
+      "many": "No Stellaris {version}, {n} das suas alterações podem remover o que não deveriam: {titles}.",
+      "other": "No Stellaris {version}, {n} das suas alterações podem remover o que não deveriam: {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "one": "Salvar com uma alteração desativada?",
+      "many": "Salvar com alterações desativadas?",
+      "other": "Salvar com alterações desativadas?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "one": "{n} das suas alterações ainda não foi verificada no jogo: {titles}.",
+      "many": "{n} das suas alterações ainda não foram verificadas no jogo: {titles}.",
+      "other": "{n} das suas alterações ainda não foram verificadas no jogo: {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "one": "{n} das suas alterações ainda não foi verificada com o Stellaris {version}: {titles}.",
+      "many": "{n} das suas alterações ainda não foram verificadas com o Stellaris {version}: {titles}.",
+      "other": "{n} das suas alterações ainda não foram verificadas com o Stellaris {version}: {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "one": "{n} das suas alterações não funciona direito no jogo: {titles}.",
+      "many": "{n} das suas alterações não funcionam direito no jogo: {titles}.",
+      "other": "{n} das suas alterações não funcionam direito no jogo: {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "one": "{n} das suas alterações não funciona direito no Stellaris {version}: {titles}.",
+      "many": "{n} das suas alterações não funcionam direito no Stellaris {version}: {titles}.",
+      "other": "{n} das suas alterações não funcionam direito no Stellaris {version}: {titles}."
+    },
+    "from": "2794a41a"
   }
 }

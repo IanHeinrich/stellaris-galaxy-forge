@@ -4,7 +4,7 @@ expression: value
 ---
 Isolated Gamma Refuge #0: removed 5 lanes (10 entries)
 touched: [0, 64, 86, 200, 246, 752]
-warning system_isolated: system 0 has no hyperlanes
+warning system_isolated: System 0 has no hyperlanes
 warning disconnected: The galaxy has 3 components, 2 at load; newly separated: 0
 … and 3 other issues
 

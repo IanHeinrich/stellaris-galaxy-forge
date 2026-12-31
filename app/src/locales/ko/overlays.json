@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "취소",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "위치",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "선택한 배경 물체",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "선택한 물체가 없습니다.",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "게임 내",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "{system}에 배경 물체 추가",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "추가",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "유형",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "배경 물체 필터",
-    "from": "978095a2"
+    "text": "배경 물체 검색",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "배경 물체",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "배경 물체 그룹",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "행성",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "{system}에 거대 구조물 추가",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "추가",
@@ -55,21 +55,25 @@
     "text": "소유자",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "유형",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "일치하는 거대 구조물이 없습니다.",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "거대 구조물 필터",
-    "from": "186f62a0"
+    "text": "거대 구조물 검색",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "거대 구조물",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "거대 구조물 그룹",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "선택한 거대 구조물이 없습니다.",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index}/{count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "디스크에서 파일이 변경되었습니다",
-    "from": "e80ae0a8"
+    "text": "더 새로운 파일을 덮어쓰시겠습니까?",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
     "text": "다른 프로그램(아마 Stellaris)이 파일을 연 뒤에 이 파일을 변경했습니다. 덮어쓰면 그 최신 버전은 같은 폴더에 백업으로 남습니다.",
-    "from": "b6f064f4"
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "다른 이름으로 저장...",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "덮어쓰기",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "취소",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "이 지도를 저장하시겠습니까?",
@@ -129,9 +129,9 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "other": "이 지도에는 게임 플레이에 영향을 줄 수 있는 문제가 {n}개 있습니다."
+      "other": "이 지도에는 게임 플레이에 영향을 줄 수 있는 새로운 문제가 {n}개 있습니다."
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "문제 보기",
@@ -140,10 +140,6 @@
   "overlays.save_issues.save": {
     "text": "그래도 저장",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "취소",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "몰락한 제국 영역 맞추기",
@@ -241,13 +237,13 @@
     "text": "인수",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "저장",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "열기",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "편집기 변경",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "취소",
@@ -362,20 +358,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "직접 만들기...",
-    "from": "737fae44"
+    "text": "다중성 성계 만들기...",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "다중성계",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "다른 성계...",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "유형을 읽는 중...",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "무작위(게임과 동일)",
-    "from": "8c9ff7ae"
+    "text": "무작위 성계",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "게임과 같은 확률",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "게임을 시작할 때 정해짐",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "기본 성계",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
     "text": "특수 성계...",
-    "from": "38a15d13"
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "내 성계...",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "여기에 성계 추가",
@@ -392,6 +408,10 @@
   "overlays.menu.inspect": {
     "text": "살펴보기",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "성계로 이동...",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "고정 해제",
@@ -489,14 +509,6 @@
     "text": "빈 공간",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "이니셜라이저로 새 성계...",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "새 특수 성계...",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "여기에 새 성운",
     "from": "b22070b0"
@@ -520,6 +532,10 @@
   "overlays.menu.isolate": {
     "text": "고립",
     "from": "8d444ce0"
+  },
+  "overlays.menu.save_system": {
+    "text": "내 성계에 저장...",
+    "from": "12fac488"
   },
   "overlays.menu.connect_selected": {
     "text": "선택 항목을 {name}에 연결({count})",

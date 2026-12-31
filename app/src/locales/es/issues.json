@@ -119,6 +119,18 @@
     "text": "No hace falta hacer nada. Al mover el sistema, queda fijado en un solo punto.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "Posición o radio sin valor",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "Aquí, una posición o el radio de una nébula usa una suma, o una variable a la que este archivo no da antes un número. El mapa la lee como 0. El juego también, a menos que tu mod defina la variable en common/scripted_variables. Una variable cuyo valor es una suma u otra variable impide que el juego cargue el escenario.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "Define la variable como un número en el archivo del escenario, por encima de donde se usa, y escribe su nombre sin comillas. O mueve el sistema o la nébula en el mapa: así su posición se escribe con números.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "Sistema con más de un bloque de efectos",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "Para un par de agujeros de gusano, haz clic en Renumerar, que escribe el par de nuevo en los mismos lugares con ids nuevos. Elimina un portal o hiperrelé y vuelve a añadirlo. El editor aún no puede reparar ningún otro tipo.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "Megaestructura en un sistema distinto al de su planeta",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "El planeta se movió a otro sistema y su megaestructura se quedó atrás. El juego los deja separados.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "Mueve el planeta a otro sistema y la megaestructura irá con él. Si es un Horno de arco, elimínalo y añade uno nuevo en el planeta.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "Enlace roto en la partida",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "La partida se salta el número de un sistema, nombra algo que no existe o tiene dos partes que no concuerdan, de una forma que puede hacer fallar el juego o romper un agujero de gusano.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "Deshaz tus cambios de uno en uno y guarda después de cada uno, hasta que se pueda guardar. Si lo guardaste como copia, no juegues la copia. Si no lo esperabas, informa del error y adjunta la partida que abriste.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "Hay enlaces de la partida que no concuerdan",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "Una parte de la partida nombra algo que no existe, o dos partes no concuerdan. Es poco común en las partidas que escribe Stellaris, y puede que el juego lo tolere. Una colonia en un planeta que no nombra ninguna colonia pierde su estabilidad y deja de funcionar.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "Conserva una copia de seguridad de la partida que abriste antes de jugar esta. Si no lo esperabas, informa del error y adjunta esa partida y el texto del problema.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "Parte de la partida está dañada",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "Esta parte está dañada o escrita de una forma que Galaxy Forge no conoce. No aparece en el mapa ni en las páginas, y se queda en el archivo como estaba. Los cambios que la necesitan se rechazan.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "Carga la partida en el juego, guárdala allí de nuevo y abre la nueva partida guardada. Si el problema sigue ahí, informa del error y adjunta la partida.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "Un sistema con la posición dañada se muestra en el centro de la galaxia. Muévelo para darle una posición nueva.",
+    "from": "8eec829f"
   }
 }

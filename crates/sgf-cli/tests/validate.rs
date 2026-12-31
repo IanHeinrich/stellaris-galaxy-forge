@@ -56,7 +56,7 @@ fn validate_reports_a_scenarios_ranged_position() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(
-        text.contains("warning position_range: system 0 position was a range"),
+        text.contains("warning position_range: System 0 position was a range"),
         "{text}"
     );
     assert!(!text.contains("position_range: system 1"), "{text}");

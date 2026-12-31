@@ -11,9 +11,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "このファイルがSteamクラウドのフォルダー内にあるかどうかを確認できませんでした。そこにあるファイルは、Steamがクラウド上のコピーで上書きすることがあります。",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "不完全な変更があるかどうかを確認できませんでした。このファイルをそのまま残すには、「キャンセル」をクリックし、「名前を付けて保存…」でコピーを保存してください。",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "ゲームが実行中かどうかを確認できませんでした。実行中のゲームは、このファイルに上書き保存して編集を消してしまうことがあります。",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "確認せずに保存しますか？",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "無効になっている編集があるかどうかを確認できませんでした。無効な編集はセーブデータを破損させることがあります。",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Steamクラウドのセーブデータ",
-    "from": "4d7fc48b"
+    "text": "Steamクラウドのフォルダーに保存しますか？",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}、{when}に置き換え",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}：{why}",
@@ -35,17 +63,29 @@
     "text": "{name}のリングワールドを読み込めなかったため、何も削除されませんでした",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "キャンセル",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "{name}への変更を保存しますか？",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "破棄",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "保存しない変更は失われます。",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "未保存の変更を破棄しますか？",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "名前を付けて保存…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "保存しない",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name}は保存されませんでした",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "{file}が移動または削除されました。保存すると再び書き込まれます。",
@@ -54,6 +94,18 @@
   "status.disk.reloaded": {
     "text": "{file}がディスク上で変更されたため、再読み込みしました。",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "変更の処理中にGalaxy Forgeで問題が発生したため、変更の1つが不完全な可能性があります。このファイルをそのまま残すには、「キャンセル」をクリックし、「名前を付けて保存…」でコピーを保存してください。",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "このファイルに上書き保存しますか？",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "開いているファイルが先に置き換えられたため、最後の変更は行われませんでした。",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "先に星系を追加してください。没落した帝国のゾーンは、地図上のいずれかの星系に属します。",
@@ -71,11 +123,79 @@
     "text": "{holders}に{name}を追加しました",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "実行中のゲームは、このファイルに上書き保存して編集を消してしまうことがあります。プレイする前に、メインメニューに戻るか、ゲームを終了してください。",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "ゲームの実行中に保存しますか？",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire}には{system}以外に植民地がありません。植民地のない帝国は、ゲームによって削除されます。{empire}でプレイしている場合は、別の帝国で続けることになります。",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "{system}を譲渡しますか？",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "これらの星系を譲渡しますか？",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "譲渡",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "other": "{name}を削除しますか？星系{n}個が離脱します。"
+      "other": "{empires}の植民地がなくなります。植民地のない帝国は、ゲームによって削除されます。プレイ中の帝国が含まれる場合は、別の帝国で続けることになります。"
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "{name}を読み取れなかったため、譲渡されませんでした",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "マークした星系を読み取れなかったため、何も変更されませんでした",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "other": "ほか{n}件は「問題」タブにあります。"
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "コピーを{path}に保存しました。開いたセーブデータは元のままで、編集内容も開いたまま残っています。",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "コピーとして保存",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "何も保存されていません。編集によって、ゲームのクラッシュやワームホールの不具合につながることのある壊れたリンクが残りました：\n\n{findings}\n\n編集内容は開いたまま残っています。バグとして報告し、開いたセーブデータと一緒にコピーを送ってください。",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "編集した版をコピーとして保存しますか？",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "編集によって、このセーブデータに食い違うリンクが残りました：\n\n{findings}\n\nゲームがセーブデータをロードしてそのまま続けられることもあれば、一部が機能しなくなることもあります。バグとして報告してください。",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "リンクが食い違ったまま保存しますか？",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "other": "星系{n}個が離脱します。"
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "対応するすべての形式",
@@ -88,6 +208,26 @@
   "status.paint_mod.saved_into": {
     "text": "Paint a Galaxy MODに保存しました。Stellarisでニューゲームを始め、サイズに{size}を選んでください。",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "{name}をマイ星系に保存しました。",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Galaxy Forgeの星系",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "マイ星系から{name}を削除しますか？",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "この操作は元に戻せません。ここからすでに追加した星系は、それぞれのセーブデータに残ります。",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "削除",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "惑星",
@@ -113,12 +253,122 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "追加した星系を削除",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "このファイルがSteamクラウドのフォルダー内にあるかどうかを確認できませんでした。そこにあるファイルは、Steamが上書きすることがあります。",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "星系を削除",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why}残しておきたい場合は、このコピーを保存してください。",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "{file}を{when}に置き換えられた版に復元しました。",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellarisが実行中のため、このファイルに上書き保存することがあります。プレイする前に、メインメニューに戻るか、Stellarisを終了してください。",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Stellarisが実行中かどうかを確認できませんでした。実行中のStellarisは、このファイルに上書き保存することがあります。",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "このバックアップはもう存在しないため、何も変更されませんでした。",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "現在のファイルはバックアップになるため、後で復元できます。",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file}はすでにこのバックアップと同じ内容です。",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "ファイルがまだあるかどうかを確認できませんでした。ある場合はバックアップになるため、後で復元できます。",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "復元",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file}は、{when}に置き換えられた版に戻ります。",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "このバックアップを復元しますか？",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "前回の保存に失敗しました：{why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "このまま保存",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "対称の位置の一部に対応する星系がないため、そこでは何も変更されませんでした。",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "other": "編集{n}件が原因で、セーブデータがクラッシュすることがあります：{titles}。"
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "other": "Stellaris {version}では、編集{n}件が原因で、セーブデータがクラッシュすることがあります：{titles}。"
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "other": "編集{n}件が、消えるべきでないものを削除することがあります：{titles}。"
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "other": "Stellaris {version}では、編集{n}件が、消えるべきでないものを削除することがあります：{titles}。"
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "other": "無効になっている編集を含めて保存しますか？"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "other": "編集{n}件は、ゲーム内でまだ検証されていません：{titles}。"
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "other": "編集{n}件は、Stellaris {version}ではまだ検証されていません：{titles}。"
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "other": "編集{n}件は、ゲーム内で正しく機能しません：{titles}。"
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "other": "編集{n}件は、Stellaris {version}では正しく機能しません：{titles}。"
+    },
+    "from": "2794a41a"
   }
 }

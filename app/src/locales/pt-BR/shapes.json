@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Escolhe a classe estelar dos novos sistemas. \"Ao acaso, como no jogo\" sorteia estrelas comuns com a mesma frequência que o Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Escolha a classe estelar dos novos sistemas. “Estrelas aleatórias” sorteia estrelas comuns com a mesma frequência que o jogo.",
+    "from": "edfb653b"
   },
   "shapes.option.shuffle.label": {
     "text": "Embaralhar",

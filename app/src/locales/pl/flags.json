@@ -3,9 +3,17 @@
     "text": "Brak flag.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Brak",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Flagi skryptowe",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Flagi skryptowe",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Flagi skryptowe · {n}",
@@ -32,6 +40,15 @@
     "text": "Grupy flag",
     "from": "11d0c6c7"
   },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Mapa galaktyki z {n} oznaczonym układem",
+      "few": "Mapa galaktyki z {n} oznaczonymi układami",
+      "many": "Mapa galaktyki z {n} oznaczonymi układami",
+      "other": "Mapa galaktyki z {n} oznaczonego układu"
+    },
+    "from": "130c80a7"
+  },
   "flags.picker.name": {
     "text": "Dodaj flagę",
     "from": "32066db3"
@@ -57,12 +74,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Wybierz flagę do malowania",
-    "from": "c603abe9"
+    "text": "Wybierz flagę",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "Maluj: „{name}”",
-    "from": "20fe9005"
+    "text": "Użyj „{name}”",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Inna flaga…",
@@ -87,6 +104,14 @@
   "flags.picker.search_name": {
     "text": "Szukaj flag",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Dodaj flagę dla: {name}",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Użyj tej flagi",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Otwiera blok „Prekursorzy” imperium z wybranymi tymi prekursorami",
@@ -139,14 +164,6 @@
   "flags.select.title": {
     "text": "Zaznacza każdy układ z tą flagą",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Pokaż wszystkie: {n}",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Pokaż mniej",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "Dodaj flagę {name} każdej planecie bez niej",

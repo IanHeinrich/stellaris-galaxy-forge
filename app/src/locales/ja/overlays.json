@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "キャンセル",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "場所",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "選択した環境オブジェクト",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "オブジェクトが選択されていません。",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "ゲーム内",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "{system}に環境オブジェクトを追加",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "追加",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "種類",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "環境オブジェクトを絞り込み",
-    "from": "978095a2"
+    "text": "環境オブジェクトを検索",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "環境オブジェクト",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "環境オブジェクトのグループ",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "この惑星",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "{system}に巨大構造物を追加",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "追加",
@@ -55,21 +55,25 @@
     "text": "所有者",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "種類",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "一致する巨大構造物はありません。",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "巨大構造物を絞り込み",
-    "from": "186f62a0"
+    "text": "巨大構造物を検索",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "巨大構造物",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "巨大構造物のグループ",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "巨大構造物が選択されていません。",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index}/{count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "ファイルがディスク上で変更されました",
-    "from": "e80ae0a8"
+    "text": "新しい方のファイルを上書きしますか？",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
-    "text": "このファイルは、開いたあとに何か (おそらくStellaris) によって書き込まれました。上書きすると、新しい方のバージョンがバックアップとして隣に残ります。",
-    "from": "b6f064f4"
+    "text": "このファイルは、開いたあとに何か (おそらくStellaris) によって書き込まれました。上書きすると、新しい方の版がバックアップとして隣に残ります。",
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "名前を付けて保存…",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "上書き",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "キャンセル",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "この地図を保存しますか？",
@@ -129,9 +129,9 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "other": "この地図には、プレイに影響する可能性のある問題が{n}件あります。"
+      "other": "この地図には、プレイに影響する可能性のある新しい問題が{n}件あります。"
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "問題を表示",
@@ -140,10 +140,6 @@
   "overlays.save_issues.save": {
     "text": "このまま保存",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "キャンセル",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "没落した帝国のゾーンを配置",
@@ -241,13 +237,13 @@
     "text": "引数",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "保存",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "開く",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "エディターを変更",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "キャンセル",
@@ -362,20 +358,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "自分で作成…",
-    "from": "737fae44"
+    "text": "多連星系を作成…",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "多連星系",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "その他の星系…",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "種類を読み込み中……",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "ランダム（ゲームと同じ）",
-    "from": "8c9ff7ae"
+    "text": "ランダムな星系",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "ゲームと同じ確率",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "ゲーム開始時に決定",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "既定の星系",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
     "text": "特殊な星系…",
-    "from": "38a15d13"
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "マイ星系…",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "ここに星系を追加",
@@ -392,6 +408,10 @@
   "overlays.menu.inspect": {
     "text": "詳細を表示",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "星系へ移動…",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "ロック解除",
@@ -489,14 +509,6 @@
     "text": "何もない場所",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "新しい星系の作成元…",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "新しい特殊な星系…",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "ここに新しい星雲",
     "from": "b22070b0"
@@ -520,6 +532,10 @@
   "overlays.menu.isolate": {
     "text": "孤立させる",
     "from": "8d444ce0"
+  },
+  "overlays.menu.save_system": {
+    "text": "マイ星系に保存…",
+    "from": "12fac488"
   },
   "overlays.menu.connect_selected": {
     "text": "選択した星系を{name}に接続 ({count})",

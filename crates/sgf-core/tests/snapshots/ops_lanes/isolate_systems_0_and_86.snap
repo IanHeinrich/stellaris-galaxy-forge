@@ -4,8 +4,8 @@ expression: value
 ---
 Isolated 2 systems; removed 8 lanes
 touched: [0, 64, 86, 112, 200, 246, 752]
-warning system_isolated: system 0 has no hyperlanes
-warning system_isolated: system 86 has no hyperlanes
+warning system_isolated: System 0 has no hyperlanes
+warning system_isolated: System 86 has no hyperlanes
 warning disconnected: The galaxy has 4 components, 2 at load; newly separated: 0, 86
 … and 3 other issues
 

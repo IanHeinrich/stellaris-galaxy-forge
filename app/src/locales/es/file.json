@@ -243,6 +243,18 @@
     "text": "Iniciando…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "No se pudo abrir {name}.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Puedes restaurar una copia de seguridad de este archivo o abrir una como copia.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Mostrar copias de seguridad",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Localizar Stellaris",
     "from": "7095fd0a"
@@ -404,8 +416,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "El radio solo da tamaño al lienzo hasta que los sistemas que añadas le den una extensión. El radio del núcleo se escribe en el archivo y se dibuja como un anillo: mantén las estrellas fuera de él.",
-    "from": "85405e7c"
+    "text": "El radio del núcleo se dibuja como un anillo en el mapa. Mantén las estrellas fuera de él.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "Abrir {name}",
@@ -419,21 +431,13 @@
     "text": "Lleva su galaxia a un nuevo escenario de galaxia estática. La partida no se modifica.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Abrir como",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Abrir como escenario",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Cancelar",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Continuar",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Abrir",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Editar como partida",
@@ -447,21 +451,33 @@
     "text": "Editar como escenario",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Abrir escenario",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Abrir como",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "Abrir {name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "¿Abrir {name} para el mod Paint a Galaxy?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Cancelar",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Este escenario no está escrito para el mod. Sin él, una galaxia personalizada falla en el juego: mundos natales incorrectos, sin merodeadores, sin imperios caídos.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Continuar",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Abrir para el mod",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Abrir tal como está",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "¿Abrir {name} sin el mod?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Abrir",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -478,6 +494,10 @@
   "file.open_footer.browse": {
     "text": "Examinar…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Detalles",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Lleva su galaxia a un nuevo escenario ({key})",
@@ -838,6 +858,98 @@
   "file.details.nothing_selected": {
     "text": "No hay nada seleccionado.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Copias de seguridad · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Aún no hay copias de seguridad. Al guardar sobre este archivo se crea una.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Reemplazada: {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Original",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "La más antigua",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Se eliminaron copias de seguridad más antiguas de este archivo",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "No eliminar nunca",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "Al guardar se eliminan algunas de estas cuando hay más de {cap}. Marca “No eliminar nunca” para proteger una.",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Espera a que Galaxy Forge termine de guardar o restaurar",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "No se puede leer",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "Antes de: {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} cambio",
+      "many": "{n} de cambios",
+      "other": "{n} cambios"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "y {n} más sin registrar",
+      "many": "y {n} más sin registrar",
+      "other": "y {n} más sin registrar"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "Antes de: restauración de la versión reemplazada ({when}).",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Se guardó encima desde {file}.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Se guardó encima un escenario nuevo.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Se guardó sobre un cambio hecho fuera de Galaxy Forge.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Cambios sin registrar",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Restaurar…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Abrir una copia",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Abrir",

@@ -179,6 +179,10 @@
     "text": "Todo lo demás",
     "from": "cd6c5f59"
   },
+  "details.picker.other_matches": {
+    "text": "Otras coincidencias",
+    "from": "995d381b"
+  },
   "details.picker.more_effects": {
     "text": "+{n} más",
     "from": "405502ba"
@@ -235,21 +239,13 @@
     "text": "Hallados por sondeo",
     "from": "de124059"
   },
-  "details.dig_site.chip_events": {
-    "text": "Solo por evento",
-    "from": "902b274e"
-  },
-  "details.dig_site.found_by_surveys": {
-    "text": "hallazgo por sondeo",
-    "from": "7812437d"
-  },
   "details.dig_site.event_only": {
-    "text": "solo por evento",
-    "from": "81b98dab"
+    "text": "Solo por eventos",
+    "from": "f9a1de39"
   },
-  "details.dig_site.effect": {
-    "text": "{stages} · {found}",
-    "from": "3d08e023"
+  "details.dig_site.difficulty": {
+    "text": "Dificultad {difficulty}",
+    "from": "f6f54c0d"
   },
   "details.dig_site.finished": {
     "text": "Completado",
@@ -306,6 +302,18 @@
   "details.deposit.title_described": {
     "text": "{gives}. {description}",
     "from": "a27e6cdd"
+  },
+  "details.deposit.blocker": {
+    "text": "Barrera",
+    "from": "8cd6bbc7"
+  },
+  "details.deposit.blockers": {
+    "text": "Barreras",
+    "from": "cb9b9d5c"
+  },
+  "details.deposit.all_blockers": {
+    "text": "Todas las barreras",
+    "from": "131a8934"
   },
   "details.deposit.cleared_by": {
     "text": "Se despeja con",
@@ -387,9 +395,17 @@
     "text": "Al cambiar la clase, el aspecto del planeta se restablece.",
     "from": "31ab0f1b"
   },
+  "details.class.star_look_note": {
+    "text": "Al cambiar el tipo, el aspecto de la estrella se restablece.",
+    "from": "d3ef89b9"
+  },
   "details.class.looks_note": {
     "text": "Al cambiar la clase, el aspecto de cada planeta se restablece.",
     "from": "5e8917e9"
+  },
+  "details.class.removes": {
+    "text": "Cambiar la clase a {class} elimina {removed}.",
+    "from": "9ff92942"
   },
   "details.class.needs_game_data": {
     "text": "Carga los datos del juego para elegir una clase.",
@@ -467,6 +483,18 @@
     "text": "Abre la página de este planeta para cambiar su nombre, modificadores, depósitos y anomalía",
     "from": "a4bd4af0"
   },
+  "details.landscape.default": {
+    "text": "{className} (predeterminado de la clase)",
+    "from": "667acec2"
+  },
+  "details.landscape.reading": {
+    "text": "Leyendo los paisajes…",
+    "from": "c1c0d675"
+  },
+  "details.landscape.needs_game_data": {
+    "text": "Carga los datos del juego para elegir un paisaje.",
+    "from": "7d85202e"
+  },
   "details.model.default": {
     "text": "Predeterminado",
     "from": "21b111cb"
@@ -474,6 +502,14 @@
   "details.model.title": {
     "text": "Cambia el aspecto de este planeta. Si en el juego cambia su clase, por ejemplo con una terraformación, recupera el aspecto de su clase.",
     "from": "ba6dbb11"
+  },
+  "details.model.star_title": {
+    "text": "Cambia el aspecto de esta estrella. Si cambia su tipo, recupera el aspecto de su clase.",
+    "from": "7fc2fe6c"
+  },
+  "details.model.reading": {
+    "text": "Leyendo los modelos…",
+    "from": "6e09c778"
   },
   "details.model.needs_game_data": {
     "text": "Carga los datos del juego para elegir un modelo.",
@@ -486,6 +522,10 @@
   "details.model.other_group": {
     "text": "Otros modelos",
     "from": "1b8bc2ba"
+  },
+  "details.pre_ftl.needs_game_data": {
+    "text": "Carga los datos del juego para elegir una edad.",
+    "from": "5fc37318"
   },
   "details.removal.delete_planet": {
     "text": "Eliminar planeta",
@@ -503,6 +543,102 @@
     "text": "Quitar colonia",
     "from": "21905979"
   },
+  "details.removal.remove_civilisation": {
+    "text": "Quitar civilización",
+    "from": "42f7b1f9"
+  },
+  "details.removal.ask.delete": {
+    "text": "¿Eliminar {what}?",
+    "from": "c51e2624"
+  },
+  "details.removal.ask.delete_in": {
+    "text": "¿Eliminar {name} en {system}?",
+    "from": "40e72c97"
+  },
+  "details.removal.ask.delete_ring_world": {
+    "text": "¿Eliminar el mundo anillo de {system}?",
+    "from": "d01f7ad5"
+  },
+  "details.removal.ask.remove_colony": {
+    "text": "¿Quitar la colonia de {name}?",
+    "from": "54b6757c"
+  },
+  "details.removal.ask.remove_civilisation": {
+    "text": "¿Quitar {name} de la galaxia?",
+    "from": "2463133a"
+  },
+  "details.removal.goes.planet": {
+    "text": "El planeta se elimina de la partida.",
+    "from": "8956bd3f"
+  },
+  "details.removal.goes.moon": {
+    "text": "La luna se elimina de la partida.",
+    "from": "b319a417"
+  },
+  "details.removal.goes.only_moon_colony": {
+    "text": "La colonia de su luna también se elimina, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales, si los hay.",
+    "from": "f4ece472"
+  },
+  "details.removal.goes.moon_colonies": {
+    "text": {
+      "one": "La colonia de una de sus lunas también se elimina, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales, si los hay.",
+      "many": "Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales, si los hay.",
+      "other": "Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales, si los hay."
+    },
+    "from": "637791b4"
+  },
+  "details.removal.goes.colony": {
+    "text": "Su colonia también se elimina: {parts}.",
+    "from": "86e03e83"
+  },
+  "details.removal.goes.colony_and_only_moon": {
+    "text": "Su colonia también se elimina: {parts}. Y también la colonia de su luna.",
+    "from": "73ed01dc"
+  },
+  "details.removal.goes.colony_and_moons": {
+    "text": {
+      "one": "Su colonia también se elimina: {parts}. Y también la colonia de una de sus lunas.",
+      "many": "Su colonia también se elimina: {parts}. Y también las colonias de {n} de sus lunas.",
+      "other": "Su colonia también se elimina: {parts}. Y también las colonias de {n} de sus lunas."
+    },
+    "from": "58ec8ba1"
+  },
+  "details.removal.goes.removed_colony": {
+    "text": "La colonia se elimina junto con {parts}. El planeta se queda, sin dueño.",
+    "from": "8ca8f604"
+  },
+  "details.removal.goes.from_save": {
+    "text": "Se elimina de la partida.",
+    "from": "a382b638"
+  },
+  "details.removal.goes.from_save_kept": {
+    "text": "Se elimina de la partida. Los datos del juego no están cargados, así que los modificadores que dejó su construcción se quedan.",
+    "from": "a8615b7f"
+  },
+  "details.removal.goes.from_scenario": {
+    "text": "Se elimina del escenario.",
+    "from": "f31f6016"
+  },
+  "details.removal.goes.civilisation_choice": {
+    "text": "También se eliminan sus colonias, poblaciones y flotas. Su mundo natal puede quedarse como está o convertirse en un mundo tumba.",
+    "from": "01112aba"
+  },
+  "details.removal.goes.civilisation_planet": {
+    "text": "También se eliminan sus colonias, poblaciones y flotas. Su mundo natal se queda, sin dueño.",
+    "from": "ce4c4739"
+  },
+  "details.removal.goes.civilisation_unread": {
+    "text": "También se eliminan sus colonias, poblaciones y flotas. Su mundo natal se queda, sin dueño. Para dejar en su lugar un mundo tumba, carga primero los datos del juego.",
+    "from": "ac8a9e0f"
+  },
+  "details.removal.leave_planet": {
+    "text": "Conservar el planeta",
+    "from": "5f3cb077"
+  },
+  "details.removal.leave_tomb_world": {
+    "text": "Dejar un mundo tumba",
+    "from": "fb3f7063"
+  },
   "details.removal.colony_parts": {
     "text": "{pops}, los ejércitos de defensa y el anillo orbital, si lo hay",
     "from": "fba1c51e"
@@ -518,38 +654,6 @@
       "other": "{name} y sus {n} lunas"
     },
     "from": "f4d82f10"
-  },
-  "details.removal.delete_planet_plain": {
-    "text": "¿Eliminar {what}? El planeta se elimina de la partida.",
-    "from": "0f43690f"
-  },
-  "details.removal.delete_moon_plain": {
-    "text": "¿Eliminar {what}? La luna se elimina de la partida.",
-    "from": "a6f9b04e"
-  },
-  "details.removal.delete_moon_colonies": {
-    "text": {
-      "one": "¿Eliminar {what}? La colonia de 1 de sus lunas también se elimina, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales.",
-      "many": "¿Eliminar {what}? Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales.",
-      "other": "¿Eliminar {what}? Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales."
-    },
-    "from": "3ddd3acc"
-  },
-  "details.removal.delete_colony": {
-    "text": "¿Eliminar {what}? La colonia también se elimina: {parts}.",
-    "from": "967da2ea"
-  },
-  "details.removal.delete_colony_and_moons": {
-    "text": {
-      "one": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se elimina la colonia de 1 de sus lunas.",
-      "many": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se eliminan las colonias de {n} de sus lunas.",
-      "other": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se eliminan las colonias de {n} de sus lunas."
-    },
-    "from": "e6c8c265"
-  },
-  "details.removal.remove_colony_question": {
-    "text": "¿Quitar la colonia de {name}? Se quita junto con {parts}. El planeta se conserva, sin dueño.",
-    "from": "43f06a48"
   },
   "details.removal.delete_ring_world": {
     "text": "Eliminar mundo anillo",
@@ -567,14 +671,6 @@
     },
     "from": "49200b52"
   },
-  "details.removal.ring_question": {
-    "text": "¿Eliminar el mundo anillo de {system}? {removed}",
-    "from": "1502bb5e"
-  },
-  "details.removal.ring_question_settled": {
-    "text": "¿Eliminar el mundo anillo de {system}? {removed} {settled}",
-    "from": "c21384f9"
-  },
   "details.removal.ring_colony": {
     "text": "La colonia de {planet} también se elimina: {parts}.",
     "from": "8703ac30"
@@ -587,33 +683,13 @@
     "text": "Eliminar megaestructura",
     "from": "e9a32174"
   },
-  "details.removal.megastructure_save": {
-    "text": "¿Eliminar {name}? Se elimina de la partida.",
-    "from": "f95c02a8"
-  },
-  "details.removal.megastructure_save_in": {
-    "text": "¿Eliminar {name} en {system}? Se elimina de la partida.",
-    "from": "4ef802a5"
-  },
-  "details.removal.megastructure_save_kept": {
-    "text": "¿Eliminar {name}? Se elimina de la partida. Los datos del juego no están cargados, así que los modificadores de su construcción se conservan.",
-    "from": "dac2efa8"
-  },
-  "details.removal.megastructure_save_in_kept": {
-    "text": "¿Eliminar {name} en {system}? Se elimina de la partida. Los datos del juego no están cargados, así que los modificadores de su construcción se conservan.",
-    "from": "09c56ecf"
-  },
-  "details.removal.megastructure_scenario": {
-    "text": "¿Eliminar {name}? Se elimina del escenario.",
-    "from": "39c7afba"
-  },
-  "details.removal.megastructure_scenario_in": {
-    "text": "¿Eliminar {name} en {system}? Se elimina del escenario.",
-    "from": "64f089f2"
-  },
   "details.removal.delete_system": {
     "text": "Eliminar sistema",
     "from": "f9852319"
+  },
+  "details.removal.delete_fleet": {
+    "text": "Eliminar flota",
+    "from": "ec99caf3"
   },
   "details.geometry_reason.star": {
     "text": "La estrella del centro del sistema se queda donde está",
@@ -690,6 +766,10 @@
   "details.geometry_reason.ambient_object_elsewhere": {
     "text": "Ese objeto ambiental no está en este sistema",
     "from": "beb8818c"
+  },
+  "details.geometry_reason.fleet_elsewhere": {
+    "text": "Esa flota no está en este sistema",
+    "from": "f108cc35"
   },
   "details.drag_hint.free": {
     "text": "arrastra para mover · Ctrl mantiene la órbita o el ángulo · Shift ajusta a 15° · Esc cancela",
@@ -1483,9 +1563,9 @@
     "text": "Si sale {name}",
     "from": "13083797"
   },
-  "details.spawn.class_rolls_failed": {
-    "text": "Galaxy Forge no puede calcular qué sale si la clase es {name}.",
-    "from": "841c98c6"
+  "details.spawn.class_rolls_unreadable": {
+    "text": "No se pudo leer qué puede salir como {name}: {error}",
+    "from": "0afad7de"
   },
   "details.spawn.blockers_label": {
     "text": "Barreras",
@@ -1939,6 +2019,14 @@
     "text": "Flotas neutrales",
     "from": "63448f79"
   },
+  "details.fleets.guardian": {
+    "text": "Guardián",
+    "from": "1d228f25"
+  },
+  "details.fleets.monster": {
+    "text": "Monstruo",
+    "from": "3a241d59"
+  },
   "details.icons.pre_ftl": {
     "text": "Civilización pre-UL",
     "from": "a68f576b"
@@ -1976,12 +2064,12 @@
     "from": "14518433"
   },
   "details.placed.no_megastructures": {
-    "text": "Ninguna. Haz clic derecho en la vista del sistema para añadir una.",
-    "from": "677b2f32"
+    "text": "Ninguna.",
+    "from": "903ea500"
   },
   "details.placed.no_ambient_objects": {
-    "text": "Ninguno. Haz clic derecho en un espacio vacío de la vista del sistema para añadir uno.",
-    "from": "7e5cfe14"
+    "text": "Ninguno.",
+    "from": "903ea500"
   },
   "details.placed.no_system_modifiers": {
     "text": "Ninguno.",

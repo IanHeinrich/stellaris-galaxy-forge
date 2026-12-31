@@ -51,6 +51,10 @@
     "text": "디스크에서 다시 불러오기",
     "from": "d4288839"
   },
+  "chrome.file.backups": {
+    "text": "백업...",
+    "from": "f0e800ed"
+  },
   "chrome.file.save": {
     "text": "저장",
     "from": "1509f561"
@@ -211,6 +215,18 @@
     "text": "의사 언어(개발 전용)",
     "from": "74f7bcae"
   },
+  "chrome.copy.what": {
+    "text": "{when}에 교체된 버전의 사본입니다. 저장할 때 새 파일을 지정합니다.",
+    "from": "6a11c047"
+  },
+  "chrome.copy.restore": {
+    "text": "이 버전 복원...",
+    "from": "91f47015"
+  },
+  "chrome.copy.close": {
+    "text": "사본 닫기",
+    "from": "3d3da1f8"
+  },
   "chrome.cut_bar.copy_line": {
     "text": "{what} · 성계를 우클릭해 붙여넣기 · {key} 키로 해제",
     "from": "093d5e9f"
@@ -218,6 +234,18 @@
   "chrome.cut_bar.cut_line": {
     "text": "{what} · 성계를 우클릭해 붙여넣기 · {key} 키로 취소",
     "from": "9feb4d03"
+  },
+  "chrome.cut_bar.place_line": {
+    "text": "{what} · 놓을 곳을 클릭 · {key} 키로 취소",
+    "from": "bd4a7bae"
+  },
+  "chrome.cut_bar.place_belt_line": {
+    "text": "{what} · 소행성대를 놓을 곳을 클릭 · {key} 키로 취소",
+    "from": "7608e643"
+  },
+  "chrome.cut_bar.centre_line": {
+    "text": "{what} · 중심에 너무 가까움, 더 바깥쪽을 클릭 · {key} 키로 취소",
+    "from": "ee5edbed"
   },
   "chrome.disk_change.drops_edits": {
     "text": "{what} 다시 불러오면 저장하지 않은 변경 사항과 실행 취소 기록이 사라집니다.",
@@ -238,6 +266,350 @@
   "chrome.paint_notice.not_for_me": {
     "text": "필요 없음",
     "from": "d81123b5"
+  },
+  "chrome.known_problems.off_game": {
+    "text": {
+      "other": "Stellaris {version}에서는 편집 {n}개가 꺼져 있습니다."
+    },
+    "from": "6661089d"
+  },
+  "chrome.known_problems.off_app": {
+    "text": {
+      "other": "이 버전의 Galaxy Forge에서는 편집 {n}개가 꺼져 있습니다."
+    },
+    "from": "4bd80598"
+  },
+  "chrome.known_problems.warn_game": {
+    "text": {
+      "other": "Stellaris {version}에서는 편집 {n}개가 제대로 작동하지 않을 수 있습니다."
+    },
+    "from": "1b09fa4e"
+  },
+  "chrome.known_problems.warn_app": {
+    "text": {
+      "other": "이 버전의 Galaxy Forge에서는 편집 {n}개가 제대로 작동하지 않을 수 있습니다."
+    },
+    "from": "600b111d"
+  },
+  "chrome.known_problems.ok": {
+    "text": "확인",
+    "from": "565339bc"
+  },
+  "chrome.known_problems.see": {
+    "text": "문제 보기",
+    "from": "31837213"
+  },
+  "chrome.known_problems.see_which": {
+    "text": "목록 보기",
+    "from": "323444dd"
+  },
+  "chrome.known_problems.list_title": {
+    "text": "알려진 문제가 있는 편집",
+    "from": "d109578b"
+  },
+  "chrome.known_problems.see_label": {
+    "text": "GitHub에서 문제 보기: {title}",
+    "from": "c8279111"
+  },
+  "chrome.known_problems.unchecked_game": {
+    "text": "Galaxy Forge는 아직 Stellaris {version}에서 확인되지 않았습니다. 그래도 편집은 작동할 수 있습니다.",
+    "from": "fc049f5f"
+  },
+  "chrome.known_problems.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "chrome.damaged_save.text": {
+    "text": "이 저장 게임의 일부가 손상되어 지도와 페이지에 표시되지 않습니다.",
+    "from": "8549cce8"
+  },
+  "chrome.damaged_save.view": {
+    "text": "문제 보기",
+    "from": "f186073b"
+  },
+  "chrome.damaged_save.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "chrome.unfamiliar_save.text": {
+    "text": "Galaxy Forge가 이 저장 게임의 일부를 인식하지 못합니다. 계속 플레이하기 전에 편집한 내용을 게임에서 확인하십시오.",
+    "from": "4beba008"
+  },
+  "chrome.unfamiliar_save.before_4_0": {
+    "text": "이 저장 게임은 게임 버전 4.0 이전의 것입니다. 지도는 편집할 수 있지만 식민지, 고리, 그리고 행성과 함대의 일부 세부 정보는 표시되지 않습니다.",
+    "from": "14f0a0b6"
+  },
+  "chrome.unfamiliar_save.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "chrome.report.open": {
+    "text": "버그 신고",
+    "from": "f75e0bd8"
+  },
+  "chrome.report.nothing_sent": {
+    "text": "'보내기'를 누르기 전에는 아무것도 전송되지 않습니다.",
+    "from": "dfc1b2ce"
+  },
+  "chrome.report.need_what": {
+    "text": "무엇이 잘못되었는지 적으십시오.",
+    "from": "fe15be86"
+  },
+  "chrome.report.need_place": {
+    "text": "문제가 생긴 곳을 고르십시오.",
+    "from": "8e36d53c"
+  },
+  "chrome.report.optional": {
+    "text": "(선택 사항)",
+    "from": "0059798b"
+  },
+  "chrome.report.what": {
+    "text": "무엇이 잘못되었습니까?",
+    "from": "3f5cd5dd"
+  },
+  "chrome.report.before": {
+    "text": "문제가 생기기 직전에 무엇을 하셨습니까?",
+    "from": "155f9847"
+  },
+  "chrome.report.place": {
+    "text": "어디에서 문제가 생겼습니까?",
+    "from": "ad6627f4"
+  },
+  "chrome.report.in_app": {
+    "text": "Galaxy Forge에서",
+    "from": "52222f73"
+  },
+  "chrome.report.in_game": {
+    "text": "이후 Stellaris에서",
+    "from": "4b3429b5"
+  },
+  "chrome.report.contact": {
+    "text": "어디로 연락하면 됩니까?",
+    "from": "0b2b53c6"
+  },
+  "chrome.report.contact_example": {
+    "text": "이메일, Reddit 또는 Steam 이름",
+    "from": "66303d5b"
+  },
+  "chrome.report.contact_use": {
+    "text": "이 버그에 관해 답변할 때만 사용합니다.",
+    "from": "4b2e9f1c"
+  },
+  "chrome.report.files": {
+    "text": "보낼 파일",
+    "from": "d302111b"
+  },
+  "chrome.report.file.log": {
+    "text": "Galaxy Forge를 시작한 뒤의 로그",
+    "from": "1d430e12"
+  },
+  "chrome.report.file.previous_log": {
+    "text": "그 이전 실행의 로그",
+    "from": "84a568ea"
+  },
+  "chrome.report.file.document": {
+    "text": "열린 파일(마지막으로 저장한 상태)",
+    "from": "b039ba3e"
+  },
+  "chrome.report.file.backup": {
+    "text": "편집하기 전의 백업",
+    "from": "192ecfcc"
+  },
+  "chrome.report.file.game_log": {
+    "text": "Stellaris의 오류 로그",
+    "from": "21f06b1f"
+  },
+  "chrome.report.open_file_unread": {
+    "text": "Galaxy Forge가 지금은 열린 파일을 읽을 수 없어 이 파일은 전송되지 않습니다.",
+    "from": "d1687f3a"
+  },
+  "chrome.report.text": {
+    "text": "항상 전송됨: 버전 정보, 모드 목록, 로그의 끝부분",
+    "from": "44a3b987"
+  },
+  "chrome.report.reading": {
+    "text": "신고를 준비하는 중...",
+    "from": "3deada03"
+  },
+  "chrome.report.send": {
+    "text": "보내기",
+    "from": "f6f4688f"
+  },
+  "chrome.report.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "chrome.report.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "chrome.report.yourself": {
+    "text": "또는 직접 올리기:",
+    "from": "c6f8f57c"
+  },
+  "chrome.report.copy": {
+    "text": "복사",
+    "from": "e21f935f"
+  },
+  "chrome.report.copied": {
+    "text": "복사됨",
+    "from": "8d525e5f"
+  },
+  "chrome.report.steam": {
+    "text": "복사하고 Steam 열기",
+    "from": "17464446"
+  },
+  "chrome.report.github": {
+    "text": "복사하고 GitHub 열기",
+    "from": "1d599e7f"
+  },
+  "chrome.report.log_folder": {
+    "text": "로그 폴더 열기",
+    "from": "4862da00"
+  },
+  "chrome.report.connecting": {
+    "text": "연결하는 중...",
+    "from": "72021eb7"
+  },
+  "chrome.report.check": {
+    "text": "브라우저에 열린 확인 절차를 마치십시오. 그 뒤에 신고가 전송됩니다.",
+    "from": "3fcd54c0"
+  },
+  "chrome.report.sending": {
+    "text": "보내는 중, {sent}/{total}",
+    "from": "605f13c9"
+  },
+  "chrome.report.cancelling": {
+    "text": "취소하는 중...",
+    "from": "91b104db"
+  },
+  "chrome.report.leave": {
+    "text": "버그 신고 전송을 중단하시겠습니까?",
+    "from": "ab9f60ee"
+  },
+  "chrome.report.leave_text": {
+    "text": "지금 Galaxy Forge를 닫으면 신고가 전송되지 않습니다.",
+    "from": "f190c9d2"
+  },
+  "chrome.report.leave_ok": {
+    "text": "중단하고 닫기",
+    "from": "52b40c33"
+  },
+  "chrome.report.leave_cancel": {
+    "text": "계속 보내기",
+    "from": "d078ac0f"
+  },
+  "chrome.report.thanks": {
+    "text": "신고해 주셔서 감사합니다.",
+    "from": "a262516d"
+  },
+  "chrome.report.number": {
+    "text": "신고 번호:",
+    "from": "feee383a"
+  },
+  "chrome.report.number_use": {
+    "text": "이 버그에 관해 문의할 때 이 번호를 알려 주십시오.",
+    "from": "9f08bf54"
+  },
+  "chrome.report.missing": {
+    "text": "신고는 접수되었지만 일부 파일이 빠졌습니다:",
+    "from": "3dfef777"
+  },
+  "chrome.report.missing_reason.too_large": {
+    "text": "지금 보내기에는 너무 큼: {file}",
+    "from": "f6bc4ea1"
+  },
+  "chrome.report.missing_reason.server_full": {
+    "text": "지금은 신고 서버에 공간이 부족함: {file}",
+    "from": "2cb7f765"
+  },
+  "chrome.report.missing_reason.cancelled": {
+    "text": "전송되기 전에 취소함: {file}",
+    "from": "154fb043"
+  },
+  "chrome.report.missing_reason.failed": {
+    "text": "전송 실패: {file}",
+    "from": "b1bddac0"
+  },
+  "chrome.report.failure.cancelled": {
+    "text": "신고를 취소했습니다.",
+    "from": "ee79aed1"
+  },
+  "chrome.report.failure.no_connection": {
+    "text": "Galaxy Forge가 신고 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하십시오.",
+    "from": "e1cb027a"
+  },
+  "chrome.report.failure.closed": {
+    "text": "신고 서버가 현재 닫혀 있습니다.",
+    "from": "19c2f797"
+  },
+  "chrome.report.failure.too_many_reports": {
+    "text": "이 인터넷 연결에서 보낸 신고가 너무 많습니다.",
+    "from": "25a108cc"
+  },
+  "chrome.report.failure.unavailable": {
+    "text": "신고 서버가 지금은 신고를 받을 수 없습니다.",
+    "from": "20cebbb6"
+  },
+  "chrome.report.failure.check_not_finished": {
+    "text": "브라우저의 확인 절차가 제시간에 끝나지 않았습니다.",
+    "from": "355f9e8f"
+  },
+  "chrome.report.failure.server_error": {
+    "text": "신고 서버에서 문제가 발생했습니다.",
+    "from": "988e8257"
+  },
+  "chrome.report.retry_later": {
+    "text": "나중에 다시 시도하십시오.",
+    "from": "ef7fbdb0"
+  },
+  "chrome.report.retry_minutes": {
+    "text": {
+      "other": "{n}분 뒤에 다시 시도하십시오."
+    },
+    "from": "3552de3c"
+  },
+  "chrome.report.retry_hours": {
+    "text": {
+      "other": "{n}시간 뒤에 다시 시도하십시오."
+    },
+    "from": "d869ca79"
+  },
+  "chrome.report.kept": {
+    "text": "입력한 내용은 그대로 남아 있습니다. 아래 버튼으로 내용을 복사해 Steam이나 GitHub에 올릴 수도 있습니다.",
+    "from": "7d992384"
+  },
+  "chrome.crash.title": {
+    "text": "Galaxy Forge에 문제가 발생했습니다",
+    "from": "777f80b2"
+  },
+  "chrome.crash.keep_working": {
+    "text": "계속 작업할 수 있습니다.",
+    "from": "7f151a6e"
+  },
+  "chrome.crash.incomplete": {
+    "text": "마지막 변경이 완전하지 않을 수 있습니다. 파일에 덮어쓰지 말고 '다른 이름으로 저장...'으로 사본을 저장하십시오.",
+    "from": "18c1a691"
+  },
+  "chrome.crash.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "chrome.crash.last_time": {
+    "text": "지난번에 Galaxy Forge가 비정상 종료되었습니다.",
+    "from": "6cb449ff"
+  },
+  "chrome.crash.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "chrome.crash.area": {
+    "text": "Galaxy Forge의 이 부분이 작동을 멈췄습니다.",
+    "from": "d90669f3"
+  },
+  "chrome.crash.try_again": {
+    "text": "다시 시도",
+    "from": "d8b8392e"
   },
   "chrome.prepare_legend.label": {
     "text": "지도에 표시되는 내용",
@@ -423,9 +795,9 @@
     "text": "진단 · {count}",
     "from": "08c7fb5d"
   },
-  "chrome.game_data.more": {
-    "text": "{count}개 더",
-    "from": "5f4f590a"
+  "chrome.game_data.overrides": {
+    "text": "재정의 · {count}",
+    "from": "7e479bc8"
   },
   "chrome.game_data.mods": {
     "text": "모드 · {count}",
@@ -472,10 +844,6 @@
   "chrome.game_data.watching": {
     "text": "{folders} 감시 중",
     "from": "e8c4b8fb"
-  },
-  "chrome.game_data.locate_title": {
-    "text": "Stellaris 위치 지정",
-    "from": "7095fd0a"
   },
   "chrome.game_data.install": {
     "text": "설치 폴더",
@@ -711,6 +1079,14 @@
     "text": "설정할 높이, 게임 기본 평면은 0",
     "from": "2512f6a5"
   },
+  "chrome.number_field.at_least": {
+    "text": "{min} 이상 입력",
+    "from": "be9bd964"
+  },
+  "chrome.number_field.between": {
+    "text": "{min}~{max} 입력",
+    "from": "08698667"
+  },
   "chrome.status.kind_scenario": {
     "text": "고정 은하 시나리오",
     "from": "46c3949b"
@@ -833,6 +1209,18 @@
     "text": "Enter: 배치 · Esc: 취소 · 핸들을 드래그해 조정",
     "from": "e0132f10"
   },
+  "chrome.status.territory_marked": {
+    "text": "{systems} 표시됨",
+    "from": "72e453db"
+  },
+  "chrome.status.territory_hint": {
+    "text": "성계를 클릭해 표시 · 드래그해 여러 개 표시",
+    "from": "4b43445c"
+  },
+  "chrome.status.territory_marked_hint": {
+    "text": "Enter: 확정 · Esc: 모두 지우기 · 표시한 성계를 클릭해 해제",
+    "from": "06e56551"
+  },
   "chrome.status.hover_hint": {
     "text": "드래그: 이동 · 테두리 드래그: 연결 · Shift+클릭: 추가",
     "from": "3be639c5"
@@ -938,8 +1326,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "무작위(게임과 동일)",
-    "from": "8c9ff7ae"
+    "text": "무작위 항성",
+    "from": "f73bb687"
   },
   "chrome.shape.stars_mix": {
     "text": "혼합",
@@ -976,5 +1364,45 @@
   "chrome.shape.drag_hint": {
     "text": "지도를 드래그해 도형 그리기",
     "from": "d1075069"
+  },
+  "chrome.territory.give_to": {
+    "text": "성계를 넘길 제국",
+    "from": "1419ba51"
+  },
+  "chrome.territory.marked": {
+    "text": "표시됨 · {count}",
+    "from": "2f8c6d0d"
+  },
+  "chrome.territory.empty": {
+    "text": "지도에서 성계를 클릭하거나 여러 성계 위로 드래그하십시오.",
+    "from": "8681c678"
+  },
+  "chrome.territory.last_colonies": {
+    "text": "식민지가 모두 없어지는 제국: {empires}. 게임은 식민지가 없는 제국을 제거합니다.",
+    "from": "85fe80da"
+  },
+  "chrome.territory.confirm": {
+    "text": "{systems} 확정",
+    "from": "83a0574f"
+  },
+  "chrome.territory.confirm_none": {
+    "text": "확정",
+    "from": "eebdd24a"
+  },
+  "chrome.territory.giving": {
+    "text": "소유자를 변경하는 중...",
+    "from": "d3c8a925"
+  },
+  "chrome.territory.clear": {
+    "text": "지우기",
+    "from": "83b12c22"
+  },
+  "chrome.territory.enter_confirms": {
+    "text": "Enter 키로 확정",
+    "from": "97d364a4"
+  },
+  "chrome.territory.esc_clears": {
+    "text": "Esc 키로 표시 지우기",
+    "from": "c45138d6"
   }
 }

@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ 추가...",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "이 성계에 추가",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ 행성 추가...",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ 위성 추가...",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ 소행성대 추가...",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "소행성대 종류",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ 거대 구조물 추가...",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ 배경 물체 추가...",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "행성 또는 위성...",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "소행성대",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "거대 구조물...",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "배경 물체...",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "보정치...",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "항성 배치",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "플래그",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "이름 또는 소유자로 필터",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "other": "함선 {n}척 · {power}"
@@ -332,6 +388,10 @@
   "system.head.day_one_title": {
     "text": "게임 첫날 이벤트가 이 성계를 제국에게 넘겨줍니다.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "저장 게임에 원래 있던 성계의 이름은 바꿀 수 없습니다.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "성계 이름",
@@ -491,10 +551,6 @@
     "text": "위성",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "행성 · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "고리",
     "from": "16b97458"
@@ -562,10 +618,6 @@
   "system.lanes.wayline_title": {
     "text": "중계 항로망의 한 구간",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "항로 탭에서",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "빠진 전초 기지 추가",
@@ -686,6 +738,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "거주 가능, 미개척",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "이 성계의 행성은 이니셜라이저가 정합니다.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "위성",
@@ -843,30 +899,6 @@
     "text": "이벤트 대상",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "이벤트",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "이니셜라이저",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on_action",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "시나리오 효과",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "스크립트 효과",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "생성된 이니셜라이저",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "스크립트 · {count}",
     "from": "9ed55120"
@@ -1012,6 +1044,32 @@
   "system.station.wayline_network": {
     "text": "중계 항로망 {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "탐사 및 공개",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "탐사 처리",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "탐사 취소",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "공개",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "이 성계의 소유자는 {empire}이므로, 게임은 이곳의 모든 천체를 이 제국이 탐사한 것으로 봅니다.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "other": "이 중 성계 {n}개의 소유자는 {empire}이며, 게임은 그곳의 모든 천체를 이 제국이 탐사한 것으로 봅니다."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "내용을 읽을 수 없습니다: {error}",

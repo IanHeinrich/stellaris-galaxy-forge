@@ -3,6 +3,10 @@
     "text": "添加居住站",
     "from": "0133fd0a"
   },
+  "errors.action.add_leader": {
+    "text": "添加领袖",
+    "from": "4ab2569b"
+  },
   "errors.action.add_megastructure": {
     "text": "添加巨型结构",
     "from": "dd32de6b"
@@ -31,6 +35,10 @@
     "text": "赋予帝国先驱者",
     "from": "92f3c282"
   },
+  "errors.action.leave_tomb_world": {
+    "text": "留下死寂星球",
+    "from": "3429f6a4"
+  },
   "errors.action.list_precursor_planets": {
     "text": "列出先驱者可放置的行星",
     "from": "8af79e91"
@@ -42,6 +50,10 @@
   "errors.action.prepare": {
     "text": "为新游戏准备场景",
     "from": "5c69929a"
+  },
+  "errors.action.set_pre_ftl_age": {
+    "text": "更改前超光速文明的时代",
+    "from": "b8a519e0"
   },
   "errors.action.show_art": {
     "text": "显示游戏的美术资源",
@@ -59,105 +71,125 @@
     "text": "收回帝国的先驱者",
     "from": "b9367624"
   },
+  "errors.app.crashed": {
+    "text": "Galaxy Forge内部出错。",
+    "from": "3b67fa45"
+  },
   "errors.app.no_added": {
-    "text": "此文档中没有本次会话添加的恒星系",
-    "from": "1f96b40f"
+    "text": "此文档没有打开后添加的恒星系。",
+    "from": "4ee5c275"
   },
   "errors.app.no_added_bodies": {
-    "text": "此文档不支持添加行星",
-    "from": "9fe84003"
+    "text": "此文档不支持添加行星。",
+    "from": "cd6bc223"
   },
   "errors.app.no_ambient_objects": {
-    "text": "此文档不支持添加环境物体",
-    "from": "e96dad17"
+    "text": "此文档不支持添加环境物体。",
+    "from": "ff4bcc5f"
   },
   "errors.app.no_built": {
-    "text": "此文档不支持构建的双星或三合星恒星系",
-    "from": "71a23cab"
+    "text": "此文档不支持构建双星和三合星恒星系。",
+    "from": "5d6469e6"
   },
   "errors.app.no_bulk_add": {
-    "text": "此文档不支持一次添加多个恒星系",
-    "from": "2cd9f7d2"
+    "text": "此文档不支持一次添加多个恒星系。",
+    "from": "7fe71d9d"
   },
   "errors.app.no_counts": {
-    "text": "只有场景才有帝国数量",
-    "from": "5d9f554b"
+    "text": "只有场景才有帝国数量。",
+    "from": "bddf12bb"
   },
   "errors.app.no_export": {
-    "text": "此文档无法导出为场景",
-    "from": "503f1bb0"
+    "text": "此文档无法导出为场景。",
+    "from": "3d7b9b64"
   },
   "errors.app.no_file": {
-    "text": "此文档没有可重新读取的文件",
-    "from": "1dbd7bf3"
+    "text": "此文档没有可重新读取的文件。",
+    "from": "5d9309ca"
   },
   "errors.app.no_habitats": {
-    "text": "此文档不支持添加居住站",
-    "from": "94841335"
+    "text": "此文档不支持添加居住站。",
+    "from": "5b0077c3"
   },
   "errors.app.no_initializer": {
-    "text": "游戏数据中没有名为{name}的初始化器",
-    "from": "556c6118"
+    "text": "游戏数据中没有名为{name}的初始化器。",
+    "from": "c703dddc"
   },
   "errors.app.no_megastructures": {
-    "text": "此文档不支持添加巨型结构",
-    "from": "cd987976"
+    "text": "此文档不支持添加巨型结构。",
+    "from": "f05fe302"
   },
   "errors.app.no_program_picked": {
-    "text": "请先为“其他…”选择程序",
-    "from": "6d2b49c8"
+    "text": "请先为“其他…”选择程序。",
+    "from": "949e5445"
   },
   "errors.app.no_ring_worlds": {
-    "text": "此文档不支持添加环形世界",
-    "from": "1e641167"
+    "text": "此文档不支持添加环形世界。",
+    "from": "78850fcb"
   },
   "errors.app.no_rolls": {
-    "text": "此文档不支持随机生成的恒星系",
-    "from": "5b3f9d02"
+    "text": "此文档不支持随机生成恒星系。",
+    "from": "48d9c9fd"
+  },
+  "errors.app.no_saved_systems": {
+    "text": "此文档不支持添加已保存的恒星系。",
+    "from": "0145febb"
   },
   "errors.app.no_settings_folder": {
-    "text": "应用没有设置文件夹",
-    "from": "206ceb9e"
+    "text": "应用没有设置文件夹。",
+    "from": "1bc4d9a4"
   },
   "errors.app.no_special": {
-    "text": "此文档不支持特殊恒星系",
-    "from": "8a32a54f"
+    "text": "此文档不支持添加特殊恒星系。",
+    "from": "eeca18a6"
   },
   "errors.app.no_update": {
-    "text": "尚未检查更新",
-    "from": "4c056ab2"
+    "text": "请先检查更新。",
+    "from": "8d2f30c4"
   },
   "errors.app.no_zones": {
-    "text": "只有场景才有失落帝国区域",
-    "from": "6a3c88a6"
+    "text": "只有场景才有失落帝国区域。",
+    "from": "984138a4"
   },
   "errors.app.none_added": {
-    "text": "这些恒星系均不是本次会话添加的",
-    "from": "4104e335"
+    "text": "这些恒星系都不是打开存档后添加的。",
+    "from": "90a05e56"
   },
   "errors.app.not_a_game_file": {
-    "text": "{path}不是已载入游戏数据或当前场景中的文件",
-    "from": "3b860bcc"
+    "text": "无法打开{path}，因为它不是已载入的游戏数据或当前场景中的文件。",
+    "from": "aac4548e"
   },
   "errors.app.not_a_script": {
-    "text": "{path}不是脚本文件",
-    "from": "2b5e9113"
+    "text": "无法打开{path}，因为它不是脚本文件。",
+    "from": "f9865961"
   },
   "errors.app.not_our_link": {
-    "text": "{url}不是本应用会打开的链接",
-    "from": "d9a8d08b"
+    "text": "无法打开{url}，因为它不是本应用会打开的链接。",
+    "from": "649a7f7a"
   },
   "errors.app.not_prepared": {
-    "text": "此文档尚未为新游戏准备",
-    "from": "dc2c7bdd"
+    "text": "此文档尚未为新游戏准备。",
+    "from": "39f338ca"
   },
   "errors.app.not_rolled": {
-    "text": "此文档的天体尚未随机生成",
-    "from": "745e3219"
+    "text": "此文档的天体不是随机生成的。",
+    "from": "515ec36c"
   },
   "errors.app.unsaved_changes": {
-    "text": "文档有未保存的更改",
-    "from": "573f2274"
+    "text": "文档有未保存的更改。",
+    "from": "f7ab818b"
+  },
+  "errors.app.update_no_answer": {
+    "text": "更新服务器停止响应。请检查网络连接，然后重试。",
+    "from": "953a4523"
+  },
+  "errors.archive.damaged": {
+    "text": "{path}已损坏或不完整。",
+    "from": "26c110ab"
+  },
+  "errors.archive.empty": {
+    "text": "gamestate为空",
+    "from": "ca2d996d"
   },
   "errors.archive.galaxy": {
     "text": "{path}：`galaxy`块：{error}",
@@ -166,6 +198,22 @@
   "errors.archive.io": {
     "text": "{path}：{detail}",
     "from": "b48bb6dc"
+  },
+  "errors.archive.left.edits": {
+    "text": "你的编辑仍处于打开状态。",
+    "from": "a05172cc"
+  },
+  "errors.archive.left.file": {
+    "text": "你的文件保持原样。",
+    "from": "3a024cdf"
+  },
+  "errors.archive.left.file_and_edits": {
+    "text": "你的文件保持原样，你的编辑仍处于打开状态。",
+    "from": "f0cfb23c"
+  },
+  "errors.archive.left.nothing": {
+    "text": "未写入任何内容。",
+    "from": "1dbf7f40"
   },
   "errors.archive.meta": {
     "text": "meta：{error}",
@@ -179,45 +227,85 @@
     "text": "{path}：压缩包中没有`{member}`成员",
     "from": "0af98e13"
   },
-  "errors.archive.stranded": {
-    "text": "{path}：无法写入新存档（{detail}）；原存档位于{backup}",
-    "from": "b7820a39"
+  "errors.archive.not_saved.changed": {
+    "text": "{path}未保存，因为另一个程序同时更改了它。{left}",
+    "from": "1f9faee4"
   },
-  "errors.archive.zip": {
-    "text": "{path}：{detail}",
-    "from": "b48bb6dc"
+  "errors.archive.not_saved.folder_missing": {
+    "text": "{path}未保存，因为它所在的文件夹不存在。{left}",
+    "from": "db880151"
+  },
+  "errors.archive.not_saved.in_use": {
+    "text": "{path}未保存，因为另一个程序正在使用它。{left}",
+    "from": "8bd092a8"
+  },
+  "errors.archive.not_saved.new_file_in_use": {
+    "text": "{path}未保存，因为另一个程序（例如杀毒软件）正在使用新文件。{left}",
+    "from": "3a31030e"
+  },
+  "errors.archive.not_saved.no_room": {
+    "text": "{path}未保存，因为磁盘已满。{left}",
+    "from": "e8756ebd"
+  },
+  "errors.archive.not_saved.other": {
+    "text": "{path}未保存（{detail}）。{left}",
+    "from": "d480c26b"
+  },
+  "errors.archive.not_saved.read_only": {
+    "text": "{path}未保存，因为它是只读文件。{left}",
+    "from": "77b58c55"
+  },
+  "errors.archive.read_back": {
+    "text": "读回的内容与写入的不同",
+    "from": "8a94a2f4"
+  },
+  "errors.archive.too_large": {
+    "text": "{path}解压后的数据远多于Stellaris存档应有的数据，因此它可能已损坏，或是为了让应用崩溃而制作的。",
+    "from": "aa44c7bd"
+  },
+  "errors.archive.unverified": {
+    "text": "{path}未保存，因为新文件未通过检查（{detail}）。原有内容未更改。请报告此问题。",
+    "from": "308840f5"
   },
   "errors.at.flags": {
     "text": "全局标记",
-    "from": "3fc31b69"
+    "from": "5b0c2ed4"
   },
   "errors.at.header": {
     "text": "场景文件头",
-    "from": "7450529a"
+    "from": "70dd4005"
   },
   "errors.at.meta": {
-    "text": "存档meta",
-    "from": "227bab08"
+    "text": "存档的meta文件",
+    "from": "d8dd2e96"
   },
   "errors.at.nebula": {
     "text": "星云{id}",
     "from": "3fd3ad88"
   },
   "errors.at.record": {
-    "text": "存档语句",
-    "from": "5b6bd703"
+    "text": "存档的一部分",
+    "from": "93bae90b"
+  },
+  "errors.at.settings": {
+    "text": "星系设置",
+    "from": "b2cd7989"
   },
   "errors.at_byte": {
     "text": "{reason}，位于字节{offset}",
     "from": "bd4578da"
   },
+  "errors.batch_one_at_a_time": {
+    "text": "请逐个执行这些编辑。从游戏数据取值的编辑必须排在同一批的最前。",
+    "from": "ec42a2ea"
+  },
   "errors.check.batch": {
-    "text": "批量操作无法整体检查：请逐个检查其中的操作",
-    "from": "7ebdfa49"
+    "text": "无法检查批量操作。请逐个检查其中的操作。",
+    "from": "72006059"
   },
   "errors.check.follow_up": {
-    "text": "无法检查{op}：它的第二步需要先应用第一步",
-    "from": "fbe95b1e"
+    "text": "无法检查{op}，因为它的第二步需要先应用第一步。",
+    "from": "e36441d6"
   },
   "errors.class_rolls.no_body": {
     "text": "天体{body}不存在",
@@ -235,13 +323,45 @@
     "text": "游戏开始前无法得知天体{body}会是什么",
     "from": "1fcdfaf6"
   },
+  "errors.document.backup_name": {
+    "text": "{path}是备份的名称。请选择一个不是备份名称的名称。",
+    "from": "a0a8f3b8"
+  },
+  "errors.document.backup_name_taken": {
+    "text": "已有名为{name}的备份，因此未更改任何内容。",
+    "from": "2602bc74"
+  },
+  "errors.document.backup_unreadable": {
+    "text": "无法读取备份{backup}，因此未更改任何内容。{detail}",
+    "from": "9068a180"
+  },
   "errors.document.changed_on_disk": {
     "text": "{path}在打开或上次保存后已在磁盘上更改",
     "from": "71718ced"
   },
+  "errors.document.copy_over_original": {
+    "text": "{path}是你当前打开的文件，因此不能用副本替换它。请选择其他名称。",
+    "from": "5574cbd8"
+  },
+  "errors.document.links_broken": {
+    "text": "{path}未保存，因为编辑留下了损坏的关联，可能导致Stellaris崩溃或虫洞失效。原有内容未更改。请报告此问题。",
+    "from": "d7e1c885"
+  },
+  "errors.document.links_disagree": {
+    "text": "{path}未保存，因为编辑留下了互相矛盾的关联。原有内容未更改。请报告此问题。",
+    "from": "96008db3"
+  },
+  "errors.document.no_backup": {
+    "text": "{path}不是备份，因此未更改任何内容。",
+    "from": "562f2ac4"
+  },
   "errors.document.no_path": {
     "text": "文档从未保存过，没有可保存的路径",
     "from": "e4bdc036"
+  },
+  "errors.document.not_a_backup": {
+    "text": "{backup}不是{path}的备份。未更改任何内容。",
+    "from": "4d56cf9a"
   },
   "errors.document.scan": {
     "text": "gamestate：{error}",
@@ -275,6 +395,10 @@
     "text": "更改巨型结构的类型",
     "from": "da09ebbc"
   },
+  "errors.doing.change_pre_ftl": {
+    "text": "更改前超光速文明",
+    "from": "cec858f5"
+  },
   "errors.doing.clear_for_ring_world": {
     "text": "为环形世界清空恒星系",
     "from": "81a2f329"
@@ -282,6 +406,10 @@
   "errors.doing.copy_planets": {
     "text": "复制行星",
     "from": "d5936b59"
+  },
+  "errors.doing.keep_system": {
+    "text": "保存恒星系",
+    "from": "3a6c9705"
   },
   "errors.doing.list_megastructure_types": {
     "text": "列出巨型结构可变成的类型",
@@ -328,90 +456,90 @@
     "from": "7963e612"
   },
   "errors.for_save.no_names": {
-    "text": "存档和游戏安装目录中已没有未使用的恒星名称",
-    "from": "2a5bb5a4"
+    "text": "存档和游戏安装目录中已没有未使用的恒星名称。",
+    "from": "72038eaa"
   },
   "errors.for_save.same_for_new": {
-    "text": "新恒星系无法按原样重新随机；只有重新随机已添加的恒星系才可以",
-    "from": "7de2b043"
+    "text": "新恒星系无法按原样重新随机。只有已添加的恒星系才能重新随机。",
+    "from": "5dc52fc2"
   },
   "errors.for_save.unknown_cluster": {
-    "text": "“特殊…”菜单中没有星团{cluster}",
-    "from": "e66b90bf"
+    "text": "“特殊恒星系”菜单中没有星团{cluster}。",
+    "from": "f7abb10a"
   },
   "errors.generate.no_arrangement": {
     "text": {
-      "other": "游戏安装目录中没有放置{n}颗恒星的普通{usage}初始化器"
+      "other": "游戏安装目录中没有放置{n}颗恒星的普通{usage}初始化器。"
     },
-    "from": "27050bfe"
+    "from": "1b9263f4"
   },
   "errors.generate.no_class_for": {
     "text": {
-      "other": "游戏安装目录中没有{n}颗恒星的恒星类别，无法归类"
+      "other": "游戏安装目录中没有适用于{n}颗恒星的恒星系的恒星类别。"
     },
-    "from": "0ff4659b"
+    "from": "3ce53bcf"
   },
   "errors.generate.no_initializer": {
-    "text": "游戏安装目录中没有可用来随机生成恒星系的普通{usage}初始化器",
-    "from": "c7a73b4a"
+    "text": "游戏安装目录中没有可用来随机生成恒星系的普通{usage}初始化器。",
+    "from": "2709acba"
   },
   "errors.generate.no_layout_for": {
-    "text": "游戏安装目录中没有能生成恒星类别为{class}的恒星系的{usage}初始化器",
-    "from": "d01e5090"
+    "text": "游戏安装目录中没有能生成恒星类别为{class}的恒星系的{usage}初始化器。",
+    "from": "389a0c02"
   },
   "errors.generate.no_planet_class": {
-    "text": "没有行星类型会在轨道半径{orbit}处生成",
-    "from": "1bf18d7a"
+    "text": "没有行星类型会在轨道半径{orbit}处生成。",
+    "from": "9eeaa412"
   },
   "errors.generate.no_size": {
-    "text": "{class}没有可随机选取的规模",
-    "from": "b4221914"
+    "text": "无法随机生成类型为{class}的天体，因为该类型没有可随机选取的规模。",
+    "from": "cb698879"
   },
   "errors.generate.no_star": {
-    "text": "{list}中没有可生成的恒星类别",
-    "from": "45a7d16a"
+    "text": "{list}中没有可生成的恒星类别。",
+    "from": "c0980756"
   },
   "errors.generate.no_star_body": {
-    "text": "{class}没有为其恒星指定行星类型",
-    "from": "553f15e0"
+    "text": "无法生成恒星类别为{class}的恒星系，因为该类别没有为其恒星指定行星类型。",
+    "from": "4c08b137"
   },
   "errors.generate.no_stars": {
-    "text": "未选择恒星",
-    "from": "a2c2e173"
+    "text": "请先选择恒星。",
+    "from": "46d014f2"
   },
   "errors.generate.not_a_star": {
-    "text": "{class}不是恒星",
-    "from": "6c3bb926"
+    "text": "无法将{class}用作恒星，因为它不是恒星。",
+    "from": "ee061c90"
   },
   "errors.generate.not_fileable": {
-    "text": "{class}不是恒星系可以归入的恒星类别",
-    "from": "89d62968"
+    "text": "无法生成恒星类别为{class}的恒星系。",
+    "from": "5454deb2"
   },
   "errors.generate.not_plain": {
-    "text": "{layout}不是构建器用来排列恒星的普通布局",
-    "from": "dab68ec2"
+    "text": "无法在布局{layout}中排列恒星，因为它不是普通布局。",
+    "from": "7a3047f5"
   },
   "errors.generate.star_count": {
     "text": {
-      "other": "{layout}放置{n}颗恒星，而不是{stars}"
+      "other": "布局{layout}放置{n}颗恒星，而不是{stars}颗。"
     },
-    "from": "349b4281"
+    "from": "ab2f90a2"
   },
   "errors.generate.unknown_layout": {
-    "text": "{layout}不是游戏安装目录中的恒星系初始化器",
-    "from": "df8229d3"
+    "text": "游戏安装目录中没有恒星系初始化器{layout}。",
+    "from": "47871baa"
   },
   "errors.generate.unknown_planet_class": {
-    "text": "{class}不是行星类型",
-    "from": "57becf94"
+    "text": "游戏安装目录中没有行星类型{class}。",
+    "from": "9d326a29"
   },
   "errors.generate.unknown_star": {
-    "text": "{star}既不是恒星列表，也不是恒星类别",
-    "from": "e75be747"
+    "text": "游戏安装目录中没有恒星类别或恒星列表{star}。",
+    "from": "73e03dc3"
   },
   "errors.generate.unsupported": {
-    "text": "无法生成{layout}：{why}",
-    "from": "d1f40a0c"
+    "text": "无法用{layout}生成恒星系：{why}。",
+    "from": "a66bfbc6"
   },
   "errors.intro.many": {
     "text": {
@@ -599,535 +727,761 @@
     "text": "Galaxy Forge暂时无法添加它，因为建造它还会生成其他行星或区段。",
     "from": "e7d269d4"
   },
+  "errors.nested_too_deeply": {
+    "text": "它的块嵌套层数远超游戏写入的层数，因此可能已损坏，或是为了让应用崩溃而制作的",
+    "from": "acedc9af"
+  },
   "errors.no_game_data": {
-    "text": "需要先载入游戏数据才能{action}",
-    "from": "69ce8e95"
+    "text": "载入游戏数据后才能{action}。",
+    "from": "952c790f"
   },
   "errors.no_install": {
     "text": "未找到Stellaris游戏安装目录；已搜索{searched}",
     "from": "ce14a816"
   },
   "errors.no_planet_class": {
-    "text": "游戏安装目录中没有行星类型{class}",
-    "from": "1bda3f2b"
+    "text": "游戏安装目录中没有行星类型{class}。",
+    "from": "9d326a29"
   },
   "errors.no_session": {
-    "text": "未打开存档",
-    "from": "dbe8cee2"
+    "text": "未打开存档。",
+    "from": "20eb8df7"
+  },
+  "errors.not_a_date": {
+    "text": "{text}不是形如2200.01.01的日期",
+    "from": "92a0afb7"
   },
   "errors.not_found": {
-    "text": "未找到{what}",
-    "from": "693a222a"
+    "text": "找不到{what}。",
+    "from": "9874d320"
   },
   "errors.op.already_in_system": {
-    "text": "行星{body}已是恒星系{system}的天体",
-    "from": "40e81bc3"
+    "text": "无法将{body}移至{system}，因为它已在那里。",
+    "from": "813611c3"
   },
   "errors.op.already_normal": {
-    "text": "所有航道的长度都已是游戏写入的长度",
-    "from": "c636641b"
+    "text": "所有航道的长度都已是游戏写入的长度。",
+    "from": "e8b6fe86"
   },
   "errors.op.anomaly_absent": {
-    "text": "行星{body}没有异常现象",
-    "from": "d5163e14"
+    "text": "{body}没有异常现象。",
+    "from": "b89f12bc"
   },
   "errors.op.anomaly_present": {
-    "text": "行星{body}已有异常现象{anomaly}",
-    "from": "4f7fc7f1"
+    "text": "{body}已有异常现象（{anomaly}）。移除它后才能添加另一个。",
+    "from": "6badbe4d"
   },
   "errors.op.asteroid_not_allowed": {
-    "text": "{what}不能是小行星",
-    "from": "884249c2"
+    "text": "{what}不能是小行星。",
+    "from": "e43b9eb6"
   },
   "errors.op.at_centre": {
-    "text": "行星{body}位于恒星系中心",
-    "from": "6a8388e2"
+    "text": "无法移动{body}，因为它位于恒星系中心。",
+    "from": "7aa80a00"
   },
   "errors.op.body_has_moons": {
-    "text": "行星{body}有卫星：请先移除它们",
-    "from": "6208669e"
+    "text": "暂时无法删除{body}，因为它有卫星。请先删除其卫星。",
+    "from": "4ec08d4f"
   },
   "errors.op.capped_mismatch.capped": {
-    "text": "文件打开后添加的恒星系{system}使用布局{initializer}，capped为true：同一布局的恒星系必须与它一致",
-    "from": "fd08a2d4"
+    "text": "使用布局{initializer}的恒星系必须计入数量上限，因为{system}已计入。",
+    "from": "0505afc0"
   },
   "errors.op.capped_mismatch.uncapped": {
-    "text": "文件打开后添加的恒星系{system}使用布局{initializer}，capped为false：同一布局的恒星系必须与它一致",
-    "from": "c86ad3d7"
+    "text": "使用布局{initializer}的恒星系不能计入数量上限，因为{system}未计入。",
+    "from": "d735cb27"
+  },
+  "errors.op.civic_absent": {
+    "text": "无法移除国民理念{civic}，因为{country}没有它。",
+    "from": "05a6f916"
+  },
+  "errors.op.civic_present": {
+    "text": "无法添加国民理念{civic}，因为{country}已有它。",
+    "from": "6dc9ac91"
   },
   "errors.op.colony_kept": {
-    "text": "行星{body}上的殖民地无法移除：{reason}",
-    "from": "cf10065f"
+    "text": "无法移除{body}上的殖民地，因为{reason}。",
+    "from": "b9ab62ad"
   },
   "errors.op.colony_planet_class": {
-    "text": "行星{body}是殖民地，殖民地不能改为{class}或从{class}改为其他类型",
-    "from": "ea17c2a4"
+    "text": "{body}有殖民地时，不能改为{class}，也不能从{class}改为其他类型。",
+    "from": "2f1a9e47"
+  },
+  "errors.op.date_refused": {
+    "text": "无法将日期改为{date}，因为{reason}。",
+    "from": "7c7d1ea3"
   },
   "errors.op.deposit_not_on_planet": {
-    "text": "资源贮藏{deposit}不属于任何行星",
-    "from": "e6338753"
+    "text": "资源贮藏 #{deposit}不在行星上。",
+    "from": "a7067b4b"
   },
   "errors.op.dig_site_not_on_planet": {
-    "text": "考古遗址{site}不在行星上",
-    "from": "ff99a1b9"
+    "text": "考古遗址 #{site}不在行星上。",
+    "from": "96f91da4"
   },
   "errors.op.dig_site_present": {
-    "text": "行星{body}已有考古遗址{site}",
-    "from": "6356c634"
+    "text": "{body}已有考古遗址（{site}）。移除它后才能添加另一处。",
+    "from": "ac839b97"
   },
   "errors.op.duplicate_lane": {
-    "text": "航道{a} <-> {b}被列出多次",
-    "from": "9b38011e"
+    "text": "恒星系 #{a}和 #{b}之间的航道被列出多次。",
+    "from": "3dab83fb"
   },
   "errors.op.duplicate_planet": {
-    "text": "行星{body}被列出多次",
-    "from": "8079aeaf"
+    "text": "行星 #{body}被列出多次。",
+    "from": "4cf30c59"
   },
   "errors.op.duplicate_system": {
-    "text": "恒星系{system}被列出多次",
-    "from": "63a1b950"
+    "text": "恒星系 #{system}被列出多次。",
+    "from": "8b24abfd"
   },
   "errors.op.empty_batch": {
-    "text": "批量操作中没有任何内容",
-    "from": "946b0fa9"
+    "text": "此编辑中没有可应用的内容。",
+    "from": "75dd9277"
   },
   "errors.op.empty_text": {
-    "text": "{what}的文本为空",
-    "from": "06457400"
+    "text": "未输入{what}。",
+    "from": "91539bd1"
   },
   "errors.op.enabled_seat_player": {
-    "text": "已启用的出生位没有可使其成为玩家出生位的标记；请选择一号玩家、太阳系或预留出生位",
-    "from": "4917a335"
+    "text": "已启用的出生位不能是玩家的出生位。请选择一号玩家、太阳系或预留出生位。",
+    "from": "9fa24b22"
   },
   "errors.op.fe_link_id_out_of_range": {
-    "text": "失落帝国连接ID {id}超出了模组读取的上限{most}",
-    "from": "ec826714"
+    "text": "失落帝国连接ID {id}过大。模组只读取小于{most}的ID。",
+    "from": "7bdf2e01"
   },
   "errors.op.fe_link_ids_exhausted": {
-    "text": "所有失落帝国连接ID都已被占用",
-    "from": "6b5187d5"
+    "text": "所有失落帝国连接ID都已被占用。移除一个连接后才能新建。",
+    "from": "3be78f0a"
   },
   "errors.op.fe_link_no_zone": {
-    "text": "恒星系{system}没有锚定任何失落帝国区域",
-    "from": "62ea0761"
+    "text": "{system}没有可关联的失落帝国区域。",
+    "from": "c473b674"
   },
   "errors.op.fe_link_self": {
-    "text": "恒星系{system}不能关联到它自己的失落帝国区域",
-    "from": "1ec9b5e3"
+    "text": "{system}的失落帝国区域不能关联到{system}自身。",
+    "from": "3f135c10"
   },
   "errors.op.fe_zone_blocked": {
-    "text": "来自{anchor}的失落帝国区域被{blocker}阻挡：模组要求圆环内没有恒星系",
-    "from": "d1ab4439"
+    "text": "来自{anchor}的失落帝国区域被{blocker}阻挡。模组要求圆环内没有恒星系。",
+    "from": "6201a86f"
   },
   "errors.op.fe_zone_off_map": {
-    "text": "来自{anchor}的失落帝国区域超出了地图",
-    "from": "6f4577f1"
+    "text": "来自{anchor}的失落帝国区域超出了地图。",
+    "from": "1138d308"
   },
   "errors.op.fixed_name_not_allowed": {
-    "text": "{what}不能有固定名称",
-    "from": "d914907f"
+    "text": "{what}不能有固定名称。",
+    "from": "04925cd2"
   },
   "errors.op.fixed_name_not_allowed.star": {
-    "text": "恒星天体使用恒星的名称，因此不能有固定名称",
-    "from": "0ae5cef0"
+    "text": "恒星天体使用恒星的名称，因此不能有固定名称。",
+    "from": "696a041b"
   },
   "errors.op.fixed_planet_class": {
-    "text": "{class}是不能与其他行星类型互相转换的类型",
-    "from": "259775b3"
+    "text": "行星不能改为{class}，也不能从{class}改为其他类型。",
+    "from": "ab50fe07"
+  },
+  "errors.op.fleet_kept": {
+    "text": "无法删除{fleet}，因为{reason}。",
+    "from": "12ee815b"
   },
   "errors.op.has_moons": {
-    "text": "行星{body}有卫星，因此不能变成卫星",
-    "from": "9b212d69"
+    "text": "无法将{body}变成卫星，因为它自己有卫星。",
+    "from": "53f756f8"
   },
   "errors.op.has_natural_wormhole": {
-    "text": "恒星系{system}已有旁道类型为“{kind}”的天然虫洞，而一个恒星系最多只能有一个",
-    "from": "264d0380"
+    "text": "{system}已有天然虫洞或虚境隧道，而一个恒星系只能有一个。",
+    "from": "1d620c07"
   },
   "errors.op.holds_body": {
-    "text": "恒星系{system}含有存档中的行星{body}；请先将其移出",
-    "from": "068c7db2"
+    "text": "请先将{body}移出{system}。它在你打开存档时就已存在，而添加的恒星系中不再有存档原有的内容后，才能移除或重新随机。",
+    "from": "84b7950c"
+  },
+  "errors.op.holds_fleet": {
+    "text": "请先将{fleet}移出{system}，或将其删除。",
+    "from": "625c665a"
+  },
+  "errors.op.holds_outpost": {
+    "text": "请先将{system}设为无主，因为它有一个帝国的哨站。",
+    "from": "f1b3c95e"
   },
   "errors.op.holds_wormhole": {
-    "text": "恒星系{system}有虫洞：请先移除该虫洞对",
-    "from": "f3d04e8f"
+    "text": "请先移除{system}的虫洞对。",
+    "from": "b4782ff4"
   },
   "errors.op.inner_radius_too_small": {
-    "text": "内半径不能小于{least}，恒星系的天体和小行星带已延伸到此处",
-    "from": "f055a3da"
+    "text": "内半径不能小于{least}，因为该恒星系的行星和小行星带已延伸到此处。",
+    "from": "30c94aa9"
   },
   "errors.op.invalid_seat_name": {
-    "text": "预留出生位以字母a到z或希腊字母alpha到omega命名，而不是{name}",
-    "from": "e97d632e"
+    "text": "预留出生位以字母a到z或希腊字母alpha到omega命名，而不是{name}。",
+    "from": "5b6045d0"
+  },
+  "errors.op.invalid_text.bare": {
+    "text": "无法将{text}用作{what}。请去掉空格、引号、花括号、反斜杠、=和#，以及英文字母、数字和普通符号以外的任何字符。",
+    "from": "df9dc29c"
+  },
+  "errors.op.invalid_text.number": {
+    "text": "无法将{text}用作{what}，因为游戏无法存储大于{most}的数。",
+    "from": "2257bdc8"
+  },
+  "errors.op.invalid_text.quoted": {
+    "text": "无法将{text}用作{what}。请去掉引号、反斜杠和换行。",
+    "from": "8d2a860a"
+  },
+  "errors.op.keep_no_bodies": {
+    "text": "无法保存{system}，因为它没有恒星或行星。",
+    "from": "dd003539"
+  },
+  "errors.op.keep_primary": {
+    "text": "无法保存该恒星系，因为位于其中心的{body}由巨型结构产生。",
+    "from": "8d02b16f"
+  },
+  "errors.op.keep_too_large": {
+    "text": "无法保存{system}，因为其文件会过大。",
+    "from": "37d13d53"
   },
   "errors.op.l_gate_opened": {
-    "text": "已有L-星门开启：其结局已经生成",
-    "from": "a3060761"
+    "text": "无法更改L-星门结局，因为已有L-星门开启，其结局已经生成。",
+    "from": "b160ac40"
   },
   "errors.op.lane_ends_disagree": {
-    "text": "航道{a} <-> {b}两端的长度不一致",
-    "from": "94f0de28"
+    "text": "{a}和{b}之间的航道两端长度不一致。",
+    "from": "16ac0458"
   },
   "errors.op.lane_exists": {
-    "text": "恒星系{a}和{b}已有航道相连",
-    "from": "8fb2c748"
+    "text": "{a}和{b}之间已有航道。",
+    "from": "26af828a"
+  },
+  "errors.op.leader_kept": {
+    "text": "无法更改{leader}，因为{reason}。",
+    "from": "51f53ce8"
   },
   "errors.op.listed_twice": {
-    "text": "{text}被两次列为{what}",
-    "from": "50ed3b50"
+    "text": "{text}不能两次用作{what}。",
+    "from": "68d48777"
   },
   "errors.op.megastructure_class": {
-    "text": "行星{body}有巨型结构，因此保持其类型不变",
-    "from": "a4b331b6"
+    "text": "{body}有巨型结构时，无法更改其类型。",
+    "from": "13274131"
   },
   "errors.op.megastructure_kept.delete": {
-    "text": "巨型结构{megastructure}无法删除：{reason}",
-    "from": "14b22e67"
+    "text": "无法删除{megastructure}，因为{reason}。",
+    "from": "b3f0cfe3"
   },
   "errors.op.megastructure_kept.move": {
-    "text": "巨型结构{megastructure}无法移动：{reason}",
-    "from": "1bc5bea0"
+    "text": "无法移动{megastructure}，因为{reason}。",
+    "from": "58255c68"
   },
   "errors.op.megastructure_kept.set_type": {
-    "text": "巨型结构{megastructure}无法更改：{reason}",
-    "from": "1232b6d6"
+    "text": "无法更改{megastructure}，因为{reason}。",
+    "from": "b234b708"
   },
   "errors.op.megastructure_planet": {
-    "text": "行星{body}有巨型结构，因此无法移动或复制",
-    "from": "af1a700f"
+    "text": "无法复制{body}，因为它有巨型结构。",
+    "from": "7fe26309"
   },
   "errors.op.megastructure_refused.habitat": {
-    "text": "无法在那里添加居住站：{reason}",
-    "from": "57be05b0"
+    "text": "无法在那里添加居住站，因为{reason}。",
+    "from": "eb72af58"
   },
   "errors.op.megastructure_refused.ring_world": {
-    "text": "无法在那里添加环形世界：{reason}",
-    "from": "b43346e0"
+    "text": "无法在那里添加环形世界，因为{reason}。",
+    "from": "034596be"
   },
   "errors.op.megastructure_refused.type": {
-    "text": "无法在那里添加{kind}：{reason}",
-    "from": "c6d30fb4"
+    "text": "无法在那里添加{kind}，因为{reason}。",
+    "from": "3558278b"
   },
   "errors.op.missing_key": {
-    "text": "存档中没有`{key}`",
-    "from": "4edc51c1"
+    "text": "无法执行此编辑，因为存档中没有`{key}`。",
+    "from": "5bb6d6fa"
   },
   "errors.op.modifier_absent": {
-    "text": "行星{body}没有修正{modifier}",
-    "from": "ccadd663"
+    "text": "{body}没有修正{modifier}。",
+    "from": "200b9c2e"
   },
   "errors.op.modifier_copies": {
-    "text": {
-      "other": "修正有{n}个副本：一次操作只能添加或恢复1到{max}个"
-    },
-    "from": "a6ce4305"
+    "text": "一次编辑只能处理同一修正的1到{max}个副本，而不是{n}个。",
+    "from": "41de9c96"
   },
   "errors.op.modifier_days": {
-    "text": "修正的持续时间不能为0天，也不能超过存档可容纳的上限：-1表示永久保留",
-    "from": "1de72db4"
+    "text": "修正的持续时间不能为0天，也不能超过存档可容纳的上限。-1表示永不结束。",
+    "from": "ac0f8394"
+  },
+  "errors.op.modifier_multiplier": {
+    "text": "修正的倍数必须在-{max}到{max}之间。",
+    "from": "f03b6cce"
   },
   "errors.op.modifier_present": {
-    "text": "行星{body}已有修正{modifier}",
-    "from": "8b63bdfa"
+    "text": "{body}已有修正{modifier}。",
+    "from": "eb146282"
   },
   "errors.op.moons_not_allowed": {
-    "text": "{what}不能有卫星",
-    "from": "89bcff84"
+    "text": "{what}不能有卫星。",
+    "from": "6cbccde6"
   },
   "errors.op.nested_batch": {
-    "text": "批量操作中不能再包含批量操作",
-    "from": "a1e2d694"
+    "text": "批量操作中不能再包含批量操作。",
+    "from": "348311d3"
   },
   "errors.op.no_bodies": {
-    "text": "恒星系{system}中没有任何天体，因此行星无法加入",
-    "from": "faa9cb8d"
+    "text": "无法将行星放入{system}，因为存档中该处没有列出任何天体。",
+    "from": "b4510a0a"
   },
   "errors.op.no_colony": {
-    "text": "行星{body}没有殖民地",
-    "from": "5261217d"
+    "text": "{body}没有殖民地。",
+    "from": "19c2affa"
   },
   "errors.op.no_entries": {
-    "text": "未给出任何条目",
-    "from": "d3a45c87"
+    "text": "未选择要编辑的内容。",
+    "from": "59d7c7da"
+  },
+  "errors.op.no_ethics": {
+    "text": "帝国至少要保留一种思潮。",
+    "from": "641c3b35"
+  },
+  "errors.op.no_ethos": {
+    "text": "无法更改{country}的思潮，因为它没有思潮。",
+    "from": "900b37d9"
+  },
+  "errors.op.no_event_module": {
+    "text": "无法为{country}留下待触发的事件，因为它没有自己的事件。",
+    "from": "7ff7b1c9"
   },
   "errors.op.no_flags": {
-    "text": "文档没有全局标记",
-    "from": "d3de40bc"
+    "text": "文件没有全局标记。",
+    "from": "e9f40523"
+  },
+  "errors.op.no_government": {
+    "text": "无法更改{country}的国民理念，因为它没有政府。",
+    "from": "9699948c"
   },
   "errors.op.no_l_gate": {
-    "text": "星系中没有L-星门",
-    "from": "c7282294"
+    "text": "星系中没有L-星门。",
+    "from": "5619178d"
+  },
+  "errors.op.no_lanes": {
+    "text": "{system}没有可切断的航道。",
+    "from": "ea02fad7"
   },
   "errors.op.no_map_colors": {
-    "text": "国家{country}没有地图颜色：地图颜色需要Stellaris 4.5存档",
-    "from": "04d4f06a"
+    "text": "无法设置{country}的地图颜色，因为这需要Stellaris 4.5或更新版本的存档。",
+    "from": "581bd46a"
+  },
+  "errors.op.no_outpost_design": {
+    "text": "无法将{system}交给{empire}，因为该帝国没有可用来建造哨站的设计。",
+    "from": "080dd95d"
+  },
+  "errors.op.no_owned_leaders": {
+    "text": "无法给{country}添加领袖，因为它没有自己的领袖。",
+    "from": "23bc3f78"
   },
   "errors.op.no_planets": {
-    "text": "没有可移动的行星",
-    "from": "df0ad42a"
+    "text": "没有可移动的行星。",
+    "from": "89cb63e3"
   },
   "errors.op.no_precursor_region": {
-    "text": "星系中没有恒星系带有{flag}，因此其先驱者在此没有区域",
-    "from": "6ed6883e"
+    "text": "无法添加{precursor}，因为星系中没有恒星系带有它的标记{flag}。",
+    "from": "09fd8558"
+  },
+  "errors.op.no_settings": {
+    "text": "文件没有星系设置。",
+    "from": "64d2aa30"
   },
   "errors.op.no_spec_body": {
-    "text": "{system}没有{body}，无法放置其布局在那里放置的内容",
-    "from": "76a63e16"
+    "text": "{system}中没有{body}，无法放置其布局在那里放置的内容。",
+    "from": "0ce9829f"
   },
   "errors.op.no_star_bodies": {
-    "text": "未给出恒星天体",
-    "from": "bc7abb4b"
+    "text": "未指定要更改的恒星。",
+    "from": "38682688"
+  },
+  "errors.op.no_stored_resources": {
+    "text": "无法设置{country}的资源，因为它不储存任何资源。",
+    "from": "58b2d3da"
   },
   "errors.op.no_such_lane": {
-    "text": "恒星系{a}和{b}没有航道相连",
-    "from": "f19c5c73"
+    "text": "{a}和{b}之间没有航道。",
+    "from": "287ccd8c"
   },
   "errors.op.not_a_body": {
-    "text": "行星{body}不是恒星系{system}的天体",
-    "from": "c81db206"
+    "text": "行星 #{body}不在恒星系 #{system}中。",
+    "from": "0c209e03"
   },
   "errors.op.not_a_wormhole": {
-    "text": "天然虫洞{wormhole}的旁道类型为“{kind}”：只有虫洞才能移动",
-    "from": "05eba2ad"
+    "text": "无法移动{system}中的{kind}。只有虫洞才能移动。",
+    "from": "254cf9ae"
   },
   "errors.op.not_a_wormhole_pair": {
-    "text": "恒星系{a}和{b}不是同一虫洞的两端",
-    "from": "a7f2587d"
+    "text": "{a}和{b}之间没有虫洞。",
+    "from": "d62ab5f0"
   },
   "errors.op.not_added.megastructure": {
-    "text": "巨型结构{id}在打开存档时已存在：只有此后添加的巨型结构才能移除或更改",
-    "from": "c2890a78"
+    "text": "无法以这种方式移除{name}，因为它在你打开存档时就已存在。",
+    "from": "82abd58f"
   },
   "errors.op.not_added.system": {
-    "text": "恒星系{id}在打开存档时已存在：只有此后添加的恒星系才能移除或更改",
-    "from": "f4b78087"
+    "text": "无法以这种方式更改或移除{name}，因为它在你打开存档时就已存在。",
+    "from": "8f145556"
   },
   "errors.op.not_finite": {
-    "text": "该值不是有限数",
-    "from": "c184ab6d"
+    "text": "请使用有限的数。",
+    "from": "848e6411"
+  },
+  "errors.op.not_pre_ftl": {
+    "text": "无法移除{country}，因为它不是前超光速文明。",
+    "from": "4e45bd70"
   },
   "errors.op.not_prevented": {
-    "text": "航道{a} <-> {b}未被禁止",
-    "from": "bc37b579"
+    "text": "{a}和{b}之间的航道未被禁止。",
+    "from": "8da7b86d"
   },
   "errors.op.null_system_id": {
-    "text": "{id}是空ID，恒星系不能使用",
-    "from": "dd55ab88"
+    "text": "恒星系的ID不能是{id}，因为游戏会将它视为没有恒星系。",
+    "from": "c1a532d4"
   },
   "errors.op.on_body": {
-    "text": "行星{body}：{error}",
-    "from": "1247d4ba"
+    "text": "{body}：{error}",
+    "from": "7cd9d14c"
+  },
+  "errors.op.orbit_too_far": {
+    "text": "轨道或小行星带的半径不能超过{max}。",
+    "from": "7c32e6a5"
   },
   "errors.op.outside_galaxy": {
-    "text": "({x}, {y})远在星系之外：恒星系最多可放置在距中心{limit}处，而星系半径为{radius}",
-    "from": "812af22e"
+    "text": "位置({x}, {y})超出星系太远。恒星系最远可放在距中心{limit}处，而星系半径为{radius}。",
+    "from": "114bfcfc"
   },
   "errors.op.parent_missing": {
-    "text": "行星{body}是行星{parent}的卫星，但存档中没有行星{parent}：请先将其变为行星",
-    "from": "9239d015"
+    "text": "无法移动{body}，因为存档中没有它所环绕的行星 #{parent}。请先将它变为行星。",
+    "from": "7e30f76b"
   },
   "errors.op.parse": {
-    "text": "{at}：{reason}，位于字节{offset}",
-    "from": "e679c971"
+    "text": "无法读取{at}：{reason}，位于字节{offset}。",
+    "from": "d8917b6d"
   },
   "errors.op.planet_class_mismatch": {
-    "text": "行星{body}是{class}，不是{from}",
-    "from": "50027b8d"
+    "text": "无法将{body}从{from}改为其他类型，因为它的类型是{class}。",
+    "from": "c10205cf"
   },
   "errors.op.planet_kept": {
-    "text": "行星{body}无法删除：{reason}",
-    "from": "d35dc858"
+    "text": "无法删除{body}，因为{reason}。",
+    "from": "78da02de"
   },
-  "errors.op.planet_occupied": {
-    "text": "行星{body}归国家{owner}所有，但由国家{controller}控制",
-    "from": "2284a0a2"
+  "errors.op.planet_kept_by_bypass": {
+    "text": "无法将{body}移到其他恒星系，因为那里的{megastructure}将其恒星系与其他恒星系相连。",
+    "from": "9b630176"
+  },
+  "errors.op.planet_kept_by_ring_world": {
+    "text": "无法将{body}移到其他恒星系，因为那里的{megastructure}是环形世界的一部分。",
+    "from": "e7198599"
+  },
+  "errors.op.planet_kept_by_system_megastructure": {
+    "text": "无法将{body}移到其他恒星系，因为那里的{megastructure}作用于整个恒星系。",
+    "from": "579aaf5e"
+  },
+  "errors.op.position_unread": {
+    "text": "{system}的位置数据已损坏。请先将它移到新位置。",
+    "from": "2327825b"
   },
   "errors.op.precursor_needs_planet": {
-    "text": "{precursor}的开场事件会把起点放在行星上，因此需要一颗行星",
-    "from": "d68a8892"
+    "text": "请为{precursor}选择一颗行星，因为它的故事从行星上开始。",
+    "from": "e36d15b8"
+  },
+  "errors.op.precursor_planet_unknown": {
+    "text": "请选择{precursor}开始时所在的行星，因为存档没有说明是哪一颗。",
+    "from": "6c32be05"
   },
   "errors.op.precursor_places_nothing": {
-    "text": "{precursor}的开场事件不会在行星上放置任何东西，因此不需要行星",
-    "from": "3165b90e"
+    "text": "无法将{precursor}放在行星上，因为它的故事不从行星上开始。",
+    "from": "ff636649"
   },
   "errors.op.precursor_progressed": {
-    "text": "{name}的先驱者事件链已推进（{progress}），因此保留其先驱者",
-    "from": "d9cc90cd"
+    "text": "无法移除{name}的先驱者，因为其故事已推进：{progress}。",
+    "from": "af8f91c7"
   },
   "errors.op.precursor_taken.given": {
-    "text": "{precursor}已属于{empire}，而一个星系中只有一个帝国能拥有它",
-    "from": "61e08fa1"
+    "text": "一个星系中只有一个帝国能拥有{precursor}，而{empire}已拥有它。",
+    "from": "04e965c5"
   },
   "errors.op.precursor_taken.reserved": {
-    "text": "{precursor}已被{empire}预留，而一个星系中只有一个帝国能拥有它",
-    "from": "3703394f"
+    "text": "一个星系中只有一个帝国能拥有{precursor}，而它已预留给{empire}。",
+    "from": "b5758d20"
   },
   "errors.op.precursor_taken.unknown": {
-    "text": "{precursor}已被占用，而一个星系中只有一个帝国能拥有它",
-    "from": "94a5dcf7"
+    "text": "一个星系中只有一个帝国能拥有{precursor}，而它已被占用。",
+    "from": "d4f97a58"
   },
   "errors.op.prevent_exists": {
-    "text": "航道{a} <-> {b}已被禁止",
-    "from": "f2dcff74"
+    "text": "{a}和{b}之间的航道已被禁止。",
+    "from": "96961c96"
   },
   "errors.op.prevent_linked": {
-    "text": "{a}和{b}之间已有超空间航道：请先移除它，再禁止这一对",
-    "from": "7db206a6"
+    "text": "{a}和{b}之间已有航道。请先移除它，再禁止这一对。",
+    "from": "fc8fa06f"
   },
   "errors.op.random_value_out_of_range": {
-    "text": "随机值{value}超出了Paint a Galaxy出生位抽取范围的上限{most}",
-    "from": "e06d1819"
+    "text": "随机值{value}过大。Paint a Galaxy出生位只接受小于{most}的值。",
+    "from": "50c3023f"
+  },
+  "errors.op.relies_on_unread": {
+    "text": "{entry}已损坏，因此无法执行此操作。请查看“问题”。",
+    "from": "f0af0ffd"
   },
   "errors.op.ring_not_allowed": {
-    "text": "{what}不能有行星环",
-    "from": "3d0577c8"
+    "text": "{what}不能有行星环。",
+    "from": "5fe21990"
   },
   "errors.op.ring_segment": {
-    "text": "行星{body}是环形世界的一部分，因此不能单独移动或复制",
-    "from": "cef97689"
+    "text": "无法单独移动或复制{body}，因为它是环形世界的一部分。",
+    "from": "8084e27f"
   },
   "errors.op.scripted_spawn": {
-    "text": "恒星系{system}的出生权重是脚本；请改为更改它的出生类型",
-    "from": "4a96a693"
+    "text": "无法将{system}的出生权重设为数字，因为它由脚本设置。请改为更改它的出生类型。",
+    "from": "5ec38b99"
+  },
+  "errors.op.spawn_modifiers": {
+    "text": "无法更改{system}的出生权重，因为其脚本含有Galaxy Forge无法改写的修正。请手动编辑该块。",
+    "from": "398e66cd"
   },
   "errors.op.self_lane": {
-    "text": "恒星系{system}不能有通往自身的航道",
-    "from": "fe87411e"
+    "text": "{system}不能有通往自身的航道。",
+    "from": "0e8b98f1"
+  },
+  "errors.op.standard_seat": {
+    "text": "无法移除内阁席位{seat}，因为它不是由国民理念带来的。",
+    "from": "1df4b2a7"
+  },
+  "errors.op.star_letter": {
+    "text": "这里没有恒星可以作为其恒星系{n}颗恒星中的第{k}颗。",
+    "from": "2b211f5f"
   },
   "errors.op.star_refused.class": {
-    "text": "{name}是恒星；其恒星类型在恒星页面上更改",
-    "from": "7f7b909c"
+    "text": "无法更改{name}的行星类型，因为它是恒星。请在恒星页面上更改其恒星类型。",
+    "from": "c62adaf3"
   },
   "errors.op.star_refused.copy": {
-    "text": "{name}是恒星：只有行星或卫星才能复制",
-    "from": "29a1daa9"
+    "text": "无法复制{name}，因为它是恒星。只有行星或卫星才能复制。",
+    "from": "088fc8f0"
   },
   "errors.op.star_refused.delete": {
-    "text": "{name}是恒星：只有行星或卫星才能删除",
-    "from": "3a97477d"
+    "text": "无法删除{name}，因为它是恒星。只有行星或卫星才能删除。",
+    "from": "17f1ffc7"
   },
   "errors.op.star_refused.dig_site": {
-    "text": "{name}是恒星，不能有考古遗址",
-    "from": "fb17a9ba"
+    "text": "无法为{name}添加考古遗址，因为它是恒星。",
+    "from": "287f5e83"
   },
   "errors.op.star_refused.model": {
-    "text": "{name}是恒星，不能使用行星模型",
-    "from": "29522ee6"
+    "text": "{name}不能使用行星模型，因为它是恒星。",
+    "from": "c8213438"
   },
   "errors.op.star_refused.modifier": {
-    "text": "{name}是其恒星系的恒星，不能有行星修正",
-    "from": "335c1c29"
+    "text": "无法更改{name}的行星修正，因为它是恒星。",
+    "from": "c1de0da9"
   },
   "errors.op.star_refused.move": {
-    "text": "{name}是恒星：只有行星才能移到其他恒星系",
-    "from": "9b83092c"
+    "text": "无法将{name}移到其他恒星系，因为它是恒星。只有行星才能移动。",
+    "from": "7ebc3f6f"
   },
   "errors.op.star_refused.rename": {
-    "text": "{name}是恒星：只有行星或卫星才能重命名",
-    "from": "9e4ebaf0"
+    "text": "无法重命名{name}，因为它是恒星。只有行星或卫星才能重命名。",
+    "from": "5cd782ce"
+  },
+  "errors.op.structure_shape": {
+    "text": "无法将{class}变为{to}。人造星球只能变为相同形状的另一种。",
+    "from": "5fa6336a"
   },
   "errors.op.system_exists": {
-    "text": "恒星系{system}已存在",
-    "from": "92a2c556"
+    "text": "恒星系 #{system}已存在。",
+    "from": "34457602"
+  },
+  "errors.op.system_has_colony": {
+    "text": "{system}有殖民地时，无法将其设为无主。",
+    "from": "4f35164b"
   },
   "errors.op.system_ids_not_dense": {
     "text": {
-      "other": "此存档有{n}个恒星系，其ID并非从0到{last}连续排列，因此新恒星系没有可用的ID"
+      "other": "此存档有{n}个恒星系，其ID并非从0到{last}连续排列，因此无法添加恒星系。"
     },
-    "from": "74623d23"
+    "from": "614e5aec"
   },
   "errors.op.system_kept": {
-    "text": "恒星系{system}无法删除：{reason}",
-    "from": "437f5e6f"
+    "text": "无法删除{system}，因为{reason}。",
+    "from": "be2fda48"
   },
-  "errors.op.too_close": {
-    "text": "恒星系{system}与它相距{distance}；新恒星系与其他恒星系之间需要相距10",
-    "from": "a88d0251"
+  "errors.op.system_owner_kept": {
+    "text": "无法更改{system}的所有者，因为{reason}。",
+    "from": "3a78301c"
+  },
+  "errors.op.same_point": {
+    "text": "无法在那里放置恒星系，因为{system}已在该位置。",
+    "from": "72d0987c"
+  },
+  "errors.op.same_point_together": {
+    "text": "有两个新恒星系位于同一位置。",
+    "from": "0a3d1eef"
   },
   "errors.op.too_many_systems": {
     "text": {
-      "other": "{n}个恒星系超过了一次添加最多可写入存档的{cap}个"
+      "other": "无法一次添加{n}个恒星系。最多为{cap}个。"
     },
-    "from": "4abe28e4"
+    "from": "88032aa5"
+  },
+  "errors.op.turned_off.crash.app": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑可能使存档在载入时崩溃。",
+    "from": "c8fc0572"
+  },
+  "errors.op.turned_off.crash.app_update": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑可能使存档在载入时崩溃。更新Galaxy Forge后即可使用。",
+    "from": "01033944"
+  },
+  "errors.op.turned_off.crash.game": {
+    "text": "在Stellaris {version}中已停用。此编辑可能使存档在载入时崩溃。",
+    "from": "1a5ed52c"
+  },
+  "errors.op.turned_off.crash.game_update": {
+    "text": "在Stellaris {version}中已停用。此编辑可能使存档在载入时崩溃。更新Galaxy Forge后即可使用。",
+    "from": "c14a2fbc"
+  },
+  "errors.op.turned_off.lost.app": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑可能移除不该移除的内容。",
+    "from": "2c7c7eff"
+  },
+  "errors.op.turned_off.lost.app_update": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑可能移除不该移除的内容。更新Galaxy Forge后即可使用。",
+    "from": "11ad7c92"
+  },
+  "errors.op.turned_off.lost.game": {
+    "text": "在Stellaris {version}中已停用。此编辑可能移除不该移除的内容。",
+    "from": "e534e387"
+  },
+  "errors.op.turned_off.lost.game_update": {
+    "text": "在Stellaris {version}中已停用。此编辑可能移除不该移除的内容。更新Galaxy Forge后即可使用。",
+    "from": "c5b5bbd2"
+  },
+  "errors.op.turned_off.unchecked": {
+    "text": "在Stellaris {version}中已停用，直到检验完成。",
+    "from": "625b4a09"
+  },
+  "errors.op.turned_off.wrong.app": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑在游戏中无法正常工作。",
+    "from": "892301e2"
+  },
+  "errors.op.turned_off.wrong.app_update": {
+    "text": "在此版本的Galaxy Forge中已停用。此编辑在游戏中无法正常工作。更新Galaxy Forge后即可使用。",
+    "from": "599e5597"
+  },
+  "errors.op.turned_off.wrong.game": {
+    "text": "在Stellaris {version}中已停用。此编辑在游戏中无法正常工作。",
+    "from": "5c1932da"
+  },
+  "errors.op.turned_off.wrong.game_update": {
+    "text": "在Stellaris {version}中已停用。此编辑在游戏中无法正常工作。更新Galaxy Forge后即可使用。",
+    "from": "b1b1474e"
   },
   "errors.op.unknown_ambient_object": {
-    "text": "环境物体{object}不存在",
-    "from": "5776fc63"
+    "text": "环境物体 #{object}不存在。",
+    "from": "dc0744d4"
   },
   "errors.op.unknown_belt": {
-    "text": "恒星系{system}没有小行星带{index}",
-    "from": "bdce6856"
+    "text": "{system}中没有小行星带{index}。",
+    "from": "fe7dd91d"
   },
   "errors.op.unknown_country": {
-    "text": "国家{country}不存在",
-    "from": "2c67a537"
+    "text": "国家 #{country}不存在。",
+    "from": "ffc9a2a6"
   },
   "errors.op.unknown_deposit": {
-    "text": "资源贮藏{deposit}不存在",
-    "from": "a2fd0b85"
+    "text": "资源贮藏 #{deposit}不存在。",
+    "from": "10271146"
   },
   "errors.op.unknown_dig_site": {
-    "text": "考古遗址{site}不存在",
-    "from": "1a9a3686"
+    "text": "考古遗址 #{site}不存在。",
+    "from": "3ee40a58"
   },
   "errors.op.unknown_entity": {
-    "text": "{entity}不存在",
-    "from": "f9f681d9"
+    "text": "{entity}不存在。",
+    "from": "5c26a9c5"
   },
   "errors.op.unknown_nebula": {
-    "text": "星云{nebula}不存在",
-    "from": "8c2c566f"
+    "text": "星云{nebula}不存在。",
+    "from": "62d4a9be"
   },
   "errors.op.unknown_planet": {
-    "text": "行星{body}不存在",
-    "from": "58f35351"
+    "text": "行星 #{body}不存在。",
+    "from": "d8139ed2"
+  },
+  "errors.op.unknown_species": {
+    "text": "物种 #{species}不存在。",
+    "from": "3260f087"
   },
   "errors.op.unknown_system": {
-    "text": "恒星系{system}不存在",
-    "from": "9eb48c71"
+    "text": "恒星系 #{system}不存在。",
+    "from": "efdce47e"
   },
   "errors.op.unknown_version": {
-    "text": "存档版本{version}不对应任何主版本，因此无法进行此编辑",
-    "from": "caf7ae20"
+    "text": "无法执行此编辑，因为无法从存档版本{version}得知它来自哪个Stellaris版本。",
+    "from": "9cd07b94"
   },
   "errors.op.unknown_wormhole": {
-    "text": "天然虫洞{wormhole}不存在",
-    "from": "8c4846e0"
+    "text": "天然虫洞 #{wormhole}不存在。",
+    "from": "3d59e3cd"
   },
   "errors.op.unsupported.save": {
-    "text": "存档文档不支持：{op}",
-    "from": "b8184208"
+    "text": "存档不支持此操作：{op}。",
+    "from": "e3d8f507"
   },
   "errors.op.unsupported.scenario": {
-    "text": "场景文档不支持：{op}",
-    "from": "6cf447ae"
+    "text": "场景不支持此操作：{op}。",
+    "from": "68a2aae4"
   },
   "errors.op.version_before": {
-    "text": "此编辑需要Stellaris {needed}或更新版本的存档，而不是{version}",
-    "from": "29b65890"
+    "text": "此编辑需要Stellaris {needed}或更新版本的存档。此存档来自{version}。",
+    "from": "b80adf82"
   },
   "errors.op.version_too_old": {
-    "text": "此编辑需要Stellaris 4.0或更新版本的存档，而不是{version}",
-    "from": "ebc337dd"
+    "text": "此编辑需要Stellaris 4.0或更新版本的存档。此存档来自{version}。",
+    "from": "82a9abe3"
+  },
+  "errors.op.warned.app": {
+    "text": "此编辑在此版本的Galaxy Forge中可能无法正常工作。",
+    "from": "51533398"
+  },
+  "errors.op.warned.game": {
+    "text": "此编辑在Stellaris {version}中可能无法正常工作。",
+    "from": "9d30e657"
+  },
+  "errors.op.warned.unchecked": {
+    "text": "此编辑尚未在Stellaris {version}上检验过。",
+    "from": "a0e9321e"
   },
   "errors.op.weight_and_script": {
-    "text": "一个恒星系只能使用出生权重或出生脚本，不能两者都用",
-    "from": "ec44157c"
+    "text": "一个恒星系只能使用出生权重或出生脚本，不能两者都用。",
+    "from": "139b19ce"
   },
   "errors.op.wormhole_end_missing": {
-    "text": "恒星系{system}的虫洞连接到恒星系{partner}，但后者没有与之对应的天然虫洞",
-    "from": "6eaf526a"
+    "text": "{system}的虫洞通往{partner}，但后者没有与之对应的虫洞。",
+    "from": "536e095c"
   },
   "errors.op.wormhole_pair_in_use": {
-    "text": "虫洞对{pair}已在使用",
-    "from": "2740d586"
+    "text": "虫洞对{pair}已在使用。",
+    "from": "81849004"
   },
   "errors.op.wormhole_self": {
-    "text": "恒星系{system}不能与自身组成虫洞对",
-    "from": "95cf79c8"
+    "text": "{system}不能与自身组成虫洞对。",
+    "from": "f7f611cb"
+  },
+  "errors.op.zero_leader_level": {
+    "text": "领袖等级不能为0。",
+    "from": "c0707ff8"
   },
   "errors.op.zero_planet_size": {
-    "text": "行星规模不能为0",
-    "from": "b0ea96d6"
+    "text": "行星规模不能为0。",
+    "from": "69cd19da"
   },
   "errors.prepare.no_plain_layouts": {
     "text": "没有可用来随机生成普通恒星系的普通布局",
@@ -1207,6 +1561,14 @@
     "text": "存档中没有殖民地 #{colony}",
     "from": "796e72e2"
   },
+  "errors.reason.date_never": {
+    "text": "存档中的一个日期会变为{never}，而游戏将其视为“从不”",
+    "from": "68973d02"
+  },
+  "errors.reason.date_out_of_range": {
+    "text": "存档中的一个日期会超出编辑器可写入的年份",
+    "from": "58d7d73a"
+  },
   "errors.reason.delete_untested": {
     "text": "删除它尚未在游戏中测试",
     "from": "69300c79"
@@ -1224,36 +1586,40 @@
     "from": "46a54a4b"
   },
   "errors.reason.empty_quadrant": {
-    "text": "象限中没有行星",
-    "from": "8f8b8e23"
+    "text": "它的一个象限中没有行星",
+    "from": "50b8a6a8"
   },
   "errors.reason.flags_unknown_source": {
-    "text": "{body}还有巨型结构{other}，而没有游戏数据，Galaxy Forge无法分辨哪些标记属于哪个巨型结构",
-    "from": "cf1ac6f5"
+    "text": "{body}还有{megastructure}，而没有游戏数据，Galaxy Forge无法分辨哪些标记属于哪个巨型结构",
+    "from": "6aaf3cfe"
   },
   "errors.reason.flags_unknown_target": {
-    "text": "{body}已有巨型结构{other}，而没有游戏数据，Galaxy Forge无法分辨哪些标记属于哪个巨型结构",
-    "from": "cde6d625"
+    "text": "{body}已有{megastructure}，而没有游戏数据，Galaxy Forge无法分辨哪些标记属于哪个巨型结构",
+    "from": "d2b63d00"
   },
   "errors.reason.furnace_only": {
     "text": "它在没有电弧熔炉标记的情况下隐藏了{hidden}，而只有电弧熔炉才能放在{star}这样的恒星上",
     "from": "478160f2"
   },
+  "errors.reason.habitat_round_moon": {
+    "text": "它环绕{body}，而Galaxy Forge无法让居住站环绕卫星",
+    "from": "86ab5167"
+  },
   "errors.reason.holds_added_megastructure": {
-    "text": "它有文件打开后添加的巨型结构，请先将其移除",
-    "from": "ff4451af"
+    "text": "它有文件打开后添加的巨型结构。请先将其移除",
+    "from": "0b5057ef"
   },
   "errors.reason.holds_added_wormhole": {
-    "text": "它有文件打开后添加的虫洞，请先移除该虫洞",
-    "from": "a4bb5bd1"
+    "text": "它有文件打开后添加的虫洞。请先移除该虫洞",
+    "from": "86d5ff74"
   },
   "errors.reason.holds_capital": {
     "text": "它是某个帝国的首都所在",
     "from": "3b0da64e"
   },
   "errors.reason.holds_megastructure": {
-    "text": "它有巨型结构，请先删除该巨型结构",
-    "from": "df2ed018"
+    "text": "它有巨型结构。请先删除该巨型结构",
+    "from": "38fd381e"
   },
   "errors.reason.holds_progress_flag": {
     "text": "它带有标记{flag}",
@@ -1264,40 +1630,48 @@
     "from": "9bca4831"
   },
   "errors.reason.length_too_long": {
-    "text": "长度必须不超过{most}",
-    "from": "e6424313"
+    "text": "航道长度不能超过{most}。",
+    "from": "1b2221f1"
   },
   "errors.reason.moon_round_moon": {
-    "text": "{body}是卫星，而卫星不能有卫星",
-    "from": "f105cea5"
+    "text": "无法为{body}添加卫星，因为它自己就是卫星。",
+    "from": "950f0eb7"
   },
   "errors.reason.moon_round_star": {
-    "text": "{body}是恒星：卫星需要环绕行星",
-    "from": "7756d899"
+    "text": "无法为{body}添加卫星，因为它是恒星。卫星需要环绕行星。",
+    "from": "913b8883"
   },
   "errors.reason.move_untested": {
     "text": "移动它尚未在游戏中测试",
     "from": "6d677d20"
   },
+  "errors.reason.named_after_nothing": {
+    "text": "它以所处的天体命名，而它不在任何天体处",
+    "from": "796c7e9f"
+  },
   "errors.reason.nebula_radius": {
-    "text": "星云半径必须大于0",
-    "from": "87d32d1d"
+    "text": "星云半径必须大于0。",
+    "from": "3e341507"
   },
   "errors.reason.nebula_radius_too_large": {
-    "text": "星云半径不能超过{most}",
-    "from": "725fd143"
+    "text": "星云半径不能超过{most}。",
+    "from": "d546856e"
   },
   "errors.reason.negative_length": {
-    "text": "长度必须不小于0",
-    "from": "3ea01eb3"
+    "text": "航道长度不能小于0。",
+    "from": "dd3cc2c2"
   },
   "errors.reason.negative_weight": {
-    "text": "出生权重不能为负数",
-    "from": "0ee1b5b4"
+    "text": "出生权重不能小于0。",
+    "from": "b85a69d5"
   },
-  "errors.reason.no_dead_megastructure_table": {
-    "text": "存档中没有可记录它的dead_mega_structure表",
-    "from": "5713184b"
+  "errors.reason.no_candidate": {
+    "text": "没有帝国将其列为候选人",
+    "from": "555b9039"
+  },
+  "errors.reason.no_leaders_empire": {
+    "text": "没有帝国拥有这名领袖",
+    "from": "59356828"
   },
   "errors.reason.no_owner": {
     "text": "该行星没有所有者",
@@ -1307,65 +1681,77 @@
     "text": "它没有象限",
     "from": "fde01718"
   },
+  "errors.reason.not_a_habitat_class": {
+    "text": "{class}不是居住站的类型",
+    "from": "cdcc90f4"
+  },
+  "errors.reason.not_a_habitat_flag": {
+    "text": "{flag}不是居住站会有的行星标记",
+    "from": "664657a5"
+  },
   "errors.reason.not_a_megastructure_flag": {
     "text": "{flag}不是巨型结构会留下的行星标记",
     "from": "5899be05"
+  },
+  "errors.reason.not_a_ring_section_class": {
+    "text": "{class}不是环形世界区段的类型",
+    "from": "acf07a9c"
   },
   "errors.reason.not_a_stage": {
     "text": "{kind}不是{of}的建造链或与其关联的建造链中的阶段",
     "from": "f21e31fc"
   },
   "errors.reason.orbits_a_moon": {
-    "text": "行星{parent}是卫星，而卫星不能有卫星",
-    "from": "2a34c6e4"
+    "text": "无法让{body}环绕{parent}，因为卫星不能有卫星。",
+    "from": "aeb19b35"
   },
   "errors.reason.orbits_centre": {
-    "text": "行星{parent}位于恒星系中心：要让行星{body}环绕它，请不要给行星{body}设置父天体",
-    "from": "016d86d1"
+    "text": "无法将{body}变成{parent}的卫星，因为后者位于恒星系中心。请改为将它变为行星。",
+    "from": "3d462771"
   },
   "errors.reason.orbits_itself": {
-    "text": "行星{body}不能环绕自身",
-    "from": "f968ee44"
+    "text": "{body}不能环绕自身。",
+    "from": "d43d7834"
   },
   "errors.reason.orbits_own_moon": {
-    "text": "行星{parent}是行星{body}的卫星之一，因此不能作为其父天体",
-    "from": "1941760f"
+    "text": "无法让{body}环绕{parent}，因为后者是它自己的卫星。",
+    "from": "7e636d7a"
   },
   "errors.reason.orbits_primary": {
-    "text": "行星{parent}是恒星系的主天体：要让行星{body}成为行星，请不要给它设置父天体",
-    "from": "00e26ed6"
+    "text": "无法将{body}变成{parent}的卫星，因为整个恒星系都环绕后者。请改为将它变为行星。",
+    "from": "4dd1e968"
   },
   "errors.reason.planet_has_modifier": {
-    "text": "行星{body}已有修正{modifier}",
-    "from": "acaefaf5"
+    "text": "{body}已有修正{modifier}",
+    "from": "504ae49b"
   },
   "errors.reason.precursor_reserved": {
     "text": "已被{empire}预留",
     "from": "ca34b31c"
   },
   "errors.reason.primary_orbits_nothing": {
-    "text": "行星{body}是恒星系的主天体，不环绕任何其他天体",
-    "from": "6cbf468b"
+    "text": "无法让{body}环绕其他天体，因为整个恒星系都环绕它。",
+    "from": "c8ef760c"
   },
   "errors.reason.radius_positive": {
-    "text": "{what}必须大于0",
-    "from": "12ece1e2"
+    "text": "{what}请使用大于0的数。",
+    "from": "2d34d081"
   },
   "errors.reason.raised_by_zero": {
     "text": "变量{variable}增加了0",
     "from": "b4ee10dd"
   },
   "errors.reason.ring_radius": {
-    "text": "环形世界的半径必须是大于0的数",
-    "from": "7fdc8505"
+    "text": "环形世界的半径请使用大于0的数。",
+    "from": "7869c383"
   },
   "errors.reason.ring_row_changes_whole": {
     "text": "它属于环形世界，而环形世界的各区段会一起更改",
     "from": "c6331141"
   },
   "errors.reason.ring_row_goes_whole": {
-    "text": "它属于环形世界，因此请改为删除整个环形世界",
-    "from": "97b9b5c3"
+    "text": "它属于环形世界。请改为删除整个环形世界",
+    "from": "0a2a39d4"
   },
   "errors.reason.ring_row_stays": {
     "text": "它属于环形世界，会留在原处",
@@ -1422,12 +1808,12 @@
     "from": "9b878de5"
   },
   "errors.reason.segment_goes_whole": {
-    "text": "它是环形世界的区段，因此请改为删除整个环形世界",
-    "from": "371a19ab"
+    "text": "它是环形世界的区段。请改为删除整个环形世界",
+    "from": "2a3d41f9"
   },
   "errors.reason.shape_kept": {
-    "text": "编辑器不支持它的写法，因此保持原样",
-    "from": "bc6ed3d0"
+    "text": "编辑器无法更改场景中的这种写法",
+    "from": "62b245db"
   },
   "errors.reason.spawns_round_nothing": {
     "text": "它会在所处天体周围生成行星，而它不在任何天体处",
@@ -1442,20 +1828,16 @@
     "from": "55c32eb4"
   },
   "errors.reason.star_round_star": {
-    "text": "恒星不能环绕恒星或恒星的行星",
-    "from": "9148b751"
+    "text": "恒星不能环绕恒星或恒星的行星。",
+    "from": "4d8ae89d"
   },
   "errors.reason.starbase_in_the_way": {
-    "text": "有恒星基地环绕行星{body}，清空{system}会删除该行星；请保留行星原位，再添加环形世界",
-    "from": "35f0baa3"
+    "text": "有恒星基地环绕{body}，清空{system}会将{body}删除。添加环形世界时，请保留行星原位",
+    "from": "60dee9a6"
   },
   "errors.reason.starbase_orbits": {
     "text": "有恒星基地环绕它",
     "from": "947b3032"
-  },
-  "errors.reason.starting_system": {
-    "text": "它是某个帝国的起始恒星系",
-    "from": "93605c1e"
   },
   "errors.reason.stays_at_a_body": {
     "text": "它建在{body}处，因此必须留在行星或恒星上",
@@ -1471,19 +1853,15 @@
   },
   "errors.reason.system_has_modifier": {
     "text": "该恒星系已有修正{modifier}",
-    "from": "d40f136c"
+    "from": "14ce037c"
   },
   "errors.reason.type_undefined": {
     "text": "游戏数据没有定义{kind}，因此Galaxy Forge无法得知它可变成哪些类型",
-    "from": "f9ad289c"
+    "from": "6c5b393e"
   },
   "errors.reason.types_need_game_data": {
     "text": "没有游戏数据，Galaxy Forge无法得知它可变成哪些类型",
-    "from": "3514b169"
-  },
-  "errors.reason.untested": {
-    "text": "{reason}，而且这尚未在游戏中测试",
-    "from": "32faf5ad"
+    "from": "da1113bb"
   },
   "errors.reason.variable_needs_owner": {
     "text": "变量{variable}需要所有者才能计数",
@@ -1494,8 +1872,8 @@
     "from": "4514409f"
   },
   "errors.refusal.holds_megastructure": {
-    "text": "{planet}已有巨型结构{row}",
-    "from": "e3f0a16b"
+    "text": "{planet}已有{megastructure}",
+    "from": "237f5bbf"
   },
   "errors.refusal.holds_orbital": {
     "text": "{planet}已有轨道站",
@@ -1516,8 +1894,8 @@
     "from": "2a69dd83"
   },
   "errors.refusal.ring_row": {
-    "text": "{place}的巨型结构{megastructure}（{kind}）属于轨道半径{orbit}处的环形世界",
-    "from": "148e82c0"
+    "text": "{place}的{megastructure}属于轨道半径{orbit}处的环形世界",
+    "from": "d0ce19c7"
   },
   "errors.refusal.ring_segment": {
     "text": "{place}的{name}是轨道半径{orbit}处环形世界的区段",
@@ -1573,6 +1951,66 @@
     "text": "它给恒星设置了含ID的标记{flag}，Galaxy Forge不会写出",
     "from": "4987a77d"
   },
+  "errors.saved_system.contents": {
+    "text": "无法使用“{file}”。{reason}",
+    "from": "9d47ff52"
+  },
+  "errors.saved_system.folder": {
+    "text": "无法读取你保存的恒星系。{detail}",
+    "from": "5c24e04d"
+  },
+  "errors.saved_system.gone": {
+    "text": "此恒星系已不在“我的恒星系”中。",
+    "from": "c9502897"
+  },
+  "errors.saved_system.name_length": {
+    "text": "名称不能超过{max}个字符。",
+    "from": "ab3d3a4c"
+  },
+  "errors.saved_system.name_taken": {
+    "text": "你已有名为{name}的恒星系。",
+    "from": "e231df54"
+  },
+  "errors.saved_system.newer": {
+    "text": "“{file}”由更新版本的Galaxy Forge保存。更新应用后才能使用。",
+    "from": "0d43fe26"
+  },
+  "errors.saved_system.no_body": {
+    "text": "其中没有{body}，无法放置文件在那里放置的内容。",
+    "from": "a936fed0"
+  },
+  "errors.saved_system.not_a_system": {
+    "text": "“{file}”不是Galaxy Forge恒星系。",
+    "from": "b0aebeb7"
+  },
+  "errors.saved_system.not_carried": {
+    "text": "它包含作为行星列出的环形世界区段或居住站，或位于恒星上的考古遗址，这些内容无法随恒星系保存。",
+    "from": "7c799278"
+  },
+  "errors.saved_system.not_deleted": {
+    "text": "无法删除“{file}”。{detail}",
+    "from": "355146a4"
+  },
+  "errors.saved_system.not_written": {
+    "text": "无法保存“{file}”。{detail}",
+    "from": "8648fb7c"
+  },
+  "errors.saved_system.own_folder": {
+    "text": "Galaxy Forge将“我的恒星系”保存在此文件夹中。请选择其他文件夹。",
+    "from": "d2fed5da"
+  },
+  "errors.saved_system.too_large": {
+    "text": "“{file}”太大，不可能是Galaxy Forge恒星系。",
+    "from": "a421a09f"
+  },
+  "errors.saved_system.too_much": {
+    "text": "其内容超出了已保存恒星系可容纳的上限。",
+    "from": "b2ca848d"
+  },
+  "errors.saved_system.unreadable": {
+    "text": "无法打开“{file}”。{detail}",
+    "from": "2da71d8c"
+  },
   "errors.scenario.dynamic": {
     "text": "`setup_scenario`是动态形状场景，本编辑器无法打开；只支持`static_galaxy_scenario`文件",
     "from": "8513787c"
@@ -1627,195 +2065,299 @@
     "text": "恒星",
     "from": "525eca1d"
   },
+  "errors.too_many_statements": {
+    "text": "它的内容远多于游戏写入的内容，因此可能已损坏，或是为了让应用崩溃而制作的",
+    "from": "c88fe295"
+  },
   "errors.unchanged.ambient_object_shape": {
-    "text": "编辑器不支持环境物体 #{id}的写法，因此保持原样",
-    "from": "1260abc4"
+    "text": "无法更改环境物体 #{id}，因为编辑器无法更改场景中的这种写法。",
+    "from": "bb01108e"
   },
   "errors.unchanged.ambient_object_there": {
-    "text": "{system}中的环境物体{kind}已在那里",
-    "from": "1d34aa2f"
+    "text": "{system}中的环境物体{kind}已在那里。",
+    "from": "8015e452"
   },
   "errors.unchanged.ambient_objects_full": {
-    "text": "{system}有{most}个环境物体，已是编辑器可处理的上限",
-    "from": "de2dbea6"
+    "text": "无法向{system}添加环境物体，因为它已有{most}个，这是编辑器可跟踪的上限。",
+    "from": "7c045512"
   },
   "errors.unchanged.ambient_objects_unaddressed": {
-    "text": "无法处理{system}的环境物体：编辑器只处理ID小于{below}的恒星系中的环境物体",
-    "from": "7b7205ce"
+    "text": "无法向{system}添加环境物体，因为编辑器只能在ID小于{below}的恒星系中这样做。",
+    "from": "1af38780"
   },
   "errors.unchanged.belt": {
-    "text": "恒星系{system}的小行星带{index}已是该状态",
-    "from": "d9ab5747"
+    "text": "{system}的小行星带{index}已是该状态。",
+    "from": "c6297411"
   },
   "errors.unchanged.body_stands_there": {
-    "text": "{body}已在那里",
-    "from": "8e02f2b9"
+    "text": "无需移动{body}，因为它已在那里。",
+    "from": "cb173463"
+  },
+  "errors.unchanged.date": {
+    "text": "日期已是{date}。",
+    "from": "62f6d2f2"
   },
   "errors.unchanged.empire_flag": {
-    "text": "国家{country}的旗帜已是该设置",
-    "from": "1cfe5de6"
+    "text": "{country}的旗帜已是该设置。",
+    "from": "f4d90d11"
   },
   "errors.unchanged.empire_name": {
-    "text": "国家{country}已是该名称",
-    "from": "411a6acb"
+    "text": "{country}已是该名称。",
+    "from": "ec6d2dc0"
+  },
+  "errors.unchanged.ethics": {
+    "text": "{country}的思潮已是如此。",
+    "from": "541c5c9e"
   },
   "errors.unchanged.event_target_saved": {
-    "text": "事件目标{name}已保存",
-    "from": "c10408fe"
+    "text": "事件目标{name}已保存。",
+    "from": "20ef207a"
   },
   "errors.unchanged.flag_not_on": {
-    "text": "{holder}没有标记{flag}",
-    "from": "daa3204f"
+    "text": "{holder}没有标记{flag}。",
+    "from": "69b70ba4"
   },
   "errors.unchanged.flag_on": {
-    "text": "{holder}已有标记{flag}",
-    "from": "d9cec054"
+    "text": "{holder}已有标记{flag}。",
+    "from": "2e4d1331"
+  },
+  "errors.unchanged.fleet_there": {
+    "text": "无需移动{fleet}，因为它已在那里。",
+    "from": "b107973b"
+  },
+  "errors.unchanged.galaxy_setting": {
+    "text": "{setting}已是{value}。",
+    "from": "fcee388b"
+  },
+  "errors.unchanged.gray_joined": {
+    "text": "小灰已加入{empire}。",
+    "from": "7f8b28ad"
+  },
+  "errors.unchanged.gray_on_the_way": {
+    "text": "小灰已在前往{empire}的途中。",
+    "from": "a984275a"
+  },
+  "errors.unchanged.gray_present": {
+    "text": "存档中已有小灰。",
+    "from": "1b4cb7d8"
   },
   "errors.unchanged.home_system": {
-    "text": "{system}已是某个帝国的母星系",
-    "from": "6aa18d25"
+    "text": "无需标记{system}，因为它已是某个帝国的母星系。",
+    "from": "63a9512b"
   },
   "errors.unchanged.inner_radius": {
-    "text": "恒星系{system}已是该内半径",
-    "from": "293bafa9"
+    "text": "{system}的内半径已是该值。",
+    "from": "09760b43"
   },
   "errors.unchanged.l_gate_outcome": {
-    "text": "L-星门结局已是{outcome}",
-    "from": "8fca9edd"
+    "text": "L-星门结局已是{outcome}。",
+    "from": "3f402773"
+  },
+  "errors.unchanged.landscape": {
+    "text": "{body}的地貌已是{landscape}。",
+    "from": "b164877a"
+  },
+  "errors.unchanged.leader_age": {
+    "text": "{leader}的年龄已是{age}。",
+    "from": "e5a0b118"
+  },
+  "errors.unchanged.leader_empire": {
+    "text": "无需移动{leader}，此人已效力于{empire}。",
+    "from": "90e99a82"
+  },
+  "errors.unchanged.leader_level": {
+    "text": "{leader}的等级已是{level}。",
+    "from": "82876372"
+  },
+  "errors.unchanged.leader_name": {
+    "text": "{leader}已是该名称。",
+    "from": "7d144365"
+  },
+  "errors.unchanged.leader_trait_absent": {
+    "text": "无法移除{trait}，因为{leader}没有它。",
+    "from": "8604e1f0"
+  },
+  "errors.unchanged.leader_trait_present": {
+    "text": "无法添加{trait}，因为{leader}已有它。",
+    "from": "2dff53c6"
   },
   "errors.unchanged.map_colours": {
-    "text": "国家{country}的地图颜色已是该设置",
-    "from": "3c47f3c4"
+    "text": "{country}的地图颜色已是该设置。",
+    "from": "0e8f1fcf"
   },
   "errors.unchanged.megastructure_stands_at": {
-    "text": "巨型结构{id}已在{body}处",
-    "from": "5f5fe877"
+    "text": "{megastructure}已在{body}处。",
+    "from": "cc669e64"
   },
   "errors.unchanged.megastructure_stands_there": {
-    "text": "巨型结构{id}已在那里",
-    "from": "baf82d65"
+    "text": "{megastructure}已在那里。",
+    "from": "e2b1577e"
   },
   "errors.unchanged.megastructure_type": {
-    "text": "巨型结构{id}已是{kind}",
-    "from": "7f734b16"
+    "text": "{megastructure}已是该类型。",
+    "from": "7e7775b9"
   },
   "errors.unchanged.nebula_calm": {
-    "text": "{nebula}的所有恒星系都已是平静状态",
-    "from": "2234cdf8"
+    "text": "{nebula}的所有恒星系都已是平静状态。",
+    "from": "c600556d"
   },
   "errors.unchanged.nebula_turbulent": {
-    "text": "{nebula}的所有恒星系都已是湍流状态",
-    "from": "6c338838"
+    "text": "{nebula}的所有恒星系都已是湍流状态。",
+    "from": "1b1a3a27"
+  },
+  "errors.unchanged.no_landscape": {
+    "text": "无法去掉{body}的地貌，因为它没有自己的地貌。",
+    "from": "2c6a1588"
   },
   "errors.unchanged.no_orbit_line": {
-    "text": "{system}中没有轨道线{line}",
-    "from": "e5ac5856"
+    "text": "{system}中没有轨道线{line}。",
+    "from": "523df65b"
   },
   "errors.unchanged.no_planet_model": {
-    "text": "{body}没有自己的模型",
-    "from": "53538cf4"
+    "text": "无法去掉{body}的模型，因为它没有自己的模型。",
+    "from": "010ed57b"
   },
   "errors.unchanged.no_planet_ring": {
-    "text": "{body}没有行星环",
-    "from": "7f730dda"
+    "text": "{body}没有行星环。",
+    "from": "8298c1f5"
   },
   "errors.unchanged.no_ring_world": {
-    "text": "恒星系{system}没有环形世界",
-    "from": "627e7fff"
+    "text": "{system}没有环形世界。",
+    "from": "d01b257e"
   },
   "errors.unchanged.no_ring_world_at": {
-    "text": "恒星系{system}在轨道半径{orbit}处没有环形世界",
-    "from": "f78b144f"
+    "text": "{system}在轨道半径{orbit}处没有环形世界。",
+    "from": "d5443f28"
   },
   "errors.unchanged.not_home_system": {
-    "text": "{system}不是任何帝国的母星系",
-    "from": "6c584535"
+    "text": "无需取消标记{system}，因为它不是任何帝国的母星系。",
+    "from": "a0dc54e4"
+  },
+  "errors.unchanged.not_surveyed": {
+    "text": "无法撤回对{body}的调查，因为{empire}没有调查过它。",
+    "from": "3ffebb2b"
   },
   "errors.unchanged.orbit_line_at": {
-    "text": "{centre}在轨道半径{orbit}处已有轨道线",
-    "from": "3f73d4cd"
+    "text": "{centre}在轨道半径{orbit}处已有轨道线。",
+    "from": "88c7b6b9"
+  },
+  "errors.unchanged.paragon_alive": {
+    "text": "无法添加{leader}，此人已效力于{empire}。",
+    "from": "8b92907a"
   },
   "errors.unchanged.parent": {
-    "text": "行星{body}已有该父天体",
-    "from": "d0c4062a"
+    "text": "无需更改{body}环绕的对象，因为它已是如此。",
+    "from": "7232cdbd"
   },
   "errors.unchanged.planet_class": {
-    "text": "{body}已是{class}",
-    "from": "39aec42e"
+    "text": "{body}的类型已是{class}。",
+    "from": "2f5c4dcd"
   },
   "errors.unchanged.planet_model": {
-    "text": "{body}已使用模型{model}",
-    "from": "c0424679"
+    "text": "{body}的模型已是{model}。",
+    "from": "f1691db3"
   },
   "errors.unchanged.planet_name": {
-    "text": "{body}已名为{name}",
-    "from": "307b7ee5"
+    "text": "{body}已是该名称。",
+    "from": "fc1896df"
   },
   "errors.unchanged.planet_ring": {
-    "text": "{body}已有行星环",
-    "from": "afc974d9"
+    "text": "{body}已有行星环。",
+    "from": "9fa197b7"
   },
   "errors.unchanged.planet_size": {
-    "text": "{body}的规模已是{size}",
-    "from": "e0045327"
+    "text": "{body}的规模已是{size}。",
+    "from": "538badb7"
+  },
+  "errors.unchanged.pre_ftl_age": {
+    "text": "{empire}的时代已是{age}。",
+    "from": "226b71c9"
   },
   "errors.unchanged.precursor_held.chain": {
-    "text": "{empire}持有事件链{chain}，因此已拥有先驱者{precursor}",
-    "from": "99e1e140"
+    "text": "无法添加{precursor}，因为{empire}已拥有它及其事件链{chain}。",
+    "from": "199fe190"
   },
   "errors.unchanged.precursor_held.completed_chain": {
-    "text": "{empire}持有已完成的事件链{chain}，因此已拥有先驱者{precursor}",
-    "from": "b165d4b2"
+    "text": "无法添加{precursor}，因为{empire}已拥有它，并已完成其事件链{chain}。",
+    "from": "25955daf"
   },
   "errors.unchanged.precursor_held.flag": {
-    "text": "{empire}持有标记{flag}，因此已拥有先驱者{precursor}",
-    "from": "4ceca5d0"
+    "text": "无法添加{precursor}，因为{empire}已拥有它及其标记{flag}。",
+    "from": "c9ffe5c3"
   },
   "errors.unchanged.precursor_not_held": {
-    "text": "先驱者{precursor}不属于{empire}",
-    "from": "aa385d78"
+    "text": "无法移除{precursor}，因为{empire}没有它。",
+    "from": "748c86e3"
   },
   "errors.unchanged.rotation": {
     "text": {
-      "other": "绕({x}, {y})旋转{degrees}°后，{n}个恒星系的位置保持不变"
+      "other": "绕({x}, {y})旋转{degrees}°后，{n}个恒星系的位置保持不变。"
     },
-    "from": "4432ceae"
+    "from": "a8a0a5ee"
   },
   "errors.unchanged.ruin_on_star": {
-    "text": "{system}中的巨型结构{kind}已在恒星上",
-    "from": "70534a92"
+    "text": "{system}中的巨型结构{kind}已在恒星上。",
+    "from": "6a0b840a"
   },
   "errors.unchanged.ruin_there": {
-    "text": "{system}中的巨型结构{kind}已在那里",
-    "from": "a9a599ef"
+    "text": "{system}中的巨型结构{kind}已在那里。",
+    "from": "f8c3488d"
+  },
+  "errors.unchanged.species_trait_absent": {
+    "text": "无法移除{trait}，因为{species}没有它。",
+    "from": "0b6eec29"
+  },
+  "errors.unchanged.species_trait_present": {
+    "text": "无法添加{trait}，因为{species}已有它。",
+    "from": "ca59ba00"
   },
   "errors.unchanged.star_class": {
-    "text": "恒星系{system}已是{class}，恒星天体也相同",
-    "from": "28ddbee0"
+    "text": "{system}的恒星类型已是{class}，恒星天体也相同。",
+    "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_resource": {
+    "text": "{country}的{resource}数量已是该值。",
+    "from": "63a01b86"
+  },
+  "errors.unchanged.surveyed": {
+    "text": "无需调查{body}，因为{empire}已调查过它。",
+    "from": "d25f5868"
   },
   "errors.unchanged.system_modifier_absent": {
-    "text": "{system}未添加修正{modifier}",
-    "from": "0ce8202e"
+    "text": "无法移除修正{modifier}，因为{system}未添加它。",
+    "from": "c2ea2b56"
   },
   "errors.unchanged.system_modifier_added": {
-    "text": "{system}已添加修正{modifier}",
-    "from": "b05f4b96"
+    "text": "{system}已添加修正{modifier}。",
+    "from": "c078b2df"
   },
   "errors.unchanged.system_modifier_shape": {
-    "text": "编辑器不支持{system}的修正{modifier}的写法，因此保持原样",
-    "from": "ec35f51e"
+    "text": "无法从{system}移除修正{modifier}，因为编辑器无法更改场景中的这种写法。",
+    "from": "95f980e9"
   },
   "errors.unchanged.system_name": {
-    "text": "恒星系{system}已名为{name}",
-    "from": "1499376a"
+    "text": "{system}已是该名称。",
+    "from": "85dbbbd0"
+  },
+  "errors.unchanged.system_owner": {
+    "text": "无需将{system}交给{empire}，因为它已归其所有。",
+    "from": "19d72525"
+  },
+  "errors.unchanged.system_unowned": {
+    "text": "无需将{system}设为无主，因为它没有所有者。",
+    "from": "6445d2a5"
+  },
+  "errors.unchanged.visited": {
+    "text": "无需揭示{system}，因为{empire}已到过那里。",
+    "from": "341a8927"
   },
   "errors.unchanged.wormhole_ids": {
-    "text": "{a}和{b}之间虫洞的ID已不与游戏中的其他内容冲突",
-    "from": "333d59a0"
+    "text": "{a}和{b}之间虫洞的ID已不与游戏中的其他内容冲突。",
+    "from": "09b91599"
   },
   "errors.unchanged.wormhole_stands_there": {
-    "text": "虫洞{wormhole}已在那里",
-    "from": "c866f14b"
+    "text": "{system}中的虫洞已在那里。",
+    "from": "7fd09efa"
   },
   "errors.what.ambient_object_type": {
     "text": "环境物体类型",
@@ -1829,6 +2371,10 @@
     "text": "小行星",
     "from": "1d4a1a3f"
   },
+  "errors.what.authority": {
+    "text": "权力制度",
+    "from": "3e61c966"
+  },
   "errors.what.belt_inner_radius": {
     "text": "小行星带的内半径",
     "from": "a5b726bf"
@@ -1841,9 +2387,17 @@
     "text": "天体的轨道",
     "from": "78574909"
   },
+  "errors.what.civic": {
+    "text": "国民理念",
+    "from": "3c5142a0"
+  },
   "errors.what.colour_name": {
     "text": "颜色名称",
     "from": "d7c7adcd"
+  },
+  "errors.what.council_seat": {
+    "text": "内阁席位",
+    "from": "2c0f588f"
   },
   "errors.what.deposit_type": {
     "text": "资源贮藏类型",
@@ -1853,13 +2407,29 @@
     "text": "考古遗址类型",
     "from": "47ed23d0"
   },
+  "errors.what.district_type": {
+    "text": "区划类型",
+    "from": "97ec96e2"
+  },
   "errors.what.entity_name": {
     "text": "实体名称",
     "from": "20c0dd08"
   },
+  "errors.what.ethic": {
+    "text": "思潮",
+    "from": "f27f329d"
+  },
+  "errors.what.event": {
+    "text": "事件",
+    "from": "f2ee906a"
+  },
   "errors.what.event_chain": {
     "text": "事件链",
     "from": "eab0b512"
+  },
+  "errors.what.event_days": {
+    "text": "事件等待的天数",
+    "from": "2d04353c"
   },
   "errors.what.event_target_name": {
     "text": "事件目标名称",
@@ -1877,6 +2447,14 @@
     "text": "旗帜文件",
     "from": "ea41cd56"
   },
+  "errors.what.galaxy_setting": {
+    "text": "星系设置",
+    "from": "b02b16e4"
+  },
+  "errors.what.government": {
+    "text": "政府类型",
+    "from": "fbc9bd40"
+  },
   "errors.what.graphical_culture": {
     "text": "图形文化",
     "from": "90c3cb9a"
@@ -1888,6 +2466,46 @@
   "errors.what.initializer": {
     "text": "初始化器",
     "from": "58255518"
+  },
+  "errors.what.landscape": {
+    "text": "地貌",
+    "from": "ccdd5c52"
+  },
+  "errors.what.leader_age": {
+    "text": "领袖的年龄",
+    "from": "286b6016"
+  },
+  "errors.what.leader_class": {
+    "text": "领袖类别",
+    "from": "d98d9768"
+  },
+  "errors.what.leader_description": {
+    "text": "领袖的描述",
+    "from": "3c31becd"
+  },
+  "errors.what.leader_ethic": {
+    "text": "领袖的思潮",
+    "from": "bb2eedd2"
+  },
+  "errors.what.leader_gender": {
+    "text": "领袖的性别",
+    "from": "893addac"
+  },
+  "errors.what.leader_job": {
+    "text": "领袖的职业",
+    "from": "a01f3468"
+  },
+  "errors.what.leader_level": {
+    "text": "领袖的等级",
+    "from": "9e350e8a"
+  },
+  "errors.what.leader_tier": {
+    "text": "领袖级别",
+    "from": "5131b304"
+  },
+  "errors.what.leader_trait": {
+    "text": "领袖的特质",
+    "from": "4e922b19"
   },
   "errors.what.megastructure_type": {
     "text": "巨型结构类型",
@@ -1941,9 +2559,33 @@
     "text": "从名称池取名的小行星",
     "from": "86dad904"
   },
+  "errors.what.portrait": {
+    "text": "肖像",
+    "from": "afd4124d"
+  },
+  "errors.what.pre_ftl_age": {
+    "text": "前超光速文明的时代",
+    "from": "1ba776cf"
+  },
   "errors.what.precursor": {
     "text": "先驱者",
     "from": "d3a6c39d"
+  },
+  "errors.what.resource": {
+    "text": "资源",
+    "from": "8e7ac107"
+  },
+  "errors.what.species_class": {
+    "text": "物种类别",
+    "from": "8a44185c"
+  },
+  "errors.what.species_name_list": {
+    "text": "物种的名称列表",
+    "from": "576c9cba"
+  },
+  "errors.what.species_trait": {
+    "text": "物种的特质",
+    "from": "9882e05b"
   },
   "errors.what.star_class": {
     "text": "恒星类别",

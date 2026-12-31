@@ -20,6 +20,14 @@
     "text": "Galaktyka",
     "from": "9b81c035"
   },
+  "inspector.crumbs.previous_leader": {
+    "text": "Poprzedni przywódca",
+    "from": "50533844"
+  },
+  "inspector.crumbs.next_leader": {
+    "text": "Następny przywódca",
+    "from": "ea02938e"
+  },
   "inspector.tabs.label": {
     "text": "Inspektor",
     "from": "da188e3b"
@@ -164,13 +172,25 @@
     "text": "Pokaż na mapie: {name}",
     "from": "b9add3a9"
   },
-  "inspector.parts.show_more": {
-    "text": "pokaż jeszcze {count}",
-    "from": "0bc13c71"
+  "inspector.list.filter": {
+    "text": "Filtruj według nazwy",
+    "from": "6e35e285"
   },
-  "inspector.parts.show_more_where": {
-    "text": "pokaż jeszcze {count} ({where})",
-    "from": "7ff444e1"
+  "inspector.list.none_match": {
+    "text": "Nic tu nie pasuje",
+    "from": "90214f16"
+  },
+  "inspector.list.show_more": {
+    "text": "Pokaż jeszcze {count}",
+    "from": "e372f20a"
+  },
+  "inspector.list.show_more_with": {
+    "text": "Pokaż jeszcze {count}, {what}",
+    "from": "e3c0b4d5"
+  },
+  "inspector.list.show_fewer": {
+    "text": "Pokaż mniej",
+    "from": "255beb65"
   },
   "inspector.states.shared_script": {
     "text": "wspólny skrypt {name}",

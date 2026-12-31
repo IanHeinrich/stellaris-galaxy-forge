@@ -51,6 +51,22 @@
     "text": "Галактика",
     "from": "9b81c035"
   },
+  "galaxy.date.title": {
+    "text": "Кампания",
+    "from": "268286d2"
+  },
+  "galaxy.date.label": {
+    "text": "Дата",
+    "from": "99c40ab4"
+  },
+  "galaxy.date.hint": {
+    "text": "Возраст и оставшееся время таймеров не меняются",
+    "from": "f7c66e57"
+  },
+  "galaxy.date.not_a_date": {
+    "text": "Это не дата. Введите ее в виде год.месяц.день, например 2250.01.01.",
+    "from": "46e1c789"
+  },
   "galaxy.file.cloud_warning": {
     "text": "Это сохранение лежит в Steam Cloud; Steam может перезаписать его копией из облака.",
     "from": "6c98890e"
@@ -175,6 +191,10 @@
     "text": "Дальше",
     "from": "1ff57a29"
   },
+  "galaxy.prepare.count_failed": {
+    "text": "Не удалось подсчитать изменения: {message}",
+    "from": "f8429c36"
+  },
   "galaxy.prepare.changes_one_step": {
     "text": "{changes} {step}",
     "from": "980928eb"
@@ -203,13 +223,45 @@
     "text": "Мест: {n}",
     "from": "5e529cf4"
   },
+  "galaxy.settings.aggressiveness": {
+    "text": "Агрессивность ИИ",
+    "from": "99e03a0d"
+  },
+  "galaxy.settings.ai_modifiers": {
+    "text": "Модификаторы ИИ",
+    "from": "5506cf9e"
+  },
+  "galaxy.settings.command_limit": {
+    "text": "Предел управляемости",
+    "from": "20580131"
+  },
+  "galaxy.settings.costs": {
+    "text": "Стоимость и пределы",
+    "from": "8e63dbd2"
+  },
+  "galaxy.settings.count_below_zero": {
+    "text": "Это число не может быть меньше нуля.",
+    "from": "7146addd"
+  },
   "galaxy.settings.crisis": {
     "text": "Кризис",
     "from": "f838757f"
   },
+  "galaxy.settings.crisis_strength": {
+    "text": "Тяжесть кризиса",
+    "from": "59815975"
+  },
   "galaxy.settings.cutholoid_scaling": {
     "text": "Нарастание силы кутхолоида",
     "from": "208c9ce1"
+  },
+  "galaxy.settings.difficulty": {
+    "text": "Сложность",
+    "from": "be44133e"
+  },
+  "galaxy.settings.difficulty_adjusted_ai_modifiers": {
+    "text": "Модификаторы ИИ в зависимости от сложности",
+    "from": "e458d760"
   },
   "galaxy.settings.end_game_year": {
     "text": "Год финала игры",
@@ -219,6 +271,18 @@
     "text": "Сила угасших империй",
     "from": "2dee25fd"
   },
+  "galaxy.settings.fleet_upkeep": {
+    "text": "Логистические затраты на содержание флотилий",
+    "from": "0a13413c"
+  },
+  "galaxy.settings.growth_scale": {
+    "text": "Необходимые очки роста",
+    "from": "1c37b703"
+  },
+  "galaxy.settings.ideology_reach": {
+    "text": "Масштаб идеологического охвата",
+    "from": "bf688eec"
+  },
   "galaxy.settings.kaleidoscope_title": {
     "text": "В первый день случайный выбор пал на Калейдоскоп. Он запускается с наступлением середины игры.",
     "from": "0f1e6063"
@@ -227,33 +291,121 @@
     "text": "появится",
     "from": "093f0241"
   },
+  "galaxy.settings.logistic_ceiling": {
+    "text": "Логистический потолок роста",
+    "from": "f243f1df"
+  },
   "galaxy.settings.mid_game_year": {
     "text": "Год середины игры",
     "from": "651d700b"
   },
+  "galaxy.settings.naval_capacity": {
+    "text": "Вместимость флота",
+    "from": "efe7e65a"
+  },
+  "galaxy.settings.off": {
+    "text": "Выкл.",
+    "from": "ca7981b4"
+  },
+  "galaxy.settings.on": {
+    "text": "Вкл.",
+    "from": "13001175"
+  },
+  "galaxy.settings.planet_deficit": {
+    "text": "Логистические затраты при планетарном дефиците",
+    "from": "c31282dc"
+  },
+  "galaxy.settings.range": {
+    "text": "На экране настройки в игре доступны значения {min}–{max}.",
+    "from": "1f246f8a"
+  },
+  "galaxy.settings.scaling": {
+    "text": "Нарастание сложности",
+    "from": "19c2c1db"
+  },
   "galaxy.settings.storm_cap": {
-    "text": "Предел космических бурь (начало · середина · конец игры)",
-    "from": "50e2f36c"
+    "text": "Максимум (начало · середина · конец игры)",
+    "from": "8e3b7ff3"
+  },
+  "galaxy.settings.storm_cap_early": {
+    "text": "Максимум космических бурь в начале игры",
+    "from": "5d1a1549"
+  },
+  "galaxy.settings.storm_cap_late": {
+    "text": "Максимум космических бурь в конце игры",
+    "from": "02f0d021"
+  },
+  "galaxy.settings.storm_cap_mid": {
+    "text": "Максимум космических бурь в середине игры",
+    "from": "08da2e77"
   },
   "galaxy.settings.storm_chance": {
-    "text": "Вероятность космических бурь (начало · середина · конец игры)",
-    "from": "05b95972"
+    "text": "Вероятность (начало · середина · конец игры)",
+    "from": "0e1c8737"
+  },
+  "galaxy.settings.storm_chance_early": {
+    "text": "Вероятность космических бурь в начале игры",
+    "from": "37084c8d"
+  },
+  "galaxy.settings.storm_chance_late": {
+    "text": "Вероятность космических бурь в конце игры",
+    "from": "35a7e080"
+  },
+  "galaxy.settings.storm_chance_mid": {
+    "text": "Вероятность космических бурь в середине игры",
+    "from": "be101566"
   },
   "galaxy.settings.storm_cooldown": {
-    "text": "Интервал между космическими бурями",
-    "from": "51b11b42"
+    "text": "Интервал",
+    "from": "0924a671"
   },
   "galaxy.settings.storm_devastation": {
-    "text": "Разрушительность космических бурь",
-    "from": "72a66cc3"
+    "text": "Опустошение",
+    "from": "e1a21b9f"
+  },
+  "galaxy.settings.storms": {
+    "text": "Космические бури",
+    "from": "c29ecd96"
+  },
+  "galaxy.settings.technology": {
+    "text": "Стоимость технологий",
+    "from": "f33be562"
+  },
+  "galaxy.settings.technology_difficulty_scale": {
+    "text": "Стоимость технологий в зависимости от сложности",
+    "from": "40a729b8"
+  },
+  "galaxy.settings.too_large": {
+    "text": "Это число слишком велико для сохранения.",
+    "from": "130b6c3c"
+  },
+  "galaxy.settings.traditions": {
+    "text": "Стоимость традиций",
+    "from": "1ab3a044"
+  },
+  "galaxy.settings.victory_off": {
+    "text": "Победа по времени отключена.",
+    "from": "2a500fe9"
+  },
+  "galaxy.settings.victory_range": {
+    "text": "На экране настройки в игре доступны значения {min}–{max}. Значение {max} отключает победу по времени.",
+    "from": "01dd675b"
   },
   "galaxy.settings.victory_year": {
     "text": "Год победы",
     "from": "25c8fc31"
   },
+  "galaxy.settings.victory_year_reached": {
+    "text": "В вашем сохранении этот год уже наступил, поэтому игра может завершиться, когда вы продолжите партию. Чтобы играть дальше, выберите «Продолжить» на финальном экране.",
+    "from": "3393608c"
+  },
   "galaxy.settings.voidworm_scaling": {
     "text": "Нарастание силы пустотного червя",
     "from": "b90ba791"
+  },
+  "galaxy.settings.year_too_early": {
+    "text": "Год не может быть раньше {min}.",
+    "from": "3308e712"
   },
   "galaxy.setup.clear_key_title": {
     "text": "Очистите, чтобы убрать ключ",
@@ -358,6 +510,10 @@
   "galaxy.setup.update_counts_title": {
     "text": "Задает числа по стартовым местам и зонам угасших империй на карте.",
     "from": "78b9dd2a"
+  },
+  "galaxy.shapes.reading": {
+    "text": "Чтение форм галактики…",
+    "from": "216383f3"
   },
   "galaxy.shapes.label": {
     "text": "Поддерживаемые формы",

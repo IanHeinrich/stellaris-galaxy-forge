@@ -51,6 +51,22 @@
     "text": "Galaktyka",
     "from": "9b81c035"
   },
+  "galaxy.date.title": {
+    "text": "Kampania",
+    "from": "268286d2"
+  },
+  "galaxy.date.label": {
+    "text": "Data",
+    "from": "99c40ab4"
+  },
+  "galaxy.date.hint": {
+    "text": "Wiek i liczniki zachowują pozostały czas",
+    "from": "f7c66e57"
+  },
+  "galaxy.date.not_a_date": {
+    "text": "To nie jest data. Wpisz ją jako rok.miesiąc.dzień, na przykład 2250.01.01.",
+    "from": "46e1c789"
+  },
   "galaxy.file.cloud_warning": {
     "text": "Ten zapis leży w Chmurze Steam; Steam może go nadpisać swoją kopią z chmury.",
     "from": "6c98890e"
@@ -175,6 +191,10 @@
     "text": "Co dalej",
     "from": "1ff57a29"
   },
+  "galaxy.prepare.count_failed": {
+    "text": "Nie udało się policzyć zmian: {message}",
+    "from": "f8429c36"
+  },
   "galaxy.prepare.changes_one_step": {
     "text": "{changes} {step}",
     "from": "980928eb"
@@ -203,13 +223,45 @@
     "text": "Miejsca startowe: {n}",
     "from": "5e529cf4"
   },
+  "galaxy.settings.aggressiveness": {
+    "text": "Agresywność SI",
+    "from": "99e03a0d"
+  },
+  "galaxy.settings.ai_modifiers": {
+    "text": "Modyfikatory SI",
+    "from": "5506cf9e"
+  },
+  "galaxy.settings.command_limit": {
+    "text": "Limit dowodzenia",
+    "from": "20580131"
+  },
+  "galaxy.settings.costs": {
+    "text": "Koszty i limity",
+    "from": "8e63dbd2"
+  },
+  "galaxy.settings.count_below_zero": {
+    "text": "Ta liczba nie może być mniejsza od zera.",
+    "from": "7146addd"
+  },
   "galaxy.settings.crisis": {
     "text": "Kryzys",
     "from": "f838757f"
   },
+  "galaxy.settings.crisis_strength": {
+    "text": "Siła kryzysu",
+    "from": "59815975"
+  },
   "galaxy.settings.cutholoid_scaling": {
     "text": "Skalowanie kutoloidów",
     "from": "208c9ce1"
+  },
+  "galaxy.settings.difficulty": {
+    "text": "Poziom trudności",
+    "from": "be44133e"
+  },
+  "galaxy.settings.difficulty_adjusted_ai_modifiers": {
+    "text": "Modyfikatory SI dostosowane do poziomu trudności",
+    "from": "e458d760"
   },
   "galaxy.settings.end_game_year": {
     "text": "Rok końcowej fazy gry",
@@ -219,6 +271,18 @@
     "text": "Siła upadłych imperiów",
     "from": "2dee25fd"
   },
+  "galaxy.settings.fleet_upkeep": {
+    "text": "Koszty logistyczne utrzymania floty",
+    "from": "0a13413c"
+  },
+  "galaxy.settings.growth_scale": {
+    "text": "Skalowanie wymaganego przyrostu",
+    "from": "1c37b703"
+  },
+  "galaxy.settings.ideology_reach": {
+    "text": "Skalowanie zasięgu ideologii",
+    "from": "bf688eec"
+  },
   "galaxy.settings.kaleidoscope_title": {
     "text": "Pierwszego dnia wylosowano Kalejdoskop. Rozpocznie się wraz ze środkową fazą gry.",
     "from": "0f1e6063"
@@ -227,33 +291,121 @@
     "text": "pojawi się",
     "from": "093f0241"
   },
+  "galaxy.settings.logistic_ceiling": {
+    "text": "Pułap rozwoju logistyki",
+    "from": "f243f1df"
+  },
   "galaxy.settings.mid_game_year": {
     "text": "Rok środkowej fazy gry",
     "from": "651d700b"
   },
+  "galaxy.settings.naval_capacity": {
+    "text": "Limit marynarki wojennej",
+    "from": "efe7e65a"
+  },
+  "galaxy.settings.off": {
+    "text": "Wył.",
+    "from": "ca7981b4"
+  },
+  "galaxy.settings.on": {
+    "text": "Wł.",
+    "from": "13001175"
+  },
+  "galaxy.settings.planet_deficit": {
+    "text": "Koszty logistyczne planetarnego deficytu",
+    "from": "c31282dc"
+  },
+  "galaxy.settings.range": {
+    "text": "Ekran ustawień gry pozwala wybrać od {min} do {max}.",
+    "from": "1f246f8a"
+  },
+  "galaxy.settings.scaling": {
+    "text": "Skalowanie poziomu trudności",
+    "from": "19c2c1db"
+  },
   "galaxy.settings.storm_cap": {
-    "text": "Limit burz kosmicznych (wczesna · środkowa · późna)",
-    "from": "50e2f36c"
+    "text": "Limit (wczesna · środkowa · późna)",
+    "from": "8e3b7ff3"
+  },
+  "galaxy.settings.storm_cap_early": {
+    "text": "Limit burz kosmicznych we wczesnej fazie gry",
+    "from": "5d1a1549"
+  },
+  "galaxy.settings.storm_cap_late": {
+    "text": "Limit burz kosmicznych w końcowej fazie gry",
+    "from": "02f0d021"
+  },
+  "galaxy.settings.storm_cap_mid": {
+    "text": "Limit burz kosmicznych w środkowej fazie gry",
+    "from": "08da2e77"
   },
   "galaxy.settings.storm_chance": {
-    "text": "Szansa na burzę kosmiczną (wczesna · środkowa · późna)",
-    "from": "05b95972"
+    "text": "Szansa (wczesna · środkowa · późna)",
+    "from": "0e1c8737"
+  },
+  "galaxy.settings.storm_chance_early": {
+    "text": "Szansa na burzę kosmiczną we wczesnej fazie gry",
+    "from": "37084c8d"
+  },
+  "galaxy.settings.storm_chance_late": {
+    "text": "Szansa na burzę kosmiczną w końcowej fazie gry",
+    "from": "35a7e080"
+  },
+  "galaxy.settings.storm_chance_mid": {
+    "text": "Szansa na burzę kosmiczną w środkowej fazie gry",
+    "from": "be101566"
   },
   "galaxy.settings.storm_cooldown": {
-    "text": "Czas odnowienia burz kosmicznych",
-    "from": "51b11b42"
+    "text": "Czas odnowienia",
+    "from": "0924a671"
   },
   "galaxy.settings.storm_devastation": {
-    "text": "Zniszczenia burz kosmicznych",
-    "from": "72a66cc3"
+    "text": "Zniszczenia",
+    "from": "e1a21b9f"
+  },
+  "galaxy.settings.storms": {
+    "text": "Burze kosmiczne",
+    "from": "c29ecd96"
+  },
+  "galaxy.settings.technology": {
+    "text": "Koszt technologii",
+    "from": "f33be562"
+  },
+  "galaxy.settings.technology_difficulty_scale": {
+    "text": "Koszt technologii dostosowany do poziomu trudności",
+    "from": "40a729b8"
+  },
+  "galaxy.settings.too_large": {
+    "text": "Ta liczba jest za duża dla zapisu gry.",
+    "from": "130b6c3c"
+  },
+  "galaxy.settings.traditions": {
+    "text": "Koszt tradycji",
+    "from": "1ab3a044"
+  },
+  "galaxy.settings.victory_off": {
+    "text": "Zwycięstwo czasowe jest wyłączone.",
+    "from": "2a500fe9"
+  },
+  "galaxy.settings.victory_range": {
+    "text": "Ekran ustawień gry pozwala wybrać od {min} do {max}. {max} wyłącza zwycięstwo czasowe.",
+    "from": "01dd675b"
   },
   "galaxy.settings.victory_year": {
     "text": "Rok zwycięstwa",
     "from": "25c8fc31"
   },
+  "galaxy.settings.victory_year_reached": {
+    "text": "W twoim zapisie ten rok już nadszedł, więc gra może się skończyć, gdy zagrasz dalej. Aby grać dalej, wybierz „Kontynuuj” na ekranie końcowym.",
+    "from": "3393608c"
+  },
   "galaxy.settings.voidworm_scaling": {
     "text": "Skalowanie czerwi próżniowych",
     "from": "b90ba791"
+  },
+  "galaxy.settings.year_too_early": {
+    "text": "Rok nie może być wcześniejszy niż {min}.",
+    "from": "3308e712"
   },
   "galaxy.setup.clear_key_title": {
     "text": "Wyczyść pole, aby usunąć klucz",
@@ -358,6 +510,10 @@
   "galaxy.setup.update_counts_title": {
     "text": "Ustawia liczby według miejsc startowych i stref upadłych imperiów na mapie.",
     "from": "78b9dd2a"
+  },
+  "galaxy.shapes.reading": {
+    "text": "Wczytywanie kształtów galaktyki…",
+    "from": "216383f3"
   },
   "galaxy.shapes.label": {
     "text": "Obsługiwane kształty",

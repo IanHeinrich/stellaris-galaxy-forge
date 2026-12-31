@@ -259,6 +259,26 @@
     "text": "Pincel de flags",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "Territorio",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system} ya es de {empire}.",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system} ya está sin dueño.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "{system} tiene una colonia, así que no puede quedar sin dueño.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Para el mod Paint a Galaxy",
     "from": "239af89b"
@@ -296,16 +316,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "Este escenario está escrito para el mod Paint a Galaxy. El mod Paint a Galaxy no está habilitado en tu lote de juego, así que este mapa fallará en el juego hasta que lo habilites.",
-    "from": "563072ad"
+    "text": "Este escenario está escrito para el mod Paint a Galaxy y falla en el juego sin él.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Vas a abrir este escenario para el mod Paint a Galaxy. El mod Paint a Galaxy no está habilitado en tu lote de juego, así que este mapa fallará en el juego hasta que lo habilites.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "Este escenario no está escrito para el mod Paint a Galaxy. Con la casilla marcada, lo editas para el mod.",
-    "from": "86ba5700"
+    "text": "Vas a abrir este escenario para el mod Paint a Galaxy. Sin el mod, falla en el juego.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "No volver a avisarme",

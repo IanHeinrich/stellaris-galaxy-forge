@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Добавить…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Добавить в эту систему",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Добавить планету…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Добавить спутник…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Добавить пояс…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Виды поясов",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Добавить мегасооружение…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Добавить объект окружения…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Планета или спутник…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Пояс",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Мегасооружение…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Объект окружения…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Модификатор…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Расположение",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "Скриптовые флаги",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "Фильтр по названию или владельцу",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "one": "{n} корабль · {power}",
@@ -335,6 +391,10 @@
   "system.head.day_one_title": {
     "text": "Событие передает эту систему государству в первый день игры.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "Нельзя переименовать систему, которая уже была в сохранении.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Название системы",
@@ -497,10 +557,6 @@
     "text": "спутник",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Планеты · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "кольцо",
     "from": "16b97458"
@@ -568,10 +624,6 @@
   "system.lanes.wayline_title": {
     "text": "Звено сети маршрутных линий",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "на вкладке «Гиперкоридоры»",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Добавить недостающие аванпосты",
@@ -692,6 +744,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "пригодна для жизни, не занята",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "Планеты этой системы определяет инициализатор.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "спутник",
@@ -855,30 +911,6 @@
     "text": "цель события",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "события",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "инициализатор",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on_action",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "эффект сценария",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "скриптовые эффекты",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "создаваемые инициализаторы",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Скрипты · {count}",
     "from": "9ed55120"
@@ -1027,6 +1059,35 @@
   "system.station.wayline_network": {
     "text": "Сеть маршрутных линий {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Изучение и открытие",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Изучить",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Отменить изучение",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Открыть",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "Этой системой владеет {empire}, поэтому игра считает, что это государство изучило здесь все тела.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "Из этих систем государству принадлежит {n} ({empire}), и игра считает, что оно изучило там все тела.",
+      "few": "Из этих систем государству принадлежат {n} ({empire}), и игра считает, что оно изучило там все тела.",
+      "many": "Из этих систем государству принадлежат {n} ({empire}), и игра считает, что оно изучило там все тела.",
+      "other": "Из этих систем государству принадлежат {n} ({empire}), и игра считает, что оно изучило там все тела."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "Не удалось прочитать содержимое: {error}",

@@ -143,8 +143,8 @@
     "from": "7050ff68"
   },
   "edits.cloud.save_anyway": {
-    "text": "Diese Datei liegt im Cloud-Ordner von Steam. Steam kann sie mit der Cloud-Kopie überschreiben. Beende Steam oder deaktiviere die Steam Cloud für Stellaris, bevor du spielst. Trotzdem speichern?",
-    "from": "64bd4156"
+    "text": "Steam kann diese Datei mit der Cloud-Kopie überschreiben. Beende Steam oder deaktiviere die Steam Cloud für Stellaris, bevor du die Datei spielst.",
+    "from": "013cfb65"
   },
   "edits.add_system.needs_game_data": {
     "text": "Lade die Spieldaten, um ein System hinzuzufügen.",
@@ -174,9 +174,9 @@
     "text": "Zu weit außerhalb der Galaxie: Systeme lassen sich bis {reach} vom Zentrum platzieren",
     "from": "56ba5f54"
   },
-  "edits.add_system.too_close": {
-    "text": "Zu nah an {name}: {away} Abstand, das Spiel verlangt {needed}",
-    "from": "333b6209"
+  "edits.add_system.same_point": {
+    "text": "{name} ist schon an diesem Punkt",
+    "from": "e50530aa"
   },
   "edits.add_system.delete_added": {
     "text": "{systems} löschen",
@@ -264,6 +264,10 @@
     "text": "Besonderes",
     "from": "b5286edc"
   },
+  "edits.pick_card.notable_more": {
+    "text": "{names} und {n} weitere",
+    "from": "c9878992"
+  },
   "edits.pick_card.modifiers": {
     "text": "Modifikatoren",
     "from": "072da57f"
@@ -279,6 +283,10 @@
   "edits.pick_card.dlc": {
     "text": "DLC",
     "from": "d3387a15"
+  },
+  "edits.pick_card.already_here": {
+    "text": "Schon in dieser Galaxie ({here}). Du kannst es trotzdem platzieren.",
+    "from": "096a04de"
   },
   "edits.pick_card.unique_already": {
     "text": {
@@ -302,8 +310,12 @@
     "from": "cacbe863"
   },
   "edits.pick_card.story_kept": {
-    "text": "{name} ist schon in dieser Galaxie, deshalb bleibt die Ereigniskette beim vorhandenen System.",
-    "from": "83cbb999"
+    "text": "{name} hat diese Ereigniskette schon, deshalb bleibt sie dort.",
+    "from": "7d67e8e8"
+  },
+  "edits.pick_card.story_kept_somewhere": {
+    "text": "Diese Galaxie hat diese Ereigniskette schon, deshalb bleibt sie, wo sie ist.",
+    "from": "3fde04d6"
   },
   "edits.pick_card.missing_dlc": {
     "text": "Diesem Spielstand fehlt {dlc}, deshalb laufen die Ereignisse nicht.",
@@ -433,21 +445,108 @@
     "text": "Zuletzt",
     "from": "690dbe9d"
   },
+  "edits.add_groups.common": {
+    "text": "Gewöhnliche Sterne",
+    "from": "d9f92d41"
+  },
+  "edits.add_groups.stars": {
+    "text": "Alle Sterne",
+    "from": "991677ea"
+  },
+  "edits.add_groups.one_star": {
+    "text": "Ein Stern",
+    "from": "468ec455"
+  },
+  "edits.add_groups.two_stars": {
+    "text": "Zwei Sterne",
+    "from": "a1b03ddd"
+  },
+  "edits.add_groups.three_stars": {
+    "text": "Drei Sterne",
+    "from": "9f0c275b"
+  },
+  "edits.add_groups.four_stars": {
+    "text": "Vier Sterne",
+    "from": "47370cb1"
+  },
+  "edits.add_groups.exotic": {
+    "text": "Schwarze Löcher und Exoten",
+    "from": "d27abfa4"
+  },
+  "edits.add_groups.special": {
+    "text": "Spezialsysteme",
+    "from": "e50d755a"
+  },
+  "edits.add_groups.saved": {
+    "text": "Meine Systeme",
+    "from": "89cf2765"
+  },
+  "edits.saved_system.needs_mods": {
+    "text": {
+      "one": "{mods}, die nicht geladen ist.",
+      "other": "{mods}, die nicht geladen sind."
+    },
+    "from": "70204c19"
+  },
+  "edits.saved_system.needs_more": {
+    "text": "Vielleicht ist noch eine andere Mod oder eine andere Version des Spiels nötig.",
+    "from": "0ef5c695"
+  },
+  "edits.saved_system.needs_unknown": {
+    "text": "Eine Mod, die nicht geladen ist, oder eine andere Version des Spiels.",
+    "from": "f7e3fbb0"
+  },
+  "edits.saved_system.effect.star_class": {
+    "text": "Die Galaxiekarte wird den Stern als Braunen Zwerg zeigen.",
+    "from": "80f338ac"
+  },
+  "edits.saved_system.effect.planet_class": {
+    "text": "Einige Planeten oder Sterne werden im Spiel nicht sichtbar sein.",
+    "from": "04f2eb78"
+  },
+  "edits.saved_system.effect.deposit": {
+    "text": "Einige Vorkommen werden fehlen.",
+    "from": "eef6b122"
+  },
+  "edits.saved_system.effect.modifier": {
+    "text": "Einige Modifikatoren werden fehlen.",
+    "from": "126195e2"
+  },
+  "edits.saved_system.effect.planet_feature": {
+    "text": "Einige Planetenmerkmale werden fehlen.",
+    "from": "e997f269"
+  },
+  "edits.saved_system.effect.asteroid_belt": {
+    "text": "Einige Asteroidengürtel werden felsig aussehen.",
+    "from": "4bd368dd"
+  },
+  "edits.saved_system.effect.anomaly": {
+    "text": "Einige Anomalien werden fehlen.",
+    "from": "d088da7d"
+  },
+  "edits.saved_system.effect.dig_site": {
+    "text": "Einige archäologische Stätten werden fehlen.",
+    "from": "faa79c37"
+  },
+  "edits.saved_system.effect.megastructure": {
+    "text": "Einige Megastrukturen werden fehlen.",
+    "from": "887b10a5"
+  },
   "edits.special_picks.clusters": {
     "text": "Systemgruppen",
     "from": "92d5e4c5"
   },
   "edits.special_picks.unique": {
-    "text": "Einzigartige Systeme",
-    "from": "1404091e"
+    "text": "Einzigartig",
+    "from": "3a727530"
+  },
+  "edits.special_picks.ruined": {
+    "text": "Zerstörte Megastrukturen",
+    "from": "885893c6"
   },
   "edits.special_picks.other": {
-    "text": "Andere Spezialsysteme",
-    "from": "ab3e10fe"
-  },
-  "edits.special_picks.rolling": {
-    "text": "Plätze der Systemgruppe werden ausgewürfelt…",
-    "from": "27495a8a"
+    "text": "Andere",
+    "from": "f97e9da0"
   },
   "edits.special_picks.member_refused": {
     "text": "{name}: {why}",
@@ -537,13 +636,6 @@
     "text": "Basisspiel",
     "from": "3c7facba"
   },
-  "edits.flag_picker.shown_line": {
-    "text": {
-      "one": "{shown} von {n} Flag angezeigt. Suche nach den übrigen.",
-      "other": "{shown} von {n} Flags angezeigt. Suche nach den übrigen."
-    },
-    "from": "257aefe5"
-  },
   "edits.flag_picker.checking": {
     "text": "Name wird geprüft…",
     "from": "9bd5c465"
@@ -571,6 +663,10 @@
   "edits.flag_picker.paint_title": {
     "text": "{name} malen",
     "from": "bd5300f6"
+  },
+  "edits.flag_card.unread": {
+    "text": "Was dieses Flag bewirkt, konnte nicht gelesen werden: {message}",
+    "from": "a8faa01f"
   },
   "edits.flag_card.timed": {
     "text": "befristet, {days}",
@@ -630,6 +726,18 @@
   "edits.flag_card.set_by": {
     "text": "Gesetzt von",
     "from": "bd6cc9a4"
+  },
+  "edits.flag_card.on": {
+    "text": "Träger",
+    "from": "13001175"
+  },
+  "edits.flag_card.on_none": {
+    "text": "kein System in dieser Galaxie",
+    "from": "8f3f107a"
+  },
+  "edits.flag_card.from": {
+    "text": "Aus",
+    "from": "21819769"
   },
   "edits.flag_card.effect_line": {
     "text": "{what}: {names}",
@@ -854,6 +962,134 @@
   "edits.add_body.needs_game_data": {
     "text": "Lade die Spieldaten, um einen Planeten oder Mond hinzuzufügen.",
     "from": "588536ba"
+  },
+  "edits.add_body.choose_planet": {
+    "text": "Planet wählen…",
+    "from": "0b645fc6"
+  },
+  "edits.add_body.choose_moon": {
+    "text": "Mond wählen…",
+    "from": "1ace931e"
+  },
+  "edits.add_body.planet_title": {
+    "text": "Planet hinzufügen",
+    "from": "560339db"
+  },
+  "edits.add_body.moon_title": {
+    "text": "Mond hinzufügen",
+    "from": "b346dabb"
+  },
+  "edits.add_body.search": {
+    "text": "Planetenklassen suchen",
+    "from": "e1f41e6d"
+  },
+  "edits.add_body.groups": {
+    "text": "Gruppen von Planetenklassen",
+    "from": "ee01582a"
+  },
+  "edits.add_body.list": {
+    "text": "Planetenklassen",
+    "from": "19c7351c"
+  },
+  "edits.add_body.nothing_found": {
+    "text": "Nichts gefunden.",
+    "from": "eb1fa112"
+  },
+  "edits.add_body.habitable": {
+    "text": "Bewohnbar",
+    "from": "384fdc25"
+  },
+  "edits.add_body.special": {
+    "text": "Besondere Welten",
+    "from": "4a906a52"
+  },
+  "edits.add_body.uninhabitable": {
+    "text": "Unbewohnbar",
+    "from": "fedb7eab"
+  },
+  "edits.add_body.asteroids": {
+    "text": "Asteroiden",
+    "from": "f53d15b5"
+  },
+  "edits.add_body.is_habitable": {
+    "text": "Bewohnbar",
+    "from": "384fdc25"
+  },
+  "edits.add_body.not_habitable": {
+    "text": "Unbewohnbar",
+    "from": "4e945f9c"
+  },
+  "edits.add_body.one_size": {
+    "text": "Größe {size}",
+    "from": "84cb2825"
+  },
+  "edits.add_body.sizes": {
+    "text": "Größe {min} bis {max}",
+    "from": "d2accfce"
+  },
+  "edits.add_body.choose_size": {
+    "text": "Wählen",
+    "from": "c7f93783"
+  },
+  "edits.add_body.moon_block": {
+    "text": "Mond",
+    "from": "5fc16525"
+  },
+  "edits.add_body.size_in_game": {
+    "text": "Im Spiel: {size}",
+    "from": "c5d87ecb"
+  },
+  "edits.add_body.sizes_in_game": {
+    "text": "Im Spiel: {min} bis {max}",
+    "from": "760ddda0"
+  },
+  "edits.add_body.as_the_game_picks": {
+    "text": "Wie das Spiel es wählen würde",
+    "from": "023c74ee"
+  },
+  "edits.add_body.picture": {
+    "text": "So sieht {name} aus",
+    "from": "bf7eac3f"
+  },
+  "edits.add_body.where": {
+    "text": "Position im System",
+    "from": "86889241"
+  },
+  "edits.add_body.around": {
+    "text": "Umkreist",
+    "from": "6e3f3f5a"
+  },
+  "edits.add_body.random_model": {
+    "text": "Zufälliges Modell",
+    "from": "9ebfed60"
+  },
+  "edits.add_body.choose_look": {
+    "text": "Aussehen wählen…",
+    "from": "1a5b0875"
+  },
+  "edits.add_body.look_title": {
+    "text": "Aussehen wählen",
+    "from": "b0197fc0"
+  },
+  "edits.add_body.look_back": {
+    "text": "Zurück",
+    "from": "76900f1b"
+  },
+  "edits.add_body.confirm_look": {
+    "text": "Aussehen übernehmen",
+    "from": "8fa3b979"
+  },
+  "edits.add_body.orbit_note": {
+    "text": "Orbit {radius} um {name}",
+    "from": "3e3b284f"
+  },
+  "edits.add_body.place_later": {
+    "text": "Platziere den Himmelskörper und klicke dann in der Systemansicht dorthin, wo er hin soll.",
+    "from": "281e38ff"
+  },
+  "edits.add_body.moon_note": {
+    "text": "Mond von {name}",
+    "from": "306c06c8"
   },
   "edits.fe_zone.direction_e": {
     "text": "Osten",
@@ -1232,9 +1468,13 @@
     "text": "Der Spielstand braucht diese Mod, um die Farben anzuzeigen.",
     "from": "9e09f41d"
   },
-  "edits.flags.from_mods": {
-    "text": "Aus Mods",
-    "from": "4d476d56"
+  "edits.flags.category": {
+    "text": "{name} ({count})",
+    "from": "3ca9f686"
+  },
+  "edits.flags.category_from_mod": {
+    "text": "{name} ({count}), aus {mod}",
+    "from": "d4d6624c"
   },
   "edits.issues.duplicate_name": {
     "text": "Eine andere Datei der Mod führt denselben Namen „{name}“ auf: {file}. Das Spiel zeigt pro Name eine Größe.",
@@ -1482,6 +1722,14 @@
     "text": "Die Station von {planet} geht an {country} über",
     "from": "43c2adc1"
   },
+  "edits.planet_move.warning_megastructure": {
+    "text": "Die Megastruktur von {planet} geht in den Besitz von {country} über",
+    "from": "9f5ce738"
+  },
+  "edits.planet_move.warning_unowned": {
+    "text": "Die Megastruktur von {planet} verliert ihren Besitzer",
+    "from": "e6c30a68"
+  },
   "edits.planet_move.moons_along": {
     "text": {
       "one": "{n} Mond wird mitgenommen",
@@ -1579,15 +1827,15 @@
   },
   "edits.precursors.hint_dig_site": {
     "text": "Die Ereigniskette von {name} beginnt an einer archäologischen Stätte. Wähle den Planeten, auf dem sie liegt; der nächste zu deiner Hauptwelt steht zuerst.",
-    "from": "db08e924"
+    "from": "1cfb8d75"
   },
   "edits.precursors.hint_anomaly": {
     "text": "Die Ereigniskette von {name} beginnt mit einer Anomalie. Wähle den Planeten, auf dem sie liegt; der nächste zu deiner Hauptwelt steht zuerst.",
-    "from": "db40c54d"
+    "from": "8a665513"
   },
   "edits.precursors.hint_marks": {
     "text": "Die Ereigniskette von {name} beginnt auf einem Planeten. Wähle den Planeten; der nächste zu deiner Hauptwelt steht zuerst.",
-    "from": "e3b6eb63"
+    "from": "acca81a7"
   },
   "edits.precursors.reading_planets": {
     "text": "Planeten werden gelesen",
@@ -1603,15 +1851,15 @@
   },
   "edits.precursors.no_planet_takes_it": {
     "text": "Kein Planet in den Systemen von {name} kommt dafür infrage",
-    "from": "2b5f82e2"
+    "from": "e2217898"
   },
   "edits.precursors.every_planet_has_anomaly": {
     "text": "Jeder Planet in den Systemen von {name} hat bereits eine Anomalie",
-    "from": "dcd5ebce"
+    "from": "212d5c66"
   },
   "edits.precursors.every_planet_has_dig_site": {
     "text": "Jeder Planet in den Systemen von {name} hat bereits eine archäologische Stätte",
-    "from": "0ac32bab"
+    "from": "aeec39a0"
   },
   "edits.precursors.choose_planet_first": {
     "text": "Wähle zuerst einen Planeten",
@@ -1809,18 +2057,6 @@
     "text": "Zufälliger Vierfachstern",
     "from": "93ffa798"
   },
-  "edits.multi_star.game_pairs": {
-    "text": "Paare des Spiels",
-    "from": "5bdc552f"
-  },
-  "edits.multi_star.game_trios": {
-    "text": "Dreiergruppen des Spiels",
-    "from": "bdf45c68"
-  },
-  "edits.multi_star.game_quartets": {
-    "text": "Vierergruppen des Spiels",
-    "from": "a9e72c93"
-  },
   "edits.multi_star.share_under": {
     "text": "unter 1 von 10",
     "from": "eb537670"
@@ -1882,6 +2118,70 @@
     "text": "Andere",
     "from": "f97e9da0"
   },
+  "edits.multi_star.arrangement_name.star_and_pair": {
+    "text": "Stern und fernes Paar",
+    "from": "5a91de9b"
+  },
+  "edits.multi_star.arrangement_name.pair_and_star": {
+    "text": "Paar und ferner Stern",
+    "from": "f3994de5"
+  },
+  "edits.multi_star.arrangement_name.close_four": {
+    "text": "Enge Vierergruppe",
+    "from": "7678a9d8"
+  },
+  "edits.multi_star.arrangement_name.trio_and_star": {
+    "text": "Dreiergruppe und ferner Stern",
+    "from": "2831db9b"
+  },
+  "edits.multi_star.arrangement_name.star_and_trio": {
+    "text": "Stern und ferne Dreiergruppe",
+    "from": "ce7ac77e"
+  },
+  "edits.multi_star.arrangement_name.two_pairs": {
+    "text": "Zwei Paare, weit auseinander",
+    "from": "83f80527"
+  },
+  "edits.multi_star.arrangement_name.pair_and_two_stars": {
+    "text": "Paar und zwei ferne Sterne",
+    "from": "944b5ffe"
+  },
+  "edits.multi_star.arrangement_name.star_pair_and_star": {
+    "text": "Stern, fernes Paar und ferner Stern",
+    "from": "00bbd083"
+  },
+  "edits.multi_star.arrangement_name.three_companions": {
+    "text": "Drei ferne Begleiter",
+    "from": "0c612e87"
+  },
+  "edits.multi_star.arrangement_name.trio_and_pair": {
+    "text": "Dreiergruppe und fernes Paar",
+    "from": "acc0eafe"
+  },
+  "edits.multi_star.arrangement_name.pair_and_trio": {
+    "text": "Paar und ferne Dreiergruppe",
+    "from": "4e1daf02"
+  },
+  "edits.multi_star.arrangement_name.two_pairs_and_star": {
+    "text": "Zwei Paare und ferner Stern",
+    "from": "14d586aa"
+  },
+  "edits.multi_star.arrangement_name.two_trios": {
+    "text": "Zwei Dreiergruppen, weit auseinander",
+    "from": "7a8f9350"
+  },
+  "edits.multi_star.arrangement_name.three_pairs": {
+    "text": "Drei Paare, weit auseinander",
+    "from": "8898f9a3"
+  },
+  "edits.multi_star.arrangement_name.other": {
+    "text": "{middle} in der Mitte, {far} weit außen",
+    "from": "7f4b4267"
+  },
+  "edits.multi_star.arrangement_name.again": {
+    "text": "{name} ({n})",
+    "from": "91fcdc92"
+  },
   "edits.multi_star.shape_name_later.close_pair": {
     "text": "enges Paar",
     "from": "177e5958"
@@ -1918,13 +2218,53 @@
     "text": "Andere",
     "from": "f97e9da0"
   },
-  "edits.initializers.new_system": {
-    "text": "Neues System",
-    "from": "170a73a5"
+  "edits.initializers.kind_empire": {
+    "text": "Reichsstarts",
+    "from": "2ba82f2f"
   },
-  "edits.initializers.new_system_last": {
-    "text": "Neues System, zuletzt verwendet",
-    "from": "77c8f08c"
+  "edits.initializers.kind_origin": {
+    "text": "Ursprünge",
+    "from": "02dedc3e"
+  },
+  "edits.initializers.kind_fallen": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "edits.initializers.kind_marauder": {
+    "text": "Marodeure",
+    "from": "80040d34"
+  },
+  "edits.initializers.kind_guardian": {
+    "text": "Wächter und Krisen",
+    "from": "e67b57f0"
+  },
+  "edits.initializers.from_mods": {
+    "text": "Aus Mods",
+    "from": "4d476d56"
+  },
+  "edits.initializers.other_systems": {
+    "text": "Andere Systeme",
+    "from": "fadd5ef5"
+  },
+  "edits.initializers.file_empire": {
+    "text": "Nahe Reichsstarts",
+    "from": "5d047608"
+  },
+  "edits.initializers.file_megacorp": {
+    "text": "MegaCorp",
+    "from": "b61ed41e"
+  },
+  "edits.initializers.file_misc": {
+    "text": "Normale Systeme",
+    "from": "d81acb4d"
+  },
+  "edits.initializers.file_pre_ftl": {
+    "text": "Systeme ohne ÜL",
+    "from": "c79e2188"
+  },
+  "edits.initializers.file_premade": {
+    "text": "Nahe vorgefertigten Reichen",
+    "from": "c99da563"
   },
   "edits.initializers.group_empire": {
     "text": "Reichsstart",

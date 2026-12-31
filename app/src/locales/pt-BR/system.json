@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Adicionar…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Adicionar a este sistema",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Adicionar planeta…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Adicionar lua…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Adicionar cinturão…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Tipos de cinturão",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Adicionar megaestrutura…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Adicionar objeto ambiente…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Planeta ou lua…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Cinturão",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Megaestrutura…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Objeto ambiente…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Modificador…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Disposição",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "Flags",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "Filtrar por nome ou proprietário",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "one": "{n} nave · {power}",
@@ -334,6 +390,10 @@
   "system.head.day_one_title": {
     "text": "Um evento dá este sistema ao império no primeiro dia do jogo.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "Você não pode renomear um sistema que já estava no jogo salvo.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Nome do sistema",
@@ -495,10 +555,6 @@
     "text": "lua",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Planetas · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "anel",
     "from": "16b97458"
@@ -566,10 +622,6 @@
   "system.lanes.wayline_title": {
     "text": "Um trecho de uma rede de linhas de rota",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "na aba Hiperestradas",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Adicionar os entrepostos que faltam",
@@ -690,6 +742,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "habitável, não reivindicado",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "O inicializador decide os planetas deste sistema.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "lua",
@@ -851,30 +907,6 @@
     "text": "alvo de evento",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "eventos",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "inicializador",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on actions",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "efeito de cenário",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "efeitos por script",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "inicializadores gerados",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Scripts · {count}",
     "from": "9ed55120"
@@ -1022,6 +1054,34 @@
   "system.station.wayline_network": {
     "text": "Rede de linhas de rota {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Inspecionar e revelar",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Inspecionar",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Desfazer inspeção",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Revelar",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "Este sistema pertence a {empire}, então o jogo conta todos os corpos daqui como inspecionados por esse império.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "{n} destes sistemas pertence a {empire}, e o jogo conta todos os corpos dele como inspecionados por esse império.",
+      "many": "{n} destes sistemas pertencem a {empire}, e o jogo conta todos os corpos deles como inspecionados por esse império.",
+      "other": "{n} destes sistemas pertencem a {empire}, e o jogo conta todos os corpos deles como inspecionados por esse império."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "Não foi possível ler o conteúdo: {error}",

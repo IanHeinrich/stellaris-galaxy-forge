@@ -37,19 +37,303 @@
   },
   "validation.coordinate_transform": {
     "text": "시나리오에 coordinate_transform이 있음, 위치는 변환하지 않은 상태로 표시",
-    "from": "e1dba90d"
+    "from": "56dcca0c"
+  },
+  "validation.damaged.agreement": {
+    "text": "종속국 협정 #{id}",
+    "from": "6caf0b23"
+  },
+  "validation.damaged.ambient_object": {
+    "text": "우주 물체 #{id}",
+    "from": "1b96f7c6"
+  },
+  "validation.damaged.army": {
+    "text": "지상군 #{id}",
+    "from": "d599e631"
+  },
+  "validation.damaged.asset": {
+    "text": "첩보 자산 #{id}",
+    "from": "908da117"
+  },
+  "validation.damaged.building": {
+    "text": "건물 #{id}",
+    "from": "e4fb4753"
+  },
+  "validation.damaged.bypass": {
+    "text": "웜홀 또는 게이트웨이 #{id}",
+    "from": "68985438"
+  },
+  "validation.damaged.colony": {
+    "text": "식민지 #{id}",
+    "from": "c13f131c"
+  },
+  "validation.damaged.council_position": {
+    "text": "평의회 의석 #{id}",
+    "from": "2027348e"
+  },
+  "validation.damaged.debris": {
+    "text": "잔해 #{id}",
+    "from": "99a4b05e"
+  },
+  "validation.damaged.deposit": {
+    "text": "매장지 #{id}",
+    "from": "6439c5b2"
+  },
+  "validation.damaged.design": {
+    "text": "함선 설계 #{id}",
+    "from": "307dab5c"
+  },
+  "validation.damaged.district": {
+    "text": "행성 지구 #{id}",
+    "from": "313a948b"
+  },
+  "validation.damaged.empire": {
+    "text": "제국 #{id}",
+    "from": "b80e7afb"
+  },
+  "validation.damaged.exhibit": {
+    "text": "전시물 #{id}",
+    "from": "edfa331f"
+  },
+  "validation.damaged.federation": {
+    "text": "연방 #{id}",
+    "from": "ed5c630e"
+  },
+  "validation.damaged.first_contact": {
+    "text": "첫 조우 #{id}",
+    "from": "bfb98a73"
+  },
+  "validation.damaged.fleet": {
+    "text": "함대 #{id}",
+    "from": "407d8d15"
+  },
+  "validation.damaged.fleet_template": {
+    "text": "함대 견본 #{id}",
+    "from": "cce31c72"
+  },
+  "validation.damaged.focus": {
+    "text": "제국 중점 #{id}",
+    "from": "34c98215"
+  },
+  "validation.damaged.ideology": {
+    "text": "이념 #{id}",
+    "from": "a3d8df2c"
+  },
+  "validation.damaged.leader": {
+    "text": "지도자 #{id}",
+    "from": "5a9749f1"
+  },
+  "validation.damaged.megastructure": {
+    "text": "거대 구조물 #{id}",
+    "from": "e6f2f945"
+  },
+  "validation.damaged.missile": {
+    "text": "미사일 #{id}",
+    "from": "d544b777"
+  },
+  "validation.damaged.mission": {
+    "text": "임무 #{id}",
+    "from": "d454c9e1"
+  },
+  "validation.damaged.nebula": {
+    "text": "저장 게임의 {n}번째 성운",
+    "from": "e8ccc6f4"
+  },
+  "validation.damaged.nebula_at": {
+    "text": "{x}, {y} 위치의 성운",
+    "from": "e8676047"
+  },
+  "validation.damaged.operation": {
+    "text": "첩보 작전 #{id}",
+    "from": "5ea1447e"
+  },
+  "validation.damaged.orbital_line": {
+    "text": "궤도선 #{id}",
+    "from": "4b11e5e8"
+  },
+  "validation.damaged.patron_relation": {
+    "text": "장막 후원자 관계 #{id}",
+    "from": "1d8ed232"
+  },
+  "validation.damaged.planet": {
+    "text": "행성 #{id}",
+    "from": "44642c38"
+  },
+  "validation.damaged.pop": {
+    "text": "팝 #{id}",
+    "from": "ef6a55f9"
+  },
+  "validation.damaged.pop_faction": {
+    "text": "세력 #{id}",
+    "from": "f7713084"
+  },
+  "validation.damaged.pop_group": {
+    "text": "팝 그룹 #{id}",
+    "from": "92ff67f1"
+  },
+  "validation.damaged.pop_job": {
+    "text": "직업 #{id}",
+    "from": "b015fbe8"
+  },
+  "validation.damaged.psionic_aura": {
+    "text": "사이오닉 오라 #{id}",
+    "from": "240d9b9c"
+  },
+  "validation.damaged.queue": {
+    "text": "건설 대기열 #{id}",
+    "from": "2854b1bb"
+  },
+  "validation.damaged.queue_item": {
+    "text": "건설 대기열 항목 #{id}",
+    "from": "324aecf0"
+  },
+  "validation.damaged.resolution": {
+    "text": "결의안 #{id}",
+    "from": "e4e20dc6"
+  },
+  "validation.damaged.rift": {
+    "text": "아스트랄 균열 #{id}",
+    "from": "127d0cda"
+  },
+  "validation.damaged.section.council_positions": {
+    "text": "평의회 의석 목록",
+    "from": "65d08c81"
+  },
+  "validation.damaged.section.flags": {
+    "text": "전역 플래그 목록",
+    "from": "5a1c52f8"
+  },
+  "validation.damaged.section.galaxy": {
+    "text": "은하 설정",
+    "from": "9bac0c5e"
+  },
+  "validation.damaged.section.galaxy_radius": {
+    "text": "은하 크기",
+    "from": "73fcb684"
+  },
+  "validation.damaged.section.other": {
+    "text": "저장 게임의 {section} 부분",
+    "from": "4e33c89a"
+  },
+  "validation.damaged.section.planets": {
+    "text": "행성 목록",
+    "from": "71133d8e"
+  },
+  "validation.damaged.section.player": {
+    "text": "플레이어 목록",
+    "from": "37dccc2f"
+  },
+  "validation.damaged.section.queues": {
+    "text": "건설 대기열 목록",
+    "from": "98c1dee7"
+  },
+  "validation.damaged.section.sectors": {
+    "text": "구역 목록",
+    "from": "2c1da94a"
+  },
+  "validation.damaged.section.starbases": {
+    "text": "항성 기지 목록",
+    "from": "531f4afb"
+  },
+  "validation.damaged.sector": {
+    "text": "구역 #{id}",
+    "from": "8f121704"
+  },
+  "validation.damaged.ship": {
+    "text": "함선 #{id}",
+    "from": "d3e5a6db"
+  },
+  "validation.damaged.site": {
+    "text": "고고학 현장 #{id}",
+    "from": "35025267"
+  },
+  "validation.damaged.situation": {
+    "text": "상황 #{id}",
+    "from": "af398e5a"
+  },
+  "validation.damaged.species": {
+    "text": "종족 #{id}",
+    "from": "8afba444"
+  },
+  "validation.damaged.spy_network": {
+    "text": "첩자망 #{id}",
+    "from": "2bbde4a4"
+  },
+  "validation.damaged.star": {
+    "text": "항성 #{id}",
+    "from": "43a45cb1"
+  },
+  "validation.damaged.starbase": {
+    "text": "항성 기지 #{id}",
+    "from": "728ee6b8"
+  },
+  "validation.damaged.storm": {
+    "text": "우주 폭풍 #{id}",
+    "from": "990e0c0a"
+  },
+  "validation.damaged.storm_field": {
+    "text": "폭풍 영향 #{id}",
+    "from": "832a723c"
+  },
+  "validation.damaged.strike_craft": {
+    "text": "공격기 #{id}",
+    "from": "cd0f6c7a"
+  },
+  "validation.damaged.system": {
+    "text": "성계 #{id}",
+    "from": "415d02a6"
+  },
+  "validation.damaged.trade_route": {
+    "text": "무역로 #{id}",
+    "from": "be43e4db"
+  },
+  "validation.damaged.truce": {
+    "text": "휴전 #{id}",
+    "from": "7bfaea2c"
+  },
+  "validation.damaged.war": {
+    "text": "전쟁 #{id}",
+    "from": "5d04ca95"
+  },
+  "validation.damaged.waystation_network": {
+    "text": "중계 항로망 #{id}",
+    "from": "0267e55c"
+  },
+  "validation.damaged.wormhole": {
+    "text": "웜홀 #{id}",
+    "from": "40a83cfa"
+  },
+  "validation.damaged.zone": {
+    "text": "지구 특성화 #{id}",
+    "from": "768afa9f"
+  },
+  "validation.damaged.zone_slot": {
+    "text": "지구 특성화 슬롯 #{id}",
+    "from": "0e88da83"
   },
   "validation.disconnected": {
     "text": {
       "other": "은하의 연결 그룹 {n}개(불러올 때 {baseline}개), 새로 분리됨: {systems}"
     },
-    "from": "13bbded4"
+    "from": "1964f2f1"
   },
   "validation.duplicate_system_effect": {
     "text": {
       "other": "{system}에 효과 블록 {n}개. 게임은 마지막 블록만 실행하므로 필요한 내용을 그곳으로 옮기십시오."
     },
     "from": "369ff15b"
+  },
+  "validation.entry_skipped.part": {
+    "text": "{entry}: 일부가 손상됨",
+    "from": "01e59169"
+  },
+  "validation.entry_skipped.position": {
+    "text": "{entry}: 위치가 손상됨",
+    "from": "d48d9efe"
+  },
+  "validation.entry_skipped.whole": {
+    "text": "{entry}: 손상됨",
+    "from": "388d29be"
   },
   "validation.export_dropped": {
     "text": {
@@ -115,23 +399,23 @@
   },
   "validation.home_initializer": {
     "text": "성계 {system}: {initializer}(을)를 사용하는 제국 자리이며, 일반 모성계 이니셜라이저를 사용하지 않음",
-    "from": "4f1035a1"
+    "from": "0283af71"
   },
   "validation.home_replaced_generic": {
     "text": "성계 {system}: {initializer}(을)를 사용하는 제국 자리이며, 내보내기에서 일반 시작 성계를 지정함",
-    "from": "8cdf0288"
+    "from": "e01de4f5"
   },
   "validation.home_replaced_plain": {
     "text": "성계 {system}: {initializer}(을)를 사용하는 제국 자리이며, 내보내기에서 일반 성계로 바꿈",
-    "from": "3c4a0c2f"
+    "from": "5fe2419d"
   },
   "validation.isolated": {
     "text": "성계 {system}: 초공간 항로 없음",
-    "from": "7b35473d"
+    "from": "81039aa6"
   },
   "validation.isolated_l_gate": {
     "text": "성계 {system}: 초공간 항로가 없으며, L-게이트가 열린 뒤 L-게이트로만 도달할 수 있음",
-    "from": "616b6791"
+    "from": "f5c83611"
   },
   "validation.l_cluster_system": {
     "text": "{system}: 게임이 L-성단을 배치하는 위치에 있습니다.",
@@ -139,19 +423,19 @@
   },
   "validation.lane_asymmetric": {
     "text": "성계 {system}에 {to} 방향 항로가 기록되어 있지만, {to}에는 {system} 방향 항로가 기록되어 있지 않음",
-    "from": "27bf8309"
+    "from": "3d428f4e"
   },
   "validation.lane_duplicate": {
     "text": "성계 {system}에 {to} 방향 항로가 두 번 이상 기록되어 있음",
-    "from": "6361b2ce"
+    "from": "671c811f"
   },
   "validation.lane_endpoint_missing": {
     "text": "성계 {system}에 {to} 방향 항로가 있지만, 그 성계가 존재하지 않음",
-    "from": "b3eaa0c4"
+    "from": "76ba69b7"
   },
   "validation.lane_self": {
     "text": "성계 {system}에 자기 자신으로 가는 항로가 있음",
-    "from": "ce79cd33"
+    "from": "72eaa24c"
   },
   "validation.marauder_base_orphan": {
     "text": "{base}: {clan} 씨족의 전초 기지이지만 옆에 씨족 본거지가 없습니다. 이곳에서는 아무것도 생성되지 않습니다.",
@@ -179,17 +463,21 @@
     "text": "{home}: 약탈자 씨족 {clan}의 본거지이지만 옆에 전초 기지가 하나뿐입니다. 씨족은 본거지와 초공간 항로로 연결된 전초 기지 둘로 이루어집니다.",
     "from": "cf7b4e2f"
   },
+  "validation.megastructure_away_from_planet": {
+    "text": "{megastructure}(은)는 {system}에 있지만, 이것이 건설된 {body}(은)는 {home}에 있습니다.",
+    "from": "6cc53184"
+  },
   "validation.nebula_outside": {
-    "text": "성계 {system}({name}): 성운 {nebula}에 속해 있지만 중심에서 {distance} 떨어져 있어 반경 {radius} 밖",
-    "from": "c2522fbb"
+    "text": "성계 {system}({name}): {nebula}에 속해 있지만 중심에서 {distance} 떨어져 있어 반경 {radius} 밖",
+    "from": "4ce67abd"
   },
   "validation.nebula_unlisted": {
-    "text": "성계 {system}({name}): 성운 {nebula}의 중심에서 {distance} 떨어져 있지만(반경 {radius}) 어떤 성운 목록에도 없음",
-    "from": "60f05666"
+    "text": "성계 {system}({name}): {nebula}의 중심에서 {distance} 떨어져 있지만(반경 {radius}) 어떤 성운 목록에도 없음",
+    "from": "30cd1e7a"
   },
   "validation.out_of_bounds": {
     "text": "성계 {system}: 중심에서 {distance} 떨어져 있어 허용 한계 {limit} 밖(은하 반경 {radius})",
-    "from": "b0a6cdbf"
+    "from": "356bfa19"
   },
   "validation.player_seat_duplicate": {
     "text": {
@@ -197,9 +485,73 @@
     },
     "from": "9bfe3f28"
   },
+  "validation.nebula_unread": {
+    "text": "{nebula}: 이 파일에 값이 없는 {text} 사용, 지도는 0으로 읽음",
+    "from": "f2b81c5b"
+  },
+  "validation.position_unread": {
+    "text": "{system}: 위치 {text}의 값이 이 파일에 없음, 지도는 0에 표시",
+    "from": "e3d34ba6"
+  },
   "validation.position_range": {
     "text": "성계 {system}의 위치가 범위였으며, 이동하면 한 점으로 고정됨",
-    "from": "ca6c41ef"
+    "from": "45148704"
+  },
+  "validation.references.colony_other": {
+    "text": "{colony}(은)는 {planet}에 있지만, 그 행성은 {other}(을)를 가리킵니다.",
+    "from": "e04b2d27"
+  },
+  "validation.references.colony_unnamed": {
+    "text": "{colony}(은)는 {planet}에 있지만, 그 행성은 식민지를 가리키지 않습니다. 게임에서 {colony}의 안정도가 무너지고 작동을 멈춥니다.",
+    "from": "0f1873ef"
+  },
+  "validation.references.counter": {
+    "text": "last_created_system의 값 {counter}(이)가 가장 높은 성계 ID {highest}보다 작습니다.",
+    "from": "507a6f23"
+  },
+  "validation.references.disagree": {
+    "text": "{holder}: {key}(은)는 {target}(을)를 가리키지만, 그쪽의 {back}(은)는 {other}(을)를 가리킵니다.",
+    "from": "14523114"
+  },
+  "validation.references.disagree_none": {
+    "text": "{holder}: {key}(은)는 {target}(을)를 가리키지만, 그쪽에는 {back}(이)가 없습니다.",
+    "from": "4c53442a"
+  },
+  "validation.references.duplicate_id": {
+    "text": "{table}에 ID {id}(이)가 두 번 이상 있습니다.",
+    "from": "a7f008df"
+  },
+  "validation.references.fleet_ships_gone": {
+    "text": "{fleet}에 남은 함선이 없습니다. 저장 게임에 없는 {ships}(을)를 가리킵니다.",
+    "from": "c8c4e70e"
+  },
+  "validation.references.listed_twice": {
+    "text": "{target}(이)가 여러 곳의 {list}에 기록되어 있습니다: {holders}.",
+    "from": "00d577cd"
+  },
+  "validation.references.missing": {
+    "text": "{holder}: {key}(은)는 저장 게임에 없는 {target}(을)를 가리킵니다.",
+    "from": "de67ab9a"
+  },
+  "validation.references.orphan": {
+    "text": "{table}의 어떤 항목도 {list}에 {target}(을)를 기록하지 않았습니다.",
+    "from": "84daf2f5"
+  },
+  "validation.references.shared_slot": {
+    "text": "{table}에 같은 슬롯을 쓰는 활성 ID가 있습니다: {ids}.",
+    "from": "cfc3a42e"
+  },
+  "validation.references.system_gap": {
+    "text": "galactic_object에 ID {id} 항목이 없지만, ID는 {last}까지 있습니다.",
+    "from": "0f7a1ca4"
+  },
+  "validation.references.system_gap_range": {
+    "text": "galactic_object에 ID {id}~{to} 항목이 없지만, ID는 {last}까지 있습니다.",
+    "from": "59e8fa86"
+  },
+  "validation.references.unlisted": {
+    "text": "{holder}: {key}(은)는 {target}(을)를 가리키지만, 그쪽의 {list}에는 기록되어 있지 않습니다.",
+    "from": "e67e38c7"
   },
   "validation.rolled_near_seat": {
     "text": {

@@ -3,9 +3,17 @@
     "text": "Keine Flags.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Keine",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Flags",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Skript-Flags",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Flags · {n}",
@@ -29,6 +37,13 @@
   "flags.picker.chips_name": {
     "text": "Flag-Gruppen",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Galaxiekarte mit {n} markierten System",
+      "other": "Galaxiekarte mit {n} markierten Systemen"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "Flag hinzufügen",
@@ -55,12 +70,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Flag zum Malen wählen",
-    "from": "c603abe9"
+    "text": "Flag wählen",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "„{name}“ malen",
-    "from": "20fe9005"
+    "text": "„{name}“ verwenden",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Anderes Flag…",
@@ -85,6 +100,14 @@
   "flags.picker.search_name": {
     "text": "Flags suchen",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Flag zu {name} hinzufügen",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Dieses Flag verwenden",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Öffnet den Block „Vorläufer“ des Reichs mit diesem Vorläufer als Auswahl",
@@ -137,14 +160,6 @@
   "flags.select.title": {
     "text": "Alle Systeme mit diesem Flag auswählen",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Alle {n} anzeigen",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Weniger anzeigen",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "{name} zu jedem Planeten hinzufügen, der es nicht hat",

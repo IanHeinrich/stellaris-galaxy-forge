@@ -142,8 +142,8 @@
     "from": "7050ff68"
   },
   "edits.cloud.save_anyway": {
-    "text": "이 파일은 Steam 클라우드 폴더에 있습니다. Steam이 클라우드 사본으로 덮어쓸 수 있습니다. 플레이하기 전에 Steam을 종료하거나 Stellaris의 Steam 클라우드를 끄십시오. 그래도 저장하시겠습니까?",
-    "from": "64bd4156"
+    "text": "Steam이 이 파일을 클라우드 사본으로 덮어쓸 수 있습니다. 플레이하기 전에 Steam을 종료하거나 Stellaris의 Steam 클라우드를 끄십시오.",
+    "from": "013cfb65"
   },
   "edits.add_system.needs_game_data": {
     "text": "성계를 추가하려면 게임 데이터를 불러오십시오.",
@@ -173,9 +173,9 @@
     "text": "은하에서 너무 멉니다: 성계는 중심에서 {reach}까지 배치할 수 있습니다",
     "from": "56ba5f54"
   },
-  "edits.add_system.too_close": {
-    "text": "{name}에 너무 가까움: 거리 {away}, 게임 요구 거리 {needed}",
-    "from": "333b6209"
+  "edits.add_system.same_point": {
+    "text": "이 지점에 이미 성계가 있습니다: {name}",
+    "from": "e50530aa"
   },
   "edits.add_system.delete_added": {
     "text": "{systems} 삭제",
@@ -261,6 +261,10 @@
     "text": "주요 특징",
     "from": "b5286edc"
   },
+  "edits.pick_card.notable_more": {
+    "text": "{names} 외 {n}개",
+    "from": "c9878992"
+  },
   "edits.pick_card.modifiers": {
     "text": "보정치",
     "from": "072da57f"
@@ -276,6 +280,10 @@
   "edits.pick_card.dlc": {
     "text": "DLC",
     "from": "d3387a15"
+  },
+  "edits.pick_card.already_here": {
+    "text": "이 은하에 이미 있습니다({here}). 그래도 배치할 수 있습니다.",
+    "from": "096a04de"
   },
   "edits.pick_card.unique_already": {
     "text": {
@@ -296,8 +304,12 @@
     "from": "cacbe863"
   },
   "edits.pick_card.story_kept": {
-    "text": "{name}: 이미 이 은하에 있어 이벤트 연쇄는 그쪽에서 유지됩니다.",
-    "from": "83cbb999"
+    "text": "{name}에 이미 이 이벤트 연쇄가 있어 그곳에 유지됩니다.",
+    "from": "7d67e8e8"
+  },
+  "edits.pick_card.story_kept_somewhere": {
+    "text": "이 은하에 이미 이 이벤트 연쇄가 있어 원래 자리에 유지됩니다.",
+    "from": "3fde04d6"
   },
   "edits.pick_card.missing_dlc": {
     "text": "이 저장 게임에는 {dlc} DLC가 없어 관련 이벤트가 실행되지 않습니다.",
@@ -427,21 +439,107 @@
     "text": "최근",
     "from": "690dbe9d"
   },
+  "edits.add_groups.common": {
+    "text": "일반 항성",
+    "from": "d9f92d41"
+  },
+  "edits.add_groups.stars": {
+    "text": "모든 항성",
+    "from": "991677ea"
+  },
+  "edits.add_groups.one_star": {
+    "text": "항성 1개",
+    "from": "468ec455"
+  },
+  "edits.add_groups.two_stars": {
+    "text": "항성 2개",
+    "from": "a1b03ddd"
+  },
+  "edits.add_groups.three_stars": {
+    "text": "항성 3개",
+    "from": "9f0c275b"
+  },
+  "edits.add_groups.four_stars": {
+    "text": "항성 4개",
+    "from": "47370cb1"
+  },
+  "edits.add_groups.exotic": {
+    "text": "블랙홀 및 특이 항성",
+    "from": "d27abfa4"
+  },
+  "edits.add_groups.special": {
+    "text": "특수 성계",
+    "from": "e50d755a"
+  },
+  "edits.add_groups.saved": {
+    "text": "내 성계",
+    "from": "89cf2765"
+  },
+  "edits.saved_system.needs_mods": {
+    "text": {
+      "other": "{mods}(불러오지 않음)"
+    },
+    "from": "70204c19"
+  },
+  "edits.saved_system.needs_more": {
+    "text": "다른 모드나 다른 버전의 게임도 필요할 수 있습니다.",
+    "from": "0ef5c695"
+  },
+  "edits.saved_system.needs_unknown": {
+    "text": "불러오지 않은 모드 또는 다른 버전의 게임입니다.",
+    "from": "f7e3fbb0"
+  },
+  "edits.saved_system.effect.star_class": {
+    "text": "은하 지도에 이 성계의 항성이 갈색 왜성으로 표시됩니다.",
+    "from": "80f338ac"
+  },
+  "edits.saved_system.effect.planet_class": {
+    "text": "행성이나 항성 일부가 게임에서 보이지 않습니다.",
+    "from": "04f2eb78"
+  },
+  "edits.saved_system.effect.deposit": {
+    "text": "매장지 일부가 빠집니다.",
+    "from": "eef6b122"
+  },
+  "edits.saved_system.effect.modifier": {
+    "text": "보정치 일부가 빠집니다.",
+    "from": "126195e2"
+  },
+  "edits.saved_system.effect.planet_feature": {
+    "text": "행성 특징 일부가 빠집니다.",
+    "from": "e997f269"
+  },
+  "edits.saved_system.effect.asteroid_belt": {
+    "text": "소행성대 일부가 암석으로 보입니다.",
+    "from": "4bd368dd"
+  },
+  "edits.saved_system.effect.anomaly": {
+    "text": "이상 현상 일부가 빠집니다.",
+    "from": "d088da7d"
+  },
+  "edits.saved_system.effect.dig_site": {
+    "text": "고고학 현장 일부가 빠집니다.",
+    "from": "faa79c37"
+  },
+  "edits.saved_system.effect.megastructure": {
+    "text": "거대 구조물 일부가 빠집니다.",
+    "from": "887b10a5"
+  },
   "edits.special_picks.clusters": {
     "text": "성단",
     "from": "92d5e4c5"
   },
   "edits.special_picks.unique": {
-    "text": "고유 성계",
-    "from": "1404091e"
+    "text": "고유",
+    "from": "3a727530"
+  },
+  "edits.special_picks.ruined": {
+    "text": "폐허가 된 거대 구조물",
+    "from": "885893c6"
   },
   "edits.special_picks.other": {
-    "text": "기타 특수 성계",
-    "from": "ab3e10fe"
-  },
-  "edits.special_picks.rolling": {
-    "text": "성단의 위치를 정하는 중...",
-    "from": "27495a8a"
+    "text": "기타",
+    "from": "f97e9da0"
   },
   "edits.special_picks.member_refused": {
     "text": "{name}: {why}",
@@ -531,12 +629,6 @@
     "text": "기본 게임",
     "from": "3c7facba"
   },
-  "edits.flag_picker.shown_line": {
-    "text": {
-      "other": "플래그 {n}개 중 {shown}개 표시 중. 나머지는 검색하십시오."
-    },
-    "from": "257aefe5"
-  },
   "edits.flag_picker.checking": {
     "text": "이름 확인 중...",
     "from": "9bd5c465"
@@ -564,6 +656,10 @@
   "edits.flag_picker.paint_title": {
     "text": "{name} 칠하기",
     "from": "bd5300f6"
+  },
+  "edits.flag_card.unread": {
+    "text": "이 플래그의 기능을 읽지 못했습니다: {message}",
+    "from": "a8faa01f"
   },
   "edits.flag_card.timed": {
     "text": "기간제, {days}",
@@ -622,6 +718,18 @@
   "edits.flag_card.set_by": {
     "text": "설정 주체",
     "from": "bd6cc9a4"
+  },
+  "edits.flag_card.on": {
+    "text": "있는 곳",
+    "from": "13001175"
+  },
+  "edits.flag_card.on_none": {
+    "text": "이 은하에는 없음",
+    "from": "8f3f107a"
+  },
+  "edits.flag_card.from": {
+    "text": "출처",
+    "from": "21819769"
   },
   "edits.flag_card.effect_line": {
     "text": "{what}: {names}",
@@ -842,6 +950,134 @@
   "edits.add_body.needs_game_data": {
     "text": "행성이나 위성을 추가하려면 게임 데이터를 불러오십시오.",
     "from": "588536ba"
+  },
+  "edits.add_body.choose_planet": {
+    "text": "행성 선택...",
+    "from": "0b645fc6"
+  },
+  "edits.add_body.choose_moon": {
+    "text": "위성 선택...",
+    "from": "1ace931e"
+  },
+  "edits.add_body.planet_title": {
+    "text": "행성 추가",
+    "from": "560339db"
+  },
+  "edits.add_body.moon_title": {
+    "text": "위성 추가",
+    "from": "b346dabb"
+  },
+  "edits.add_body.search": {
+    "text": "행성 유형 검색",
+    "from": "e1f41e6d"
+  },
+  "edits.add_body.groups": {
+    "text": "행성 유형 분류",
+    "from": "ee01582a"
+  },
+  "edits.add_body.list": {
+    "text": "행성 유형",
+    "from": "19c7351c"
+  },
+  "edits.add_body.nothing_found": {
+    "text": "검색 결과가 없습니다.",
+    "from": "eb1fa112"
+  },
+  "edits.add_body.habitable": {
+    "text": "거주 가능",
+    "from": "384fdc25"
+  },
+  "edits.add_body.special": {
+    "text": "특수 행성",
+    "from": "4a906a52"
+  },
+  "edits.add_body.uninhabitable": {
+    "text": "거주 부적합",
+    "from": "fedb7eab"
+  },
+  "edits.add_body.asteroids": {
+    "text": "소행성",
+    "from": "f53d15b5"
+  },
+  "edits.add_body.is_habitable": {
+    "text": "거주 가능",
+    "from": "384fdc25"
+  },
+  "edits.add_body.not_habitable": {
+    "text": "거주 부적합",
+    "from": "4e945f9c"
+  },
+  "edits.add_body.one_size": {
+    "text": "크기 {size}",
+    "from": "84cb2825"
+  },
+  "edits.add_body.sizes": {
+    "text": "크기 {min}~{max}",
+    "from": "d2accfce"
+  },
+  "edits.add_body.choose_size": {
+    "text": "직접 선택",
+    "from": "c7f93783"
+  },
+  "edits.add_body.moon_block": {
+    "text": "위성",
+    "from": "5fc16525"
+  },
+  "edits.add_body.size_in_game": {
+    "text": "게임에서의 크기: {size}",
+    "from": "c5d87ecb"
+  },
+  "edits.add_body.sizes_in_game": {
+    "text": "게임에서의 크기: {min}~{max}",
+    "from": "760ddda0"
+  },
+  "edits.add_body.as_the_game_picks": {
+    "text": "게임이 고르는 대로",
+    "from": "023c74ee"
+  },
+  "edits.add_body.picture": {
+    "text": "{name}의 모습",
+    "from": "bf7eac3f"
+  },
+  "edits.add_body.where": {
+    "text": "성계 안에서의 위치",
+    "from": "86889241"
+  },
+  "edits.add_body.around": {
+    "text": "공전 대상",
+    "from": "6e3f3f5a"
+  },
+  "edits.add_body.random_model": {
+    "text": "무작위 모델",
+    "from": "9ebfed60"
+  },
+  "edits.add_body.choose_look": {
+    "text": "외형 선택...",
+    "from": "1a5b0875"
+  },
+  "edits.add_body.look_title": {
+    "text": "외형 선택",
+    "from": "b0197fc0"
+  },
+  "edits.add_body.look_back": {
+    "text": "뒤로",
+    "from": "76900f1b"
+  },
+  "edits.add_body.confirm_look": {
+    "text": "외형 확정",
+    "from": "8fa3b979"
+  },
+  "edits.add_body.orbit_note": {
+    "text": "{name} 주위 궤도 {radius}",
+    "from": "3e3b284f"
+  },
+  "edits.add_body.place_later": {
+    "text": "먼저 배치를 누르고, 성계 지도에서 놓을 곳을 클릭하십시오.",
+    "from": "281e38ff"
+  },
+  "edits.add_body.moon_note": {
+    "text": "{name}의 위성",
+    "from": "306c06c8"
   },
   "edits.fe_zone.direction_e": {
     "text": "동쪽",
@@ -1209,9 +1445,13 @@
     "text": "이 색상을 표시하려면 저장 게임에 이 모드가 필요합니다.",
     "from": "9e09f41d"
   },
-  "edits.flags.from_mods": {
-    "text": "모드 제공",
-    "from": "4d476d56"
+  "edits.flags.category": {
+    "text": "{name}({count})",
+    "from": "3ca9f686"
+  },
+  "edits.flags.category_from_mod": {
+    "text": "{name}({count}), {mod}",
+    "from": "d4d6624c"
   },
   "edits.issues.duplicate_name": {
     "text": "모드의 다른 파일에 같은 이름이 있습니다. 이름: \"{name}\", 파일: {file}. 게임은 이름마다 크기를 하나만 표시합니다.",
@@ -1453,6 +1693,14 @@
     "text": "{planet}의 기지 소유권이 {country}에게 넘어갑니다",
     "from": "43c2adc1"
   },
+  "edits.planet_move.warning_megastructure": {
+    "text": "{planet}의 거대 구조물 소유권이 {country}에게 넘어갑니다",
+    "from": "9f5ce738"
+  },
+  "edits.planet_move.warning_unowned": {
+    "text": "{planet}의 거대 구조물이 소유자를 잃습니다",
+    "from": "e6c30a68"
+  },
   "edits.planet_move.moons_along": {
     "text": {
       "other": "위성 {n}개가 함께 이동"
@@ -1549,15 +1797,15 @@
   },
   "edits.precursors.hint_dig_site": {
     "text": "{name}의 이야기는 고고학 현장에서 시작합니다. 현장이 있는 행성을 고르십시오. 수도에서 가까운 행성이 먼저 표시됩니다.",
-    "from": "db08e924"
+    "from": "1cfb8d75"
   },
   "edits.precursors.hint_anomaly": {
     "text": "{name}의 이야기는 이상 현상에서 시작합니다. 이상 현상이 있는 행성을 고르십시오. 수도에서 가까운 행성이 먼저 표시됩니다.",
-    "from": "db40c54d"
+    "from": "8a665513"
   },
   "edits.precursors.hint_marks": {
     "text": "{name}의 이야기는 행성에서 시작합니다. 행성을 고르십시오. 수도에서 가까운 행성이 먼저 표시됩니다.",
-    "from": "e3b6eb63"
+    "from": "acca81a7"
   },
   "edits.precursors.reading_planets": {
     "text": "행성을 읽는 중",
@@ -1573,15 +1821,15 @@
   },
   "edits.precursors.no_planet_takes_it": {
     "text": "{name}의 성계에는 이를 받을 수 있는 행성이 없습니다",
-    "from": "2b5f82e2"
+    "from": "e2217898"
   },
   "edits.precursors.every_planet_has_anomaly": {
     "text": "{name}의 성계에 있는 모든 행성에 이미 이상 현상이 있습니다",
-    "from": "dcd5ebce"
+    "from": "212d5c66"
   },
   "edits.precursors.every_planet_has_dig_site": {
     "text": "{name}의 성계에 있는 모든 행성에 이미 고고학 현장이 있습니다",
-    "from": "0ac32bab"
+    "from": "aeec39a0"
   },
   "edits.precursors.choose_planet_first": {
     "text": "먼저 행성을 선택하십시오",
@@ -1779,18 +2027,6 @@
     "text": "무작위 사중성",
     "from": "93ffa798"
   },
-  "edits.multi_star.game_pairs": {
-    "text": "게임의 쌍성 구성",
-    "from": "5bdc552f"
-  },
-  "edits.multi_star.game_trios": {
-    "text": "게임의 삼중성 구성",
-    "from": "bdf45c68"
-  },
-  "edits.multi_star.game_quartets": {
-    "text": "게임의 사중성 구성",
-    "from": "a9e72c93"
-  },
   "edits.multi_star.share_under": {
     "text": "10분의 1 미만",
     "from": "eb537670"
@@ -1849,6 +2085,70 @@
     "text": "기타",
     "from": "f97e9da0"
   },
+  "edits.multi_star.arrangement_name.star_and_pair": {
+    "text": "항성과 먼 쌍성",
+    "from": "5a91de9b"
+  },
+  "edits.multi_star.arrangement_name.pair_and_star": {
+    "text": "쌍성과 먼 항성",
+    "from": "f3994de5"
+  },
+  "edits.multi_star.arrangement_name.close_four": {
+    "text": "근접 사중성",
+    "from": "7678a9d8"
+  },
+  "edits.multi_star.arrangement_name.trio_and_star": {
+    "text": "삼중성과 먼 항성",
+    "from": "2831db9b"
+  },
+  "edits.multi_star.arrangement_name.star_and_trio": {
+    "text": "항성과 먼 삼중성",
+    "from": "ce7ac77e"
+  },
+  "edits.multi_star.arrangement_name.two_pairs": {
+    "text": "서로 먼 쌍성 두 쌍",
+    "from": "83f80527"
+  },
+  "edits.multi_star.arrangement_name.pair_and_two_stars": {
+    "text": "쌍성과 먼 항성 두 개",
+    "from": "944b5ffe"
+  },
+  "edits.multi_star.arrangement_name.star_pair_and_star": {
+    "text": "항성, 먼 쌍성, 먼 항성",
+    "from": "00bbd083"
+  },
+  "edits.multi_star.arrangement_name.three_companions": {
+    "text": "먼 동반성 세 개",
+    "from": "0c612e87"
+  },
+  "edits.multi_star.arrangement_name.trio_and_pair": {
+    "text": "삼중성과 먼 쌍성",
+    "from": "acc0eafe"
+  },
+  "edits.multi_star.arrangement_name.pair_and_trio": {
+    "text": "쌍성과 먼 삼중성",
+    "from": "4e1daf02"
+  },
+  "edits.multi_star.arrangement_name.two_pairs_and_star": {
+    "text": "쌍성 두 쌍과 먼 항성",
+    "from": "14d586aa"
+  },
+  "edits.multi_star.arrangement_name.two_trios": {
+    "text": "서로 먼 삼중성 두 개",
+    "from": "7a8f9350"
+  },
+  "edits.multi_star.arrangement_name.three_pairs": {
+    "text": "서로 먼 쌍성 세 쌍",
+    "from": "8898f9a3"
+  },
+  "edits.multi_star.arrangement_name.other": {
+    "text": "중앙에 {middle}개, 먼 곳에 {far}개",
+    "from": "7f4b4267"
+  },
+  "edits.multi_star.arrangement_name.again": {
+    "text": "{name}({n})",
+    "from": "91fcdc92"
+  },
   "edits.multi_star.shape_name_later.close_pair": {
     "text": "근접 쌍성",
     "from": "177e5958"
@@ -1885,13 +2185,53 @@
     "text": "기타",
     "from": "f97e9da0"
   },
-  "edits.initializers.new_system": {
-    "text": "새 성계",
-    "from": "170a73a5"
+  "edits.initializers.kind_empire": {
+    "text": "제국 시작 성계",
+    "from": "2ba82f2f"
   },
-  "edits.initializers.new_system_last": {
-    "text": "새 성계, 마지막 사용",
-    "from": "77c8f08c"
+  "edits.initializers.kind_origin": {
+    "text": "기원",
+    "from": "02dedc3e"
+  },
+  "edits.initializers.kind_fallen": {
+    "text": "몰락한 제국",
+    "from": "4ecca002"
+  },
+  "edits.initializers.kind_marauder": {
+    "text": "약탈자",
+    "from": "80040d34"
+  },
+  "edits.initializers.kind_guardian": {
+    "text": "수호자와 위기",
+    "from": "e67b57f0"
+  },
+  "edits.initializers.from_mods": {
+    "text": "모드에서 추가됨",
+    "from": "4d476d56"
+  },
+  "edits.initializers.other_systems": {
+    "text": "기타 성계",
+    "from": "fadd5ef5"
+  },
+  "edits.initializers.file_empire": {
+    "text": "제국 시작 지점 근처",
+    "from": "5d047608"
+  },
+  "edits.initializers.file_megacorp": {
+    "text": "거대 기업",
+    "from": "b61ed41e"
+  },
+  "edits.initializers.file_misc": {
+    "text": "일반 성계",
+    "from": "d81acb4d"
+  },
+  "edits.initializers.file_pre_ftl": {
+    "text": "초광속 이전 성계",
+    "from": "c79e2188"
+  },
+  "edits.initializers.file_premade": {
+    "text": "기본 제공 제국 근처",
+    "from": "c99da563"
   },
   "edits.initializers.group_empire": {
     "text": "제국 시작",

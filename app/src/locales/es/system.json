@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Añadir…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Añadir a este sistema",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Añadir planeta…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Añadir luna…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Añadir cinturón…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Tipos de cinturón",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Añadir megaestructura…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Añadir objeto ambiental…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Planeta o luna…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Cinturón",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Megaestructura…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Objeto ambiental…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Modificador…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Disposición",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "Flags",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "Filtrar por nombre o dueño",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "one": "{n} nave · {power}",
@@ -334,6 +390,10 @@
   "system.head.day_one_title": {
     "text": "Un evento entrega este sistema al imperio el primer día de la partida.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "No puedes cambiar el nombre de un sistema que ya estaba en la partida.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Nombre del sistema",
@@ -495,10 +555,6 @@
     "text": "luna",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Planetas · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "anillo",
     "from": "16b97458"
@@ -566,10 +622,6 @@
   "system.lanes.wayline_title": {
     "text": "Un tramo de una red de líneas de paso",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "en la pestaña Hipervías",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Añadir los puestos de avanzada que faltan",
@@ -690,6 +742,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "habitable, sin colonizar",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "El inicializador decide los planetas de este sistema.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "luna",
@@ -851,30 +907,6 @@
     "text": "objetivo de evento",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "eventos",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "inicializador",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on actions",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "efecto de escenario",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "efectos por script",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "inicializadores generados",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Scripts · {count}",
     "from": "9ed55120"
@@ -1022,6 +1054,34 @@
   "system.station.wayline_network": {
     "text": "Red de líneas de paso {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Sondear y revelar",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Sondear",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Quitar sondeo",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Revelar",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "El dueño de este sistema es {empire}, así que el juego da por sondeados todos los cuerpos de aquí para ese imperio.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "{n} de estos sistemas es de {empire}, y el juego da por sondeados todos sus cuerpos para ese imperio.",
+      "many": "{n} de estos sistemas son de {empire}, y el juego da por sondeados todos sus cuerpos para ese imperio.",
+      "other": "{n} de estos sistemas son de {empire}, y el juego da por sondeados todos sus cuerpos para ese imperio."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "No se pudo leer el contenido: {error}",

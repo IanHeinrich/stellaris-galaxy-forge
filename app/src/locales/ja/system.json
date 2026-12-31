@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ 追加…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "この星系に追加",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ 惑星を追加…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ 衛星を追加…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ 小惑星帯を追加…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "小惑星帯の種類",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ 巨大構造物を追加…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ 環境オブジェクトを追加…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "惑星または衛星…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "小惑星帯",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "巨大構造物…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "環境オブジェクト…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "補正…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "配置パターン",
     "from": "5f33ce3f"
@@ -299,6 +351,10 @@
     "text": "フラグ",
     "from": "f38d9950"
   },
+  "system.fleets.filter": {
+    "text": "名前または所有者で絞り込み",
+    "from": "dbe02b7b"
+  },
   "system.fleets.military_detail": {
     "text": {
       "other": "艦船{n}隻 · {power}"
@@ -332,6 +388,10 @@
   "system.head.day_one_title": {
     "text": "イベントにより、ゲーム初日にこの星系が帝国のものになります。",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "元からセーブデータにあった星系の名前は変更できません。",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "星系名",
@@ -491,10 +551,6 @@
     "text": "衛星",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "惑星 · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "環",
     "from": "16b97458"
@@ -562,10 +618,6 @@
   "system.lanes.wayline_title": {
     "text": "中継ラインのネットワークの1区間",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "「レーン」タブで",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "不足している前哨地を追加",
@@ -686,6 +738,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "居住可能、未領有",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "この星系の惑星は、イニシャライザーが決定します。",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "衛星",
@@ -843,30 +899,6 @@
     "text": "イベントターゲット",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "イベント",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "イニシャライザー",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on_action",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "シナリオ効果",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "スクリプト効果",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "出現するイニシャライザー",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "スクリプト · {count}",
     "from": "9ed55120"
@@ -1012,6 +1044,32 @@
   "system.station.wayline_network": {
     "text": "中継ラインのネットワーク{network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "調査と開示",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "調査済みにする",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "未調査に戻す",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "開示",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "{empire}がこの星系を所有しているため、ゲームはここの天体をすべてこの帝国の調査済みとして扱います。",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "other": "{empire}はこのうち星系{n}個を所有しており、ゲームはその天体をすべてこの帝国の調査済みとして扱います。"
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "内容を読み取れませんでした：{error}",

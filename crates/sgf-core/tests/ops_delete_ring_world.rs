@@ -463,11 +463,11 @@ fn what_is_refused() {
             (delete(99999), "System #99999 doesn't exist."),
             (
                 delete_at(LACHIUM, 0.0),
-                "Use a number above 0 for a ring's radius.",
+                "Use a number above 0 for a ring world's radius.",
             ),
             (
                 delete_at(LACHIUM, f64::NAN),
-                "Use a number above 0 for a ring's radius.",
+                "Use a number above 0 for a ring world's radius.",
             ),
             (
                 Op::DeleteBody { body: 2445 },

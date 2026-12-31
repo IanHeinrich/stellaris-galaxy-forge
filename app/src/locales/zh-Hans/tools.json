@@ -257,6 +257,26 @@
     "text": "标记笔刷",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "领土",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system}已归{empire}所有。",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system}已是无主。",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "{system}有殖民地，因此无法设为无主。",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "用于Paint a Galaxy模组",
     "from": "239af89b"
@@ -294,16 +314,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "此场景是为Paint a Galaxy模组编写的。你的播放集中未启用Paint a Galaxy模组，因此在启用之前，此地图在游戏中会出问题。",
-    "from": "563072ad"
+    "text": "此场景是为Paint a Galaxy模组编写的，没有该模组，它在游戏中会出错。",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "你正在为Paint a Galaxy模组打开此场景。你的播放集中未启用Paint a Galaxy模组，因此在启用之前，此地图在游戏中会出问题。",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "此场景不是为Paint a Galaxy模组编写的。勾选此框后，你就是为该模组编辑它。",
-    "from": "86ba5700"
+    "text": "你正在为Paint a Galaxy模组打开此场景。没有该模组，它在游戏中会出错。",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "不再提醒",

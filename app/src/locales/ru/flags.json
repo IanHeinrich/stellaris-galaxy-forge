@@ -3,9 +3,17 @@
     "text": "Флагов нет.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Скриптовые флаги",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Скриптовые флаги",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Скриптовые флаги · {n}",
@@ -32,6 +40,15 @@
     "text": "Группы флагов",
     "from": "11d0c6c7"
   },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Карта галактики, отмечена {n} система",
+      "few": "Карта галактики, отмечены {n} системы",
+      "many": "Карта галактики, отмечено {n} систем",
+      "other": "Карта галактики, отмечено {n} системы"
+    },
+    "from": "130c80a7"
+  },
   "flags.picker.name": {
     "text": "Добавить флаг",
     "from": "32066db3"
@@ -57,12 +74,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Выберите флаг для нанесения",
-    "from": "c603abe9"
+    "text": "Выбор флага",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "Нанести «{name}»",
-    "from": "20fe9005"
+    "text": "Использовать «{name}»",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Другой флаг…",
@@ -87,6 +104,14 @@
   "flags.picker.search_name": {
     "text": "Поиск флагов",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Добавить флаг ({name})",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Выбрать этот флаг",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Открывает блок «Предтечи» этого государства с выбранными предтечами",
@@ -139,14 +164,6 @@
   "flags.select.title": {
     "text": "Выделяет все системы с этим флагом",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Показать все ({n})",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Свернуть список",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "Добавить {name} каждой планете без него",

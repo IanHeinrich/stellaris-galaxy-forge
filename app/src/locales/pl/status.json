@@ -17,9 +17,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy ten plik leży w folderze Chmury Steam. Steam może zastąpić tam plik kopią z chmury.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy któraś z twoich zmian nie jest niepełna. Aby zostawić ten plik bez zmian, kliknij „Anuluj” i zapisz kopię poleceniem „Zapisz jako…”.",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy gra jest uruchomiona. Działająca gra może nadpisać ten plik i cofnąć twoje zmiany.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "Zapisać bez tego sprawdzenia?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy któreś z twoich zmian są wyłączone. Wyłączona zmiana może uszkodzić zapis gry.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Zapis w Chmurze Steam",
-    "from": "4d7fc48b"
+    "text": "Zapisać w folderze Chmury Steam?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}, zastąpiono: {when}",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}: {why}",
@@ -41,17 +69,29 @@
     "text": "Nie udało się wczytać świata pierścieniowego w układzie: {name}, więc nic nie usunięto",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "Anuluj",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "Zapisać zmiany: {name}?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "Odrzuć",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "Niezapisane zmiany przepadną.",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "Odrzucić niezapisane zmiany?",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "Zapisz",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "Zapisz jako…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "Nie zapisuj",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "Nie zapisano: {name}",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "Przeniesiono lub usunięto plik: {file}. Polecenie „Zapisz” zapisze go na nowo.",
@@ -60,6 +100,18 @@
   "status.disk.reloaded": {
     "text": "Wczytano ponownie plik po zmianie na dysku: {file}.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "Jedna z twoich zmian może być niepełna, bo przy jej wykonywaniu wystąpił problem w Galaxy Forge. Aby zostawić ten plik bez zmian, kliknij „Anuluj” i zapisz kopię poleceniem „Zapisz jako…”.",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "Zastąpić ten plik?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "Nie wykonano ostatniej zmiany, bo wcześniej zastąpiono otwarty plik.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "Najpierw dodaj układ. Strefa upadłego imperium należy do jednego z twoich układów.",
@@ -77,14 +129,88 @@
     "text": "Dodano: {name} ({holders})",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "Działająca gra może nadpisać ten plik i cofnąć twoje zmiany. Zanim na nim zagrasz, wyjdź do menu głównego albo zamknij grę.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "Zapisać, gdy gra jest uruchomiona?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire} nie ma kolonii poza tym układem ({system}). Gra usuwa imperium, które nie ma kolonii. Jeśli nim grasz, trzeba będzie grać dalej innym imperium.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "Oddać układ: {system}?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "Oddać te układy?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "Oddaj",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "one": "Usunąć mgławicę {name}? Opuści ją {n} układ.",
-      "few": "Usunąć mgławicę {name}? Opuszczą ją {n} układy.",
-      "many": "Usunąć mgławicę {name}? Opuści ją {n} układów.",
-      "other": "Usunąć mgławicę {name}? Opuści ją {n} układu."
+      "one": "Bez kolonii zostanie: {empires}. Gra usuwa imperium, które nie ma kolonii. Jeśli nim grasz, trzeba będzie grać dalej innym imperium.",
+      "few": "Bez kolonii zostaną: {empires}. Gra usuwa imperium, które nie ma kolonii. Jeśli grasz jednym z nich, trzeba będzie grać dalej innym imperium.",
+      "many": "Bez kolonii zostaną: {empires}. Gra usuwa imperium, które nie ma kolonii. Jeśli grasz jednym z nich, trzeba będzie grać dalej innym imperium.",
+      "other": "Bez kolonii zostaną: {empires}. Gra usuwa imperium, które nie ma kolonii. Jeśli grasz jednym z nich, trzeba będzie grać dalej innym imperium."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "Nie udało się wczytać: {name}, więc niczego nie oddano",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "Nie udało się wczytać oznaczonych układów, więc nic nie zmieniono",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "one": "I jeszcze {n}, na karcie „Problemy”.",
+      "few": "I jeszcze {n}, na karcie „Problemy”.",
+      "many": "I jeszcze {n}, na karcie „Problemy”.",
+      "other": "I jeszcze {n}, na karcie „Problemy”."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "Zapisano kopię: {path}. Otwarty zapis jest taki jak przedtem, a twoje zmiany są nadal otwarte.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "Zapisz jako kopię",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "Nic nie zapisano. Po twoich zmianach zostało zerwane powiązanie, które może wywołać awarię gry lub zepsuć tunel czasoprzestrzenny:\n\n{findings}\n\nTwoje zmiany są nadal otwarte. Zgłoś ten błąd i wyślij kopię razem z zapisem, który był otwarty.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "Zapisać zmienioną wersję jako kopię?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "Po twoich zmianach w tym zapisie zostały niezgodne powiązania:\n\n{findings}\n\nGra może wczytać zapis i działać dalej albo jakaś jego część może przestać działać. Zgłoś ten błąd.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "Zapisać z niezgodnymi powiązaniami?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "one": "Opuści ją {n} układ.",
+      "few": "Opuszczą ją {n} układy.",
+      "many": "Opuści ją {n} układów.",
+      "other": "Opuści ją {n} układu."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "Wszystkie obsługiwane",
@@ -97,6 +223,26 @@
   "status.paint_mod.saved_into": {
     "text": "Zapisano w modzie Paint a Galaxy. W Stellaris zacznij nową grę i wybierz rozmiar {size}.",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "Zapisano w „Moje układy”: {name}.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Układ Galaxy Forge",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "Usunąć z „Moje układy”: {name}?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "Tego nie można cofnąć. Układy już z niego dodane zostają w swoich zapisach gry.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "Usuń",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "planeta",
@@ -128,12 +274,149 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "Usuń dodane układy",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy ten plik leży w folderze Chmury Steam. Steam może zastąpić tam plik.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "Usuń układy",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} Zapisz tę kopię, jeśli chcesz ją zachować.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "Przywrócono plik {file} do wersji, którą zastąpiono: {when}.",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris jest uruchomione i może nadpisać ten plik. Zanim na nim zagrasz, wyjdź do menu głównego albo zamknij Stellaris.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy Stellaris jest uruchomione. Działające Stellaris może nadpisać ten plik.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "Tej kopii zapasowej już nie ma, więc nic nie zmieniono.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "Obecna wersja pliku stanie się kopią zapasową, więc możesz ją potem przywrócić.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "Plik {file} jest już taki sam jak ta kopia zapasowa.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge nie udało się sprawdzić, czy plik nadal istnieje. Jeśli tak, stanie się kopią zapasową, więc możesz go potem przywrócić.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "Przywróć",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "Plik {file} wróci do wersji, którą zastąpiono: {when}.",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "Przywrócić tę kopię zapasową?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "Ostatni zapis się nie powiódł: {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "Zapisz mimo to",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "W niektórych symetrycznych miejscach nie ma pasującego układu, więc nic się tam nie zmieniło.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "one": "Jedna z twoich zmian może wywołać awarię zapisu: {titles}.",
+      "few": "{n} z twoich zmian mogą wywołać awarię zapisu: {titles}.",
+      "many": "{n} z twoich zmian może wywołać awarię zapisu: {titles}.",
+      "other": "{n} z twoich zmian może wywołać awarię zapisu: {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "one": "Jedna z twoich zmian może wywołać awarię zapisu w Stellaris {version}: {titles}.",
+      "few": "{n} z twoich zmian mogą wywołać awarię zapisu w Stellaris {version}: {titles}.",
+      "many": "{n} z twoich zmian może wywołać awarię zapisu w Stellaris {version}: {titles}.",
+      "other": "{n} z twoich zmian może wywołać awarię zapisu w Stellaris {version}: {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "one": "Jedna z twoich zmian może usunąć coś, czego nie powinna: {titles}.",
+      "few": "{n} z twoich zmian mogą usunąć coś, czego nie powinny: {titles}.",
+      "many": "{n} z twoich zmian może usunąć coś, czego nie powinno: {titles}.",
+      "other": "{n} z twoich zmian może usunąć coś, czego nie powinno: {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "one": "Jedna z twoich zmian może usunąć coś, czego nie powinna, w Stellaris {version}: {titles}.",
+      "few": "{n} z twoich zmian mogą usunąć coś, czego nie powinny, w Stellaris {version}: {titles}.",
+      "many": "{n} z twoich zmian może usunąć coś, czego nie powinno, w Stellaris {version}: {titles}.",
+      "other": "{n} z twoich zmian może usunąć coś, czego nie powinno, w Stellaris {version}: {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "one": "Zapisać z wyłączoną zmianą?",
+      "few": "Zapisać z wyłączonymi zmianami?",
+      "many": "Zapisać z wyłączonymi zmianami?",
+      "other": "Zapisać z wyłączonymi zmianami?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "one": "Jednej z twoich zmian nie sprawdzono jeszcze w grze: {titles}.",
+      "few": "{n} z twoich zmian nie sprawdzono jeszcze w grze: {titles}.",
+      "many": "{n} z twoich zmian nie sprawdzono jeszcze w grze: {titles}.",
+      "other": "{n} z twoich zmian nie sprawdzono jeszcze w grze: {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "one": "Jednej z twoich zmian nie sprawdzono jeszcze ze Stellaris {version}: {titles}.",
+      "few": "{n} z twoich zmian nie sprawdzono jeszcze ze Stellaris {version}: {titles}.",
+      "many": "{n} z twoich zmian nie sprawdzono jeszcze ze Stellaris {version}: {titles}.",
+      "other": "{n} z twoich zmian nie sprawdzono jeszcze ze Stellaris {version}: {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "one": "Jedna z twoich zmian nie działa w grze poprawnie: {titles}.",
+      "few": "{n} z twoich zmian nie działają w grze poprawnie: {titles}.",
+      "many": "{n} z twoich zmian nie działa w grze poprawnie: {titles}.",
+      "other": "{n} z twoich zmian nie działa w grze poprawnie: {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "one": "Jedna z twoich zmian nie działa poprawnie w Stellaris {version}: {titles}.",
+      "few": "{n} z twoich zmian nie działają poprawnie w Stellaris {version}: {titles}.",
+      "many": "{n} z twoich zmian nie działa poprawnie w Stellaris {version}: {titles}.",
+      "other": "{n} z twoich zmian nie działa poprawnie w Stellaris {version}: {titles}."
+    },
+    "from": "2794a41a"
   }
 }

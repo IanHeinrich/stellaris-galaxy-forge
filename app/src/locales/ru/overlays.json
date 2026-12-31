@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "Где",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "Выбранный объект окружения",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "Объект не выбран.",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "В игре",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "Добавление объекта окружения: {system}",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "Добавить",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "Тип",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "Фильтр объектов окружения",
-    "from": "978095a2"
+    "text": "Поиск объектов окружения",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "Объекты окружения",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "Группы объектов окружения",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "Планета",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "Добавление мегасооружения: {system}",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "Добавить",
@@ -55,21 +55,25 @@
     "text": "Владелец",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "Тип",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "Подходящих мегасооружений нет.",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "Фильтр мегасооружений",
-    "from": "186f62a0"
+    "text": "Поиск мегасооружений",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "Мегасооружения",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "Группы мегасооружений",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "Мегасооружение не выбрано.",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index} из {count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "Файл изменился на диске",
-    "from": "e80ae0a8"
+    "text": "Перезаписать более новый файл?",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
-    "text": "Что-то (скорее всего Stellaris) записало этот файл после того, как вы его открыли. При перезаписи более новая версия сохраняется рядом как резервная копия.",
-    "from": "b6f064f4"
+    "text": "Что-то (скорее всего, игра) записало этот файл после того, как вы его открыли. При перезаписи более новая версия сохранится рядом как резервная копия.",
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "Сохранить как…",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "Перезаписать",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "Сохранить эту карту?",
@@ -129,12 +129,12 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "one": "На этой карте {n} проблема, которая может изменить ход игры.",
-      "few": "На этой карте {n} проблемы, которые могут изменить ход игры.",
-      "many": "На этой карте {n} проблем, которые могут изменить ход игры.",
-      "other": "На этой карте {n} проблемы, которые могут изменить ход игры."
+      "one": "На этой карте {n} новая проблема, которая может изменить ход игры.",
+      "few": "На этой карте {n} новые проблемы, которые могут изменить ход игры.",
+      "many": "На этой карте {n} новых проблем, которые могут изменить ход игры.",
+      "other": "На этой карте {n} новой проблемы, которые могут изменить ход игры."
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "Показать проблемы",
@@ -143,10 +143,6 @@
   "overlays.save_issues.save": {
     "text": "Все равно сохранить",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "Размещение зон угасших империй",
@@ -244,13 +240,13 @@
     "text": "Аргументы",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "Сохранить",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "Открыть",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "Сменить редактор",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "Отмена",
@@ -365,20 +361,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "Собрать…",
-    "from": "737fae44"
+    "text": "Собрать систему из нескольких звезд…",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "Система с несколькими звездами",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "Другие системы…",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "Чтение классов…",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "Случайная, как в игре",
-    "from": "8c9ff7ae"
+    "text": "Случайная система",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "С той же вероятностью, что в игре",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "Выбирается при старте игры",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "Ваша система по умолчанию",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
-    "text": "Особая…",
-    "from": "38a15d13"
+    "text": "Особые системы…",
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "Мои системы…",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "Добавить систему здесь",
@@ -395,6 +411,10 @@
   "overlays.menu.inspect": {
     "text": "Показать в инспекторе",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "Переместить в систему…",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "Отвязать",
@@ -492,14 +512,6 @@
     "text": "Пустое место",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "Новая система из…",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "Новая особая система…",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "Новая туманность здесь",
     "from": "b22070b0"
@@ -523,6 +535,10 @@
   "overlays.menu.isolate": {
     "text": "Изолировать",
     "from": "8d444ce0"
+  },
+  "overlays.menu.save_system": {
+    "text": "Сохранить в Мои системы…",
+    "from": "12fac488"
   },
   "overlays.menu.connect_selected": {
     "text": "Соединить выделенные с: {name} ({count})",

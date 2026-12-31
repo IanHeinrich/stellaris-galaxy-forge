@@ -3,6 +3,10 @@
     "text": "軌道上居住地の追加",
     "from": "0133fd0a"
   },
+  "errors.action.add_leader": {
+    "text": "リーダーの追加",
+    "from": "4ab2569b"
+  },
   "errors.action.add_megastructure": {
     "text": "巨大構造物の追加",
     "from": "dd32de6b"
@@ -31,6 +35,10 @@
     "text": "帝国への先駆種族の付与",
     "from": "92f3c282"
   },
+  "errors.action.leave_tomb_world": {
+    "text": "死の惑星への変更",
+    "from": "3429f6a4"
+  },
   "errors.action.list_precursor_planets": {
     "text": "先駆種族を置ける惑星の一覧表示",
     "from": "8af79e91"
@@ -42,6 +50,10 @@
   "errors.action.prepare": {
     "text": "ニューゲームに向けたシナリオの準備",
     "from": "5c69929a"
+  },
+  "errors.action.set_pre_ftl_age": {
+    "text": "前FTL文明の時代の変更",
+    "from": "b8a519e0"
   },
   "errors.action.show_art": {
     "text": "ゲームのアートの表示",
@@ -59,105 +71,125 @@
     "text": "帝国からの先駆種族の取り外し",
     "from": "b9367624"
   },
+  "errors.app.crashed": {
+    "text": "Galaxy Forgeの内部で問題が発生しました。",
+    "from": "3b67fa45"
+  },
   "errors.app.no_added": {
-    "text": "このドキュメントには、今回のセッションで追加した星系がありません",
-    "from": "1f96b40f"
+    "text": "このドキュメントには、開いてから追加した星系がありません。",
+    "from": "4ee5c275"
   },
   "errors.app.no_added_bodies": {
-    "text": "このドキュメントでは惑星を追加できません",
-    "from": "9fe84003"
+    "text": "このドキュメントでは惑星を追加できません。",
+    "from": "cd6bc223"
   },
   "errors.app.no_ambient_objects": {
-    "text": "このドキュメントでは環境オブジェクトを追加できません",
-    "from": "e96dad17"
+    "text": "このドキュメントでは環境オブジェクトを追加できません。",
+    "from": "ff4bcc5f"
   },
   "errors.app.no_built": {
-    "text": "このドキュメントでは、連星系と三重連星系を構築できません",
-    "from": "71a23cab"
+    "text": "このドキュメントでは、連星系と三重連星系を構築できません。",
+    "from": "5d6469e6"
   },
   "errors.app.no_bulk_add": {
-    "text": "このドキュメントでは、星系をまとめて追加できません",
-    "from": "2cd9f7d2"
+    "text": "このドキュメントでは、星系をまとめて追加できません。",
+    "from": "7fe71d9d"
   },
   "errors.app.no_counts": {
-    "text": "帝国数があるのはシナリオだけです",
-    "from": "5d9f554b"
+    "text": "帝国数があるのはシナリオだけです。",
+    "from": "bddf12bb"
   },
   "errors.app.no_export": {
-    "text": "このドキュメントはシナリオとして書き出せません",
-    "from": "503f1bb0"
+    "text": "このドキュメントはシナリオとして書き出せません。",
+    "from": "3d7b9b64"
   },
   "errors.app.no_file": {
-    "text": "ドキュメントに、再読み込みするファイルがありません",
-    "from": "1dbd7bf3"
+    "text": "このドキュメントには、再読み込みするファイルがありません。",
+    "from": "5d9309ca"
   },
   "errors.app.no_habitats": {
-    "text": "このドキュメントでは軌道上居住地を追加できません",
-    "from": "94841335"
+    "text": "このドキュメントでは軌道上居住地を追加できません。",
+    "from": "5b0077c3"
   },
   "errors.app.no_initializer": {
-    "text": "ゲームデータに{name}というイニシャライザーはありません",
-    "from": "556c6118"
+    "text": "ゲームデータに{name}というイニシャライザーはありません。",
+    "from": "c703dddc"
   },
   "errors.app.no_megastructures": {
-    "text": "このドキュメントでは巨大構造物を追加できません",
-    "from": "cd987976"
+    "text": "このドキュメントでは巨大構造物を追加できません。",
+    "from": "f05fe302"
   },
   "errors.app.no_program_picked": {
-    "text": "先に「その他…」で使うプログラムを選んでください",
-    "from": "6d2b49c8"
+    "text": "先に「その他…」で使うプログラムを選んでください。",
+    "from": "949e5445"
   },
   "errors.app.no_ring_worlds": {
-    "text": "このドキュメントではリングワールドを追加できません",
-    "from": "1e641167"
+    "text": "このドキュメントではリングワールドを追加できません。",
+    "from": "78850fcb"
   },
   "errors.app.no_rolls": {
-    "text": "このドキュメントでは、ランダムに決定した星系を扱えません",
-    "from": "5b3f9d02"
+    "text": "このドキュメントでは、星系をランダムに決定できません。",
+    "from": "48d9c9fd"
+  },
+  "errors.app.no_saved_systems": {
+    "text": "このドキュメントでは、保存した星系を追加できません。",
+    "from": "0145febb"
   },
   "errors.app.no_settings_folder": {
-    "text": "アプリの設定フォルダーがありません",
-    "from": "206ceb9e"
+    "text": "アプリの設定フォルダーがありません。",
+    "from": "1bc4d9a4"
   },
   "errors.app.no_special": {
-    "text": "このドキュメントでは特殊な星系を追加できません",
-    "from": "8a32a54f"
+    "text": "このドキュメントでは特殊な星系を追加できません。",
+    "from": "eeca18a6"
   },
   "errors.app.no_update": {
-    "text": "更新はまだ確認されていません",
-    "from": "4c056ab2"
+    "text": "先に更新を確認してください。",
+    "from": "8d2f30c4"
   },
   "errors.app.no_zones": {
-    "text": "没落した帝国のゾーンがあるのはシナリオだけです",
-    "from": "6a3c88a6"
+    "text": "没落した帝国のゾーンがあるのはシナリオだけです。",
+    "from": "984138a4"
   },
   "errors.app.none_added": {
-    "text": "これらの星系は、今回のセッションでは追加されていません",
-    "from": "4104e335"
+    "text": "これらの星系は、いずれもセーブデータを開いてから追加したものではありません。",
+    "from": "90a05e56"
   },
   "errors.app.not_a_game_file": {
-    "text": "{path}は、読み込み済みのゲームデータにも開いているシナリオにもないファイルです",
-    "from": "3b860bcc"
+    "text": "{path}は、読み込み済みのゲームデータのファイルでも、開いているシナリオのファイルでもないため、開けません。",
+    "from": "aac4548e"
   },
   "errors.app.not_a_script": {
-    "text": "{path}はスクリプトファイルではありません",
-    "from": "2b5e9113"
+    "text": "{path}はスクリプトファイルではないため、開けません。",
+    "from": "f9865961"
   },
   "errors.app.not_our_link": {
-    "text": "{url}は、このアプリで開けるリンクではありません",
-    "from": "d9a8d08b"
+    "text": "{url}は、このアプリが開くリンクではないため、開けません。",
+    "from": "649a7f7a"
   },
   "errors.app.not_prepared": {
-    "text": "このドキュメントは、ニューゲーム用に準備されていません",
-    "from": "dc2c7bdd"
+    "text": "このドキュメントは、ニューゲーム用に準備されていません。",
+    "from": "39f338ca"
   },
   "errors.app.not_rolled": {
-    "text": "このドキュメントの天体は、ランダムに決定されていません",
-    "from": "745e3219"
+    "text": "このドキュメントの天体は、ランダムに決定されたものではありません。",
+    "from": "515ec36c"
   },
   "errors.app.unsaved_changes": {
-    "text": "ドキュメントに未保存の変更があります",
-    "from": "573f2274"
+    "text": "ドキュメントに未保存の変更があります。",
+    "from": "f7ab818b"
+  },
+  "errors.app.update_no_answer": {
+    "text": "更新サーバーが応答しなくなりました。インターネット接続を確認して、もう一度お試しください。",
+    "from": "953a4523"
+  },
+  "errors.archive.damaged": {
+    "text": "{path}は破損しているか、不完全です。",
+    "from": "26c110ab"
+  },
+  "errors.archive.empty": {
+    "text": "gamestateが空です",
+    "from": "ca2d996d"
   },
   "errors.archive.galaxy": {
     "text": "{path}：`galaxy`ブロック：{error}",
@@ -166,6 +198,22 @@
   "errors.archive.io": {
     "text": "{path}：{detail}",
     "from": "b48bb6dc"
+  },
+  "errors.archive.left.edits": {
+    "text": "編集内容は開いたまま残っています。",
+    "from": "a05172cc"
+  },
+  "errors.archive.left.file": {
+    "text": "ファイルは元のままです。",
+    "from": "3a024cdf"
+  },
+  "errors.archive.left.file_and_edits": {
+    "text": "ファイルは元のままで、編集内容も開いたまま残っています。",
+    "from": "f0cfb23c"
+  },
+  "errors.archive.left.nothing": {
+    "text": "このファイルには何も書き込まれていません。",
+    "from": "1dbf7f40"
   },
   "errors.archive.meta": {
     "text": "meta：{error}",
@@ -179,45 +227,85 @@
     "text": "{path}：アーカイブに`{member}`がありません",
     "from": "0af98e13"
   },
-  "errors.archive.stranded": {
-    "text": "{path}：新しいセーブデータを書き込めませんでした ({detail})。元のファイルは{backup}にあります",
-    "from": "b7820a39"
+  "errors.archive.not_saved.changed": {
+    "text": "別のプログラムが同時に変更したため、{path}は保存されませんでした。{left}",
+    "from": "1f9faee4"
   },
-  "errors.archive.zip": {
-    "text": "{path}：{detail}",
-    "from": "b48bb6dc"
+  "errors.archive.not_saved.folder_missing": {
+    "text": "フォルダーが見つからないため、{path}は保存されませんでした。{left}",
+    "from": "db880151"
+  },
+  "errors.archive.not_saved.in_use": {
+    "text": "別のプログラムが使用中のため、{path}は保存されませんでした。{left}",
+    "from": "8bd092a8"
+  },
+  "errors.archive.not_saved.new_file_in_use": {
+    "text": "ウイルス対策ソフトなどの別のプログラムが新しいファイルを使用中のため、{path}は保存されませんでした。{left}",
+    "from": "3a31030e"
+  },
+  "errors.archive.not_saved.no_room": {
+    "text": "ディスクに空きがないため、{path}は保存されませんでした。{left}",
+    "from": "e8756ebd"
+  },
+  "errors.archive.not_saved.other": {
+    "text": "{path}は保存されませんでした ({detail})。{left}",
+    "from": "d480c26b"
+  },
+  "errors.archive.not_saved.read_only": {
+    "text": "読み取り専用のため、{path}は保存されませんでした。{left}",
+    "from": "77b58c55"
+  },
+  "errors.archive.read_back": {
+    "text": "読み戻した内容が、書き込んだ内容と異なります",
+    "from": "8a94a2f4"
+  },
+  "errors.archive.too_large": {
+    "text": "{path}を展開すると、Stellarisのセーブデータの容量をはるかに超えます。破損しているか、アプリをクラッシュさせるために作られた可能性があります。",
+    "from": "aa44c7bd"
+  },
+  "errors.archive.unverified": {
+    "text": "新しいファイルが検証に失敗したため、{path}は保存されませんでした ({detail})。保存先は何も変更されていません。この問題を報告してください。",
+    "from": "308840f5"
   },
   "errors.at.flags": {
     "text": "グローバルフラグ",
-    "from": "3fc31b69"
+    "from": "5b0c2ed4"
   },
   "errors.at.header": {
     "text": "シナリオのヘッダー",
-    "from": "7450529a"
+    "from": "70dd4005"
   },
   "errors.at.meta": {
-    "text": "セーブデータのmeta",
-    "from": "227bab08"
+    "text": "セーブデータのmetaファイル",
+    "from": "d8dd2e96"
   },
   "errors.at.nebula": {
     "text": "星雲 {id}",
     "from": "3fd3ad88"
   },
   "errors.at.record": {
-    "text": "セーブデータのステートメント",
-    "from": "5b6bd703"
+    "text": "セーブデータの一部",
+    "from": "93bae90b"
+  },
+  "errors.at.settings": {
+    "text": "銀河の設定",
+    "from": "b2cd7989"
   },
   "errors.at_byte": {
     "text": "{reason} (バイト位置{offset})",
     "from": "bd4578da"
   },
+  "errors.batch_one_at_a_time": {
+    "text": "これらの編集は1つずつ行ってください。ゲームデータの値を使う編集は、バッチの先頭に置く必要があります。",
+    "from": "ec42a2ea"
+  },
   "errors.check.batch": {
-    "text": "バッチは検証できません：個々の操作を検証してください",
-    "from": "7ebdfa49"
+    "text": "バッチは検証できません。個々の操作を検証してください。",
+    "from": "72006059"
   },
   "errors.check.follow_up": {
-    "text": "{op}は検証できません：2番目の手順には、1番目の手順の適用が必要です",
-    "from": "fbe95b1e"
+    "text": "{op}は、2番目の手順に1番目の手順の適用が必要なため、検証できません。",
+    "from": "e36441d6"
   },
   "errors.class_rolls.no_body": {
     "text": "天体 {body}は存在しません",
@@ -235,13 +323,45 @@
     "text": "天体 {body}がなれる種類は、ゲーム開始前には判断できません",
     "from": "1fcdfaf6"
   },
+  "errors.document.backup_name": {
+    "text": "{path}はバックアップの名前です。バックアップ以外の名前を選んでください。",
+    "from": "a0a8f3b8"
+  },
+  "errors.document.backup_name_taken": {
+    "text": "{name}という名前のバックアップがすでにあるため、何も変更されませんでした。",
+    "from": "2602bc74"
+  },
+  "errors.document.backup_unreadable": {
+    "text": "バックアップ {backup}を読み取れないため、何も変更されませんでした。{detail}",
+    "from": "9068a180"
+  },
   "errors.document.changed_on_disk": {
     "text": "{path}は、開いた後または最後に保存した後に、ディスク上で変更されました",
     "from": "71718ced"
   },
+  "errors.document.copy_over_original": {
+    "text": "{path}は開いているファイルのため、コピーで置き換えられません。別の名前を選んでください。",
+    "from": "5574cbd8"
+  },
+  "errors.document.links_broken": {
+    "text": "編集によって、Stellarisのクラッシュやワームホールの不具合を招くおそれのある壊れたリンクが残ったため、{path}は保存されませんでした。保存先は何も変更されていません。この問題を報告してください。",
+    "from": "d7e1c885"
+  },
+  "errors.document.links_disagree": {
+    "text": "編集によって食い違うリンクが残ったため、{path}は保存されませんでした。保存先は何も変更されていません。この問題を報告してください。",
+    "from": "96008db3"
+  },
+  "errors.document.no_backup": {
+    "text": "{path}はバックアップではないため、何も変更されませんでした。",
+    "from": "562f2ac4"
+  },
   "errors.document.no_path": {
     "text": "ドキュメントはまだ保存されていないため、保存先のパスがありません",
     "from": "e4bdc036"
+  },
+  "errors.document.not_a_backup": {
+    "text": "{backup}は{path}のバックアップではありません。何も変更されませんでした。",
+    "from": "4d56cf9a"
   },
   "errors.document.scan": {
     "text": "gamestate：{error}",
@@ -275,6 +395,10 @@
     "text": "巨大構造物の種類の変更",
     "from": "da09ebbc"
   },
+  "errors.doing.change_pre_ftl": {
+    "text": "前FTL文明の変更",
+    "from": "cec858f5"
+  },
   "errors.doing.clear_for_ring_world": {
     "text": "リングワールド用の星系の整理",
     "from": "81a2f329"
@@ -282,6 +406,10 @@
   "errors.doing.copy_planets": {
     "text": "惑星のコピー",
     "from": "d5936b59"
+  },
+  "errors.doing.keep_system": {
+    "text": "星系の保存",
+    "from": "3a6c9705"
   },
   "errors.doing.list_megastructure_types": {
     "text": "巨大構造物が変化できる種類の一覧表示",
@@ -328,90 +456,90 @@
     "from": "7963e612"
   },
   "errors.for_save.no_names": {
-    "text": "セーブデータにもゲームデータにも、未使用の恒星名が残っていません",
-    "from": "2a5bb5a4"
+    "text": "セーブデータにもインストール先にも、未使用の恒星名が残っていません。",
+    "from": "72038eaa"
   },
   "errors.for_save.same_for_new": {
-    "text": "新規の星系は、そのままではランダムに決定できません。決定し直せるのは、追加済みの星系だけです",
-    "from": "7de2b043"
+    "text": "新しい星系は、そのままの内容では再抽選できません。再抽選できるのは、追加済みの星系だけです。",
+    "from": "5dc52fc2"
   },
   "errors.for_save.unknown_cluster": {
-    "text": "「特殊な星系」メニューにクラスター {cluster}はありません",
-    "from": "e66b90bf"
+    "text": "「特殊な星系」メニューにクラスター {cluster}はありません。",
+    "from": "f7abb10a"
   },
   "errors.generate.no_arrangement": {
     "text": {
-      "other": "恒星{n}個を配置する、{usage}用の通常のイニシャライザーが、インストール先にありません"
+      "other": "恒星{n}個を配置する、{usage}用の通常のイニシャライザーが、インストール先にありません。"
     },
-    "from": "27050bfe"
+    "from": "1b9263f4"
   },
   "errors.generate.no_class_for": {
     "text": {
-      "other": "恒星{n}個を分類する恒星種類が、インストール先にありません"
+      "other": "恒星{n}個の星系に使う恒星種類が、インストール先にありません。"
     },
-    "from": "0ff4659b"
+    "from": "3ce53bcf"
   },
   "errors.generate.no_initializer": {
-    "text": "星系をランダムに決定できる、{usage}用の通常のイニシャライザーが、インストール先にありません",
-    "from": "c7a73b4a"
+    "text": "星系をランダムに決定できる、{usage}用の通常のイニシャライザーが、インストール先にありません。",
+    "from": "2709acba"
   },
   "errors.generate.no_layout_for": {
-    "text": "恒星種類{class}の星系を作れる{usage}用イニシャライザーが、インストール先にありません",
-    "from": "d01e5090"
+    "text": "恒星種類{class}の星系を作れる{usage}用イニシャライザーが、インストール先にありません。",
+    "from": "389a0c02"
   },
   "errors.generate.no_planet_class": {
-    "text": "軌道半径{orbit}に出現する惑星種類がありません",
-    "from": "1bf18d7a"
+    "text": "軌道半径{orbit}に出現する惑星種類がありません。",
+    "from": "9eeaa412"
   },
   "errors.generate.no_size": {
-    "text": "{class}には、決定できる規模がありません",
-    "from": "b4221914"
+    "text": "{class}には規模の候補がないため、この種類の天体はランダムに決定できません。",
+    "from": "cb698879"
   },
   "errors.generate.no_star": {
-    "text": "{list}に、出現できる恒星種類がありません",
-    "from": "45a7d16a"
+    "text": "{list}に、出現できる恒星種類がありません。",
+    "from": "c0980756"
   },
   "errors.generate.no_star_body": {
-    "text": "{class}に、恒星用の惑星種類が指定されていません",
-    "from": "553f15e0"
+    "text": "恒星種類{class}に恒星用の惑星種類が指定されていないため、この種類の星系は作れません。",
+    "from": "4c08b137"
   },
   "errors.generate.no_stars": {
-    "text": "恒星が選ばれていません",
-    "from": "a2c2e173"
+    "text": "先に恒星を選んでください。",
+    "from": "46d014f2"
   },
   "errors.generate.not_a_star": {
-    "text": "{class}は恒星ではありません",
-    "from": "6c3bb926"
+    "text": "{class}は恒星ではないため、恒星として使えません。",
+    "from": "ee061c90"
   },
   "errors.generate.not_fileable": {
-    "text": "{class}は、星系を分類できる恒星種類ではありません",
-    "from": "89d62968"
+    "text": "恒星種類{class}の星系は作れません。",
+    "from": "5454deb2"
   },
   "errors.generate.not_plain": {
-    "text": "{layout}は、ビルダーが恒星を並べる通常のレイアウトではありません",
-    "from": "dab68ec2"
+    "text": "{layout}は通常のレイアウトではないため、恒星の配置に使えません。",
+    "from": "7a3047f5"
   },
   "errors.generate.star_count": {
     "text": {
-      "other": "{layout}が配置する恒星は{n}個で、{stars}個ではありません"
+      "other": "レイアウト {layout}が配置する恒星は{n}個で、{stars}個ではありません。"
     },
-    "from": "349b4281"
+    "from": "ab2f90a2"
   },
   "errors.generate.unknown_layout": {
-    "text": "{layout}は、インストール先の星系イニシャライザーにありません",
-    "from": "df8229d3"
+    "text": "インストール先に星系イニシャライザー {layout}がありません。",
+    "from": "47871baa"
   },
   "errors.generate.unknown_planet_class": {
-    "text": "{class}は惑星種類ではありません",
-    "from": "57becf94"
+    "text": "インストール先に惑星種類{class}がありません。",
+    "from": "9d326a29"
   },
   "errors.generate.unknown_star": {
-    "text": "{star}は、恒星リストでも恒星種類でもありません",
-    "from": "e75be747"
+    "text": "インストール先に、{star}という恒星種類も恒星リストもありません。",
+    "from": "73e03dc3"
   },
   "errors.generate.unsupported": {
-    "text": "{layout}は生成できません：{why}",
-    "from": "d1f40a0c"
+    "text": "{layout}からは星系を作れません：{why}。",
+    "from": "a66bfbc6"
   },
   "errors.intro.many": {
     "text": {
@@ -599,535 +727,761 @@
     "text": "Galaxy Forgeではこれをまだ追加できません：建設すると、ほかの惑星や区画も作られます。",
     "from": "e7d269d4"
   },
+  "errors.nested_too_deeply": {
+    "text": "ブロックの入れ子がゲームの書き込むものよりはるかに深いため、破損しているか、アプリをクラッシュさせるために作られた可能性があります",
+    "from": "acedc9af"
+  },
   "errors.no_game_data": {
-    "text": "{action}にはゲームデータの読み込みが必要です",
-    "from": "69ce8e95"
+    "text": "{action}にはゲームデータの読み込みが必要です。",
+    "from": "952c790f"
   },
   "errors.no_install": {
     "text": "Stellarisのインストール先が見つかりません：{searched}を検索しました",
     "from": "ce14a816"
   },
   "errors.no_planet_class": {
-    "text": "インストール先に惑星種類{class}がありません",
-    "from": "1bda3f2b"
+    "text": "インストール先に惑星種類{class}がありません。",
+    "from": "9d326a29"
   },
   "errors.no_session": {
-    "text": "開いているセーブデータがありません",
-    "from": "dbe8cee2"
+    "text": "開いているセーブデータがありません。",
+    "from": "20eb8df7"
+  },
+  "errors.not_a_date": {
+    "text": "{text}は、2200.01.01のような形式の日付ではありません",
+    "from": "92a0afb7"
   },
   "errors.not_found": {
-    "text": "{what}が見つかりません",
-    "from": "693a222a"
+    "text": "{what}が見つかりません。",
+    "from": "9874d320"
   },
   "errors.op.already_in_system": {
-    "text": "惑星 {body}はすでに星系 {system}の天体です",
-    "from": "40e81bc3"
+    "text": "{body}はすでに{system}にあるため、移動できません。",
+    "from": "813611c3"
   },
   "errors.op.already_normal": {
-    "text": "すべてのレーンがすでにゲームの書き込む長さになっています",
-    "from": "c636641b"
+    "text": "すべてのレーンがすでにゲームの書き込む長さになっています。",
+    "from": "e8b6fe86"
   },
   "errors.op.anomaly_absent": {
-    "text": "惑星 {body}にアノマリーはありません",
-    "from": "d5163e14"
+    "text": "{body}にアノマリーはありません。",
+    "from": "b89f12bc"
   },
   "errors.op.anomaly_present": {
-    "text": "惑星 {body}にはすでにアノマリー {anomaly}があります",
-    "from": "4f7fc7f1"
+    "text": "{body}にはすでにアノマリーがあります ({anomaly})。別のものを追加するには、先に削除してください。",
+    "from": "6badbe4d"
   },
   "errors.op.asteroid_not_allowed": {
-    "text": "{what}は小惑星にできません",
-    "from": "884249c2"
+    "text": "小惑星は{what}にできません。",
+    "from": "e43b9eb6"
   },
   "errors.op.at_centre": {
-    "text": "惑星 {body}は星系の中心にあります",
-    "from": "6a8388e2"
+    "text": "{body}は星系の中心にあるため、移動できません。",
+    "from": "7aa80a00"
   },
   "errors.op.body_has_moons": {
-    "text": "惑星 {body}には衛星があります：先に取り除いてください",
-    "from": "6208669e"
+    "text": "{body}には衛星があるため、まだ削除できません。先に衛星を削除してください。",
+    "from": "4ec08d4f"
   },
   "errors.op.capped_mismatch.capped": {
-    "text": "ファイルを開いてから追加した星系 {system}は、レイアウト {initializer}でcappedがtrueです：同じレイアウトの星系も同じ設定にする必要があります",
-    "from": "fd08a2d4"
+    "text": "レイアウト {initializer}の星系は、{system}と同じくcappedをtrueにする必要があります。",
+    "from": "0505afc0"
   },
   "errors.op.capped_mismatch.uncapped": {
-    "text": "ファイルを開いてから追加した星系 {system}は、レイアウト {initializer}でcappedがfalseです：同じレイアウトの星系も同じ設定にする必要があります",
-    "from": "c86ad3d7"
+    "text": "レイアウト {initializer}の星系は、{system}と同じくcappedをfalseにする必要があります。",
+    "from": "d735cb27"
+  },
+  "errors.op.civic_absent": {
+    "text": "{country}には国是 {civic}がないため、削除できません。",
+    "from": "05a6f916"
+  },
+  "errors.op.civic_present": {
+    "text": "{country}にはすでに国是 {civic}があるため、追加できません。",
+    "from": "6dc9ac91"
   },
   "errors.op.colony_kept": {
-    "text": "惑星 {body}の植民地は削除できません：{reason}",
-    "from": "cf10065f"
+    "text": "{body}の植民地は削除できません：{reason}。",
+    "from": "b9ab62ad"
   },
   "errors.op.colony_planet_class": {
-    "text": "惑星 {body}は植民地のため、{class}への変更も{class}からの変更もできません",
-    "from": "ea17c2a4"
+    "text": "{body}に植民地がある間は、{class}への変更も{class}からの変更もできません。",
+    "from": "2f1a9e47"
+  },
+  "errors.op.date_refused": {
+    "text": "日付を{date}に変更できません：{reason}。",
+    "from": "7c7d1ea3"
   },
   "errors.op.deposit_not_on_planet": {
-    "text": "開発特性 {deposit}は惑星にありません",
-    "from": "e6338753"
+    "text": "開発特性 #{deposit}は惑星にありません。",
+    "from": "a7067b4b"
   },
   "errors.op.dig_site_not_on_planet": {
-    "text": "考古学調査地点 {site}は惑星上にありません",
-    "from": "ff99a1b9"
+    "text": "考古学調査地点 #{site}は惑星にありません。",
+    "from": "96f91da4"
   },
   "errors.op.dig_site_present": {
-    "text": "惑星 {body}にはすでに考古学調査地点 {site}があります",
-    "from": "6356c634"
+    "text": "{body}にはすでに考古学調査地点があります ({site})。別のものを追加するには、先に削除してください。",
+    "from": "ac839b97"
   },
   "errors.op.duplicate_lane": {
-    "text": "レーン {a} <-> {b} が複数回リストされています",
-    "from": "9b38011e"
+    "text": "星系 #{a}と星系 #{b}の間のレーンが複数回リストされています。",
+    "from": "3dab83fb"
   },
   "errors.op.duplicate_planet": {
-    "text": "惑星 {body}が複数回リストされています",
-    "from": "8079aeaf"
+    "text": "惑星 #{body}が複数回リストされています。",
+    "from": "4cf30c59"
   },
   "errors.op.duplicate_system": {
-    "text": "星系 {system}が複数回リストされています",
-    "from": "63a1b950"
+    "text": "星系 #{system}が複数回リストされています。",
+    "from": "8b24abfd"
   },
   "errors.op.empty_batch": {
-    "text": "中身のないバッチです",
-    "from": "946b0fa9"
+    "text": "この編集には、適用する内容がありません。",
+    "from": "75dd9277"
   },
   "errors.op.empty_text": {
-    "text": "テキストが空です：{what}",
-    "from": "06457400"
+    "text": "{what}が入力されていません。",
+    "from": "91539bd1"
   },
   "errors.op.enabled_seat_player": {
-    "text": "有効な枠には、プレイヤーにするためのマーカーがありません：1人目のプレイヤー枠、ソル枠、予約枠のいずれかを選んでください",
-    "from": "4917a335"
+    "text": "有効な枠はプレイヤーの枠にできません。1人目のプレイヤー枠、ソル枠、予約枠のいずれかを選んでください。",
+    "from": "9fa24b22"
   },
   "errors.op.fe_link_id_out_of_range": {
-    "text": "没落した帝国の接続ID {id}が、MODが読み取る上限の{most}を超えています",
-    "from": "ec826714"
+    "text": "没落した帝国の接続ID {id}は大きすぎます。MODが読み取るIDは{most}未満です。",
+    "from": "7bdf2e01"
   },
   "errors.op.fe_link_ids_exhausted": {
-    "text": "没落した帝国の接続IDがすべて使われています",
-    "from": "6b5187d5"
+    "text": "没落した帝国の接続IDがすべて使われています。新しく接続するには、既存の接続を1つ削除してください。",
+    "from": "3be78f0a"
   },
   "errors.op.fe_link_no_zone": {
-    "text": "星系 {system}を基準とする没落した帝国のゾーンはありません",
-    "from": "62ea0761"
+    "text": "{system}には、リンクする没落した帝国のゾーンがありません。",
+    "from": "c473b674"
   },
   "errors.op.fe_link_self": {
-    "text": "星系 {system}を、自身の没落した帝国のゾーンにリンクすることはできません",
-    "from": "1ec9b5e3"
+    "text": "{system}にある没落した帝国のゾーンを、{system}自身にリンクすることはできません。",
+    "from": "3f135c10"
   },
   "errors.op.fe_zone_blocked": {
-    "text": "{anchor}を基準とする没落した帝国のゾーンが{blocker}に妨げられています：MODのために、円の中を空けておく必要があります",
-    "from": "d1ab4439"
+    "text": "{anchor}を基準とする没落した帝国のゾーンが{blocker}に妨げられています。MODのために、円の中を空けておく必要があります。",
+    "from": "6201a86f"
   },
   "errors.op.fe_zone_off_map": {
-    "text": "{anchor}を基準とする没落した帝国のゾーンが地図の外に出ます",
-    "from": "6f4577f1"
+    "text": "{anchor}を基準とする没落した帝国のゾーンが地図の外に出ます。",
+    "from": "1138d308"
   },
   "errors.op.fixed_name_not_allowed": {
-    "text": "{what}に固定名は付けられません",
-    "from": "d914907f"
+    "text": "{what}に固定名は付けられません。",
+    "from": "04925cd2"
   },
   "errors.op.fixed_name_not_allowed.star": {
-    "text": "恒星の天体は恒星の名前を使うため、固定名は付けられません",
-    "from": "0ae5cef0"
+    "text": "恒星の天体は恒星の名前を使うため、固定名は付けられません。",
+    "from": "696a041b"
   },
   "errors.op.fixed_planet_class": {
-    "text": "{class}は、惑星の変更元にも変更先にもならない種類です",
-    "from": "259775b3"
+    "text": "惑星を{class}に変更することも、{class}から変更することもできません。",
+    "from": "ab50fe07"
+  },
+  "errors.op.fleet_kept": {
+    "text": "{fleet}は削除できません：{reason}。",
+    "from": "12ee815b"
   },
   "errors.op.has_moons": {
-    "text": "惑星 {body}には衛星があるため、衛星にはできません",
-    "from": "9b212d69"
+    "text": "{body}には衛星があるため、衛星にはできません。",
+    "from": "53f756f8"
   },
   "errors.op.has_natural_wormhole": {
-    "text": "星系 {system}にはすでにバイパスの種類が「{kind}」の天然のワームホールがあり、1つの星系に置けるのは1つまでです",
-    "from": "264d0380"
+    "text": "{system}にはすでに天然のワームホールかシュラウド・トンネルがあります。1つの星系に置けるのは1つまでです。",
+    "from": "1d620c07"
   },
   "errors.op.holds_body": {
-    "text": "星系 {system}にはセーブデータの惑星 {body}があります：先に外へ移動してください",
-    "from": "068c7db2"
+    "text": "先に{body}を{system}の外へ移動してください。この天体は、開いた時点でセーブデータにあったものです。追加した星系を削除または再抽選できるのは、元のセーブデータのものが中にない場合だけです。",
+    "from": "84b7950c"
+  },
+  "errors.op.holds_fleet": {
+    "text": "先に{fleet}を{system}の外へ移動するか、削除してください。",
+    "from": "625c665a"
+  },
+  "errors.op.holds_outpost": {
+    "text": "{system}には帝国の前哨地があるため、先に未領有にしてください。",
+    "from": "f1b3c95e"
   },
   "errors.op.holds_wormhole": {
-    "text": "星系 {system}にはワームホールがあります：先にワームホールのペアを削除してください",
-    "from": "f3d04e8f"
+    "text": "先に{system}のワームホールのペアを削除してください。",
+    "from": "b4782ff4"
   },
   "errors.op.inner_radius_too_small": {
-    "text": "内側半径は{least}を下回れません：星系の天体と小惑星帯がそこまで届いています",
-    "from": "f055a3da"
+    "text": "星系の惑星と小惑星帯がそこまで届いているため、内側半径は{least}を下回れません。",
+    "from": "30c94aa9"
   },
   "errors.op.invalid_seat_name": {
-    "text": "予約枠の名前は、aからzの文字か、alphaからomegaのギリシャ文字で付けます ({name}は使えません)",
-    "from": "e97d632e"
+    "text": "予約枠の名前は、aからzの文字か、alphaからomegaのギリシャ文字で付けます。{name}は使えません。",
+    "from": "5b6045d0"
+  },
+  "errors.op.invalid_text.bare": {
+    "text": "{text}は{what}として使えません。空白、引用符、波括弧、バックスラッシュ、=、#と、英字・数字・一般的な記号以外の文字を取り除いてください。",
+    "from": "df9dc29c"
+  },
+  "errors.op.invalid_text.number": {
+    "text": "ゲームは{most}を超える数値を扱えないため、{text}は{what}として使えません。",
+    "from": "2257bdc8"
+  },
+  "errors.op.invalid_text.quoted": {
+    "text": "{text}は{what}として使えません。引用符、バックスラッシュ、改行を取り除いてください。",
+    "from": "8d2a860a"
+  },
+  "errors.op.keep_no_bodies": {
+    "text": "{system}には恒星も惑星もないため、保存できません。",
+    "from": "dd003539"
+  },
+  "errors.op.keep_primary": {
+    "text": "中心にある{body}が巨大構造物によって作られたものなので、この星系は保存できません。",
+    "from": "8d02b16f"
+  },
+  "errors.op.keep_too_large": {
+    "text": "ファイルが大きくなりすぎるため、{system}は保存できません。",
+    "from": "37d13d53"
   },
   "errors.op.l_gate_opened": {
-    "text": "Lゲートがすでに開通しています：結果はすでに出現しています",
-    "from": "a3060761"
+    "text": "Lゲートがすでに開通し、結果も出現しているため、Lゲートの結果は変更できません。",
+    "from": "b160ac40"
   },
   "errors.op.lane_ends_disagree": {
-    "text": "レーン {a} <-> {b} は、両端で長さが異なります",
-    "from": "94f0de28"
+    "text": "{a}と{b}の間のレーンは、両端で長さが異なります。",
+    "from": "16ac0458"
   },
   "errors.op.lane_exists": {
-    "text": "星系 {a}と星系 {b}はすでにリンクされています",
-    "from": "8fb2c748"
+    "text": "{a}と{b}の間にはすでにレーンがあります。",
+    "from": "26af828a"
+  },
+  "errors.op.leader_kept": {
+    "text": "{leader}は変更できません：{reason}。",
+    "from": "51f53ce8"
   },
   "errors.op.listed_twice": {
-    "text": "{text}が{what}として2回リストされています",
-    "from": "50ed3b50"
+    "text": "{text}を{what}として2回使うことはできません。",
+    "from": "68d48777"
   },
   "errors.op.megastructure_class": {
-    "text": "惑星 {body}には巨大構造物があるため、種類は変更されません",
-    "from": "a4b331b6"
+    "text": "{body}に巨大構造物がある間は、種類を変更できません。",
+    "from": "13274131"
   },
   "errors.op.megastructure_kept.delete": {
-    "text": "巨大構造物 {megastructure}は削除できません：{reason}",
-    "from": "14b22e67"
+    "text": "{megastructure}は削除できません：{reason}。",
+    "from": "b3f0cfe3"
   },
   "errors.op.megastructure_kept.move": {
-    "text": "巨大構造物 {megastructure}は移動できません：{reason}",
-    "from": "1bc5bea0"
+    "text": "{megastructure}は移動できません：{reason}。",
+    "from": "58255c68"
   },
   "errors.op.megastructure_kept.set_type": {
-    "text": "巨大構造物 {megastructure}は変更できません：{reason}",
-    "from": "1232b6d6"
+    "text": "{megastructure}は変更できません：{reason}。",
+    "from": "b234b708"
   },
   "errors.op.megastructure_planet": {
-    "text": "惑星 {body}には巨大構造物があるため、移動もコピーもできません",
-    "from": "af1a700f"
+    "text": "{body}には巨大構造物があるため、コピーできません。",
+    "from": "7fe26309"
   },
   "errors.op.megastructure_refused.habitat": {
-    "text": "そこには軌道上居住地を追加できません：{reason}",
-    "from": "57be05b0"
+    "text": "そこには軌道上居住地を追加できません：{reason}。",
+    "from": "eb72af58"
   },
   "errors.op.megastructure_refused.ring_world": {
-    "text": "そこにはリングワールドを追加できません：{reason}",
-    "from": "b43346e0"
+    "text": "そこにはリングワールドを追加できません：{reason}。",
+    "from": "034596be"
   },
   "errors.op.megastructure_refused.type": {
-    "text": "そこには{kind}を追加できません：{reason}",
-    "from": "c6d30fb4"
+    "text": "そこには{kind}を追加できません：{reason}。",
+    "from": "3558278b"
   },
   "errors.op.missing_key": {
-    "text": "セーブデータに`{key}`がありません",
-    "from": "4edc51c1"
+    "text": "セーブデータに`{key}`がないため、この編集はできません。",
+    "from": "5bb6d6fa"
   },
   "errors.op.modifier_absent": {
-    "text": "惑星 {body}に{modifier}はありません",
-    "from": "ccadd663"
+    "text": "{body}に補正 {modifier}はありません。",
+    "from": "200b9c2e"
   },
   "errors.op.modifier_copies": {
-    "text": {
-      "other": "補正のコピーが{n}個あります：1回の操作で追加または復元できるのは1～{max}個です"
-    },
-    "from": "a6ce4305"
+    "text": "1回の編集で扱える補正のコピーは1～{max}個で、{n}個は扱えません。",
+    "from": "41de9c96"
   },
   "errors.op.modifier_days": {
-    "text": "補正の期間は、0日にも、セーブデータが保持できる長さより長くにもできません：-1なら無期限です",
-    "from": "1de72db4"
+    "text": "補正の期間は、0日にも、セーブデータが保持できる長さより長くにもできません。無期限にするには-1を使ってください。",
+    "from": "ac0f8394"
+  },
+  "errors.op.modifier_multiplier": {
+    "text": "補正の倍率は-{max}～{max}の範囲にしてください。",
+    "from": "f03b6cce"
   },
   "errors.op.modifier_present": {
-    "text": "惑星 {body}にはすでに{modifier}があります",
-    "from": "8b63bdfa"
+    "text": "{body}にはすでに補正 {modifier}があります。",
+    "from": "eb146282"
   },
   "errors.op.moons_not_allowed": {
-    "text": "{what}に衛星は付けられません",
-    "from": "89bcff84"
+    "text": "{what}に衛星は付けられません。",
+    "from": "6cbccde6"
   },
   "errors.op.nested_batch": {
-    "text": "バッチの中に別のバッチは入れられません",
-    "from": "a1e2d694"
+    "text": "バッチの中に別のバッチは入れられません。",
+    "from": "348311d3"
   },
   "errors.op.no_bodies": {
-    "text": "星系 {system}には天体がないため、惑星を加えられません",
-    "from": "faa9cb8d"
+    "text": "セーブデータでは{system}に天体がないため、惑星を置けません。",
+    "from": "b4510a0a"
   },
   "errors.op.no_colony": {
-    "text": "惑星 {body}に植民地はありません",
-    "from": "5261217d"
+    "text": "{body}に植民地はありません。",
+    "from": "19c2affa"
   },
   "errors.op.no_entries": {
-    "text": "項目が指定されていません",
-    "from": "d3a45c87"
+    "text": "編集する項目が選ばれていません。",
+    "from": "59d7c7da"
+  },
+  "errors.op.no_ethics": {
+    "text": "帝国には少なくとも1つの志向が必要です。",
+    "from": "641c3b35"
+  },
+  "errors.op.no_ethos": {
+    "text": "{country}には志向がないため、変更できません。",
+    "from": "900b37d9"
+  },
+  "errors.op.no_event_module": {
+    "text": "{country}には独自のイベントがないため、待機中のイベントを残せません。",
+    "from": "7ff7b1c9"
   },
   "errors.op.no_flags": {
-    "text": "ドキュメントにグローバルフラグがありません",
-    "from": "d3de40bc"
+    "text": "ファイルにグローバルフラグがありません。",
+    "from": "e9f40523"
+  },
+  "errors.op.no_government": {
+    "text": "{country}には政府がないため、国是を変更できません。",
+    "from": "9699948c"
   },
   "errors.op.no_l_gate": {
-    "text": "銀河にLゲートがありません",
-    "from": "c7282294"
+    "text": "この銀河にLゲートはありません。",
+    "from": "5619178d"
+  },
+  "errors.op.no_lanes": {
+    "text": "{system}には切断するレーンがありません。",
+    "from": "ea02fad7"
   },
   "errors.op.no_map_colors": {
-    "text": "国家 {country}に地図の色がありません：地図の色にはStellaris 4.5のセーブデータが必要です",
-    "from": "04d4f06a"
+    "text": "{country}の地図の色は設定できません。Stellaris 4.5以降のセーブデータが必要です。",
+    "from": "581bd46a"
+  },
+  "errors.op.no_outpost_design": {
+    "text": "{empire}には前哨地を建設するための設計がないため、{system}を譲渡できません。",
+    "from": "080dd95d"
+  },
+  "errors.op.no_owned_leaders": {
+    "text": "{country}には自国のリーダーがいないため、リーダーを追加できません。",
+    "from": "23bc3f78"
   },
   "errors.op.no_planets": {
-    "text": "移動する惑星がありません",
-    "from": "df0ad42a"
+    "text": "移動する惑星がありません。",
+    "from": "89cb63e3"
   },
   "errors.op.no_precursor_region": {
-    "text": "銀河に{flag}を持つ星系がないため、先駆種族の領域がありません",
-    "from": "6ed6883e"
+    "text": "銀河にフラグ {flag}を持つ星系がないため、{precursor}を追加できません。",
+    "from": "09fd8558"
+  },
+  "errors.op.no_settings": {
+    "text": "ファイルに銀河の設定がありません。",
+    "from": "64d2aa30"
   },
   "errors.op.no_spec_body": {
-    "text": "{system}に、レイアウトが配置する{body}がありません",
-    "from": "76a63e16"
+    "text": "{system}に、レイアウトの配置に必要な{body}がありません。",
+    "from": "0ce9829f"
   },
   "errors.op.no_star_bodies": {
-    "text": "恒星の天体が指定されていません",
-    "from": "bc7abb4b"
+    "text": "変更する恒星が指定されていません。",
+    "from": "38682688"
+  },
+  "errors.op.no_stored_resources": {
+    "text": "{country}は資源を備蓄しないため、資源を設定できません。",
+    "from": "58b2d3da"
   },
   "errors.op.no_such_lane": {
-    "text": "星系 {a}と星系 {b}はリンクされていません",
-    "from": "f19c5c73"
+    "text": "{a}と{b}の間にレーンはありません。",
+    "from": "287ccd8c"
   },
   "errors.op.not_a_body": {
-    "text": "惑星 {body}は星系 {system}の天体ではありません",
-    "from": "c81db206"
+    "text": "惑星 #{body}は星系 #{system}にありません。",
+    "from": "0c209e03"
   },
   "errors.op.not_a_wormhole": {
-    "text": "天然のワームホール {wormhole}はバイパスの種類が「{kind}」です：移動できるのはワームホールだけです",
-    "from": "05eba2ad"
+    "text": "{system}の{kind}は移動できません。移動できるのはワームホールだけです。",
+    "from": "254cf9ae"
   },
   "errors.op.not_a_wormhole_pair": {
-    "text": "星系 {a}と星系 {b}は、ワームホールの両端ではありません",
-    "from": "a7f2587d"
+    "text": "{a}と{b}の間にワームホールはありません。",
+    "from": "d62ab5f0"
   },
   "errors.op.not_added.megastructure": {
-    "text": "巨大構造物 {id}は開いた時点でセーブデータにありました：削除や変更ができるのは、その後に追加した巨大構造物だけです",
-    "from": "c2890a78"
+    "text": "{name}は、開いた時点でセーブデータにあったため、この方法では削除できません。",
+    "from": "82abd58f"
   },
   "errors.op.not_added.system": {
-    "text": "星系 {id}は開いた時点でセーブデータにありました：削除や変更ができるのは、その後に追加した星系だけです",
-    "from": "f4b78087"
+    "text": "{name}は、開いた時点でセーブデータにあったため、この方法では変更も削除もできません。",
+    "from": "8f145556"
   },
   "errors.op.not_finite": {
-    "text": "有限の数値ではありません",
-    "from": "c184ab6d"
+    "text": "有限の数値を使ってください。",
+    "from": "848e6411"
+  },
+  "errors.op.not_pre_ftl": {
+    "text": "{country}は前FTL文明ではないため、削除できません。",
+    "from": "4e45bd70"
   },
   "errors.op.not_prevented": {
-    "text": "レーン {a} <-> {b} は禁止されていません",
-    "from": "bc37b579"
+    "text": "{a}と{b}の間のレーンは禁止されていません。",
+    "from": "8da7b86d"
   },
   "errors.op.null_system_id": {
-    "text": "{id}はヌルIDで、星系には使えません",
-    "from": "dd55ab88"
+    "text": "ゲームは{id}を「星系なし」と読み取るため、星系のIDには使えません。",
+    "from": "c1a532d4"
   },
   "errors.op.on_body": {
-    "text": "惑星 {body}：{error}",
-    "from": "1247d4ba"
+    "text": "{body}：{error}",
+    "from": "7cd9d14c"
+  },
+  "errors.op.orbit_too_far": {
+    "text": "軌道も小惑星帯も、{max}より外側には置けません。",
+    "from": "7c32e6a5"
   },
   "errors.op.outside_galaxy": {
-    "text": "({x}, {y})は銀河の外に離れすぎています：星系は中心から{limit}まで配置でき、銀河の半径は{radius}です",
-    "from": "812af22e"
+    "text": "地点 ({x}, {y})は銀河の外に離れすぎています。星系は中心から{limit}まで配置でき、銀河の半径は{radius}です。",
+    "from": "114bfcfc"
   },
   "errors.op.parent_missing": {
-    "text": "惑星 {body}は、セーブデータにない惑星 {parent}の衛星です：先に惑星にしてください",
-    "from": "9239d015"
+    "text": "{body}が周回する惑星 #{parent}がセーブデータにないため、移動できません。先に惑星にしてください。",
+    "from": "7e30f76b"
   },
   "errors.op.parse": {
-    "text": "{at}：{reason} (バイト位置{offset})",
-    "from": "e679c971"
+    "text": "{at}を読み取れません：{reason} (バイト位置{offset})。",
+    "from": "d8917b6d"
   },
   "errors.op.planet_class_mismatch": {
-    "text": "惑星 {body}は{from}ではなく{class}です",
-    "from": "50027b8d"
+    "text": "{body}の種類は{class}のため、{from}からの変更はできません。",
+    "from": "c10205cf"
   },
   "errors.op.planet_kept": {
-    "text": "惑星 {body}は削除できません：{reason}",
-    "from": "d35dc858"
+    "text": "{body}は削除できません：{reason}。",
+    "from": "78da02de"
   },
-  "errors.op.planet_occupied": {
-    "text": "惑星 {body}は国家 {owner}が所有し、国家 {controller}が支配しています",
-    "from": "2284a0a2"
+  "errors.op.planet_kept_by_bypass": {
+    "text": "そこにある{megastructure}が星系をほかの星系とつないでいるため、{body}を別の星系へ移動できません。",
+    "from": "9b630176"
+  },
+  "errors.op.planet_kept_by_ring_world": {
+    "text": "そこにある{megastructure}がリングワールドの一部のため、{body}を別の星系へ移動できません。",
+    "from": "e7198599"
+  },
+  "errors.op.planet_kept_by_system_megastructure": {
+    "text": "そこにある{megastructure}が星系全体に作用しているため、{body}を別の星系へ移動できません。",
+    "from": "579aaf5e"
+  },
+  "errors.op.position_unread": {
+    "text": "{system}の位置データが破損しています。先に新しい位置へ移動してください。",
+    "from": "2327825b"
   },
   "errors.op.precursor_needs_planet": {
-    "text": "{precursor}の導入イベントは開始地点を惑星に置くため、惑星が必要です",
-    "from": "d68a8892"
+    "text": "{precursor}の物語は惑星から始まるため、惑星を選んでください。",
+    "from": "e36d15b8"
+  },
+  "errors.op.precursor_planet_unknown": {
+    "text": "{precursor}がどの惑星から始まったかがセーブデータでは分からないため、その惑星を選んでください。",
+    "from": "6c32be05"
   },
   "errors.op.precursor_places_nothing": {
-    "text": "{precursor}の導入イベントは惑星に何も置かないため、惑星は不要です",
-    "from": "3165b90e"
+    "text": "{precursor}の物語は惑星から始まらないため、惑星には置けません。",
+    "from": "ff636649"
   },
   "errors.op.precursor_progressed": {
-    "text": "{name}の先駆種族のチェインは進行済みです ({progress})：先駆種族はそのまま残ります",
-    "from": "d9cc90cd"
+    "text": "{name}の先駆種族は、物語が進行しているため削除できません：{progress}。",
+    "from": "af8f91c7"
   },
   "errors.op.precursor_taken.given": {
-    "text": "{precursor}はすでに{empire}のものです：銀河内で持てるのは1つの帝国だけです",
-    "from": "61e08fa1"
+    "text": "{precursor}を持てるのは銀河内で1つの帝国だけで、すでに{empire}が持っています。",
+    "from": "04e965c5"
   },
   "errors.op.precursor_taken.reserved": {
-    "text": "{precursor}はすでに{empire}が予約しています：銀河内で持てるのは1つの帝国だけです",
-    "from": "3703394f"
+    "text": "{precursor}を持てるのは銀河内で1つの帝国だけで、{empire}が予約しています。",
+    "from": "b5758d20"
   },
   "errors.op.precursor_taken.unknown": {
-    "text": "{precursor}はすでに取得されています：銀河内で持てるのは1つの帝国だけです",
-    "from": "94a5dcf7"
+    "text": "{precursor}を持てるのは銀河内で1つの帝国だけで、すでに取得されています。",
+    "from": "d4f97a58"
   },
   "errors.op.prevent_exists": {
-    "text": "レーン {a} <-> {b} はすでに禁止されています",
-    "from": "f2dcff74"
+    "text": "{a}と{b}の間のレーンはすでに禁止されています。",
+    "from": "96961c96"
   },
   "errors.op.prevent_linked": {
-    "text": "{a}と{b}の間にはすでにハイパーレーンがあります：このペアを禁止する前に削除してください",
-    "from": "7db206a6"
+    "text": "{a}と{b}の間にはレーンがあります。このペアを禁止する前に削除してください。",
+    "from": "fc8fa06f"
   },
   "errors.op.random_value_out_of_range": {
-    "text": "乱数値{value}が、Paint a Galaxyの枠を抽選する範囲{most}を超えています",
-    "from": "e06d1819"
+    "text": "乱数値{value}は大きすぎます。Paint a Galaxyの枠に使えるのは{most}未満です。",
+    "from": "50c3023f"
+  },
+  "errors.op.relies_on_unread": {
+    "text": "{entry}が破損しているため、この操作はできません。「問題」を確認してください。",
+    "from": "f0af0ffd"
   },
   "errors.op.ring_not_allowed": {
-    "text": "{what}に環は付けられません",
-    "from": "3d0577c8"
+    "text": "{what}に環は付けられません。",
+    "from": "5fe21990"
   },
   "errors.op.ring_segment": {
-    "text": "惑星 {body}はリングワールドの一部のため、単独では移動もコピーもできません",
-    "from": "cef97689"
+    "text": "{body}はリングワールドの一部のため、単独では移動もコピーもできません。",
+    "from": "8084e27f"
   },
   "errors.op.scripted_spawn": {
-    "text": "星系 {system}のスポーンの重みはスクリプトです：代わりにスポーンの種類を変更してください",
-    "from": "4a96a693"
+    "text": "{system}のスポーンの重みはスクリプトで設定されているため、数値にはできません。代わりにスポーンの種類を変更してください。",
+    "from": "5ec38b99"
+  },
+  "errors.op.spawn_modifiers": {
+    "text": "{system}のスクリプトには、Galaxy Forgeが書き換えられない補正があるため、スポーンの重みを変更できません。ブロックを手動で編集してください。",
+    "from": "398e66cd"
   },
   "errors.op.self_lane": {
-    "text": "星系 {system}から自分自身へのレーンは作れません",
-    "from": "fe87411e"
+    "text": "{system}から自分自身へのレーンは引けません。",
+    "from": "0e8b98f1"
+  },
+  "errors.op.standard_seat": {
+    "text": "評議会職 {seat}は国是によるものではないため、削除できません。",
+    "from": "1df4b2a7"
+  },
+  "errors.op.star_letter": {
+    "text": "ここには、星系の恒星{n}個のうち{k}番目になれる恒星がありません。",
+    "from": "2b211f5f"
   },
   "errors.op.star_refused.class": {
-    "text": "{name}は恒星です：恒星タイプは恒星のページで変更します",
-    "from": "7f7b909c"
+    "text": "{name}は恒星のため、惑星種類を変更できません。恒星タイプは恒星のページで変更してください。",
+    "from": "c62adaf3"
   },
   "errors.op.star_refused.copy": {
-    "text": "{name}は恒星です：コピーできるのは惑星と衛星だけです",
-    "from": "29a1daa9"
+    "text": "{name}は恒星のため、コピーできません。コピーできるのは惑星と衛星だけです。",
+    "from": "088fc8f0"
   },
   "errors.op.star_refused.delete": {
-    "text": "{name}は恒星です：削除できるのは惑星と衛星だけです",
-    "from": "3a97477d"
+    "text": "{name}は恒星のため、削除できません。削除できるのは惑星と衛星だけです。",
+    "from": "17f1ffc7"
   },
   "errors.op.star_refused.dig_site": {
-    "text": "{name}は恒星のため、考古学調査地点は付けられません",
-    "from": "fb17a9ba"
+    "text": "{name}は恒星のため、考古学調査地点を追加できません。",
+    "from": "287f5e83"
   },
   "errors.op.star_refused.model": {
-    "text": "{name}は恒星のため、惑星モデルは付けられません",
-    "from": "29522ee6"
+    "text": "{name}は恒星のため、惑星モデルは付けられません。",
+    "from": "c8213438"
   },
   "errors.op.star_refused.modifier": {
-    "text": "{name}は星系の恒星のため、惑星の補正は付けられません",
-    "from": "335c1c29"
+    "text": "{name}は恒星のため、惑星の補正を変更できません。",
+    "from": "c1de0da9"
   },
   "errors.op.star_refused.move": {
-    "text": "{name}は恒星です：別の星系へ移動できるのは惑星だけです",
-    "from": "9b83092c"
+    "text": "{name}は恒星のため、別の星系へ移動できません。移動できるのは惑星だけです。",
+    "from": "7ebc3f6f"
   },
   "errors.op.star_refused.rename": {
-    "text": "{name}は恒星です：名前を変更できるのは惑星と衛星だけです",
-    "from": "9e4ebaf0"
+    "text": "{name}は恒星のため、名前を変更できません。名前を変更できるのは惑星と衛星だけです。",
+    "from": "5cd782ce"
+  },
+  "errors.op.structure_shape": {
+    "text": "{class}は{to}に変更できません。人工の天体は、同じ形状の種類にしか変更できません。",
+    "from": "5fa6336a"
   },
   "errors.op.system_exists": {
-    "text": "星系 {system}はすでに存在します",
-    "from": "92a2c556"
+    "text": "星系 #{system}はすでに存在します。",
+    "from": "34457602"
+  },
+  "errors.op.system_has_colony": {
+    "text": "{system}に植民地がある間は、未領有にできません。",
+    "from": "4f35164b"
   },
   "errors.op.system_ids_not_dense": {
     "text": {
-      "other": "このセーブデータには星系が{n}個あり、IDが0から{last}まで隙間なく並んでいないため、新しい星系に割り当てるIDがありません"
+      "other": "このセーブデータには星系が{n}個あり、IDが0から{last}まで隙間なく並んでいないため、星系を追加できません。"
     },
-    "from": "74623d23"
+    "from": "614e5aec"
   },
   "errors.op.system_kept": {
-    "text": "星系 {system}は削除できません：{reason}",
-    "from": "437f5e6f"
+    "text": "{system}は削除できません：{reason}。",
+    "from": "be2fda48"
   },
-  "errors.op.too_close": {
-    "text": "星系 {system}との距離は{distance}です：新しい星系との間には10必要です",
-    "from": "a88d0251"
+  "errors.op.system_owner_kept": {
+    "text": "{system}の所有者は変更できません：{reason}。",
+    "from": "3a78301c"
+  },
+  "errors.op.same_point": {
+    "text": "その地点にはすでに{system}があるため、星系を置けません。",
+    "from": "72d0987c"
+  },
+  "errors.op.same_point_together": {
+    "text": "新しい星系のうち2個が同じ地点にあります。",
+    "from": "0a3d1eef"
   },
   "errors.op.too_many_systems": {
     "text": {
-      "other": "1回の追加でセーブデータに書き込める{cap}個を、{n}個が超えています"
+      "other": "星系{n}個を一度に追加することはできません。上限は{cap}個です。"
     },
-    "from": "4abe28e4"
+    "from": "88032aa5"
+  },
+  "errors.op.turned_off.crash.app": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集を行うと、セーブデータのロード時にクラッシュすることがあります。",
+    "from": "c8fc0572"
+  },
+  "errors.op.turned_off.crash.app_update": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集を行うと、セーブデータのロード時にクラッシュすることがあります。使うには、Galaxy Forgeを更新してください。",
+    "from": "01033944"
+  },
+  "errors.op.turned_off.crash.game": {
+    "text": "Stellaris {version}では無効です。この編集を行うと、セーブデータのロード時にクラッシュすることがあります。",
+    "from": "1a5ed52c"
+  },
+  "errors.op.turned_off.crash.game_update": {
+    "text": "Stellaris {version}では無効です。この編集を行うと、セーブデータのロード時にクラッシュすることがあります。使うには、Galaxy Forgeを更新してください。",
+    "from": "c14a2fbc"
+  },
+  "errors.op.turned_off.lost.app": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集を行うと、消えるべきでないものが削除されることがあります。",
+    "from": "2c7c7eff"
+  },
+  "errors.op.turned_off.lost.app_update": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集を行うと、消えるべきでないものが削除されることがあります。使うには、Galaxy Forgeを更新してください。",
+    "from": "11ad7c92"
+  },
+  "errors.op.turned_off.lost.game": {
+    "text": "Stellaris {version}では無効です。この編集を行うと、消えるべきでないものが削除されることがあります。",
+    "from": "e534e387"
+  },
+  "errors.op.turned_off.lost.game_update": {
+    "text": "Stellaris {version}では無効です。この編集を行うと、消えるべきでないものが削除されることがあります。使うには、Galaxy Forgeを更新してください。",
+    "from": "c5b5bbd2"
+  },
+  "errors.op.turned_off.unchecked": {
+    "text": "Stellaris {version}では、検証が済むまで無効です。",
+    "from": "625b4a09"
+  },
+  "errors.op.turned_off.wrong.app": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集はゲーム内で正しく機能しません。",
+    "from": "892301e2"
+  },
+  "errors.op.turned_off.wrong.app_update": {
+    "text": "このバージョンのGalaxy Forgeでは無効です。この編集はゲーム内で正しく機能しません。使うには、Galaxy Forgeを更新してください。",
+    "from": "599e5597"
+  },
+  "errors.op.turned_off.wrong.game": {
+    "text": "Stellaris {version}では無効です。この編集はゲーム内で正しく機能しません。",
+    "from": "5c1932da"
+  },
+  "errors.op.turned_off.wrong.game_update": {
+    "text": "Stellaris {version}では無効です。この編集はゲーム内で正しく機能しません。使うには、Galaxy Forgeを更新してください。",
+    "from": "b1b1474e"
   },
   "errors.op.unknown_ambient_object": {
-    "text": "環境オブジェクト {object}は存在しません",
-    "from": "5776fc63"
+    "text": "環境オブジェクト #{object}は存在しません。",
+    "from": "dc0744d4"
   },
   "errors.op.unknown_belt": {
-    "text": "星系 {system}に小惑星帯 {index}はありません",
-    "from": "bdce6856"
+    "text": "{system}に小惑星帯 {index}はありません。",
+    "from": "fe7dd91d"
   },
   "errors.op.unknown_country": {
-    "text": "国家 {country}は存在しません",
-    "from": "2c67a537"
+    "text": "国家 #{country}は存在しません。",
+    "from": "ffc9a2a6"
   },
   "errors.op.unknown_deposit": {
-    "text": "開発特性 {deposit}は存在しません",
-    "from": "a2fd0b85"
+    "text": "開発特性 #{deposit}は存在しません。",
+    "from": "10271146"
   },
   "errors.op.unknown_dig_site": {
-    "text": "考古学調査地点 {site}は存在しません",
-    "from": "1a9a3686"
+    "text": "考古学調査地点 #{site}は存在しません。",
+    "from": "3ee40a58"
   },
   "errors.op.unknown_entity": {
-    "text": "{entity}は存在しません",
-    "from": "f9f681d9"
+    "text": "{entity}は存在しません。",
+    "from": "5c26a9c5"
   },
   "errors.op.unknown_nebula": {
-    "text": "星雲 {nebula}は存在しません",
-    "from": "8c2c566f"
+    "text": "星雲 {nebula}は存在しません。",
+    "from": "62d4a9be"
   },
   "errors.op.unknown_planet": {
-    "text": "惑星 {body}は存在しません",
-    "from": "58f35351"
+    "text": "惑星 #{body}は存在しません。",
+    "from": "d8139ed2"
+  },
+  "errors.op.unknown_species": {
+    "text": "種族 #{species}は存在しません。",
+    "from": "3260f087"
   },
   "errors.op.unknown_system": {
-    "text": "星系 {system}は存在しません",
-    "from": "9eb48c71"
+    "text": "星系 #{system}は存在しません。",
+    "from": "efdce47e"
   },
   "errors.op.unknown_version": {
-    "text": "セーブデータのバージョン {version}からメジャーバージョンを特定できないため、この編集はできません",
-    "from": "caf7ae20"
+    "text": "セーブデータのバージョン {version}からは、どのStellarisのものか分からないため、この編集はできません。",
+    "from": "9cd07b94"
   },
   "errors.op.unknown_wormhole": {
-    "text": "天然のワームホール {wormhole}は存在しません",
-    "from": "8c4846e0"
+    "text": "天然のワームホール #{wormhole}は存在しません。",
+    "from": "3d59e3cd"
   },
   "errors.op.unsupported.save": {
-    "text": "セーブデータではこの操作に対応していません：{op}",
-    "from": "b8184208"
+    "text": "セーブデータではこの操作に対応していません：{op}。",
+    "from": "e3d8f507"
   },
   "errors.op.unsupported.scenario": {
-    "text": "シナリオではこの操作に対応していません：{op}",
-    "from": "6cf447ae"
+    "text": "シナリオではこの操作に対応していません：{op}。",
+    "from": "68a2aae4"
   },
   "errors.op.version_before": {
-    "text": "この編集にはStellaris {needed}以降のセーブデータが必要です ({version}は不可)",
-    "from": "29b65890"
+    "text": "この編集にはStellaris {needed}以降のセーブデータが必要です。このセーブデータは{version}のものです。",
+    "from": "b80adf82"
   },
   "errors.op.version_too_old": {
-    "text": "この編集にはStellaris 4.0以降のセーブデータが必要です ({version}は不可)",
-    "from": "ebc337dd"
+    "text": "この編集にはStellaris 4.0以降のセーブデータが必要です。このセーブデータは{version}のものです。",
+    "from": "82a9abe3"
+  },
+  "errors.op.warned.app": {
+    "text": "このバージョンのGalaxy Forgeでは、この編集が正しく機能しない可能性があります。",
+    "from": "51533398"
+  },
+  "errors.op.warned.game": {
+    "text": "Stellaris {version}では、この編集が正しく機能しない可能性があります。",
+    "from": "9d30e657"
+  },
+  "errors.op.warned.unchecked": {
+    "text": "この編集は、Stellaris {version}ではまだ検証されていません。",
+    "from": "a0e9321e"
   },
   "errors.op.weight_and_script": {
-    "text": "星系に指定できるのは、スポーンの重みかスポーンのスクリプトのどちらか一方です",
-    "from": "ec44157c"
+    "text": "星系に指定できるのは、スポーンの重みかスポーンのスクリプトのどちらか一方です。",
+    "from": "139b19ce"
   },
   "errors.op.wormhole_end_missing": {
-    "text": "星系 {system}のワームホールは星系 {partner}にリンクされていますが、そちらに対応する天然のワームホールがありません",
-    "from": "6eaf526a"
+    "text": "{system}のワームホールは{partner}に通じていますが、そちらに対応するワームホールがありません。",
+    "from": "536e095c"
   },
   "errors.op.wormhole_pair_in_use": {
-    "text": "ワームホールのペア{pair}はすでに使われています",
-    "from": "2740d586"
+    "text": "ワームホールのペア{pair}はすでに使われています。",
+    "from": "81849004"
   },
   "errors.op.wormhole_self": {
-    "text": "星系 {system}を自分自身とペアにはできません",
-    "from": "95cf79c8"
+    "text": "{system}を自分自身とペアにはできません。",
+    "from": "f7f611cb"
+  },
+  "errors.op.zero_leader_level": {
+    "text": "リーダーのレベルは0にできません。",
+    "from": "c0707ff8"
   },
   "errors.op.zero_planet_size": {
-    "text": "惑星の規模は0にできません",
-    "from": "b0ea96d6"
+    "text": "惑星の規模は0にできません。",
+    "from": "69cd19da"
   },
   "errors.prepare.no_plain_layouts": {
     "text": "通常の星系を決定するための通常のレイアウトがありません",
@@ -1207,6 +1561,14 @@
     "text": "植民地 #{colony}がセーブデータにありません",
     "from": "796e72e2"
   },
+  "errors.reason.date_never": {
+    "text": "セーブデータ内の日付の1つが、ゲームが「なし」と読み取る{never}になります",
+    "from": "68973d02"
+  },
+  "errors.reason.date_out_of_range": {
+    "text": "セーブデータ内の日付の1つが、エディターで書き込める年の範囲を超えます",
+    "from": "58d7d73a"
+  },
   "errors.reason.delete_untested": {
     "text": "削除はゲーム内で未検証です",
     "from": "69300c79"
@@ -1225,35 +1587,39 @@
   },
   "errors.reason.empty_quadrant": {
     "text": "惑星のない象限があります",
-    "from": "8f8b8e23"
+    "from": "50b8a6a8"
   },
   "errors.reason.flags_unknown_source": {
-    "text": "{body}には巨大構造物 {other}もあり、ゲームデータがないと、Galaxy Forgeはどのフラグがどちらのものか判断できません",
-    "from": "cf1ac6f5"
+    "text": "{body}には{megastructure}もあり、ゲームデータがないと、Galaxy Forgeはどのフラグがどちらのものか判断できません",
+    "from": "6aaf3cfe"
   },
   "errors.reason.flags_unknown_target": {
-    "text": "{body}にはすでに巨大構造物 {other}があり、ゲームデータがないと、Galaxy Forgeはどのフラグがどちらのものか判断できません",
-    "from": "cde6d625"
+    "text": "{body}にはすでに{megastructure}があり、ゲームデータがないと、Galaxy Forgeはどのフラグがどちらのものか判断できません",
+    "from": "d2b63d00"
   },
   "errors.reason.furnace_only": {
     "text": "アーク炉のフラグなしで{hidden}を隠しており、{star}のような恒星に置けるのはアーク炉だけです",
     "from": "478160f2"
   },
+  "errors.reason.habitat_round_moon": {
+    "text": "{body}を周回していますが、Galaxy Forgeでは衛星の周りに軌道上居住地を置けません",
+    "from": "86ab5167"
+  },
   "errors.reason.holds_added_megastructure": {
-    "text": "ファイルを開いてから追加した巨大構造物があるため、先にそれを削除してください",
-    "from": "ff4451af"
+    "text": "ファイルを開いてから追加した巨大構造物があります。先にそれを削除してください",
+    "from": "0b5057ef"
   },
   "errors.reason.holds_added_wormhole": {
-    "text": "ファイルを開いてから追加したワームホールがあるため、先にそのワームホールを削除してください",
-    "from": "a4bb5bd1"
+    "text": "ファイルを開いてから追加したワームホールがあります。先にそのワームホールを削除してください",
+    "from": "86d5ff74"
   },
   "errors.reason.holds_capital": {
     "text": "帝国の首都があります",
     "from": "3b0da64e"
   },
   "errors.reason.holds_megastructure": {
-    "text": "巨大構造物があるため、先に巨大構造物を削除してください",
-    "from": "df2ed018"
+    "text": "巨大構造物があります。先に巨大構造物を削除してください",
+    "from": "38fd381e"
   },
   "errors.reason.holds_progress_flag": {
     "text": "フラグ {flag}があります",
@@ -1264,40 +1630,48 @@
     "from": "9bca4831"
   },
   "errors.reason.length_too_long": {
-    "text": "長さは{most}以下にしてください",
-    "from": "e6424313"
+    "text": "レーンの長さは{most}以下にしてください。",
+    "from": "1b2221f1"
   },
   "errors.reason.moon_round_moon": {
-    "text": "{body}は衛星で、衛星に衛星は付けられません",
-    "from": "f105cea5"
+    "text": "{body}は衛星のため、衛星を追加できません。",
+    "from": "950f0eb7"
   },
   "errors.reason.moon_round_star": {
-    "text": "{body}は恒星です：衛星には周回する惑星が必要です",
-    "from": "7756d899"
+    "text": "{body}は恒星のため、衛星を追加できません。衛星には周回する惑星が必要です。",
+    "from": "913b8883"
   },
   "errors.reason.move_untested": {
     "text": "移動はゲーム内で未検証です",
     "from": "6d677d20"
   },
+  "errors.reason.named_after_nothing": {
+    "text": "所在する天体にちなんだ名前ですが、所在する天体がありません",
+    "from": "796c7e9f"
+  },
   "errors.reason.nebula_radius": {
-    "text": "星雲の半径は0より大きくする必要があります",
-    "from": "87d32d1d"
+    "text": "星雲の半径は0より大きくする必要があります。",
+    "from": "3e341507"
   },
   "errors.reason.nebula_radius_too_large": {
-    "text": "星雲の半径は{most}を超えられません",
-    "from": "725fd143"
+    "text": "星雲の半径は{most}を超えられません。",
+    "from": "d546856e"
   },
   "errors.reason.negative_length": {
-    "text": "長さは0以上にしてください",
-    "from": "3ea01eb3"
+    "text": "レーンの長さは0以上にしてください。",
+    "from": "dd3cc2c2"
   },
   "errors.reason.negative_weight": {
-    "text": "スポーンの重みは負にできません",
-    "from": "0ee1b5b4"
+    "text": "スポーンの重みは0以上にしてください。",
+    "from": "b85a69d5"
   },
-  "errors.reason.no_dead_megastructure_table": {
-    "text": "セーブデータに、記録先のdead_mega_structureテーブルがありません",
-    "from": "5713184b"
+  "errors.reason.no_candidate": {
+    "text": "候補者として抱えている帝国がありません",
+    "from": "555b9039"
+  },
+  "errors.reason.no_leaders_empire": {
+    "text": "リーダーとして抱えている帝国がありません",
+    "from": "59356828"
   },
   "errors.reason.no_owner": {
     "text": "惑星に所有者がいません",
@@ -1307,65 +1681,77 @@
     "text": "象限がありません",
     "from": "fde01718"
   },
+  "errors.reason.not_a_habitat_class": {
+    "text": "{class}は軌道上居住地の種類ではありません",
+    "from": "cdcc90f4"
+  },
+  "errors.reason.not_a_habitat_flag": {
+    "text": "{flag}は、軌道上居住地が持つ惑星フラグではありません",
+    "from": "664657a5"
+  },
   "errors.reason.not_a_megastructure_flag": {
     "text": "{flag}は、巨大構造物が残す惑星フラグではありません",
     "from": "5899be05"
+  },
+  "errors.reason.not_a_ring_section_class": {
+    "text": "{class}はリングワールドの区画の種類ではありません",
+    "from": "acf07a9c"
   },
   "errors.reason.not_a_stage": {
     "text": "{kind}は、{of}の建設段階の系列にも、それにつながる系列にも含まれません",
     "from": "f21e31fc"
   },
   "errors.reason.orbits_a_moon": {
-    "text": "惑星 {parent}は衛星で、衛星に衛星は付けられません",
-    "from": "2a34c6e4"
+    "text": "衛星に衛星は付けられないため、{body}に{parent}を周回させることはできません。",
+    "from": "aeb19b35"
   },
   "errors.reason.orbits_centre": {
-    "text": "惑星 {parent}は星系の中心にあります：惑星 {body}にこれを周回させるには、親を指定しないでください",
-    "from": "016d86d1"
+    "text": "{parent}は星系の中心にあるため、{body}をその衛星にはできません。代わりに惑星にしてください。",
+    "from": "3d462771"
   },
   "errors.reason.orbits_itself": {
-    "text": "惑星 {body}が自分自身を周回することはできません",
-    "from": "f968ee44"
+    "text": "{body}が自分自身を周回することはできません。",
+    "from": "d43d7834"
   },
   "errors.reason.orbits_own_moon": {
-    "text": "惑星 {parent}は惑星 {body}の衛星の1つのため、親にはできません",
-    "from": "1941760f"
+    "text": "{parent}は{body}の衛星の1つのため、{body}に周回させることはできません。",
+    "from": "7e636d7a"
   },
   "errors.reason.orbits_primary": {
-    "text": "惑星 {parent}は星系の主天体です：惑星 {body}を惑星にするには、親を指定しないでください",
-    "from": "00e26ed6"
+    "text": "{parent}は星系全体の中心となる天体のため、{body}をその衛星にはできません。代わりに惑星にしてください。",
+    "from": "4dd1e968"
   },
   "errors.reason.planet_has_modifier": {
-    "text": "惑星 {body}にはすでに補正 {modifier}があります",
-    "from": "acaefaf5"
+    "text": "{body}にはすでに補正 {modifier}があります",
+    "from": "504ae49b"
   },
   "errors.reason.precursor_reserved": {
     "text": "{empire}が予約しています",
     "from": "ca34b31c"
   },
   "errors.reason.primary_orbits_nothing": {
-    "text": "惑星 {body}は星系の主天体で、ほかの天体を周回しません",
-    "from": "6cbf468b"
+    "text": "{body}は星系全体の中心となる天体のため、ほかの天体を周回させることはできません。",
+    "from": "c8ef760c"
   },
   "errors.reason.radius_positive": {
-    "text": "{what}は0より大きくする必要があります",
-    "from": "12ece1e2"
+    "text": "{what}には0より大きい数値を使ってください。",
+    "from": "2d34d081"
   },
   "errors.reason.raised_by_zero": {
     "text": "変数 {variable}の増加量が0です",
     "from": "b4ee10dd"
   },
   "errors.reason.ring_radius": {
-    "text": "リングの半径は0より大きい数値です",
-    "from": "7fdc8505"
+    "text": "リングワールドの半径には0より大きい数値を使ってください。",
+    "from": "7869c383"
   },
   "errors.reason.ring_row_changes_whole": {
     "text": "リングワールドの一部のため、区画はまとめて変更されます",
     "from": "c6331141"
   },
   "errors.reason.ring_row_goes_whole": {
-    "text": "リングワールドの一部のため、代わりにリングワールド全体を削除してください",
-    "from": "97b9b5c3"
+    "text": "リングワールドの一部です。代わりにリングワールド全体を削除してください",
+    "from": "0a2a39d4"
   },
   "errors.reason.ring_row_stays": {
     "text": "リングワールドの一部のため、今の場所のままです",
@@ -1422,12 +1808,12 @@
     "from": "9b878de5"
   },
   "errors.reason.segment_goes_whole": {
-    "text": "リングワールドの区画のため、代わりにリングワールド全体を削除してください",
-    "from": "371a19ab"
+    "text": "リングワールドの区画です。代わりにリングワールド全体を削除してください",
+    "from": "2a3d41f9"
   },
   "errors.reason.shape_kept": {
-    "text": "エディターが書き込まない形式で書かれているため、そのままになります",
-    "from": "bc6ed3d0"
+    "text": "シナリオでは、エディターが変更できない形式で書かれています",
+    "from": "62b245db"
   },
   "errors.reason.spawns_round_nothing": {
     "text": "所在する天体の周りに惑星を出現させますが、所在する天体がありません",
@@ -1442,20 +1828,16 @@
     "from": "55c32eb4"
   },
   "errors.reason.star_round_star": {
-    "text": "恒星が、恒星または恒星の惑星を周回することはできません",
-    "from": "9148b751"
+    "text": "恒星が、恒星または恒星の惑星を周回することはできません。",
+    "from": "4d8ae89d"
   },
   "errors.reason.starbase_in_the_way": {
-    "text": "星系基地が惑星 {body}を周回しており、{system}を空にするとその惑星が削除されます。惑星をそのまま残してリングを追加してください",
-    "from": "35f0baa3"
+    "text": "星系基地が{body}を周回しており、{system}を空にするとその天体が削除されます。惑星をそのまま残してリングワールドを追加してください",
+    "from": "60dee9a6"
   },
   "errors.reason.starbase_orbits": {
     "text": "星系基地が周回しています",
     "from": "947b3032"
-  },
-  "errors.reason.starting_system": {
-    "text": "帝国の開始星系です",
-    "from": "93605c1e"
   },
   "errors.reason.stays_at_a_body": {
     "text": "{body}で建設されたため、惑星または恒星に置いたままにする必要があります",
@@ -1471,19 +1853,15 @@
   },
   "errors.reason.system_has_modifier": {
     "text": "この星系にはすでに補正 {modifier}があります",
-    "from": "d40f136c"
+    "from": "14ce037c"
   },
   "errors.reason.type_undefined": {
     "text": "ゲームデータに{kind}の定義がないため、Galaxy Forgeはどの種類に変われるか判断できません",
-    "from": "f9ad289c"
+    "from": "6c5b393e"
   },
   "errors.reason.types_need_game_data": {
     "text": "ゲームデータがないと、Galaxy Forgeはどの種類に変われるか判断できません",
-    "from": "3514b169"
-  },
-  "errors.reason.untested": {
-    "text": "{reason}。この操作はゲーム内で未検証です",
-    "from": "32faf5ad"
+    "from": "da1113bb"
   },
   "errors.reason.variable_needs_owner": {
     "text": "変数 {variable}を数えるには所有者が必要です",
@@ -1494,8 +1872,8 @@
     "from": "4514409f"
   },
   "errors.refusal.holds_megastructure": {
-    "text": "{planet}にはすでに巨大構造物 {row}があります",
-    "from": "e3f0a16b"
+    "text": "{planet}にはすでに{megastructure}があります",
+    "from": "237f5bbf"
   },
   "errors.refusal.holds_orbital": {
     "text": "{planet}にはすでに軌道施設があります",
@@ -1516,8 +1894,8 @@
     "from": "2a69dd83"
   },
   "errors.refusal.ring_row": {
-    "text": "{place}の巨大構造物 {megastructure} ({kind})は、軌道半径{orbit}のリングワールドの一部です",
-    "from": "148e82c0"
+    "text": "{place}の{megastructure}は、軌道半径{orbit}のリングワールドの一部です",
+    "from": "d0ce19c7"
   },
   "errors.refusal.ring_segment": {
     "text": "{place}の{name}は、軌道半径{orbit}のリングワールドの区画です",
@@ -1573,6 +1951,66 @@
     "text": "恒星にIDつきのフラグ {flag}を設定しますが、Galaxy Forgeはこれを書き込みません",
     "from": "4987a77d"
   },
+  "errors.saved_system.contents": {
+    "text": "「{file}」は使えません。{reason}",
+    "from": "9d47ff52"
+  },
+  "errors.saved_system.folder": {
+    "text": "保存した星系を読み取れません。{detail}",
+    "from": "5c24e04d"
+  },
+  "errors.saved_system.gone": {
+    "text": "この星系は、もう「マイ星系」にありません。",
+    "from": "c9502897"
+  },
+  "errors.saved_system.name_length": {
+    "text": "名前は{max}文字以内にしてください。",
+    "from": "ab3d3a4c"
+  },
+  "errors.saved_system.name_taken": {
+    "text": "{name}という名前の星系がすでにあります。",
+    "from": "e231df54"
+  },
+  "errors.saved_system.newer": {
+    "text": "「{file}」は、新しいバージョンのGalaxy Forgeで保存されています。使うには、アプリを更新してください。",
+    "from": "0d43fe26"
+  },
+  "errors.saved_system.no_body": {
+    "text": "ファイルの配置に必要な{body}がありません。",
+    "from": "a936fed0"
+  },
+  "errors.saved_system.not_a_system": {
+    "text": "「{file}」はGalaxy Forgeの星系ではありません。",
+    "from": "b0aebeb7"
+  },
+  "errors.saved_system.not_carried": {
+    "text": "惑星として登録されたリングワールドの区画か軌道上居住地、または恒星上の考古学調査地点があり、これらは星系と一緒に保存できません。",
+    "from": "7c799278"
+  },
+  "errors.saved_system.not_deleted": {
+    "text": "「{file}」を削除できません。{detail}",
+    "from": "355146a4"
+  },
+  "errors.saved_system.not_written": {
+    "text": "「{file}」を保存できません。{detail}",
+    "from": "8648fb7c"
+  },
+  "errors.saved_system.own_folder": {
+    "text": "このフォルダーは、Galaxy Forgeが「マイ星系」の保管に使っています。別のフォルダーを選んでください。",
+    "from": "d2fed5da"
+  },
+  "errors.saved_system.too_large": {
+    "text": "「{file}」は、Galaxy Forgeの星系としては大きすぎます。",
+    "from": "a421a09f"
+  },
+  "errors.saved_system.too_much": {
+    "text": "保存できる星系の上限を超える内容が含まれています。",
+    "from": "b2ca848d"
+  },
+  "errors.saved_system.unreadable": {
+    "text": "「{file}」を開けません。{detail}",
+    "from": "2da71d8c"
+  },
   "errors.scenario.dynamic": {
     "text": "`setup_scenario`は動的シェイプのシナリオで、このエディターでは開けません：対応しているのは`static_galaxy_scenario`ファイルだけです",
     "from": "8513787c"
@@ -1627,195 +2065,299 @@
     "text": "恒星",
     "from": "525eca1d"
   },
+  "errors.too_many_statements": {
+    "text": "ゲームの書き込む量をはるかに超えているため、破損しているか、アプリをクラッシュさせるために作られた可能性があります",
+    "from": "c88fe295"
+  },
   "errors.unchanged.ambient_object_shape": {
-    "text": "環境オブジェクト #{id}は、エディターが書き込まない形式で書かれているため、そのままになります",
-    "from": "1260abc4"
+    "text": "環境オブジェクト #{id}は、シナリオでエディターが変更できない形式で書かれているため、変更できません。",
+    "from": "bb01108e"
   },
   "errors.unchanged.ambient_object_there": {
-    "text": "{system}の環境オブジェクト {kind}はすでにそこにあります",
-    "from": "1d34aa2f"
+    "text": "{system}の環境オブジェクト {kind}はすでにそこにあります。",
+    "from": "8015e452"
   },
   "errors.unchanged.ambient_objects_full": {
-    "text": "{system}の環境オブジェクトは{most}個で、エディターが扱える上限です",
-    "from": "de2dbea6"
+    "text": "{system}にはすでに環境オブジェクトが、エディターで管理できる上限の{most}個あるため、追加できません。",
+    "from": "7c045512"
   },
   "errors.unchanged.ambient_objects_unaddressed": {
-    "text": "{system}の環境オブジェクトは扱えません：エディターが扱えるのは、IDが{below}未満の星系のものです",
-    "from": "7b7205ce"
+    "text": "エディターが環境オブジェクトを追加できるのはIDが{below}未満の星系だけのため、{system}には追加できません。",
+    "from": "1af38780"
   },
   "errors.unchanged.belt": {
-    "text": "星系 {system}の小惑星帯 {index}はすでにその状態です",
-    "from": "d9ab5747"
+    "text": "{system}の小惑星帯 {index}はすでにその状態です。",
+    "from": "c6297411"
   },
   "errors.unchanged.body_stands_there": {
-    "text": "{body}はすでにそこにあります",
-    "from": "8e02f2b9"
+    "text": "{body}はすでにそこにあるため、移動の必要はありません。",
+    "from": "cb173463"
+  },
+  "errors.unchanged.date": {
+    "text": "日付はすでに{date}です。",
+    "from": "62f6d2f2"
   },
   "errors.unchanged.empire_flag": {
-    "text": "国家 {country}の国旗はすでにその設定です",
-    "from": "1cfe5de6"
+    "text": "{country}の国旗はすでにその設定です。",
+    "from": "f4d90d11"
   },
   "errors.unchanged.empire_name": {
-    "text": "国家 {country}はすでにその名前です",
-    "from": "411a6acb"
+    "text": "{country}はすでにその名前です。",
+    "from": "ec6d2dc0"
+  },
+  "errors.unchanged.ethics": {
+    "text": "{country}の志向はすでにその設定です。",
+    "from": "541c5c9e"
   },
   "errors.unchanged.event_target_saved": {
-    "text": "イベントターゲット {name}はすでに保存されています",
-    "from": "c10408fe"
+    "text": "イベントターゲット {name}はすでに保存されています。",
+    "from": "20ef207a"
   },
   "errors.unchanged.flag_not_on": {
-    "text": "フラグ {flag}は{holder}にありません",
-    "from": "daa3204f"
+    "text": "フラグ {flag}は{holder}にありません。",
+    "from": "69b70ba4"
   },
   "errors.unchanged.flag_on": {
-    "text": "フラグ {flag}はすでに{holder}にあります",
-    "from": "d9cec054"
+    "text": "フラグ {flag}はすでに{holder}にあります。",
+    "from": "2e4d1331"
+  },
+  "errors.unchanged.fleet_there": {
+    "text": "{fleet}はすでにそこにあるため、移動の必要はありません。",
+    "from": "b107973b"
+  },
+  "errors.unchanged.galaxy_setting": {
+    "text": "{setting}はすでに{value}です。",
+    "from": "fcee388b"
+  },
+  "errors.unchanged.gray_joined": {
+    "text": "グレイはすでに{empire}に加わっています。",
+    "from": "7f8b28ad"
+  },
+  "errors.unchanged.gray_on_the_way": {
+    "text": "グレイはすでに{empire}に向かっています。",
+    "from": "a984275a"
+  },
+  "errors.unchanged.gray_present": {
+    "text": "このセーブデータにはすでにグレイがいます。",
+    "from": "1b4cb7d8"
   },
   "errors.unchanged.home_system": {
-    "text": "{system}はすでに帝国の母星系です",
-    "from": "6aa18d25"
+    "text": "{system}はすでに帝国の母星系のため、指定の必要はありません。",
+    "from": "63a9512b"
   },
   "errors.unchanged.inner_radius": {
-    "text": "星系 {system}の内側半径はすでにその値です",
-    "from": "293bafa9"
+    "text": "{system}の内側半径はすでにその値です。",
+    "from": "09760b43"
   },
   "errors.unchanged.l_gate_outcome": {
-    "text": "Lゲートの結果はすでに{outcome}です",
-    "from": "8fca9edd"
+    "text": "Lゲートの結果はすでに{outcome}です。",
+    "from": "3f402773"
+  },
+  "errors.unchanged.landscape": {
+    "text": "{body}の景観はすでに{landscape}です。",
+    "from": "b164877a"
+  },
+  "errors.unchanged.leader_age": {
+    "text": "{leader}の年齢はすでに{age}です。",
+    "from": "e5a0b118"
+  },
+  "errors.unchanged.leader_empire": {
+    "text": "{leader}はすでに{empire}に所属しているため、移動の必要はありません。",
+    "from": "90e99a82"
+  },
+  "errors.unchanged.leader_level": {
+    "text": "{leader}のレベルはすでに{level}です。",
+    "from": "82876372"
+  },
+  "errors.unchanged.leader_name": {
+    "text": "{leader}はすでにその名前です。",
+    "from": "7d144365"
+  },
+  "errors.unchanged.leader_trait_absent": {
+    "text": "{leader}には{trait}がないため、削除できません。",
+    "from": "8604e1f0"
+  },
+  "errors.unchanged.leader_trait_present": {
+    "text": "{leader}にはすでに{trait}があるため、追加できません。",
+    "from": "2dff53c6"
   },
   "errors.unchanged.map_colours": {
-    "text": "国家 {country}の地図の色はすでにその設定です",
-    "from": "3c47f3c4"
+    "text": "{country}の地図の色はすでにその設定です。",
+    "from": "0e8f1fcf"
   },
   "errors.unchanged.megastructure_stands_at": {
-    "text": "巨大構造物 {id}はすでに{body}にあります",
-    "from": "5f5fe877"
+    "text": "{megastructure}はすでに{body}にあります。",
+    "from": "cc669e64"
   },
   "errors.unchanged.megastructure_stands_there": {
-    "text": "巨大構造物 {id}はすでにそこにあります",
-    "from": "baf82d65"
+    "text": "{megastructure}はすでにそこにあります。",
+    "from": "e2b1577e"
   },
   "errors.unchanged.megastructure_type": {
-    "text": "巨大構造物 {id}はすでに{kind}です",
-    "from": "7f734b16"
+    "text": "{megastructure}はすでにその種類です。",
+    "from": "7e7775b9"
   },
   "errors.unchanged.nebula_calm": {
-    "text": "{nebula}のすべての星系はすでに穏やかです",
-    "from": "2234cdf8"
+    "text": "{nebula}のすべての星系はすでに穏やかです。",
+    "from": "c600556d"
   },
   "errors.unchanged.nebula_turbulent": {
-    "text": "{nebula}のすべての星系はすでに荒れ狂っています",
-    "from": "6c338838"
+    "text": "{nebula}のすべての星系はすでに荒れ狂っています。",
+    "from": "1b1a3a27"
+  },
+  "errors.unchanged.no_landscape": {
+    "text": "{body}には専用の景観がないため、外せません。",
+    "from": "2c6a1588"
   },
   "errors.unchanged.no_orbit_line": {
-    "text": "{system}に軌道線 {line}はありません",
-    "from": "e5ac5856"
+    "text": "{system}に軌道線 {line}はありません。",
+    "from": "523df65b"
   },
   "errors.unchanged.no_planet_model": {
-    "text": "{body}に専用のモデルはありません",
-    "from": "53538cf4"
+    "text": "{body}には専用のモデルがないため、外せません。",
+    "from": "010ed57b"
   },
   "errors.unchanged.no_planet_ring": {
-    "text": "{body}に環はありません",
-    "from": "7f730dda"
+    "text": "{body}に環はありません。",
+    "from": "8298c1f5"
   },
   "errors.unchanged.no_ring_world": {
-    "text": "星系 {system}にリングワールドはありません",
-    "from": "627e7fff"
+    "text": "{system}にリングワールドはありません。",
+    "from": "d01b257e"
   },
   "errors.unchanged.no_ring_world_at": {
-    "text": "星系 {system}の軌道半径{orbit}にリングワールドはありません",
-    "from": "f78b144f"
+    "text": "{system}の軌道半径{orbit}にリングワールドはありません。",
+    "from": "d5443f28"
   },
   "errors.unchanged.not_home_system": {
-    "text": "{system}はどの帝国の母星系でもありません",
-    "from": "6c584535"
+    "text": "{system}はどの帝国の母星系でもないため、指定を外す必要はありません。",
+    "from": "a0dc54e4"
+  },
+  "errors.unchanged.not_surveyed": {
+    "text": "{empire}は{body}を調査していないため、未調査に戻せません。",
+    "from": "3ffebb2b"
   },
   "errors.unchanged.orbit_line_at": {
-    "text": "{centre}の軌道半径{orbit}には、すでに軌道線があります",
-    "from": "3f73d4cd"
+    "text": "{centre}の軌道半径{orbit}には、すでに軌道線があります。",
+    "from": "88c7b6b9"
+  },
+  "errors.unchanged.paragon_alive": {
+    "text": "{leader}はすでに{empire}に所属しているため、追加できません。",
+    "from": "8b92907a"
   },
   "errors.unchanged.parent": {
-    "text": "惑星 {body}の親はすでにそれです",
-    "from": "d0c4062a"
+    "text": "{body}が周回する対象はすでにその設定のため、変更の必要はありません。",
+    "from": "7232cdbd"
   },
   "errors.unchanged.planet_class": {
-    "text": "{body}はすでに{class}です",
-    "from": "39aec42e"
+    "text": "{body}の種類はすでに{class}です。",
+    "from": "2f5c4dcd"
   },
   "errors.unchanged.planet_model": {
-    "text": "{body}にはすでにモデル {model}があります",
-    "from": "c0424679"
+    "text": "{body}のモデルはすでに{model}です。",
+    "from": "f1691db3"
   },
   "errors.unchanged.planet_name": {
-    "text": "{body}の名前はすでに{name}です",
-    "from": "307b7ee5"
+    "text": "{body}はすでにその名前です。",
+    "from": "fc1896df"
   },
   "errors.unchanged.planet_ring": {
-    "text": "{body}にはすでに環があります",
-    "from": "afc974d9"
+    "text": "{body}にはすでに環があります。",
+    "from": "9fa197b7"
   },
   "errors.unchanged.planet_size": {
-    "text": "{body}の規模はすでに{size}です",
-    "from": "e0045327"
+    "text": "{body}の規模はすでに{size}です。",
+    "from": "538badb7"
+  },
+  "errors.unchanged.pre_ftl_age": {
+    "text": "{empire}の時代はすでに{age}です。",
+    "from": "226b71c9"
   },
   "errors.unchanged.precursor_held.chain": {
-    "text": "{empire}はイベントチェイン {chain}を保持しており、先駆種族 {precursor}をすでに持っています",
-    "from": "99e1e140"
+    "text": "{empire}はすでに{precursor}とそのイベントチェイン {chain}を持っているため、追加できません。",
+    "from": "199fe190"
   },
   "errors.unchanged.precursor_held.completed_chain": {
-    "text": "{empire}は完了済みのイベントチェイン {chain}を保持しており、先駆種族 {precursor}をすでに持っています",
-    "from": "b165d4b2"
+    "text": "{empire}はすでに{precursor}を持っており、そのイベントチェイン {chain}も完了しているため、追加できません。",
+    "from": "25955daf"
   },
   "errors.unchanged.precursor_held.flag": {
-    "text": "{empire}はフラグ {flag}を保持しており、先駆種族 {precursor}をすでに持っています",
-    "from": "4ceca5d0"
+    "text": "{empire}はすでに{precursor}とそのフラグ {flag}を持っているため、追加できません。",
+    "from": "c9ffe5c3"
   },
   "errors.unchanged.precursor_not_held": {
-    "text": "先駆種族 {precursor}は{empire}のものではありません",
-    "from": "aa385d78"
+    "text": "{empire}は{precursor}を持っていないため、削除できません。",
+    "from": "748c86e3"
   },
   "errors.unchanged.rotation": {
     "text": {
-      "other": "({x}, {y})を中心とする{degrees}°の回転では、星系{n}個が元の位置のままです"
+      "other": "({x}, {y})を中心とする{degrees}°の回転では、星系{n}個が元の位置のままです。"
     },
-    "from": "4432ceae"
+    "from": "a8a0a5ee"
   },
   "errors.unchanged.ruin_on_star": {
-    "text": "{system}の巨大構造物 {kind}はすでに恒星の上にあります",
-    "from": "70534a92"
+    "text": "{system}の巨大構造物 {kind}はすでに恒星の上にあります。",
+    "from": "6a0b840a"
   },
   "errors.unchanged.ruin_there": {
-    "text": "{system}の巨大構造物 {kind}はすでにそこにあります",
-    "from": "a9a599ef"
+    "text": "{system}の巨大構造物 {kind}はすでにそこにあります。",
+    "from": "f8c3488d"
+  },
+  "errors.unchanged.species_trait_absent": {
+    "text": "{species}には{trait}がないため、削除できません。",
+    "from": "0b6eec29"
+  },
+  "errors.unchanged.species_trait_present": {
+    "text": "{species}にはすでに{trait}があるため、追加できません。",
+    "from": "ca59ba00"
   },
   "errors.unchanged.star_class": {
-    "text": "星系 {system}はすでに、同じ恒星の天体で{class}になっています",
-    "from": "28ddbee0"
+    "text": "{system}の恒星タイプは、すでに同じ恒星の天体で{class}になっています。",
+    "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_resource": {
+    "text": "{country}の{resource}の量はすでにその値です。",
+    "from": "63a01b86"
+  },
+  "errors.unchanged.surveyed": {
+    "text": "{empire}はすでに{body}を調査済みのため、調査の必要はありません。",
+    "from": "d25f5868"
   },
   "errors.unchanged.system_modifier_absent": {
-    "text": "{system}の補正 {modifier}は追加されていません",
-    "from": "0ce8202e"
+    "text": "補正 {modifier}は{system}に追加されていないため、削除できません。",
+    "from": "c2ea2b56"
   },
   "errors.unchanged.system_modifier_added": {
-    "text": "{system}の補正 {modifier}はすでに追加されています",
-    "from": "b05f4b96"
+    "text": "補正 {modifier}はすでに{system}に追加されています。",
+    "from": "c078b2df"
   },
   "errors.unchanged.system_modifier_shape": {
-    "text": "{system}の補正 {modifier}は、エディターが書き込まない形式で書かれているため、そのままになります",
-    "from": "ec35f51e"
+    "text": "{system}の補正 {modifier}は、シナリオでエディターが変更できない形式で書かれているため、削除できません。",
+    "from": "95f980e9"
   },
   "errors.unchanged.system_name": {
-    "text": "星系 {system}の名前はすでに{name}です",
-    "from": "1499376a"
+    "text": "{system}はすでにその名前です。",
+    "from": "85dbbbd0"
+  },
+  "errors.unchanged.system_owner": {
+    "text": "{system}はすでに{empire}が所有しているため、譲渡の必要はありません。",
+    "from": "19d72525"
+  },
+  "errors.unchanged.system_unowned": {
+    "text": "{system}には所有者がいないため、未領有にする必要はありません。",
+    "from": "6445d2a5"
+  },
+  "errors.unchanged.visited": {
+    "text": "{empire}はすでに{system}を訪れているため、開示の必要はありません。",
+    "from": "341a8927"
   },
   "errors.unchanged.wormhole_ids": {
-    "text": "{a}と{b}の間のワームホールのIDは、すでにゲーム内のほかのものと重複していません",
-    "from": "333d59a0"
+    "text": "{a}と{b}の間のワームホールのIDは、すでにゲーム内のほかのものと重複していません。",
+    "from": "09b91599"
   },
   "errors.unchanged.wormhole_stands_there": {
-    "text": "ワームホール {wormhole}はすでにそこにあります",
-    "from": "c866f14b"
+    "text": "{system}のワームホールはすでにそこにあります。",
+    "from": "7fd09efa"
   },
   "errors.what.ambient_object_type": {
     "text": "環境オブジェクトの種類",
@@ -1829,6 +2371,10 @@
     "text": "小惑星",
     "from": "1d4a1a3f"
   },
+  "errors.what.authority": {
+    "text": "統治形態",
+    "from": "3e61c966"
+  },
   "errors.what.belt_inner_radius": {
     "text": "小惑星帯の内側半径",
     "from": "a5b726bf"
@@ -1841,9 +2387,17 @@
     "text": "天体の軌道",
     "from": "78574909"
   },
+  "errors.what.civic": {
+    "text": "国是",
+    "from": "3c5142a0"
+  },
   "errors.what.colour_name": {
     "text": "色名",
     "from": "d7c7adcd"
+  },
+  "errors.what.council_seat": {
+    "text": "評議会職",
+    "from": "2c0f588f"
   },
   "errors.what.deposit_type": {
     "text": "開発特性の種類",
@@ -1853,13 +2407,29 @@
     "text": "考古学調査地点の種類",
     "from": "47ed23d0"
   },
+  "errors.what.district_type": {
+    "text": "区域の種類",
+    "from": "97ec96e2"
+  },
   "errors.what.entity_name": {
     "text": "エンティティ名",
     "from": "20c0dd08"
   },
+  "errors.what.ethic": {
+    "text": "志向",
+    "from": "f27f329d"
+  },
+  "errors.what.event": {
+    "text": "イベント",
+    "from": "f2ee906a"
+  },
   "errors.what.event_chain": {
     "text": "イベントチェイン",
     "from": "eab0b512"
+  },
+  "errors.what.event_days": {
+    "text": "イベントの待機日数",
+    "from": "2d04353c"
   },
   "errors.what.event_target_name": {
     "text": "イベントターゲット名",
@@ -1877,6 +2447,14 @@
     "text": "国旗ファイル",
     "from": "ea41cd56"
   },
+  "errors.what.galaxy_setting": {
+    "text": "銀河の設定",
+    "from": "b02b16e4"
+  },
+  "errors.what.government": {
+    "text": "政府の種類",
+    "from": "fbc9bd40"
+  },
   "errors.what.graphical_culture": {
     "text": "グラフィカルカルチャー",
     "from": "90c3cb9a"
@@ -1888,6 +2466,46 @@
   "errors.what.initializer": {
     "text": "イニシャライザー",
     "from": "58255518"
+  },
+  "errors.what.landscape": {
+    "text": "景観",
+    "from": "ccdd5c52"
+  },
+  "errors.what.leader_age": {
+    "text": "リーダーの年齢",
+    "from": "286b6016"
+  },
+  "errors.what.leader_class": {
+    "text": "リーダーのクラス",
+    "from": "d98d9768"
+  },
+  "errors.what.leader_description": {
+    "text": "リーダーの説明",
+    "from": "3c31becd"
+  },
+  "errors.what.leader_ethic": {
+    "text": "リーダーの志向",
+    "from": "bb2eedd2"
+  },
+  "errors.what.leader_gender": {
+    "text": "リーダーの性別",
+    "from": "893addac"
+  },
+  "errors.what.leader_job": {
+    "text": "リーダーの職業",
+    "from": "a01f3468"
+  },
+  "errors.what.leader_level": {
+    "text": "リーダーのレベル",
+    "from": "9e350e8a"
+  },
+  "errors.what.leader_tier": {
+    "text": "リーダーのランク",
+    "from": "5131b304"
+  },
+  "errors.what.leader_trait": {
+    "text": "リーダーの特性",
+    "from": "4e922b19"
   },
   "errors.what.megastructure_type": {
     "text": "巨大構造物の種類",
@@ -1941,9 +2559,33 @@
     "text": "プールから名付けた小惑星",
     "from": "86dad904"
   },
+  "errors.what.portrait": {
+    "text": "肖像",
+    "from": "afd4124d"
+  },
+  "errors.what.pre_ftl_age": {
+    "text": "前FTLの時代",
+    "from": "1ba776cf"
+  },
   "errors.what.precursor": {
     "text": "先駆種族",
     "from": "d3a6c39d"
+  },
+  "errors.what.resource": {
+    "text": "資源",
+    "from": "8e7ac107"
+  },
+  "errors.what.species_class": {
+    "text": "種族の分類",
+    "from": "8a44185c"
+  },
+  "errors.what.species_name_list": {
+    "text": "種族の名前リスト",
+    "from": "576c9cba"
+  },
+  "errors.what.species_trait": {
+    "text": "種族の特性",
+    "from": "9882e05b"
   },
   "errors.what.star_class": {
     "text": "恒星種類",

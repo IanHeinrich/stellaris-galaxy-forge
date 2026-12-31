@@ -15,9 +15,21 @@
     "text": "該当する項目がありません。",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "ほかに{count}件。検索を絞り込んでください。",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enterで選択中のものを追加します。",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "完了",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "地図に配置",
+    "from": "8a12958c"
   },
   "browser.empires.holds_none": {
     "text": "{name}は星系を持っていません",
