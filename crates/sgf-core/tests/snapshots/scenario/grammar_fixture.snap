@@ -14,6 +14,6 @@ system 888 "Reserved" literal (90, -60) init=custom_starting_init_01 nebula=None
 nebula "NAME_N_Heart_Galaxy" (0, 0) r=60 systems=[1, 2, 111]
 nebula "Far Cloud" (-90, 90) r=20 systems=[9]
 warning system_isolated: System 9 has no hyperlanes
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 warning position_range: System 111 position was a range and will be fixed on move
 info rolled_near_seat: Within 2 hyperlane jumps of a seat, the game fills #16 and Corellia at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital.

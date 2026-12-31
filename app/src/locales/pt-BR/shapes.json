@@ -153,7 +153,7 @@
   },
   "shapes.option.stars.hint": {
     "text": "Escolha a classe estelar dos novos sistemas. “Estrelas aleatórias” sorteia estrelas comuns com a mesma frequência que o jogo.",
-    "from": "edfb653b"
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Embaralhar",

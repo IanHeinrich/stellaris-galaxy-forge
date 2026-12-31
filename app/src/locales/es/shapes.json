@@ -153,7 +153,7 @@
   },
   "shapes.option.stars.hint": {
     "text": "Elige la clase de estrella de los sistemas nuevos. “Estrellas al azar” da estrellas corrientes con la misma frecuencia que el juego.",
-    "from": "edfb653b"
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Mezclar",

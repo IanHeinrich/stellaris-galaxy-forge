@@ -6,7 +6,7 @@ Added Alderaan #3019 at (20, -30.5)
 touched: [3019]
 warning system_isolated: System 3019 has no hyperlanes
 warning disconnected: The galaxy has 3 components, 2 at load; newly separated: 3019
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 … and 3 other issues
 
 --- scenario

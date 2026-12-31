@@ -4,7 +4,7 @@ expression: value
 ---
 Rotated 3 systems and 1 nebula by -90°
 touched: [1, 2, 16, 111]
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 … and 1 other issues
 
 --- scenario
