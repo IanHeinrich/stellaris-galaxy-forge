@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
 import { node } from "../../store/fixture";
 import type { Fill, PendingShape } from "./types";
-import { seeded } from "../random";
-import { arrangement, nearestFree } from "./arrange";
+import { arrangement, nearestFree, seatsToSettle } from "./arrange";
 import { NO_EXTRAS } from "./extras";
 import { PLACEMENT_RULES } from "../placement/rules";
 import { systemsInside } from "./erase";
+import { settledSeats } from "./seating";
 import { SHAPE_SPECS } from "./specs";
+import { seeded } from "../random";
+import { UnionFind } from "../geometry/unionFind";
 
 const EXTENT = { shape: "square", half: 500 } as const;
 
@@ -23,7 +25,7 @@ function cluster(n: number): Map<number, SystemNode> {
 
 function arranging(ids: number[], fill: Fill): PendingShape & { purpose: { kind: "arrange" } } {
   return {
-    purpose: { kind: "arrange", ids, lanes: "keep", alsoOuter: false, together: true },
+    purpose: { kind: "arrange", ids, lanes: "keep", alsoOuter: false, swap: false, together: true },
     shape: { ...SHAPE_SPECS.circle.initial, centre: { x: 0, y: 0 }, radius: 200 },
     fill,
     lanes: { follow: false, mode: "off", islands: false },
@@ -161,4 +163,69 @@ describe("arranging into a spiral", () => {
     expect(preview.arranged!.refusal).toBeNull();
     expect(preview.points).toHaveLength(7);
   });
+});
+
+/** 90 systems scattered over a square, joined at random, with an empire round each of six of them. */
+function empires(seed: number, owned: boolean): Map<number, SystemNode> {
+  const r = seeded(seed);
+  const at = Array.from({ length: 90 }, (_, i) => ({
+    x: (i % 10) * 40 - 180 + r() * 20,
+    y: Math.floor(i / 10) * 40 - 160 + r() * 20,
+  }));
+  const lanes = at.map((): [number, number][] => []);
+  for (let k = 0; k < 110; k++) {
+    const a = Math.floor(r() * 90);
+    const b = r() < 0.5 ? (a + 1) % 90 : (a + 10) % 90;
+    if (lanes[a].some(([to]) => to === b)) continue;
+    lanes[a].push([b, 1]);
+    lanes[b].push([a, 1]);
+  }
+  const ownerOf = (i: number) => {
+    const [column, row] = [i % 10, Math.floor(i / 10)];
+    return column % 4 < 2 && row % 5 < 3 ? Math.floor(column / 4) * 2 + Math.floor(row / 5) : null;
+  };
+  return new Map(
+    at.map(({ x, y }, i) => [
+      i,
+      { ...node(i, "", x, y, "sc_g", lanes[i]), owner: owned ? ownerOf(i) : null },
+    ]),
+  );
+}
+
+/** How many more pieces the empires of `systems` stand in on a hollow circle than they need. */
+function splits(systems: Map<number, SystemNode>, owners: Map<number, SystemNode>): number {
+  const pending = arranging([...systems.keys()], { kind: "scattered", spacing: 20, edge: true });
+  const ring = { ...pending, shape: { ...SHAPE_SPECS.circle.initial, radius: 260, hollow: 50 } };
+  const ground = {
+    systems,
+    extent: EXTENT,
+    rules: PLACEMENT_RULES.rolled,
+    symmetry: { kind: "off" },
+    laneDensity: 1,
+  } as const;
+  const { ids, request } = seatsToSettle(ring, ground, undefined)!;
+  const { points } = request.problem;
+  const seats = settledSeats(request.problem, request.nearest);
+  const step = Math.sqrt((Math.PI * 260 ** 2 * 0.75) / points.length);
+  const ownerAt = ids.map((id) => owners.get(id)!.owner);
+  let extra = 0;
+  for (const owner of new Set(ownerAt)) {
+    if (owner === null) continue;
+    const list = ownerAt.flatMap((o, i) => (o === owner ? [i] : []));
+    const pieces = new UnionFind(list.length);
+    list.forEach((i, k) => {
+      list.forEach((j, l) => {
+        const [a, b] = [points[seats[i]], points[seats[j]]];
+        if (Math.hypot(a.x - b.x, a.y - b.y) < 1.6 * step) pieces.union(k, l);
+      });
+    });
+    extra += pieces.components - 1;
+  }
+  return extra;
+}
+
+it("splits empires far less than their lanes alone would", () => {
+  const total = (owned: boolean) =>
+    [1, 3, 5].reduce((sum, seed) => sum + splits(empires(seed, owned), empires(seed, true)), 0);
+  expect(total(true)).toBeLessThan(total(false) / 5);
 });

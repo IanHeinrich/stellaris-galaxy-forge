@@ -290,8 +290,9 @@ The map shows where each system goes. The count is fixed to the selection.
 Outline puts them along the edge, and a scattered or grid fill spreads
 them evenly inside the shape. A galaxy spreads them along its arms.
 
-"Keep linked systems together", under Lanes, puts systems joined by
-hyperlanes near each other so that fewer lanes cross. They hold their
+"Keep linked systems and empires together", under Systems, puts systems
+joined by hyperlanes near each other so that fewer lanes cross, and keeps
+each empire's territory in one piece where it can. The systems hold their
 places on the shape while you drag or resize it. When you stop, some of
 them trade places to untangle more lanes. Untick it to send each system to
 the nearest free point instead, so their order around a ring follows where
@@ -303,9 +304,13 @@ back the tool you had.
 When arranging, Lanes chooses whether to keep the lanes between the
 selected systems:
 
-- Keep, the default, keeps every lane. Each lane stretches to follow the
-  move. A lane that would cross another lane, run along one, or pass
-  through a system is orange in the preview.
+- Keep, the default, keeps the lanes. Each lane stretches to follow the
+  move. With "Swap lanes that would cross" ticked, a lane that would cross
+  another lane, run along one, or pass through a system is replaced with a
+  new one nearby. So is a long lane over an empty part of the shape, such
+  as the hollow of a ring. The other lanes stay, and every system can still be
+  reached. Untick it to keep every lane. Any lane left crossing is orange
+  in the preview.
 - Rebuild takes those lanes out and adds new ones, as a new shape would:
   Follow the shape, Lanes, Lane density and Generate lanes like the game
   work as above. New and nearby

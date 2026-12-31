@@ -67,6 +67,7 @@ describe("arranging a selection", () => {
       ids: PICKED,
       lanes: "keep",
       alsoOuter: false,
+      swap: true,
       together: true,
     });
     expect(pending.shape).toMatchObject({ kind: "circle", centre: { x: 200, y: 200 } });
@@ -177,6 +178,7 @@ describe("arranging a selection", () => {
 
   it("names the kept lanes that would lie along another or pass through a system on a line", () => {
     arrange();
+    tools().setArrangeSwap(false);
     tools().setShapeKind("line");
     const { points, arranged } = shapePreview()!;
     expect(points.every((p) => Math.abs(p.y - points[0].y) < 1e-6)).toBe(true);

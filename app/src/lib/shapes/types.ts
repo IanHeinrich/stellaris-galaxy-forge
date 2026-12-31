@@ -198,6 +198,8 @@ export type ShapePurpose =
       lanes: ArrangeLanes;
       /** Under Rebuild and Clear, also take out the lanes from the selected systems to others. */
       alsoOuter: boolean;
+      /** Under Keep, swap the lanes that would cross for others nearby. */
+      swap: boolean;
       /** Seat linked systems near each other, rather than each at its nearest free point. */
       together: boolean;
     };
@@ -230,6 +232,7 @@ export interface ArrangeMemory {
   settings: ShapeSettings;
   lanes: ArrangeLanes;
   alsoOuter: boolean;
+  swap: boolean;
   together: boolean;
 }
 

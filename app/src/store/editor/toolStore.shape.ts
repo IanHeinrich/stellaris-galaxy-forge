@@ -142,6 +142,8 @@ export interface ShapeState {
   setArrangeLanes(lanes: ArrangeLanes): void;
   /** Sets whether Rebuild and Clear also take out the lanes to other systems; nothing unless arranging. */
   setArrangeAlsoOuter(on: boolean): void;
+  /** Sets whether arranging swaps kept lanes that would cross; nothing unless arranging. */
+  setArrangeSwap(swap: boolean): void;
   /** Sets whether arranging keeps linked systems together; nothing unless arranging. */
   setArrangeTogether(on: boolean): void;
   /**
@@ -203,7 +205,7 @@ const RANDOM_STARS: StarChoice = { kind: "random" };
 function firstArrange(): ArrangeMemory {
   const { shape, fill, lanes, extras } = initialSettings("circle");
   const settings = { shape, fill, lanes, extras };
-  return { settings, lanes: "keep", alsoOuter: false, together: true };
+  return { settings, lanes: "keep", alsoOuter: false, swap: true, together: true };
 }
 
 function firstMemory(): ShapeMemory {
@@ -375,6 +377,7 @@ function storedArrange(value: unknown): ArrangeMemory {
     settings: storedSettings(kind, value.settings),
     lanes: isArrangeLanes(value.lanes) ? value.lanes : first.lanes,
     alsoOuter: isBoolean(value.alsoOuter) ? value.alsoOuter : first.alsoOuter,
+    swap: isBoolean(value.swap) ? value.swap : first.swap,
     together: isBoolean(value.together) ? value.together : first.together,
   };
 }
@@ -574,6 +577,7 @@ function rememberedOf(memory: ShapeMemory, pending: PendingShape): ShapeMemory {
           settings: settingsOf(pending),
           lanes: purpose.lanes,
           alsoOuter: purpose.alsoOuter,
+          swap: purpose.swap,
           together: purpose.together,
         },
       };
@@ -824,9 +828,9 @@ export function shapeSlice(
       if (before !== "shape") arrangedFrom = before;
       else if (!wasArranging) arrangedFrom = null;
       const { shapeMemory } = get();
-      const { settings, lanes, alsoOuter, together } = shapeMemory.arrange;
+      const { settings, lanes, alsoOuter, swap, together } = shapeMemory.arrange;
       const pending: PendingShape = {
-        purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter, together },
+        purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter, swap, together },
         ...settings,
         skipNear: false,
         stars: shapeMemory.stars,
@@ -848,6 +852,12 @@ export function shapeSlice(
       const pending = get().pendingShape;
       if (pending?.purpose.kind !== "arrange" || !isBoolean(alsoOuter)) return;
       show({ ...pending, purpose: { ...pending.purpose, alsoOuter } });
+    },
+
+    setArrangeSwap(swap) {
+      const pending = get().pendingShape;
+      if (pending?.purpose.kind !== "arrange" || !isBoolean(swap)) return;
+      show({ ...pending, purpose: { ...pending.purpose, swap } });
     },
 
     setArrangeTogether(together) {

@@ -109,6 +109,7 @@ function shapeStates(): PendingShape[] {
       ids: [1, 2, 3],
       lanes,
       alsoOuter: true,
+      swap: false,
       together: true,
     }),
   );

@@ -28,6 +28,7 @@ const request = (n: number): SeatRequest => {
       wants: points,
       inner: [[0, n - 1]],
       outer: [],
+      territory: [],
       innerStays: true,
       fixedLanes: [],
       fixedSystems: [],

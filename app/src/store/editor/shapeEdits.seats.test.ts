@@ -63,6 +63,7 @@ beforeEach(async () => {
 
 describe("keeping linked systems together", () => {
   it("tangles fewer lanes than the nearest points do, and fewer again once settled", async () => {
+    tools().setArrangeSwap(false);
     const live = shown();
     await settle();
     const settled = shown();

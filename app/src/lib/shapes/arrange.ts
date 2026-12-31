@@ -1,8 +1,8 @@
 import type { SystemMove } from "../../generated/SystemMove";
 import type { SystemNode } from "../../generated/SystemNode";
-import { LANE_TOUCH, onInside, overlapping } from "../geometry/laneTouch";
+import { LANE_TOUCH, onInside } from "../geometry/laneTouch";
 import type { MeshPoint } from "../geometry/mesh";
-import { comparePairs, PairMap, PairSet, pairOf, type Pair } from "../geometry/pairs";
+import { comparePairs, PairMap, PairSet, pairOf, pairSet, type Pair } from "../geometry/pairs";
 import type { Pt } from "../geometry/pt";
 import { SEGMENT_CELL, SegmentIndex, type Segment } from "../geometry/segments";
 import { spreadOf } from "../geometry/spread";
@@ -19,6 +19,7 @@ import { spacingFor } from "./arrangeSpacing";
 import { nearestFree } from "./nearestFree";
 import { liveSeats, type SeatProblem, type SeatRequest } from "./seating";
 import { shapePlacement } from "./placement";
+import { gapCrosser, meetsLane, swapCrossing } from "./swapLanes";
 import type { PlacementRules } from "../placement/rules";
 import {
   ARRANGE_NEEDS_TWO,
@@ -52,8 +53,9 @@ export type Seating =
   /** The nearest free point, whatever the lanes. */
   | { by: "nearest" }
   /**
-   * Linked systems together. `stood` is where the last preview moved each system: they take
-   * exactly those places while the shape still has them, and hold near them once it changes.
+   * Linked systems together, and each empire's territory. `stood` is where the last preview
+   * moved each system: they take exactly those places while the shape still has them, and hold
+   * near them once it changes.
    */
   | { by: "links"; stood?: readonly SystemMove[] };
 
@@ -98,13 +100,14 @@ function onto(points: readonly Pt[], pending: PendingShape): Pt[] {
 interface Others {
   systems: ReadonlyMap<number, SystemNode>;
   ground: PlacementGround;
-  /** Their lanes, which a kept lane must not run into. */
+  /** Their lanes, which a kept lane must not run into, also as pairs. */
   lanes: SegmentIndex<MeshPoint>;
+  pairs: readonly Pair[];
   /** The lanes between the selection's systems, and those out to others. */
   inner: readonly Pair[];
   outer: readonly Pair[];
   /** The same for a seating, by place in the selection, and what stays where it is. */
-  seats: Pick<SeatProblem, "inner" | "outer" | "fixedLanes" | "fixedSystems">;
+  seats: Pick<SeatProblem, "inner" | "outer" | "territory" | "fixedLanes" | "fixedSystems">;
 }
 
 /** The last `Others` built, kept while the galaxy and the selection are the same. */
@@ -121,10 +124,11 @@ function othersOf(systems: ReadonlyMap<number, SystemNode>, ids: readonly number
   grid.build(kept.values());
   const lanes = laneIndex(kept);
   const { inner, outer } = lanesOf(systems, new Set(ids));
-  const others = {
+  const others: Others = {
     systems: kept,
     ground: new PlacementGround(kept, grid, SYMMETRY_OFF),
     lanes,
+    pairs: pairsAmong(kept),
     inner,
     outer,
     seats: {
@@ -133,12 +137,59 @@ function othersOf(systems: ReadonlyMap<number, SystemNode>, ids: readonly number
         const [mine, other] = indexOf.has(a) ? [a, b] : [b, a];
         return [indexOf.get(mine)!, kept.get(other)!] as const;
       }),
+      territory: territoryOf(systems, ids),
       fixedLanes: lanes.all(),
       fixedSystems: [...kept.values()],
     },
   };
   othersCache = { systems, key, others };
   return others;
+}
+
+/** How near two systems of one empire stand for its territory to join them, in game units. */
+const TERRITORY_REACH = 60;
+
+/** The pairs of `ids`, by index, that stand side by side in one empire's territory. */
+function territoryOf(
+  systems: ReadonlyMap<number, SystemNode>,
+  ids: readonly number[],
+): [number, number][] {
+  const owned = new Map<number, number[]>();
+  ids.forEach((id, i) => {
+    const owner = systems.get(id)!.owner;
+    if (owner === null) return;
+    const list = owned.get(owner);
+    if (list) list.push(i);
+    else owned.set(owner, [i]);
+  });
+  const pairs: [number, number][] = [];
+  for (const list of owned.values()) {
+    list.forEach((i, k) => {
+      const a = systems.get(ids[i])!;
+      for (const j of list.slice(k + 1)) {
+        const b = systems.get(ids[j])!;
+        if (Math.hypot(a.x - b.x, a.y - b.y) <= TERRITORY_REACH) pairs.push([i, j]);
+      }
+    });
+  }
+  return pairs;
+}
+
+/**
+ * The last lanes swapped, for the lanes `inner` of which those of `key` ran into something. While
+ * the same ones do, the swap is kept if it still leaves nothing crossing, so lanes hold still as
+ * the shape is dragged.
+ */
+let lastSwap:
+  (Pick<Arrangement, "cut" | "added"> & { inner: readonly Pair[]; key: string }) | null = null;
+
+/** The lanes between systems that aren't selected. */
+function pairsAmong(systems: ReadonlyMap<number, SystemNode>): Pair[] {
+  const pairs = new PairSet();
+  for (const [id, { lanes }] of systems) {
+    for (const { to } of lanes) if (systems.has(to)) pairs.add(id, to);
+  }
+  return [...pairs.values()];
 }
 
 /** The lanes with at least one end among `ids`: those between two of them, and those out to other systems. */
@@ -164,15 +215,6 @@ function prevented(systems: ReadonlyMap<number, SystemNode>, a: number, b: numbe
   );
 }
 
-/** Points every `SEGMENT_CELL` along `a`–`b`, both ends included. */
-function along(a: Pt, b: Pt): Pt[] {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / SEGMENT_CELL));
-  return Array.from({ length: n + 1 }, (_, k) => ({
-    x: a.x + ((b.x - a.x) * k) / n,
-    y: a.y + ((b.y - a.y) * k) / n,
-  }));
-}
-
 /** Where the systems and lanes stand once arranged, which a kept lane is checked against. */
 interface After {
   others: Others;
@@ -188,12 +230,7 @@ interface After {
  */
 function runsInto(a: Pt, b: Pt, after: After): boolean {
   const { others, moved, lanes } = after;
-  if (others.lanes.crosses(a, b) || lanes.crosses(a, b)) return true;
-  const samples = along(a, b);
-  const reach = SEGMENT_CELL / 2 + LANE_TOUCH;
-  const lying = (s: Segment) => (s.a !== a || s.b !== b) && overlapping(a, b, s.a, s.b);
-  if (others.lanes.near(samples, reach).some(lying)) return true;
-  if (lanes.near(samples, reach).some(lying)) return true;
+  if (meetsLane(others.lanes, a, b) || meetsLane(lanes, a, b)) return true;
   const x0 = Math.min(a.x, b.x) - LANE_TOUCH;
   const y0 = Math.min(a.y, b.y) - LANE_TOUCH;
   const x1 = Math.max(a.x, b.x) + LANE_TOUCH;
@@ -230,12 +267,6 @@ function refused(refusal: string, count: number): ShapePreview {
 /** The fill that lays `n` points: an outline of `n`, or a fill as it is, spread by `arrangeSpacing`. */
 function fillFor(fill: Fill, n: number): Fill {
   return fill.kind === "outline" ? { kind: "outline", count: n } : fill;
-}
-
-function pairSet(pairs: Iterable<Pair>): PairSet {
-  const set = new PairSet();
-  for (const [a, b] of pairs) set.add(a, b);
-  return set;
 }
 
 /** No lanes out to others, when those are taken out. */
@@ -363,7 +394,7 @@ export function seatsToSettle(
  * Each system goes to the nearest free point, measured with the selection laid over the shape
  * (centre on centre, its spread on the shape's size), so the order round a ring follows where
  * they were wherever the shape is. Seated by links, they trade points from there so that
- * linked systems stand together.
+ * linked systems stand together, and so does each empire's territory.
  *
  * Refused under symmetry, where the shape's images have no systems to move, and when fewer
  * points fit than systems: for points past the edge, too close to each other, or too close to a
@@ -371,9 +402,10 @@ export function seatsToSettle(
  * that is wider, so no system lands on another.
  *
  * Keep leaves every lane, and names those that would cross, lie along another lane or pass
- * through a system once moved. Clear takes out the lanes between selected systems, and Rebuild
- * takes them out and lays new ones as a shape adding systems would, never one the galaxy keeps
- * apart or keeps already. With `alsoOuter` both take out the lanes to other systems too;
+ * through a system once moved. With `swap` it takes those out where it can, with those over a part
+ * of the shape that has no systems, and lays others nearby that run into nothing. Clear takes out
+ * the lanes between selected systems, and Rebuild takes them out and lays new ones as a shape
+ * adding systems would, never one the galaxy keeps apart or keeps already. With `alsoOuter` both take out the lanes to other systems too;
  * otherwise those stay and stretch to follow. A lane Rebuild would lay again stays as it is.
  */
 export function arrangement(
@@ -430,26 +462,70 @@ export function arrangement(
     });
   }
   const laidReal = pairSet(laidPairs.map(([a, b]) => pairOf(realId(a), realId(b))));
-  const cut = removable.filter(([a, b]) => !laidReal.has(a, b));
-  const added = laidReal.sorted().filter(([a, b]) => !removableSet.has(a, b));
+  let cut: readonly Pair[] = removable.filter(([a, b]) => !laidReal.has(a, b));
+  let added: readonly Pair[] = laidReal.sorted().filter(([a, b]) => !removableSet.has(a, b));
   const keptAgain = removable.filter(([a, b]) => laidReal.has(a, b));
 
-  const shown = pairSet(laidPairs);
-  for (const [a, b] of [...kept, ...keptAgain]) shown.add(shownId(a), shownId(b));
-  const segments = new PairMap<Segment<MeshPoint>>();
-  const lanes = new SegmentIndex();
-  for (const pair of shown.values()) {
-    const s = segment(pair);
-    segments.set(...pair, s);
-    lanes.add(s.a, s.b);
-  }
   const moved = new PointGrid(SEGMENT_CELL);
   for (const p of points) moved.add(p);
-  const after = { others, moved, lanes };
-  const crossing = keptShown.filter(([a, b]) => {
-    const s = segments.get(a, b)!;
-    return runsInto(s.a, s.b, after);
-  });
+  /** Those of `checked` that run into something among the lanes `shown`. */
+  const crossingOf = (shown: PairSet, checked: readonly Pair[]) => {
+    const segments = new PairMap<Segment<MeshPoint>>();
+    const lanes = new SegmentIndex();
+    for (const pair of shown.values()) {
+      const s = segment(pair);
+      segments.set(...pair, s);
+      lanes.add(s.a, s.b);
+    }
+    return checked.filter(([a, b]) => {
+      const s = segments.get(a, b)!;
+      return runsInto(s.a, s.b, { others, moved, lanes });
+    });
+  };
+
+  let shown = pairSet(laidPairs);
+  for (const [a, b] of [...kept, ...keptAgain]) shown.add(shownId(a), shownId(b));
+  let crossing = crossingOf(shown, keptShown);
+  const standing = new Map(ids.map((id, i) => [id, points[pointOf[i]]]));
+  const overGap = keep && purpose.swap ? gapCrosser(points) : () => false;
+  const badly = inner.filter(([a, b]) => overGap(standing.get(a)!, standing.get(b)!));
+  if (keep && purpose.swap && crossing.length + badly.length > 0) {
+    const real = crossing.map(([a, b]) => pairOf(realId(a), realId(b)));
+    const innerSet = pairSet(inner);
+    const outerLanes = new SegmentIndex();
+    for (const [a, b] of outer) outerLanes.add(shownAt(shownId(a)), shownAt(shownId(b)));
+    const territory = pairSet(others.seats.territory.map(([i, j]) => pairOf(ids[i], ids[j])));
+    const bad = pairSet([...real.filter(([a, b]) => innerSet.has(a, b)), ...badly]).sorted();
+    const swapped = (swap: Pick<Arrangement, "cut" | "added">) => {
+      const gone = pairSet(swap.cut);
+      const left = ([a, b]: Pair) => !gone.has(realId(a), realId(b));
+      const laid = swap.added.map(([a, b]) => pairOf(shownId(a), shownId(b)));
+      const lanes = pairSet([...keptShown.filter(left), ...laid]);
+      return { ...swap, lanes, crossing: crossingOf(lanes, [...crossing.filter(left), ...laid]) };
+    };
+    const key = bad.join(" ");
+    const same = lastSwap?.inner === inner && lastSwap.key === key ? swapped(lastSwap) : null;
+    const holds =
+      same?.crossing.length === 0 &&
+      !same.added.some(([a, b]) => overGap(standing.get(a)!, standing.get(b)!));
+    const swap = holds
+      ? same
+      : swapped(
+          swapCrossing({
+            at: standing,
+            lanes: inner,
+            crossing: bad,
+            others: [...outer, ...others.pairs],
+            blocked: (a, b) =>
+              overGap(a, b) || runsInto(a, b, { others, moved, lanes: outerLanes }),
+            within: (a, b) => territory.has(a, b),
+            apart: (a, b) => prevented(systems, a, b),
+          }),
+        );
+    lastSwap = { inner, key, cut: swap.cut, added: swap.added };
+    ({ cut, added, crossing } = swap);
+    shown = swap.lanes;
+  }
 
   return {
     ...placed,

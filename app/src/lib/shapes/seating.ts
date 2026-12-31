@@ -23,8 +23,14 @@ const PULL_HOLD = 0.5;
 /** The most trades `shorten` weighs for each system. */
 const SHORTEN_TURNS = 60;
 
-/** Lane pairs the shake checks: what keeps settling to about the same short time for any count. */
-const SHAKE_WORK = 4_000_000;
+/**
+ * Lane pairs the shake checks for each system, and the least and most it checks in all. A few
+ * systems settle in well under a second, and hundreds in a second or two: a tenth of the most
+ * leaves a quarter more lanes crossing among those.
+ */
+const SHAKE_EACH = 70_000;
+const SHAKE_LEAST = 4_000_000;
+const SHAKE_MOST = 40_000_000;
 
 /** The most lane pairs one untangling checks, which only hundreds of systems reach. */
 const UNTANGLE_WORK = 10_000_000;
@@ -69,7 +75,7 @@ export function liveSeats(
   const { near, step } = neighbours(problem.points);
   const table = new SeatTable(problem, nearest(), near, step);
   shorten(table);
-  lastFresh = { problem, length: table.length() };
+  lastFresh = { problem, length: stretch(problem, table.seatOf) };
   return held && length <= STALE * lastFresh.length ? held : Array.from(table.seatOf);
 }
 
@@ -120,7 +126,7 @@ export function settledSeats(
     untangle(table, UNTANGLE_WORK);
     if (table.total() < best.total()) best = table;
   }
-  shake(best, SHAKE_WORK);
+  shake(best, Math.min(SHAKE_MOST, Math.max(SHAKE_LEAST, SHAKE_EACH * problem.points.length)));
   untangle(best, UNTANGLE_WORK);
   const held = stood && carriedOver(problem.points, stood);
   if (held) {
@@ -323,13 +329,13 @@ function shake(table: SeatTable, work: number): void {
  * to points again. The round with the shortest lanes is kept.
  */
 function drawnTogether(problem: SeatProblem, nearest: readonly number[]): readonly number[] {
-  const { points, wants, inner, outer } = problem;
+  const { points, wants, inner, outer, territory } = problem;
   const n = points.length;
   const whole = spreadOf(points);
   const lengthOf = (seats: readonly number[]) => {
     const to = (i: number, p: Pt) => Math.hypot(points[seats[i]].x - p.x, points[seats[i]].y - p.y);
     let sum = 0;
-    for (const [a, b] of inner) sum += to(a, points[seats[b]]);
+    for (const [a, b] of [...inner, ...territory]) sum += to(a, points[seats[b]]);
     for (const [a, end] of outer) sum += to(a, end);
     return sum;
   };
@@ -344,7 +350,7 @@ function drawnTogether(problem: SeatProblem, nearest: readonly number[]): readon
       sums[i].y += p.y;
       sums[i].weight++;
     };
-    for (const [a, b] of inner) {
+    for (const [a, b] of [...inner, ...territory]) {
       pull(a, points[seats[b]]);
       pull(b, points[seats[a]]);
     }
