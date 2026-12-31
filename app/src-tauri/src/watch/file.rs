@@ -5,11 +5,12 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use notify_debouncer_mini::notify::{RecommendedWatcher, RecursiveMode};
-use notify_debouncer_mini::{DebounceEventResult, DebouncedEventKind, Debouncer, new_debouncer};
+use notify_debouncer_mini::notify::RecursiveMode;
+use notify_debouncer_mini::{DebounceEventResult, DebouncedEventKind};
 use sgf_core::paths::Case;
 
 use super::DEBOUNCE;
+use super::changes::{Debouncer, debouncer};
 use crate::state::relock;
 
 /// The one file watched at a time, if any.
@@ -50,7 +51,7 @@ fn watch(path: &Path, touched: impl Fn() + Send + 'static) -> Option<Watched> {
 }
 
 /// A live watch on the files of a folder; dropping it ends it.
-pub type FolderWatch = Debouncer<RecommendedWatcher>;
+pub type FolderWatch = Debouncer;
 
 /// Watch the files in `folder` that `watched` picks. `touched` runs as [`FileWatch::follow`]
 /// says; `None` when the folder cannot be watched.
@@ -59,7 +60,7 @@ pub fn watch_folder(
     watched: impl Fn(&Path) -> bool + Send + 'static,
     touched: impl Fn() + Send + 'static,
 ) -> Option<FolderWatch> {
-    let mut debouncer = new_debouncer(DEBOUNCE, move |result: DebounceEventResult| {
+    let mut debouncer = debouncer(DEBOUNCE, move |result: DebounceEventResult| {
         let settled = result.map_or(true, |events| {
             events
                 .iter()

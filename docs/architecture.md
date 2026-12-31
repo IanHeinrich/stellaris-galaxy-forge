@@ -207,7 +207,7 @@ The Tauri 2 shell, `sgf-app`.
 | `src/log.rs`, `src/log/` | The log a bug report can carry, with personal paths taken out |
 | `src/game.rs` | Whether Stellaris is running |
 | `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, the bug report, and the document watcher's report |
-| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version, and a folder for links |
+| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version, and a folder for links. `changes.rs` is the OS watcher both use, without the reads Linux reports |
 | `linux.desktop` | The desktop entry of the Linux packages: Tauri's own with `%u`, without which no link reaches the app |
 | `tests/` | The commands end to end on the sample save. `constants.rs` writes `app/src/generated/shell.ts`: the event names and the releases and guide URLs |
 

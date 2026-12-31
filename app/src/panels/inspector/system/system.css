@@ -294,6 +294,7 @@ button.ins-reroll {
 .ins-added-actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
@@ -308,6 +309,11 @@ button.ins-reroll {
   align-self: center;
   padding: 1px 8px;
   font-size: var(--text-control);
+}
+
+/* The note takes a line of its own, as beside two buttons it has no room to read. */
+.ins-added-actions > .muted {
+  flex: 1 0 100%;
 }
 
 .ins-save-system {

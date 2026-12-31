@@ -78,7 +78,7 @@ export function EmpireLookResult({
         pictures={
           flag === null ? [] : [{ key: `${flag}:px${FLAG_PX}`, framed: false, ring: false }]
         }
-        className="empire-flag"
+        className="look-flag"
         alt={t("entity.country.flag")}
       />
       <span
