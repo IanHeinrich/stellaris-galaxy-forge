@@ -1,6 +1,7 @@
 //! Each edit taken back the way a player would, with another edit and not with undo: an add
 //! by its removal, a removal by an add, a change by setting the old value again.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use sgf_core::format::scenario::FeLinkFlags;
@@ -18,7 +19,7 @@ use common::clouds::diff_by_system;
 use common::diff::assert_fresh;
 use common::examples::{self, PLACING_SYSTEM, one_of_each};
 use common::references::assert_consistent;
-use common::{current, holds, spec};
+use common::{current, from_text, holds, spec};
 
 const TURBULENCE_LOST: &str = "a system joins a nebula calm: two lose turbulent_nebula, and \
                                every member gets a new cloud";
@@ -569,4 +570,48 @@ fn every_edit_is_taken_back_by_the_edits_a_player_makes() {
         }
     }
     common::snapshot("what_is_left", &left);
+}
+
+/// `gamestate` without the dead rows of its tables, so that each new row goes past the last. A
+/// system's stays, because no system takes a dead one's id.
+fn without_dead_rows(gamestate: &str) -> String {
+    let mut section = "";
+    let mut out = String::with_capacity(gamestate.len());
+    for line in gamestate.split_inclusive('\n') {
+        if line.starts_with(|c: char| c.is_ascii_lowercase()) {
+            section = line.split('=').next().expect("a key");
+        }
+        let dead = line.trim().strip_suffix("=none");
+        let dead = dead.is_some_and(|id| id.parse::<u32>().is_ok());
+        if !dead || section == "galactic_object" {
+            out.push_str(line);
+        }
+    }
+    out
+}
+
+/// The samples' tables have dead rows, whose places new rows take. With none, a new row goes last,
+/// and the edit that takes it out leaves the table as it was.
+#[test]
+fn an_edit_is_taken_back_in_a_save_with_no_dead_rows() {
+    let mut opened: BTreeMap<usize, Session> = BTreeMap::new();
+    for example in one_of_each() {
+        let (Some(op), None) = (example.save.clone(), example.first) else {
+            continue;
+        };
+        let name = example.name();
+        let sample = (example.open_save)();
+        let doc = sample.doc();
+        let opened = opened.entry(doc.original().as_ptr() as usize);
+        let opened = opened.or_insert_with(|| {
+            let gamestate = std::str::from_utf8(doc.original()).expect("utf-8");
+            from_text(without_dead_rows(gamestate), doc.original_meta().to_vec())
+        });
+        let mut session = opened.clone();
+        let result = (session.apply(op.clone())).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_consistent(&session, name);
+        if let Exactly(edits) = back(&op, opened, &result) {
+            apply_back(name, opened, session, None, edits, &mut String::new());
+        }
+    }
 }

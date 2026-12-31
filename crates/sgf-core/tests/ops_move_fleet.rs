@@ -337,3 +337,28 @@ fn any_fleet_moves() {
         }
     }
 }
+
+/// A fleet sent after another object, as many of a late game are, stops following it: it stands as
+/// it would have had it followed nothing.
+#[test]
+fn a_fleet_after_another_stops_following_it() {
+    let op = || go(ARMADA, NEXT_DOOR, (20.0, 20.0), Some(5110));
+    let mut idle = open_4_6();
+    idle.apply(op()).expect("the move");
+    let stood = fleet_text(&idle, ARMADA);
+    let nowhere = "\t\t\ttarget=\n\t\t\t{\n\t\t\t\tcoordinate=\n\t\t\t\t{\n\t\t\t\t\tx=0\n\t\t\t\t\ty=0\n\t\t\t\t\torigin=4294967295\n\t\t\t\t\trandomized=no\n\t\t\t\t}\n\t\t\t}\n";
+    let after = "\t\t\ttarget=\n\t\t\t{\n\t\t\t\ttarget=\n\t\t\t\t{\n\t\t\t\t\ttype=3\n\t\t\t\t\tid=2243\n\t\t\t\t}\n\t\t\t}\n";
+    let following = || {
+        open_4_6_edited(|text| {
+            let fleet = text.find("\nfleet=\n{\n").expect("the fleets");
+            let fleet = fleet + text[fleet..].find("\n\t3=\n\t{\n").expect("the armada");
+            let at = fleet + text[fleet..].find(nowhere).expect("its target");
+            text.replace_range(at..at + nowhere.len(), after);
+        })
+    };
+    let mut session = following();
+    assert!(fleet_text(&session, ARMADA).contains(after));
+    consistent_step(&mut session, "following", op());
+    assert_eq!(fleet_text(&session, ARMADA), stood);
+    round_trip(following(), op());
+}

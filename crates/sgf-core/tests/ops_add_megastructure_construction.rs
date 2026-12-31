@@ -11,7 +11,7 @@ use sgf_core::ops::{
 use crate::common;
 use crate::ops_add_megastructure::{add, at_point, flagging, on, remove};
 use common::diff::{consistent_step, round_trip, snapshot_step};
-use common::edit::{ALARI, open_4_5_edited};
+use common::edit::{ALARI, open_4_5_edited, system_text};
 use common::{assert_refusals, current, entity_text, open_4_5};
 
 /// Alari's bodies but its star, 0, and its colonised continental world, 2.
@@ -423,4 +423,29 @@ fn a_deposit_added_after_a_furnace_survives_its_removal_and_undo() {
     session.undo().expect("undo the deposit");
     session.undo().expect("undo the furnace");
     assert_eq!(current(&session), session.doc().original());
+}
+
+/// The seal the 4.5 sample opens with, in Ceris #14: the system loses the seal's modifier, the only
+/// one it has, and its `timed_modifier` with it.
+#[test]
+fn a_seal_the_file_holds_takes_back_its_systems_modifier() {
+    let seal = Op::DeleteMegastructure {
+        megastructure: 2,
+        dismantle: Some(MegastructureDismantle {
+            modifiers: vec!["shroud_seal_modifier".to_owned()],
+            deposits: Vec::new(),
+            variables: Vec::new(),
+        }),
+        marks: Default::default(),
+    };
+    let block = "\t\ttimed_modifier=\n\t\t{\n\t\t\titems=\n\t\t\t{\n\t\t\t\t\n\t\t\t\t{\n\t\t\t\t\tmodifier=\"shroud_seal_modifier\"\n\t\t\t\t\tdays=-1\n\t\t\t\t}\n \n\t\t\t}\n\t\t}\n";
+    let mut session = open_4_5();
+    let was = system_text(&session, 14);
+    assert!(was.contains(block));
+    consistent_step(&mut session, "seal", seal.clone());
+    let without = was
+        .replace(block, "")
+        .replace("\t\tmegastructures=\n\t\t{\n\t\t\t2 \n\t\t}\n", "");
+    assert_eq!(system_text(&session, 14), without);
+    round_trip(open_4_5(), seal);
 }
