@@ -11,9 +11,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge无法检查此文件是否位于Steam的云文件夹中。Steam可能用云端副本覆盖那里的文件。",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge无法检查你的某项更改是否不完整。要让此文件保持原样，请点击“取消”，并用“另存为…”保存一份副本。",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge无法检查游戏是否正在运行。游戏运行时可能覆盖此文件，使你的编辑丢失。",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "不经此项检查就保存？",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge无法检查你的编辑中是否有已停用的编辑。已停用的编辑可能损坏存档。",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Steam云存档",
-    "from": "4d7fc48b"
+    "text": "保存到Steam的云文件夹？",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}，{when}被替换",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}：{why}",
@@ -35,17 +63,29 @@
     "text": "无法读取{name}中的环形世界，因此未删除任何内容",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "保存对{name}的更改？",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "放弃",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "未保存的更改将会丢失。",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "放弃未保存的更改？",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "另存为…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "不保存",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name}未保存",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "{file}已被移动或删除。保存会重新写入它。",
@@ -54,6 +94,18 @@
   "status.disk.reloaded": {
     "text": "{file}在磁盘上更改后已重新载入。",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "你的某项更改可能不完整，因为Galaxy Forge在执行时遇到了问题。要让此文件保持原样，请点击“取消”，并用“另存为…”保存一份副本。",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "覆盖保存此文件？",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "你的上一项更改未执行，因为打开的文件在此之前已被替换。",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "请先添加恒星系。失落帝国区域属于你的某个恒星系。",
@@ -71,11 +123,79 @@
     "text": "已将{name}添加到{holders}",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "游戏运行时可能覆盖此文件，使你的编辑丢失。游玩此存档前，请退出到主菜单或关闭游戏。",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "在游戏运行时保存？",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire}在{system}之外没有殖民地。游戏会移除没有殖民地的帝国。如果你扮演的是{empire}，则必须改用其他帝国继续游戏。",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "交出{system}？",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "交出这些恒星系？",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "交出",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "other": "删除{name}？{n}个恒星系将离开它。"
+      "other": "{empires}将没有任何殖民地。游戏会移除没有殖民地的帝国。如果你扮演的是其中之一，则必须改用其他帝国继续游戏。"
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "无法读取{name}，因此未将其交出",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "无法读取标出的恒星系，因此未更改任何内容",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "other": "另有{n}项，见“问题”页。"
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "已将副本保存到{path}。你打开的存档保持原样，你的编辑仍处于打开状态。",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "保存为副本",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "未保存任何内容。你的编辑留下了损坏的关联，可能导致游戏崩溃或虫洞失效：\n\n{findings}\n\n你的编辑仍处于打开状态。请将此问题作为错误报告，并附上该副本和你打开的存档。",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "将编辑后的版本保存为副本？",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "你的编辑在此存档中留下了互相矛盾的关联：\n\n{findings}\n\n游戏也许能载入存档并继续运行，但其中一部分也可能停止运作。请将此问题作为错误报告。",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "关联互相矛盾，仍要保存？",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "other": "{n}个恒星系将离开它。"
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "所有支持的类型",
@@ -88,6 +208,26 @@
   "status.paint_mod.saved_into": {
     "text": "已保存到Paint a Galaxy模组中。请在Stellaris中开始新游戏，并选择星系尺寸{size}。",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "已将{name}保存到“我的恒星系”。",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Galaxy Forge恒星系",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "从“我的恒星系”中删除{name}？",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "此操作无法撤销。你已用它添加的恒星系会留在各自的存档中。",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "删除",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "一颗行星",
@@ -113,12 +253,122 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "删除新增的恒星系",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge无法检查此文件是否位于Steam的云文件夹中。Steam可能覆盖那里的文件。",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "删除恒星系",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why}如果想保留此副本，请将它保存。",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "已将{file}恢复为{when}被替换的版本。",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris正在运行，可能覆盖此文件。游玩此存档前，请退出到主菜单或关闭Stellaris。",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge无法检查Stellaris是否正在运行。Stellaris运行时可能覆盖此文件。",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "此备份已不存在，因此未更改任何内容。",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "文件的当前版本会成为备份，因此你可以再恢复它。",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file}已与此备份一致。",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge无法检查该文件是否仍然存在。如果存在，它会成为备份，因此你可以再恢复它。",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "恢复",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file}将恢复为{when}被替换的版本。",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "恢复此备份？",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "上次保存失败：{why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "仍然保存",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "部分对称位置上没有对应的恒星系，因此那里未作更改。",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "other": "你的编辑中有{n}种可能使存档崩溃：{titles}。"
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "other": "你的编辑中有{n}种可能使存档在Stellaris {version}中崩溃：{titles}。"
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "other": "你的编辑中有{n}种可能移除不该移除的内容：{titles}。"
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "other": "你的编辑中有{n}种在Stellaris {version}中可能移除不该移除的内容：{titles}。"
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "other": "包含已停用的编辑，仍要保存？"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "other": "你的编辑中有{n}种尚未在游戏中检验过：{titles}。"
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "other": "你的编辑中有{n}种尚未在Stellaris {version}上检验过：{titles}。"
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "other": "你的编辑中有{n}种在游戏中无法正常工作：{titles}。"
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "other": "你的编辑中有{n}种在Stellaris {version}中无法正常工作：{titles}。"
+    },
+    "from": "2794a41a"
   }
 }

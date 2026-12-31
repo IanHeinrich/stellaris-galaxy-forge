@@ -231,6 +231,18 @@
     "text": "Wird gestartet…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "{name} konnte nicht geöffnet werden.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Du kannst eine Sicherung dieser Datei wiederherstellen oder als Kopie öffnen.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Sicherungen anzeigen",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Stellaris suchen",
     "from": "7095fd0a"
@@ -392,8 +404,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "Der Radius legt nur die Größe der Leinwand fest, bis die hinzugefügten Systeme ihr eine Ausdehnung geben. Der Kernradius wird in die Datei geschrieben und als Ring gezeichnet: Halte Sterne außerhalb davon.",
-    "from": "85405e7c"
+    "text": "Der Kernradius wird auf der Karte als Ring gezeichnet. Halte Sterne außerhalb davon.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "{name} öffnen",
@@ -407,21 +419,13 @@
     "text": "Übernimmt die Galaxie in ein neues Szenario mit statischer Galaxie. Der Spielstand bleibt unverändert.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Öffnen als",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Als Szenario öffnen",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Abbrechen",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Weiter",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Öffnen",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Als Spielstand bearbeiten",
@@ -435,21 +439,33 @@
     "text": "Als Szenario bearbeiten",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Szenario öffnen",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Öffnen als",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "{name} öffnen",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "{name} für die Mod Paint a Galaxy öffnen?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Abbrechen",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Dieses Szenario ist nicht für die Mod geschrieben. Ohne sie geht eine benutzerdefinierte Galaxie im Spiel kaputt: falsche Heimatwelten, keine Marodeure, keine Gefallenen Reiche.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Weiter",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Für die Mod öffnen",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Unverändert öffnen",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "{name} ohne die Mod öffnen?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Öffnen",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -466,6 +482,10 @@
   "file.open_footer.browse": {
     "text": "Durchsuchen…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Details",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Galaxie in ein neues Szenario übernehmen ({key})",
@@ -825,6 +845,96 @@
   "file.details.nothing_selected": {
     "text": "Nichts ausgewählt.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Sicherungen · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Noch keine Sicherungen. Wenn du diese Datei überschreibst, entsteht eine.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Ersetzt {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Original",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "Älteste",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Ältere Sicherungen dieser Datei wurden entfernt",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "Nie löschen",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "Gibt es mehr als {cap} Sicherungen, werden beim Speichern einige gelöscht. Kreuze „Nie löschen“ an, um eine zu schützen.",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Warte, bis Galaxy Forge mit dem Speichern oder Wiederherstellen fertig ist",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "Nicht lesbar",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "Stand vor: {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} Änderung",
+      "other": "{n} Änderungen"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "und {n} weitere, nicht aufgezeichnet",
+      "other": "und {n} weitere, nicht aufgezeichnet"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "Stand vor: frühere Version wiederhergestellt (ersetzt {when}).",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Beim Speichern von {file} aus überschrieben.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Mit einem neuen Szenario überschrieben.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Beim Speichern wurde eine Änderung von außerhalb von Galaxy Forge überschrieben.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Änderungen nicht aufgezeichnet",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Wiederherstellen…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Kopie öffnen",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Öffnen",

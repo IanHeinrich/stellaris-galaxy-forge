@@ -51,6 +51,10 @@
     "text": "Recharger depuis le disque",
     "from": "d4288839"
   },
+  "chrome.file.backups": {
+    "text": "Copies de secours…",
+    "from": "f0e800ed"
+  },
   "chrome.file.save": {
     "text": "Enregistrer",
     "from": "1509f561"
@@ -211,6 +215,18 @@
     "text": "Pseudo (développement uniquement)",
     "from": "74f7bcae"
   },
+  "chrome.copy.what": {
+    "text": "Copie de la version remplacée ({when}). L'enregistrement demande un nouveau fichier.",
+    "from": "6a11c047"
+  },
+  "chrome.copy.restore": {
+    "text": "Restaurer cette version…",
+    "from": "91f47015"
+  },
+  "chrome.copy.close": {
+    "text": "Fermer la copie",
+    "from": "3d3da1f8"
+  },
   "chrome.cut_bar.copy_line": {
     "text": "{what} · clic droit sur un système pour coller · {key} pour effacer",
     "from": "093d5e9f"
@@ -218,6 +234,18 @@
   "chrome.cut_bar.cut_line": {
     "text": "{what} · clic droit sur un système pour coller · {key} pour annuler",
     "from": "9feb4d03"
+  },
+  "chrome.cut_bar.place_line": {
+    "text": "{what} · cliquez à l'endroit voulu · {key} pour annuler",
+    "from": "bd4a7bae"
+  },
+  "chrome.cut_bar.place_belt_line": {
+    "text": "{what} · cliquez à l'endroit voulu pour la ceinture · {key} pour annuler",
+    "from": "7608e643"
+  },
+  "chrome.cut_bar.centre_line": {
+    "text": "{what} · trop près du centre, cliquez plus loin · {key} pour annuler",
+    "from": "ee5edbed"
   },
   "chrome.disk_change.drops_edits": {
     "text": "{what} Recharger fait perdre vos modifications non enregistrées et leur historique d'annulation.",
@@ -238,6 +266,362 @@
   "chrome.paint_notice.not_for_me": {
     "text": "Pas pour moi",
     "from": "d81123b5"
+  },
+  "chrome.known_problems.off_game": {
+    "text": {
+      "one": "{n} modification est désactivée pour Stellaris {version}.",
+      "many": "{n} de modifications sont désactivées pour Stellaris {version}.",
+      "other": "{n} modifications sont désactivées pour Stellaris {version}."
+    },
+    "from": "6661089d"
+  },
+  "chrome.known_problems.off_app": {
+    "text": {
+      "one": "{n} modification est désactivée dans cette version de Galaxy Forge.",
+      "many": "{n} de modifications sont désactivées dans cette version de Galaxy Forge.",
+      "other": "{n} modifications sont désactivées dans cette version de Galaxy Forge."
+    },
+    "from": "4bd80598"
+  },
+  "chrome.known_problems.warn_game": {
+    "text": {
+      "one": "{n} modification risque de mal fonctionner dans Stellaris {version}.",
+      "many": "{n} de modifications risquent de mal fonctionner dans Stellaris {version}.",
+      "other": "{n} modifications risquent de mal fonctionner dans Stellaris {version}."
+    },
+    "from": "1b09fa4e"
+  },
+  "chrome.known_problems.warn_app": {
+    "text": {
+      "one": "{n} modification risque de mal fonctionner dans cette version de Galaxy Forge.",
+      "many": "{n} de modifications risquent de mal fonctionner dans cette version de Galaxy Forge.",
+      "other": "{n} modifications risquent de mal fonctionner dans cette version de Galaxy Forge."
+    },
+    "from": "600b111d"
+  },
+  "chrome.known_problems.ok": {
+    "text": "OK",
+    "from": "565339bc"
+  },
+  "chrome.known_problems.see": {
+    "text": "Voir le problème",
+    "from": "31837213"
+  },
+  "chrome.known_problems.see_which": {
+    "text": "Voir lesquelles",
+    "from": "323444dd"
+  },
+  "chrome.known_problems.list_title": {
+    "text": "Modifications avec des problèmes connus",
+    "from": "d109578b"
+  },
+  "chrome.known_problems.see_label": {
+    "text": "Voir le problème sur GitHub : {title}",
+    "from": "c8279111"
+  },
+  "chrome.known_problems.unchecked_game": {
+    "text": "Galaxy Forge n'a pas encore été vérifié avec Stellaris {version}. Vos modifications fonctionnent peut-être quand même.",
+    "from": "fc049f5f"
+  },
+  "chrome.known_problems.dismiss": {
+    "text": "Ignorer",
+    "from": "48845bff"
+  },
+  "chrome.damaged_save.text": {
+    "text": "Une partie de cette sauvegarde est endommagée. Elle n'apparaît ni sur la carte ni dans les pages.",
+    "from": "8549cce8"
+  },
+  "chrome.damaged_save.view": {
+    "text": "Voir les problèmes",
+    "from": "f186073b"
+  },
+  "chrome.damaged_save.dismiss": {
+    "text": "Ignorer",
+    "from": "48845bff"
+  },
+  "chrome.unfamiliar_save.text": {
+    "text": "Galaxy Forge ne reconnaît pas certaines parties de cette sauvegarde. Vérifiez vos modifications en jeu avant de continuer la partie.",
+    "from": "4beba008"
+  },
+  "chrome.unfamiliar_save.before_4_0": {
+    "text": "Cette sauvegarde est antérieure à la version 4.0 du jeu. Vous pouvez modifier la carte, mais les colonies, les anneaux et certains détails des planètes et des flottes ne sont pas affichés.",
+    "from": "14f0a0b6"
+  },
+  "chrome.unfamiliar_save.dismiss": {
+    "text": "Ignorer",
+    "from": "48845bff"
+  },
+  "chrome.report.open": {
+    "text": "Signaler un bug",
+    "from": "f75e0bd8"
+  },
+  "chrome.report.nothing_sent": {
+    "text": "Rien n'est envoyé tant que vous n'avez pas cliqué sur Envoyer.",
+    "from": "dfc1b2ce"
+  },
+  "chrome.report.need_what": {
+    "text": "Décrivez le problème.",
+    "from": "fe15be86"
+  },
+  "chrome.report.need_place": {
+    "text": "Indiquez où le problème s'est produit.",
+    "from": "8e36d53c"
+  },
+  "chrome.report.optional": {
+    "text": "(facultatif)",
+    "from": "0059798b"
+  },
+  "chrome.report.what": {
+    "text": "Quel est le problème ?",
+    "from": "3f5cd5dd"
+  },
+  "chrome.report.before": {
+    "text": "Qu'avez-vous fait juste avant ?",
+    "from": "155f9847"
+  },
+  "chrome.report.place": {
+    "text": "Où le problème s'est-il produit ?",
+    "from": "ad6627f4"
+  },
+  "chrome.report.in_app": {
+    "text": "Dans Galaxy Forge",
+    "from": "52222f73"
+  },
+  "chrome.report.in_game": {
+    "text": "Ensuite, dans Stellaris",
+    "from": "4b3429b5"
+  },
+  "chrome.report.contact": {
+    "text": "Comment puis-je vous joindre ?",
+    "from": "0b2b53c6"
+  },
+  "chrome.report.contact_example": {
+    "text": "E-mail, pseudo Reddit ou Steam",
+    "from": "66303d5b"
+  },
+  "chrome.report.contact_use": {
+    "text": "Je m'en sers uniquement pour vous répondre au sujet de ce bug.",
+    "from": "4b2e9f1c"
+  },
+  "chrome.report.files": {
+    "text": "Fichiers à envoyer",
+    "from": "d302111b"
+  },
+  "chrome.report.file.log": {
+    "text": "Le journal depuis le démarrage de Galaxy Forge",
+    "from": "1d430e12"
+  },
+  "chrome.report.file.previous_log": {
+    "text": "Le journal de la session précédente",
+    "from": "84a568ea"
+  },
+  "chrome.report.file.document": {
+    "text": "Le fichier ouvert, tel qu'au dernier enregistrement",
+    "from": "b039ba3e"
+  },
+  "chrome.report.file.backup": {
+    "text": "Sa copie de secours, d'avant vos modifications",
+    "from": "192ecfcc"
+  },
+  "chrome.report.file.game_log": {
+    "text": "Le journal d'erreurs de Stellaris",
+    "from": "21f06b1f"
+  },
+  "chrome.report.open_file_unread": {
+    "text": "Galaxy Forge ne peut pas lire le fichier ouvert pour l'instant : il ne sera pas envoyé.",
+    "from": "d1687f3a"
+  },
+  "chrome.report.text": {
+    "text": "Toujours envoyés : vos versions, vos mods et la fin du journal",
+    "from": "44a3b987"
+  },
+  "chrome.report.reading": {
+    "text": "Préparation du rapport…",
+    "from": "3deada03"
+  },
+  "chrome.report.send": {
+    "text": "Envoyer",
+    "from": "f6f4688f"
+  },
+  "chrome.report.cancel": {
+    "text": "Annuler",
+    "from": "19766ed6"
+  },
+  "chrome.report.close": {
+    "text": "Fermer",
+    "from": "7d9eb7ac"
+  },
+  "chrome.report.yourself": {
+    "text": "Ou publiez-le vous-même :",
+    "from": "c6f8f57c"
+  },
+  "chrome.report.copy": {
+    "text": "Copier",
+    "from": "e21f935f"
+  },
+  "chrome.report.copied": {
+    "text": "Copié",
+    "from": "8d525e5f"
+  },
+  "chrome.report.steam": {
+    "text": "Copier et ouvrir Steam",
+    "from": "17464446"
+  },
+  "chrome.report.github": {
+    "text": "Copier et ouvrir GitHub",
+    "from": "1d599e7f"
+  },
+  "chrome.report.log_folder": {
+    "text": "Ouvrir le dossier des journaux",
+    "from": "4862da00"
+  },
+  "chrome.report.connecting": {
+    "text": "Connexion…",
+    "from": "72021eb7"
+  },
+  "chrome.report.check": {
+    "text": "Terminez la vérification qui s'est ouverte dans votre navigateur. Le rapport est envoyé ensuite.",
+    "from": "3fcd54c0"
+  },
+  "chrome.report.sending": {
+    "text": "Envoi : {sent} sur {total}",
+    "from": "605f13c9"
+  },
+  "chrome.report.cancelling": {
+    "text": "Annulation…",
+    "from": "91b104db"
+  },
+  "chrome.report.leave": {
+    "text": "Arrêter l'envoi de votre rapport de bug ?",
+    "from": "ab9f60ee"
+  },
+  "chrome.report.leave_text": {
+    "text": "Il ne sera pas envoyé si vous fermez Galaxy Forge maintenant.",
+    "from": "f190c9d2"
+  },
+  "chrome.report.leave_ok": {
+    "text": "Arrêter et fermer",
+    "from": "52b40c33"
+  },
+  "chrome.report.leave_cancel": {
+    "text": "Continuer l'envoi",
+    "from": "d078ac0f"
+  },
+  "chrome.report.thanks": {
+    "text": "Merci pour votre rapport !",
+    "from": "a262516d"
+  },
+  "chrome.report.number": {
+    "text": "Numéro du rapport :",
+    "from": "feee383a"
+  },
+  "chrome.report.number_use": {
+    "text": "Indiquez-le si vous m'écrivez au sujet de ce bug.",
+    "from": "9f08bf54"
+  },
+  "chrome.report.missing": {
+    "text": "J'ai reçu votre rapport, mais pas tous les fichiers :",
+    "from": "3dfef777"
+  },
+  "chrome.report.missing_reason.too_large": {
+    "text": "Trop volumineux pour un envoi maintenant : {file}.",
+    "from": "f6bc4ea1"
+  },
+  "chrome.report.missing_reason.server_full": {
+    "text": "Plus de place sur le serveur de rapports pour l'instant : {file}.",
+    "from": "2cb7f765"
+  },
+  "chrome.report.missing_reason.cancelled": {
+    "text": "Annulé avant l'envoi : {file}.",
+    "from": "154fb043"
+  },
+  "chrome.report.missing_reason.failed": {
+    "text": "Échec de l'envoi : {file}.",
+    "from": "b1bddac0"
+  },
+  "chrome.report.failure.cancelled": {
+    "text": "Vous avez annulé le rapport.",
+    "from": "ee79aed1"
+  },
+  "chrome.report.failure.no_connection": {
+    "text": "Galaxy Forge ne parvient pas à joindre le serveur de rapports. Vérifiez votre connexion internet et réessayez.",
+    "from": "e1cb027a"
+  },
+  "chrome.report.failure.closed": {
+    "text": "Le serveur de rapports est fermé en ce moment.",
+    "from": "19c2f797"
+  },
+  "chrome.report.failure.too_many_reports": {
+    "text": "Trop de rapports ont été envoyés depuis votre connexion internet.",
+    "from": "25a108cc"
+  },
+  "chrome.report.failure.unavailable": {
+    "text": "Le serveur de rapports ne peut pas recevoir de rapports pour l'instant.",
+    "from": "20cebbb6"
+  },
+  "chrome.report.failure.check_not_finished": {
+    "text": "La vérification dans votre navigateur n'a pas été terminée à temps.",
+    "from": "355f9e8f"
+  },
+  "chrome.report.failure.server_error": {
+    "text": "Une erreur s'est produite sur le serveur de rapports.",
+    "from": "988e8257"
+  },
+  "chrome.report.retry_later": {
+    "text": "Réessayez plus tard.",
+    "from": "ef7fbdb0"
+  },
+  "chrome.report.retry_minutes": {
+    "text": {
+      "one": "Réessayez dans {n} minute.",
+      "many": "Réessayez dans {n} de minutes.",
+      "other": "Réessayez dans {n} minutes."
+    },
+    "from": "3552de3c"
+  },
+  "chrome.report.retry_hours": {
+    "text": {
+      "one": "Réessayez dans {n} heure.",
+      "many": "Réessayez dans {n} d'heures.",
+      "other": "Réessayez dans {n} heures."
+    },
+    "from": "d869ca79"
+  },
+  "chrome.report.kept": {
+    "text": "Votre texte est toujours là. Vous pouvez aussi le copier et le publier sur Steam ou GitHub avec les boutons ci-dessous.",
+    "from": "7d992384"
+  },
+  "chrome.crash.title": {
+    "text": "Galaxy Forge a rencontré un problème",
+    "from": "777f80b2"
+  },
+  "chrome.crash.keep_working": {
+    "text": "Vous pouvez continuer à travailler.",
+    "from": "7f151a6e"
+  },
+  "chrome.crash.incomplete": {
+    "text": "Votre dernière modification est peut-être incomplète. Enregistrez une copie avec « Enregistrer sous… » au lieu d'écraser le fichier.",
+    "from": "18c1a691"
+  },
+  "chrome.crash.close": {
+    "text": "Fermer",
+    "from": "7d9eb7ac"
+  },
+  "chrome.crash.last_time": {
+    "text": "Galaxy Forge a planté la dernière fois.",
+    "from": "6cb449ff"
+  },
+  "chrome.crash.dismiss": {
+    "text": "Ignorer",
+    "from": "48845bff"
+  },
+  "chrome.crash.area": {
+    "text": "Cette partie de Galaxy Forge ne fonctionne plus.",
+    "from": "d90669f3"
+  },
+  "chrome.crash.try_again": {
+    "text": "Réessayer",
+    "from": "d8b8392e"
   },
   "chrome.prepare_legend.label": {
     "text": "Ce que montre la carte",
@@ -423,9 +807,9 @@
     "text": "Diagnostics · {count}",
     "from": "08c7fb5d"
   },
-  "chrome.game_data.more": {
-    "text": "{count} de plus",
-    "from": "5f4f590a"
+  "chrome.game_data.overrides": {
+    "text": "Remplacements · {count}",
+    "from": "7e479bc8"
   },
   "chrome.game_data.mods": {
     "text": "Mods · {count}",
@@ -474,10 +858,6 @@
   "chrome.game_data.watching": {
     "text": "Surveillance : {folders}",
     "from": "e8c4b8fb"
-  },
-  "chrome.game_data.locate_title": {
-    "text": "Localiser Stellaris",
-    "from": "7095fd0a"
   },
   "chrome.game_data.install": {
     "text": "Installation",
@@ -715,6 +1095,14 @@
     "text": "Hauteur à fixer, 0 sur le plan par défaut du jeu",
     "from": "2512f6a5"
   },
+  "chrome.number_field.at_least": {
+    "text": "Saisissez {min} ou plus",
+    "from": "be9bd964"
+  },
+  "chrome.number_field.between": {
+    "text": "Saisissez une valeur de {min} à {max}",
+    "from": "08698667"
+  },
   "chrome.status.kind_scenario": {
     "text": "scénario de galaxie statique",
     "from": "46c3949b"
@@ -843,6 +1231,18 @@
     "text": "Enter place · Esc abandonne · glisser une poignée pour ajuster",
     "from": "e0132f10"
   },
+  "chrome.status.territory_marked": {
+    "text": "Marqué : {systems}",
+    "from": "72e453db"
+  },
+  "chrome.status.territory_hint": {
+    "text": "cliquer sur un système pour le marquer · glisser pour en marquer plusieurs",
+    "from": "4b43445c"
+  },
+  "chrome.status.territory_marked_hint": {
+    "text": "Enter confirme · Esc efface · cliquer sur un système marqué pour le retirer",
+    "from": "06e56551"
+  },
   "chrome.status.hover_hint": {
     "text": "glisser pour déplacer · glisser le cercle pour connecter · Shift+clic pour ajouter",
     "from": "3be639c5"
@@ -948,8 +1348,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "Au hasard, comme en jeu",
-    "from": "8c9ff7ae"
+    "text": "Étoiles au hasard",
+    "from": "f73bb687"
   },
   "chrome.shape.stars_mix": {
     "text": "Un mélange",
@@ -986,5 +1386,45 @@
   "chrome.shape.drag_hint": {
     "text": "Glissez sur la carte pour dessiner une forme",
     "from": "d1075069"
+  },
+  "chrome.territory.give_to": {
+    "text": "Donner les systèmes à",
+    "from": "1419ba51"
+  },
+  "chrome.territory.marked": {
+    "text": "Marqués · {count}",
+    "from": "2f8c6d0d"
+  },
+  "chrome.territory.empty": {
+    "text": "Cliquez sur des systèmes de la carte ou faites glisser le pointeur dessus.",
+    "from": "8681c678"
+  },
+  "chrome.territory.last_colonies": {
+    "text": "Il ne resterait plus de colonie à {empires}. Le jeu supprime un empire qui n'en a plus.",
+    "from": "85fe80da"
+  },
+  "chrome.territory.confirm": {
+    "text": "Confirmer {systems}",
+    "from": "83a0574f"
+  },
+  "chrome.territory.confirm_none": {
+    "text": "Confirmer",
+    "from": "eebdd24a"
+  },
+  "chrome.territory.giving": {
+    "text": "Changement de propriétaire…",
+    "from": "d3c8a925"
+  },
+  "chrome.territory.clear": {
+    "text": "Effacer",
+    "from": "83b12c22"
+  },
+  "chrome.territory.enter_confirms": {
+    "text": "Enter confirme",
+    "from": "97d364a4"
+  },
+  "chrome.territory.esc_clears": {
+    "text": "Esc efface les marques",
+    "from": "c45138d6"
   }
 }

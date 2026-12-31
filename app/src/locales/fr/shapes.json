@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Choisit la classe d'étoile des nouveaux systèmes. « Au hasard, comme en jeu » tire les étoiles ordinaires aussi souvent que Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Choisit la classe d'étoile des nouveaux systèmes. « Étoiles au hasard » tire les étoiles ordinaires aussi souvent que le jeu.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Mélanger",

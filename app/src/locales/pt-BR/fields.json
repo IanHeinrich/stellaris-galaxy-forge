@@ -119,37 +119,21 @@
     "text": "Mostrar {classes}",
     "from": "097de9c4"
   },
-  "fields.tile_picker.group_label": {
-    "text": "Grupo {label}",
-    "from": "1e72d67a"
-  },
-  "fields.initializers.random_label": {
-    "text": "Aleatório (sem inicializador)",
-    "from": "47a1d032"
-  },
-  "fields.initializers.used_title": {
-    "text": {
-      "one": "{n} sistema deste documento o usa",
-      "many": "{n} de sistemas deste documento o usam",
-      "other": "{n} sistemas deste documento o usam"
-    },
-    "from": "f36a13df"
-  },
-  "fields.initializers.bodies_badge": {
-    "text": "{n}p",
-    "from": "233c86dc"
+  "fields.initializers.on_map": {
+    "text": "{count} neste mapa",
+    "from": "3e0525ba"
   },
   "fields.initializers.needs_game_data": {
     "text": "Carregue os dados do jogo para escolher entre os inicializadores definidos pela instalação e pelos mods dela.",
     "from": "a9c8db6a"
   },
   "fields.initializers.default": {
-    "text": "padrão",
-    "from": "37a8eec1"
+    "text": "Padrão",
+    "from": "21b111cb"
   },
   "fields.initializers.current": {
-    "text": "atual",
-    "from": "97b05602"
+    "text": "Atual",
+    "from": "e0d1b682"
   },
   "fields.initializers.unpin_named": {
     "text": "Desafixar {name}",
@@ -167,25 +151,9 @@
     "text": "Fixar (Ctrl+D)",
     "from": "533119c0"
   },
-  "fields.initializers.spawn_weight": {
-    "text": "Surgimento de império — grava {code}",
-    "from": "d6ac6906"
-  },
-  "fields.initializers.spawn_weight_label": {
-    "text": "Peso de surgimento",
-    "from": "f3d222bc"
-  },
-  "fields.initializers.random": {
-    "text": "Aleatório",
-    "from": "67bc4844"
-  },
-  "fields.initializers.no_initializer": {
-    "text": "sem inicializador",
-    "from": "f5ebb338"
-  },
-  "fields.initializers.random_note": {
-    "text": "O jogo escolhe o que o sistema contém quando a galáxia é criada.",
-    "from": "0577738d"
+  "fields.initializers.example": {
+    "text": "Este é um exemplo. O jogo faz o próprio sorteio quando cria a galáxia.",
+    "from": "2c9e3f9e"
   },
   "fields.initializers.resources": {
     "text": "Recursos",
@@ -211,77 +179,33 @@
     "text": "Vizinhos",
     "from": "24be7e7c"
   },
-  "fields.initializers.source": {
-    "text": "Origem",
-    "from": "0e570ca6"
-  },
   "fields.initializers.in_use": {
-    "text": "Em uso",
-    "from": "750af77a"
+    "text": "Neste mapa",
+    "from": "0ee95496"
   },
-  "fields.initializers.unused": {
-    "text": "Nenhum sistema deste documento o usa",
-    "from": "0ff9ad36"
+  "fields.initializers.change": {
+    "text": "Alterar {name}",
+    "from": "0363a167"
   },
-  "fields.initializers.used": {
+  "fields.initializers.change_many": {
     "text": {
-      "one": "{n} sistema deste documento o usa",
-      "many": "{n} de sistemas deste documento o usam",
-      "other": "{n} sistemas deste documento o usam"
+      "one": "Alterar {n} sistema",
+      "many": "Alterar {n} de sistemas",
+      "other": "Alterar {n} sistemas"
     },
-    "from": "f36a13df"
-  },
-  "fields.initializers.new_system_at": {
-    "text": "Novo sistema em {at}",
-    "from": "5c42ef8c"
-  },
-  "fields.initializers.assign_to": {
-    "text": "Atribuir a {name}",
-    "from": "f1c3dcb6"
-  },
-  "fields.initializers.assign_to_many": {
-    "text": {
-      "one": "Atribuir a {n} sistema",
-      "many": "Atribuir a {n} de sistemas",
-      "other": "Atribuir a {n} sistemas"
-    },
-    "from": "01b77c6e"
-  },
-  "fields.initializers.dialog_label": {
-    "text": "Escolher um inicializador",
-    "from": "6a275dbd"
+    "from": "50212f78"
   },
   "fields.initializers.search": {
-    "text": "Pesquisar inicializadores",
-    "from": "01bd72c1"
+    "text": "Pesquisar nome, planeta, nome no script ou arquivo",
+    "from": "d0c22f98"
   },
   "fields.initializers.help_topic": {
-    "text": "Inicializadores",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.groups": {
-    "text": "Grupos de inicializadores",
-    "from": "c0778c6f"
-  },
-  "fields.initializers.list": {
-    "text": "Inicializadores",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.reading": {
-    "text": "Lendo os inicializadores…",
-    "from": "9dec831c"
-  },
-  "fields.initializers.hints_create": {
-    "text": "↑↓ move · Enter cria · Shift+Enter cria e deixa aberto · Ctrl+D fixa · Esc fecha",
-    "from": "e66b39c8"
-  },
-  "fields.initializers.hints_assign": {
-    "text": "↑↓ move · Enter atribui · Shift+Enter atribui e deixa aberto · Ctrl+D fixa · Esc fecha",
-    "from": "1f45676f"
+    "text": "O que você pode pesquisar",
+    "from": "ddeec2fa"
   },
   "fields.initializers.default_title": {
-    "text": "O inicializador que um sistema novo usa quando você não escolhe nenhum",
-    "from": "ea000bbd"
+    "text": "Aparece em primeiro lugar quando você clica com o botão direito em um espaço vazio",
+    "from": "e30f34d8"
   },
   "fields.initializers.clear_default": {
     "text": "Limpar padrão",
@@ -299,17 +223,13 @@
     "text": "☆ Fixar",
     "from": "dab38bf9"
   },
-  "fields.initializers.create": {
-    "text": "Criar",
-    "from": "4759498a"
-  },
-  "fields.initializers.assign": {
-    "text": "Atribuir",
-    "from": "8ece895c"
+  "fields.initializers.use": {
+    "text": "Usar este sistema",
+    "from": "ee180bf3"
   },
   "fields.special_picker.in_galaxy": {
-    "text": "Já nesta galáxia",
-    "from": "99ae4ad2"
+    "text": "Nesta galáxia",
+    "from": "e7adff01"
   },
   "fields.special_picker.extras": {
     "text": "Adicionar anomalias, sítios arqueológicos e megaestruturas do sistema",
@@ -322,22 +242,6 @@
   "fields.special_picker.needs_dlc": {
     "text": "Requer {dlc}, que este jogo salvo não tem",
     "from": "95f6076c"
-  },
-  "fields.special_picker.unpin_named": {
-    "text": "Desafixar {name}",
-    "from": "55a598ec"
-  },
-  "fields.special_picker.pin_named": {
-    "text": "Fixar {name}",
-    "from": "f71c261d"
-  },
-  "fields.special_picker.unpin_titled": {
-    "text": "Desafixar (Ctrl+D)",
-    "from": "1971cef9"
-  },
-  "fields.special_picker.pin_titled": {
-    "text": "Fixar (Ctrl+D)",
-    "from": "533119c0"
   },
   "fields.special_picker.refused": {
     "text": "{name}: {reason}",
@@ -355,26 +259,6 @@
     "text": "Sistemas",
     "from": "d9148b16"
   },
-  "fields.special_picker.dialog_label": {
-    "text": "Adicionar um sistema especial",
-    "from": "561369d2"
-  },
-  "fields.special_picker.search": {
-    "text": "Pesquisar sistemas especiais",
-    "from": "796233b8"
-  },
-  "fields.special_picker.groups": {
-    "text": "Grupos de sistemas especiais",
-    "from": "615ba0b6"
-  },
-  "fields.special_picker.list": {
-    "text": "Sistemas especiais",
-    "from": "e50d755a"
-  },
-  "fields.special_picker.reading": {
-    "text": "Lendo os sistemas especiais…",
-    "from": "eb8086a9"
-  },
   "fields.special_picker.new_systems_around": {
     "text": {
       "one": "{n} sistema novo em torno de {spot}",
@@ -387,18 +271,6 @@
     "text": "Novo sistema em {spot}",
     "from": "8b598b13"
   },
-  "fields.special_picker.hints": {
-    "text": "↑↓ move · Enter posiciona · Ctrl+D fixa · Esc fecha",
-    "from": "fc883d83"
-  },
-  "fields.special_picker.unpin_button": {
-    "text": "★ Desafixar",
-    "from": "47a05121"
-  },
-  "fields.special_picker.pin_button": {
-    "text": "☆ Fixar",
-    "from": "dab38bf9"
-  },
   "fields.special_picker.shuffle": {
     "text": "Embaralhar",
     "from": "317cb3a7"
@@ -406,6 +278,174 @@
   "fields.special_picker.place": {
     "text": "Posicionar",
     "from": "e9463dcc"
+  },
+  "fields.add_system.title": {
+    "text": "Adicionar um sistema",
+    "from": "a8f79de9"
+  },
+  "fields.add_system.search": {
+    "text": "Pesquisar estrela, nome, planeta ou o que vem junto",
+    "from": "10401b30"
+  },
+  "fields.add_system.groups": {
+    "text": "Grupos de sistemas",
+    "from": "812d4a89"
+  },
+  "fields.add_system.list": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "fields.add_system.nothing_found": {
+    "text": "Nada encontrado.",
+    "from": "eb1fa112"
+  },
+  "fields.add_system.reading": {
+    "text": "Lendo os sistemas…",
+    "from": "c481c9b8"
+  },
+  "fields.add_system.unique": {
+    "text": "Único",
+    "from": "3a727530"
+  },
+  "fields.add_system.picture": {
+    "text": "A aparência de {name}",
+    "from": "bf7eac3f"
+  },
+  "fields.add_system.map_picture": {
+    "text": "Local no mapa da galáxia",
+    "from": "56d55392"
+  },
+  "fields.add_system.random_planets": {
+    "text": "Planetas aleatórios",
+    "from": "d208cf76"
+  },
+  "fields.add_system.no_planets": {
+    "text": "Sem planetas",
+    "from": "4852e93c"
+  },
+  "fields.add_system.planets_between": {
+    "text": {
+      "one": "{min} a {n} planeta",
+      "many": "{min} a {n} de planetas",
+      "other": "{min} a {n} planetas"
+    },
+    "from": "7178e0da"
+  },
+  "fields.add_system.planets_rolled": {
+    "text": "{count}, sendo possível de {min} a {max}",
+    "from": "6e513c5e"
+  },
+  "fields.add_system.in_this_galaxy": {
+    "text": "Nesta galáxia",
+    "from": "e7adff01"
+  },
+  "fields.saved_system.save_title": {
+    "text": "Salvar em Meus sistemas",
+    "from": "d35a9871"
+  },
+  "fields.saved_system.reading": {
+    "text": "Lendo o sistema…",
+    "from": "9cbfc4c9"
+  },
+  "fields.saved_system.name": {
+    "text": "Nome",
+    "from": "dcd1d522"
+  },
+  "fields.saved_system.planets_and_moons": {
+    "text": "{planets} e {moons}",
+    "from": "f48e11ea"
+  },
+  "fields.saved_system.stays_behind": {
+    "text": "Fica de fora",
+    "from": "75a19c70"
+  },
+  "fields.saved_system.taken": {
+    "text": "Você já tem um sistema chamado {name}, salvo: {day}.",
+    "from": "d111e074"
+  },
+  "fields.saved_system.cancel": {
+    "text": "Cancelar",
+    "from": "19766ed6"
+  },
+  "fields.saved_system.save": {
+    "text": "Salvar",
+    "from": "1509f561"
+  },
+  "fields.saved_system.keep_both": {
+    "text": "Manter os dois",
+    "from": "93672212"
+  },
+  "fields.saved_system.replace": {
+    "text": "Substituir",
+    "from": "95e15439"
+  },
+  "fields.saved_system.none": {
+    "text": "Ainda não há sistemas salvos. Clique com o botão direito em um sistema no mapa e selecione “Salvar em Meus sistemas…”, ou importe um de um arquivo.",
+    "from": "d4a7b3d0"
+  },
+  "fields.saved_system.saved": {
+    "text": "Salvo",
+    "from": "b5c120b3"
+  },
+  "fields.saved_system.needs": {
+    "text": "Requer",
+    "from": "5f9bbdd1"
+  },
+  "fields.saved_system.missing_mod": {
+    "text": "Mod ausente",
+    "from": "3218605d"
+  },
+  "fields.saved_system.rename": {
+    "text": "Renomear",
+    "from": "3064d79a"
+  },
+  "fields.saved_system.rename_title": {
+    "text": "Renomear {name}",
+    "from": "e84e258e"
+  },
+  "fields.saved_system.export": {
+    "text": "Exportar…",
+    "from": "4a4c59c5"
+  },
+  "fields.saved_system.delete": {
+    "text": "Excluir",
+    "from": "e2d0a549"
+  },
+  "fields.saved_system.import": {
+    "text": "Importar…",
+    "from": "ea94509e"
+  },
+  "fields.saved_system.dismiss": {
+    "text": "Dispensar",
+    "from": "48845bff"
+  },
+  "fields.add_system.symmetry_adds": {
+    "text": {
+      "one": "A simetria posiciona {n} sistema ao todo, com sorteio próprio.",
+      "many": "A simetria posiciona {n} de sistemas ao todo, cada um com sorteio próprio.",
+      "other": "A simetria posiciona {n} sistemas ao todo, cada um com sorteio próprio."
+    },
+    "from": "b64aab81"
+  },
+  "fields.add_system.symmetry_left_out": {
+    "text": {
+      "one": "{n} cópia fica de fora por falta de espaço.",
+      "many": "{n} de cópias ficam de fora por falta de espaço.",
+      "other": "{n} cópias ficam de fora por falta de espaço."
+    },
+    "from": "7f553e32"
+  },
+  "fields.add_system.symmetry_saved": {
+    "text": "A simetria não copia sistemas salvos.",
+    "from": "a6b4454b"
+  },
+  "fields.add_system.symmetry_special": {
+    "text": "A simetria não copia sistemas especiais.",
+    "from": "964c5a73"
+  },
+  "fields.add_system.symmetry_cluster": {
+    "text": "A simetria não copia um aglomerado.",
+    "from": "703681df"
   },
   "fields.star_picker.more": {
     "text": "Mais estrelas… ({count})",
@@ -415,21 +455,25 @@
     "text": "Escolha entre todas as estrelas, incluindo binárias, ternárias e as que seus mods adicionam.",
     "from": "b8d83d79"
   },
-  "fields.star_picker.title_add": {
-    "text": "Escolher uma estrela para o novo sistema",
-    "from": "0c055586"
-  },
-  "fields.star_picker.place": {
-    "text": "Posicionar",
-    "from": "e9463dcc"
-  },
   "fields.star_picker.title_one": {
     "text": "Escolher uma estrela",
     "from": "d4176867"
   },
+  "fields.star_picker.title_class": {
+    "text": "Escolher uma classe estelar",
+    "from": "7767d000"
+  },
+  "fields.star_picker.title_set": {
+    "text": "Escolher um conjunto de estrelas",
+    "from": "1c7d9859"
+  },
   "fields.star_picker.title_mix": {
     "text": "Escolher as estrelas da mistura",
     "from": "94d44ac4"
+  },
+  "fields.star_picker.reading": {
+    "text": "Lendo as classes estelares…",
+    "from": "3f6dfb1f"
   },
   "fields.star_picker.search": {
     "text": "Pesquisar estrelas",
@@ -467,6 +511,26 @@
     "text": "Usar esta estrela",
     "from": "3af5b5c7"
   },
+  "fields.star_picker.use_class": {
+    "text": "Usar esta classe",
+    "from": "b57bb187"
+  },
+  "fields.star_picker.use_set": {
+    "text": "Usar este conjunto",
+    "from": "04c35668"
+  },
+  "fields.star_picker.for": {
+    "text": "Para {name}",
+    "from": "8d8ddbc6"
+  },
+  "fields.star_picker.back": {
+    "text": "Voltar",
+    "from": "76900f1b"
+  },
+  "fields.star_picker.systems": {
+    "text": "Sistemas com esta estrela",
+    "from": "e336fb83"
+  },
   "fields.star_builder.reading": {
     "text": "Lendo as disposições…",
     "from": "a4c9d044"
@@ -475,9 +539,9 @@
     "text": "Montar um sistema estelar múltiplo",
     "from": "daeb6dd9"
   },
-  "fields.star_builder.cancel": {
-    "text": "Cancelar",
-    "from": "19766ed6"
+  "fields.star_builder.how_many": {
+    "text": "Quantas estrelas",
+    "from": "a3e61ebb"
   },
   "fields.star_builder.place": {
     "text": "Posicionar",
@@ -499,13 +563,25 @@
     "text": "Estrela {n}",
     "from": "19442dfc"
   },
-  "fields.star_builder.unused_slot": {
-    "text": "Esta disposição não tem terceira estrela",
-    "from": "91c79c83"
+  "fields.star_builder.game_sets": {
+    "text": "Ou use um dos conjuntos do jogo",
+    "from": "c9a3355a"
+  },
+  "fields.star_builder.more_sets": {
+    "text": "Mais conjuntos… ({count})",
+    "from": "160bae15"
   },
   "fields.star_builder.map_icon": {
     "text": "Aparece no mapa da galáxia como",
     "from": "7d998450"
+  },
+  "fields.star_builder.own_stars": {
+    "text": "Conforme as próprias estrelas",
+    "from": "60e9252b"
+  },
+  "fields.star_builder.closest": {
+    "text": "Mais próxima: {name}",
+    "from": "2e0c8830"
   },
   "fields.star_builder.no_planets": {
     "text": "Sem planetas",
@@ -514,10 +590,6 @@
   "fields.star_builder.join": {
     "text": "Conectar a sistemas próximos",
     "from": "f416b164"
-  },
-  "fields.star_builder.planets_note": {
-    "text": "Os planetas são gerados de acordo com as estrelas escolhidas.",
-    "from": "bbd3747d"
   },
   "fields.spawn.flag": {
     "text": "flag: {flag}",

@@ -36,17 +36,289 @@
     "from": "758d460d"
   },
   "validation.coordinate_transform": {
-    "text": "в сценарии есть coordinate_transform; позиции показаны без преобразования",
-    "from": "e1dba90d"
+    "text": "В сценарии есть coordinate_transform; позиции показаны без преобразования",
+    "from": "56dcca0c"
+  },
+  "validation.damaged.agreement": {
+    "text": "Соглашение с подданным #{id}",
+    "from": "6caf0b23"
+  },
+  "validation.damaged.ambient_object": {
+    "text": "Космический объект #{id}",
+    "from": "1b96f7c6"
+  },
+  "validation.damaged.army": {
+    "text": "Армия #{id}",
+    "from": "d599e631"
+  },
+  "validation.damaged.asset": {
+    "text": "Шпионский актив #{id}",
+    "from": "908da117"
+  },
+  "validation.damaged.building": {
+    "text": "Сооружение #{id}",
+    "from": "e4fb4753"
+  },
+  "validation.damaged.bypass": {
+    "text": "Червоточина или врата #{id}",
+    "from": "68985438"
+  },
+  "validation.damaged.colony": {
+    "text": "Колония #{id}",
+    "from": "c13f131c"
+  },
+  "validation.damaged.council_position": {
+    "text": "Место в совете #{id}",
+    "from": "2027348e"
+  },
+  "validation.damaged.debris": {
+    "text": "Обломки #{id}",
+    "from": "99a4b05e"
+  },
+  "validation.damaged.deposit": {
+    "text": "Залежь #{id}",
+    "from": "6439c5b2"
+  },
+  "validation.damaged.design": {
+    "text": "Проект корабля #{id}",
+    "from": "307dab5c"
+  },
+  "validation.damaged.district": {
+    "text": "Район #{id}",
+    "from": "313a948b"
+  },
+  "validation.damaged.empire": {
+    "text": "Государство #{id}",
+    "from": "b80e7afb"
+  },
+  "validation.damaged.exhibit": {
+    "text": "Экспонат #{id}",
+    "from": "edfa331f"
+  },
+  "validation.damaged.federation": {
+    "text": "Федерация #{id}",
+    "from": "ed5c630e"
+  },
+  "validation.damaged.first_contact": {
+    "text": "Первый контакт #{id}",
+    "from": "bfb98a73"
+  },
+  "validation.damaged.fleet": {
+    "text": "Флотилия #{id}",
+    "from": "407d8d15"
+  },
+  "validation.damaged.fleet_template": {
+    "text": "Шаблон флотилии #{id}",
+    "from": "cce31c72"
+  },
+  "validation.damaged.focus": {
+    "text": "Приоритет государства #{id}",
+    "from": "34c98215"
+  },
+  "validation.damaged.ideology": {
+    "text": "Идеология #{id}",
+    "from": "a3d8df2c"
+  },
+  "validation.damaged.leader": {
+    "text": "Лидер #{id}",
+    "from": "5a9749f1"
+  },
+  "validation.damaged.megastructure": {
+    "text": "Мегасооружение #{id}",
+    "from": "e6f2f945"
+  },
+  "validation.damaged.missile": {
+    "text": "Ракета #{id}",
+    "from": "d544b777"
+  },
+  "validation.damaged.mission": {
+    "text": "Миссия #{id}",
+    "from": "d454c9e1"
+  },
+  "validation.damaged.nebula": {
+    "text": "Туманность {n} в сохранении",
+    "from": "e8ccc6f4"
+  },
+  "validation.damaged.nebula_at": {
+    "text": "Туманность ({x}; {y})",
+    "from": "e8676047"
+  },
+  "validation.damaged.operation": {
+    "text": "Шпионская операция #{id}",
+    "from": "5ea1447e"
+  },
+  "validation.damaged.orbital_line": {
+    "text": "Линия орбиты #{id}",
+    "from": "4b11e5e8"
+  },
+  "validation.damaged.patron_relation": {
+    "text": "Отношения с благоволителем Покрова #{id}",
+    "from": "1d8ed232"
+  },
+  "validation.damaged.planet": {
+    "text": "Планета #{id}",
+    "from": "44642c38"
+  },
+  "validation.damaged.pop": {
+    "text": "Поселение #{id}",
+    "from": "ef6a55f9"
+  },
+  "validation.damaged.pop_faction": {
+    "text": "Фракция #{id}",
+    "from": "f7713084"
+  },
+  "validation.damaged.pop_group": {
+    "text": "Группа поселений #{id}",
+    "from": "92ff67f1"
+  },
+  "validation.damaged.pop_job": {
+    "text": "Должность #{id}",
+    "from": "b015fbe8"
+  },
+  "validation.damaged.psionic_aura": {
+    "text": "Псионическая аура #{id}",
+    "from": "240d9b9c"
+  },
+  "validation.damaged.queue": {
+    "text": "Очередь строительства #{id}",
+    "from": "2854b1bb"
+  },
+  "validation.damaged.queue_item": {
+    "text": "Элемент очереди строительства #{id}",
+    "from": "324aecf0"
+  },
+  "validation.damaged.resolution": {
+    "text": "Резолюция #{id}",
+    "from": "e4e20dc6"
+  },
+  "validation.damaged.rift": {
+    "text": "Астральный разлом #{id}",
+    "from": "127d0cda"
+  },
+  "validation.damaged.section.council_positions": {
+    "text": "Список мест в совете",
+    "from": "65d08c81"
+  },
+  "validation.damaged.section.flags": {
+    "text": "Список глобальных флагов",
+    "from": "5a1c52f8"
+  },
+  "validation.damaged.section.galaxy": {
+    "text": "Параметры галактики",
+    "from": "9bac0c5e"
+  },
+  "validation.damaged.section.galaxy_radius": {
+    "text": "Размер галактики",
+    "from": "73fcb684"
+  },
+  "validation.damaged.section.other": {
+    "text": "Раздел {section} в сохранении",
+    "from": "4e33c89a"
+  },
+  "validation.damaged.section.planets": {
+    "text": "Список планет",
+    "from": "71133d8e"
+  },
+  "validation.damaged.section.player": {
+    "text": "Список игроков",
+    "from": "37dccc2f"
+  },
+  "validation.damaged.section.queues": {
+    "text": "Список очередей строительства",
+    "from": "98c1dee7"
+  },
+  "validation.damaged.section.sectors": {
+    "text": "Список секторов",
+    "from": "2c1da94a"
+  },
+  "validation.damaged.section.starbases": {
+    "text": "Список космических баз",
+    "from": "531f4afb"
+  },
+  "validation.damaged.sector": {
+    "text": "Сектор #{id}",
+    "from": "8f121704"
+  },
+  "validation.damaged.ship": {
+    "text": "Корабль #{id}",
+    "from": "d3e5a6db"
+  },
+  "validation.damaged.site": {
+    "text": "Место раскопок #{id}",
+    "from": "35025267"
+  },
+  "validation.damaged.situation": {
+    "text": "Инцидент #{id}",
+    "from": "af398e5a"
+  },
+  "validation.damaged.species": {
+    "text": "Раса #{id}",
+    "from": "8afba444"
+  },
+  "validation.damaged.spy_network": {
+    "text": "Агентурная сеть #{id}",
+    "from": "2bbde4a4"
+  },
+  "validation.damaged.star": {
+    "text": "Звезда #{id}",
+    "from": "43a45cb1"
+  },
+  "validation.damaged.starbase": {
+    "text": "Космическая база #{id}",
+    "from": "728ee6b8"
+  },
+  "validation.damaged.storm": {
+    "text": "Космическая буря #{id}",
+    "from": "990e0c0a"
+  },
+  "validation.damaged.storm_field": {
+    "text": "Влияние бури #{id}",
+    "from": "832a723c"
+  },
+  "validation.damaged.strike_craft": {
+    "text": "Штурмовик #{id}",
+    "from": "cd0f6c7a"
+  },
+  "validation.damaged.system": {
+    "text": "Система #{id}",
+    "from": "415d02a6"
+  },
+  "validation.damaged.trade_route": {
+    "text": "Торговый путь #{id}",
+    "from": "be43e4db"
+  },
+  "validation.damaged.truce": {
+    "text": "Перемирие #{id}",
+    "from": "7bfaea2c"
+  },
+  "validation.damaged.war": {
+    "text": "Война #{id}",
+    "from": "5d04ca95"
+  },
+  "validation.damaged.waystation_network": {
+    "text": "Сеть маршрутных станций #{id}",
+    "from": "0267e55c"
+  },
+  "validation.damaged.wormhole": {
+    "text": "Червоточина #{id}",
+    "from": "40a83cfa"
+  },
+  "validation.damaged.zone": {
+    "text": "Зона #{id}",
+    "from": "768afa9f"
+  },
+  "validation.damaged.zone_slot": {
+    "text": "Слот зоны #{id}",
+    "from": "0e88da83"
   },
   "validation.disconnected": {
     "text": {
-      "one": "в галактике {n} связная часть, при загрузке было {baseline}; отделились: {systems}",
-      "few": "в галактике {n} связные части, при загрузке было {baseline}; отделились: {systems}",
-      "many": "в галактике {n} связных частей, при загрузке было {baseline}; отделились: {systems}",
-      "other": "в галактике {n} связной части, при загрузке было {baseline}; отделились: {systems}"
+      "one": "В галактике {n} связная часть, при загрузке было {baseline}; отделились: {systems}",
+      "few": "В галактике {n} связные части, при загрузке было {baseline}; отделились: {systems}",
+      "many": "В галактике {n} связных частей, при загрузке было {baseline}; отделились: {systems}",
+      "other": "В галактике {n} связной части, при загрузке было {baseline}; отделились: {systems}"
     },
-    "from": "13bbded4"
+    "from": "1964f2f1"
   },
   "validation.duplicate_system_effect": {
     "text": {
@@ -56,6 +328,18 @@
       "other": "{system}: {n} блока эффектов. Игра выполняет только последний, поэтому перенесите в него всё нужное."
     },
     "from": "369ff15b"
+  },
+  "validation.entry_skipped.part": {
+    "text": "Частично повреждено: {entry}",
+    "from": "01e59169"
+  },
+  "validation.entry_skipped.position": {
+    "text": "Повреждено положение: {entry}",
+    "from": "d48d9efe"
+  },
+  "validation.entry_skipped.whole": {
+    "text": "Повреждено: {entry}",
+    "from": "388d29be"
   },
   "validation.export_dropped": {
     "text": {
@@ -123,44 +407,44 @@
     "from": "b85202cb"
   },
   "validation.home_initializer": {
-    "text": "система {system} — стартовое место государства с инициализатором {initializer}, а не с типовым инициализатором родной системы",
-    "from": "4f1035a1"
+    "text": "Система {system} — стартовое место государства с инициализатором {initializer}, а не с типовым инициализатором родной системы",
+    "from": "0283af71"
   },
   "validation.home_replaced_generic": {
-    "text": "система {system} — стартовое место государства с инициализатором {initializer}, а при экспорте она получила типовую стартовую систему",
-    "from": "8cdf0288"
+    "text": "Система {system} — стартовое место государства с инициализатором {initializer}, а при экспорте она получила типовую стартовую систему",
+    "from": "e01de4f5"
   },
   "validation.home_replaced_plain": {
-    "text": "система {system} — стартовое место государства с инициализатором {initializer}, а при экспорте она стала обычной системой",
-    "from": "3c4a0c2f"
+    "text": "Система {system} — стартовое место государства с инициализатором {initializer}, а при экспорте она стала обычной системой",
+    "from": "5fe2419d"
   },
   "validation.isolated": {
-    "text": "у системы {system} нет гиперкоридоров",
-    "from": "7b35473d"
+    "text": "У системы {system} нет гиперкоридоров",
+    "from": "81039aa6"
   },
   "validation.isolated_l_gate": {
-    "text": "у системы {system} нет гиперкоридоров; в нее можно попасть только через L-врата, когда они откроются",
-    "from": "616b6791"
+    "text": "У системы {system} нет гиперкоридоров; в нее можно попасть только через L-врата, когда они откроются",
+    "from": "f5c83611"
   },
   "validation.l_cluster_system": {
     "text": "{system} находится там, где игра размещает L-скопление.",
     "from": "9edaa2a5"
   },
   "validation.lane_asymmetric": {
-    "text": "у системы {system} указан гиперкоридор в систему {to}, но у системы {to} нет гиперкоридора в систему {system}",
-    "from": "27bf8309"
+    "text": "У системы {system} указан гиперкоридор в систему {to}, но у системы {to} нет гиперкоридора в систему {system}",
+    "from": "3d428f4e"
   },
   "validation.lane_duplicate": {
-    "text": "у системы {system} гиперкоридор в систему {to} указан несколько раз",
-    "from": "6361b2ce"
+    "text": "У системы {system} гиперкоридор в систему {to} указан несколько раз",
+    "from": "671c811f"
   },
   "validation.lane_endpoint_missing": {
-    "text": "у системы {system} есть гиперкоридор в систему {to}, которой не существует",
-    "from": "b3eaa0c4"
+    "text": "У системы {system} есть гиперкоридор в систему {to}, которой не существует",
+    "from": "76ba69b7"
   },
   "validation.lane_self": {
-    "text": "у системы {system} есть гиперкоридор к самой себе",
-    "from": "ce79cd33"
+    "text": "У системы {system} есть гиперкоридор к самой себе",
+    "from": "72eaa24c"
   },
   "validation.marauder_base_orphan": {
     "text": "{base} — аванпост клана {clan}, рядом с которым нет родной системы клана. Здесь никто не появится.",
@@ -191,17 +475,21 @@
     "text": "{home} — родная система клана мародеров {clan} с одним аванпостом рядом. Клан — это родная система и два аванпоста, соединенные с ней гиперкоридорами.",
     "from": "cf7b4e2f"
   },
+  "validation.megastructure_away_from_planet": {
+    "text": "{megastructure} находится в одной системе ({system}), а тело, у которого оно построено, — в другой ({body}; {home}).",
+    "from": "6cc53184"
+  },
   "validation.nebula_outside": {
-    "text": "система {system} ({name}) указана в туманности {nebula}, но находится на расстоянии {distance} от ее центра, за пределами радиуса {radius}",
-    "from": "c2522fbb"
+    "text": "Система {system} ({name}) указана в туманности {nebula}, но находится на расстоянии {distance} от ее центра, за пределами радиуса {radius}",
+    "from": "4ce67abd"
   },
   "validation.nebula_unlisted": {
-    "text": "система {system} ({name}) находится на расстоянии {distance} от центра туманности {nebula} (радиус {radius}), но ни в одной туманности не указана",
-    "from": "60f05666"
+    "text": "Система {system} ({name}) находится на расстоянии {distance} от центра туманности {nebula} (радиус {radius}), но ни в одной туманности не указана",
+    "from": "30cd1e7a"
   },
   "validation.out_of_bounds": {
-    "text": "система {system} находится на расстоянии {distance} от центра, дальше допустимых {limit} (радиус галактики — {radius})",
-    "from": "b0a6cdbf"
+    "text": "Система {system} находится на расстоянии {distance} от центра, дальше допустимых {limit} (радиус галактики — {radius})",
+    "from": "356bfa19"
   },
   "validation.player_seat_duplicate": {
     "text": {
@@ -212,9 +500,73 @@
     },
     "from": "9bfe3f28"
   },
+  "validation.nebula_unread": {
+    "text": "{nebula}: указано {text}, но значения для этого в файле нет; карта считает его равным 0",
+    "from": "f2b81c5b"
+  },
+  "validation.position_unread": {
+    "text": "{system}: положение указано как {text}, но значения для этого в файле нет; карта считает его равным 0",
+    "from": "e3d34ba6"
+  },
   "validation.position_range": {
-    "text": "у системы {system} позиция задана диапазоном; она будет зафиксирована при перемещении",
-    "from": "ca6c41ef"
+    "text": "У системы {system} позиция задана диапазоном; она будет зафиксирована при перемещении",
+    "from": "45148704"
+  },
+  "validation.references.colony_other": {
+    "text": "{colony}: у ее планеты указана другая колония ({planet} → {other}).",
+    "from": "e04b2d27"
+  },
+  "validation.references.colony_unnamed": {
+    "text": "{colony}: у ее планеты колония не указана ({planet}). В игре стабильность рухнет, и колония перестанет работать ({colony}).",
+    "from": "0f1873ef"
+  },
+  "validation.references.counter": {
+    "text": "Значение last_created_system ({counter}) меньше наибольшего идентификатора системы ({highest}).",
+    "from": "507a6f23"
+  },
+  "validation.references.disagree": {
+    "text": "{holder}: в {key} указано «{target}», а там в {back} — «{other}».",
+    "from": "14523114"
+  },
+  "validation.references.disagree_none": {
+    "text": "{holder}: в {key} указано «{target}», но там нет {back}.",
+    "from": "4c53442a"
+  },
+  "validation.references.duplicate_id": {
+    "text": "В {table} идентификатор {id} встречается несколько раз.",
+    "from": "a7f008df"
+  },
+  "validation.references.fleet_ships_gone": {
+    "text": "{fleet}: кораблей не осталось. Тех, что в ней указаны, в сохранении нет ({ships}).",
+    "from": "c8c4e70e"
+  },
+  "validation.references.listed_twice": {
+    "text": "{target}: указано в {list} сразу в нескольких местах ({holders}).",
+    "from": "00d577cd"
+  },
+  "validation.references.missing": {
+    "text": "{holder}: в {key} указано «{target}», но в сохранении этого нет.",
+    "from": "de67ab9a"
+  },
+  "validation.references.orphan": {
+    "text": "Ни в одной записи {table} в {list} не указано «{target}».",
+    "from": "84daf2f5"
+  },
+  "validation.references.shared_slot": {
+    "text": "В {table} действующие идентификаторы занимают один и тот же слот: {ids}.",
+    "from": "cfc3a42e"
+  },
+  "validation.references.system_gap": {
+    "text": "В galactic_object нет записи с идентификатором {id}, хотя есть идентификаторы вплоть до {last}.",
+    "from": "0f7a1ca4"
+  },
+  "validation.references.system_gap_range": {
+    "text": "В galactic_object нет записей с идентификаторами {id}–{to}, хотя есть идентификаторы вплоть до {last}.",
+    "from": "59e8fa86"
+  },
+  "validation.references.unlisted": {
+    "text": "{holder}: в {key} указано «{target}», но там в {list} обратной записи нет.",
+    "from": "e67e38c7"
   },
   "validation.rolled_near_seat": {
     "text": {

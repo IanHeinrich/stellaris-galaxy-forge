@@ -4,9 +4,9 @@ expression: value
 ---
 Removed Galactic Center #1 (4 lanes)
 touched: [1, 2, 9, 16]
-warning system_isolated: system 2 has no hyperlanes
+warning system_isolated: System 2 has no hyperlanes
 warning disconnected: The galaxy has 3 components, 2 at load; newly separated: 2
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 … and 1 other issues
 
 --- scenario

@@ -15,9 +15,21 @@
     "text": "검색과 일치하는 항목이 없습니다.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "{count}개 더 있음. 검색어를 좁히십시오.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter 키를 누르면 선택한 항목이 추가됩니다.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "완료",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "지도에 배치",
+    "from": "8a12958c"
   },
   "browser.empires.holds_none": {
     "text": "{name}: 보유한 성계 없음",

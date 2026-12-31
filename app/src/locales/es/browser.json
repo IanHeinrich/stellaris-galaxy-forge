@@ -15,9 +15,21 @@
     "text": "Nada coincide con esa búsqueda.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "{count} más; afina la búsqueda.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter añade el elemento en el que estás.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "Listo",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "Colocar en el mapa",
+    "from": "8a12958c"
   },
   "browser.empires.holds_none": {
     "text": "{name} no tiene sistemas",

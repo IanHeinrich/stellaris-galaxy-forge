@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Wählt die Sternenklasse der neuen Systeme. „Zufall wie im Spiel“ würfelt gewöhnliche Sterne so oft wie Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Wählt die Sternenklasse der neuen Systeme. „Zufällige Sterne“ würfelt gewöhnliche Sterne so oft aus wie das Spiel.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Neu mischen",

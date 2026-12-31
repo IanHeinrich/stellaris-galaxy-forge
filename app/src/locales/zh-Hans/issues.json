@@ -119,6 +119,18 @@
     "text": "无需处理。移动该恒星系会把它固定在一点。",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "没有值的位置或半径",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "此处的位置或星云半径使用了算式，或使用了此文件在它之前没有赋予数字的变量。地图将其读作0。游戏也是如此，除非你的模组在common/scripted_variables中定义了该变量。如果变量被设为算式或另一个变量，游戏将完全无法载入此场景。",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "在场景文件中该变量的使用处之前，将它定义为数字，并在书写变量名时不加引号。或者在地图上移动该恒星系或星云，这会将其位置写为数字。",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "有多个效果块的恒星系",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "对虫洞对，点击“重新编号”，它会在原位置用新ID重新写入这一对。星门或超空间中继器请删除后重新添加。编辑器暂时无法修复其他类型。",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "巨型结构与其行星不在同一恒星系",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "行星移到了其他恒星系，而它的巨型结构留在了原处。游戏会让两者保持分离。",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "将行星移到其他恒星系，巨型结构就会随之移动。如果是电弧熔炉，请将其删除，然后在该行星处新建一座。",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "存档中有损坏的关联",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "存档漏掉了某个恒星系ID、引用了不存在的内容，或有两处互相矛盾，这可能导致游戏崩溃或虫洞失效。",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "逐步撤销你的编辑，每撤销一步就保存一次，直到保存成功。如果你已将它另存为副本，请不要游玩该副本。如果这出乎你的意料，请报告错误并附上你打开的存档。",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "存档中的关联互相矛盾",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "存档的某一部分引用了不存在的内容，或有两处互相矛盾。这在Stellaris写入的存档中很少见，游戏也许能够应对。如果殖民地所在的行星没有指明该殖民地，殖民地会失去稳定度并停止运作。",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "游玩此存档前，请保留你打开的那个存档的备份。如果这出乎你的意料，请报告错误，并附上那个存档和此问题的文本。",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "存档的一部分已损坏",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "这部分已损坏，或以Galaxy Forge不认识的方式写成。它不会显示在地图和页面中，但会原样保留在文件里。需要用到它的编辑会被拒绝。",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "在游戏中载入存档并重新保存，然后打开新的存档。如果问题仍然存在，请报告错误并附上存档。",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "位置数据损坏的恒星系会显示在星系中心。移动它即可赋予新位置。",
+    "from": "8eec829f"
   }
 }

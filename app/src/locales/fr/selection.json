@@ -27,6 +27,10 @@
     "text": "certains systèmes sélectionnés ne sont plus dans la galaxie",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "Précurseurs et flags",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "Définir pour les {count}",
     "from": "a5829a5c"
@@ -83,17 +87,13 @@
     "text": "Hyperlignes",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "Retirer des hyperlignes",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "Longueurs",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "Ajouter des hyperlignes",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "Hyperlignes existantes",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "Relier",
@@ -243,17 +243,9 @@
     "text": "Planètes",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "Tout afficher ({count})",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "Afficher moins",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "et {count} de plus",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "Impossible de lire où ces corps peuvent aller : {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "Actions",

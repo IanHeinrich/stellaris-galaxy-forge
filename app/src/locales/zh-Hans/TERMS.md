@@ -170,6 +170,30 @@ Ordinals keep `"type": "ordinal"` with `other` only: {bounds}颗同类行星中�
 | scenario / static galaxy scenario                   | 场景 / 静态星系场景                                        | `CDV_SCENARIO`                                                                                               |
 | new game / campaign                                 | 新游戏 / 战役                                              | 一局游戏 for "a game"                                                                                        |
 | day one                                             | 第一天                                                     | "at game start" is 游戏开始时                                                                                |
+| leader / leader class                               | 领袖 / 领袖类别                                            |                                                                                                              |
+| hire / dismiss (leader)                             | 雇佣 / 解雇                                                | Dismiss on a notice → 关闭                                                                                   |
+| ruler / heir / envoy                                | 统治者 / 继承人 / 特使                                     |                                                                                                              |
+| paragon                                             | 英杰                                                       |                                                                                                              |
+| veteran / destiny / negative trait                  | 老练特质 / 命定特质 / 负面特质                             | veteran class → 老练类别                                                                                     |
+| civic / ethic / authority                           | 国民理念 / 思潮 / 权力制度                                 |                                                                                                              |
+| council seat / reform                               | 内阁席位 / 改革                                            |                                                                                                              |
+| gestalt / hive mind / machine intelligence          | 格式塔 / 蜂巢思维 / 机械智能                               | Wilderness → 生体荒野, individualist machine → 个体机械                                                      |
+| corporate / Megacorp                                | 企业政府 / 寰宇企业                                        |                                                                                                              |
+| Galactic Community / first contact / spy network    | 星海共同体 / 第一次接触 / 间谍网                           |                                                                                                              |
+| founder species / subspecies / pre-sapient          | 创始物种 / 亚种 / 未开智物种                               |                                                                                                              |
+| climate preference / habitability                   | 气候偏好 / 宜居性                                          |                                                                                                              |
+| tomb world                                          | 死寂星球                                                   |                                                                                                              |
+| pre-FTL age                                         | 时代                                                       | 前超光速文明的时代                                                                                           |
+| survey / unsurvey / reveal                          | 调查 / 撤回调查 / 揭示                                     |                                                                                                              |
+| landscape / look                                    | 地貌 / 外观                                                |                                                                                                              |
+| astral rift / brown dwarf                           | 星界裂隙 / 褐矮星                                          |                                                                                                              |
+| Gray / Seralune                                     | 小灰 / 塞拉伦涅                                            |                                                                                                              |
+| stability / devastation                             | 稳定度 / 荒废度                                            |                                                                                                              |
+| stored resources                                    | 库存资源                                                   |                                                                                                              |
+| cosmic storm                                        | 宇宙风暴                                                   | early, mid, end → 前期、中期、末期                                                                           |
+| faction / job / situation / resolution              | 派系 / 岗位 / 局势 / 议案                                  |                                                                                                              |
+| espionage asset / operation                         | 线人 / 谍报行动                                            |                                                                                                              |
+| Shroud Patron / psionic aura / empire focus         | 虚境超主 / 灵能光环 / 帝国焦点                             |                                                                                                              |
 
 ### 模组与脚本用语
 
@@ -247,6 +271,16 @@ Ordinals keep `"type": "ordinal"` with `other` only: {bounds}颗同类行星中�
 | component, piece, island                         | 连通区域 / 孤岛                    | Join islands → 连接孤岛                                                                                              |
 | game data / install (noun)                       | 游戏数据 / 游戏安装目录            | "Locate Stellaris…" → 指定Stellaris位置…                                                                             |
 | click, right-click, drag, hover                  | 点击、右键点击、拖动、悬停         | tick/untick → 勾选/取消勾选                                                                                          |
+| My systems                                       | 我的恒星系                         | “保存到我的恒星系…”                                                                                                  |
+| mark (systems, Territory tool)                   | 标出                               | 标记 is the script flag                                                                                              |
+| give away, hand over (systems)                   | 交出                               | give to → 交给; make unowned → 设为无主                                                                              |
+| Restore (backup) / Save as a copy                | 恢复 / 保存为副本                  |                                                                                                                      |
+| report a bug / bug report                        | 报告错误 / 错误报告                |                                                                                                                      |
+| turned off (an edit)                             | 已停用                             |                                                                                                                      |
+| overrides (mod files)                            | 覆盖                               |                                                                                                                      |
+| Issues tab                                       | “问题”页                           |                                                                                                                      |
+| capped (layout)                                  | 计入数量上限                       |                                                                                                                      |
+| links that disagree / broken link                | 互相矛盾的关联 / 损坏的关联        |                                                                                                                      |
 
 ## 4. 不翻译
 

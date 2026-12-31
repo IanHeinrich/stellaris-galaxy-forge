@@ -48,12 +48,8 @@
     "from": "48927985"
   },
   "megastructures.habitat_owner_note": {
-    "text": "添加的居住站没有所有者。",
-    "from": "e4f357ee"
-  },
-  "megastructures.habitat_orbital_owner_note": {
-    "text": "其大型轨道站归拥有该恒星系的帝国所有。",
-    "from": "064c2fe8"
+    "text": "（添加的居住站没有所有者）",
+    "from": "9eeefde6"
   },
   "megastructures.habitat_orbital_host_taken": {
     "text": "它所环绕的行星或恒星已有轨道站，因此不会添加大型轨道站。",
@@ -95,6 +91,10 @@
     "text": "阶段{index}/{count}：{short}",
     "from": "6c428ae7"
   },
+  "megastructures.stage_place": {
+    "text": "阶段{index}/{count}",
+    "from": "f3ff25e2"
+  },
   "megastructures.add_label": {
     "text": "添加{name}",
     "from": "2cc06c85"
@@ -104,20 +104,20 @@
     "from": "1dc69730"
   },
   "megastructures.owner_note": {
-    "text": "归拥有该恒星系的帝国所有。",
-    "from": "a9747467"
+    "text": "（拥有该恒星系）",
+    "from": "8b921d31"
   },
   "megastructures.no_owner": {
     "text": "无所有者",
     "from": "4339bb43"
   },
   "megastructures.no_owner_note": {
-    "text": "该恒星系无主，因此巨型结构没有所有者。",
-    "from": "e08a6c80"
+    "text": "（该恒星系无主）",
+    "from": "2c506f32"
   },
   "megastructures.habitat_owner_orbital_note": {
-    "text": "添加的居住站没有所有者。其大型轨道站归拥有该恒星系的帝国所有。",
-    "from": "97e25c45"
+    "text": "（其大型轨道站归该恒星系的所有者）",
+    "from": "39d094c9"
   },
   "megastructures.empire_fallback": {
     "text": "帝国 #{id}",
@@ -167,21 +167,33 @@
     "text": "位于{orbit}",
     "from": "82bba617"
   },
+  "megastructures.in_space": {
+    "text": "在空旷的太空中",
+    "from": "7894dde5"
+  },
+  "megastructures.group_star": {
+    "text": "环绕恒星",
+    "from": "c1fd2d0d"
+  },
+  "megastructures.group_planet": {
+    "text": "环绕行星",
+    "from": "8f394c04"
+  },
+  "megastructures.around_either": {
+    "text": "环绕恒星或行星",
+    "from": "826f1ed5"
+  },
+  "megastructures.group_ruins": {
+    "text": "废墟",
+    "from": "9f377c66"
+  },
   "megastructures.type_choice": {
     "text": "{entry} — {stage}",
     "from": "b2519dcc"
   },
-  "megastructures.star_class.star": {
-    "text": "{letter}类恒星",
-    "from": "952f51aa"
-  },
-  "megastructures.star_class.giant_star": {
-    "text": "{letter}类巨星",
-    "from": "8d43937d"
-  },
-  "megastructures.star_class.other": {
-    "text": "{letter}类{star}",
-    "from": "50902551"
+  "megastructures.type_group_other": {
+    "text": "其他",
+    "from": "f97e9da0"
   },
   "megastructures.standard": {
     "text": "标准",
@@ -190,10 +202,6 @@
   "megastructures.stage_number": {
     "text": "阶段{n}",
     "from": "c2b33190"
-  },
-  "megastructures.tag_state": {
-    "text": "{tag}，{state}",
-    "from": "f8c33648"
   },
   "megastructures.variant.ruined": {
     "text": "废弃",

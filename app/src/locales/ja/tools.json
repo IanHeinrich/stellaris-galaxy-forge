@@ -257,6 +257,26 @@
     "text": "フラグブラシ",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "領土",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system}はすでに{empire}のものです。",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system}はすでに未領有です。",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "{system}には植民地があるため、未領有にできません。",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Paint a Galaxy MOD用",
     "from": "239af89b"
@@ -294,16 +314,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "このシナリオはPaint a Galaxy MOD用に作られています。Paint a Galaxy MODがプレイセットで有効になっていないため、有効にするまでこの地図はゲーム内で正常に動作しません。",
-    "from": "563072ad"
+    "text": "このシナリオはPaint a Galaxy MOD用に作られており、MODがないとゲーム内で正常に動作しません。",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "このシナリオをPaint a Galaxy MOD用として開こうとしています。Paint a Galaxy MODがプレイセットで有効になっていないため、有効にするまでこの地図はゲーム内で正常に動作しません。",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "このシナリオはPaint a Galaxy MOD用に作られていません。チェックを入れると、MOD用として編集します。",
-    "from": "86ba5700"
+    "text": "このシナリオをPaint a Galaxy MOD用として開こうとしています。MODがないと、ゲーム内で正常に動作しません。",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "今後は警告しない",

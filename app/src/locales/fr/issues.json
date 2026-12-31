@@ -119,6 +119,18 @@
     "text": "Rien à faire. Déplacer le système le fixe en un point.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "Position ou rayon sans valeur",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "Une position ou le rayon d'une nébuleuse utilise ici un calcul, ou une variable à laquelle ce fichier ne donne pas de nombre plus haut. La carte lit 0. Le jeu aussi, sauf si votre mod définit la variable dans common/scripted_variables. Une variable définie par un calcul ou par une autre variable empêche complètement le jeu de charger le scénario.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "Définissez la variable avec un nombre dans le fichier du scénario, au-dessus de l'endroit où elle est utilisée, et écrivez son nom sans guillemets. Ou déplacez le système ou la nébuleuse sur la carte, ce qui écrit sa position avec des nombres.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "Système avec plusieurs blocs d'effets",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "Pour un couple de trous de ver, cliquez sur « Renuméroter » : il est réécrit aux mêmes endroits avec de nouveaux identifiants. Supprimez un portail ou un hyper-relais et ajoutez-le de nouveau. L'éditeur ne peut pas encore réparer les autres sortes.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "Mégastructure et planète dans deux systèmes différents",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "La planète a été déplacée vers un autre système et sa mégastructure est restée sur place. Le jeu laisse les deux séparées.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "Déplacez la planète vers un autre système : la mégastructure la suit. Pour un four à arc, supprimez-le et ajoutez-en un nouveau sur la planète.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "Lien rompu dans la sauvegarde",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "La sauvegarde saute le numéro d'un système, nomme un élément qui n'existe pas ou a deux parties qui se contredisent, d'une façon qui peut faire planter le jeu ou casser un trou de ver.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "Annulez vos modifications une par une et enregistrez après chacune, jusqu'à ce que l'enregistrement réussisse. Si vous avez enregistré ceci comme copie, ne jouez pas avec la copie. Si vous ne vous y attendiez pas, signalez un bug en joignant la sauvegarde que vous avez ouverte.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "Des liens de la sauvegarde se contredisent",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "Une partie de la sauvegarde nomme un élément qui n'existe pas, ou deux parties se contredisent. C'est rare dans les sauvegardes écrites par Stellaris, et le jeu peut s'en accommoder. Une colonie sur une planète qui n'en nomme aucune perd sa stabilité et cesse de fonctionner.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "Gardez une copie de secours de la sauvegarde que vous avez ouverte avant de jouer avec celle-ci. Si vous ne vous y attendiez pas, signalez un bug en joignant cette sauvegarde et le texte du problème.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "Une partie de la sauvegarde est endommagée",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "Cette partie est endommagée, ou écrite d'une façon que Galaxy Forge ne connaît pas. Elle n'apparaît ni sur la carte ni dans les pages, et reste telle quelle dans le fichier. Les modifications qui en ont besoin sont refusées.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "Chargez la sauvegarde dans le jeu et enregistrez-la de nouveau, puis ouvrez la nouvelle sauvegarde. Si le problème est toujours là, signalez un bug en joignant la sauvegarde.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "Un système dont la position est endommagée s'affiche au centre de la galaxie. Déplacez-le pour lui donner une nouvelle position.",
+    "from": "8eec829f"
   }
 }

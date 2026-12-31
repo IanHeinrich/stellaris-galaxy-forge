@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Wybiera klasę gwiazdy nowych układów. „Losowe, jak w grze” losuje zwykłe gwiazdy tak często jak Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Wybiera klasę gwiazdy nowych układów. „Losowe gwiazdy” losuje zwykłe gwiazdy tak często jak gra.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Przetasuj",

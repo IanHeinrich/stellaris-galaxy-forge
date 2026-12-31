@@ -219,6 +219,18 @@
     "text": "正在启动……",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "无法打开{name}。\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "你可以恢复此文件的备份，或将备份作为副本打开。",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "显示备份",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "指定Stellaris位置",
     "from": "7095fd0a"
@@ -380,8 +392,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "添加恒星系之前，半径只决定画布大小。核心半径会写入文件，并以圆环绘出：请把恒星放在圆环之外。",
-    "from": "85405e7c"
+    "text": "核心半径在地图上以圆环显示。请把恒星放在圆环之外。",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "打开{name}",
@@ -395,21 +407,13 @@
     "text": "将其星系带入新的静态星系场景。存档不会被改动。",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "打开方式",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "作为场景打开",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "取消",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "继续",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "打开",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "作为存档编辑",
@@ -423,21 +427,33 @@
     "text": "作为场景编辑",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "打开场景",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "打开方式",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "打开{name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "为Paint a Galaxy模组打开{name}？",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "此场景不是为该模组编写的。没有该模组，自定义星系在游戏中会出错：母星错误、没有掠夺者、没有失落帝国。",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "继续",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "为该模组打开",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "按原样打开",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "不使用该模组打开{name}？",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "打开",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -454,6 +470,10 @@
   "file.open_footer.browse": {
     "text": "浏览…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "详情",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "将其星系带入新场景（{key}）",
@@ -812,6 +832,94 @@
   "file.details.nothing_selected": {
     "text": "未选择任何内容。",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "备份 · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "尚无备份。覆盖保存此文件时会创建备份。",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "替换于{when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "原始",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "最早",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "此文件更早的备份已删除",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "永不删除",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "备份超过{cap}个后，保存时会删除其中一些。勾选“永不删除”可保护某个备份。",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "请等待Galaxy Forge完成保存或恢复",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "无法读取",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "此备份早于以下编辑：{edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}。",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "other": "{n}项编辑"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "other": "另有{n}项未记录"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "此备份早于以下操作：恢复{when}被替换的版本。",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "从{file}另存时覆盖。",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "保存新场景时覆盖。",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "保存时覆盖了在Galaxy Forge之外所做的更改。",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "未记录编辑",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "恢复…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "打开副本",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "打开",

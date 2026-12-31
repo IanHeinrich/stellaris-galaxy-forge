@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "选择新恒星系的恒星类别。“随机（与游戏相同）”按Stellaris的概率选取普通恒星。",
-    "from": "d9dc0d0c"
+    "text": "选择新恒星系的恒星类别。“随机恒星”按游戏的频率选取普通恒星。",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "重新随机",

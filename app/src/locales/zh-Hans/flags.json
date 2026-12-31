@@ -3,9 +3,17 @@
     "text": "没有标记。",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "无",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "标记",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "脚本标记",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "标记 · {n}",
@@ -28,6 +36,12 @@
   "flags.picker.chips_name": {
     "text": "标记分组",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "other": "标出了{n}个恒星系的星系地图"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "添加标记",
@@ -54,12 +68,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "选择要涂绘的标记",
-    "from": "c603abe9"
+    "text": "选择标记",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "涂绘“{name}”",
-    "from": "20fe9005"
+    "text": "使用“{name}”",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "其他标记…",
@@ -84,6 +98,14 @@
   "flags.picker.search_name": {
     "text": "搜索标记",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "为{name}添加标记",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "使用此标记",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "打开该帝国的“先驱者”区块，并选中这位先驱者",
@@ -136,14 +158,6 @@
   "flags.select.title": {
     "text": "选择所有带有这个标记的恒星系",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "显示全部{n}个",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "收起",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "将{name}添加到每颗没有它的行星",

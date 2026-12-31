@@ -51,6 +51,10 @@
     "text": "从磁盘重新载入",
     "from": "d4288839"
   },
+  "chrome.file.backups": {
+    "text": "备份…",
+    "from": "f0e800ed"
+  },
   "chrome.file.save": {
     "text": "保存",
     "from": "1509f561"
@@ -211,6 +215,18 @@
     "text": "伪语言（仅供开发）",
     "from": "74f7bcae"
   },
+  "chrome.copy.what": {
+    "text": "{when}被替换的版本的副本。保存时会要求选择新文件。",
+    "from": "6a11c047"
+  },
+  "chrome.copy.restore": {
+    "text": "恢复此版本…",
+    "from": "91f47015"
+  },
+  "chrome.copy.close": {
+    "text": "关闭副本",
+    "from": "3d3da1f8"
+  },
   "chrome.cut_bar.copy_line": {
     "text": "{what} · 右键点击恒星系即可粘贴 · 按{key}清除",
     "from": "093d5e9f"
@@ -218,6 +234,18 @@
   "chrome.cut_bar.cut_line": {
     "text": "{what} · 右键点击恒星系即可粘贴 · 按{key}取消",
     "from": "9feb4d03"
+  },
+  "chrome.cut_bar.place_line": {
+    "text": "{what} · 点击要放置的位置 · 按{key}取消",
+    "from": "bd4a7bae"
+  },
+  "chrome.cut_bar.place_belt_line": {
+    "text": "{what} · 点击要放置小行星带的位置 · 按{key}取消",
+    "from": "7608e643"
+  },
+  "chrome.cut_bar.centre_line": {
+    "text": "{what} · 离中心太近，请点击更靠外的位置 · 按{key}取消",
+    "from": "ee5edbed"
   },
   "chrome.disk_change.drops_edits": {
     "text": "{what}重新载入会丢弃你未保存的更改及其撤销历史。",
@@ -238,6 +266,350 @@
   "chrome.paint_notice.not_for_me": {
     "text": "不需要",
     "from": "d81123b5"
+  },
+  "chrome.known_problems.off_game": {
+    "text": {
+      "other": "{n}种编辑在Stellaris {version}中已停用。"
+    },
+    "from": "6661089d"
+  },
+  "chrome.known_problems.off_app": {
+    "text": {
+      "other": "{n}种编辑在此版本的Galaxy Forge中已停用。"
+    },
+    "from": "4bd80598"
+  },
+  "chrome.known_problems.warn_game": {
+    "text": {
+      "other": "{n}种编辑在Stellaris {version}中可能无法正常工作。"
+    },
+    "from": "1b09fa4e"
+  },
+  "chrome.known_problems.warn_app": {
+    "text": {
+      "other": "{n}种编辑在此版本的Galaxy Forge中可能无法正常工作。"
+    },
+    "from": "600b111d"
+  },
+  "chrome.known_problems.ok": {
+    "text": "确定",
+    "from": "565339bc"
+  },
+  "chrome.known_problems.see": {
+    "text": "查看问题",
+    "from": "31837213"
+  },
+  "chrome.known_problems.see_which": {
+    "text": "查看是哪些",
+    "from": "323444dd"
+  },
+  "chrome.known_problems.list_title": {
+    "text": "存在已知问题的编辑",
+    "from": "d109578b"
+  },
+  "chrome.known_problems.see_label": {
+    "text": "在GitHub上查看问题：{title}",
+    "from": "c8279111"
+  },
+  "chrome.known_problems.unchecked_game": {
+    "text": "Galaxy Forge尚未在Stellaris {version}上检验过。你的编辑可能仍然有效。",
+    "from": "fc049f5f"
+  },
+  "chrome.known_problems.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "chrome.damaged_save.text": {
+    "text": "此存档有一部分已损坏，未在地图和页面中显示。",
+    "from": "8549cce8"
+  },
+  "chrome.damaged_save.view": {
+    "text": "查看问题",
+    "from": "f186073b"
+  },
+  "chrome.damaged_save.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "chrome.unfamiliar_save.text": {
+    "text": "Galaxy Forge无法识别此存档的某些部分。继续游玩前，请先在游戏中检查你的编辑。",
+    "from": "4beba008"
+  },
+  "chrome.unfamiliar_save.before_4_0": {
+    "text": "此存档来自游戏4.0之前的版本。你可以编辑地图，但不会显示殖民地、行星环以及行星和舰队的部分详情。",
+    "from": "14f0a0b6"
+  },
+  "chrome.unfamiliar_save.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "chrome.report.open": {
+    "text": "报告错误",
+    "from": "f75e0bd8"
+  },
+  "chrome.report.nothing_sent": {
+    "text": "按下“发送”之前，不会发送任何内容。",
+    "from": "dfc1b2ce"
+  },
+  "chrome.report.need_what": {
+    "text": "请说明出了什么问题。",
+    "from": "fe15be86"
+  },
+  "chrome.report.need_place": {
+    "text": "请选择出问题的地方。",
+    "from": "8e36d53c"
+  },
+  "chrome.report.optional": {
+    "text": "（可选）",
+    "from": "0059798b"
+  },
+  "chrome.report.what": {
+    "text": "出了什么问题？",
+    "from": "3f5cd5dd"
+  },
+  "chrome.report.before": {
+    "text": "出问题之前你做了什么？",
+    "from": "155f9847"
+  },
+  "chrome.report.place": {
+    "text": "问题出在哪里？",
+    "from": "ad6627f4"
+  },
+  "chrome.report.in_app": {
+    "text": "在Galaxy Forge中",
+    "from": "52222f73"
+  },
+  "chrome.report.in_game": {
+    "text": "之后在Stellaris中",
+    "from": "4b3429b5"
+  },
+  "chrome.report.contact": {
+    "text": "怎样联系你？",
+    "from": "0b2b53c6"
+  },
+  "chrome.report.contact_example": {
+    "text": "电子邮件、Reddit或Steam名称",
+    "from": "66303d5b"
+  },
+  "chrome.report.contact_use": {
+    "text": "我只会用它就这个错误回复你。",
+    "from": "4b2e9f1c"
+  },
+  "chrome.report.files": {
+    "text": "要发送的文件",
+    "from": "d302111b"
+  },
+  "chrome.report.file.log": {
+    "text": "本次启动Galaxy Forge以来的日志",
+    "from": "1d430e12"
+  },
+  "chrome.report.file.previous_log": {
+    "text": "上一次运行的日志",
+    "from": "84a568ea"
+  },
+  "chrome.report.file.document": {
+    "text": "当前打开的文件（上次保存时的内容）",
+    "from": "b039ba3e"
+  },
+  "chrome.report.file.backup": {
+    "text": "该文件在你编辑之前的备份",
+    "from": "192ecfcc"
+  },
+  "chrome.report.file.game_log": {
+    "text": "Stellaris的错误日志",
+    "from": "21f06b1f"
+  },
+  "chrome.report.open_file_unread": {
+    "text": "Galaxy Forge现在无法读取当前打开的文件，因此不会发送它。",
+    "from": "d1687f3a"
+  },
+  "chrome.report.text": {
+    "text": "始终发送：你的版本信息、模组和日志末尾部分",
+    "from": "44a3b987"
+  },
+  "chrome.report.reading": {
+    "text": "正在准备报告……",
+    "from": "3deada03"
+  },
+  "chrome.report.send": {
+    "text": "发送",
+    "from": "f6f4688f"
+  },
+  "chrome.report.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "chrome.report.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "chrome.report.yourself": {
+    "text": "或者自行发布：",
+    "from": "c6f8f57c"
+  },
+  "chrome.report.copy": {
+    "text": "复制",
+    "from": "e21f935f"
+  },
+  "chrome.report.copied": {
+    "text": "已复制",
+    "from": "8d525e5f"
+  },
+  "chrome.report.steam": {
+    "text": "复制并打开Steam",
+    "from": "17464446"
+  },
+  "chrome.report.github": {
+    "text": "复制并打开GitHub",
+    "from": "1d599e7f"
+  },
+  "chrome.report.log_folder": {
+    "text": "打开日志文件夹",
+    "from": "4862da00"
+  },
+  "chrome.report.connecting": {
+    "text": "正在连接……",
+    "from": "72021eb7"
+  },
+  "chrome.report.check": {
+    "text": "请完成浏览器中打开的验证，之后报告才会发送。",
+    "from": "3fcd54c0"
+  },
+  "chrome.report.sending": {
+    "text": "正在发送，{sent}/{total}",
+    "from": "605f13c9"
+  },
+  "chrome.report.cancelling": {
+    "text": "正在取消……",
+    "from": "91b104db"
+  },
+  "chrome.report.leave": {
+    "text": "停止发送错误报告？",
+    "from": "ab9f60ee"
+  },
+  "chrome.report.leave_text": {
+    "text": "如果现在关闭Galaxy Forge，报告不会发出。",
+    "from": "f190c9d2"
+  },
+  "chrome.report.leave_ok": {
+    "text": "停止并关闭",
+    "from": "52b40c33"
+  },
+  "chrome.report.leave_cancel": {
+    "text": "继续发送",
+    "from": "d078ac0f"
+  },
+  "chrome.report.thanks": {
+    "text": "感谢你的报告。",
+    "from": "a262516d"
+  },
+  "chrome.report.number": {
+    "text": "报告编号：",
+    "from": "feee383a"
+  },
+  "chrome.report.number_use": {
+    "text": "就这个错误联系我时，请附上此编号。",
+    "from": "9f08bf54"
+  },
+  "chrome.report.missing": {
+    "text": "我已收到你的报告，但缺少部分文件：",
+    "from": "3dfef777"
+  },
+  "chrome.report.missing_reason.too_large": {
+    "text": "{file}太大，现在无法发送。",
+    "from": "f6bc4ea1"
+  },
+  "chrome.report.missing_reason.server_full": {
+    "text": "报告服务器现在没有空间存放{file}。",
+    "from": "2cb7f765"
+  },
+  "chrome.report.missing_reason.cancelled": {
+    "text": "{file}发送前你已取消。",
+    "from": "154fb043"
+  },
+  "chrome.report.missing_reason.failed": {
+    "text": "{file}未能送达。",
+    "from": "b1bddac0"
+  },
+  "chrome.report.failure.cancelled": {
+    "text": "你取消了报告。",
+    "from": "ee79aed1"
+  },
+  "chrome.report.failure.no_connection": {
+    "text": "Galaxy Forge无法连接报告服务器。请检查网络连接，然后重试。",
+    "from": "e1cb027a"
+  },
+  "chrome.report.failure.closed": {
+    "text": "报告服务器目前已关闭。",
+    "from": "19c2f797"
+  },
+  "chrome.report.failure.too_many_reports": {
+    "text": "来自你的网络连接的报告过多。",
+    "from": "25a108cc"
+  },
+  "chrome.report.failure.unavailable": {
+    "text": "报告服务器现在无法接收报告。",
+    "from": "20cebbb6"
+  },
+  "chrome.report.failure.check_not_finished": {
+    "text": "浏览器中的验证未能及时完成。",
+    "from": "355f9e8f"
+  },
+  "chrome.report.failure.server_error": {
+    "text": "报告服务器出错。",
+    "from": "988e8257"
+  },
+  "chrome.report.retry_later": {
+    "text": "请稍后重试。",
+    "from": "ef7fbdb0"
+  },
+  "chrome.report.retry_minutes": {
+    "text": {
+      "other": "请在{n}分钟后重试。"
+    },
+    "from": "3552de3c"
+  },
+  "chrome.report.retry_hours": {
+    "text": {
+      "other": "请在{n}小时后重试。"
+    },
+    "from": "d869ca79"
+  },
+  "chrome.report.kept": {
+    "text": "你输入的内容仍在这里。你也可以用下方的按钮复制内容，发布到Steam或GitHub。",
+    "from": "7d992384"
+  },
+  "chrome.crash.title": {
+    "text": "Galaxy Forge遇到问题",
+    "from": "777f80b2"
+  },
+  "chrome.crash.keep_working": {
+    "text": "你可以继续操作。",
+    "from": "7f151a6e"
+  },
+  "chrome.crash.incomplete": {
+    "text": "你的上一项更改可能不完整。请用“另存为…”保存一份副本，不要直接覆盖原文件。",
+    "from": "18c1a691"
+  },
+  "chrome.crash.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "chrome.crash.last_time": {
+    "text": "Galaxy Forge上次崩溃了。",
+    "from": "6cb449ff"
+  },
+  "chrome.crash.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "chrome.crash.area": {
+    "text": "Galaxy Forge的这一部分已停止工作。",
+    "from": "d90669f3"
+  },
+  "chrome.crash.try_again": {
+    "text": "重试",
+    "from": "d8b8392e"
   },
   "chrome.prepare_legend.label": {
     "text": "地图显示的内容",
@@ -423,9 +795,9 @@
     "text": "诊断信息 · {count}",
     "from": "08c7fb5d"
   },
-  "chrome.game_data.more": {
-    "text": "另有{count}项",
-    "from": "5f4f590a"
+  "chrome.game_data.overrides": {
+    "text": "覆盖 · {count}",
+    "from": "7e479bc8"
   },
   "chrome.game_data.mods": {
     "text": "模组 · {count}",
@@ -472,10 +844,6 @@
   "chrome.game_data.watching": {
     "text": "正在监视{folders}",
     "from": "e8c4b8fb"
-  },
-  "chrome.game_data.locate_title": {
-    "text": "指定Stellaris位置",
-    "from": "7095fd0a"
   },
   "chrome.game_data.install": {
     "text": "安装目录",
@@ -711,6 +1079,14 @@
     "text": "要设置的高度，0为游戏的默认平面",
     "from": "2512f6a5"
   },
+  "chrome.number_field.at_least": {
+    "text": "输入{min}或更大的数",
+    "from": "be9bd964"
+  },
+  "chrome.number_field.between": {
+    "text": "输入{min}到{max}",
+    "from": "08698667"
+  },
   "chrome.status.kind_scenario": {
     "text": "静态星系场景",
     "from": "46c3949b"
@@ -833,6 +1209,18 @@
     "text": "Enter放置 · Esc放弃 · 拖动手柄调整",
     "from": "e0132f10"
   },
+  "chrome.status.territory_marked": {
+    "text": "已标出{systems}",
+    "from": "72e453db"
+  },
+  "chrome.status.territory_hint": {
+    "text": "点击恒星系标出 · 拖动标出多个",
+    "from": "4b43445c"
+  },
+  "chrome.status.territory_marked_hint": {
+    "text": "Enter确认 · Esc清除 · 点击已标出的恒星系可去掉",
+    "from": "06e56551"
+  },
   "chrome.status.hover_hint": {
     "text": "拖动移动 · 拖动圆圈连接 · Shift+点击添加",
     "from": "3be639c5"
@@ -938,8 +1326,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "随机（与游戏相同）",
-    "from": "8c9ff7ae"
+    "text": "随机恒星",
+    "from": "f73bb687"
   },
   "chrome.shape.stars_mix": {
     "text": "混合",
@@ -976,5 +1364,45 @@
   "chrome.shape.drag_hint": {
     "text": "在地图上拖动以绘制形状",
     "from": "d1075069"
+  },
+  "chrome.territory.give_to": {
+    "text": "将恒星系交给",
+    "from": "1419ba51"
+  },
+  "chrome.territory.marked": {
+    "text": "已标出 · {count}",
+    "from": "2f8c6d0d"
+  },
+  "chrome.territory.empty": {
+    "text": "点击地图上的恒星系，或拖动划过它们。",
+    "from": "8681c678"
+  },
+  "chrome.territory.last_colonies": {
+    "text": "{empires}将没有任何殖民地。游戏会移除没有殖民地的帝国。",
+    "from": "85fe80da"
+  },
+  "chrome.territory.confirm": {
+    "text": "确认{systems}",
+    "from": "83a0574f"
+  },
+  "chrome.territory.confirm_none": {
+    "text": "确认",
+    "from": "eebdd24a"
+  },
+  "chrome.territory.giving": {
+    "text": "正在更改所有者……",
+    "from": "d3c8a925"
+  },
+  "chrome.territory.clear": {
+    "text": "清除",
+    "from": "83b12c22"
+  },
+  "chrome.territory.enter_confirms": {
+    "text": "Enter确认",
+    "from": "97d364a4"
+  },
+  "chrome.territory.esc_clears": {
+    "text": "Esc清除标出的恒星系",
+    "from": "c45138d6"
   }
 }

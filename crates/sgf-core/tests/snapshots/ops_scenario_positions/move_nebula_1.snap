@@ -4,7 +4,7 @@ expression: value
 ---
 Moved Far Cloud to (-54, -88.5); its radius now covers 1 system (was 1)
 touched: [9, 16]
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 … and 1 other issues
 
 --- scenario

@@ -119,6 +119,18 @@
     "text": "할 일은 없습니다. 성계를 이동하면 한 점으로 고정됩니다.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "값이 없는 위치 또는 반경",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "이곳의 위치나 성운 반경에 계산식을 쓰거나, 이 파일의 앞부분에서 숫자를 지정하지 않은 변수를 사용합니다. 지도는 이를 0으로 읽습니다. 모드가 common/scripted_variables에 변수를 정의하지 않는 한 게임도 마찬가지입니다. 변수를 계산식이나 다른 변수로 지정하면 게임이 시나리오를 아예 불러오지 못합니다.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "시나리오 파일에서 변수를 사용하는 곳보다 위에 숫자로 정의하고, 이름은 따옴표 없이 쓰십시오. 또는 지도에서 성계나 성운을 옮기면 위치가 숫자로 기록됩니다.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "효과 블록이 둘 이상인 성계",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "웜홀 쌍은 '번호 다시 매기기'를 누르면 같은 위치에 새 ID로 쌍을 다시 기록합니다. 게이트웨이나 초공간 중계기는 삭제한 뒤 다시 추가하십시오. 다른 종류는 아직 편집기에서 수리할 수 없습니다.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "행성과 다른 성계에 있는 거대 구조물",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "행성은 다른 성계로 이동했지만 거대 구조물은 원래 자리에 남았습니다. 게임은 둘을 떨어진 채로 둡니다.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "행성을 다른 성계로 옮기면 거대 구조물도 함께 이동합니다. 아크 용광로는 삭제한 뒤 행성에 새로 추가하십시오.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "저장 게임의 끊어진 연결",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "저장 게임에 빠진 성계 번호가 있거나, 없는 것을 가리키거나, 두 부분이 서로 맞지 않습니다. 이 때문에 게임이 충돌하거나 웜홀이 망가질 수 있습니다.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "저장이 될 때까지 편집을 하나씩 실행 취소하고 그때마다 저장해 보십시오. 사본으로 저장했다면 그 사본으로 플레이하지 마십시오. 예상하지 못한 문제라면 원래 열었던 저장 게임을 첨부해 버그를 신고하십시오.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "저장 게임의 연결이 서로 맞지 않음",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "저장 게임의 한 부분이 없는 것을 가리키거나 두 부분이 서로 맞지 않습니다. Stellaris가 기록한 저장 게임에서는 드문 일이며, 게임이 문제없이 처리할 수도 있습니다. 행성이 식민지를 가리키지 않으면 그 행성의 식민지는 안정도를 잃고 작동을 멈춥니다.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "이 저장 게임으로 플레이하기 전에, 원래 열었던 저장 게임의 백업을 보관하십시오. 예상하지 못한 문제라면 그 저장 게임과 이 문제의 내용을 첨부해 버그를 신고하십시오.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "저장 게임의 일부가 손상됨",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "이 부분은 손상되었거나 Galaxy Forge가 모르는 방식으로 기록되어 있습니다. 지도와 페이지에는 표시되지 않으며, 파일에는 원래대로 남습니다. 이 부분이 필요한 편집은 거부됩니다.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "게임에서 저장 게임을 불러와 다시 저장한 뒤 새 저장 게임을 여십시오. 문제가 그대로면 저장 게임을 첨부해 버그를 신고하십시오.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "위치가 손상된 성계는 은하 중심에 표시됩니다. 성계를 옮기면 새 위치가 지정됩니다.",
+    "from": "8eec829f"
   }
 }

@@ -243,6 +243,18 @@
     "text": "Démarrage…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "Impossible d'ouvrir {name}.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Vous pouvez restaurer une copie de secours de ce fichier, ou en ouvrir une comme copie.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Afficher les copies de secours",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Localiser Stellaris",
     "from": "7095fd0a"
@@ -404,8 +416,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "Le rayon ne sert qu'à dimensionner la toile, jusqu'à ce que les systèmes ajoutés lui donnent une étendue. Le rayon du noyau est écrit dans le fichier et affiché sous forme de cercle : gardez les étoiles à l'extérieur.",
-    "from": "85405e7c"
+    "text": "Le rayon du noyau est affiché sous forme de cercle sur la carte. Gardez les étoiles à l'extérieur.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "Ouvrir {name}",
@@ -419,21 +431,13 @@
     "text": "Reprend sa galaxie dans un nouveau scénario de galaxie statique. La sauvegarde reste intacte.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Ouvrir comme",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Ouvrir comme scénario",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Annuler",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Continuer",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Ouvrir",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Modifier comme sauvegarde",
@@ -447,21 +451,33 @@
     "text": "Modifier comme scénario",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Ouvrir un scénario",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Ouvrir comme",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "Ouvrir {name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "Ouvrir {name} pour le mod Paint a Galaxy ?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Annuler",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Ce scénario n'est pas écrit pour le mod. Sans lui, une galaxie personnalisée ne fonctionne pas bien en jeu : mauvais mondes natals, pas de maraudeurs, pas d'empires déchus.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Continuer",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Ouvrir pour le mod",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Ouvrir tel quel",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "Ouvrir {name} sans le mod ?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Ouvrir",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -478,6 +494,10 @@
   "file.open_footer.browse": {
     "text": "Parcourir…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Détails",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Reprendre sa galaxie dans un nouveau scénario ({key})",
@@ -838,6 +858,98 @@
   "file.details.nothing_selected": {
     "text": "Rien n'est sélectionné.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Copies de secours · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Aucune copie de secours pour l'instant. Enregistrer par-dessus ce fichier en crée une.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Remplacée : {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Originale",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "La plus ancienne",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Des copies de secours plus anciennes de ce fichier ont été supprimées",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "Ne jamais supprimer",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "L'enregistrement supprime certaines de ces copies quand il y en a plus de {cap}. Cochez « Ne jamais supprimer » pour en protéger une.",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Attendez que Galaxy Forge ait fini d'enregistrer ou de restaurer",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "Illisible",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "Avant : {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} modification",
+      "many": "{n} de modifications",
+      "other": "{n} modifications"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "et {n} autre non consignée",
+      "many": "et {n} autres non consignées",
+      "other": "et {n} autres non consignées"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "Avant : restauration de la version remplacée ({when}).",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Remplacement par le contenu d'un autre fichier : {file}.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Remplacement par un nouveau scénario.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Enregistrement par-dessus une modification faite hors de Galaxy Forge.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Modifications non consignées",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Restaurer…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Ouvrir une copie",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Ouvrir",

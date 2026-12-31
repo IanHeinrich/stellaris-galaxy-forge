@@ -119,6 +119,18 @@
     "text": "Du musst nichts tun. Beim Verschieben wird das System auf einen Punkt festgelegt.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "Position oder Radius ohne Wert",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "Eine Position oder der Radius eines Nebels verwendet hier eine Rechnung oder eine Variable, der diese Datei weiter oben keine Zahl gibt. Die Karte liest sie als 0. Das Spiel auch, außer deine Mod definiert die Variable in common/scripted_variables. Ist eine Variable auf eine Rechnung oder eine andere Variable gesetzt, lädt das Spiel das Szenario überhaupt nicht.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "Definiere die Variable in der Szenariodatei als Zahl, oberhalb der Stelle, an der sie verwendet wird, und schreibe ihren Namen ohne Anführungszeichen. Oder verschiebe das System oder den Nebel auf der Karte, dann wird die Position als Zahlen geschrieben.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "System mit mehr als einem Effektblock",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "Klicke bei einem Wurmlochpaar auf „Neu nummerieren“. Dadurch wird das Paar an denselben Orten mit neuen IDs geschrieben. Lösche ein Sternentor oder Hyperrelais und füge es erneut hinzu. Andere Arten kann der Editor noch nicht reparieren.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "Megastruktur in einem anderen System als ihr Planet",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "Der Planet wurde in ein anderes System verschoben, und seine Megastruktur blieb zurück. Das Spiel lässt die beiden getrennt.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "Verschiebe den Planeten in ein anderes System, dann kommt die Megastruktur mit. Einen Lichtbogenofen löschst du und fügst am Planeten einen neuen hinzu.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "Defekte Verknüpfung im Spielstand",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "Der Spielstand überspringt die Nummer eines Systems, nennt etwas, das nicht da ist, oder hat zwei Teile, die sich widersprechen. Das kann das Spiel abstürzen lassen oder ein Wurmloch unbrauchbar machen.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "Mache deine Änderungen einzeln rückgängig und speichere nach jeder, bis das Speichern klappt. Wenn du das als Kopie gespeichert hast, spiele die Kopie nicht. Wenn du damit nicht gerechnet hast, melde den Fehler zusammen mit dem Spielstand, den du geöffnet hast.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "Verknüpfungen im Spielstand widersprechen sich",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "Ein Teil des Spielstands nennt etwas, das nicht da ist, oder zwei Teile widersprechen sich. Das ist in Spielständen, die Stellaris geschrieben hat, selten, und das Spiel kommt vielleicht damit zurecht. Eine Kolonie auf einem Planeten, der keine Kolonie nennt, verliert ihre Stabilität und funktioniert nicht mehr.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "Behalte eine Sicherung des Spielstands, den du geöffnet hast, bevor du diesen spielst. Wenn du damit nicht gerechnet hast, melde den Fehler zusammen mit jenem Spielstand und dem Text des Problems.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "Ein Teil des Spielstands ist beschädigt",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "Dieser Teil ist beschädigt oder in einer Form geschrieben, die Galaxy Forge nicht kennt. Er fehlt auf der Karte und den Seiten und bleibt unverändert in der Datei. Änderungen, die ihn brauchen, werden abgelehnt.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "Lade den Spielstand im Spiel, speichere ihn dort noch einmal und öffne dann den neuen Spielstand. Ist das Problem noch da, melde den Fehler zusammen mit dem Spielstand.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "Ein System mit beschädigter Position wird in der Mitte der Galaxie angezeigt. Verschiebe es, um ihm eine neue Position zu geben.",
+    "from": "8eec829f"
   }
 }

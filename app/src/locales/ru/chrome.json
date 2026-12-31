@@ -51,6 +51,10 @@
     "text": "Перезагрузить с диска",
     "from": "d4288839"
   },
+  "chrome.file.backups": {
+    "text": "Резервные копии…",
+    "from": "f0e800ed"
+  },
   "chrome.file.save": {
     "text": "Сохранить",
     "from": "1509f561"
@@ -211,6 +215,18 @@
     "text": "Псевдоязык (только для разработки)",
     "from": "74f7bcae"
   },
+  "chrome.copy.what": {
+    "text": "Копия версии, замененной {when}. При сохранении нужно будет выбрать новый файл.",
+    "from": "6a11c047"
+  },
+  "chrome.copy.restore": {
+    "text": "Восстановить эту версию…",
+    "from": "91f47015"
+  },
+  "chrome.copy.close": {
+    "text": "Закрыть копию",
+    "from": "3d3da1f8"
+  },
   "chrome.cut_bar.copy_line": {
     "text": "{what} · ПКМ по системе — вставить · {key} — сбросить",
     "from": "093d5e9f"
@@ -218,6 +234,18 @@
   "chrome.cut_bar.cut_line": {
     "text": "{what} · ПКМ по системе — вставить · {key} — отменить",
     "from": "9feb4d03"
+  },
+  "chrome.cut_bar.place_line": {
+    "text": "{what} · щелкните место на карте · {key} — отменить",
+    "from": "bd4a7bae"
+  },
+  "chrome.cut_bar.place_belt_line": {
+    "text": "{what} · щелкните там, где будет пояс · {key} — отменить",
+    "from": "7608e643"
+  },
+  "chrome.cut_bar.centre_line": {
+    "text": "{what} · слишком близко к центру, щелкните дальше от него · {key} — отменить",
+    "from": "ee5edbed"
   },
   "chrome.disk_change.drops_edits": {
     "text": "{what} Перезагрузка отбросит несохраненные изменения и историю их отмены.",
@@ -238,6 +266,368 @@
   "chrome.paint_notice.not_for_me": {
     "text": "Не для меня",
     "from": "d81123b5"
+  },
+  "chrome.known_problems.off_game": {
+    "text": {
+      "one": "{n} правка отключена для Stellaris {version}.",
+      "few": "{n} правки отключены для Stellaris {version}.",
+      "many": "{n} правок отключено для Stellaris {version}.",
+      "other": "{n} правки отключено для Stellaris {version}."
+    },
+    "from": "6661089d"
+  },
+  "chrome.known_problems.off_app": {
+    "text": {
+      "one": "{n} правка отключена в этой версии Galaxy Forge.",
+      "few": "{n} правки отключены в этой версии Galaxy Forge.",
+      "many": "{n} правок отключено в этой версии Galaxy Forge.",
+      "other": "{n} правки отключено в этой версии Galaxy Forge."
+    },
+    "from": "4bd80598"
+  },
+  "chrome.known_problems.warn_game": {
+    "text": {
+      "one": "{n} правка может работать неправильно в Stellaris {version}.",
+      "few": "{n} правки могут работать неправильно в Stellaris {version}.",
+      "many": "{n} правок могут работать неправильно в Stellaris {version}.",
+      "other": "{n} правки могут работать неправильно в Stellaris {version}."
+    },
+    "from": "1b09fa4e"
+  },
+  "chrome.known_problems.warn_app": {
+    "text": {
+      "one": "{n} правка может работать неправильно в этой версии Galaxy Forge.",
+      "few": "{n} правки могут работать неправильно в этой версии Galaxy Forge.",
+      "many": "{n} правок могут работать неправильно в этой версии Galaxy Forge.",
+      "other": "{n} правки могут работать неправильно в этой версии Galaxy Forge."
+    },
+    "from": "600b111d"
+  },
+  "chrome.known_problems.ok": {
+    "text": "ОК",
+    "from": "565339bc"
+  },
+  "chrome.known_problems.see": {
+    "text": "Открыть описание",
+    "from": "31837213"
+  },
+  "chrome.known_problems.see_which": {
+    "text": "Показать какие",
+    "from": "323444dd"
+  },
+  "chrome.known_problems.list_title": {
+    "text": "Правки с известными проблемами",
+    "from": "d109578b"
+  },
+  "chrome.known_problems.see_label": {
+    "text": "Открыть описание проблемы на GitHub: {title}",
+    "from": "c8279111"
+  },
+  "chrome.known_problems.unchecked_game": {
+    "text": "Работа Galaxy Forge со Stellaris {version} еще не проверена. Ваши правки могут работать и так.",
+    "from": "fc049f5f"
+  },
+  "chrome.known_problems.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "chrome.damaged_save.text": {
+    "text": "Часть этого сохранения повреждена и не показана на карте и страницах.",
+    "from": "8549cce8"
+  },
+  "chrome.damaged_save.view": {
+    "text": "Показать проблемы",
+    "from": "f186073b"
+  },
+  "chrome.damaged_save.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "chrome.unfamiliar_save.text": {
+    "text": "Galaxy Forge не распознает части этого сохранения. Прежде чем играть дальше, проверьте свои правки в игре.",
+    "from": "4beba008"
+  },
+  "chrome.unfamiliar_save.before_4_0": {
+    "text": "Это сохранение сделано до версии игры 4.0. Карту можно изменять, но колонии, кольца и некоторые сведения о планетах и флотилиях не показываются.",
+    "from": "14f0a0b6"
+  },
+  "chrome.unfamiliar_save.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "chrome.report.open": {
+    "text": "Сообщить об ошибке",
+    "from": "f75e0bd8"
+  },
+  "chrome.report.nothing_sent": {
+    "text": "Ничего не отправляется, пока вы не нажмете «Отправить».",
+    "from": "dfc1b2ce"
+  },
+  "chrome.report.need_what": {
+    "text": "Опишите, что пошло не так.",
+    "from": "fe15be86"
+  },
+  "chrome.report.need_place": {
+    "text": "Выберите, где произошла ошибка.",
+    "from": "8e36d53c"
+  },
+  "chrome.report.optional": {
+    "text": "(необязательно)",
+    "from": "0059798b"
+  },
+  "chrome.report.what": {
+    "text": "Что пошло не так?",
+    "from": "3f5cd5dd"
+  },
+  "chrome.report.before": {
+    "text": "Что вы делали перед этим?",
+    "from": "155f9847"
+  },
+  "chrome.report.place": {
+    "text": "Где произошла ошибка?",
+    "from": "ad6627f4"
+  },
+  "chrome.report.in_app": {
+    "text": "В Galaxy Forge",
+    "from": "52222f73"
+  },
+  "chrome.report.in_game": {
+    "text": "Потом в Stellaris",
+    "from": "4b3429b5"
+  },
+  "chrome.report.contact": {
+    "text": "Как с вами связаться?",
+    "from": "0b2b53c6"
+  },
+  "chrome.report.contact_example": {
+    "text": "Эл. почта, имя в Reddit или Steam",
+    "from": "66303d5b"
+  },
+  "chrome.report.contact_use": {
+    "text": "Нужно только для того, чтобы ответить вам об этой ошибке.",
+    "from": "4b2e9f1c"
+  },
+  "chrome.report.files": {
+    "text": "Файлы для отправки",
+    "from": "d302111b"
+  },
+  "chrome.report.file.log": {
+    "text": "Журнал с момента запуска Galaxy Forge",
+    "from": "1d430e12"
+  },
+  "chrome.report.file.previous_log": {
+    "text": "Журнал прошлого запуска",
+    "from": "84a568ea"
+  },
+  "chrome.report.file.document": {
+    "text": "Открытый файл в последней сохраненной версии",
+    "from": "b039ba3e"
+  },
+  "chrome.report.file.backup": {
+    "text": "Его резервная копия до ваших правок",
+    "from": "192ecfcc"
+  },
+  "chrome.report.file.game_log": {
+    "text": "Журнал ошибок Stellaris",
+    "from": "21f06b1f"
+  },
+  "chrome.report.open_file_unread": {
+    "text": "Galaxy Forge сейчас не может прочитать открытый файл, поэтому он не будет отправлен.",
+    "from": "d1687f3a"
+  },
+  "chrome.report.text": {
+    "text": "Отправляется всегда: ваши версии, ваши моды и конец журнала",
+    "from": "44a3b987"
+  },
+  "chrome.report.reading": {
+    "text": "Подготовка отчета…",
+    "from": "3deada03"
+  },
+  "chrome.report.send": {
+    "text": "Отправить",
+    "from": "f6f4688f"
+  },
+  "chrome.report.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "chrome.report.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "chrome.report.yourself": {
+    "text": "Или опубликуйте его сами:",
+    "from": "c6f8f57c"
+  },
+  "chrome.report.copy": {
+    "text": "Копировать",
+    "from": "e21f935f"
+  },
+  "chrome.report.copied": {
+    "text": "Скопировано",
+    "from": "8d525e5f"
+  },
+  "chrome.report.steam": {
+    "text": "Копировать и открыть Steam",
+    "from": "17464446"
+  },
+  "chrome.report.github": {
+    "text": "Копировать и открыть GitHub",
+    "from": "1d599e7f"
+  },
+  "chrome.report.log_folder": {
+    "text": "Открыть папку журналов",
+    "from": "4862da00"
+  },
+  "chrome.report.connecting": {
+    "text": "Подключение…",
+    "from": "72021eb7"
+  },
+  "chrome.report.check": {
+    "text": "Пройдите проверку, которая открылась в браузере. После этого отчет будет отправлен.",
+    "from": "3fcd54c0"
+  },
+  "chrome.report.sending": {
+    "text": "Отправка: {sent} из {total}",
+    "from": "605f13c9"
+  },
+  "chrome.report.cancelling": {
+    "text": "Отмена…",
+    "from": "91b104db"
+  },
+  "chrome.report.leave": {
+    "text": "Прервать отправку отчета об ошибке?",
+    "from": "ab9f60ee"
+  },
+  "chrome.report.leave_text": {
+    "text": "Если закрыть Galaxy Forge сейчас, отчет не будет отправлен.",
+    "from": "f190c9d2"
+  },
+  "chrome.report.leave_ok": {
+    "text": "Прервать и закрыть",
+    "from": "52b40c33"
+  },
+  "chrome.report.leave_cancel": {
+    "text": "Продолжить отправку",
+    "from": "d078ac0f"
+  },
+  "chrome.report.thanks": {
+    "text": "Спасибо за отчет!",
+    "from": "a262516d"
+  },
+  "chrome.report.number": {
+    "text": "Номер отчета:",
+    "from": "feee383a"
+  },
+  "chrome.report.number_use": {
+    "text": "Укажите его, если будете писать мне об этой ошибке.",
+    "from": "9f08bf54"
+  },
+  "chrome.report.missing": {
+    "text": "Отчет получен, но не все файлы:",
+    "from": "3dfef777"
+  },
+  "chrome.report.missing_reason.too_large": {
+    "text": "{file}: размер слишком велик, сейчас отправить нельзя.",
+    "from": "f6bc4ea1"
+  },
+  "chrome.report.missing_reason.server_full": {
+    "text": "{file}: на сервере отчетов сейчас нет места.",
+    "from": "2cb7f765"
+  },
+  "chrome.report.missing_reason.cancelled": {
+    "text": "{file}: вы отменили отправку раньше.",
+    "from": "154fb043"
+  },
+  "chrome.report.missing_reason.failed": {
+    "text": "{file}: отправить не удалось.",
+    "from": "b1bddac0"
+  },
+  "chrome.report.failure.cancelled": {
+    "text": "Вы отменили отправку отчета.",
+    "from": "ee79aed1"
+  },
+  "chrome.report.failure.no_connection": {
+    "text": "Galaxy Forge не может связаться с сервером отчетов. Проверьте подключение к интернету и повторите попытку.",
+    "from": "e1cb027a"
+  },
+  "chrome.report.failure.closed": {
+    "text": "Сервер отчетов сейчас закрыт.",
+    "from": "19c2f797"
+  },
+  "chrome.report.failure.too_many_reports": {
+    "text": "С вашего подключения к интернету пришло слишком много отчетов.",
+    "from": "25a108cc"
+  },
+  "chrome.report.failure.unavailable": {
+    "text": "Сервер отчетов сейчас не может принимать отчеты.",
+    "from": "20cebbb6"
+  },
+  "chrome.report.failure.check_not_finished": {
+    "text": "Проверка в браузере не пройдена вовремя.",
+    "from": "355f9e8f"
+  },
+  "chrome.report.failure.server_error": {
+    "text": "На сервере отчетов произошла ошибка.",
+    "from": "988e8257"
+  },
+  "chrome.report.retry_later": {
+    "text": "Повторите попытку позже.",
+    "from": "ef7fbdb0"
+  },
+  "chrome.report.retry_minutes": {
+    "text": {
+      "one": "Повторите попытку через {n} минуту.",
+      "few": "Повторите попытку через {n} минуты.",
+      "many": "Повторите попытку через {n} минут.",
+      "other": "Повторите попытку через {n} минуты."
+    },
+    "from": "3552de3c"
+  },
+  "chrome.report.retry_hours": {
+    "text": {
+      "one": "Повторите попытку через {n} час.",
+      "few": "Повторите попытку через {n} часа.",
+      "many": "Повторите попытку через {n} часов.",
+      "other": "Повторите попытку через {n} часа."
+    },
+    "from": "d869ca79"
+  },
+  "chrome.report.kept": {
+    "text": "Введенный текст остался здесь. Его можно также скопировать и опубликовать в Steam или на GitHub с помощью кнопок ниже.",
+    "from": "7d992384"
+  },
+  "chrome.crash.title": {
+    "text": "В Galaxy Forge произошла ошибка",
+    "from": "777f80b2"
+  },
+  "chrome.crash.keep_working": {
+    "text": "Можно продолжать работу.",
+    "from": "7f151a6e"
+  },
+  "chrome.crash.incomplete": {
+    "text": "Последнее изменение могло примениться не полностью. Сохраните копию командой «Сохранить как…», а не поверх файла.",
+    "from": "18c1a691"
+  },
+  "chrome.crash.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "chrome.crash.last_time": {
+    "text": "Прошлый сеанс Galaxy Forge завершился сбоем.",
+    "from": "6cb449ff"
+  },
+  "chrome.crash.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "chrome.crash.area": {
+    "text": "Эта часть Galaxy Forge перестала работать.",
+    "from": "d90669f3"
+  },
+  "chrome.crash.try_again": {
+    "text": "Повторить",
+    "from": "d8b8392e"
   },
   "chrome.prepare_legend.label": {
     "text": "Что показывает карта",
@@ -423,9 +813,9 @@
     "text": "Диагностика · {count}",
     "from": "08c7fb5d"
   },
-  "chrome.game_data.more": {
-    "text": "Еще {count}",
-    "from": "5f4f590a"
+  "chrome.game_data.overrides": {
+    "text": "Переопределения · {count}",
+    "from": "7e479bc8"
   },
   "chrome.game_data.mods": {
     "text": "Моды · {count}",
@@ -475,10 +865,6 @@
   "chrome.game_data.watching": {
     "text": "Отслеживание: {folders}",
     "from": "e8c4b8fb"
-  },
-  "chrome.game_data.locate_title": {
-    "text": "Найти Stellaris",
-    "from": "7095fd0a"
   },
   "chrome.game_data.install": {
     "text": "Игра",
@@ -717,6 +1103,14 @@
     "text": "Задаваемая высота; 0 — плоскость игры по умолчанию",
     "from": "2512f6a5"
   },
+  "chrome.number_field.at_least": {
+    "text": "Введите число не меньше {min}",
+    "from": "be9bd964"
+  },
+  "chrome.number_field.between": {
+    "text": "Введите число от {min} до {max}",
+    "from": "08698667"
+  },
   "chrome.status.kind_scenario": {
     "text": "сценарий статической галактики",
     "from": "46c3949b"
@@ -848,6 +1242,18 @@
     "text": "Enter — разместить · Esc — отбросить · перетащите маркер, чтобы настроить",
     "from": "e0132f10"
   },
+  "chrome.status.territory_marked": {
+    "text": "Отмечено: {systems}",
+    "from": "72e453db"
+  },
+  "chrome.status.territory_hint": {
+    "text": "щелкните систему, чтобы отметить ее · перетащите, чтобы отметить несколько",
+    "from": "4b43445c"
+  },
+  "chrome.status.territory_marked_hint": {
+    "text": "Enter — подтвердить · Esc — снять отметки · щелчок по отмеченной системе — снять отметку",
+    "from": "06e56551"
+  },
   "chrome.status.hover_hint": {
     "text": "перетащить — переместить · перетащить ободок — соединить · Shift+щелчок — добавить",
     "from": "3be639c5"
@@ -953,8 +1359,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "Случайные, как в игре",
-    "from": "8c9ff7ae"
+    "text": "Случайные звезды",
+    "from": "f73bb687"
   },
   "chrome.shape.stars_mix": {
     "text": "Смесь",
@@ -991,5 +1397,45 @@
   "chrome.shape.drag_hint": {
     "text": "Перетащите по карте, чтобы нарисовать фигуру",
     "from": "d1075069"
+  },
+  "chrome.territory.give_to": {
+    "text": "Кому передать",
+    "from": "1419ba51"
+  },
+  "chrome.territory.marked": {
+    "text": "Отмечено · {count}",
+    "from": "2f8c6d0d"
+  },
+  "chrome.territory.empty": {
+    "text": "Щелкайте системы на карте или проведите по ним с нажатой кнопкой.",
+    "from": "8681c678"
+  },
+  "chrome.territory.last_colonies": {
+    "text": "Без колоний останется: {empires}. Игра убирает государство, у которого нет колоний.",
+    "from": "85fe80da"
+  },
+  "chrome.territory.confirm": {
+    "text": "Подтвердить: {systems}",
+    "from": "83a0574f"
+  },
+  "chrome.territory.confirm_none": {
+    "text": "Подтвердить",
+    "from": "eebdd24a"
+  },
+  "chrome.territory.giving": {
+    "text": "Смена владельцев…",
+    "from": "d3c8a925"
+  },
+  "chrome.territory.clear": {
+    "text": "Очистить",
+    "from": "83b12c22"
+  },
+  "chrome.territory.enter_confirms": {
+    "text": "Enter — подтвердить",
+    "from": "97d364a4"
+  },
+  "chrome.territory.esc_clears": {
+    "text": "Esc — снять отметки",
+    "from": "c45138d6"
   }
 }

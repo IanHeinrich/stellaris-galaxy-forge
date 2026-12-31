@@ -66,7 +66,7 @@ fn check_passes_a_vanilla_save_and_its_warnings() {
     for line in [
         "\nroundtrip: byte-identical (",
         "\nvalidate: 1 warning(s), 0 error(s), 2 note(s) (",
-        "\n  warning system_isolated: system 790",
+        "\n  warning system_isolated: System 790",
         "\nreferences: 0 warning(s), 0 error(s), 0 note(s) from ",
         "\nunfamiliar: none\ncheck: passed\n",
     ] {

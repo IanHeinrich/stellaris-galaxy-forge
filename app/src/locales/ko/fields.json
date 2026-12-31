@@ -115,23 +115,9 @@
     "text": "{classes} 표시",
     "from": "097de9c4"
   },
-  "fields.tile_picker.group_label": {
-    "text": "{label} 그룹",
-    "from": "1e72d67a"
-  },
-  "fields.initializers.random_label": {
-    "text": "무작위(이니셜라이저 없음)",
-    "from": "47a1d032"
-  },
-  "fields.initializers.used_title": {
-    "text": {
-      "other": "이 문서의 성계 {n}개가 사용함"
-    },
-    "from": "f36a13df"
-  },
-  "fields.initializers.bodies_badge": {
-    "text": "행성 {n}",
-    "from": "233c86dc"
+  "fields.initializers.on_map": {
+    "text": "이 지도에 {count}개",
+    "from": "3e0525ba"
   },
   "fields.initializers.needs_game_data": {
     "text": "설치 폴더와 모드가 정의한 이니셜라이저에서 고르려면 게임 데이터를 불러오십시오.",
@@ -139,11 +125,11 @@
   },
   "fields.initializers.default": {
     "text": "기본값",
-    "from": "37a8eec1"
+    "from": "21b111cb"
   },
   "fields.initializers.current": {
     "text": "현재",
-    "from": "97b05602"
+    "from": "e0d1b682"
   },
   "fields.initializers.unpin_named": {
     "text": "{name} 고정 해제",
@@ -161,25 +147,9 @@
     "text": "고정(Ctrl+D)",
     "from": "533119c0"
   },
-  "fields.initializers.spawn_weight": {
-    "text": "제국 시작: {code} 기록",
-    "from": "d6ac6906"
-  },
-  "fields.initializers.spawn_weight_label": {
-    "text": "시작 가중치",
-    "from": "f3d222bc"
-  },
-  "fields.initializers.random": {
-    "text": "무작위",
-    "from": "67bc4844"
-  },
-  "fields.initializers.no_initializer": {
-    "text": "이니셜라이저 없음",
-    "from": "f5ebb338"
-  },
-  "fields.initializers.random_note": {
-    "text": "은하를 만들 때 게임이 성계의 구성을 정합니다.",
-    "from": "0577738d"
+  "fields.initializers.example": {
+    "text": "이것은 예시입니다. 게임은 은하를 만들 때 직접 뽑습니다.",
+    "from": "2c9e3f9e"
   },
   "fields.initializers.resources": {
     "text": "자원",
@@ -205,73 +175,31 @@
     "text": "이웃",
     "from": "24be7e7c"
   },
-  "fields.initializers.source": {
-    "text": "소스",
-    "from": "0e570ca6"
-  },
   "fields.initializers.in_use": {
-    "text": "사용 중",
-    "from": "750af77a"
+    "text": "이 지도에 있음",
+    "from": "0ee95496"
   },
-  "fields.initializers.unused": {
-    "text": "이 문서의 어떤 성계도 사용하지 않음",
-    "from": "0ff9ad36"
+  "fields.initializers.change": {
+    "text": "{name} 변경",
+    "from": "0363a167"
   },
-  "fields.initializers.used": {
+  "fields.initializers.change_many": {
     "text": {
-      "other": "이 문서의 성계 {n}개가 사용함"
+      "other": "성계 {n}개 변경"
     },
-    "from": "f36a13df"
-  },
-  "fields.initializers.new_system_at": {
-    "text": "{at}에 새 성계",
-    "from": "5c42ef8c"
-  },
-  "fields.initializers.assign_to": {
-    "text": "{name}에 지정",
-    "from": "f1c3dcb6"
-  },
-  "fields.initializers.assign_to_many": {
-    "text": {
-      "other": "성계 {n}개에 지정"
-    },
-    "from": "01b77c6e"
-  },
-  "fields.initializers.dialog_label": {
-    "text": "이니셜라이저 선택",
-    "from": "6a275dbd"
+    "from": "50212f78"
   },
   "fields.initializers.search": {
-    "text": "이니셜라이저 검색",
-    "from": "01bd72c1"
+    "text": "이름, 행성, 스크립트 이름 또는 파일 검색",
+    "from": "d0c22f98"
   },
   "fields.initializers.help_topic": {
-    "text": "이니셜라이저",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.groups": {
-    "text": "이니셜라이저 그룹",
-    "from": "c0778c6f"
-  },
-  "fields.initializers.list": {
-    "text": "이니셜라이저",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.reading": {
-    "text": "이니셜라이저를 읽는 중...",
-    "from": "9dec831c"
-  },
-  "fields.initializers.hints_create": {
-    "text": "위/아래 방향키: 이동 · Enter: 생성 · Shift+Enter: 생성 후 열어 두기 · Ctrl+D: 고정 · Esc: 닫기",
-    "from": "e66b39c8"
-  },
-  "fields.initializers.hints_assign": {
-    "text": "위/아래 방향키: 이동 · Enter: 지정 · Shift+Enter: 지정 후 열어 두기 · Ctrl+D: 고정 · Esc: 닫기",
-    "from": "1f45676f"
+    "text": "검색할 수 있는 항목",
+    "from": "ddeec2fa"
   },
   "fields.initializers.default_title": {
-    "text": "따로 묻지 않고 새 성계를 만들 때 쓰는 이니셜라이저",
-    "from": "ea000bbd"
+    "text": "빈 공간을 우클릭하면 목록 맨 앞에 표시됩니다",
+    "from": "e30f34d8"
   },
   "fields.initializers.clear_default": {
     "text": "기본값 지우기",
@@ -289,17 +217,13 @@
     "text": "☆ 고정",
     "from": "dab38bf9"
   },
-  "fields.initializers.create": {
-    "text": "생성",
-    "from": "4759498a"
-  },
-  "fields.initializers.assign": {
-    "text": "지정",
-    "from": "8ece895c"
+  "fields.initializers.use": {
+    "text": "이 성계 사용",
+    "from": "ee180bf3"
   },
   "fields.special_picker.in_galaxy": {
-    "text": "이미 이 은하에 있음",
-    "from": "99ae4ad2"
+    "text": "이 은하에 있음",
+    "from": "e7adff01"
   },
   "fields.special_picker.extras": {
     "text": "이상 현상, 고고학 현장, 거대 구조물 함께 추가",
@@ -312,22 +236,6 @@
   "fields.special_picker.needs_dlc": {
     "text": "{dlc} 필요: 이 저장 게임에 없음",
     "from": "95f6076c"
-  },
-  "fields.special_picker.unpin_named": {
-    "text": "{name} 고정 해제",
-    "from": "55a598ec"
-  },
-  "fields.special_picker.pin_named": {
-    "text": "{name} 고정",
-    "from": "f71c261d"
-  },
-  "fields.special_picker.unpin_titled": {
-    "text": "고정 해제(Ctrl+D)",
-    "from": "1971cef9"
-  },
-  "fields.special_picker.pin_titled": {
-    "text": "고정(Ctrl+D)",
-    "from": "533119c0"
   },
   "fields.special_picker.refused": {
     "text": "{name}: {reason}",
@@ -345,26 +253,6 @@
     "text": "성계",
     "from": "d9148b16"
   },
-  "fields.special_picker.dialog_label": {
-    "text": "특수 성계 추가",
-    "from": "561369d2"
-  },
-  "fields.special_picker.search": {
-    "text": "특수 성계 검색",
-    "from": "796233b8"
-  },
-  "fields.special_picker.groups": {
-    "text": "특수 성계 그룹",
-    "from": "615ba0b6"
-  },
-  "fields.special_picker.list": {
-    "text": "특수 성계",
-    "from": "e50d755a"
-  },
-  "fields.special_picker.reading": {
-    "text": "특수 성계를 읽는 중...",
-    "from": "eb8086a9"
-  },
   "fields.special_picker.new_systems_around": {
     "text": {
       "other": "{spot} 주변에 새 성계 {n}개"
@@ -375,18 +263,6 @@
     "text": "{spot}에 새 성계",
     "from": "8b598b13"
   },
-  "fields.special_picker.hints": {
-    "text": "위/아래 방향키: 이동 · Enter: 배치 · Ctrl+D: 고정 · Esc: 닫기",
-    "from": "fc883d83"
-  },
-  "fields.special_picker.unpin_button": {
-    "text": "★ 고정 해제",
-    "from": "47a05121"
-  },
-  "fields.special_picker.pin_button": {
-    "text": "☆ 고정",
-    "from": "dab38bf9"
-  },
   "fields.special_picker.shuffle": {
     "text": "섞기",
     "from": "317cb3a7"
@@ -394,6 +270,168 @@
   "fields.special_picker.place": {
     "text": "배치",
     "from": "e9463dcc"
+  },
+  "fields.add_system.title": {
+    "text": "성계 추가",
+    "from": "a8f79de9"
+  },
+  "fields.add_system.search": {
+    "text": "항성, 이름, 행성 또는 포함된 항목 검색",
+    "from": "10401b30"
+  },
+  "fields.add_system.groups": {
+    "text": "성계 그룹",
+    "from": "812d4a89"
+  },
+  "fields.add_system.list": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "fields.add_system.nothing_found": {
+    "text": "검색 결과가 없습니다.",
+    "from": "eb1fa112"
+  },
+  "fields.add_system.reading": {
+    "text": "성계를 읽는 중...",
+    "from": "c481c9b8"
+  },
+  "fields.add_system.unique": {
+    "text": "고유",
+    "from": "3a727530"
+  },
+  "fields.add_system.picture": {
+    "text": "{name}의 모습",
+    "from": "bf7eac3f"
+  },
+  "fields.add_system.map_picture": {
+    "text": "은하 지도에서의 위치",
+    "from": "56d55392"
+  },
+  "fields.add_system.random_planets": {
+    "text": "무작위 행성",
+    "from": "d208cf76"
+  },
+  "fields.add_system.no_planets": {
+    "text": "행성 없음",
+    "from": "4852e93c"
+  },
+  "fields.add_system.planets_between": {
+    "text": {
+      "other": "행성 {min}~{n}개"
+    },
+    "from": "7178e0da"
+  },
+  "fields.add_system.planets_rolled": {
+    "text": "{count}개, 가능한 범위 {min}~{max}개",
+    "from": "6e513c5e"
+  },
+  "fields.add_system.in_this_galaxy": {
+    "text": "이 은하에 있음",
+    "from": "e7adff01"
+  },
+  "fields.saved_system.save_title": {
+    "text": "내 성계에 저장",
+    "from": "d35a9871"
+  },
+  "fields.saved_system.reading": {
+    "text": "성계를 읽는 중...",
+    "from": "9cbfc4c9"
+  },
+  "fields.saved_system.name": {
+    "text": "이름",
+    "from": "dcd1d522"
+  },
+  "fields.saved_system.planets_and_moons": {
+    "text": "{planets}, {moons}",
+    "from": "f48e11ea"
+  },
+  "fields.saved_system.stays_behind": {
+    "text": "제외됨",
+    "from": "75a19c70"
+  },
+  "fields.saved_system.taken": {
+    "text": "이름이 {name}인 성계가 이미 있습니다. 저장일: {day}.",
+    "from": "d111e074"
+  },
+  "fields.saved_system.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "fields.saved_system.save": {
+    "text": "저장",
+    "from": "1509f561"
+  },
+  "fields.saved_system.keep_both": {
+    "text": "둘 다 유지",
+    "from": "93672212"
+  },
+  "fields.saved_system.replace": {
+    "text": "바꾸기",
+    "from": "95e15439"
+  },
+  "fields.saved_system.none": {
+    "text": "아직 저장한 성계가 없습니다. 지도에서 성계를 우클릭해 '내 성계에 저장...'을 선택하거나 파일에서 가져오십시오.",
+    "from": "d4a7b3d0"
+  },
+  "fields.saved_system.saved": {
+    "text": "저장됨",
+    "from": "b5c120b3"
+  },
+  "fields.saved_system.needs": {
+    "text": "필요",
+    "from": "5f9bbdd1"
+  },
+  "fields.saved_system.missing_mod": {
+    "text": "모드 없음",
+    "from": "3218605d"
+  },
+  "fields.saved_system.rename": {
+    "text": "이름 변경",
+    "from": "3064d79a"
+  },
+  "fields.saved_system.rename_title": {
+    "text": "이름 변경: {name}",
+    "from": "e84e258e"
+  },
+  "fields.saved_system.export": {
+    "text": "내보내기...",
+    "from": "4a4c59c5"
+  },
+  "fields.saved_system.delete": {
+    "text": "삭제",
+    "from": "e2d0a549"
+  },
+  "fields.saved_system.import": {
+    "text": "가져오기...",
+    "from": "ea94509e"
+  },
+  "fields.saved_system.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "fields.add_system.symmetry_adds": {
+    "text": {
+      "other": "대칭으로 성계가 모두 {n}개 배치되며, 각각 따로 뽑습니다."
+    },
+    "from": "b64aab81"
+  },
+  "fields.add_system.symmetry_left_out": {
+    "text": {
+      "other": "사본 {n}개는 놓을 자리가 없어 제외됩니다."
+    },
+    "from": "7f553e32"
+  },
+  "fields.add_system.symmetry_saved": {
+    "text": "대칭으로 저장한 성계를 복사하지는 않습니다.",
+    "from": "a6b4454b"
+  },
+  "fields.add_system.symmetry_special": {
+    "text": "대칭으로 특수 성계를 복사하지는 않습니다.",
+    "from": "964c5a73"
+  },
+  "fields.add_system.symmetry_cluster": {
+    "text": "대칭으로 성단을 복사하지는 않습니다.",
+    "from": "703681df"
   },
   "fields.star_picker.more": {
     "text": "항성 더 보기... ({count})",
@@ -403,21 +441,25 @@
     "text": "쌍성, 삼중성, 모드가 추가한 항성을 포함한 모든 항성에서 고릅니다.",
     "from": "b8d83d79"
   },
-  "fields.star_picker.title_add": {
-    "text": "새 성계의 항성 선택",
-    "from": "0c055586"
-  },
-  "fields.star_picker.place": {
-    "text": "배치",
-    "from": "e9463dcc"
-  },
   "fields.star_picker.title_one": {
     "text": "항성 선택",
     "from": "d4176867"
   },
+  "fields.star_picker.title_class": {
+    "text": "항성 유형 선택",
+    "from": "7767d000"
+  },
+  "fields.star_picker.title_set": {
+    "text": "항성 구성 선택",
+    "from": "1c7d9859"
+  },
   "fields.star_picker.title_mix": {
     "text": "혼합할 항성 선택",
     "from": "94d44ac4"
+  },
+  "fields.star_picker.reading": {
+    "text": "항성 유형을 읽는 중...",
+    "from": "3f6dfb1f"
   },
   "fields.star_picker.search": {
     "text": "항성 검색",
@@ -453,6 +495,26 @@
     "text": "이 항성 사용",
     "from": "3af5b5c7"
   },
+  "fields.star_picker.use_class": {
+    "text": "이 유형 사용",
+    "from": "b57bb187"
+  },
+  "fields.star_picker.use_set": {
+    "text": "이 구성 사용",
+    "from": "04c35668"
+  },
+  "fields.star_picker.for": {
+    "text": "대상: {name}",
+    "from": "8d8ddbc6"
+  },
+  "fields.star_picker.back": {
+    "text": "뒤로",
+    "from": "76900f1b"
+  },
+  "fields.star_picker.systems": {
+    "text": "이 항성이 있는 성계",
+    "from": "e336fb83"
+  },
   "fields.star_builder.reading": {
     "text": "항성 배치를 읽는 중...",
     "from": "a4c9d044"
@@ -461,9 +523,9 @@
     "text": "다중성계 만들기",
     "from": "daeb6dd9"
   },
-  "fields.star_builder.cancel": {
-    "text": "취소",
-    "from": "19766ed6"
+  "fields.star_builder.how_many": {
+    "text": "항성 개수",
+    "from": "a3e61ebb"
   },
   "fields.star_builder.place": {
     "text": "배치",
@@ -485,13 +547,25 @@
     "text": "항성 {n}",
     "from": "19442dfc"
   },
-  "fields.star_builder.unused_slot": {
-    "text": "이 항성 배치에는 세 번째 항성이 없습니다",
-    "from": "91c79c83"
+  "fields.star_builder.game_sets": {
+    "text": "또는 게임의 구성 사용",
+    "from": "c9a3355a"
+  },
+  "fields.star_builder.more_sets": {
+    "text": "다른 구성...({count})",
+    "from": "160bae15"
   },
   "fields.star_builder.map_icon": {
     "text": "은하 지도에 표시되는 아이콘",
     "from": "7d998450"
+  },
+  "fields.star_builder.own_stars": {
+    "text": "자체 항성대로",
+    "from": "60e9252b"
+  },
+  "fields.star_builder.closest": {
+    "text": "가장 비슷함: {name}",
+    "from": "2e0c8830"
   },
   "fields.star_builder.no_planets": {
     "text": "행성 없음",
@@ -500,10 +574,6 @@
   "fields.star_builder.join": {
     "text": "주변 성계와 연결",
     "from": "f416b164"
-  },
-  "fields.star_builder.planets_note": {
-    "text": "고른 항성에 맞게 행성이 생성됩니다.",
-    "from": "bbd3747d"
   },
   "fields.spawn.flag": {
     "text": "플래그: {flag}",

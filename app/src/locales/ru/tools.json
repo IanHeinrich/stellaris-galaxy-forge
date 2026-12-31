@@ -260,6 +260,26 @@
     "text": "Кисть флагов",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "Территория",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "Система уже принадлежит этому государству: {system} ({empire}).",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "Система уже без владельца: {system}.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "В системе есть колония, поэтому оставить ее без владельца нельзя: {system}.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Для мода Paint a Galaxy",
     "from": "239af89b"
@@ -297,16 +317,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "Этот сценарий написан для мода Paint a Galaxy. Мод Paint a Galaxy не включен в вашем игровом наборе, поэтому эта карта сломается в игре, пока вы его не включите.",
-    "from": "563072ad"
+    "text": "Этот сценарий написан для мода Paint a Galaxy и без него сломается в игре.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Вы открываете этот сценарий для мода Paint a Galaxy. Мод Paint a Galaxy не включен в вашем игровом наборе, поэтому эта карта сломается в игре, пока вы его не включите.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "Этот сценарий не написан для мода Paint a Galaxy. Если флажок отмечен, вы редактируете его для мода.",
-    "from": "86ba5700"
+    "text": "Вы открываете этот сценарий для мода Paint a Galaxy. Без мода он сломается в игре.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "Больше не предупреждать",

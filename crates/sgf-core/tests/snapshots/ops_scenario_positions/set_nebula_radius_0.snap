@@ -4,7 +4,7 @@ expression: value
 ---
 Set N Heart Galaxy radius to 30 (was 60); 2 systems left
 touched: [2, 111]
-warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
+warning coordinate_transform: The scenario has a coordinate_transform; positions are shown untransformed
 … and 1 other issues
 
 --- scenario

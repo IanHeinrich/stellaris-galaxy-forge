@@ -215,6 +215,10 @@
     "text": "出生点 · 权重{weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "半径{radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "小行星带 · {kind} · 半径{radius}",
     "from": "1ba91362"
@@ -235,9 +239,17 @@
     "text": "等级",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "另有{count}支",
+    "from": "1a261270"
+  },
   "map.system.structure_base_output": {
     "text": "基础产出，未计入帝国修正",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "网络{network} · {stations}",

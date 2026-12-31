@@ -51,6 +51,22 @@
     "text": "은하",
     "from": "9b81c035"
   },
+  "galaxy.date.title": {
+    "text": "캠페인",
+    "from": "268286d2"
+  },
+  "galaxy.date.label": {
+    "text": "날짜",
+    "from": "99c40ab4"
+  },
+  "galaxy.date.hint": {
+    "text": "나이와 타이머의 남은 시간은 그대로 유지됩니다",
+    "from": "f7c66e57"
+  },
+  "galaxy.date.not_a_date": {
+    "text": "날짜가 아닙니다. 2250.01.01처럼 연.월.일 형식으로 입력하십시오.",
+    "from": "46e1c789"
+  },
   "galaxy.file.cloud_warning": {
     "text": "이 저장 게임은 Steam 클라우드에 있습니다. Steam이 클라우드 사본으로 덮어쓸 수 있습니다.",
     "from": "6c98890e"
@@ -175,6 +191,10 @@
     "text": "다음 할 일",
     "from": "1ff57a29"
   },
+  "galaxy.prepare.count_failed": {
+    "text": "변경 내역을 세지 못했습니다: {message}",
+    "from": "f8429c36"
+  },
   "galaxy.prepare.changes_one_step": {
     "text": "{changes} {step}",
     "from": "980928eb"
@@ -203,13 +223,45 @@
     "text": "자리 {n}",
     "from": "5e529cf4"
   },
+  "galaxy.settings.aggressiveness": {
+    "text": "AI 호전성",
+    "from": "99e03a0d"
+  },
+  "galaxy.settings.ai_modifiers": {
+    "text": "AI 보정치",
+    "from": "5506cf9e"
+  },
+  "galaxy.settings.command_limit": {
+    "text": "지휘 한계치",
+    "from": "20580131"
+  },
+  "galaxy.settings.costs": {
+    "text": "비용 및 한도",
+    "from": "8e63dbd2"
+  },
+  "galaxy.settings.count_below_zero": {
+    "text": "이 숫자는 0보다 작을 수 없습니다.",
+    "from": "7146addd"
+  },
   "galaxy.settings.crisis": {
     "text": "위기",
     "from": "f838757f"
   },
+  "galaxy.settings.crisis_strength": {
+    "text": "위기 강도",
+    "from": "59815975"
+  },
   "galaxy.settings.cutholoid_scaling": {
     "text": "쿠톨로이드 비례",
     "from": "208c9ce1"
+  },
+  "galaxy.settings.difficulty": {
+    "text": "난이도",
+    "from": "be44133e"
+  },
+  "galaxy.settings.difficulty_adjusted_ai_modifiers": {
+    "text": "난이도 조정 AI 보정치",
+    "from": "e458d760"
   },
   "galaxy.settings.end_game_year": {
     "text": "종반 연도",
@@ -219,6 +271,18 @@
     "text": "몰락한 제국 강도",
     "from": "2dee25fd"
   },
+  "galaxy.settings.fleet_upkeep": {
+    "text": "함대 유지비 군수 비용",
+    "from": "0a13413c"
+  },
+  "galaxy.settings.growth_scale": {
+    "text": "성장 요구치 비례",
+    "from": "1c37b703"
+  },
+  "galaxy.settings.ideology_reach": {
+    "text": "이념 영향 범위 비례",
+    "from": "bf688eec"
+  },
   "galaxy.settings.kaleidoscope_title": {
     "text": "첫날에 만화경이 뽑혔습니다. 중반이 시작되면 나타납니다.",
     "from": "0f1e6063"
@@ -227,33 +291,121 @@
     "text": "나타날 예정",
     "from": "093f0241"
   },
+  "galaxy.settings.logistic_ceiling": {
+    "text": "로지스틱 성장 상한치",
+    "from": "f243f1df"
+  },
   "galaxy.settings.mid_game_year": {
     "text": "중반 연도",
     "from": "651d700b"
   },
+  "galaxy.settings.naval_capacity": {
+    "text": "함대 수용력",
+    "from": "efe7e65a"
+  },
+  "galaxy.settings.off": {
+    "text": "끔",
+    "from": "ca7981b4"
+  },
+  "galaxy.settings.on": {
+    "text": "켬",
+    "from": "13001175"
+  },
+  "galaxy.settings.planet_deficit": {
+    "text": "행성 적자 군수 비용",
+    "from": "c31282dc"
+  },
+  "galaxy.settings.range": {
+    "text": "게임의 설정 화면에서는 {min}~{max} 범위에서 고를 수 있습니다.",
+    "from": "1f246f8a"
+  },
+  "galaxy.settings.scaling": {
+    "text": "비례 난이도",
+    "from": "19c2c1db"
+  },
   "galaxy.settings.storm_cap": {
-    "text": "우주 폭풍 상한(초반 · 중반 · 후반)",
-    "from": "50e2f36c"
+    "text": "상한(초반 · 중반 · 종반)",
+    "from": "8e3b7ff3"
+  },
+  "galaxy.settings.storm_cap_early": {
+    "text": "초반 우주 폭풍 상한",
+    "from": "5d1a1549"
+  },
+  "galaxy.settings.storm_cap_late": {
+    "text": "종반 우주 폭풍 상한",
+    "from": "02f0d021"
+  },
+  "galaxy.settings.storm_cap_mid": {
+    "text": "중반 우주 폭풍 상한",
+    "from": "08da2e77"
   },
   "galaxy.settings.storm_chance": {
-    "text": "우주 폭풍 확률(초반 · 중반 · 후반)",
-    "from": "05b95972"
+    "text": "확률(초반 · 중반 · 종반)",
+    "from": "0e1c8737"
+  },
+  "galaxy.settings.storm_chance_early": {
+    "text": "초반 우주 폭풍 확률",
+    "from": "37084c8d"
+  },
+  "galaxy.settings.storm_chance_late": {
+    "text": "종반 우주 폭풍 확률",
+    "from": "35a7e080"
+  },
+  "galaxy.settings.storm_chance_mid": {
+    "text": "중반 우주 폭풍 확률",
+    "from": "be101566"
   },
   "galaxy.settings.storm_cooldown": {
-    "text": "우주 폭풍 재발생 대기",
-    "from": "51b11b42"
+    "text": "쿨다운",
+    "from": "0924a671"
   },
   "galaxy.settings.storm_devastation": {
-    "text": "우주 폭풍 황폐도",
-    "from": "72a66cc3"
+    "text": "황폐도",
+    "from": "e1a21b9f"
+  },
+  "galaxy.settings.storms": {
+    "text": "우주 폭풍",
+    "from": "c29ecd96"
+  },
+  "galaxy.settings.technology": {
+    "text": "기술 비용",
+    "from": "f33be562"
+  },
+  "galaxy.settings.technology_difficulty_scale": {
+    "text": "난이도 조정 기술 비용",
+    "from": "40a729b8"
+  },
+  "galaxy.settings.too_large": {
+    "text": "저장 게임에 넣기에는 너무 큰 숫자입니다.",
+    "from": "130b6c3c"
+  },
+  "galaxy.settings.traditions": {
+    "text": "전통 비용",
+    "from": "1ab3a044"
+  },
+  "galaxy.settings.victory_off": {
+    "text": "기한부 승리가 꺼져 있습니다.",
+    "from": "2a500fe9"
+  },
+  "galaxy.settings.victory_range": {
+    "text": "게임의 설정 화면에서는 {min}~{max} 범위에서 고를 수 있습니다. {max}(으)로 설정하면 기한부 승리가 꺼집니다.",
+    "from": "01dd675b"
   },
   "galaxy.settings.victory_year": {
     "text": "승리 연도",
     "from": "25c8fc31"
   },
+  "galaxy.settings.victory_year_reached": {
+    "text": "저장 게임이 이미 이 연도에 도달했으므로, 계속 플레이하면 게임이 끝날 수 있습니다. 계속하려면 종료 화면에서 '계속하기'를 선택하십시오.",
+    "from": "3393608c"
+  },
   "galaxy.settings.voidworm_scaling": {
     "text": "공허충 비례",
     "from": "b90ba791"
+  },
+  "galaxy.settings.year_too_early": {
+    "text": "연도는 {min}보다 앞설 수 없습니다.",
+    "from": "3308e712"
   },
   "galaxy.setup.clear_key_title": {
     "text": "비우면 키가 제거됩니다",
@@ -358,6 +510,10 @@
   "galaxy.setup.update_counts_title": {
     "text": "지도의 자리와 몰락한 제국 영역에 맞춰 개수를 설정합니다.",
     "from": "78b9dd2a"
+  },
+  "galaxy.shapes.reading": {
+    "text": "은하 형태를 읽는 중...",
+    "from": "216383f3"
   },
   "galaxy.shapes.label": {
     "text": "지원하는 형태",

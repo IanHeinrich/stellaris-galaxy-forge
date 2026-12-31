@@ -48,12 +48,8 @@
     "from": "48927985"
   },
   "megastructures.habitat_owner_note": {
-    "text": "거주지는 소유자 없이 추가됩니다.",
-    "from": "e4f357ee"
-  },
-  "megastructures.habitat_orbital_owner_note": {
-    "text": "대형 궤도 시설은 성계를 소유한 제국에 귀속됩니다.",
-    "from": "064c2fe8"
+    "text": "(거주지는 소유자 없이 추가됨)",
+    "from": "9eeefde6"
   },
   "megastructures.habitat_orbital_host_taken": {
     "text": "공전 대상 행성이나 항성에 이미 궤도 시설이 있어 대형 궤도 시설은 추가되지 않습니다.",
@@ -95,6 +91,10 @@
     "text": "{count}단계 중 {index}단계: {short}",
     "from": "6c428ae7"
   },
+  "megastructures.stage_place": {
+    "text": "{count}단계 중 {index}단계",
+    "from": "f3ff25e2"
+  },
   "megastructures.add_label": {
     "text": "{name} 추가",
     "from": "2cc06c85"
@@ -104,20 +104,20 @@
     "from": "1dc69730"
   },
   "megastructures.owner_note": {
-    "text": "성계를 소유한 제국에 귀속됩니다.",
-    "from": "a9747467"
+    "text": "(성계 소유자)",
+    "from": "8b921d31"
   },
   "megastructures.no_owner": {
     "text": "소유자 없음",
     "from": "4339bb43"
   },
   "megastructures.no_owner_note": {
-    "text": "성계에 소유자가 없으므로 거대 구조물도 소유자가 없습니다.",
-    "from": "e08a6c80"
+    "text": "(성계에 소유자 없음)",
+    "from": "2c506f32"
   },
   "megastructures.habitat_owner_orbital_note": {
-    "text": "거주지는 소유자 없이 추가됩니다. 대형 궤도 시설은 성계를 소유한 제국에 귀속됩니다.",
-    "from": "97e25c45"
+    "text": "(대형 궤도 시설은 성계 소유자에게 귀속됨)",
+    "from": "39d094c9"
   },
   "megastructures.empire_fallback": {
     "text": "제국 #{id}",
@@ -167,21 +167,33 @@
     "text": "{orbit}에",
     "from": "82bba617"
   },
+  "megastructures.in_space": {
+    "text": "빈 우주 공간",
+    "from": "7894dde5"
+  },
+  "megastructures.group_star": {
+    "text": "항성 주위",
+    "from": "c1fd2d0d"
+  },
+  "megastructures.group_planet": {
+    "text": "행성 주위",
+    "from": "8f394c04"
+  },
+  "megastructures.around_either": {
+    "text": "항성 또는 행성 주위",
+    "from": "826f1ed5"
+  },
+  "megastructures.group_ruins": {
+    "text": "폐허",
+    "from": "9f377c66"
+  },
   "megastructures.type_choice": {
     "text": "{entry} — {stage}",
     "from": "b2519dcc"
   },
-  "megastructures.star_class.star": {
-    "text": "{letter}형 항성",
-    "from": "952f51aa"
-  },
-  "megastructures.star_class.giant_star": {
-    "text": "{letter}형 거성",
-    "from": "8d43937d"
-  },
-  "megastructures.star_class.other": {
-    "text": "{letter}형 {star}",
-    "from": "50902551"
+  "megastructures.type_group_other": {
+    "text": "기타",
+    "from": "f97e9da0"
   },
   "megastructures.standard": {
     "text": "표준",
@@ -190,10 +202,6 @@
   "megastructures.stage_number": {
     "text": "{n}단계",
     "from": "c2b33190"
-  },
-  "megastructures.tag_state": {
-    "text": "{tag}, {state}",
-    "from": "f8c33648"
   },
   "megastructures.variant.ruined": {
     "text": "폐허",

@@ -23,7 +23,7 @@ One translation per term and sense. If a term is missing here, look it up in the
 
 **구두점.**
 
-- 마침표: where the English has one, and nowhere else. `errors.*` mostly has none, so end 합니다체 there without a full stop. Never put a full stop after a line that ends in a noun: `core.sentence` → `{text}`, `edits.bodies.done_skipped` → {done}, 건너뜀: {skipped}
+- 마침표: where the English has one, and nowhere else. An `errors.*` line that is a whole sentence has one: 합니다체 with a full stop. A fragment without one (`errors.reason.*` and `errors.layout.*` in lower case) ends in a noun or -음/-임. Never put a full stop after a line that ends in a noun: `core.sentence` → `{text}`, `edits.bodies.done_skipped` → {done}, 건너뜀: {skipped}
 - 줄임표: three dots `...`, as in the game (불러오는 중...) and Windows. Not `…`.
 - 따옴표: straight `"` where the English quotes something. A button or menu name in running text takes straight `'`: '영역 맞추기...'를 누르십시오.
 - 범위: `~` without spaces: 레벨 1~2, {min} to {max} → {min}~{max}.
@@ -89,17 +89,17 @@ Ordinals keep `"type": "ordinal"` with `other` only: 이와 같은 행성 {bound
 **목록.** The app joins lists itself, the Korean way (A, B 및 C). Use 및 yourself too, never 과/와 after a placeholder.
 **관사.** `shapes.noun.*` and `errors.what.*` are bare nouns: a ring → 고리.
 **번호.** {kind} {id} → {kind} {id}; {kind} #{id} → {kind} #{id}.
-**errors.action / errors.doing.** Both are the same noun phrase (거주지 추가), so that `errors.no_game_data` → {action} 작업에는 게임 데이터가 필요합니다 and `errors.op.unsupported.*` → 저장 게임에서 지원하지 않는 작업: {op} both work.
+**errors.action / errors.doing.** Both are the same noun phrase (거주지 추가), so that `errors.no_game_data` → {action} 작업을 하려면 게임 데이터를 불러오십시오. and `errors.op.unsupported.*` → 저장 게임에서 지원하지 않는 작업: {op} both work.
 **errors.reason, errors.layout, edits.bodies.why** follow a colon: 명사 or -음/-임. "{name} can't be removed, because {reason}." → {name} 제거 불가: {reason}
-**errors.op.\* with a kind and an id.** The number is unknown, so "planet {body} has no colony" → 행성 {body}에 식민지가 없습니다; "system {system} does not exist" → 존재하지 않는 성계: {system}.
+**errors.op.\* and errors.unchanged.\*.** {body}, {system}, {fleet}, {leader}, {megastructure} and {country} already say what they are ("행성 Kel #99") or are a name, so add no noun: "There's no colony on {body}." → {body}에 식민지가 없습니다. Only where the English writes "planet #{body}" does the noun belong to the line: 행성 #{body}(은)는 존재하지 않습니다. "Can't … , because …" → …(이)므로 … 수 없습니다, and with {reason} → {body}(을)를 삭제할 수 없습니다: {reason}.
 
 **counts.\*.** Noun first, then the number with its counter, nothing else (no 총, no 들): `counts.system` → 성계 {n}개. This is the game's order (행성 3개 테라포밍). The counter is 개 for everything but the last group:
 
-- {명사} {n}개: 성계 system · 추가한 성계 added_system · 천체 body · 항성 star · 행성 planet · 위성 moon · 소행성 asteroid · 소행성대 belt · 성운 nebula · 은하 galaxy · 항로 lane · 항로 길이 lane_length · 제국 empire · 몰락한 제국 fallen_empire · 몰락한 제국 영역 fallen_empire_zone · 영역 zone · 약탈자 씨족 marauder_clan · 씨족 본거지 clan_home · 초광속 이전 국가 pre_ftl_country · 소유자 owner · 자리 seat
-- 식민지 colony · 팝 그룹 pop_group · 함대 fleet · 지상군 army · 항성 기지 starbase · 기지 station · 건물 building · 지구 district · 거대 구조물 megastructure · 링 월드 ring_world · 오비탈 링 orbital_ring · 게이트웨이 gateway · L-게이트 l_gate · 장막 터널 shroud_tunnel · 구획 section · 완공된 구획 finished_section · 뼈대 구획 frame_section · 폐허가 된 구획 ruined_section · 손상된 구획 damaged_section
+- {명사} {n}개: 성계 system · 추가한 성계 added_system · 천체 body · 항성 star · 행성 planet · 위성 moon · 소행성 asteroid · 소행성대 belt · 성운 nebula · 은하 galaxy · 항로 lane · 항로 길이 lane_length · 제국 empire · 몰락한 제국 fallen_empire · 몰락한 제국 영역 fallen_empire_zone · 영역 zone · 약탈자 씨족 marauder_clan · 씨족 본거지 clan_home · 초광속 이전 국가 pre_ftl_country · 소유자 owner · 자리 seat · 아스트랄 균열 astral_rift · 배경 물체 ambient_object
+- 식민지 colony · 팝 그룹 pop_group · 함대 fleet · 지상군 army · 항성 기지 starbase · 기지 station · 건물 building · 지구 district · 거대 구조물 megastructure · 링 월드 ring_world · 오비탈 링 orbital_ring · 게이트웨이 gateway · L-게이트 l_gate · 장막 터널 shroud_tunnel · 구획 section · 완공된 구획 finished_section · 뼈대 구획 frame_section · 폐허가 된 구획 ruined_section · 손상된 구획 damaged_section · 거주지 habitat · 아종 subspecies
 - 매장지 deposit · 차단물 blocker · 행성 특징 planet_feature · 보정치 modifier · 이상 현상 anomaly · 고고학 현장 dig_site · 단서 clue · 단계 stage · 자원 resource · 효과 effect · 유형 class, type · 항성 유형 star_class · 내부 유형 internal_class · 종류 kind · 플래그 flag
 - 모드 mod · 저장 게임 save · 폴더 folder · 검색 search · 사본 copy · 카운터 counter · 항목 entry · 구문 statement · 행 row · 헤더 키 header_key · 문제 issue · 오류 error · 경고 warning · 연결 그룹 component · 분리된 그룹 island
-- 다른 단위: {n}일 day · {n}팝 pop · {n}줄 line · {n}회 time · 도약 {n}회 jump · 웜홀 {n}쌍 wormhole_pair. Ships outside counts: 함선 {n}척.
+- 다른 단위: {n}일 day · {n}팝 pop · {n}줄 line · {n}회 time · 도약 {n}회 jump · 웜홀 {n}쌍 wormhole_pair. 함선 {n}척 ship · 지도자 {n}명 leader.
 
 ## 3. 용어
 
@@ -187,6 +187,22 @@ Ordinals keep `"type": "ordinal"` with `other` only: 이와 같은 행성 {bound
 | save (noun) / save (verb) / autosave                | 저장 게임 / 저장 / 자동 저장                                       | `FRONT_SAVE_GAMES`, `SAVE`, `AUTOSAVE_LABEL`                                                       |
 | scenario / static galaxy scenario                   | 시나리오 / 고정 은하 시나리오                                      | `FRONT_SCENARIOS`                                                                                  |
 | new game / day one                                  | 새 게임 / 첫날                                                     | `FRONT_START`; the chip "day 1" → 1일 차                                                           |
+| leader / ruler / heir / envoy                       | 지도자 / 통치자 / 후계자 / 사절                                    | `LEADER`, `ruler`, `HEIR`, `concept_envoy`                                                         |
+| leader class / rank                                 | 지도자 등급 / 등급 이름 그대로                                     | `concept_leader_class`; the one class that is 등급. A leader's "class" alone is 등급 too           |
+| leader trait: destiny, veteran, negative, positive  | 운명 특성, 베테랑 특성, 부정적 특성, 긍정적 특성                   | `paragon_leader_trait`, `SPECIES_MOD_NEGATIVE_TRAITS`; veteran class 베테랑 등급                   |
+| hire / dismiss (a leader)                           | 고용 / 해임                                                        | `HIRE_LEADER`, `DISMISS_LEADER`. Dismiss on a notice is 닫기                                       |
+| posting, post                                       | 배정                                                               | `ASSIGNMENT`; no posting 배정되지 않음                                                             |
+| paragon / Gray                                      | 파라곤 / 그레이                                                    | `CLASS_TIER_RENOWNED`, `NAME_Gray`; the DLC stays Galactic Paragons                                |
+| government / authority / civic / ethic              | 정부 / 정부 체제 / 사회 제도 / 윤리관                              | `GOVERNMENT`, `concept_authority`, `concept_civic`, `concept_ethics`                               |
+| council seat, position / reform                     | 평의회 의석 / 개혁                                                 | `COUNCIL_VIEW_UNLOCK_COUNCILOR_HEADER`, `REFORM`                                                   |
+| gestalt / Wilderness / individualist machine        | 게슈탈트 / 광야 공생군 / 개인주의 기계                             | `origin_wilderness`, `galcom_individual_machine`                                                   |
+| subspecies / base species / founder species         | 아종 / 기본 종족 / 창립 종족                                       | `INHERITS_PARENT_RIGHTS`, `FOUNDER_SPECIES`                                                        |
+| habitability / climate preference                   | 거주 적합도 / 기후 선호도                                          | `HABITABILITY`; not 거주 가능, which is habitable                                                  |
+| tomb world / pre-sapient                            | 죽은 행성 / 준지성체                                               | `pc_nuked`, `PRESAPIENT`                                                                           |
+| astral rift / psionic aura                          | 아스트랄 균열 / 사이오닉 오라                                      | `ASTRAL_RIFT`, `PSIONIC_AURA`                                                                      |
+| zone (of a colony)                                  | 지구 특성화                                                        | the save's `zones`; the same thing as district specialization                                      |
+| AI aggressiveness, naval capacity, command limit    | AI 호전성, 함대 수용력, 지휘 한계치                                | `FE_AGGRESSIVENESS`, `NAVY_SIZE_TITLE`, `COMMAND_LIMIT`                                            |
+| early / mid / late (cosmic storms), cooldown        | 초반 / 중반 / 종반, 쿨다운                                         | `FE_COSMIC_STORM_LATE_GAME_SPAWN_MAX_CAP`; not 후반                                                |
 
 ### 모드와 스크립트
 
@@ -247,6 +263,16 @@ Ordinals keep `"type": "ordinal"` with `other` only: 이와 같은 행성 {bound
 | lanes out / in (Arrange's status line)          | 항로 제거 / 추가                                  | the lanes it cuts and adds, not a direction                                                                |
 | game data / install (noun) / install (verb)     | 게임 데이터 / 설치 폴더 / 설치                    | "Locate Stellaris..." → Stellaris 위치 지정...; model 모델, look and skin 외형                             |
 | click, right-click, double-click, drag, hover   | 클릭, 우클릭, 더블클릭, 드래그, 마우스를 올리다   | the game's words; tick/untick → 체크/체크 해제                                                             |
+| My systems / saved system                       | 내 성계 / 저장한 성계                             | Save to My systems → 내 성계에 저장                                                                        |
+| landscape (of a planet)                         | 풍경                                              | the picture on its screen; look is 외형                                                                    |
+| override (game data)                            | 재정의                                            |                                                                                                            |
+| Territory (the tool) / mark / Confirm           | 영토 / 표시 / 확정                                |                                                                                                            |
+| give away, hand over (a system)                 | 넘기기 / 양도                                     | 양도 in the history                                                                                        |
+| Survey, Unsurvey, Reveal (map knowledge)        | 탐사 처리, 탐사 취소, 공개                        | an edit to the save, so not bare 탐사                                                                      |
+| restore / replaced (a backup)                   | 복원 / 교체됨                                     |                                                                                                            |
+| turned off (an edit)                            | 꺼져 있음                                         |                                                                                                            |
+| report a bug / bug report                       | 버그 신고 / 신고                                  | not 보고                                                                                                   |
+| crash (the app / the game)                      | 비정상 종료 / 충돌                                |                                                                                                            |
 
 ## 4. 번역하지 않는 것
 

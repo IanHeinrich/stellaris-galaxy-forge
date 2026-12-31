@@ -5,6 +5,12 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "other": "{n}个环境物体"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "other": "{n}处异常现象"
@@ -22,6 +28,12 @@
       "other": "{n}颗小行星"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "other": "{n}处星界裂隙"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -143,6 +155,12 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "other": "全部{n}个区划"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "other": "{n}个失落帝国"
@@ -173,6 +191,12 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "other": "{n}支舰队或空间站"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "other": "{n}个文件夹"
@@ -196,6 +220,12 @@
       "other": "{n}个星门"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "other": "{n}座居住站"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -250,6 +280,12 @@
       "other": "{n}个航道长度"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "other": "{n}名领袖"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -347,6 +383,12 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "other": "{n}个环形世界区段"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "other": "{n}个废弃区段"
@@ -370,6 +412,12 @@
       "other": "{n}个区段"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "other": "{n}艘舰船"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -413,11 +461,23 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "other": "{n}个亚种"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "other": "{n}个恒星系"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "other": "{n}个恒星系修正"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -442,6 +502,12 @@
       "other": "{n}对虫洞"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "other": "{n}个虫洞"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

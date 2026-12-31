@@ -299,7 +299,7 @@ fn clearing_a_planet_a_starbase_orbits_is_refused() {
         .expect_err("a starbase's planet");
     assert_eq!(
         refused.to_string(),
-        "Can't add a ring world there, because a starbase orbits Plessis III #484, and clearing Plessis #298 would delete it. Add the ring with the planets left in place."
+        "Can't add a ring world there, because a starbase orbits Plessis III #484, and clearing Plessis #298 would delete Plessis III #484. Add the ring world with the planets left in place."
     );
     let op = session
         .save("errors.doing.add_ring_world")

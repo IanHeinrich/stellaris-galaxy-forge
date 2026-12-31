@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "小行星 #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "小行星{name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "居住站 #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "此星系中已有太阳系及其相邻恒星系，因此事件链仍属于已有的那一组。",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "游戏文件没有给出{keys}的值，因此使用原版游戏的常用值",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file}：{ignored}，因此读取默认的用户文件夹",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "舰队{id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "领袖{id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "巨型结构{id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "舰船{id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "物种{id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "恒星基地{id}",
@@ -179,6 +199,10 @@
     "text": "舰队 #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "领袖 #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "巨型结构 #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "舰船 #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "物种 #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "恒星基地 #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "{name}先驱者",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "已撤销：{edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "超空间中",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "是",

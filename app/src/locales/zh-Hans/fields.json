@@ -115,23 +115,9 @@
     "text": "显示{classes}",
     "from": "097de9c4"
   },
-  "fields.tile_picker.group_label": {
-    "text": "{label}分组",
-    "from": "1e72d67a"
-  },
-  "fields.initializers.random_label": {
-    "text": "随机（无初始化器）",
-    "from": "47a1d032"
-  },
-  "fields.initializers.used_title": {
-    "text": {
-      "other": "此文档中有{n}个恒星系使用它"
-    },
-    "from": "f36a13df"
-  },
-  "fields.initializers.bodies_badge": {
-    "text": "{n}颗",
-    "from": "233c86dc"
+  "fields.initializers.on_map": {
+    "text": "此地图上{count}个",
+    "from": "3e0525ba"
   },
   "fields.initializers.needs_game_data": {
     "text": "载入游戏数据后，才能从安装目录及其模组定义的初始化器中选择。",
@@ -139,11 +125,11 @@
   },
   "fields.initializers.default": {
     "text": "默认",
-    "from": "37a8eec1"
+    "from": "21b111cb"
   },
   "fields.initializers.current": {
     "text": "当前",
-    "from": "97b05602"
+    "from": "e0d1b682"
   },
   "fields.initializers.unpin_named": {
     "text": "取消固定{name}",
@@ -161,25 +147,9 @@
     "text": "固定（Ctrl+D）",
     "from": "533119c0"
   },
-  "fields.initializers.spawn_weight": {
-    "text": "帝国出生 — 写入{code}",
-    "from": "d6ac6906"
-  },
-  "fields.initializers.spawn_weight_label": {
-    "text": "出生权重",
-    "from": "f3d222bc"
-  },
-  "fields.initializers.random": {
-    "text": "随机",
-    "from": "67bc4844"
-  },
-  "fields.initializers.no_initializer": {
-    "text": "无初始化器",
-    "from": "f5ebb338"
-  },
-  "fields.initializers.random_note": {
-    "text": "星系构建时，由游戏决定该恒星系包含什么。",
-    "from": "0577738d"
+  "fields.initializers.example": {
+    "text": "这是示例。游戏创建星系时会自行随机生成。",
+    "from": "2c9e3f9e"
   },
   "fields.initializers.resources": {
     "text": "资源",
@@ -205,73 +175,31 @@
     "text": "相邻恒星系",
     "from": "24be7e7c"
   },
-  "fields.initializers.source": {
-    "text": "来源",
-    "from": "0e570ca6"
-  },
   "fields.initializers.in_use": {
-    "text": "使用中",
-    "from": "750af77a"
+    "text": "此地图上",
+    "from": "0ee95496"
   },
-  "fields.initializers.unused": {
-    "text": "此文档中没有恒星系使用它",
-    "from": "0ff9ad36"
+  "fields.initializers.change": {
+    "text": "更改{name}",
+    "from": "0363a167"
   },
-  "fields.initializers.used": {
+  "fields.initializers.change_many": {
     "text": {
-      "other": "此文档中有{n}个恒星系使用它"
+      "other": "更改{n}个恒星系"
     },
-    "from": "f36a13df"
-  },
-  "fields.initializers.new_system_at": {
-    "text": "{at}处的新恒星系",
-    "from": "5c42ef8c"
-  },
-  "fields.initializers.assign_to": {
-    "text": "分配给{name}",
-    "from": "f1c3dcb6"
-  },
-  "fields.initializers.assign_to_many": {
-    "text": {
-      "other": "分配给{n}个恒星系"
-    },
-    "from": "01b77c6e"
-  },
-  "fields.initializers.dialog_label": {
-    "text": "选择初始化器",
-    "from": "6a275dbd"
+    "from": "50212f78"
   },
   "fields.initializers.search": {
-    "text": "搜索初始化器",
-    "from": "01bd72c1"
+    "text": "搜索名称、行星、脚本名或文件",
+    "from": "d0c22f98"
   },
   "fields.initializers.help_topic": {
-    "text": "初始化器",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.groups": {
-    "text": "初始化器分组",
-    "from": "c0778c6f"
-  },
-  "fields.initializers.list": {
-    "text": "初始化器",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.reading": {
-    "text": "正在读取初始化器……",
-    "from": "9dec831c"
-  },
-  "fields.initializers.hints_create": {
-    "text": "上/下方向键移动 · Enter创建 · Shift+Enter创建并保持打开 · Ctrl+D固定 · Esc关闭",
-    "from": "e66b39c8"
-  },
-  "fields.initializers.hints_assign": {
-    "text": "上/下方向键移动 · Enter分配 · Shift+Enter分配并保持打开 · Ctrl+D固定 · Esc关闭",
-    "from": "1f45676f"
+    "text": "可以搜索的内容",
+    "from": "ddeec2fa"
   },
   "fields.initializers.default_title": {
-    "text": "未特别指定时，新恒星系所用的初始化器",
-    "from": "ea000bbd"
+    "text": "在空白处右键点击时，将它列在最前",
+    "from": "e30f34d8"
   },
   "fields.initializers.clear_default": {
     "text": "清除默认",
@@ -289,17 +217,13 @@
     "text": "☆ 固定",
     "from": "dab38bf9"
   },
-  "fields.initializers.create": {
-    "text": "创建",
-    "from": "4759498a"
-  },
-  "fields.initializers.assign": {
-    "text": "分配",
-    "from": "8ece895c"
+  "fields.initializers.use": {
+    "text": "使用此恒星系",
+    "from": "ee180bf3"
   },
   "fields.special_picker.in_galaxy": {
-    "text": "已在此星系中",
-    "from": "99ae4ad2"
+    "text": "在此星系中",
+    "from": "e7adff01"
   },
   "fields.special_picker.extras": {
     "text": "添加其异常现象、考古遗址和巨型结构",
@@ -312,22 +236,6 @@
   "fields.special_picker.needs_dlc": {
     "text": "需要{dlc}，此存档没有",
     "from": "95f6076c"
-  },
-  "fields.special_picker.unpin_named": {
-    "text": "取消固定{name}",
-    "from": "55a598ec"
-  },
-  "fields.special_picker.pin_named": {
-    "text": "固定{name}",
-    "from": "f71c261d"
-  },
-  "fields.special_picker.unpin_titled": {
-    "text": "取消固定（Ctrl+D）",
-    "from": "1971cef9"
-  },
-  "fields.special_picker.pin_titled": {
-    "text": "固定（Ctrl+D）",
-    "from": "533119c0"
   },
   "fields.special_picker.refused": {
     "text": "{name}：{reason}",
@@ -345,26 +253,6 @@
     "text": "恒星系",
     "from": "d9148b16"
   },
-  "fields.special_picker.dialog_label": {
-    "text": "添加特殊恒星系",
-    "from": "561369d2"
-  },
-  "fields.special_picker.search": {
-    "text": "搜索特殊恒星系",
-    "from": "796233b8"
-  },
-  "fields.special_picker.groups": {
-    "text": "特殊恒星系分组",
-    "from": "615ba0b6"
-  },
-  "fields.special_picker.list": {
-    "text": "特殊恒星系",
-    "from": "e50d755a"
-  },
-  "fields.special_picker.reading": {
-    "text": "正在读取特殊恒星系……",
-    "from": "eb8086a9"
-  },
   "fields.special_picker.new_systems_around": {
     "text": {
       "other": "在{spot}周围新增{n}个恒星系"
@@ -375,18 +263,6 @@
     "text": "{spot}处的新恒星系",
     "from": "8b598b13"
   },
-  "fields.special_picker.hints": {
-    "text": "上/下方向键移动 · Enter放置 · Ctrl+D固定 · Esc关闭",
-    "from": "fc883d83"
-  },
-  "fields.special_picker.unpin_button": {
-    "text": "★ 取消固定",
-    "from": "47a05121"
-  },
-  "fields.special_picker.pin_button": {
-    "text": "☆ 固定",
-    "from": "dab38bf9"
-  },
   "fields.special_picker.shuffle": {
     "text": "重新排布",
     "from": "317cb3a7"
@@ -394,6 +270,168 @@
   "fields.special_picker.place": {
     "text": "放置",
     "from": "e9463dcc"
+  },
+  "fields.add_system.title": {
+    "text": "添加恒星系",
+    "from": "a8f79de9"
+  },
+  "fields.add_system.search": {
+    "text": "搜索恒星、名称、行星或包含的内容",
+    "from": "10401b30"
+  },
+  "fields.add_system.groups": {
+    "text": "恒星系分组",
+    "from": "812d4a89"
+  },
+  "fields.add_system.list": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "fields.add_system.nothing_found": {
+    "text": "未找到任何内容。",
+    "from": "eb1fa112"
+  },
+  "fields.add_system.reading": {
+    "text": "正在读取恒星系……",
+    "from": "c481c9b8"
+  },
+  "fields.add_system.unique": {
+    "text": "独特",
+    "from": "3a727530"
+  },
+  "fields.add_system.picture": {
+    "text": "{name}的外观",
+    "from": "bf7eac3f"
+  },
+  "fields.add_system.map_picture": {
+    "text": "在星系地图上的位置",
+    "from": "56d55392"
+  },
+  "fields.add_system.random_planets": {
+    "text": "随机行星",
+    "from": "d208cf76"
+  },
+  "fields.add_system.no_planets": {
+    "text": "没有行星",
+    "from": "4852e93c"
+  },
+  "fields.add_system.planets_between": {
+    "text": {
+      "other": "{min}到{n}颗行星"
+    },
+    "from": "7178e0da"
+  },
+  "fields.add_system.planets_rolled": {
+    "text": "{count}，可能范围为{min}到{max}",
+    "from": "6e513c5e"
+  },
+  "fields.add_system.in_this_galaxy": {
+    "text": "在此星系中",
+    "from": "e7adff01"
+  },
+  "fields.saved_system.save_title": {
+    "text": "保存到我的恒星系",
+    "from": "d35a9871"
+  },
+  "fields.saved_system.reading": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "fields.saved_system.name": {
+    "text": "名称",
+    "from": "dcd1d522"
+  },
+  "fields.saved_system.planets_and_moons": {
+    "text": "{planets}，{moons}",
+    "from": "f48e11ea"
+  },
+  "fields.saved_system.stays_behind": {
+    "text": "不会保存",
+    "from": "75a19c70"
+  },
+  "fields.saved_system.taken": {
+    "text": "你已有名为{name}的恒星系，保存于{day}。",
+    "from": "d111e074"
+  },
+  "fields.saved_system.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "fields.saved_system.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "fields.saved_system.keep_both": {
+    "text": "两者都保留",
+    "from": "93672212"
+  },
+  "fields.saved_system.replace": {
+    "text": "替换",
+    "from": "95e15439"
+  },
+  "fields.saved_system.none": {
+    "text": "还没有已保存的恒星系。在地图上右键点击恒星系并选择“保存到我的恒星系…”，或从文件导入。",
+    "from": "d4a7b3d0"
+  },
+  "fields.saved_system.saved": {
+    "text": "保存时间",
+    "from": "b5c120b3"
+  },
+  "fields.saved_system.needs": {
+    "text": "需要",
+    "from": "5f9bbdd1"
+  },
+  "fields.saved_system.missing_mod": {
+    "text": "缺少模组",
+    "from": "3218605d"
+  },
+  "fields.saved_system.rename": {
+    "text": "重命名",
+    "from": "3064d79a"
+  },
+  "fields.saved_system.rename_title": {
+    "text": "重命名{name}",
+    "from": "e84e258e"
+  },
+  "fields.saved_system.export": {
+    "text": "导出…",
+    "from": "4a4c59c5"
+  },
+  "fields.saved_system.delete": {
+    "text": "删除",
+    "from": "e2d0a549"
+  },
+  "fields.saved_system.import": {
+    "text": "导入…",
+    "from": "ea94509e"
+  },
+  "fields.saved_system.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "fields.add_system.symmetry_adds": {
+    "text": {
+      "other": "对称共放置{n}个恒星系，每个各自随机生成。"
+    },
+    "from": "b64aab81"
+  },
+  "fields.add_system.symmetry_left_out": {
+    "text": {
+      "other": "省略{n}个副本，因为没有空间。"
+    },
+    "from": "7f553e32"
+  },
+  "fields.add_system.symmetry_saved": {
+    "text": "对称不会复制已保存的恒星系。",
+    "from": "a6b4454b"
+  },
+  "fields.add_system.symmetry_special": {
+    "text": "对称不会复制特殊恒星系。",
+    "from": "964c5a73"
+  },
+  "fields.add_system.symmetry_cluster": {
+    "text": "对称不会复制星团。",
+    "from": "703681df"
   },
   "fields.star_picker.more": {
     "text": "更多恒星…（{count}）",
@@ -403,21 +441,25 @@
     "text": "从所有恒星中选择，包括双星、三合星和模组添加的恒星。",
     "from": "b8d83d79"
   },
-  "fields.star_picker.title_add": {
-    "text": "选择新恒星系的恒星",
-    "from": "0c055586"
-  },
-  "fields.star_picker.place": {
-    "text": "放置",
-    "from": "e9463dcc"
-  },
   "fields.star_picker.title_one": {
     "text": "选择恒星",
     "from": "d4176867"
   },
+  "fields.star_picker.title_class": {
+    "text": "选择恒星类别",
+    "from": "7767d000"
+  },
+  "fields.star_picker.title_set": {
+    "text": "选择一组恒星",
+    "from": "1c7d9859"
+  },
   "fields.star_picker.title_mix": {
     "text": "选择混合的恒星",
     "from": "94d44ac4"
+  },
+  "fields.star_picker.reading": {
+    "text": "正在读取恒星类别……",
+    "from": "3f6dfb1f"
   },
   "fields.star_picker.search": {
     "text": "搜索恒星",
@@ -453,6 +495,26 @@
     "text": "使用此恒星",
     "from": "3af5b5c7"
   },
+  "fields.star_picker.use_class": {
+    "text": "使用此类别",
+    "from": "b57bb187"
+  },
+  "fields.star_picker.use_set": {
+    "text": "使用此组合",
+    "from": "04c35668"
+  },
+  "fields.star_picker.for": {
+    "text": "用于{name}",
+    "from": "8d8ddbc6"
+  },
+  "fields.star_picker.back": {
+    "text": "返回",
+    "from": "76900f1b"
+  },
+  "fields.star_picker.systems": {
+    "text": "有此恒星的恒星系",
+    "from": "e336fb83"
+  },
   "fields.star_builder.reading": {
     "text": "正在读取排布……",
     "from": "a4c9d044"
@@ -461,9 +523,9 @@
     "text": "构建多恒星系统",
     "from": "daeb6dd9"
   },
-  "fields.star_builder.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
+  "fields.star_builder.how_many": {
+    "text": "恒星数量",
+    "from": "a3e61ebb"
   },
   "fields.star_builder.place": {
     "text": "放置",
@@ -485,13 +547,25 @@
     "text": "恒星{n}",
     "from": "19442dfc"
   },
-  "fields.star_builder.unused_slot": {
-    "text": "这种排布没有第三颗恒星",
-    "from": "91c79c83"
+  "fields.star_builder.game_sets": {
+    "text": "或使用游戏中的组合",
+    "from": "c9a3355a"
+  },
+  "fields.star_builder.more_sets": {
+    "text": "更多组合…（{count}）",
+    "from": "160bae15"
   },
   "fields.star_builder.map_icon": {
     "text": "在星系地图上显示为",
     "from": "7d998450"
+  },
+  "fields.star_builder.own_stars": {
+    "text": "与自身恒星一致",
+    "from": "60e9252b"
+  },
+  "fields.star_builder.closest": {
+    "text": "最接近：{name}",
+    "from": "2e0c8830"
   },
   "fields.star_builder.no_planets": {
     "text": "无行星",
@@ -500,10 +574,6 @@
   "fields.star_builder.join": {
     "text": "连接到附近恒星系",
     "from": "f416b164"
-  },
-  "fields.star_builder.planets_note": {
-    "text": "行星会根据你选择的恒星生成。",
-    "from": "bbd3747d"
   },
   "fields.spawn.flag": {
     "text": "标记：{flag}",

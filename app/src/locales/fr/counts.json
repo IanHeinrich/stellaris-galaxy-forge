@@ -7,6 +7,14 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "one": "{n} objet d'ambiance",
+      "many": "{n} d'objets d'ambiance",
+      "other": "{n} objets d'ambiance"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "one": "{n} anomalie",
@@ -30,6 +38,14 @@
       "other": "{n} astéroïdes"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "one": "{n} déchirure astrale",
+      "many": "{n} de déchirures astrales",
+      "other": "{n} déchirures astrales"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -191,6 +207,14 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "one": "{n} district (le seul)",
+      "many": "les {n} de districts",
+      "other": "les {n} districts"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "one": "{n} empire déchu",
@@ -231,6 +255,14 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "one": "{n} flotte ou station",
+      "many": "{n} de flottes et stations",
+      "other": "{n} flottes et stations"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "one": "{n} dossier",
@@ -262,6 +294,14 @@
       "other": "{n} portails"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "one": "{n} habitat",
+      "many": "{n} d'habitats",
+      "other": "{n} habitats"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -334,6 +374,14 @@
       "other": "{n} longueurs d'hyperligne"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "one": "{n} personnalité",
+      "many": "{n} de personnalités",
+      "other": "{n} personnalités"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -463,6 +511,14 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "one": "{n} section d'anneau-monde",
+      "many": "{n} de sections d'anneau-monde",
+      "other": "{n} sections d'anneau-monde"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "one": "{n} section en ruine",
@@ -494,6 +550,14 @@
       "other": "{n} sections"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "one": "{n} vaisseau",
+      "many": "{n} de vaisseaux",
+      "other": "{n} vaisseaux"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -551,6 +615,14 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "one": "{n} sous-espèce",
+      "many": "{n} de sous-espèces",
+      "other": "{n} sous-espèces"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "one": "{n} système",
@@ -558,6 +630,14 @@
       "other": "{n} systèmes"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "one": "{n} modificateur de système",
+      "many": "{n} de modificateurs de système",
+      "other": "{n} modificateurs de système"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -590,6 +670,14 @@
       "other": "{n} couples de trous de ver"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "one": "{n} trou de ver",
+      "many": "{n} de trous de ver",
+      "other": "{n} trous de ver"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

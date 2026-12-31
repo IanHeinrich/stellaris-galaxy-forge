@@ -15,9 +15,21 @@
     "text": "Zu dieser Suche gibt es keine Treffer.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "{count} weitere – Suche eingrenzen.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter fügt den markierten Eintrag hinzu.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "Fertig",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "Auf der Karte platzieren",
+    "from": "8a12958c"
   },
   "browser.empires.holds_none": {
     "text": "{name} hält keine Systeme",

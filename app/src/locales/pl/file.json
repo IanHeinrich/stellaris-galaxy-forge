@@ -255,6 +255,18 @@
     "text": "Uruchamianie…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "Nie udało się otworzyć: {name}.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Możesz przywrócić kopię zapasową tego pliku albo otworzyć ją jako kopię.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Pokaż kopie zapasowe",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Wskaż Stellaris",
     "from": "7095fd0a"
@@ -416,8 +428,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "Promień określa tylko rozmiar obszaru, dopóki dodane układy nie nadadzą mu zasięgu. Promień jądra jest zapisywany w pliku i rysowany jako okrąg: gwiazdy trzymaj poza nim.",
-    "from": "85405e7c"
+    "text": "Promień jądra jest rysowany na mapie jako okrąg. Gwiazdy trzymaj poza nim.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "Otwórz: {name}",
@@ -431,21 +443,13 @@
     "text": "Przenosi galaktykę zapisu do nowego scenariusza statycznej galaktyki. Zapis pozostaje nietknięty.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Otwórz jako",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Otwórz jako scenariusz",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Anuluj",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Kontynuuj",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Edytuj jako zapis",
@@ -459,21 +463,33 @@
     "text": "Edytuj jako scenariusz",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Otwórz scenariusz",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Otwórz jako",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "Otwórz: {name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "Otworzyć dla moda Paint a Galaxy: {name}?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Anuluj",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Tego scenariusza nie napisano dla moda. Bez moda własna galaktyka psuje się w grze: złe światy macierzyste, brak rozbójników, brak upadłych imperiów.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Kontynuuj",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Otwórz dla moda",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Otwórz bez zmian",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "Otworzyć bez moda: {name}?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -490,6 +506,10 @@
   "file.open_footer.browse": {
     "text": "Przeglądaj…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Szczegóły",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Przenosi galaktykę do nowego scenariusza ({key})",
@@ -851,6 +871,100 @@
   "file.details.nothing_selected": {
     "text": "Nic nie zaznaczono.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Kopie zapasowe · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Nie ma jeszcze kopii zapasowych. Powstanie, gdy zapiszesz ten plik.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Zastąpiono: {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Oryginał",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "Najstarsza",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Starsze kopie zapasowe tego pliku zostały usunięte",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "Nigdy nie usuwaj",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "Gdy kopii jest więcej niż {cap}, zapisywanie usuwa część z nich. Zaznacz „Nigdy nie usuwaj”, aby jakąś ochronić.",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Poczekaj, aż Galaxy Forge skończy zapisywać lub przywracać",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "Nie można odczytać",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "Sprzed zmian: {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} zmiana",
+      "few": "{n} zmiany",
+      "many": "{n} zmian",
+      "other": "{n} zmiany"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "i jeszcze {n}, której nie zapisano na liście",
+      "few": "i jeszcze {n}, których nie zapisano na liście",
+      "many": "i jeszcze {n}, których nie zapisano na liście",
+      "other": "i jeszcze {n}, których nie zapisano na liście"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "Sprzed przywrócenia innej wersji (zastąpiono ją: {when}).",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Zastąpiono zapisem z pliku {file}.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Zastąpiono nowym scenariuszem.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Zapis zastąpił zmianę dokonaną poza Galaxy Forge.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Brak listy zmian",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Przywróć…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Otwórz kopię",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Otwórz",

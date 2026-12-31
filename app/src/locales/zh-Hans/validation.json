@@ -37,19 +37,303 @@
   },
   "validation.coordinate_transform": {
     "text": "场景含有coordinate_transform，显示的位置未经变换",
-    "from": "e1dba90d"
+    "from": "56dcca0c"
+  },
+  "validation.damaged.agreement": {
+    "text": "附属国协议 #{id}",
+    "from": "6caf0b23"
+  },
+  "validation.damaged.ambient_object": {
+    "text": "太空物体 #{id}",
+    "from": "1b96f7c6"
+  },
+  "validation.damaged.army": {
+    "text": "陆军 #{id}",
+    "from": "d599e631"
+  },
+  "validation.damaged.asset": {
+    "text": "线人 #{id}",
+    "from": "908da117"
+  },
+  "validation.damaged.building": {
+    "text": "建筑 #{id}",
+    "from": "e4fb4753"
+  },
+  "validation.damaged.bypass": {
+    "text": "虫洞或星门 #{id}",
+    "from": "68985438"
+  },
+  "validation.damaged.colony": {
+    "text": "殖民地 #{id}",
+    "from": "c13f131c"
+  },
+  "validation.damaged.council_position": {
+    "text": "内阁席位 #{id}",
+    "from": "2027348e"
+  },
+  "validation.damaged.debris": {
+    "text": "残骸 #{id}",
+    "from": "99a4b05e"
+  },
+  "validation.damaged.deposit": {
+    "text": "资源贮藏 #{id}",
+    "from": "6439c5b2"
+  },
+  "validation.damaged.design": {
+    "text": "舰船设计 #{id}",
+    "from": "307dab5c"
+  },
+  "validation.damaged.district": {
+    "text": "区划 #{id}",
+    "from": "313a948b"
+  },
+  "validation.damaged.empire": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "validation.damaged.exhibit": {
+    "text": "展品 #{id}",
+    "from": "edfa331f"
+  },
+  "validation.damaged.federation": {
+    "text": "联邦 #{id}",
+    "from": "ed5c630e"
+  },
+  "validation.damaged.first_contact": {
+    "text": "第一次接触 #{id}",
+    "from": "bfb98a73"
+  },
+  "validation.damaged.fleet": {
+    "text": "舰队 #{id}",
+    "from": "407d8d15"
+  },
+  "validation.damaged.fleet_template": {
+    "text": "舰队模板 #{id}",
+    "from": "cce31c72"
+  },
+  "validation.damaged.focus": {
+    "text": "帝国焦点 #{id}",
+    "from": "34c98215"
+  },
+  "validation.damaged.ideology": {
+    "text": "意识形态 #{id}",
+    "from": "a3d8df2c"
+  },
+  "validation.damaged.leader": {
+    "text": "领袖 #{id}",
+    "from": "5a9749f1"
+  },
+  "validation.damaged.megastructure": {
+    "text": "巨型结构 #{id}",
+    "from": "e6f2f945"
+  },
+  "validation.damaged.missile": {
+    "text": "导弹 #{id}",
+    "from": "d544b777"
+  },
+  "validation.damaged.mission": {
+    "text": "任务 #{id}",
+    "from": "d454c9e1"
+  },
+  "validation.damaged.nebula": {
+    "text": "存档中的星云{n}",
+    "from": "e8ccc6f4"
+  },
+  "validation.damaged.nebula_at": {
+    "text": "位于{x}, {y}的星云",
+    "from": "e8676047"
+  },
+  "validation.damaged.operation": {
+    "text": "谍报行动 #{id}",
+    "from": "5ea1447e"
+  },
+  "validation.damaged.orbital_line": {
+    "text": "轨道线 #{id}",
+    "from": "4b11e5e8"
+  },
+  "validation.damaged.patron_relation": {
+    "text": "虚境超主关系 #{id}",
+    "from": "1d8ed232"
+  },
+  "validation.damaged.planet": {
+    "text": "行星 #{id}",
+    "from": "44642c38"
+  },
+  "validation.damaged.pop": {
+    "text": "人口 #{id}",
+    "from": "ef6a55f9"
+  },
+  "validation.damaged.pop_faction": {
+    "text": "派系 #{id}",
+    "from": "f7713084"
+  },
+  "validation.damaged.pop_group": {
+    "text": "人口组 #{id}",
+    "from": "92ff67f1"
+  },
+  "validation.damaged.pop_job": {
+    "text": "岗位 #{id}",
+    "from": "b015fbe8"
+  },
+  "validation.damaged.psionic_aura": {
+    "text": "灵能光环 #{id}",
+    "from": "240d9b9c"
+  },
+  "validation.damaged.queue": {
+    "text": "建造队列 #{id}",
+    "from": "2854b1bb"
+  },
+  "validation.damaged.queue_item": {
+    "text": "建造队列项目 #{id}",
+    "from": "324aecf0"
+  },
+  "validation.damaged.resolution": {
+    "text": "议案 #{id}",
+    "from": "e4e20dc6"
+  },
+  "validation.damaged.rift": {
+    "text": "星界裂隙 #{id}",
+    "from": "127d0cda"
+  },
+  "validation.damaged.section.council_positions": {
+    "text": "内阁席位列表",
+    "from": "65d08c81"
+  },
+  "validation.damaged.section.flags": {
+    "text": "全局标记列表",
+    "from": "5a1c52f8"
+  },
+  "validation.damaged.section.galaxy": {
+    "text": "星系设置",
+    "from": "9bac0c5e"
+  },
+  "validation.damaged.section.galaxy_radius": {
+    "text": "星系的大小",
+    "from": "73fcb684"
+  },
+  "validation.damaged.section.other": {
+    "text": "存档的{section}部分",
+    "from": "4e33c89a"
+  },
+  "validation.damaged.section.planets": {
+    "text": "行星列表",
+    "from": "71133d8e"
+  },
+  "validation.damaged.section.player": {
+    "text": "玩家列表",
+    "from": "37dccc2f"
+  },
+  "validation.damaged.section.queues": {
+    "text": "建造队列列表",
+    "from": "98c1dee7"
+  },
+  "validation.damaged.section.sectors": {
+    "text": "星域列表",
+    "from": "2c1da94a"
+  },
+  "validation.damaged.section.starbases": {
+    "text": "恒星基地列表",
+    "from": "531f4afb"
+  },
+  "validation.damaged.sector": {
+    "text": "星域 #{id}",
+    "from": "8f121704"
+  },
+  "validation.damaged.ship": {
+    "text": "舰船 #{id}",
+    "from": "d3e5a6db"
+  },
+  "validation.damaged.site": {
+    "text": "考古遗址 #{id}",
+    "from": "35025267"
+  },
+  "validation.damaged.situation": {
+    "text": "局势 #{id}",
+    "from": "af398e5a"
+  },
+  "validation.damaged.species": {
+    "text": "物种 #{id}",
+    "from": "8afba444"
+  },
+  "validation.damaged.spy_network": {
+    "text": "间谍网 #{id}",
+    "from": "2bbde4a4"
+  },
+  "validation.damaged.star": {
+    "text": "恒星 #{id}",
+    "from": "43a45cb1"
+  },
+  "validation.damaged.starbase": {
+    "text": "恒星基地 #{id}",
+    "from": "728ee6b8"
+  },
+  "validation.damaged.storm": {
+    "text": "宇宙风暴 #{id}",
+    "from": "990e0c0a"
+  },
+  "validation.damaged.storm_field": {
+    "text": "风暴影响 #{id}",
+    "from": "832a723c"
+  },
+  "validation.damaged.strike_craft": {
+    "text": "舰载机 #{id}",
+    "from": "cd0f6c7a"
+  },
+  "validation.damaged.system": {
+    "text": "恒星系 #{id}",
+    "from": "415d02a6"
+  },
+  "validation.damaged.trade_route": {
+    "text": "贸易路线 #{id}",
+    "from": "be43e4db"
+  },
+  "validation.damaged.truce": {
+    "text": "停战 #{id}",
+    "from": "7bfaea2c"
+  },
+  "validation.damaged.war": {
+    "text": "战争 #{id}",
+    "from": "5d04ca95"
+  },
+  "validation.damaged.waystation_network": {
+    "text": "驿站网络 #{id}",
+    "from": "0267e55c"
+  },
+  "validation.damaged.wormhole": {
+    "text": "虫洞 #{id}",
+    "from": "40a83cfa"
+  },
+  "validation.damaged.zone": {
+    "text": "区划特化 #{id}",
+    "from": "768afa9f"
+  },
+  "validation.damaged.zone_slot": {
+    "text": "区划特化槽位 #{id}",
+    "from": "0e88da83"
   },
   "validation.disconnected": {
     "text": {
       "other": "星系有{n}个连通区域，载入时为{baseline}个；新分离出的有：{systems}"
     },
-    "from": "13bbded4"
+    "from": "1964f2f1"
   },
   "validation.duplicate_system_effect": {
     "text": {
       "other": "{system}有{n}个效果块。游戏只运行最后一个，请把需要的内容移到其中。"
     },
     "from": "369ff15b"
+  },
+  "validation.entry_skipped.part": {
+    "text": "{entry}部分损坏",
+    "from": "01e59169"
+  },
+  "validation.entry_skipped.position": {
+    "text": "{entry}的位置数据已损坏",
+    "from": "d48d9efe"
+  },
+  "validation.entry_skipped.whole": {
+    "text": "{entry}已损坏",
+    "from": "388d29be"
   },
   "validation.export_dropped": {
     "text": {
@@ -115,23 +399,23 @@
   },
   "validation.home_initializer": {
     "text": "恒星系{system}是使用{initializer}的帝国出生位，而没有使用通用的母星系初始化器",
-    "from": "4f1035a1"
+    "from": "0283af71"
   },
   "validation.home_replaced_generic": {
     "text": "恒星系{system}是使用{initializer}的帝国出生位，导出时被改为通用的起始恒星系",
-    "from": "8cdf0288"
+    "from": "e01de4f5"
   },
   "validation.home_replaced_plain": {
     "text": "恒星系{system}是使用{initializer}的帝国出生位，导出时被改为普通恒星系",
-    "from": "3c4a0c2f"
+    "from": "5fe2419d"
   },
   "validation.isolated": {
     "text": "恒星系{system}没有超空间航道",
-    "from": "7b35473d"
+    "from": "81039aa6"
   },
   "validation.isolated_l_gate": {
     "text": "恒星系{system}没有超空间航道，只有在L-星门开启后才能通过其L-星门到达",
-    "from": "616b6791"
+    "from": "f5c83611"
   },
   "validation.l_cluster_system": {
     "text": "{system}位于游戏放置L-星团的位置。",
@@ -139,19 +423,19 @@
   },
   "validation.lane_asymmetric": {
     "text": "恒星系{system}列出了通往{to}的航道，但{to}没有列出{system}",
-    "from": "27bf8309"
+    "from": "3d428f4e"
   },
   "validation.lane_duplicate": {
     "text": "恒星系{system}多次列出通往{to}的航道",
-    "from": "6361b2ce"
+    "from": "671c811f"
   },
   "validation.lane_endpoint_missing": {
     "text": "恒星系{system}有一条通往{to}的航道，但{to}不存在",
-    "from": "b3eaa0c4"
+    "from": "76ba69b7"
   },
   "validation.lane_self": {
     "text": "恒星系{system}有一条通往自身的航道",
-    "from": "ce79cd33"
+    "from": "72eaa24c"
   },
   "validation.marauder_base_orphan": {
     "text": "{base}是氏族{clan}的哨站，但旁边没有氏族母星系。那里不会生成任何内容。",
@@ -179,17 +463,21 @@
     "text": "{home}是掠夺者氏族{clan}的母星系，旁边只有一个哨站。一个氏族由母星系和两个与之相连的哨站组成。",
     "from": "cf7b4e2f"
   },
+  "validation.megastructure_away_from_planet": {
+    "text": "{megastructure}位于{system}，但它所依附的{body}在{home}。",
+    "from": "6cc53184"
+  },
   "validation.nebula_outside": {
-    "text": "恒星系{system}（{name}）列在星云{nebula}中，但距其中心{distance}，超出半径{radius}",
-    "from": "c2522fbb"
+    "text": "恒星系{system}（{name}）列在{nebula}中，但距其中心{distance}，超出半径{radius}",
+    "from": "4ce67abd"
   },
   "validation.nebula_unlisted": {
-    "text": "恒星系{system}（{name}）距星云{nebula}的中心{distance}（半径{radius}），但没有星云列出它",
-    "from": "60f05666"
+    "text": "恒星系{system}（{name}）距{nebula}的中心{distance}（半径{radius}），但没有星云列出它",
+    "from": "30cd1e7a"
   },
   "validation.out_of_bounds": {
     "text": "恒星系{system}距中心{distance}，超出恒星系可放置的范围{limit}（星系半径为{radius}）",
-    "from": "b0a6cdbf"
+    "from": "356bfa19"
   },
   "validation.player_seat_duplicate": {
     "text": {
@@ -197,9 +485,73 @@
     },
     "from": "9bfe3f28"
   },
+  "validation.nebula_unread": {
+    "text": "{nebula}使用了{text}，它在此文件中没有值；地图将其读作0",
+    "from": "f2b81c5b"
+  },
+  "validation.position_unread": {
+    "text": "{system}的位置为{text}，它在此文件中没有值；地图将其显示在0处",
+    "from": "e3d34ba6"
+  },
   "validation.position_range": {
     "text": "恒星系{system}的位置原为范围值，移动时会固定下来",
-    "from": "ca6c41ef"
+    "from": "45148704"
+  },
+  "validation.references.colony_other": {
+    "text": "{colony}位于{planet}，但后者指明的是{other}。",
+    "from": "e04b2d27"
+  },
+  "validation.references.colony_unnamed": {
+    "text": "{colony}位于{planet}，但后者没有指明任何殖民地。在游戏中，{colony}的稳定度会崩溃，并停止运作。",
+    "from": "0f1873ef"
+  },
+  "validation.references.counter": {
+    "text": "last_created_system为{counter}，小于最大的恒星系ID {highest}。",
+    "from": "507a6f23"
+  },
+  "validation.references.disagree": {
+    "text": "{holder}：{key}引用了{target}，而后者的{back}引用的是{other}。",
+    "from": "14523114"
+  },
+  "validation.references.disagree_none": {
+    "text": "{holder}：{key}引用了{target}，而后者没有{back}。",
+    "from": "4c53442a"
+  },
+  "validation.references.duplicate_id": {
+    "text": "{table}中有多个条目使用ID {id}。",
+    "from": "a7f008df"
+  },
+  "validation.references.fleet_ships_gone": {
+    "text": "{fleet}已没有舰船。它引用了{ships}，但存档中没有这些舰船。",
+    "from": "c8c4e70e"
+  },
+  "validation.references.listed_twice": {
+    "text": "{target}同时被{holders}列在{list}中。",
+    "from": "00d577cd"
+  },
+  "validation.references.missing": {
+    "text": "{holder}：{key}引用了{target}，但存档中没有它。",
+    "from": "de67ab9a"
+  },
+  "validation.references.orphan": {
+    "text": "没有{table}条目在{list}中列出{target}。",
+    "from": "84daf2f5"
+  },
+  "validation.references.shared_slot": {
+    "text": "{table}中的有效ID {ids}共用同一个槽位。",
+    "from": "cfc3a42e"
+  },
+  "validation.references.system_gap": {
+    "text": "galactic_object中没有ID {id}的条目，但其ID最大到{last}。",
+    "from": "0f7a1ca4"
+  },
+  "validation.references.system_gap_range": {
+    "text": "galactic_object中没有ID {id}到{to}的条目，但其ID最大到{last}。",
+    "from": "59e8fa86"
+  },
+  "validation.references.unlisted": {
+    "text": "{holder}：{key}引用了{target}，但后者的{list}中没有列出它。",
+    "from": "e67e38c7"
   },
   "validation.rolled_near_seat": {
     "text": {

@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "astéroïde #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "astéroïde {name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "habitat #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "Sol et ses voisins sont déjà dans cette galaxie, leur chaîne d'événements reste donc avec eux.",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "Les fichiers du jeu ne donnent aucune valeur pour {keys} : la valeur habituelle du jeu de base est utilisée",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file} : {ignored}, le dossier utilisateur par défaut est donc lu",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "flotte {id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "personnalité {id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "mégastructure {id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "vaisseau {id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "espèce {id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "base stellaire {id}",
@@ -179,6 +199,10 @@
     "text": "flotte #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "personnalité #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "mégastructure #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "vaisseau #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "espèce #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "base stellaire #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "le précurseur {name}",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "Annulation : {edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "Dans l'hyperespace",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "oui",

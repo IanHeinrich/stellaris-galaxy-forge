@@ -11,9 +11,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge가 이 파일이 Steam 클라우드 폴더에 있는지 확인하지 못했습니다. Steam은 그 폴더의 파일을 클라우드 사본으로 덮어쓸 수 있습니다.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge가 변경 사항 중 완전하지 않은 것이 있는지 확인하지 못했습니다. 이 파일을 그대로 두려면 '취소'를 클릭하고 '다른 이름으로 저장...'으로 사본을 저장하십시오.",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge가 게임이 실행 중인지 확인하지 못했습니다. 게임이 실행 중이면 이 파일을 덮어써서 편집한 내용이 사라질 수 있습니다.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "이 확인 없이 저장하시겠습니까?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge가 편집 중 꺼진 것이 있는지 확인하지 못했습니다. 꺼진 편집은 저장 게임을 손상시킬 수 있습니다.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Steam 클라우드 저장 게임",
-    "from": "4d7fc48b"
+    "text": "Steam 클라우드 폴더에 저장하시겠습니까?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}, {when}에 교체됨",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}: {why}",
@@ -35,17 +63,29 @@
     "text": "{name}의 링 월드 읽기 실패, 삭제한 항목 없음",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "취소",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "{name}의 변경 사항을 저장하시겠습니까?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "버리기",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "저장하지 않은 변경 사항은 사라집니다.",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "저장하지 않은 변경 사항을 버리시겠습니까?",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "저장",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "다른 이름으로 저장...",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "저장 안 함",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name} 저장 안 됨",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "{file} 파일이 이동되었거나 삭제되었습니다. 저장하면 다시 만듭니다.",
@@ -54,6 +94,18 @@
   "status.disk.reloaded": {
     "text": "디스크에서 변경된 {file} 파일을 다시 불러왔습니다.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "Galaxy Forge가 변경을 적용하는 중에 문제가 발생하여 변경 사항 하나가 완전하지 않을 수 있습니다. 이 파일을 그대로 두려면 '취소'를 클릭하고 '다른 이름으로 저장...'으로 사본을 저장하십시오.",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "이 파일에 덮어써서 저장하시겠습니까?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "열린 파일이 먼저 교체되어 마지막 변경이 적용되지 않았습니다.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "먼저 성계를 추가하십시오. 몰락한 제국 영역은 성계 중 하나를 기준으로 합니다.",
@@ -71,11 +123,79 @@
     "text": "{holders}에 {name} 추가함",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "게임이 실행 중이면 이 파일을 덮어써서 편집한 내용이 사라질 수 있습니다. 이 파일로 플레이하기 전에 메인 메뉴로 나가거나 게임을 종료하십시오.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "게임이 실행 중인데 저장하시겠습니까?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire}에는 {system}밖에 식민지가 없습니다. 게임은 식민지가 없는 제국을 제거합니다. 플레이 중인 제국이 {empire}(이)라면 다른 제국으로 계속해야 합니다.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "{system}(을)를 넘기시겠습니까?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "이 성계들을 넘기시겠습니까?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "넘기기",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "other": "{name}(을)를 삭제하시겠습니까? 성계 {n}개가 이 성운에서 빠집니다."
+      "other": "식민지가 모두 없어지는 제국: {empires}. 게임은 식민지가 없는 제국을 제거합니다. 여기에 플레이 중인 제국이 있으면 다른 제국으로 계속해야 합니다."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "{name} 읽기 실패, 넘기지 않음",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "표시한 성계 읽기 실패, 변경한 항목 없음",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "other": "그 밖의 {n}개는 '문제' 탭에 있습니다."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "사본을 저장했습니다: {path}. 원래 열었던 저장 게임은 그대로이며, 편집한 내용도 열려 있습니다.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "사본으로 저장",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "아무것도 저장되지 않았습니다. 편집 뒤에 게임을 충돌시키거나 웜홀을 망가뜨릴 수 있는 끊어진 연결이 남았습니다:\n\n{findings}\n\n편집한 내용은 그대로 열려 있습니다. 이 문제를 버그로 신고하고, 사본과 원래 열었던 저장 게임을 함께 보내 주십시오.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "편집한 버전을 사본으로 저장하시겠습니까?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "편집 뒤에 이 저장 게임에 서로 맞지 않는 연결이 남았습니다:\n\n{findings}\n\n게임이 저장 게임을 불러와 문제없이 계속될 수도 있고, 일부가 작동을 멈출 수도 있습니다. 이 문제를 버그로 신고해 주십시오.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "서로 맞지 않는 연결이 있는 채로 저장하시겠습니까?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "other": "성계 {n}개가 성운에서 벗어납니다."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "지원되는 모든 파일",
@@ -88,6 +208,26 @@
   "status.paint_mod.saved_into": {
     "text": "Paint a Galaxy 모드에 저장했습니다. Stellaris에서 새 게임을 시작하고 은하 크기를 선택하십시오: {size}",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "내 성계에 {name}(을)를 저장했습니다.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Galaxy Forge 성계",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "내 성계에서 {name}(을)를 삭제하시겠습니까?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "되돌릴 수 없습니다. 이 성계로 이미 추가한 성계는 각 저장 게임에 남습니다.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "삭제",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "이름 없는 행성",
@@ -113,12 +253,122 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "추가한 성계 삭제",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge가 이 파일이 Steam 클라우드 폴더에 있는지 확인하지 못했습니다. Steam은 그 폴더의 파일을 덮어쓸 수 있습니다.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "성계 삭제",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} 이 사본을 보관하려면 저장하십시오.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "{file} 파일을 {when}에 교체된 버전으로 복원했습니다.",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris가 실행 중이며 이 파일을 덮어쓸 수 있습니다. 이 파일로 플레이하기 전에 메인 메뉴로 나가거나 Stellaris를 종료하십시오.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge가 Stellaris가 실행 중인지 확인하지 못했습니다. Stellaris는 실행 중에 이 파일을 덮어쓸 수 있습니다.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "이 백업이 더 이상 없어 아무것도 변경하지 않았습니다.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "현재 파일은 백업으로 남으므로 다시 복원할 수 있습니다.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file} 파일은 이미 이 백업과 같습니다.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge가 파일이 아직 있는지 확인하지 못했습니다. 파일이 있으면 백업으로 남으므로 다시 복원할 수 있습니다.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "복원",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file} 파일이 {when}에 교체된 버전으로 돌아갑니다.",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "이 백업을 복원하시겠습니까?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "마지막 저장에 실패했습니다: {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "그래도 저장",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "대칭이 되는 위치 중 일부에 맞는 성계가 없어 그곳은 변경되지 않았습니다.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "other": "편집 {n}개가 저장 게임을 충돌시킬 수 있습니다: {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "other": "Stellaris {version}에서 편집 {n}개가 저장 게임을 충돌시킬 수 있습니다: {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "other": "편집 {n}개가 제거하면 안 되는 것까지 제거할 수 있습니다: {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "other": "Stellaris {version}에서 편집 {n}개가 제거하면 안 되는 것까지 제거할 수 있습니다: {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "other": "꺼져 있는 편집을 포함해 저장하시겠습니까?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "other": "편집 {n}개가 아직 게임에서 확인되지 않았습니다: {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "other": "편집 {n}개가 아직 Stellaris {version}에서 확인되지 않았습니다: {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "other": "편집 {n}개가 게임에서 제대로 작동하지 않습니다: {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "other": "편집 {n}개가 Stellaris {version}에서 제대로 작동하지 않습니다: {titles}."
+    },
+    "from": "2794a41a"
   }
 }

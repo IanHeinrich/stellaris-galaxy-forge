@@ -275,7 +275,7 @@ fn add_system_prints_a_companions_planets_under_it() {
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));
 }
 
-/// `--cluster` adds a Special menu cluster as the app does: its systems, the lanes between
+/// `--cluster` adds a "Special systems" cluster as the app does: its systems, the lanes between
 /// them and one from its home to each `--lane` as one edit, which leaves a save the validator
 /// passes.
 #[test]

@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "Asteroid #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "Asteroid {name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "Habitat #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "Sol und seine Nachbarn sind schon in dieser Galaxie, daher bleibt ihre Ereigniskette bei diesen.",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "Die Spieldateien geben keinen Wert für {keys} an, daher wird der übliche Wert des Grundspiels verwendet",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file}: {ignored}, daher wird der Standard-Benutzerordner gelesen",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "Flotte {id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "Anführer {id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "Megastruktur {id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "Schiff {id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "Spezies {id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "Sternenbasis {id}",
@@ -179,6 +199,10 @@
     "text": "Flotte #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "Anführer #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "Megastruktur #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "Schiff #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "Spezies #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "Sternenbasis #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "Vorläufer {name}",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "Rückgängig gemacht: {edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "Im Hyperraum",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "ja",

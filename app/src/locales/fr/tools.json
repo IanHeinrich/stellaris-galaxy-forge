@@ -259,6 +259,26 @@
     "text": "Pinceau à flags",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "Territoire",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system} appartient déjà à {empire}.",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system} est déjà sans propriétaire.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "Impossible de rendre {system} sans propriétaire : une colonie s'y trouve.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Pour le mod Paint a Galaxy",
     "from": "239af89b"
@@ -296,16 +316,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "Ce scénario est écrit pour le mod Paint a Galaxy. Ce mod n'est pas activé dans votre playset : la carte posera problème en jeu tant qu'il ne l'est pas.",
-    "from": "563072ad"
+    "text": "Ce scénario est écrit pour le mod Paint a Galaxy et posera problème en jeu sans lui.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Vous ouvrez ce scénario pour le mod Paint a Galaxy. Ce mod n'est pas activé dans votre playset : la carte posera problème en jeu tant qu'il ne l'est pas.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "Ce scénario n'est pas écrit pour le mod Paint a Galaxy. Avec la case cochée, vous le modifiez pour ce mod.",
-    "from": "86ba5700"
+    "text": "Vous ouvrez ce scénario pour le mod Paint a Galaxy. Sans le mod, il posera problème en jeu.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "Ne plus m'avertir",

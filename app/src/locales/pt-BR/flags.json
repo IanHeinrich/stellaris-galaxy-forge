@@ -3,9 +3,17 @@
     "text": "Nenhuma flag.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Nenhuma",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Flags",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Flags de script",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Flags · {n}",
@@ -30,6 +38,14 @@
   "flags.picker.chips_name": {
     "text": "Grupos de flags",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Mapa da galáxia com {n} sistema marcado",
+      "many": "Mapa da galáxia com {n} de sistemas marcados",
+      "other": "Mapa da galáxia com {n} sistemas marcados"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "Adicionar uma flag",
@@ -56,12 +72,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Escolher uma flag para pintar",
-    "from": "c603abe9"
+    "text": "Escolher uma flag",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "Pintar “{name}”",
-    "from": "20fe9005"
+    "text": "Usar “{name}”",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Outra flag…",
@@ -86,6 +102,14 @@
   "flags.picker.search_name": {
     "text": "Pesquisar flags",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Adicionar uma flag a {name}",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Usar esta flag",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Abre a seção Precursores do império com este precursor escolhido",
@@ -138,14 +162,6 @@
   "flags.select.title": {
     "text": "Seleciona todos os sistemas com esta flag",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Mostrar todos os {n}",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Mostrar menos",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "Adicionar a flag {name} a cada planeta que ainda não a tem",

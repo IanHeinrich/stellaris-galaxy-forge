@@ -215,6 +215,10 @@
     "text": "Point d'apparition · poids {weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "r {radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "Ceinture · {kind} · r {radius}",
     "from": "1ba91362"
@@ -235,9 +239,17 @@
     "text": "Niveau",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "et {count} de plus",
+    "from": "1a261270"
+  },
   "map.system.structure_base_output": {
     "text": "Production de base, avant les modificateurs de l'empire",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "Réseau {network} · {stations}",

@@ -15,9 +15,21 @@
     "text": "Nic nie pasuje do tego wyszukiwania.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "Jeszcze {count} – zawęź wyszukiwanie.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter dodaje podświetloną pozycję.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "Gotowe",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "Umieść na mapie",
+    "from": "8a12958c"
   },
   "browser.empires.holds_none": {
     "text": "{name}: brak układów",

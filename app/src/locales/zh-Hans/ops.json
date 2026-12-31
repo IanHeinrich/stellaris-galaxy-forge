@@ -23,6 +23,10 @@
     "text": "添加桥接航道{a} <-> {b}（长度{length}）",
     "from": "436a1d48"
   },
+  "ops.added_civic": {
+    "text": "为{empire}添加国民理念{civic}",
+    "from": "60a7eb8e"
+  },
   "ops.added_damaged_ring_world": {
     "text": "在{system}添加受损的环形世界",
     "from": "d8b71e21"
@@ -47,6 +51,10 @@
     "text": "为{holder}添加标记{flag}",
     "from": "4be67260"
   },
+  "ops.added_gray": {
+    "text": "为{empire}添加小灰，开始游玩一天后到达",
+    "from": "5369c1b5"
+  },
   "ops.added_header": {
     "text": "添加文件头{key} = {value}",
     "from": "00b77c8a"
@@ -58,6 +66,10 @@
   "ops.added_lanes": {
     "text": "添加{lanes}",
     "from": "26b7bb9f"
+  },
+  "ops.added_leader": {
+    "text": "为{empire}添加{leader}",
+    "from": "c6880515"
   },
   "ops.added_marauder_clan": {
     "text": "添加掠夺者氏族{clan}",
@@ -80,8 +92,8 @@
     "from": "06beae5c"
   },
   "ops.added_named_nebula": {
-    "text": "在({x}, {y})添加星云“{name}”，半径{radius}",
-    "from": "0f141c46"
+    "text": "在({x}, {y})添加{name}，半径{radius}",
+    "from": "a0597b68"
   },
   "ops.added_nebula": {
     "text": "在({x}, {y})添加星云，半径{radius}",
@@ -94,6 +106,10 @@
   "ops.added_orbit_line_around": {
     "text": "为{body}添加轨道线，轨道半径{orbit}",
     "from": "a8b251d9"
+  },
+  "ops.added_paragon": {
+    "text": "为{empire}添加英杰{leader}",
+    "from": "ed0d81f2"
   },
   "ops.added_planet": {
     "text": "在{system}添加{planet}（{class}，规模{size}），轨道半径{radius}，角度{angle}°",
@@ -221,13 +237,25 @@
     "text": "旁道{bypass}",
     "from": "eb29dd84"
   },
+  "ops.changed_empire_flag_and_colours": {
+    "text": "更改{empire}的旗帜和地图颜色",
+    "from": "aafa778c"
+  },
   "ops.changed_fe_zone": {
     "text": "更改{system}的失落帝国区域",
     "from": "b224e11d"
   },
+  "ops.changed_look": {
+    "text": "更改{body}的外观",
+    "from": "4364cf62"
+  },
   "ops.changed_megastructure_type": {
     "text": "将{system}中的巨型结构 #{id}（{old}）改为{new}",
     "from": "b4ed159e"
+  },
+  "ops.changed_owners": {
+    "text": "更改{systems}的所有者",
+    "from": "e5d3bc03"
   },
   "ops.changed_to": {
     "text": "将{bodies}改为{to}",
@@ -383,6 +411,10 @@
     "text": "删除{system}中轨道半径{orbit}的环形世界",
     "from": "7f9f94ce"
   },
+  "ops.dismissed_leader": {
+    "text": "从{empire}解雇{leader}",
+    "from": "8eb7b7dd"
+  },
   "ops.done_in": {
     "text": "{edit}（{place}）",
     "from": "64fb3c14"
@@ -411,9 +443,141 @@
     "text": "{edit}，由{empires}发现",
     "from": "a05be73a"
   },
+  "ops.galaxy_setting.aggressiveness": {
+    "text": "电脑侵略性",
+    "from": "99e03a0d"
+  },
+  "ops.galaxy_setting.command_limit": {
+    "text": "指挥上限",
+    "from": "65bce8f3"
+  },
+  "ops.galaxy_setting.crises": {
+    "text": "危机强度",
+    "from": "930ecfc9"
+  },
+  "ops.galaxy_setting.crisis_type": {
+    "text": "危机种类",
+    "from": "9ad72022"
+  },
+  "ops.galaxy_setting.cutholoids_scaling": {
+    "text": "岩居兽递增",
+    "from": "208c9ce1"
+  },
+  "ops.galaxy_setting.difficulty": {
+    "text": "难度",
+    "from": "b129ae42"
+  },
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": {
+    "text": "难度调整电脑修正",
+    "from": "965fcb22"
+  },
+  "ops.galaxy_setting.end_game_start": {
+    "text": "末期年份",
+    "from": "6c39e19b"
+  },
+  "ops.galaxy_setting.fallen_empire_strength": {
+    "text": "失落帝国强度",
+    "from": "99cd1f30"
+  },
+  "ops.galaxy_setting.fleet_upkeep": {
+    "text": "舰队维护后勤花费",
+    "from": "028fe4b2"
+  },
+  "ops.galaxy_setting.growth_scale": {
+    "text": "增长需求倍率",
+    "from": "23687f0b"
+  },
+  "ops.galaxy_setting.ideology_reach": {
+    "text": "意识形态场域倍率",
+    "from": "9f64f739"
+  },
+  "ops.galaxy_setting.logistic_ceiling": {
+    "text": "S型增长上限",
+    "from": "ed297c2f"
+  },
+  "ops.galaxy_setting.mid_game_start": {
+    "text": "中期年份",
+    "from": "24f128ca"
+  },
+  "ops.galaxy_setting.naval_capacity": {
+    "text": "海军容量",
+    "from": "af46b8c9"
+  },
+  "ops.galaxy_setting.planet_deficit": {
+    "text": "行星赤字后勤花费",
+    "from": "473ac8c4"
+  },
+  "ops.galaxy_setting.scaling": {
+    "text": "递增难度",
+    "from": "ce5f7a85"
+  },
+  "ops.galaxy_setting.storm_cap_early": {
+    "text": "前期宇宙风暴上限",
+    "from": "9fc3f4dc"
+  },
+  "ops.galaxy_setting.storm_cap_late": {
+    "text": "末期宇宙风暴上限",
+    "from": "82e0cdaa"
+  },
+  "ops.galaxy_setting.storm_cap_mid": {
+    "text": "中期宇宙风暴上限",
+    "from": "6b542e9f"
+  },
+  "ops.galaxy_setting.storm_chance_early": {
+    "text": "前期宇宙风暴几率",
+    "from": "9f0eb60b"
+  },
+  "ops.galaxy_setting.storm_chance_late": {
+    "text": "末期宇宙风暴几率",
+    "from": "03ef7967"
+  },
+  "ops.galaxy_setting.storm_chance_mid": {
+    "text": "中期宇宙风暴几率",
+    "from": "473b5b22"
+  },
+  "ops.galaxy_setting.storm_cooldown": {
+    "text": "宇宙风暴冷却",
+    "from": "13d965ef"
+  },
+  "ops.galaxy_setting.storm_devastation": {
+    "text": "宇宙风暴荒废度",
+    "from": "542d9bb2"
+  },
+  "ops.galaxy_setting.technology": {
+    "text": "科技花费",
+    "from": "f87a53b9"
+  },
+  "ops.galaxy_setting.technology_difficulty_scale": {
+    "text": "难度调整科技花费",
+    "from": "529a2504"
+  },
+  "ops.galaxy_setting.traditions": {
+    "text": "传统花费",
+    "from": "94ee6e2e"
+  },
+  "ops.galaxy_setting.victory_year": {
+    "text": "胜利年份",
+    "from": "12c18e80"
+  },
+  "ops.galaxy_setting.voidworms_scaling": {
+    "text": "虚空虫递增",
+    "from": "b90ba791"
+  },
   "ops.gathered": {
     "text": "聚拢{systems}",
     "from": "70cecf33"
+  },
+  "ops.gave_landscape": {
+    "text": "将{body}的地貌设为{landscape}",
+    "from": "f5d5171e"
+  },
+  "ops.gave_leader_trait": {
+    "text": "为{leader}添加{trait}",
+    "from": "1fb2a522"
+  },
+  "ops.gave_leader_trait_replacing": {
+    "text": "为{leader}添加{trait}，取代{replaced}",
+    "from": "e2c5ee49"
   },
   "ops.gave_model": {
     "text": "为{body}设置模型{model}",
@@ -422,6 +586,26 @@
   "ops.gave_ring": {
     "text": "为{body}添加行星环",
     "from": "8b2502df"
+  },
+  "ops.gave_species_trait": {
+    "text": "为{species}添加{trait}",
+    "from": "6fbf27a9"
+  },
+  "ops.gave_system": {
+    "text": "将{system}交给{to}，并新建哨站",
+    "from": "3506360b"
+  },
+  "ops.gave_systems": {
+    "text": "将{systems}交给{to}",
+    "from": "22cbf1b8"
+  },
+  "ops.handed_system": {
+    "text": "将{system}从{from}交给{to}",
+    "from": "d9b39649"
+  },
+  "ops.in_orbit_of": {
+    "text": "{edit}，环绕{body}",
+    "from": "4e6f20d0"
   },
   "ops.isolated": {
     "text": "孤立{what}",
@@ -479,6 +663,10 @@
     "text": "{edit}，关联到{system}",
     "from": "975394a4"
   },
+  "ops.lowered_leader": {
+    "text": "将{leader}的等级从{old}降至{new}",
+    "from": "2585a83a"
+  },
   "ops.made_class": {
     "text": "{edit}，并将其类型改为{class}",
     "from": "fd59b1dd"
@@ -523,6 +711,10 @@
     "text": "将{system}设为Paint a Galaxy出生点（{seat}）",
     "from": "ea6dba92"
   },
+  "ops.made_unowned": {
+    "text": "将{systems}设为无主",
+    "from": "c87edf7e"
+  },
   "ops.marked_home_system": {
     "text": "将{system}标记为帝国母星系",
     "from": "ba011dd4"
@@ -542,6 +734,26 @@
   "ops.moved_body_in_system": {
     "text": "将{body}从{from}移至轨道半径{radius}，角度{angle}°",
     "from": "90258404"
+  },
+  "ops.moved_date": {
+    "text": "将日期从{from}改为{to}",
+    "from": "2b161359"
+  },
+  "ops.moved_fleet": {
+    "text": "将{fleet}从{from}移至{to}",
+    "from": "afef89ac"
+  },
+  "ops.moved_fleet_from_hyperspace": {
+    "text": "将{fleet}从超空间移至{to}",
+    "from": "5606acc6"
+  },
+  "ops.moved_fleet_in_system": {
+    "text": "将{system}中的{fleet}从{from}移至{to}",
+    "from": "a0f486bf"
+  },
+  "ops.moved_leader": {
+    "text": "将{leader}从{from}移至{to}",
+    "from": "b7ef7ed2"
   },
   "ops.moved_megastructure": {
     "text": "将{system}中的巨型结构 #{id}（{kind}）从{from}移至{to}",
@@ -581,6 +793,10 @@
     "text": "将{system}从({from_x}, {from_y})移至({x}, {y})",
     "from": "4d63cd10"
   },
+  "ops.placed_system": {
+    "text": "将{system}移至({x}, {y})",
+    "from": "8ef2b4f5"
+  },
   "ops.moved_wormhole": {
     "text": "将{system}中的虫洞从半径{from_radius}、角度{from_angle}°移至半径{radius}、角度{angle}°",
     "from": "3fdc6cf9"
@@ -609,6 +825,10 @@
     "text": "涂绘{systems}",
     "from": "832e43c2"
   },
+  "ops.parked_fleet": {
+    "text": "将{fleet}停泊在{system}",
+    "from": "85100914"
+  },
   "ops.pasted_planets": {
     "text": {
       "other": "将{n}颗行星粘贴到{system}"
@@ -635,9 +855,17 @@
     "text": "禁止{lanes}",
     "from": "db64accf"
   },
+  "ops.raised_leader": {
+    "text": "将{leader}的等级从{old}升至{new}",
+    "from": "4df01882"
+  },
   "ops.recomputed_fe_zones": {
     "text": "重新计算自动的失落帝国区域",
     "from": "728d23e6"
+  },
+  "ops.recruited_leader": {
+    "text": "为{empire}雇佣{leader}",
+    "from": "8698c486"
   },
   "ops.removed": {
     "text": "移除{what}",
@@ -654,6 +882,14 @@
   "ops.removed_belt": {
     "text": "从{system}移除半径{radius}的小行星带",
     "from": "15b757d5"
+  },
+  "ops.removed_civic": {
+    "text": "从{empire}移除国民理念{civic}",
+    "from": "a16ea2e3"
+  },
+  "ops.removed_civic_and_seat": {
+    "text": "从{empire}移除国民理念{civic}及其内阁席位",
+    "from": "96bcb174"
   },
   "ops.removed_colony": {
     "text": "从{planet}移除殖民地 #{colony}",
@@ -687,6 +923,10 @@
     "text": "移除航道{a} <-> {b}（{entries}）",
     "from": "4fa039d3"
   },
+  "ops.removed_leader_trait": {
+    "text": "从{leader}移除{trait}",
+    "from": "20b71541"
+  },
   "ops.removed_megastructure": {
     "text": "从{system}移除巨型结构 #{id}（{kind}）",
     "from": "73536f4c"
@@ -696,8 +936,8 @@
     "from": "812e75fd"
   },
   "ops.removed_nebula": {
-    "text": "移除星云“{name}”（{detail}）",
-    "from": "06ca531b"
+    "text": "移除{name}（{detail}）",
+    "from": "ef88886a"
   },
   "ops.removed_orbit_line": {
     "text": "从{system}移除轨道半径{orbit}的轨道线",
@@ -714,6 +954,14 @@
   "ops.removed_planet_feature": {
     "text": "从{body}移除行星特征{feature}（{modifier}）",
     "from": "cb99b094"
+  },
+  "ops.removed_pre_ftl.planet": {
+    "text": "移除{empire}",
+    "from": "bedefa34"
+  },
+  "ops.removed_pre_ftl.tomb_world": {
+    "text": "移除{empire}，并留下死寂星球",
+    "from": "5d1161e0"
   },
   "ops.removed_precursor": {
     "text": "从{empire}移除{precursor}",
@@ -734,6 +982,10 @@
   "ops.removed_scenario_lane": {
     "text": "移除航道{a} <-> {b}（{statements}）",
     "from": "51ea156b"
+  },
+  "ops.removed_species_trait": {
+    "text": "从{species}移除{trait}",
+    "from": "9284f7c5"
   },
   "ops.removed_statements": {
     "text": "移除{what}（{statements}）",
@@ -773,9 +1025,13 @@
     "text": "将{old}重命名为{new}",
     "from": "788c3130"
   },
+  "ops.renamed_empire_and_changed_look": {
+    "text": "将{empire}重命名为{name}，并更改其外观",
+    "from": "1972ecb5"
+  },
   "ops.renamed_nebula": {
-    "text": "将星云{index}从“{old}”重命名为“{new}”",
-    "from": "de9b2ac7"
+    "text": "将{old}重命名为{new}",
+    "from": "788c3130"
   },
   "ops.renumbered_to": {
     "text": "{old}改为{new}",
@@ -784,6 +1040,10 @@
   "ops.renumbered_wormhole": {
     "text": "重新编号{a}和{b}之间的虫洞",
     "from": "d0df5f18"
+  },
+  "ops.revealed": {
+    "text": "向{empire}揭示{system}",
+    "from": "974d2d70"
   },
   "ops.rolled_again": {
     "text": "重新随机生成{system}，含{bodies}",
@@ -841,6 +1101,10 @@
     "text": "设置{empire}的旗帜",
     "from": "232b8d6b"
   },
+  "ops.set_ethics": {
+    "text": "将{empire}的思潮从{old}改为{new}",
+    "from": "18c5158b"
+  },
   "ops.set_fe_links": {
     "text": "设置{systems}的失落帝国连接",
     "from": "5ffb3ca5"
@@ -848,6 +1112,10 @@
   "ops.set_flag_colours_on_map": {
     "text": "将{empire}设为在地图上使用旗帜颜色",
     "from": "f6d20d3d"
+  },
+  "ops.set_galaxy_setting": {
+    "text": "将{setting}设为{value}",
+    "from": "a50aff03"
   },
   "ops.set_header": {
     "text": "将文件头{key}设为{value}",
@@ -887,6 +1155,10 @@
     "text": "将{system}的内半径从{old}改为{new}",
     "from": "9b6d9996"
   },
+  "ops.set_leader_age": {
+    "text": "将{leader}的年龄从{old}改为{new}",
+    "from": "7041eafc"
+  },
   "ops.set_lgate_outcome": {
     "text": "将L-星门结局设为{outcome}",
     "from": "bc290677"
@@ -898,6 +1170,30 @@
   "ops.set_nebula_radius": {
     "text": "将{nebula}的半径设为{radius}（原为{before}）",
     "from": "1e8426ad"
+  },
+  "ops.set_unread_nebula_radius": {
+    "text": "将{nebula}的半径设为{radius}",
+    "from": "e032afcc"
+  },
+  "ops.set_pre_ftl_age.key": {
+    "text": "将{empire}的前超光速时代设为{age}",
+    "from": "bd6915dc"
+  },
+  "ops.set_pre_ftl_age.named": {
+    "text": "将{empire}设为{age}",
+    "from": "947ea4b0"
+  },
+  "ops.set_pre_ftl_ages.key": {
+    "text": {
+      "other": "将{n}个前超光速文明的时代设为{age}"
+    },
+    "from": "0b78d43b"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "text": {
+      "other": "将{n}个前超光速文明设为{age}"
+    },
+    "from": "dbad015f"
   },
   "ops.set_seat_of": {
     "text": {
@@ -933,6 +1229,10 @@
     "text": "将{systems}的恒星类别设为{class}",
     "from": "24ac46c1"
   },
+  "ops.set_stored_resource": {
+    "text": "将{empire}的{resource}从{old}改为{new}",
+    "from": "2c29f62b"
+  },
   "ops.set_wormhole_pairs": {
     "text": "设置{systems}的虫洞对",
     "from": "abe1c454"
@@ -949,6 +1249,10 @@
     "text": "{subject}（连同其轨道线）",
     "from": "57c270c2"
   },
+  "ops.surveyed": {
+    "text": "为{empire}调查{body}",
+    "from": "983aed52"
+  },
   "ops.swapped_systems": {
     "text": "交换{system}和{with}",
     "from": "6f22523d"
@@ -961,6 +1265,10 @@
     "text": "{planet}上的殖民地",
     "from": "d7f0fb35"
   },
+  "ops.took_landscape_off": {
+    "text": "去掉{body}的地貌{landscape}",
+    "from": "3dd46d4e"
+  },
   "ops.took_model_off": {
     "text": "从{body}移除模型{model}",
     "from": "d3e93cd0"
@@ -969,6 +1277,10 @@
     "text": "移除{body}的行星环",
     "from": "303281e9"
   },
+  "ops.took_system": {
+    "text": "从{from}收走{system}，并删除{what}",
+    "from": "939e6fc0"
+  },
   "ops.unmarked_home_system": {
     "text": "取消{system}的帝国母星系标记",
     "from": "31a45015"
@@ -976,6 +1288,10 @@
   "ops.unprevented_lane": {
     "text": "允许航道{a} <-> {b}（{statements}）",
     "from": "cc17b831"
+  },
+  "ops.unsurveyed": {
+    "text": "为{empire}撤回对{body}的调查",
+    "from": "cbf88efe"
   },
   "ops.updated_empire_counts": {
     "text": "更新帝国数量",

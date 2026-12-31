@@ -3,9 +3,17 @@
     "text": "Sin flags.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Ninguno",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Flags",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Flags de script",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Flags · {n}",
@@ -30,6 +38,14 @@
   "flags.picker.chips_name": {
     "text": "Grupos de flags",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Mapa de la galaxia con {n} sistema marcado",
+      "many": "Mapa de la galaxia con {n} de sistemas marcados",
+      "other": "Mapa de la galaxia con {n} sistemas marcados"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "Añadir un flag",
@@ -56,12 +72,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Elige un flag para pintar",
-    "from": "c603abe9"
+    "text": "Elige un flag",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "Pintar “{name}”",
-    "from": "20fe9005"
+    "text": "Usar “{name}”",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Otro flag…",
@@ -86,6 +102,14 @@
   "flags.picker.search_name": {
     "text": "Buscar flags",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Añadir un flag a {name}",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Usar este flag",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Abre la sección Precursores del imperio con este precursor elegido",
@@ -138,14 +162,6 @@
   "flags.select.title": {
     "text": "Selecciona todos los sistemas con este flag",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Mostrar los {n}",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Mostrar menos",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "Añadir {name} a cada planeta que no lo tenga",

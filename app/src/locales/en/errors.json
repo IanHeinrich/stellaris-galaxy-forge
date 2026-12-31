@@ -115,7 +115,7 @@
   "errors.entity.parse": "{addr}: {error}",
   "errors.for_save.no_names": "There are no unused star names left in the save and the install.",
   "errors.for_save.same_for_new": "Can't roll a new system as it is. Only an added one can be rolled again.",
-  "errors.for_save.unknown_cluster": "The Special menu has no cluster {cluster}.",
+  "errors.for_save.unknown_cluster": "\"Special systems\" has no cluster {cluster}.",
   "errors.generate.no_arrangement": {
     "one": "The install has no plain {usage} initializer that places {n} star.",
     "other": "The install has no plain {usage} initializer that places {n} stars."
@@ -457,7 +457,7 @@
   "errors.reason.primary_orbits_nothing": "Can't make {body} orbit anything, because the whole system orbits it.",
   "errors.reason.radius_positive": "Use a number above 0 for {what}.",
   "errors.reason.raised_by_zero": "variable {variable} is raised by 0",
-  "errors.reason.ring_radius": "Use a number above 0 for a ring's radius.",
+  "errors.reason.ring_radius": "Use a number above 0 for a ring world's radius.",
   "errors.reason.ring_row_changes_whole": "it is part of a ring world, whose sections change together",
   "errors.reason.ring_row_goes_whole": "it is part of a ring world. Delete the whole ring world instead",
   "errors.reason.ring_row_stays": "it is part of a ring world, which stays where it is",
@@ -482,7 +482,7 @@
   "errors.reason.star_of": "the star of {system}",
   "errors.reason.star_only": "it is built only around a star, and {body} is not one",
   "errors.reason.star_round_star": "A star can't orbit a star or a star's planet.",
-  "errors.reason.starbase_in_the_way": "a starbase orbits {body}, and clearing {system} would delete it. Add the ring with the planets left in place",
+  "errors.reason.starbase_in_the_way": "a starbase orbits {body}, and clearing {system} would delete {body}. Add the ring world with the planets left in place",
   "errors.reason.starbase_orbits": "a starbase orbits it",
   "errors.reason.stays_at_a_body": "it is built at {body}, so it has to stay at a planet or star",
   "errors.reason.stays_in_space": "it sits in empty space and can't go on a planet or star",
