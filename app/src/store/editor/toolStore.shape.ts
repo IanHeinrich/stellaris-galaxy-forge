@@ -23,6 +23,7 @@ import {
 } from "../../lib/shapes/extras";
 import { GALAXY_FORMS } from "../../lib/shapes/galaxies";
 import { outlineStep } from "../../lib/shapes/outline";
+import { laidCount } from "../../lib/shapes/placement";
 import {
   ARRANGE_LANE_CHOICES,
   FILL_CHOICES,
@@ -163,6 +164,10 @@ const ADD: ShapePurpose = { kind: "add" };
 
 /** How much farther apart than the least spacing an arranged outline's points start. */
 const ARRANGE_ROOM = 1.2;
+
+/** The least a filled shape grows by at a time while its systems don't fit, and the most times it does. */
+const LEAST_GROWTH = 1.03;
+const MOST_GROWTHS = 40;
 
 /**
  * The lanes a fill of `kind` starts with: an outline follows itself, a fill meshes among its new
@@ -457,32 +462,67 @@ function extentNow(): MapExtent | null {
   return placementBoundsNow().edge;
 }
 
-/**
- * `settings`' shape grown, if it must be, so that `n` systems round its outline sit the least
- * gap of `path` apart and a little more, after Wobble has nudged two neighbours toward each
- * other.
- */
-function roomyShape(settings: ShapeSettings, n: number, path: PlacementPath): Shape {
-  const { shape } = settings;
-  const spec = specOf(shape);
-  const step = outlineStep(spec.outline(shape, n));
-  const least = Math.max(LEAST_SPACING, PLACEMENT_RULES[path].minGap);
-  // Two neighbours each nudged up to wobble% of half the step come that share of it closer;
-  // Arrange's cap on Wobble leaves at least a fifth of the step between them.
-  const left = 1 - arrangeWobble(settings) / 100;
-  const want = (least * ARRANGE_ROOM) / left;
-  if (step >= want || step <= 0) return shape;
-  return resizedWithin(shape, (spec.size(shape) * want) / step);
+/** How far from the middle of the map a shape may reach: a unit short of `extent`, so rounding leaves no point past it. */
+function reachAcross(extent: MapExtent | null): number {
+  if (extent === null) return Infinity;
+  return (extent.shape === "circle" ? extent.radius : extent.half) - 1;
 }
 
 /**
- * `settings`' shape sized to fit `points`: as far from its centre as they spread from theirs,
- * and as `roomyShape` grows it for as many systems.
+ * `pending`'s shape grown, if it must be, to have room for `n` systems, but not past the map's
+ * reach. Round an outline they sit the least gap of `path` apart and a little more, after Wobble
+ * has nudged two neighbours toward each other. A fill has room when it lays them all that far apart.
  */
-function fittedShape(settings: ShapeSettings, points: readonly Pt[], path: PlacementPath) {
-  const { spread } = spreadOf(points);
-  const fits = resizedWithin(settings.shape, Math.max(SHAPE_SIZE_MIN, spread));
-  return roomyShape({ ...settings, shape: fits }, points.length, path);
+function roomyShape(pending: PendingShape, n: number, path: PlacementPath): Shape {
+  const { shape } = pending;
+  const spec = specOf(shape);
+  const rules = PLACEMENT_RULES[path];
+  const room = Math.max(LEAST_SPACING, rules.minGap) * ARRANGE_ROOM;
+  const most = Math.max(spec.size(shape), reachAcross(extentNow()));
+  const grown = (from: Shape, by: number) =>
+    resizedWithin(from, Math.min(most, spec.size(from) * by));
+  if (pending.fill.kind === "outline") {
+    const step = outlineStep(spec.outline(shape, n));
+    // Two neighbours each nudged up to wobble% of half the step come that share of it closer;
+    // Arrange's cap on Wobble leaves at least a fifth of the step between them.
+    const want = room / (1 - arrangeWobble(pending) / 100);
+    return step >= want || step <= 0 ? shape : grown(shape, want / step);
+  }
+  let roomy = shape;
+  for (let i = 0; i < MOST_GROWTHS; i++) {
+    const laid = laidCount(
+      { ...pending, shape: roomy },
+      { kind: "off" },
+      { ...rules, cap: n },
+      room,
+    );
+    if (laid >= n) break;
+    const next = grown(roomy, Math.max(LEAST_GROWTH, Math.sqrt(n / Math.max(1, laid))));
+    if (spec.size(next) <= spec.size(roomy)) break;
+    roomy = next;
+  }
+  return roomy;
+}
+
+/**
+ * `pending` with its shape sized to fit `points` and centred on `at`: as far from its centre as
+ * they spread from theirs, and as `roomyShape` grows it for as many systems. The centre moves in
+ * from `at` as far as it must to keep the shape on the map.
+ */
+function fitted(pending: PendingShape, points: readonly Pt[], at: Pt, path: PlacementPath) {
+  const spread = Math.max(SHAPE_SIZE_MIN, spreadOf(points).spread);
+  const fits = { ...pending, shape: resizedWithin(pending.shape, spread) };
+  const shape = roomyShape(fits, points.length, path);
+  return { ...pending, shape: centredOn(shape, heldInside(at, shrunkBy(extentNow(), shape))) };
+}
+
+/** Where `shape`'s centre may stand to keep it inside `extent`. */
+function shrunkBy(extent: MapExtent | null, shape: Shape): MapExtent | null {
+  if (extent === null) return null;
+  const left = Math.max(0, reachAcross(extent) - specOf(shape).size(shape));
+  return extent.shape === "circle"
+    ? { shape: "circle", radius: left }
+    : { shape: "square", half: left };
 }
 
 /** `p` held inside `extent`. */
@@ -697,9 +737,9 @@ export function shapeSlice(
         return;
       }
       // Arranging, the shape grows as it would have at the start, so Wobble keeps clear of the gap.
-      const settings = { ...settingsOf(pending), extras: heldExtras(asked, pending.extras) };
-      const shape = roomyShape(settings, pending.purpose.ids.length, path);
-      show({ ...pending, ...settings, shape });
+      const changed = { ...pending, extras: heldExtras(asked, pending.extras) };
+      const shape = roomyShape(changed, pending.purpose.ids.length, path);
+      show({ ...changed, shape });
     },
 
     setSkipNear(skipNear) {
@@ -785,24 +825,16 @@ export function shapeSlice(
       else if (!wasArranging) arrangedFrom = null;
       const { shapeMemory } = get();
       const { settings, lanes, alsoOuter, together } = shapeMemory.arrange;
-      const fitted = fittedShape(
-        settings,
-        chosen.map((id) => systems.get(id)!),
-        path,
-      );
+      const pending: PendingShape = {
+        purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter, together },
+        ...settings,
+        skipNear: false,
+        stars: shapeMemory.stars,
+        seed: newSeed(),
+      };
+      const points = chosen.map((id) => systems.get(id)!);
       lastAnchor = null;
-      set({
-        pendingShape: {
-          purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter, together },
-          shape: centredOn(fitted, at),
-          fill: settings.fill,
-          lanes: settings.lanes,
-          extras: settings.extras,
-          skipNear: false,
-          stars: shapeMemory.stars,
-          seed: newSeed(),
-        },
-      });
+      set({ pendingShape: fitted(pending, points, at, path) });
       return true;
     },
 
