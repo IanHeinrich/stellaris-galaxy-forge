@@ -32,6 +32,11 @@ const make = (r: () => number, n: number, kind: number, innerStays: boolean) => 
     wants,
     inner,
     outer: Array.from({ length: 6 }, () => [Math.floor(r() * n), P()] as const),
+    territory: wants.flatMap((p, i) =>
+      wants.flatMap((q, j) =>
+        j > i && Math.hypot(p.x - q.x, p.y - q.y) < 30 ? [[i, j] as const] : [],
+      ),
+    ),
     innerStays,
     fixedLanes: Array.from({ length: 15 }, () => ({ a: P(), b: P() })),
     fixedSystems: Array.from({ length: 15 }, P),
@@ -105,7 +110,11 @@ it("seats every system once, costs no more than nearest, repeats itself, takes a
     for (const kind of [0, 1, 2]) {
       const p = make(r, n, kind, true);
       const near = nearestFree(p.wants, p.points);
-      const cost = (s: number[]) => new SeatTable(p, s, [], 10).countAll().total();
+      const toNearest = p.points.map((a, i) =>
+        Math.min(...p.points.flatMap((b, j) => (i === j ? [] : Math.hypot(a.x - b.x, a.y - b.y)))),
+      );
+      const step = toNearest.reduce((sum, d) => sum + d, 0) / n;
+      const cost = (s: number[]) => new SeatTable(p, s, [], step).countAll().total();
       const live = liveSeats(p, () => near),
         full = settledSeats(p, near);
       for (const s of [live, full])
@@ -131,7 +140,8 @@ it("holds or seats afresh as it would without remembering the last length, howev
   let held = 0;
   let fresh = 0;
   for (let k = 0; k < 12; k++) {
-    const p = make(r, 30, 2, true);
+    // Without territories, whose gaps can make holding on the shorter of the two every time.
+    const p = { ...make(r, 30, 2, true), territory: [] };
     const near = nearestFree(p.wants, p.points);
     const stood = (k % 2 ? near : settledSeats(p, near)).map((s) => p.points[s]);
     for (const far of [0, 1, 5, 40, 200, 900]) {

@@ -1,8 +1,11 @@
 ### Changed
 
 - Arrange puts systems joined by hyperlanes near each other, so fewer lanes
-  cross. To send each system to the nearest free point as before, untick
-  "Keep linked systems together" under Lanes.
+  cross, and keeps each empire's territory in one piece where it can. To send
+  each system to the nearest free point as before, untick "Keep linked systems
+  and empires together" under Systems.
+- When Arrange keeps the hyperlanes, it swaps the ones that would cross for new
+  ones nearby. To keep every lane, untick "Swap lanes that would cross".
 
 ### Fixed
 

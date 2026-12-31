@@ -108,8 +108,8 @@ const SHUFFLE_GLYPH =
 
 /**
  * The Shape tool's options: the shape, its fill, its size and form, its systems, its lanes and
- * Place. With nothing pending they set what the next shape drawn starts from. Arranging, the count
- * is the selection's and the lanes section is about the selection's own lanes.
+ * Place. With nothing pending they set what the next shape drawn starts from. Arranging, the
+ * systems and lanes sections are about the selection's own.
  */
 export function ShapeOptions() {
   const t = useT();

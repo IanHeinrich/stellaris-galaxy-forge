@@ -101,19 +101,23 @@ export function SpacingField({
   );
 }
 
-/** How many systems and which stars, whether they keep clear of existing ones, and a centre system. */
+/**
+ * How many systems and which stars, whether they keep clear of existing ones, and a centre system.
+ * Arranging, the count is on the button, and which system goes where is the choice.
+ */
 export function SystemsSection({ section, panel }: SectionProps) {
-  const t = useT();
+  const setArrangeTogether = useToolStore((s) => s.setArrangeTogether);
   const setSkipNear = useToolStore((s) => s.setSkipNear);
   const setShapeExtras = useToolStore((s) => s.setShapeExtras);
   const { settings, path, rules, arranging, stars, skipNear } = panel;
   return (
     <Section section={section}>
       {arranging ? (
-        <label className="tool-option" title={t(SHAPE_OPTIONS.selected.hint)}>
-          {t(SHAPE_OPTIONS.selected.label)}
-          <span className="muted">{t("counts.system", { n: arranging.ids.length })}</span>
-        </label>
+        <CheckOption
+          copy={SHAPE_OPTIONS.together}
+          checked={arranging.together}
+          onChange={setArrangeTogether}
+        />
       ) : (
         <CountOrDensity settings={settings} rules={rules} />
       )}

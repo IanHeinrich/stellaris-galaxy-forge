@@ -1,6 +1,7 @@
 import { LANE_TOUCH, onInside } from "../geometry/laneTouch";
 import type { Pt } from "../geometry/pt";
 import type { Segment } from "../geometry/segments";
+import { clash } from "./laneClash";
 
 /** Which of `points` each system should take, and what the choice is weighed on. */
 export interface SeatProblem {
@@ -12,6 +13,8 @@ export interface SeatProblem {
   inner: ReadonlyArray<readonly [number, number]>;
   /** Lanes from a system out to one that stays where it is. */
   outer: ReadonlyArray<readonly [number, Pt]>;
+  /** Systems of one empire that stand side by side in its territory, by index. */
+  territory: ReadonlyArray<readonly [number, number]>;
   /** Whether the inner lanes stay once arranged; when not, they only say who belongs together. */
   innerStays: boolean;
   /** The lanes and systems the arrange leaves where they are. */
@@ -19,8 +22,20 @@ export interface SeatProblem {
   fixedSystems: readonly Pt[];
 }
 
-/** What a system pays for each unit it stands from where it would, beside 1 for each unit of lane. */
+/** What a system pays for each unit it stands from where it would, beside 1 for a unit of lane in a territory. */
 const DRIFT = 0.15;
+
+/**
+ * What two neighbours in a territory pay for each unit they stand further apart than
+ * `TOGETHER_STEPS` steps between neighbouring points, about where their borders come apart. It is
+ * shared among the neighbours of whichever has fewer: a small empire or the tip of a border holds
+ * on tightly, and the many pairs deep inside a large empire don't outweigh its lanes.
+ */
+const APART = 8;
+const TOGETHER_STEPS = 1.3;
+
+/** What each unit of a lane costs outside a territory, beside 1 for a lane within one. */
+const LOOSE = 0.6;
 
 /** What one conflict costs, in steps between neighbouring points. */
 const CONFLICT_STEPS = 3;
@@ -29,9 +44,10 @@ const CONFLICT_STEPS = 3;
 const UNKNOWN = -1;
 
 /**
- * Systems in their seats, with what their lanes cost there: their length, how far each system
- * stands from where it would, and `CONFLICT_STEPS` steps for each conflict. A conflict is a pair
- * of lanes that cross or lie along each other, or a lane that passes through a system.
+ * Systems in their seats, with what they cost there: their lanes' length, how far each system
+ * stands from where it would and from its neighbours in a territory, and `CONFLICT_STEPS` steps
+ * for each conflict. A conflict is a pair of lanes that cross or lie along each other, or a lane
+ * that passes through a system. A lane outside a territory counts for `LOOSE` of its length.
  *
  * The seats never move, so what a lane between two seats runs into among the things that stay
  * is worked out once per pair of seats. Lanes that move are checked against each other.
@@ -44,6 +60,12 @@ export class SeatTable {
   /** The lanes of each system, and the systems each is joined to. */
   readonly lanesOf: number[][];
   readonly joined: number[][];
+  /** The neighbours of each system in its territory. */
+  private readonly beside: number[][];
+  /** What system `i` pays for each unit of gap to each of those. */
+  private readonly hold: number[][];
+  /** How far apart two of those stand at no cost, in world units. */
+  private readonly together: number;
   /** The average distance from a point to its nearest neighbour. */
   readonly step: number;
   /** What one conflict costs, in world units. */
@@ -53,6 +75,8 @@ export class SeatTable {
 
   private readonly px: Float64Array;
   private readonly py: Float64Array;
+  /** What each unit of each lane's length costs. */
+  private readonly pull: Float64Array;
   private readonly lanes: number;
   private readonly inner: number;
   /** Lanes from here on are counted for conflicts: all of them, or only the outer ones. */
@@ -83,6 +107,7 @@ export class SeatTable {
     const n = (this.n = points.length);
     this.step = step;
     this.penalty = CONFLICT_STEPS * step;
+    this.together = TOGETHER_STEPS * step;
     this.px = Float64Array.from(points, (p) => p.x);
     this.py = Float64Array.from(points, (p) => p.y);
     this.seatOf = Int32Array.from(seats);
@@ -93,6 +118,11 @@ export class SeatTable {
     this.counted = problem.innerStays ? 0 : inner.length;
     this.from = new Int32Array(m);
     this.to = new Int32Array(m).fill(-1);
+    this.pull = new Float64Array(m).fill(LOOSE);
+    const within = new Set(problem.territory.map(([a, b]) => Math.min(a, b) * n + Math.max(a, b)));
+    inner.forEach(([a, b], e) => {
+      if (within.has(Math.min(a, b) * n + Math.max(a, b))) this.pull[e] = 1;
+    });
     this.ax = new Float64Array(m);
     this.ay = new Float64Array(m);
     this.bx = new Float64Array(m);
@@ -110,6 +140,14 @@ export class SeatTable {
       this.joined[a].push(b);
       this.joined[b].push(a);
     });
+    this.beside = Array.from({ length: n }, () => []);
+    for (const [a, b] of problem.territory) {
+      this.beside[a].push(b);
+      this.beside[b].push(a);
+    }
+    this.hold = this.beside.map((list) =>
+      list.map((j) => APART / Math.min(list.length, this.beside[j].length)),
+    );
     outer.forEach(([a, end], k) => {
       const e = inner.length + k;
       this.from[e] = a;
@@ -157,11 +195,12 @@ export class SeatTable {
     return sum;
   }
 
-  /** The lanes' length and the systems' drift, in world units. */
+  /** The lanes' length, the systems' drift and what territories pay for gaps, in world units. */
   length(): number {
     let sum = 0;
     for (let e = 0; e < this.lanes; e++) sum += this.laneLength(e);
     for (let i = 0; i < this.n; i++) sum += this.drift(i, this.seatOf[i]);
+    for (let i = 0; i < this.n; i++) sum += this.gaps(i, this.seatOf[i], -1) / 2;
     return sum;
   }
 
@@ -170,12 +209,14 @@ export class SeatTable {
     return this.length() + this.penalty * this.conflicts();
   }
 
-  /** How much longer the lanes and drift get when systems `i` and `j` trade seats. */
+  /** How much `length` grows when systems `i` and `j` trade seats. */
   lengthChange(i: number, j: number): number {
     const [si, sj] = [this.seatOf[i], this.seatOf[j]];
     let change = this.drift(i, sj) + this.drift(j, si) - this.drift(i, si) - this.drift(j, sj);
     change += this.reach(i, sj, j) - this.reach(i, si, j);
     change += this.reach(j, si, i) - this.reach(j, sj, i);
+    change += this.gaps(i, sj, j) - this.gaps(i, si, j);
+    change += this.gaps(j, si, i) - this.gaps(j, sj, i);
     return change;
   }
 
@@ -335,7 +376,8 @@ export class SeatTable {
   }
 
   private laneLength(e: number): number {
-    return Math.sqrt((this.ax[e] - this.bx[e]) ** 2 + (this.ay[e] - this.by[e]) ** 2);
+    const [dx, dy] = [this.ax[e] - this.bx[e], this.ay[e] - this.by[e]];
+    return this.pull[e] * Math.sqrt(dx * dx + dy * dy);
   }
 
   /** The length of system `i`'s lanes from `seat`, leaving out one to `but`, whose length a trade keeps. */
@@ -353,7 +395,24 @@ export class SeatTable {
         ox = this.px[at];
         oy = this.py[at];
       }
-      sum += Math.sqrt((x - ox) ** 2 + (y - oy) ** 2);
+      sum += this.pull[e] * Math.sqrt((x - ox) ** 2 + (y - oy) ** 2);
+    }
+    return sum;
+  }
+
+  /** What system `i` pays in `seat` for the gaps to its territory's neighbours, leaving out `but`. */
+  private gaps(i: number, seat: number, but: number): number {
+    let sum = 0;
+    const list = this.beside[i];
+    const hold = this.hold[i];
+    for (let k = 0; k < list.length; k++) {
+      const other = list[k];
+      if (other === but) continue;
+      const at = this.seatOf[other];
+      const dx = this.px[seat] - this.px[at];
+      const dy = this.py[seat] - this.py[at];
+      const gap = Math.sqrt(dx * dx + dy * dy) - this.together;
+      if (gap > 0) sum += hold[k] * gap;
     }
     return sum;
   }
@@ -364,7 +423,7 @@ export class SeatTable {
   }
 }
 
-/** The lanes' length and the systems' drift with `seats` taken: a `SeatTable`'s `length()`, without the table. */
+/** The lanes' length and the systems' drift with `seats` taken, whatever territory those split. */
 export function stretch(problem: SeatProblem, seats: ArrayLike<number>): number {
   const { points, wants, inner, outer } = problem;
   const apartBy = (a: Pt, b: Pt) => Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
@@ -373,69 +432,6 @@ export function stretch(problem: SeatProblem, seats: ArrayLike<number>): number 
   for (const [a, end] of outer) sum += apartBy(points[seats[a]], end);
   for (let i = 0; i < wants.length; i++) sum += DRIFT * apartBy(points[seats[i]], wants[i]);
   return sum;
-}
-
-/** Whether `a`–`b` and `c`–`d` cross, or lie along each other for some length. */
-function clash(
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  cx: number,
-  cy: number,
-  dx: number,
-  dy: number,
-): boolean {
-  if (ax < cx - LANE_TOUCH && ax < dx - LANE_TOUCH && bx < cx - LANE_TOUCH && bx < dx - LANE_TOUCH)
-    return false;
-  if (ax > cx + LANE_TOUCH && ax > dx + LANE_TOUCH && bx > cx + LANE_TOUCH && bx > dx + LANE_TOUCH)
-    return false;
-  if (ay < cy - LANE_TOUCH && ay < dy - LANE_TOUCH && by < cy - LANE_TOUCH && by < dy - LANE_TOUCH)
-    return false;
-  if (ay > cy + LANE_TOUCH && ay > dy + LANE_TOUCH && by > cy + LANE_TOUCH && by > dy + LANE_TOUCH)
-    return false;
-  const ux = bx - ax;
-  const uy = by - ay;
-  const vx = dx - cx;
-  const vy = dy - cy;
-  const c1 = ux * (cy - ay) - uy * (cx - ax);
-  const d1 = ux * (dy - ay) - uy * (dx - ax);
-  const a2 = vx * (ay - cy) - vy * (ax - cx);
-  const b2 = vx * (by - cy) - vy * (bx - cx);
-  if (c1 * d1 < 0 && a2 * b2 < 0) return true;
-  // Lying along each other takes an end of each side near the other's line; few pairs come this far.
-  const u = LANE_TOUCH * Math.sqrt(ux * ux + uy * uy) + 1e-9;
-  const v = LANE_TOUCH * Math.sqrt(vx * vx + vy * vy) + 1e-9;
-  if (Math.abs(c1) > u && Math.abs(a2) > v) return false;
-  if (Math.abs(d1) > u && Math.abs(b2) > v) return false;
-  // What `overlapping` asks, without making a point of each end: a line's lanes all come here.
-  const cOn = nearLane(cx, cy, ax, ay, bx, by);
-  const dOn = nearLane(dx, dy, ax, ay, bx, by);
-  const aOn = nearLane(ax, ay, cx, cy, dx, dy);
-  const bOn = nearLane(bx, by, cx, cy, dx, dy);
-  if (!(cOn || aOn) || !(dOn || bOn)) return false;
-  return (
-    (cOn && apart(cx, cy, ax, ay) && apart(cx, cy, bx, by)) ||
-    (dOn && apart(dx, dy, ax, ay) && apart(dx, dy, bx, by)) ||
-    (aOn && apart(ax, ay, cx, cy) && apart(ax, ay, dx, dy)) ||
-    (bOn && apart(bx, by, cx, cy) && apart(bx, by, dx, dy)) ||
-    (aOn && bOn && cOn && dOn)
-  );
-}
-
-/** Whether two ends are too far apart to be the same place. */
-function apart(ax: number, ay: number, bx: number, by: number): boolean {
-  return (ax - bx) * (ax - bx) + (ay - by) * (ay - by) > LANE_TOUCH * LANE_TOUCH;
-}
-
-/** Whether `p` comes within `LANE_TOUCH` of the lane `a`–`b`. */
-function nearLane(px: number, py: number, ax: number, ay: number, bx: number, by: number): boolean {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const length2 = dx * dx + dy * dy;
-  const t = length2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / length2 : 0;
-  const s = t < 0 ? 0 : t > 1 ? 1 : t;
-  return !apart(px, py, ax + s * dx, ay + s * dy);
 }
 
 /** The fixed lanes a moving lane could run into: those that reach the box every end stands in. */

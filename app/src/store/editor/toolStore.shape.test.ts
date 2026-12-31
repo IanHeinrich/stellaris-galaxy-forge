@@ -410,7 +410,7 @@ describe("the memory", () => {
     expect(fresh.shapeMemory.skipNear).toBe(true);
   });
 
-  it("keeps linked systems together where what is stored came before the setting, and as stored after", async () => {
+  it("turns on keeping systems together and swapping lanes where what is stored came before them, and as stored after", async () => {
     const stores = async (arrange: object) => {
       stored.set(PREF_KEYS.shapeMemory, JSON.stringify({ kind: "circle", kinds: {}, arrange }));
       vi.resetModules();
@@ -418,8 +418,9 @@ describe("the memory", () => {
     };
     const { settings } = tools().shapeMemory.arrange;
     const before = { settings, lanes: "clear", alsoOuter: true };
-    expect(await stores(before)).toMatchObject({ lanes: "clear", together: true });
-    expect(await stores({ ...before, together: false })).toMatchObject({ together: false });
+    expect(await stores(before)).toMatchObject({ lanes: "clear", swap: true, together: true });
+    const off = { swap: false, together: false };
+    expect(await stores({ ...before, ...off })).toMatchObject(off);
   });
 
   it("changes the remembered kind's settings while nothing is pending", () => {

@@ -72,7 +72,6 @@ export type ShapeOption =
   | "small"
   | "whole"
   | "systems"
-  | "selected"
   | "density"
   | "spacing"
   | "edge"
@@ -86,6 +85,7 @@ export type ShapeOption =
   | "centreAt"
   | "together"
   | "alsoOuter"
+  | "swap"
   | "galaxyForm"
   | "symmetry";
 
@@ -94,7 +94,6 @@ export const SHAPE_OPTIONS: Record<ShapeOption, OptionCopy> = {
   small: { label: "shapes.option.small.label", hint: "shapes.option.small.hint" },
   whole: { label: "shapes.option.whole.label", hint: "shapes.option.whole.hint" },
   systems: { label: "shapes.option.systems.label", hint: "shapes.option.systems.hint" },
-  selected: { label: "shapes.option.selected.label", hint: "shapes.option.selected.hint" },
   density: { label: "shapes.option.density.label", hint: "shapes.option.density.hint" },
   spacing: { label: "shapes.option.spacing.label", hint: "shapes.option.spacing.hint" },
   edge: { label: "shapes.option.edge.label", hint: "shapes.option.edge.hint" },
@@ -108,6 +107,7 @@ export const SHAPE_OPTIONS: Record<ShapeOption, OptionCopy> = {
   centreAt: { label: "shapes.option.centre_at.label", hint: "shapes.option.centre_at.hint" },
   together: { label: "shapes.option.together.label", hint: "shapes.option.together.hint" },
   alsoOuter: { label: "shapes.option.also_outer.label", hint: "shapes.option.also_outer.hint" },
+  swap: { label: "shapes.option.swap.label", hint: "shapes.option.swap.hint" },
   galaxyForm: { label: "shapes.option.galaxy_form.label", hint: "shapes.option.galaxy_form.hint" },
   symmetry: { label: "shapes.option.symmetry.label", hint: "shapes.option.symmetry.hint" },
 };
