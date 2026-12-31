@@ -83,14 +83,6 @@
     "text": "Règle le nombre de systèmes le long du contour.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "Sélection",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "Les systèmes que « Disposer » déplace sur la forme.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "Densité des systèmes",
     "from": "8741b899"
@@ -180,12 +172,12 @@
     "from": "177b0d0c"
   },
   "shapes.option.together.label": {
-    "text": "Garder ensemble les systèmes reliés",
-    "from": "21ca1217"
+    "text": "Garder ensemble systèmes reliés et empires",
+    "from": "905278d3"
   },
   "shapes.option.together.hint": {
-    "text": "Place près les uns des autres les systèmes reliés par des hyperlignes, pour que moins d'hyperlignes se croisent. Si l'option est désactivée, chaque système va au point libre le plus proche.",
-    "from": "b219c200"
+    "text": "Place près les uns des autres les systèmes reliés par des hyperlignes et garde le territoire de chaque empire d'un seul tenant quand c'est possible. Si l'option est désactivée, chaque système va au point libre le plus proche.",
+    "from": "3de1d881"
   },
   "shapes.option.also_outer.label": {
     "text": "Retirer aussi les hyperlignes vers les autres systèmes",
@@ -194,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "Retire aussi les hyperlignes entre les systèmes sélectionnés et le reste de la carte.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "Remplacer les hyperlignes qui se croiseraient",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "Remplace seulement les hyperlignes qui en croiseraient une autre, ou une partie vide de la forme, par de nouvelles à proximité. Conserve les autres.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "Forme de galaxie",

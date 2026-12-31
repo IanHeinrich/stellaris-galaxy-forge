@@ -83,14 +83,6 @@
     "text": "Fija cuántos sistemas van a lo largo del contorno.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "Seleccionados",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "Los sistemas que Distribuir mueve a la forma.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "Densidad de sistemas",
     "from": "8741b899"
@@ -180,12 +172,12 @@
     "from": "177b0d0c"
   },
   "shapes.option.together.label": {
-    "text": "Mantener juntos los sistemas conectados",
-    "from": "21ca1217"
+    "text": "Mantener juntos sistemas conectados e imperios",
+    "from": "905278d3"
   },
   "shapes.option.together.hint": {
-    "text": "Coloca cerca unos de otros los sistemas unidos por hipervías, para que se crucen menos hipervías. Si se desactiva, cada sistema va al punto libre más cercano.",
-    "from": "b219c200"
+    "text": "Coloca cerca unos de otros los sistemas unidos por hipervías y mantiene el territorio de cada imperio en una sola pieza cuando es posible. Si se desactiva, cada sistema va al punto libre más cercano.",
+    "from": "3de1d881"
   },
   "shapes.option.also_outer.label": {
     "text": "Quitar también hipervías a otros sistemas",
@@ -194,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "Quita también las hipervías de los sistemas seleccionados al resto del mapa.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "Reemplazar las hipervías que se cruzarían",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "Reemplaza solo las hipervías que cruzarían otra, o una parte vacía de la forma, por otras nuevas cercanas. Conserva las demás.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "Forma de la galaxia",
