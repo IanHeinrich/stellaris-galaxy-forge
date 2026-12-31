@@ -42,7 +42,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Words what a scenario leaves to chance; the star class odds and the deposit pools can each move out.",
     ),
     ("app/src/lib/openRows.ts", 700, FIRST_DAY),
-    ("app/src/lib/shapes/arrange.ts", 600, FIRST_DAY),
     (
         "app/src/lib/shapes/placement.ts",
         900,

@@ -67,6 +67,7 @@ describe("arranging a selection", () => {
       ids: PICKED,
       lanes: "keep",
       alsoOuter: false,
+      together: true,
     });
     expect(pending.shape).toMatchObject({ kind: "circle", centre: { x: 200, y: 200 } });
     const preview = shapePreview()!;
@@ -89,8 +90,9 @@ describe("arranging a selection", () => {
     expect(tools().pendingShape).toBeNull();
   });
 
-  it("sends each system to the nearest free point, so a ring far off keeps their order round it", async () => {
+  it("sends each system to the nearest free point with linked systems not kept together, so a ring far off keeps their order round it", async () => {
     arrange({ x: 200, y: 200 });
+    tools().setArrangeTogether(false);
     tools().setShapeField("circle", "radius", 100);
     await placePendingShape();
     const moves = opOf(sentBatch(), "MoveSystems")!.moves;

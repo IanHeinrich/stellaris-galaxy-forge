@@ -10,6 +10,7 @@ import {
 } from "./follow/gameData";
 import { followLandedEdits } from "./follow/landedEdits";
 import {
+  followArrange,
   followFlagBrush,
   followGroups,
   followHeightPreview,
@@ -80,6 +81,7 @@ export function bindStores(): void {
   followCountryPages();
   followLandedEdits();
   followHeightPreview();
+  followArrange();
   followPrepare();
   followExportProfile();
   followModelPrewarm();

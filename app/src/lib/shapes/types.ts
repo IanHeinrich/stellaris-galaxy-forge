@@ -198,6 +198,8 @@ export type ShapePurpose =
       lanes: ArrangeLanes;
       /** Under Rebuild and Clear, also take out the lanes from the selected systems to others. */
       alsoOuter: boolean;
+      /** Seat linked systems near each other, rather than each at its nearest free point. */
+      together: boolean;
     };
 
 /** The shape on the map, waiting for Enter or Place. */
@@ -228,6 +230,13 @@ export interface ArrangeMemory {
   settings: ShapeSettings;
   lanes: ArrangeLanes;
   alsoOuter: boolean;
+  together: boolean;
+}
+
+/** Where a pause in changing the shape settled the systems of one Arrange, named by its `ids`. */
+export interface SettledSeats {
+  ids: readonly number[];
+  moves: readonly SystemMove[];
 }
 
 /** The Shape tool's remembered settings: the last kind used, and each kind's last settings. */

@@ -22,7 +22,7 @@ function cluster(n: number): Map<number, SystemNode> {
 
 function arranging(ids: number[], fill: Fill): PendingShape & { purpose: { kind: "arrange" } } {
   return {
-    purpose: { kind: "arrange", ids, lanes: "keep", alsoOuter: false },
+    purpose: { kind: "arrange", ids, lanes: "keep", alsoOuter: false, together: true },
     shape: { ...SHAPE_SPECS.circle.initial, centre: { x: 0, y: 0 }, radius: 200 },
     fill,
     lanes: { follow: false, mode: "off", islands: false },

@@ -287,10 +287,17 @@ systems you painted by hand.
 4. Press <kbd>Enter</kbd> or Arrange 7 systems.
 
 The map shows where each system goes. The count is fixed to the selection.
-Each system goes to the nearest free point, so their order around a ring
-follows where they were. Outline puts them along the edge, and a scattered
+Outline puts them along the edge, and a scattered
 or grid fill spreads them evenly inside the shape. A galaxy spreads them
 along its arms.
+
+Keep linked systems together, under Lanes, puts systems joined by
+hyperlanes near each other so that fewer lanes cross. Lanes to systems
+outside the selection count too. While you drag or resize the shape, the
+systems hold their places on it. When you stop, some may change places to
+untangle more lanes. Untick it to send each system to the nearest free
+point instead, so their order around a ring follows where they were. The
+app remembers your choice.
 
 The whole arrange is one undo step. <kbd>Esc</kbd> moves nothing and puts
 back the tool you had.

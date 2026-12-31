@@ -84,6 +84,7 @@ export type ShapeOption =
   | "shuffle"
   | "exact"
   | "centreAt"
+  | "together"
   | "alsoOuter"
   | "galaxyForm"
   | "symmetry";
@@ -105,6 +106,7 @@ export const SHAPE_OPTIONS: Record<ShapeOption, OptionCopy> = {
   shuffle: { label: "shapes.option.shuffle.label", hint: "shapes.option.shuffle.hint" },
   exact: { label: "shapes.option.exact.label", hint: "shapes.option.exact.hint" },
   centreAt: { label: "shapes.option.centre_at.label", hint: "shapes.option.centre_at.hint" },
+  together: { label: "shapes.option.together.label", hint: "shapes.option.together.hint" },
   alsoOuter: { label: "shapes.option.also_outer.label", hint: "shapes.option.also_outer.hint" },
   galaxyForm: { label: "shapes.option.galaxy_form.label", hint: "shapes.option.galaxy_form.hint" },
   symmetry: { label: "shapes.option.symmetry.label", hint: "shapes.option.symmetry.hint" },

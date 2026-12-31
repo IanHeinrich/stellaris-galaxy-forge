@@ -46,6 +46,7 @@ import type {
   FillChoice,
   GalaxyForm,
   PendingShape,
+  SettledSeats,
   Shape,
   ShapeDragMods,
   ShapeExtras,
@@ -74,6 +75,8 @@ export interface ShapeState {
    * map can draw it until the new systems arrive; null otherwise.
    */
   placingShape: ShapePreview | null;
+  /** Where the arranged systems last settled; the preview keeps them there while the shape is as it was. */
+  settledSeats: SettledSeats | null;
   /** The last kind and each kind's last settings, kept across sessions on this machine. */
   shapeMemory: ShapeMemory;
   /** Puts the remembered shape on the map, centred on `at` (the origin when left out). */
@@ -138,6 +141,8 @@ export interface ShapeState {
   setArrangeLanes(lanes: ArrangeLanes): void;
   /** Sets whether Rebuild and Clear also take out the lanes to other systems; nothing unless arranging. */
   setArrangeAlsoOuter(on: boolean): void;
+  /** Sets whether arranging keeps linked systems together; nothing unless arranging. */
+  setArrangeTogether(on: boolean): void;
   /**
    * Once an arrange is placed: puts back the tool Arrange was started from, unless the player
    * has drawn another shape since.
@@ -192,7 +197,8 @@ const RANDOM_STARS: StarChoice = { kind: "random" };
 /** What Arrange starts from the first time: a circle, keeping the lanes. */
 function firstArrange(): ArrangeMemory {
   const { shape, fill, lanes, extras } = initialSettings("circle");
-  return { settings: { shape, fill, lanes, extras }, lanes: "keep", alsoOuter: false };
+  const settings = { shape, fill, lanes, extras };
+  return { settings, lanes: "keep", alsoOuter: false, together: true };
 }
 
 function firstMemory(): ShapeMemory {
@@ -364,6 +370,7 @@ function storedArrange(value: unknown): ArrangeMemory {
     settings: storedSettings(kind, value.settings),
     lanes: isArrangeLanes(value.lanes) ? value.lanes : first.lanes,
     alsoOuter: isBoolean(value.alsoOuter) ? value.alsoOuter : first.alsoOuter,
+    together: isBoolean(value.together) ? value.together : first.together,
   };
 }
 
@@ -527,6 +534,7 @@ function rememberedOf(memory: ShapeMemory, pending: PendingShape): ShapeMemory {
           settings: settingsOf(pending),
           lanes: purpose.lanes,
           alsoOuter: purpose.alsoOuter,
+          together: purpose.together,
         },
       };
   }
@@ -590,6 +598,7 @@ export function shapeSlice(
   return {
     pendingShape: null,
     placingShape: null,
+    settledSeats: null,
     shapeMemory: storedMemory(),
 
     startShape(at = ORIGIN) {
@@ -775,7 +784,7 @@ export function shapeSlice(
       if (before !== "shape") arrangedFrom = before;
       else if (!wasArranging) arrangedFrom = null;
       const { shapeMemory } = get();
-      const { settings, lanes, alsoOuter } = shapeMemory.arrange;
+      const { settings, lanes, alsoOuter, together } = shapeMemory.arrange;
       const fitted = fittedShape(
         settings,
         chosen.map((id) => systems.get(id)!),
@@ -784,7 +793,7 @@ export function shapeSlice(
       lastAnchor = null;
       set({
         pendingShape: {
-          purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter },
+          purpose: { kind: "arrange", ids: chosen, lanes, alsoOuter, together },
           shape: centredOn(fitted, at),
           fill: settings.fill,
           lanes: settings.lanes,
@@ -807,6 +816,12 @@ export function shapeSlice(
       const pending = get().pendingShape;
       if (pending?.purpose.kind !== "arrange" || !isBoolean(alsoOuter)) return;
       show({ ...pending, purpose: { ...pending.purpose, alsoOuter } });
+    },
+
+    setArrangeTogether(together) {
+      const pending = get().pendingShape;
+      if (pending?.purpose.kind !== "arrange" || !isBoolean(together)) return;
+      show({ ...pending, purpose: { ...pending.purpose, together } });
     },
 
     leaveArrange() {

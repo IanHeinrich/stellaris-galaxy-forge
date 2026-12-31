@@ -104,7 +104,13 @@ function shapeStates(): PendingShape[] {
     ).map((c) => pend(kind, FILLS[c])),
   );
   const arranged = ARRANGE_LANE_CHOICES.map((lanes) =>
-    pend("circle", FILLS.outline, { kind: "arrange", ids: [1, 2, 3], lanes, alsoOuter: true }),
+    pend("circle", FILLS.outline, {
+      kind: "arrange",
+      ids: [1, 2, 3],
+      lanes,
+      alsoOuter: true,
+      together: true,
+    }),
   );
   return [...added, ...arranged];
 }

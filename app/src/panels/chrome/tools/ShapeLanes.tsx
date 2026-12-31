@@ -56,6 +56,7 @@ export function LanesSection({ section, panel }: SectionProps) {
   const t = useT();
   const setArrangeLanes = useToolStore((s) => s.setArrangeLanes);
   const setArrangeAlsoOuter = useToolStore((s) => s.setArrangeAlsoOuter);
+  const setArrangeTogether = useToolStore((s) => s.setArrangeTogether);
   const { settings, arranging } = panel;
   return (
     <Section section={section}>
@@ -69,6 +70,13 @@ export function LanesSection({ section, panel }: SectionProps) {
             const row = arrangeLaneRow(c);
             return { value: c, label: t(row.label), title: t(row.title) };
           })}
+        />
+      )}
+      {arranging && (
+        <CheckOption
+          copy={SHAPE_OPTIONS.together}
+          checked={arranging.together}
+          onChange={setArrangeTogether}
         />
       )}
       {(arranging === null || arranging.lanes === "rebuild") && (
