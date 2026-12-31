@@ -106,7 +106,7 @@ it("seats every system once, costs no more than nearest, repeats itself, takes a
       const p = make(r, n, kind, true);
       const near = nearestFree(p.wants, p.points);
       const cost = (s: number[]) => new SeatTable(p, s, [], 10).countAll().total();
-      const live = liveSeats(p, near),
+      const live = liveSeats(p, () => near),
         full = settledSeats(p, near);
       for (const s of [live, full])
         expect([...s].sort((a, b) => a - b)).toEqual(p.points.map((_, i) => i));
@@ -123,6 +123,29 @@ it("holds every system still while the shape only moves", () => {
     const stood = seats.map((s) => p.points[s]);
     const by = (q: Pt) => ({ x: q.x + 3, y: q.y - 2 });
     const moved = { ...p, points: p.points.map(by), wants: p.wants.map(by) };
-    expect(liveSeats(moved, near, stood)).toEqual(seats);
+    expect(liveSeats(moved, () => near, stood)).toEqual(seats);
   }
+});
+it("holds or seats afresh as it would without remembering the last length, however far the shape moves", () => {
+  const r = seeded(9);
+  let held = 0;
+  let fresh = 0;
+  for (let k = 0; k < 12; k++) {
+    const p = make(r, 30, 2, true);
+    const near = nearestFree(p.wants, p.points);
+    const stood = (k % 2 ? near : settledSeats(p, near)).map((s) => p.points[s]);
+    for (const far of [0, 1, 5, 40, 200, 900]) {
+      const by = (q: Pt) => ({ x: q.x + far, y: q.y - far / 2 });
+      const moved = { ...p, points: p.points.map(by), wants: p.wants.map(by) };
+      const at = stood.map(by);
+      const seats = liveSeats(moved, () => near, at);
+      // The same lanes in a list of their own, which nothing is remembered for.
+      expect(seats).toEqual(liveSeats({ ...moved, inner: [...p.inner] }, () => near, at));
+      liveSeats(p, () => near);
+      const same = seats.every((s, i) => moved.points[s].x === at[i].x);
+      if (same) held++;
+      else fresh++;
+    }
+  }
+  expect(Math.min(held, fresh)).toBeGreaterThan(5);
 });

@@ -447,14 +447,23 @@ const CIRCLE: ShapeSpec<CircleShape> = {
 
 // --- Polygon ---
 
-function polygonCorners(s: PolygonShape): Pt[] {
+/** `of`, worked out once for each shape: a fill asks whether each of its points is inside. */
+function perShape<S extends Shape, T>(of: (s: S) => T): (s: S) => T {
+  const found = new WeakMap<S, T>();
+  return (s) => {
+    if (!found.has(s)) found.set(s, of(s));
+    return found.get(s)!;
+  };
+}
+
+const polygonCorners = perShape((s: PolygonShape): Pt[] => {
   return Array.from({ length: s.sides }, (_, i) =>
     toWorld(
       { origin: s.centre, rotation: s.rotation + (i * 360) / s.sides },
       { x: s.radius, y: 0 },
     ),
   );
-}
+});
 
 const POLYGON_NOUNS: Readonly<Record<number, HollowNoun>> = {
   3: { whole: "shapes.noun.triangle", hollow: "shapes.noun.hollow_triangle" },
@@ -665,13 +674,13 @@ const RECT: ShapeSpec<RectShape> = {
 const INNER_RANGE = { min: 10, max: 90 };
 
 /** The tips and notches in turn, the first tip at the rotation. */
-function starCorners(s: StarShape): Pt[] {
+const starCorners = perShape((s: StarShape): Pt[] => {
   return Array.from({ length: 2 * s.points }, (_, i) => {
     const r = i % 2 === 0 ? s.radius : (s.radius * s.inner) / 100;
     const d = dir((i * 180) / s.points);
     return toWorld(frameOf(s), { x: r * d.x, y: r * d.y });
   });
-}
+});
 
 const STAR: ShapeSpec<StarShape> = {
   label: "shapes.star.label",

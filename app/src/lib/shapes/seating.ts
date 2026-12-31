@@ -2,7 +2,7 @@ import type { Pt } from "../geometry/pt";
 import { spreadOf } from "../geometry/spread";
 import { seeded } from "../random";
 import { nearestFree } from "./nearestFree";
-import { SeatTable, type SeatProblem } from "./seatTable";
+import { SeatTable, stretch, type SeatProblem } from "./seatTable";
 
 export type { SeatProblem } from "./seatTable";
 
@@ -45,25 +45,52 @@ const SHAKE_SEED = 7;
 /** A trade must save this much, so rounding never trades two systems back and forth. */
 const LEAST_SAVING = 1e-6;
 
+/** How far a point may be from where a plain move puts it, for the file keeping it to a few decimals. */
+const MOVE_ROUNDING = 0.05;
+
+/** How long the lanes were when last seated afresh, and the problem that was for. */
+let lastFresh: { problem: SeatProblem; length: number } | null = null;
+
 /**
  * The seat of each system while the shape changes: where it `stood` on the shape before, so the
  * systems hold still as it is dragged. With nowhere they stood, or once the lanes there are
- * `STALE` times as long as they need be, the seats `nearest` with trades that shorten the lanes.
+ * `STALE` times as long as they need be, the seats `nearest` gives with trades that shorten the
+ * lanes. While the shape only moves, how long they need be is remembered, not worked out again.
  */
 export function liveSeats(
   problem: SeatProblem,
-  nearest: readonly number[],
+  nearest: () => readonly number[],
   stood?: readonly Pt[],
 ): number[] {
-  if (problem.points.length < 2) return [...nearest];
-  const { near, step } = neighbours(problem.points);
-  const table = new SeatTable(problem, nearest, near, step);
-  shorten(table);
+  if (problem.points.length < 2) return [...nearest()];
   const held = stood && carriedOver(problem.points, stood);
-  if (held && new SeatTable(problem, held, near, step, table).length() <= STALE * table.length()) {
-    return held;
-  }
-  return Array.from(table.seatOf);
+  const length = held ? stretch(problem, held) : Infinity;
+  if (held && length <= STALE * lengthNeeded(problem)) return held;
+  const { near, step } = neighbours(problem.points);
+  const table = new SeatTable(problem, nearest(), near, step);
+  shorten(table);
+  lastFresh = { problem, length: table.length() };
+  return held && length <= STALE * lastFresh.length ? held : Array.from(table.seatOf);
+}
+
+/**
+ * The least the lanes could need be, going by `lastFresh`, when `problem` is that one with the
+ * shape moved: a lane out to a system that stays shortens by no more than the move. 0 otherwise.
+ */
+function lengthNeeded({ points, wants, inner, outer }: SeatProblem): number {
+  if (lastFresh === null) return 0;
+  const was = lastFresh.problem;
+  if (was.inner !== inner || was.outer !== outer || was.points.length !== points.length) return 0;
+  const x = points[0].x - was.points[0].x;
+  const y = points[0].y - was.points[0].y;
+  const moved = (now: readonly Pt[], before: readonly Pt[]) =>
+    now.every(
+      (p, i) =>
+        Math.abs(p.x - before[i].x - x) < MOVE_ROUNDING &&
+        Math.abs(p.y - before[i].y - y) < MOVE_ROUNDING,
+    );
+  if (!moved(points, was.points) || !moved(wants, was.wants)) return 0;
+  return lastFresh.length - outer.length * Math.hypot(x, y);
 }
 
 /**
@@ -151,21 +178,43 @@ function neighbours(points: readonly Pt[]): { near: Int32Array[]; step: number }
   return { near, step: sum / n };
 }
 
-/** The systems in the seats by `i`'s and by those of the systems it is joined to. */
-function partners(table: SeatTable, i: number): Set<number> {
-  const found = new Set<number>();
-  const addNear = (seat: number) => {
-    for (const s of table.near[seat]) found.add(table.systemIn[s]);
-  };
-  addNear(table.seatOf[i]);
-  for (const j of table.joined[i]) addNear(table.seatOf[j]);
-  found.delete(i);
-  return found;
+/** Finds each system in the seats by `i`'s and by those of the systems it is joined to, once. */
+class Partners {
+  private readonly found: number[] = [];
+  /** The turn each system was last found on. */
+  private readonly on: Int32Array;
+  private turn = 0;
+
+  constructor(private readonly table: SeatTable) {
+    this.on = new Int32Array(table.n);
+  }
+
+  /** The systems `i` might trade with; the same list is used again for the next. */
+  of(i: number): readonly number[] {
+    const { table, found, on } = this;
+    found.length = 0;
+    on[i] = ++this.turn;
+    this.addNear(table.seatOf[i]);
+    for (const j of table.joined[i]) this.addNear(table.seatOf[j]);
+    return found;
+  }
+
+  private addNear(seat: number): void {
+    const { systemIn, near } = this.table;
+    const by = near[seat];
+    for (let k = 0; k < by.length; k++) {
+      const j = systemIn[by[k]];
+      if (this.on[j] === this.turn) continue;
+      this.on[j] = this.turn;
+      this.found.push(j);
+    }
+  }
 }
 
 /** Trades seats while a trade shortens the lanes, looking again at every system a trade touches. */
 function shorten(table: SeatTable): void {
   const { n } = table;
+  const partners = new Partners(table);
   const queue = Array.from({ length: n }, (_, i) => i);
   const queued = new Uint8Array(n).fill(1);
   const again = (i: number) => {
@@ -178,7 +227,7 @@ function shorten(table: SeatTable): void {
     queued[i] = 0;
     let best = -LEAST_SAVING;
     let pick = -1;
-    for (const j of partners(table, i)) {
+    for (const j of partners.of(i)) {
       const change = table.lengthChange(i, j);
       if (change >= best) continue;
       best = change;
@@ -201,13 +250,14 @@ function shorten(table: SeatTable): void {
 function untangle(table: SeatTable, work: number): void {
   const until = table.work + work;
   const settled = new Array<string | null>(table.n).fill(null);
+  const partners = new Partners(table);
   for (let traded = true; traded;) {
     traded = false;
     for (let i = 0; i < table.n; i++) {
       const state = standing(table, i);
       if (state === null || state === settled[i]) continue;
       let moved = false;
-      for (const j of partners(table, i)) {
+      for (const j of partners.of(i)) {
         if (table.work >= until) return;
         if (table.trySwap(i, j, -LEAST_SAVING) !== null) moved = true;
       }

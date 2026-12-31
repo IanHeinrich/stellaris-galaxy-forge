@@ -364,6 +364,17 @@ export class SeatTable {
   }
 }
 
+/** The lanes' length and the systems' drift with `seats` taken: a `SeatTable`'s `length()`, without the table. */
+export function stretch(problem: SeatProblem, seats: ArrayLike<number>): number {
+  const { points, wants, inner, outer } = problem;
+  const apartBy = (a: Pt, b: Pt) => Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+  let sum = 0;
+  for (const [a, b] of inner) sum += apartBy(points[seats[a]], points[seats[b]]);
+  for (const [a, end] of outer) sum += apartBy(points[seats[a]], end);
+  for (let i = 0; i < wants.length; i++) sum += DRIFT * apartBy(points[seats[i]], wants[i]);
+  return sum;
+}
+
 /** Whether `a`–`b` and `c`–`d` cross, or lie along each other for some length. */
 function clash(
   ax: number,
