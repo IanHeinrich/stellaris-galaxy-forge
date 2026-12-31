@@ -306,6 +306,7 @@ fn every_empire_start_of_the_install_shows_a_home_an_empire_starts_on() {
         for class in homes(gd, &view) {
             starts += 1;
             let def = gd
+                .bodies
                 .planet_classes
                 .get(&class)
                 .unwrap_or_else(|| panic!("{}: {class}", view.name));

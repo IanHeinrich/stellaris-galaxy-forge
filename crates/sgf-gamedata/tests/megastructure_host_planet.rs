@@ -112,7 +112,7 @@ fn moons_of(session: &Session, body: u32) -> Vec<u32> {
 fn the_yard_deletes_the_moons_and_adds_its_ring_with_the_row() {
     let (_dir, gd) = yard_fixture();
     for key in ["fx_yard_0", "fx_yard_1", "fx_yard_2"] {
-        let def = gd.megastructures.get(key).expect(key);
+        let def = gd.structures.megastructures.get(key).expect(key);
         assert_eq!(def.placement, Placement::Body { star_only: false }, "{key}");
     }
     let planned = planned(&gd, ALARI, GAS_GIANT, "fx_yard_2", HostMoons::Remove);
@@ -265,6 +265,7 @@ fn the_fits_say_what_happens_to_the_moons() {
 fn a_ring_named_after_its_planet_leaves_its_yard_whole() {
     let (_dir, gd) = yard_fixture();
     let def = gd
+        .structures
         .megastructures
         .get("fx_named_yard")
         .expect("the named yard");

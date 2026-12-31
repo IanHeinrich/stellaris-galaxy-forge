@@ -73,7 +73,12 @@ impl<'s> NameDraw<'s> {
     /// A name for a new system drawn from `seed`: one left in the save's pool of unused star
     /// names, else one of the install's star names. `None` when neither has one left.
     pub fn system(&mut self, gd: &GameData, seed: u64) -> Option<String> {
-        let name = pick_where(&self.pool, &gd.star_names, |name| self.holds(name), seed)?;
+        let name = pick_where(
+            &self.pool,
+            &gd.galaxy.star_names,
+            |name| self.holds(name),
+            seed,
+        )?;
         self.take(&name);
         Some(name)
     }
@@ -81,7 +86,12 @@ impl<'s> NameDraw<'s> {
     /// One of the install's black hole names drawn from `seed`, as the game names its black
     /// holes. `None` when none is left.
     pub fn black_hole(&mut self, gd: &GameData, seed: u64) -> Option<String> {
-        let name = pick_where(&[], &gd.black_hole_names, |name| self.holds(name), seed)?;
+        let name = pick_where(
+            &[],
+            &gd.galaxy.black_hole_names,
+            |name| self.holds(name),
+            seed,
+        )?;
         self.take(&name);
         Some(name)
     }
@@ -120,7 +130,7 @@ pub fn pick_black_hole_name(session: &Session, gd: &GameData, seed: u64) -> Opti
 /// document holds. `None` when neither has one left.
 pub fn pick_nebula_name(session: &Session, gd: &GameData, seed: u64) -> Option<String> {
     let pool = free_nebula_names(session.doc());
-    pick_unused(&pool, &gd.nebula_names, &nebula_names(session), seed)
+    pick_unused(&pool, &gd.galaxy.nebula_names, &nebula_names(session), seed)
 }
 
 /// A name left in a save's pool of unused nebula names that no nebula of the document holds,

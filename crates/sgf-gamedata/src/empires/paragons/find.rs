@@ -211,7 +211,7 @@ fn hired(
     }
     made.unsure |= reader.world.lost;
     let fixes_none = |traits: &[String]| {
-        let kind = |key| gd.leader_traits.get(key).map(|def| def.kind);
+        let kind = |key| gd.leaders.leader_traits.get(key).map(|def| def.kind);
         (traits.iter()).all(|key| kind(key) == Some(LeaderTraitKind::Subclass))
     };
     made.unsure |= made.rolled && fixes_none(&made.traits);

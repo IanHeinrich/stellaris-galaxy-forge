@@ -488,7 +488,14 @@ fz_built = {
 }
 "#,
     )]);
-    let placement = |key: &str| gd.megastructures.get(key).expect(key).placement.clone();
+    let placement = |key: &str| {
+        gd.structures
+            .megastructures
+            .get(key)
+            .expect(key)
+            .placement
+            .clone()
+    };
     assert_eq!(placement("fxring_0"), Placement::Body { star_only: false });
     for key in [
         "fxring_1",
@@ -515,7 +522,8 @@ fz_built = {
         "a chain whose planets are no ring world segments stays a whole structure"
     );
     assert_eq!(
-        gd.megastructures
+        gd.structures
+            .megastructures
             .get("fx_ring_ruined")
             .expect("the ruin")
             .variant_of
@@ -609,7 +617,11 @@ mod_halo_section = { }
 mod_halo_ruined = { }
 ",
     )]);
-    let ruin = gd.megastructures.get("mod_halo_ruined").expect("the ruin");
+    let ruin = gd
+        .structures
+        .megastructures
+        .get("mod_halo_ruined")
+        .expect("the ruin");
     assert_eq!(ruin.variant_of.as_deref(), Some("mod_halo_aa"));
     let ring = added::ring_world(&gd, "mod_halo_frame", &[Frame, Ruined], None, &[])
         .expect("a frame and a ruin");

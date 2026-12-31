@@ -117,12 +117,13 @@ pub fn megastructure_fits(
     let rows = raw.map_or(&[][..], |raw| raw.megastructures.as_slice());
     let checks = AddChecks::new(session);
     Ok(gd
+        .structures
         .megastructures
         .iter()
         .filter(|def| goes(def, body))
         .map(|def| {
-            let variant = made_at(&gd.megastructures, &def.key, class, &flags);
-            let made = gd.megastructures.get(&variant).unwrap_or(def);
+            let variant = made_at(&gd.structures.megastructures, &def.key, class, &flags);
+            let made = gd.structures.megastructures.get(&variant).unwrap_or(def);
             let place = place_at(spot);
             MegastructureFit {
                 kind: def.key.clone(),
@@ -368,7 +369,8 @@ pub(in crate::generate) fn worded(
             let held = rows
                 .iter()
                 .find(|row| {
-                    gd.megastructures
+                    gd.structures
+                        .megastructures
                         .get(&row.kind)
                         .is_some_and(|other| other.bypass_type.as_deref() == Some(kind))
                 })

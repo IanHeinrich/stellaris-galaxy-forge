@@ -91,8 +91,11 @@ fn rebuilding_the_initializers_says_what_a_full_load_says() {
         &before.flag_catalogue,
         &rebuilt.flag_catalogue
     ));
-    assert!(Arc::ptr_eq(&before.colors, &rebuilt.colors));
-    assert!(Arc::ptr_eq(&before.deposits, &rebuilt.deposits));
+    assert!(Arc::ptr_eq(&before.empires.colors, &rebuilt.empires.colors));
+    assert!(Arc::ptr_eq(
+        &before.bodies.deposits,
+        &rebuilt.bodies.deposits
+    ));
     assert!(Arc::ptr_eq(&before.loc, &rebuilt.loc));
 }
 
@@ -169,7 +172,11 @@ fn rebuilding_the_scripts_reads_the_megastructures_again() {
     );
 
     let construction = |gd: &GameData| {
-        let def = gd.megastructures.get("probe_mega").expect("probe_mega");
+        let def = gd
+            .structures
+            .megastructures
+            .get("probe_mega")
+            .expect("probe_mega");
         format!("{:?}", def.construction.steps)
     };
     assert!(
@@ -179,8 +186,8 @@ fn rebuilding_the_scripts_reads_the_megastructures_again() {
     );
     assert_eq!(construction(&rebuilt), construction(&full));
     assert_eq!(
-        rebuilt.megastructures.iter().collect::<Vec<_>>(),
-        full.megastructures.iter().collect::<Vec<_>>()
+        rebuilt.structures.megastructures.iter().collect::<Vec<_>>(),
+        full.structures.megastructures.iter().collect::<Vec<_>>()
     );
 }
 
@@ -257,7 +264,7 @@ fn rebuilding_the_localisation_says_what_a_full_load_says() {
     assert!(!Arc::ptr_eq(&before.loc, &rebuilt.loc));
     assert!(Arc::ptr_eq(&before.initializers, &rebuilt.initializers));
     assert!(Arc::ptr_eq(&before.scripts, &rebuilt.scripts));
-    assert!(Arc::ptr_eq(&before.colors, &rebuilt.colors));
+    assert!(Arc::ptr_eq(&before.empires.colors, &rebuilt.empires.colors));
 }
 
 #[test]
@@ -286,7 +293,10 @@ fn rebuilding_the_variables_rereads_everything_that_reads_them() {
     assert!(replaced.contains(&RegistryKind::Variables));
     assert!(replaced.contains(&RegistryKind::Initializers));
     assert!(!Arc::ptr_eq(&before.variables, &rebuilt.variables));
-    assert!(!Arc::ptr_eq(&before.deposits, &rebuilt.deposits));
+    assert!(!Arc::ptr_eq(
+        &before.bodies.deposits,
+        &rebuilt.bodies.deposits
+    ));
 }
 
 #[test]
@@ -313,7 +323,10 @@ fn rebuilding_the_galaxy_options_reads_a_new_size_and_nothing_else() {
     assert_eq!(summary(&rebuilt), summary(&full));
     assert_eq!(replaced, kinds([RegistryKind::GalaxyOptions]));
     assert!(Arc::ptr_eq(&before.initializers, &rebuilt.initializers));
-    assert!(Arc::ptr_eq(&before.deposits, &rebuilt.deposits));
+    assert!(Arc::ptr_eq(
+        &before.bodies.deposits,
+        &rebuilt.bodies.deposits
+    ));
     assert!(Arc::ptr_eq(&before.loc, &rebuilt.loc));
 }
 
@@ -326,7 +339,7 @@ fn a_reread_that_finds_nothing_keeps_the_old_registry_and_is_not_named_replaced(
     let (rebuilt, replaced) = before.rebuild(&kinds([RegistryKind::Colors]));
 
     assert!(replaced.is_empty(), "{replaced:?}");
-    assert!(Arc::ptr_eq(&before.colors, &rebuilt.colors));
+    assert!(Arc::ptr_eq(&before.empires.colors, &rebuilt.empires.colors));
     assert!(
         rebuilt
             .diagnostics
@@ -527,8 +540,8 @@ spriteTypes = {
     let (rebuilt, replaced) = before.rebuild(&kinds([kind]));
     let full = load(tree.path());
 
-    let reloaded = |gd: &GameData| gd.sprites.resolve("GFX_reloaded", None);
-    assert_eq!(before.sprites.resolve("GFX_reloaded", None), None);
+    let reloaded = |gd: &GameData| gd.drawing.sprites.resolve("GFX_reloaded", None);
+    assert_eq!(before.drawing.sprites.resolve("GFX_reloaded", None), None);
     assert!(reloaded(&rebuilt).is_some());
     assert_eq!(reloaded(&rebuilt), reloaded(&full));
     assert_eq!(summary(&rebuilt), summary(&full));

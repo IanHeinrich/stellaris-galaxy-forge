@@ -78,12 +78,14 @@ impl GameData {
         }
 
         let bases: Vec<(&str, &str)> = self
+            .bodies
             .planet_classes
             .iter()
             .filter(|c| !c.star)
             .filter_map(|c| Some((c.key.as_str(), c.entity.as_deref()?)))
             .collect();
         let stars: BTreeSet<&str> = self
+            .bodies
             .planet_classes
             .iter()
             .filter(|c| c.star)
@@ -93,7 +95,7 @@ impl GameData {
         let mut choices: Vec<(PlanetModelChoice, Option<&str>)> = found
             .into_iter()
             .filter(|(entity, _)| {
-                self.planet_classes.get(entity).is_none()
+                self.bodies.planet_classes.get(entity).is_none()
                     && !bases.iter().any(|(_, base)| base == entity)
                     && !is_star_model(entity, &stars)
                     && !DENIED.contains(&entity.as_str())
@@ -127,7 +129,7 @@ impl GameData {
         stars: &BTreeSet<&str>,
     ) -> Vec<PlanetModelChoice> {
         let mut models: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        for class in self.planet_classes.iter() {
+        for class in self.bodies.planet_classes.iter() {
             if let Some(entity) = self.star_model(class) {
                 models.entry(entity).or_default().push(class.key.clone());
             }
@@ -199,7 +201,7 @@ impl GameData {
     }
 
     fn is_planet_class(&self, key: &str) -> bool {
-        self.planet_classes.get(key).is_some_and(|c| !c.star)
+        self.bodies.planet_classes.get(key).is_some_and(|c| !c.star)
     }
 
     /// Its localisation, by the key without `_entity` or by the short name; else the short

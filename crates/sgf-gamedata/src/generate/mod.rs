@@ -95,7 +95,7 @@ pub fn generate(
     abundance: f64,
 ) -> Result<SystemSpec, GenerateError> {
     if let Some(class) = star_class
-        && gd.star_classes.get(class).is_none()
+        && gd.bodies.star_classes.get(class).is_none()
     {
         return Err(GenerateError::UnknownStar(class.to_owned()));
     }
@@ -283,7 +283,10 @@ fn build(
     (x, y): (f64, f64),
 ) -> Result<SystemAdd, GenerateError> {
     let seed = draw.seed;
-    let star_class = match draw.star_class.and_then(|class| gd.star_classes.get(class)) {
+    let star_class = match draw
+        .star_class
+        .and_then(|class| gd.bodies.star_classes.get(class))
+    {
         Some(fixed) => fixed,
         None => roll_star(gd, init, &mut rng)?,
     };
@@ -410,7 +413,7 @@ fn extras(
 pub(crate) fn new_site(gd: &GameData, body: SpecBody, site_type: String) -> Option<SpecDigSite> {
     Some(SpecDigSite {
         difficulty: gd.dig_site_start(&site_type)?,
-        days: Some(gd.dig_site_days),
+        days: Some(gd.bodies.dig_site_days),
         body,
         site_type,
     })

@@ -63,7 +63,7 @@ pub fn scenario_megastructure_fits(
     gd.initializer_ruins()
         .iter()
         .filter(|ruin| !planet_tied(ruin))
-        .filter_map(|ruin| Some((ruin, gd.megastructures.get(&ruin.kind)?)))
+        .filter_map(|ruin| Some((ruin, gd.structures.megastructures.get(&ruin.kind)?)))
         .filter(|(_, def)| offered(gd, def))
         .map(|(ruin, def)| {
             let on_star = ruin.placements.contains(&RuinPlacement::Star);
@@ -85,9 +85,10 @@ fn offered(gd: &GameData, def: &MegastructureDef) -> bool {
     let scripted_bypass = def
         .bypass_type
         .as_deref()
-        .and_then(|bypass| gd.bypasses.get(bypass))
+        .and_then(|bypass| gd.structures.bypasses.get(bypass))
         .is_some_and(|bypass| bypass.scripted_connection);
     let shroud_seal = gd
+        .structures
         .megastructure_defs
         .get(&def.key)
         .is_some_and(|read| read.flag(SHROUD_SEAL));

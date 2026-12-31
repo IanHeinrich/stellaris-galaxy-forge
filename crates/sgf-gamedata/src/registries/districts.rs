@@ -116,19 +116,24 @@ impl GameData {
             return Some(DistrictCap {
                 key: key.to_owned(),
                 district: None,
-                counts: self.districts.iter().map(|d| d.key.clone()).collect(),
+                counts: self
+                    .bodies
+                    .districts
+                    .iter()
+                    .map(|d| d.key.clone())
+                    .collect(),
                 uncapped: Vec::new(),
             });
         }
-        let capped = self.districts.get(key.strip_suffix("_max_add")?)?;
-        let counts = self.districts.iter().filter(|district| {
+        let capped = self.bodies.districts.get(key.strip_suffix("_max_add")?)?;
+        let counts = self.bodies.districts.iter().filter(|district| {
             district.shared_cap.as_ref().unwrap_or(&district.key) == &capped.key
         });
         let triggers = &self.scripted_triggers;
-        let uncapped = self
-            .planet_classes
-            .iter()
-            .filter(|class| capped.uncapped.evaluate(&Colony { class, triggers }) == Some(true));
+        let uncapped =
+            self.bodies.planet_classes.iter().filter(|class| {
+                capped.uncapped.evaluate(&Colony { class, triggers }) == Some(true)
+            });
         Some(DistrictCap {
             key: key.to_owned(),
             district: Some(capped.key.clone()),
@@ -142,8 +147,10 @@ impl GameData {
     /// `convert_to` that `to` can have, or goes when there is none. Empty unless both are built
     /// worlds.
     pub fn district_changes(&self, from: &str, to: &str) -> Vec<DistrictChange> {
-        let (Some(from), Some(to)) = (self.planet_classes.get(from), self.planet_classes.get(to))
-        else {
+        let (Some(from), Some(to)) = (
+            self.bodies.planet_classes.get(from),
+            self.bodies.planet_classes.get(to),
+        ) else {
             return Vec::new();
         };
         let built = |class: &PlanetClassDef| matches!(class.change(), ClassChange::Structure(_));
@@ -151,7 +158,8 @@ impl GameData {
             return Vec::new();
         }
         let fits = |district: &DistrictDef, class| district.fits(class, &self.scripted_triggers);
-        self.districts
+        self.bodies
+            .districts
             .iter()
             .filter(|district| fits(district, from) && !fits(district, to))
             .map(|district| DistrictChange {
@@ -159,7 +167,12 @@ impl GameData {
                 to: district
                     .convert_to
                     .iter()
-                    .find(|next| self.districts.get(next).is_some_and(|next| fits(next, to)))
+                    .find(|next| {
+                        self.bodies
+                            .districts
+                            .get(next)
+                            .is_some_and(|next| fits(next, to))
+                    })
                     .map(|next| ConvertedDistrict {
                         kind: next.clone(),
                         ratio: district.conversion_ratio,
@@ -175,7 +188,7 @@ impl GameData {
         doc: &Document,
         page: &PlanetPage,
     ) -> Result<Vec<ClassLoss>, OpError> {
-        let Some(class) = self.planet_classes.get(&page.class) else {
+        let Some(class) = self.bodies.planet_classes.get(&page.class) else {
             return Ok(Vec::new());
         };
         let mut losses = Vec::new();

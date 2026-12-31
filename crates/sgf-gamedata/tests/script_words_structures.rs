@@ -42,7 +42,11 @@ fn built(effects: &str, events: &str, flags: &[&str]) -> (Vec<String>, Vec<Strin
         ("common/megastructures/fx.txt", &stage),
         ("events/fx.txt", &events),
     ]);
-    let forge = gd.megastructures.get("fx_forge").expect("fx_forge");
+    let forge = gd
+        .structures
+        .megastructures
+        .get("fx_forge")
+        .expect("fx_forge");
     let built = forge.construction.replay(&gd, &site(flags), Some(11), true);
     let modifiers = built.construction.modifiers.into_iter().map(|made| {
         let ConstructionModifier {
@@ -88,7 +92,11 @@ fn left_out(effects: &str, events: &str) -> Vec<String> {
         ("common/megastructures/fx.txt", &stage),
         ("events/fx.txt", &events),
     ]);
-    let core = gd.megastructures.get("fx_core").expect("fx_core");
+    let core = gd
+        .structures
+        .megastructures
+        .get("fx_core")
+        .expect("fx_core");
     let unfollowed = core.construction.unfollowed.iter();
     unfollowed.map(|line| line.what.clone()).collect()
 }

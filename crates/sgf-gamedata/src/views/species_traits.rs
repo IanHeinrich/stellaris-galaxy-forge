@@ -80,7 +80,7 @@ pub struct SpeciesTraitView {
 impl GameData {
     /// Every trait a species can have, in definition order.
     pub fn species_trait_views(&self) -> Vec<SpeciesTraitView> {
-        (self.species_traits.iter())
+        (self.empires.species_traits.iter())
             .map(|def| self.species_trait_view(def))
             .collect()
     }
@@ -135,7 +135,7 @@ impl GameData {
     fn names_climate(&self, def: &SpeciesTraitDef) -> bool {
         (def.key.strip_prefix("trait_"))
             .and_then(|name| name.strip_suffix("_preference"))
-            .is_some_and(|class| self.planet_classes.get(class).is_some())
+            .is_some_and(|class| self.bodies.planet_classes.get(class).is_some())
     }
 
     fn climate_trait(&self, def: &SpeciesTraitDef) -> Option<ClimateTrait> {
@@ -157,8 +157,8 @@ impl GameData {
     }
 
     fn species_trait_opposites(&self, def: &SpeciesTraitDef) -> Vec<String> {
-        let known = |key: &&String| self.species_traits.get(key).is_some();
-        let naming_it = (self.species_traits.iter())
+        let known = |key: &&String| self.empires.species_traits.get(key).is_some();
+        let naming_it = (self.empires.species_traits.iter())
             .filter(|other| other.opposites.contains(&def.key))
             .map(|other| &other.key);
         let mut out: Vec<String> = Vec::new();
@@ -171,7 +171,7 @@ impl GameData {
     }
 
     fn classes_that(&self, holds: impl Fn((&str, &SpeciesClassDef)) -> bool) -> Vec<String> {
-        (self.species_classes.entries())
+        (self.empires.species_classes.entries())
             .filter(|class| holds(*class))
             .map(|(key, _)| key.to_owned())
             .collect()
@@ -192,7 +192,7 @@ impl GameData {
             return Some(true);
         }
         let name = class.archetype.as_deref()?;
-        let archetype = self.species_archetypes.get(name)?;
+        let archetype = self.empires.species_archetypes.get(name)?;
         let mut takes = std::iter::once(name).chain(archetype.inherits.iter().map(|s| &**s));
         Some(takes.any(|each| listed(&def.archetypes, each)))
     }

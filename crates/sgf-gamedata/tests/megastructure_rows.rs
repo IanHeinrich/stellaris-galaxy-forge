@@ -10,7 +10,7 @@ use crate::common;
 
 /// The rows of the megastructure `key` belongs to, in order.
 fn rows(gd: &GameData, key: &str) -> Vec<(RowKind, Vec<String>)> {
-    let types = &gd.megastructures;
+    let types = &gd.structures.megastructures;
     let family = &types.get(key).expect(key).row.as_ref().expect(key).family;
     let mut rows: BTreeMap<u32, (RowKind, BTreeMap<u32, String>)> = BTreeMap::new();
     for def in types.iter() {
@@ -97,7 +97,7 @@ fn a_type_says_how_far_built_it_is_and_which_ruin() {
         return;
     };
     let state = |key: &str| {
-        let def = gd.megastructures.get(key).expect(key);
+        let def = gd.structures.megastructures.get(key).expect(key);
         (def.variant, def.progress)
     };
     let stage = |stage| (None, Progress::Stage { stage });
@@ -131,7 +131,7 @@ fn a_mods_type_the_game_builds_on_from_is_not_finished() {
     let Some(gd) = common::giga() else {
         return;
     };
-    let progress = |key: &str| gd.megastructures.get(key).expect(key).progress;
+    let progress = |key: &str| gd.structures.megastructures.get(key).expect(key).progress;
     assert_eq!(progress("alderson_disk_1"), Progress::Stage { stage: 1 });
     assert_eq!(progress("asteroid_manufactory_0"), Progress::Site);
     assert_eq!(progress("hyper_relay"), Progress::Finished);
@@ -144,7 +144,14 @@ fn a_type_only_a_star_class_swap_makes_has_no_row() {
     let Some(gd) = common::giga() else {
         return;
     };
-    let placed = |key: &str| gd.megastructures.get(key).expect(key).row.is_some();
+    let placed = |key: &str| {
+        gd.structures
+            .megastructures
+            .get(key)
+            .expect(key)
+            .row
+            .is_some()
+    };
     assert!(placed("star_lifter_0"));
     assert!(!placed("star_lifter_0_o_star"));
     let matrioshka = [row(

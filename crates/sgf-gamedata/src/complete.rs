@@ -143,7 +143,7 @@ impl GameData {
     /// document. Without game data systems take the base game's sizes, and stars and ring worlds
     /// go by their keys.
     pub fn fit(gd: Option<&Self>, session: &mut Session) {
-        session.set_radii(gd.map_or(SystemRadii::VANILLA, |gd| gd.system_radii));
+        session.set_radii(gd.map_or(SystemRadii::VANILLA, |gd| gd.galaxy.system_radii));
         session.set_star_classes(gd.map(Self::session_star_classes).unwrap_or_default());
         session.set_names(gd.map(Self::session_names).unwrap_or_default());
         session.set_ring_world_types(gd.map(ring_world_types).unwrap_or_default());
@@ -172,7 +172,9 @@ impl GameData {
                     .save("errors.doing.read_megastructure_type")
                     .ok()
                     .and_then(|save| save.megastructure_kind(megastructure))
-                    .and_then(|kind| Some(self.megastructures.get(&kind)?.dismantle.clone()))
+                    .and_then(|kind| {
+                        Some(self.structures.megastructures.get(&kind)?.dismantle.clone())
+                    })
                     .filter(|dismantle| !dismantle.is_empty()),
                 marks,
             },
@@ -211,7 +213,7 @@ impl GameData {
                 amount,
                 after,
             } if after.is_empty() => Op::SetStoredResource {
-                after: (self.strategic_resources.iter())
+                after: (self.empires.strategic_resources.iter())
                     .map(|def| def.key.clone())
                     .take_while(|key| *key != resource)
                     .collect(),
@@ -240,7 +242,7 @@ impl GameData {
                 },
                 leader,
                 level,
-                top_level: top_level.or(Some(self.leader_picks.top_level)),
+                top_level: top_level.or(Some(self.leaders.leader_picks.top_level)),
             },
             Op::AddDigSite {
                 body,
@@ -251,7 +253,7 @@ impl GameData {
                 body,
                 site_type,
                 difficulty,
-                days: days.or(Some(self.dig_site_days)),
+                days: days.or(Some(self.bodies.dig_site_days)),
             },
             Op::AddPrecursor {
                 country,
@@ -261,7 +263,7 @@ impl GameData {
                 mut start,
             } => {
                 if let Some(site) = &mut start.planet.dig_site {
-                    site.days = site.days.or(Some(self.dig_site_days));
+                    site.days = site.days.or(Some(self.bodies.dig_site_days));
                 }
                 Op::AddPrecursor {
                     country,
@@ -276,7 +278,7 @@ impl GameData {
                 r#trait,
                 replaces,
             } if replaces.is_empty() => Op::AddLeaderTrait {
-                replaces: (self.leader_traits.lower(&r#trait).into_iter())
+                replaces: (self.leaders.leader_traits.lower(&r#trait).into_iter())
                     .map(str::to_owned)
                     .collect(),
                 leader,

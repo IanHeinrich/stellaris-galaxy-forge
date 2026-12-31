@@ -111,6 +111,7 @@ impl<'g> State<'g> {
                 break;
             }
             let upgrades: Vec<&MegastructureDef> = gd
+                .structures
                 .megastructures
                 .iter()
                 .filter(|def| def.upgrade_from.contains(&kind))
@@ -145,7 +146,7 @@ impl<'g> State<'g> {
     /// destroyed one. The ruin has no name and no culture of its own.
     pub(super) fn ruin(&mut self, row: usize) -> bool {
         let kind = self.rows[row].laid.kind.clone();
-        let types = &self.gd.megastructures;
+        let types = &self.gd.structures.megastructures;
         let first = types.first_stage(&kind).map(|stage| stage.key.as_str());
         let ruins: Vec<&MegastructureDef> = types
             .iter()

@@ -22,7 +22,8 @@ use crate::state::game_data::GameDataState;
 #[tauri::command(async)]
 pub fn get_star_classes(game_data: State<'_, GameDataState>) -> Vec<StarClassView> {
     listed(&game_data, |gd| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .iter()
             .map(|sc| StarClassView::new(sc, &gd.loc))
             .collect()
@@ -32,7 +33,7 @@ pub fn get_star_classes(game_data: State<'_, GameDataState>) -> Vec<StarClassVie
 #[tauri::command(async)]
 pub fn get_deposits(game_data: State<'_, GameDataState>) -> Vec<DepositView> {
     listed(&game_data, |gd| {
-        gd.deposits.iter().map(DepositView::from).collect()
+        gd.bodies.deposits.iter().map(DepositView::from).collect()
     })
 }
 
@@ -62,7 +63,9 @@ pub fn get_colony_types(
 
 #[tauri::command(async)]
 pub fn get_bypasses(game_data: State<'_, GameDataState>) -> Vec<BypassDef> {
-    listed(&game_data, |gd| gd.bypasses.iter().cloned().collect())
+    listed(&game_data, |gd| {
+        gd.structures.bypasses.iter().cloned().collect()
+    })
 }
 
 #[tauri::command(async)]
@@ -100,7 +103,8 @@ pub fn get_precursors(game_data: State<'_, GameDataState>) -> Vec<PrecursorView>
 #[tauri::command(async)]
 pub fn get_map_colors(game_data: State<'_, GameDataState>) -> Vec<MapColor> {
     listed(&game_data, |gd| {
-        gd.colors
+        gd.empires
+            .colors
             .entries
             .iter()
             .map(|c| MapColor::new(c, &gd.loc))
@@ -112,13 +116,15 @@ pub fn get_map_colors(game_data: State<'_, GameDataState>) -> Vec<MapColor> {
 /// game data.
 #[tauri::command(async)]
 pub fn get_map_color_source(game_data: State<'_, GameDataState>) -> Option<String> {
-    game_data.loaded().and_then(|gd| gd.colors.source.clone())
+    game_data
+        .loaded()
+        .and_then(|gd| gd.empires.colors.source.clone())
 }
 
 /// Every emblem category and background of the loaded game data's `flags/`; empty without it.
 #[tauri::command(async)]
 pub fn get_flag_parts(game_data: State<'_, GameDataState>) -> FlagParts {
-    listed(&game_data, |gd| FlagParts::from(&*gd.flags))
+    listed(&game_data, |gd| FlagParts::from(&*gd.empires.flags))
 }
 
 #[tauri::command(async)]
@@ -137,7 +143,8 @@ pub fn get_terraform_candidates(
 #[tauri::command(async)]
 pub fn get_starbase_levels(game_data: State<'_, GameDataState>) -> Vec<StarbaseLevelView> {
     listed(&game_data, |gd| {
-        gd.starbase_levels
+        gd.structures
+            .starbase_levels
             .iter()
             .map(StarbaseLevelView::from)
             .collect()
@@ -161,7 +168,11 @@ pub fn get_ambient_object_types(game_data: State<'_, GameDataState>) -> Vec<Ambi
 #[tauri::command(async)]
 pub fn get_ship_sizes(game_data: State<'_, GameDataState>) -> Vec<ShipSizeView> {
     listed(&game_data, |gd| {
-        gd.ship_sizes.iter().map(ShipSizeView::from).collect()
+        gd.structures
+            .ship_sizes
+            .iter()
+            .map(ShipSizeView::from)
+            .collect()
     })
 }
 

@@ -60,7 +60,12 @@ impl GameData {
         deposits: &[String],
     ) -> Vec<DepositChoice> {
         let usual = usual_keys(self, asked, deposits);
-        let offered: Vec<&DepositDef> = self.deposits.iter().filter(|d| !d.roll.is_null).collect();
+        let offered: Vec<&DepositDef> = self
+            .bodies
+            .deposits
+            .iter()
+            .filter(|d| !d.roll.is_null)
+            .collect();
         let mut kept: HashMap<(String, String), &DepositDef> = HashMap::new();
         for d in &offered {
             let slot = kept.entry((family(d), sameness(d))).or_insert(d);
@@ -93,7 +98,9 @@ fn usual_keys<'a>(
     asked: &AskedBody<'_>,
     deposits: &[String],
 ) -> HashSet<&'a str> {
-    let class_def = asked.class.and_then(|class| gd.planet_classes.get(class));
+    let class_def = asked
+        .class
+        .and_then(|class| gd.bodies.planet_classes.get(class));
     let sizes = match (asked.size, class_def.and_then(|c| c.size(asked.moon))) {
         (Some(size), _) => size..=size,
         (None, Some(range)) => range.min.round() as u32..=range.max.round() as u32,
@@ -145,7 +152,11 @@ fn split_differing(choices: &mut [DepositChoice], gd: &GameData) {
             continue;
         };
         if !seen.insert((choice.family.clone(), amount.to_string())) {
-            let differs = gd.deposits.get(&choice.key).map_or(String::new(), sameness);
+            let differs = gd
+                .bodies
+                .deposits
+                .get(&choice.key)
+                .map_or(String::new(), sameness);
             choice.family = format!("{}|{differs}", choice.family);
         }
     }

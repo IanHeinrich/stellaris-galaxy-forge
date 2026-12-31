@@ -16,7 +16,8 @@ fn files(category: &EmblemCategory) -> Vec<(&str, Option<&str>)> {
 }
 
 fn category<'a>(gd: &'a GameData, name: &str) -> &'a EmblemCategory {
-    gd.flags
+    gd.empires
+        .flags
         .emblems
         .iter()
         .find(|c| c.name == name)
@@ -38,6 +39,7 @@ fn flags_sort_naturally_name_their_mod_and_follow_its_replace_path() {
         ("flags/backgrounds/bg_a.dds", ""),
     ]);
     let names: Vec<&str> = vanilla
+        .empires
         .flags
         .emblems
         .iter()
@@ -58,6 +60,7 @@ fn flags_sort_naturally_name_their_mod_and_follow_its_replace_path() {
         "2 before 10, and the small/ and map/ variants left out"
     );
     let backgrounds: Vec<&str> = vanilla
+        .empires
         .flags
         .backgrounds
         .iter()
@@ -81,6 +84,7 @@ fn flags_sort_naturally_name_their_mod_and_follow_its_replace_path() {
     );
     let modded = common::load_tree(&install, Some(&user), true);
     let names: Vec<&str> = modded
+        .empires
         .flags
         .emblems
         .iter()
@@ -103,6 +107,7 @@ fn flags_sort_naturally_name_their_mod_and_follow_its_replace_path() {
     );
     assert_eq!(files(category(&modded, "zeta")), [("flag_z_1.dds", None)]);
     let backgrounds: Vec<(&str, Option<&str>)> = modded
+        .empires
         .flags
         .backgrounds
         .iter()
@@ -143,7 +148,7 @@ fn vanilla_flags() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let flags = &gd.flags;
+    let flags = &gd.empires.flags;
 
     assert!(
         flags.emblems.len() >= 15,

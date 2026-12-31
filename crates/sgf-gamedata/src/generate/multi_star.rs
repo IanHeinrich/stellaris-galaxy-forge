@@ -10,6 +10,7 @@ use sgf_core::projections::geometry::point;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::game_data::Bodies;
 use crate::generate::layouts::{star_blocks, star_body};
 use crate::generate::summary::Span;
 use crate::generate::{GenerateError, layouts_for};
@@ -72,19 +73,20 @@ pub fn file_star_class(
     let Some(first) = stars.first() else {
         return Err(GenerateError::NoStars);
     };
-    if let Some(key) = stars.iter().find(|key| !is_star(gd, key)) {
+    if let Some(key) = stars.iter().find(|key| !is_star(&gd.bodies, key)) {
         return Err(GenerateError::NotAStar(key.clone()));
     }
     if let Some(class) = chosen {
-        return match gd.star_classes.get(class) {
+        return match gd.bodies.star_classes.get(class) {
             Some(def) if fileable(def) => Ok(filed(class, FiledReason::Chosen)),
             Some(_) => Err(GenerateError::NotFileable(class.to_owned())),
             None => Err(GenerateError::UnknownStar(class.to_owned())),
         };
     }
-    let classes = in_order(gd);
+    let classes = in_order(&gd.bodies);
     let crisis = |c: &StarClass| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .iter()
             .any(|other| other.crisis_star_class.as_deref() == Some(c.key.as_str()))
     };
@@ -178,8 +180,8 @@ pub fn fileable(class: &StarClass) -> bool {
 }
 
 /// The [`fileable`] classes in the order the game reads them.
-fn in_order(gd: &GameData) -> Vec<&StarClass> {
-    let mut classes: Vec<&StarClass> = gd.star_classes.iter().filter(|c| fileable(c)).collect();
+fn in_order(bodies: &Bodies) -> Vec<&StarClass> {
+    let mut classes: Vec<&StarClass> = bodies.star_classes.iter().filter(|c| fileable(c)).collect();
     classes.sort_by_key(|c| c.order);
     classes
 }
@@ -209,14 +211,17 @@ fn shared(class: &StarClass, stars: &[String]) -> usize {
 }
 
 /// `key` is a planet class the install makes a star.
-fn is_star(gd: &GameData, key: &str) -> bool {
-    gd.planet_classes.get(key).is_some_and(|class| class.star)
+fn is_star(bodies: &Bodies, key: &str) -> bool {
+    bodies
+        .planet_classes
+        .get(key)
+        .is_some_and(|class| class.star)
 }
 
 /// The class of one star that is `star` alone, the higher odds first: the star's own, whose
 /// planet count and odds a built system's planets about it take.
 pub(crate) fn own_class<'g>(gd: &'g GameData, star: &str) -> Option<&'g StarClass> {
-    in_order(gd)
+    in_order(&gd.bodies)
         .into_iter()
         .filter(|c| c.planet_keys().eq([star]))
         .min_by(|a, b| odds_first(a, b))
@@ -229,6 +234,7 @@ pub fn effect_star(gd: &GameData, star: &str) -> bool {
         return own.effects();
     }
     let mut with = gd
+        .bodies
         .star_classes
         .iter()
         .filter(|c| fileable(c) && c.planet_keys().any(|key| key == star))
@@ -252,11 +258,13 @@ pub struct StarType {
 /// Every planet class the install makes a star, the usual ones first, each group by name.
 pub fn star_types(gd: &GameData) -> Vec<StarType> {
     let usual = |key: &str| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .iter()
             .any(|c| fileable(c) && c.spawn_odds > 0.0 && c.planet_keys().any(|star| star == key))
     };
     let mut types: Vec<StarType> = gd
+        .bodies
         .planet_classes
         .iter()
         .filter(|class| class.star)
@@ -453,7 +461,7 @@ impl<'p> Walk<'p> for Middle<'_> {
             self.stars[star].1 = true;
             return Ok(());
         }
-        if !star_body(self.gd, &block.class) {
+        if !star_body(&self.gd.bodies, &block.class) {
             return Ok(());
         }
         let (x, y) = point((0.0, 0.0), placed.orbit, placed.angle);

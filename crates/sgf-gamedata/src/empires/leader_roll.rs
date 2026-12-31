@@ -37,7 +37,7 @@ pub fn roll_new_leader(
     seed: u64,
 ) -> Result<Option<NewLeader>, EntityError> {
     let origin = get_new_leader_origin(session.doc(), country)?;
-    let (Some(origin), Some(def)) = (origin, gd.leader_classes.get(class)) else {
+    let (Some(origin), Some(def)) = (origin, gd.leaders.leader_classes.get(class)) else {
         return Ok(None);
     };
     let recruits = gd.recruits();
@@ -45,7 +45,7 @@ pub fn roll_new_leader(
     let mut rng = Rng::new(seed);
     let species_class = origin.species_class.as_ref();
     let genderless = species_class
-        .and_then(|class| gd.species_classes.get(class))
+        .and_then(|class| gd.empires.species_classes.get(class))
         .is_some_and(|def| !def.gendered);
     let gender = match defaults.gender.as_deref() {
         _ if genderless => None,
@@ -74,7 +74,7 @@ pub fn roll_new_leader(
         .new_leader_ages(origin.species_class.as_deref(), &origin.species_traits)
         .draw(&mut rng);
     let traits = match def.traited {
-        true => candidate.draw_usual(&mut rng, gd.leader_picks.first_traits),
+        true => candidate.draw_usual(&mut rng, gd.leaders.leader_picks.first_traits),
         false => Vec::new(),
     };
     let from = Background::draw(gd, &candidate, class, &origin, &mut rng);
@@ -120,7 +120,11 @@ impl Background {
         let ethics: Vec<&str> = held
             .iter()
             .map(|key| {
-                let regular = gd.ethics.get(key).and_then(|def| def.regular.as_deref());
+                let regular = gd
+                    .empires
+                    .ethics
+                    .get(key)
+                    .and_then(|def| def.regular.as_deref());
                 regular.unwrap_or(key)
             })
             .collect();
@@ -144,7 +148,7 @@ impl Background {
             .or_else(|| origin.defaults.ethic.clone());
         let colony = group.and_then(|pops| pops.background);
         let gestalt = (ethic.as_ref())
-            .and_then(|ethic| gd.ethics.get(ethic))
+            .and_then(|ethic| gd.empires.ethics.get(ethic))
             .is_some_and(|def| def.gestalt);
         let Some(pops) = group.filter(|_| !gestalt) else {
             return Self {
@@ -178,13 +182,13 @@ impl GameData {
     pub(crate) fn new_leader_ages(&self, class: Option<&str>, traits: &[String]) -> LeaderAges {
         let mut traits = traits.iter();
         class
-            .and_then(|class| self.species_classes.get(class)?.leader_ages)
-            .or_else(|| traits.find_map(|key| self.species_traits.get(key)?.leader_ages))
-            .unwrap_or(self.leader_ages)
+            .and_then(|class| self.empires.species_classes.get(class)?.leader_ages)
+            .or_else(|| traits.find_map(|key| self.empires.species_traits.get(key)?.leader_ages))
+            .unwrap_or(self.leaders.leader_ages)
     }
 
     pub(crate) fn recruits(&self) -> &Recruits {
-        self.recruits.get_or_init(|| {
+        self.leaders.recruits.get_or_init(|| {
             let (layout, vars) = (&self.layout, &self.variables);
             let mut unreported = Vec::new();
             let mut weights = |dir| background_weights::load(layout, dir, vars, &mut unreported);

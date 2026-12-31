@@ -133,7 +133,12 @@ impl GameData {
 
     fn trait_classes<'a>(&'a self, def: &'a LeaderTraitDef) -> Vec<&'a str> {
         match &def.classes {
-            TraitClasses::All => self.leader_classes.iter().map(|c| c.key.as_str()).collect(),
+            TraitClasses::All => self
+                .leaders
+                .leader_classes
+                .iter()
+                .map(|c| c.key.as_str())
+                .collect(),
             TraitClasses::Only(classes) => classes.iter().map(String::as_str).collect(),
         }
     }
@@ -334,7 +339,7 @@ impl GameData {
             true => texts(block.unmet_text.as_slice()),
             false => Vec::new(),
         };
-        let heading = headings.of(block.scope, self.leader_classes.get(class));
+        let heading = headings.of(block.scope, self.leaders.leader_classes.get(class));
         let group = told.groups.at(heading, audience, per_level);
         for line in [above, lines, tooltips, below].into_iter().flatten() {
             group.add(line);

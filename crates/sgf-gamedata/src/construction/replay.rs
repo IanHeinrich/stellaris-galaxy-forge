@@ -55,6 +55,7 @@ impl Subject for Body<'_> {
             Condition::PlanetFlag(key) => Some(self.flags.contains(key)),
             Condition::DepositFor(station) => Some(self.deposits.iter().any(|kind| {
                 self.gd
+                    .bodies
                     .deposits
                     .get(kind)
                     .is_some_and(|d| d.station.as_deref() == Some(station))
@@ -122,7 +123,7 @@ impl Construction {
             .map(|body| Body {
                 site: body,
                 class_key: body.class.clone(),
-                class: gd.planet_classes.get(&body.class),
+                class: gd.bodies.planet_classes.get(&body.class),
                 deposits: body.deposits.clone(),
                 modifiers: body.modifiers.clone(),
                 flags: body.flags.clone(),
@@ -192,7 +193,7 @@ impl Construction {
                                     (&step.on, &step.effect, changes_planet)
                                 {
                                     body.class_key = class.clone();
-                                    body.class = gd.planet_classes.get(class);
+                                    body.class = gd.bodies.planet_classes.get(class);
                                 }
                                 apply(body, &step.effect, &mut days);
                             }

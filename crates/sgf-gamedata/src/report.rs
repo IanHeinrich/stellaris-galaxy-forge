@@ -110,7 +110,7 @@ impl PlaysetReport {
         let (mut unnamed_rolled, mut unnamed_unrolled) = (Vec::new(), Vec::new());
         let mut discs_failing = Vec::new();
         let mut no_planet_size = Vec::new();
-        let classes: Vec<&PlanetClassDef> = gd.planet_classes.iter().collect();
+        let classes: Vec<&PlanetClassDef> = gd.bodies.planet_classes.iter().collect();
         let rings = ring_bodies(gd);
         let disc_errors = on_every_core(&classes, |pc| {
             let key = disc_key(gd, pc, &rings)?;
@@ -143,7 +143,7 @@ impl PlaysetReport {
         let (mut star_art_missing, mut placeholder_stars) = (Vec::new(), Vec::new());
         let (mut stars_without_body, mut star_choices, mut stars_with_bodies) =
             (Vec::new(), Vec::new(), Vec::new());
-        for sc in gd.star_classes.iter() {
+        for sc in gd.bodies.star_classes.iter() {
             let icon = TextureKey::StarClass {
                 icon: sc.texture_icon().to_owned(),
             }
@@ -281,6 +281,7 @@ impl PlaysetReport {
 /// meshes are read, nothing is baked, and a model several types share is read once.
 fn models(gd: &GameData) -> (Vec<Row>, Vec<Row>) {
     let entities: Vec<&str> = gd
+        .structures
         .megastructures
         .iter()
         .filter_map(|def| def.entity.as_deref())
@@ -297,7 +298,7 @@ fn models(gd: &GameData) -> (Vec<Row>, Vec<Row>) {
         entities.into_iter().zip(read).collect();
     let mut failing = Vec::new();
     let mut shaders: BTreeMap<&str, (&MegastructureDef, usize)> = BTreeMap::new();
-    for def in gd.megastructures.iter() {
+    for def in gd.structures.megastructures.iter() {
         let Some(found) = def.entity.as_deref().and_then(|entity| read.get(entity)) else {
             continue;
         };
@@ -339,7 +340,8 @@ fn plural(count: usize) -> String {
 /// Each megastructure type the editor does not add, with why, but for the stages of a ring
 /// world, which the editor adds whole.
 fn unsupported(gd: &GameData) -> Vec<Row> {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .iter()
         .filter_map(|def| match &def.placement {
             Placement::Unsupported {
@@ -370,7 +372,7 @@ fn unsupported_why(why: &Unsupported) -> String {
 fn held_back(gd: &GameData) -> Vec<Row> {
     NOT_OFFERED_YET
         .iter()
-        .filter_map(|key| gd.megastructures.get(key))
+        .filter_map(|key| gd.structures.megastructures.get(key))
         .map(|def| mega_row(def, None))
         .collect()
 }
@@ -381,7 +383,7 @@ fn held_back(gd: &GameData) -> Vec<Row> {
 fn unfollowed(gd: &GameData) -> Vec<Row> {
     let mut seen = BTreeSet::new();
     let mut rows = Vec::new();
-    for def in gd.megastructures.iter() {
+    for def in gd.structures.megastructures.iter() {
         for line in &def.construction.unfollowed {
             let effect = line
                 .what
@@ -398,7 +400,7 @@ fn unfollowed(gd: &GameData) -> Vec<Row> {
 /// Each ring world site whose chain lays out no ring of finished quadrants the editor can
 /// add, with the reason.
 fn rings_failing(gd: &GameData) -> Vec<Row> {
-    let sites = gd.megastructures.iter().filter(|def| {
+    let sites = gd.structures.megastructures.iter().filter(|def| {
         def.ring_world
             && !matches!(
                 def.placement,
@@ -463,7 +465,7 @@ fn ring_bodies(gd: &GameData) -> BTreeSet<&str> {
         sc.starts_with("sc_black_hole") && !sc.contains("binary") && !sc.contains("trinary")
     };
     let (mut ringed, mut lit) = (BTreeSet::new(), BTreeSet::new());
-    for sc in gd.star_classes.iter() {
+    for sc in gd.bodies.star_classes.iter() {
         let bodies = if ring(&sc.key) { &mut ringed } else { &mut lit };
         bodies.extend(sc.planet_keys());
     }

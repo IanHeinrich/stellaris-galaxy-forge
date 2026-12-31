@@ -14,6 +14,7 @@ pub mod construction;
 pub mod empires;
 pub mod flag_catalogue;
 pub mod fonts;
+pub mod game_data;
 pub mod generate;
 pub mod initializers;
 pub mod install;
@@ -33,12 +34,13 @@ pub mod textures;
 pub mod views;
 pub(crate) mod weight;
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
+use game_data::{Bodies, Drawing, Empires, Galaxy, Leaders, Structures};
 use generate::layouts::Eligibility;
-use install::script::{Def, ParsedDir, Variables};
+use install::script::{ParsedDir, Variables};
 use install::{discovery, mods, script};
 use registries::defines::Defines;
 use registries::galaxy_sizes::GalaxySizes;
@@ -46,7 +48,6 @@ use registries::megastructure_offers;
 use registries::megastructures::{self, MegastructureDef, Placement, Unsupported};
 use registries::planet_classes::PlanetClassDef;
 use registries::registry::FromDef;
-use registries::species_classes::LeaderAges;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, planet_lists,
@@ -55,7 +56,6 @@ use registries::{
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
-use sgf_core::ops::{RingFlags, RingMarks, SystemRadii};
 
 pub use flag_catalogue::FlagCatalogue;
 pub use initializers::Initializers;
@@ -126,151 +126,24 @@ pub struct GameData {
     pub variables: Arc<Variables>,
     pub initializers: Arc<Initializers>,
     pub scripts: Arc<ScriptIndex>,
-    pub country_types: Arc<CountryTypes>,
-    pub star_classes: Arc<StarClasses>,
-    /// `common/star_classes/randomizers`: the `rl_` lists an initializer draws its star from.
-    pub star_lists: Arc<StarLists>,
-    /// `common/random_names`: every star name a galaxy can be named from, in file order.
-    pub star_names: Arc<Vec<String>>,
-    /// `common/random_names`: every nebula name a galaxy can be named from, in file order.
-    pub nebula_names: Arc<Vec<String>>,
-    /// `common/random_names`: every name a galaxy can give a black hole, in file order.
-    pub black_hole_names: Arc<Vec<String>>,
-    pub sprites: Arc<Sprites>,
-    /// `interface/*.gfx`: the colours of `§X` in the game's texts.
-    pub text_colors: Arc<TextColors>,
-    pub colors: Arc<Colors>,
-    /// `flags/`: the emblem and background `.dds` files a flag can use.
-    pub flags: Arc<Flags>,
-    pub deposits: Arc<Deposits>,
-    pub deposit_categories: Arc<DepositCategories>,
-    pub static_modifiers: Arc<StaticModifiers>,
-    pub planet_modifiers: Arc<PlanetModifiers>,
-    /// `common/anomalies`: the categories a planet's `anomaly` names.
-    pub anomaly_categories: Arc<AnomalyCategories>,
-    /// `common/ambient_objects`: what a `create_ambient_object` can place in a system.
-    pub ambient_objects: Arc<AmbientObjects>,
-    pub colony_types: Arc<ColonyTypes>,
-    /// `common/archaeological_site_types`: the dig sites a planet can hold.
-    pub dig_site_types: Arc<DigSiteTypes>,
-    pub asteroid_belts: Arc<AsteroidBelts>,
-    pub bypasses: Arc<Bypasses>,
-    pub planet_classes: Arc<PlanetClasses>,
-    /// `common/districts`: the planets each district stands on and what it converts to.
-    pub districts: Arc<Districts>,
-    /// `common/zones` and `common/buildings`: the deposits one of which each needs.
-    pub colony_needs: Arc<ColonyNeeds>,
-    /// `common/planet_classes`' `rl_` lists an initializer's body draws its class from.
-    pub planet_lists: Arc<PlanetLists>,
-    /// `common/terraform`: the modifier that lets a planet class be terraformed, by class.
-    pub terraform_links: Arc<TerraformLinks>,
-    pub starbase_levels: Arc<StarbaseLevels>,
-    pub ship_sizes: Arc<ShipSizes>,
-    /// `common/section_templates`, by each template's `key`.
-    pub section_templates: Arc<SectionTemplates>,
-    /// `common/megastructures`: the model and placement of each megastructure type.
-    pub megastructures: Arc<MegastructureTypes>,
-    /// `common/graphical_culture`: the culture each culture's models fall back to.
-    pub graphical_cultures: Arc<GraphicalCultures>,
-    pub galaxy_shapes: Arc<GalaxyShapes>,
-    pub galaxy_sizes: Arc<GalaxySizes>,
-    /// `common/precursor_civilizations`: the star flags that mark each precursor's region.
-    pub precursors: Arc<PrecursorCivilizations>,
-    /// `common/technology_ages/preftl`: the ages of a pre-FTL civilisation, first to last.
-    pub pre_ftl_ages: Arc<PreFtlAges>,
-    /// `common/strategic_resources`: what an empire can store, in definition order.
-    pub strategic_resources: Arc<StrategicResources>,
-    /// `common/leader_classes`, in definition order.
-    pub leader_classes: Arc<LeaderClasses>,
-    /// `common/leader_tiers`, in definition order.
-    pub leader_tiers: Arc<LeaderTiers>,
-    /// The traits of `common/traits` a leader can have, in definition order.
-    pub leader_traits: Arc<LeaderTraits>,
-    /// The other traits of `common/traits`, a species', in definition order.
-    pub species_traits: Arc<SpeciesTraits>,
-    /// `gfx/portraits`: the portraits, their groups and what their asset selectors dress them in.
-    pub portraits: Arc<Portraits>,
-    /// `common/portrait_sets`: the portraits a species of each class can have.
-    pub portrait_sets: Arc<PortraitSets>,
-    /// `common/governments/councilors`: the seats of a council, in definition order.
-    pub council_positions: Arc<CouncilPositions>,
-    /// `common/ethics`, in definition order.
-    pub ethics: Arc<Ethics>,
-    /// `common/governments/authorities`, in definition order.
-    pub authorities: Arc<Authorities>,
-    /// `common/governments`: the government types, in definition order.
-    pub governments: Arc<Governments>,
-    /// `common/governments/civics`: the civics and the origins, in definition order.
-    pub civics: Arc<Civics>,
-    /// `common/species_archetypes`: the archetypes that take the traits of others.
-    pub species_archetypes: Arc<SpeciesArchetypes>,
-    /// `common/species_classes`: the archetype each class of species is of.
-    pub species_classes: Arc<SpeciesClasses>,
-    /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
-    pub ethic_points: u32,
     /// Every flag the scripts set, test or remove, by level and name.
     pub flag_catalogue: Arc<FlagCatalogue>,
-    pub border: Arc<GraphicsDefines>,
-    /// `NGameplay`'s deposit counts and Resource Abundance range.
-    pub deposit_defines: Arc<DepositDefines>,
-    /// `NGameplay`'s rules for how far out a system's inner and outer radii lie.
-    pub system_radii: SystemRadii,
-    /// `NGameplay`'s range for each galaxy setting with a slider, by the key a save writes.
-    pub setting_ranges: Arc<BTreeMap<String, SettingRange>>,
-    /// `NGameplay`'s rules for the traits a leader is offered with a level.
-    pub leader_picks: LeaderPicks,
-    /// `NGameplay`'s ages of a new leader whose species sets none.
-    pub leader_ages: LeaderAges,
-    /// `NGameplay.ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`: what an untouched dig site has left.
-    pub dig_site_days: u32,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     /// `common/script_values`, which a leader trait scales what it does by.
     pub script_values: Arc<ScriptValues>,
     pub loc: Arc<Localisation>,
     pub diagnostics: Vec<Diagnostic>,
+    pub galaxy: Galaxy,
+    pub bodies: Bodies,
+    pub structures: Structures,
+    pub empires: Empires,
+    pub leaders: Leaders,
+    pub drawing: Drawing,
     /// What finding the mods raised, which a reread through the same layout keeps.
     discovery: Vec<Diagnostic>,
     /// What the generator makes of each layout, worked out once for these registries.
     eligibility: Arc<OnceLock<HashMap<String, Eligibility>>>,
-    /// What the `.asset` and `.gfx` files of `gfx/models` say about each entity and model, read
-    /// once for this layout and lent to the texture cache.
-    models: Arc<textures::Assets>,
-    /// The planet classes drawn from their icons alone, worked out once for this layout.
-    flat_art: Arc<OnceLock<BTreeSet<String>>>,
-    /// The planet classes drawn broken apart, worked out once for this layout.
-    shattered: Arc<OnceLock<BTreeSet<String>>>,
-    /// The rings each ring world chain lays out, with the flags a delete clears, worked out
-    /// once for these registries.
-    ring_flags: Arc<OnceLock<Vec<RingFlags>>>,
-    /// What those rings leave at any stage, worked out once for these registries.
-    ring_marks: Arc<OnceLock<RingMarks>>,
-    /// What the `gfx/worldgfx` files say each star lighting class draws with, read the first
-    /// time a star disc asks.
-    worlds: Arc<OnceLock<textures::Worlds>>,
-    /// Every modifier key the scripts add with a system as the scope, worked out the first
-    /// time a system's modifiers are asked for.
-    system_modifiers: Arc<OnceLock<BTreeSet<String>>>,
-    /// The megastructures the initializers spawn with no owner, worked out the first time they
-    /// are asked for.
-    ruins: Arc<OnceLock<Vec<initializers::placements::InitializerRuin>>>,
-    /// The ambient objects the initializers create, by type, worked out the first time they
-    /// are asked for.
-    ambient_placed: Arc<OnceLock<BTreeMap<String, Vec<String>>>>,
-    /// The portrait of each ambient object's model by its entity, for the entities that have
-    /// one, worked out the first time the ambient objects are asked for.
-    ambient_portraits: Arc<OnceLock<HashMap<String, String>>>,
-    /// What only the roll of a new leader reads, read the first time one is rolled.
-    recruits: Arc<OnceLock<empires::leader_roll::Recruits>>,
-    /// The named leaders the scripts offer, followed the first time they are asked for.
-    paragons: Arc<OnceLock<Vec<empires::paragons::Paragon>>>,
-    /// `common/planet_classes` as read, before [`GameData::derive`] marks them.
-    read_classes: Arc<PlanetClasses>,
-    /// `common/megastructures` as parsed, which [`GameData::derive`] reads the types from.
-    megastructure_defs: Arc<BTreeMap<String, Def>>,
-    /// The megastructure types the game's own files define, those a mod's file replaced
-    /// included.
-    vanilla_megastructures: Arc<BTreeSet<String>>,
 }
 
 #[derive(Debug, Clone)]
@@ -641,84 +514,96 @@ impl GameData {
             variables: vars,
             initializers: Arc::new(initializers),
             scripts: Arc::new(scripts),
-            country_types: Arc::new(country_types),
-            star_classes: Arc::new(star_classes),
-            star_lists: Arc::new(star_lists),
-            star_names: Arc::new(star_names),
-            nebula_names: Arc::new(nebula_names),
-            black_hole_names: Arc::new(black_hole_names),
-            sprites: Arc::new(sprites),
-            text_colors: Arc::new(text_colors),
-            colors: Arc::new(colors),
-            flags: Arc::new(flags),
-            deposits: Arc::new(deposits),
-            deposit_categories: Arc::new(deposit_categories),
-            static_modifiers: Arc::new(static_modifiers),
-            planet_modifiers: Arc::new(planet_modifiers),
-            anomaly_categories: Arc::new(anomaly_categories),
-            ambient_objects: Arc::new(ambient_objects),
-            colony_types: Arc::new(colony_types),
-            dig_site_types: Arc::new(dig_site_types),
-            asteroid_belts: Arc::new(asteroid_belts),
-            bypasses: Arc::new(bypasses),
-            planet_classes: Arc::clone(&planet_classes),
-            districts: Arc::new(districts),
-            colony_needs: Arc::new(colony_needs),
-            planet_lists: Arc::new(planet_lists),
-            terraform_links: Arc::new(terraform_links),
-            starbase_levels: Arc::new(starbase_levels),
-            ship_sizes: Arc::new(ship_sizes),
-            section_templates: Arc::new(section_templates),
-            megastructures: Arc::default(),
-            graphical_cultures: Arc::new(graphical_cultures),
-            galaxy_shapes: Arc::new(galaxy_shapes),
-            galaxy_sizes: Arc::new(galaxy_sizes),
-            precursors: Arc::new(precursors),
-            pre_ftl_ages: Arc::new(pre_ftl_ages),
-            strategic_resources: Arc::new(strategic_resources),
-            leader_classes: Arc::new(leader_classes),
-            leader_tiers: Arc::new(leader_tiers),
-            leader_traits: Arc::new(leader_traits),
-            species_traits: Arc::new(species_traits),
-            portraits: Arc::new(portraits),
-            council_positions: Arc::new(council_positions),
-            ethics: Arc::new(ethics),
-            authorities: Arc::new(authorities),
-            governments: Arc::new(governments),
-            civics: Arc::new(civics),
-            portrait_sets: Arc::new(portrait_sets),
-            species_archetypes: Arc::new(species_archetypes),
-            species_classes: Arc::new(species_classes),
-            ethic_points,
             flag_catalogue: Arc::new(flag_catalogue),
-            border: Arc::new(border),
-            deposit_defines: Arc::new(deposit_defines),
-            system_radii,
-            setting_ranges: Arc::new(setting_ranges),
-            leader_picks,
-            leader_ages,
-            dig_site_days,
             scripted_triggers: Arc::new(scripted_triggers),
             script_values: Arc::new(script_values),
             loc: Arc::default(),
             diagnostics,
+            galaxy: Galaxy {
+                star_names: Arc::new(star_names),
+                nebula_names: Arc::new(nebula_names),
+                black_hole_names: Arc::new(black_hole_names),
+                galaxy_shapes: Arc::new(galaxy_shapes),
+                galaxy_sizes: Arc::new(galaxy_sizes),
+                setting_ranges: Arc::new(setting_ranges),
+                system_radii,
+                precursors: Arc::new(precursors),
+            },
+            bodies: Bodies {
+                star_classes: Arc::new(star_classes),
+                star_lists: Arc::new(star_lists),
+                planet_classes: Arc::clone(&planet_classes),
+                read_classes: planet_classes,
+                planet_lists: Arc::new(planet_lists),
+                terraform_links: Arc::new(terraform_links),
+                districts: Arc::new(districts),
+                colony_types: Arc::new(colony_types),
+                colony_needs: Arc::new(colony_needs),
+                deposits: Arc::new(deposits),
+                deposit_categories: Arc::new(deposit_categories),
+                deposit_defines: Arc::new(deposit_defines),
+                static_modifiers: Arc::new(static_modifiers),
+                planet_modifiers: Arc::new(planet_modifiers),
+                system_modifiers: Arc::default(),
+                anomaly_categories: Arc::new(anomaly_categories),
+                dig_site_types: Arc::new(dig_site_types),
+                dig_site_days,
+                asteroid_belts: Arc::new(asteroid_belts),
+                ambient_objects: Arc::new(ambient_objects),
+                ambient_placed: Arc::default(),
+            },
+            structures: Structures {
+                megastructures: Arc::default(),
+                megastructure_defs: Arc::new(megastructure_defs),
+                vanilla_megastructures: Arc::new(vanilla_megastructures),
+                ring_flags: Arc::default(),
+                ring_marks: Arc::default(),
+                ruins: Arc::default(),
+                bypasses: Arc::new(bypasses),
+                starbase_levels: Arc::new(starbase_levels),
+                ship_sizes: Arc::new(ship_sizes),
+                section_templates: Arc::new(section_templates),
+                graphical_cultures: Arc::new(graphical_cultures),
+            },
+            empires: Empires {
+                country_types: Arc::new(country_types),
+                ethics: Arc::new(ethics),
+                ethic_points,
+                authorities: Arc::new(authorities),
+                governments: Arc::new(governments),
+                civics: Arc::new(civics),
+                species_classes: Arc::new(species_classes),
+                species_archetypes: Arc::new(species_archetypes),
+                species_traits: Arc::new(species_traits),
+                portraits: Arc::new(portraits),
+                portrait_sets: Arc::new(portrait_sets),
+                colors: Arc::new(colors),
+                flags: Arc::new(flags),
+                strategic_resources: Arc::new(strategic_resources),
+                pre_ftl_ages: Arc::new(pre_ftl_ages),
+            },
+            leaders: Leaders {
+                leader_classes: Arc::new(leader_classes),
+                leader_tiers: Arc::new(leader_tiers),
+                leader_traits: Arc::new(leader_traits),
+                leader_picks,
+                leader_ages,
+                council_positions: Arc::new(council_positions),
+                recruits: Arc::default(),
+                paragons: Arc::default(),
+            },
+            drawing: Drawing {
+                sprites: Arc::new(sprites),
+                text_colors: Arc::new(text_colors),
+                border: Arc::new(border),
+                models: Arc::new(models),
+                worlds: Arc::default(),
+                flat_art: Arc::default(),
+                shattered: Arc::default(),
+                ambient_portraits: Arc::default(),
+            },
             discovery,
             eligibility: Arc::default(),
-            models: Arc::new(models),
-            flat_art: Arc::default(),
-            shattered: Arc::default(),
-            ring_flags: Arc::default(),
-            ring_marks: Arc::default(),
-            worlds: Arc::default(),
-            system_modifiers: Arc::default(),
-            ruins: Arc::default(),
-            ambient_placed: Arc::default(),
-            ambient_portraits: Arc::default(),
-            recruits: Arc::default(),
-            paragons: Arc::default(),
-            read_classes: planet_classes,
-            megastructure_defs: Arc::new(megastructure_defs),
-            vanilla_megastructures: Arc::new(vanilla_megastructures),
         };
         meter.step("derive");
         gd.derive(meter);
@@ -734,10 +619,10 @@ impl GameData {
     /// megastructures, whose construction, placement and offers follow the scripts.
     pub(crate) fn derive(&mut self, meter: &mut Meter<'_>) {
         // A part for each type read and each type placed, and one for each of the last three.
-        meter.expect(2 * self.megastructure_defs.len() + 3);
+        meter.expect(2 * self.structures.megastructure_defs.len() + 3);
         let types = megastructures::load(
-            &self.megastructure_defs,
-            &self.vanilla_megastructures,
+            &self.structures.megastructure_defs,
+            &self.structures.vanilla_megastructures,
             &self.scripts,
             &self.scripted_triggers,
             &self.layout,
@@ -746,28 +631,31 @@ impl GameData {
         let placed = megastructures::placed(
             types,
             &self.scripts,
-            &self.read_classes,
-            &self.bypasses,
+            &self.bodies.read_classes,
+            &self.structures.bypasses,
             meter,
         );
-        let megastructures =
-            megastructure_offers::offered(placed, &self.scripted_triggers, &self.bypasses);
+        let megastructures = megastructure_offers::offered(
+            placed,
+            &self.scripted_triggers,
+            &self.structures.bypasses,
+        );
         meter.tick();
-        let models = &self.models;
-        let planet_classes =
-            self.read_classes
-                .marked(self.scripts.class_uses(), &self.planet_lists, |entity| {
-                    textures::planet_disc::draws_nothing(models, entity)
-                });
+        let models = &self.drawing.models;
+        let planet_classes = self.bodies.read_classes.marked(
+            self.scripts.class_uses(),
+            &self.bodies.planet_lists,
+            |entity| textures::planet_disc::draws_nothing(models, entity),
+        );
         meter.tick();
-        self.megastructures = Arc::new(megastructures);
-        self.ring_flags = Arc::default();
-        self.ring_marks = Arc::default();
-        self.planet_classes = Arc::new(planet_classes);
+        self.structures.megastructures = Arc::new(megastructures);
+        self.structures.ring_flags = Arc::default();
+        self.structures.ring_marks = Arc::default();
+        self.bodies.planet_classes = Arc::new(planet_classes);
         // Whether a planet beside a row can be written is read from the layout, which needs
         // the registry built first.
         for key in construction::spawned::unwritten_beside(self) {
-            let types = Arc::make_mut(&mut self.megastructures);
+            let types = Arc::make_mut(&mut self.structures.megastructures);
             if let Some(def) = types.get_mut(&key)
                 && let Placement::Body { star_only } = def.placement
             {

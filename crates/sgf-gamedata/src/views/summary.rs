@@ -126,24 +126,26 @@ impl From<&GameData> for GameDataSummary {
             language_fell_back: gd.loc.fell_back,
             mods: gd.mods.iter().map(ModView::from).collect(),
             initializers: count(gd.initializers.len()),
-            country_types: count(gd.country_types.len()),
-            star_classes: count(gd.star_classes.len()),
-            sprites: count(gd.sprites.len()),
-            colors: count(gd.colors.entries.len()),
-            deposits: count(gd.deposits.len()),
-            planet_classes: count(gd.planet_classes.len()),
-            starbase_levels: count(gd.starbase_levels.len()),
-            border: *gd.border,
-            system_radii: gd.system_radii,
-            top_leader_level: gd.leader_picks.top_level,
-            setting_ranges: (*gd.setting_ranges).clone(),
+            country_types: count(gd.empires.country_types.len()),
+            star_classes: count(gd.bodies.star_classes.len()),
+            sprites: count(gd.drawing.sprites.len()),
+            colors: count(gd.empires.colors.entries.len()),
+            deposits: count(gd.bodies.deposits.len()),
+            planet_classes: count(gd.bodies.planet_classes.len()),
+            starbase_levels: count(gd.structures.starbase_levels.len()),
+            border: *gd.drawing.border,
+            system_radii: gd.galaxy.system_radii,
+            top_leader_level: gd.leaders.leader_picks.top_level,
+            setting_ranges: (*gd.galaxy.setting_ranges).clone(),
             belt_kinds: gd
+                .bodies
                 .asteroid_belts
                 .iter()
                 .map(|belt| BeltKindView::new(belt, gd))
                 .collect(),
             localisation_keys: count(gd.loc.len()),
             largest_galaxy: gd
+                .galaxy
                 .galaxy_sizes
                 .largest()
                 .map(|size| GalaxySizeView::new(size, gd)),

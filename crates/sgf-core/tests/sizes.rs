@@ -251,7 +251,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/lib.rs",
-        800,
+        700,
         "GameData, its errors and its load; the load can move out.",
     ),
     (

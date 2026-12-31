@@ -334,7 +334,7 @@ fn the_initializers_a_scenario_names_are_the_games() {
         &lgates,
     );
     let gateways = builders(gd, |kind| {
-        let def = gd.megastructures.get(kind);
+        let def = gd.structures.megastructures.get(kind);
         kind == "gateway_ruined"
             || def.is_some_and(|def| def.bypass_type.as_deref() == Some("gateway"))
     });
@@ -427,12 +427,12 @@ fn the_home_system_effect_a_scenario_writes_names_what_the_game_has() {
     let origins = values(&ours, "has_origin", src);
     assert_eq!(origins.len(), 3);
     for origin in origins {
-        if gd.civics.get(&origin).is_none() {
+        if gd.empires.civics.get(&origin).is_none() {
             found.add(format!("no origin {origin}"));
         }
     }
     for class in values(&ours, "is_planet_class", src) {
-        if gd.planet_classes.get(&class).is_none() {
+        if gd.bodies.planet_classes.get(&class).is_none() {
             found.add(format!("no planet class {class}"));
         }
     }
@@ -553,7 +553,7 @@ fn the_classes_an_effect_gives_its_deposits_are_the_games() {
         for body in bodies {
             let class = body.find("class", &script.src);
             let class = class.and_then(|class| class.scalar_str(&script.src));
-            let class = class.and_then(|class| gd.planet_classes.get(class));
+            let class = class.and_then(|class| gd.bodies.planet_classes.get(class));
             let Some(class) = class.filter(|class| class.spawn_odds == 0.0) else {
                 continue;
             };

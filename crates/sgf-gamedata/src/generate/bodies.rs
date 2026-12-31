@@ -50,7 +50,8 @@ pub(super) fn rolled_belt(belt: &InitAsteroidBelt, rng: &mut Rng) -> Option<Belt
 pub fn body_classes(gd: &GameData, moon: bool) -> Vec<&PlanetClassDef> {
     let offered =
         |c: &PlanetClassDef| c.can_be_drawn() || !(c.change().is_fixed() || (moon && c.asteroid));
-    gd.planet_classes
+    gd.bodies
+        .planet_classes
         .iter()
         .filter(|c| offered(c) && can_be(c, moon))
         .collect()
@@ -80,11 +81,13 @@ pub fn roll_body(gd: &GameData, seed: u64, roll: &BodyRoll<'_>) -> Result<BodySp
     let mut rng = Rng::new(seed);
     let class = match roll.class {
         Some(key) => gd
+            .bodies
             .planet_classes
             .get(key)
             .ok_or_else(|| GenerateError::UnknownPlanetClass(key.to_owned()))?,
         None => {
             let star = gd
+                .bodies
                 .star_classes
                 .get(roll.star_class)
                 .ok_or_else(|| GenerateError::UnknownStar(roll.star_class.to_owned()))?;
@@ -266,7 +269,7 @@ impl Deposits<'_> {
         );
         if planted != Planted::default() {
             self.planted
-                .push((at, star_body(self.gd, &block.class), planted));
+                .push((at, star_body(&self.gd.bodies, &block.class), planted));
         }
     }
 }

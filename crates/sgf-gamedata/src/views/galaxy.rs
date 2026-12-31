@@ -79,7 +79,8 @@ impl PrecursorView {
 impl GameData {
     /// Every galaxy shape, in file order.
     pub fn galaxy_shape_views(&self) -> Vec<GalaxyShapeView> {
-        self.galaxy_shapes
+        self.galaxy
+            .galaxy_shapes
             .iter()
             .map(GalaxyShapeView::from)
             .collect()
@@ -87,7 +88,8 @@ impl GameData {
 
     /// Every precursor, in definition order.
     pub fn precursor_views(&self) -> Vec<PrecursorView> {
-        self.precursors
+        self.galaxy
+            .precursors
             .iter()
             .map(|def| PrecursorView::new(def, self))
             .collect()
@@ -95,7 +97,8 @@ impl GameData {
 
     /// The keys of the ages a pre-FTL civilisation goes through, first to last.
     pub fn pre_ftl_age_keys(&self) -> Vec<String> {
-        self.pre_ftl_ages
+        self.empires
+            .pre_ftl_ages
             .iter()
             .map(|age| age.key.clone())
             .collect()

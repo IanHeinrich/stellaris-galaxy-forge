@@ -225,6 +225,7 @@ fn the_real_install_offers_every_choice_of_a_class_at_no_size() {
 
     let at_size = |size| gd.deposit_choices(&asked(Some("pc_arctic"), Some(size)), &[]);
     let range = gd
+        .bodies
         .planet_classes
         .get("pc_arctic")
         .and_then(|c| c.planet_size)

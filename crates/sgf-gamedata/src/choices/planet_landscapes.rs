@@ -29,7 +29,7 @@ impl GameData {
     /// names.
     pub fn planet_landscape_choices(&self) -> Vec<PlanetLandscapeChoice> {
         let mut defaults: BTreeMap<&str, Vec<String>> = BTreeMap::new();
-        for class in self.planet_classes.iter() {
+        for class in self.bodies.planet_classes.iter() {
             let shown = class.picture.as_deref().unwrap_or(&class.key);
             defaults.entry(shown).or_default().push(class.key.clone());
         }
@@ -78,7 +78,8 @@ impl GameData {
     }
 
     fn landscape_label(&self, key: &str) -> String {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .get(key)
             .and_then(|_| self.loc.name(key))
             .unwrap_or_else(|| Localisation::readable(key.strip_prefix("pc_").unwrap_or(key)))

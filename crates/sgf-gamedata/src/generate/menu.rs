@@ -229,7 +229,11 @@ pub fn initializer_labels(gd: &GameData) -> HashMap<&str, Message> {
         .zip(labels(gd, &offered))
         .collect();
     let named = |init: &Initializer| {
-        let star = || init.planets.iter().find(|b| star_body(gd, &b.class));
+        let star = || {
+            init.planets
+                .iter()
+                .find(|b| star_body(&gd.bodies, &b.class))
+        };
         let key = init
             .display_name
             .as_deref()
@@ -316,11 +320,11 @@ fn label_parts(gd: &GameData, init: &Initializer) -> LabelParts {
         }
     }
     for body in expand(&init.planets)
-        .skip_while(|b| !star_body(gd, &b.block.class))
+        .skip_while(|b| !star_body(&gd.bodies, &b.block.class))
         .skip(1)
     {
         let class = body.block.class.named().and_then(|key| resolved(gd, key));
-        if let Some(class) = class.filter(|c| notable(gd, c)) {
+        if let Some(class) = class.filter(|c| notable(&gd.bodies, c)) {
             push(loc(class));
         }
         for modifier in body_effects::modifiers(&body.block.effects) {
@@ -332,7 +336,7 @@ fn label_parts(gd: &GameData, init: &Initializer) -> LabelParts {
 
 /// The one class a body can be: its fixed class, or the only class of its planet list.
 fn resolved<'a>(gd: &'a GameData, class: &'a str) -> Option<&'a str> {
-    match gd.planet_lists.get(class) {
+    match gd.bodies.planet_lists.get(class) {
         Some(list) if list.len() == 1 => Some(list[0].as_str()),
         Some(_) => None,
         None => Some(class),

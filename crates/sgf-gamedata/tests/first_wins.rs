@@ -110,7 +110,7 @@ fn the_first_initializer_and_variable_win_and_the_last_star_class() {
 
     assert_eq!(gd.variables.get("fx_count"), Some("2"));
 
-    let star = gd.star_classes.get("sc_fx").expect("sc_fx");
+    let star = gd.bodies.star_classes.get("sc_fx").expect("sc_fx");
     assert_eq!(star.class, "late_star");
     assert_eq!(
         overrides(&gd, "sc_fx"),

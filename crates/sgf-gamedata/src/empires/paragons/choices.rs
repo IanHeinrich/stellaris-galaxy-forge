@@ -191,7 +191,7 @@ impl GameData {
     /// The look the op writes a paragon of portrait `name` with, the first of each choice.
     fn paragon_face(&self, name: Option<&str>) -> Option<String> {
         let name = name?;
-        self.portraits.get(name)?.entity.as_ref()?;
+        self.empires.portraits.get(name)?.entity.as_ref()?;
         Some(TextureKey::portrait(name, [0, 0, 0])?.to_string())
     }
 }

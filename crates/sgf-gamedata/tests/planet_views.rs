@@ -176,8 +176,12 @@ fn install_every_deposit_parses() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    assert!(gd.deposits.len() >= 580, "{}", gd.deposits.len());
-    for def in gd.deposits.iter() {
+    assert!(
+        gd.bodies.deposits.len() >= 580,
+        "{}",
+        gd.bodies.deposits.len()
+    );
+    for def in gd.bodies.deposits.iter() {
         let view = gd
             .deposit_type_view(&def.key)
             .expect("every deposit has a view");

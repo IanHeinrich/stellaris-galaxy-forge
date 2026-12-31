@@ -681,7 +681,7 @@ impl GameData {
     /// model's `.mesh` files but bakes nothing.
     pub fn model_bounds(&self, key: &str) -> Result<ModelBounds, TextureError> {
         let ModelBounds { min, max } = self.model_job(key)?.bounds()?;
-        let scale = |p: [f64; 3]| p.map(|c| c * self.border.body_scale);
+        let scale = |p: [f64; 3]| p.map(|c| c * self.drawing.border.body_scale);
         Ok(ModelBounds {
             min: scale(min),
             max: scale(max),
@@ -721,8 +721,8 @@ impl GameData {
         };
         ModelJob::plan(
             &self.layout,
-            Arc::clone(&self.models),
-            &self.graphical_cultures.chain(&culture),
+            Arc::clone(&self.drawing.models),
+            &self.structures.graphical_cultures.chain(&culture),
             &entity,
             yaw,
             tilt,

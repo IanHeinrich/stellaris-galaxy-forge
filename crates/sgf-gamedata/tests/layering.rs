@@ -65,21 +65,21 @@ fn vanilla_only_load_ignores_mods() {
     assert_eq!(gd.layout.layers.len(), 1);
     let init = gd.initializers.get("basic_init_01").expect("basic_init_01");
     assert_eq!(init.class.as_deref(), Some("sc_sun"));
-    assert!(gd.star_classes.get("sc_vanilla_only").is_some());
+    assert!(gd.bodies.star_classes.get("sc_vanilla_only").is_some());
     assert_eq!(common::reported(gd), Vec::<&Diagnostic>::new());
 }
 
 #[test]
 fn replace_path_discards_the_vanilla_folder_and_same_filename_replaces() {
     let gd = common::cached_fixture_with_mods();
-    assert!(gd.star_classes.get("sc_vanilla_only").is_none());
-    assert!(gd.star_classes.get("sc_pit").is_none());
-    let g = gd.star_classes.get("sc_sun").expect("sc_sun");
+    assert!(gd.bodies.star_classes.get("sc_vanilla_only").is_none());
+    assert!(gd.bodies.star_classes.get("sc_pit").is_none());
+    let g = gd.bodies.star_classes.get("sc_sun").expect("sc_sun");
     assert_eq!(g.texture_icon(), "g_star_modded");
     assert_eq!(g.icon_scale, 1.5);
     assert_eq!(g.planet_keys().collect::<Vec<_>>(), ["pc_sun_star"]);
-    assert!(gd.star_classes.get("sc_two").is_some());
-    assert_eq!(gd.star_classes.len(), 2);
+    assert!(gd.bodies.star_classes.get("sc_two").is_some());
+    assert_eq!(gd.bodies.star_classes.len(), 2);
     assert!(
         !gd.diagnostics
             .iter()
@@ -90,14 +90,14 @@ fn replace_path_discards_the_vanilla_folder_and_same_filename_replaces() {
 #[test]
 fn star_classes_read_hsv_colour_icon_scale_default_and_every_star_body() {
     let gd = common::cached_fixture();
-    let k = gd.star_classes.get("sc_ember").expect("sc_ember");
+    let k = gd.bodies.star_classes.get("sc_ember").expect("sc_ember");
     assert_eq!(k.class, "ember_star");
     assert_eq!(k.texture_icon(), "ember_star");
     assert_eq!(k.icon_scale, 1.0);
-    let hole = gd.star_classes.get("sc_pit").expect("sc_pit");
+    let hole = gd.bodies.star_classes.get("sc_pit").expect("sc_pit");
     assert_eq!(hole.icon_scale, 2.0);
     assert_eq!(hole.planet_keys().collect::<Vec<_>>(), ["pc_pit"]);
-    let pair = gd.star_classes.get("sc_pair").expect("sc_pair");
+    let pair = gd.bodies.star_classes.get("sc_pair").expect("sc_pair");
     assert_eq!(
         pair.planet_keys().collect::<Vec<_>>(),
         ["pc_sun_star", "pc_ember_star"]
@@ -107,7 +107,7 @@ fn star_classes_read_hsv_colour_icon_scale_default_and_every_star_body() {
 #[test]
 fn star_classes_read_crisis_star_class_spawn_odds_and_localisation() {
     let gd = common::cached_fixture();
-    let view = |key: &str| StarClassView::new(gd.star_classes.get(key).expect(key), &gd.loc);
+    let view = |key: &str| StarClassView::new(gd.bodies.star_classes.get(key).expect(key), &gd.loc);
     let sun = view("sc_sun");
     assert_eq!(sun.crisis_star_class.as_deref(), Some("sc_crisis_sun"));
     assert_eq!(sun.spawn_odds, 30.0);
@@ -122,8 +122,9 @@ fn star_classes_read_crisis_star_class_spawn_odds_and_localisation() {
 #[test]
 fn randomizer_lists_are_not_star_classes_but_a_placeholder_without_bodies_is() {
     let gd = common::cached_fixture();
-    assert!(gd.star_classes.get("rl_pair_stars").is_none());
+    assert!(gd.bodies.star_classes.get("rl_pair_stars").is_none());
     let placeholder = gd
+        .bodies
         .star_classes
         .get("sc_placeholder")
         .expect("sc_placeholder");
@@ -212,21 +213,45 @@ fn initializers_read_flags_countries_spawns_and_ancestors() {
 #[test]
 fn country_types_read_the_classifier_attributes() {
     let gd = common::cached_fixture_with_mods();
-    let beast = gd.country_types.get("lurker_beast").expect("lurker_beast");
+    let beast = gd
+        .empires
+        .country_types
+        .get("lurker_beast")
+        .expect("lurker_beast");
     assert!(beast.is_leviathan());
     let fauna = gd
+        .empires
         .country_types
         .get("roaming_fauna")
         .expect("roaming_fauna");
     assert!(fauna.space_creatures);
     assert!(!fauna.is_leviathan());
-    assert!(gd.country_types.get("enclave").unwrap().is_enclave);
-    assert!(gd.country_types.get("fallen_empire").unwrap().fallen_empire);
-    assert!(gd.country_types.get("default").unwrap().playable);
-    assert!(gd.country_types.get("mod_two_enclave").unwrap().is_enclave);
-    assert!(gd.country_types.get("default").unwrap().generate_borders);
+    assert!(gd.empires.country_types.get("enclave").unwrap().is_enclave);
+    assert!(
+        gd.empires
+            .country_types
+            .get("fallen_empire")
+            .unwrap()
+            .fallen_empire
+    );
+    assert!(gd.empires.country_types.get("default").unwrap().playable);
+    assert!(
+        gd.empires
+            .country_types
+            .get("mod_two_enclave")
+            .unwrap()
+            .is_enclave
+    );
+    assert!(
+        gd.empires
+            .country_types
+            .get("default")
+            .unwrap()
+            .generate_borders
+    );
     assert!(fauna.generate_borders);
     let borderless = gd
+        .empires
         .country_types
         .get("borderless_fauna")
         .expect("borderless_fauna");

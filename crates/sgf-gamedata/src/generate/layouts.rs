@@ -16,6 +16,7 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::condition::{Condition, Subject};
+use crate::game_data::Bodies;
 use crate::generate::body_effects::{self, Dropping};
 use crate::generate::layout_structures;
 use crate::initializers::rolls::list_members;
@@ -604,7 +605,7 @@ fn plain(gd: &GameData, init: &Initializer) -> bool {
 /// A plain body about the centre or a star, with plain moons.
 fn plain_planet(gd: &GameData, planet: &InitPlanet) -> bool {
     plain_body(gd, planet, true)
-        && (planet.moons.is_empty() || !asteroid(gd, &planet.class))
+        && (planet.moons.is_empty() || !asteroid(&gd.bodies, &planet.class))
         && planet
             .moons
             .iter()
@@ -630,7 +631,7 @@ const PLANET_NAMING: &str = "lower_case_latin_letters";
 /// other body.
 fn unnamed_policy(gd: &GameData, blocks: &[InitPlanet]) -> Option<String> {
     blocks.iter().find_map(|block| {
-        let written = match star_body(gd, &block.class) {
+        let written = match star_body(&gd.bodies, &block.class) {
             true => STAR_NAMING,
             false => PLANET_NAMING,
         };
@@ -647,10 +648,10 @@ pub(crate) fn belt_measured(belt: &InitAsteroidBelt) -> bool {
     !belt.kind.is_empty() && belt.radius.is_some()
 }
 
-fn asteroid(gd: &GameData, class: &BodyClass) -> bool {
+fn asteroid(bodies: &Bodies, class: &BodyClass) -> bool {
     class
         .named()
-        .and_then(|key| gd.planet_classes.get(key))
+        .and_then(|key| bodies.planet_classes.get(key))
         .is_some_and(|c| c.asteroid)
 }
 
@@ -660,7 +661,8 @@ fn star_list(gd: &GameData, init: &Initializer, stars: usize) -> bool {
         return false;
     };
     list.stars.iter().all(|key| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .get(key)
             .is_some_and(|class| class.planets.len() == stars)
     })
@@ -672,7 +674,7 @@ fn plain_body(gd: &GameData, body: &InitPlanet, asteroids: bool) -> bool {
     let fits = |class: &PlanetClassDef| !class.star && (asteroids || !class.asteroid);
     let class = match &body.class {
         BodyClass::Random(None) => true,
-        BodyClass::Named(key) => match gd.planet_classes.get(key) {
+        BodyClass::Named(key) => match gd.bodies.planet_classes.get(key) {
             Some(class) => fits(class),
             None => list_members(gd, key, !asteroids)
                 .is_some_and(|listed| !listed.is_empty() && listed.into_iter().all(fits)),
@@ -683,10 +685,10 @@ fn plain_body(gd: &GameData, body: &InitPlanet, asteroids: bool) -> bool {
 }
 
 /// Whether `class`, as a layout writes it, is a star's planet class.
-pub(crate) fn star_body(gd: &GameData, class: &BodyClass) -> bool {
+pub(crate) fn star_body(bodies: &Bodies, class: &BodyClass) -> bool {
     match class {
         BodyClass::Star => true,
-        BodyClass::Named(key) => gd.planet_classes.get(key).is_some_and(|c| c.star),
+        BodyClass::Named(key) => bodies.planet_classes.get(key).is_some_and(|c| c.star),
         BodyClass::Random(_) => false,
     }
 }
@@ -785,7 +787,7 @@ fn star_unsupported(gd: &GameData, init: &Initializer) -> Option<Unsupported> {
     };
     let counts: Vec<Option<usize>> = stars
         .iter()
-        .map(|star| gd.star_classes.get(star).map(|c| c.planets.len()))
+        .map(|star| gd.bodies.star_classes.get(star).map(|c| c.planets.len()))
         .collect();
     if counts.iter().any(|count| count.is_none_or(|n| n == 0)) {
         return Some(Unsupported::NoStar);
@@ -802,7 +804,11 @@ fn star_unsupported(gd: &GameData, init: &Initializer) -> Option<Unsupported> {
         };
         return Some(Unsupported::StarCount { blocks, stars });
     }
-    let Some(star) = init.planets.iter().find(|p| star_body(gd, &p.class)) else {
+    let Some(star) = init
+        .planets
+        .iter()
+        .find(|p| star_body(&gd.bodies, &p.class))
+    else {
         return Some(Unsupported::NoStar);
     };
     match layout_stars(gd, init).is_empty() {
@@ -816,7 +822,7 @@ fn star_unsupported(gd: &GameData, init: &Initializer) -> Option<Unsupported> {
 fn star_bodies(gd: &GameData, init: &Initializer) -> (usize, usize) {
     init.planets
         .iter()
-        .filter(|p| star_body(gd, &p.class))
+        .filter(|p| star_body(&gd.bodies, &p.class))
         .map(|p| p.copies())
         .fold((0, 0), |(fewest, most), copies| {
             (fewest + copies.min as usize, most + copies.max as usize)
@@ -838,14 +844,14 @@ pub(crate) fn layout_stars<'g>(gd: &'g GameData, init: &Initializer) -> Vec<&'g 
         StarSource::List(list) => list
             .stars
             .iter()
-            .filter_map(|star| gd.star_classes.get(star))
+            .filter_map(|star| gd.bodies.star_classes.get(star))
             .collect(),
         StarSource::Unknown => Vec::new(),
     };
     let written: Vec<Option<&str>> = init
         .planets
         .iter()
-        .filter(|p| star_body(gd, &p.class))
+        .filter(|p| star_body(&gd.bodies, &p.class))
         .map(|p| p.class.named())
         .collect();
     let Some(&Some(class)) = written.first() else {
@@ -867,7 +873,7 @@ pub(crate) fn layout_stars<'g>(gd: &'g GameData, init: &Initializer) -> Vec<&'g 
         })
         .collect();
     match agreeing.is_empty() && !several {
-        true => gd.star_classes.iter().filter(is).collect(),
+        true => gd.bodies.star_classes.iter().filter(is).collect(),
         false => agreeing,
     }
 }
@@ -894,7 +900,10 @@ pub(crate) enum StarSource<'g> {
 /// What `init`'s `class` names; a star class wins over a list of the same key.
 pub(crate) fn star_source<'g>(gd: &'g GameData, init: &Initializer) -> StarSource<'g> {
     let key = init.class.as_deref().unwrap_or_default();
-    match (gd.star_classes.get(key), gd.star_lists.get(key)) {
+    match (
+        gd.bodies.star_classes.get(key),
+        gd.bodies.star_lists.get(key),
+    ) {
         (Some(fixed), _) => StarSource::Fixed(fixed),
         (None, Some(list)) => StarSource::List(list),
         (None, None) => StarSource::Unknown,
@@ -918,13 +927,13 @@ fn body_unsupported(
     if !converted && body.pre_ftl {
         return Some(Unsupported::PreFtl);
     }
-    if !drawable(gd, &body.class) {
+    if !drawable(&gd.bodies, &body.class) {
         return Some(Unsupported::Body(body.class.written().to_owned()));
     }
-    if !body.moons.is_empty() && (moon || asteroid(gd, &body.class)) {
+    if !body.moons.is_empty() && (moon || asteroid(&gd.bodies, &body.class)) {
         return Some(Unsupported::Moons);
     }
-    let star = !moon && star_body(gd, &body.class);
+    let star = !moon && star_body(&gd.bodies, &body.class);
     body.moons
         .iter()
         .find_map(|child| body_unsupported(gd, child, !star, dropping))
@@ -932,20 +941,20 @@ fn body_unsupported(
 
 /// A class the generator can give a body: the star, a class of the install, one of the
 /// engine's random draws, or one of the install's planet lists.
-fn drawable(gd: &GameData, class: &BodyClass) -> bool {
+fn drawable(bodies: &Bodies, class: &BodyClass) -> bool {
     let Some(key) = class.named() else {
         return true;
     };
-    gd.planet_classes.get(key).is_some()
-        || gd.planet_lists.get(key).is_some_and(|list| {
+    bodies.planet_classes.get(key).is_some()
+        || bodies.planet_lists.get(key).is_some_and(|list| {
             list.iter()
-                .any(|listed| gd.planet_classes.get(listed).is_some())
+                .any(|listed| bodies.planet_classes.get(listed).is_some())
         })
 }
 
 /// A fixed class no random draw gives, asteroids aside: a broken world, a black hole.
-pub(crate) fn notable(gd: &GameData, class: &str) -> bool {
-    gd.planet_classes.get(class).is_some_and(|c| {
+pub(crate) fn notable(bodies: &Bodies, class: &str) -> bool {
+    bodies.planet_classes.get(class).is_some_and(|c| {
         !c.asteroid && (c.star || c.spawn_odds <= 0.0 || c.distance_from_sun.is_none())
     })
 }

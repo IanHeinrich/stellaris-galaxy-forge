@@ -128,6 +128,7 @@ impl GameData {
                 key: def.key.clone(),
                 name: self.loc.name_or_readable(&def.key),
                 icon: self
+                    .drawing
                     .sprites
                     .frame_count(CLASS_ICONS)
                     .filter(|frames| (1..=*frames).contains(&def.icon_frame))
@@ -149,7 +150,7 @@ impl GameData {
                 source: self.layout.mod_of(&def.source),
             }
         };
-        self.leader_classes.iter().map(view).collect()
+        self.leaders.leader_classes.iter().map(view).collect()
     }
 
     /// The install's names for a session to name systems, leaders and their traits by in
@@ -157,12 +158,13 @@ impl GameData {
     pub fn session_names(&self) -> LocalisedNames {
         // A third of the traits are higher tiers named after their lowest.
         let tiers: HashMap<String, String> = self
+            .leaders
             .leader_traits
             .iter()
             .filter(|def| self.loc.name(&def.key).is_none())
             .map(|def| {
-                let chain = self.leader_traits.chain(&def.key);
-                let name = self.leader_trait_name(&chain, self.leader_traits.tier(def));
+                let chain = self.leaders.leader_traits.chain(&def.key);
+                let name = self.leader_trait_name(&chain, self.leaders.leader_traits.tier(def));
                 (def.key.clone(), name)
             })
             .collect();
@@ -183,8 +185,9 @@ impl GameData {
     /// Every trait a leader can have, in definition order.
     pub fn leader_trait_views(&self) -> Vec<LeaderTraitView> {
         let headings = self.trait_headings();
-        let levels = self.leader_traits.next_levels();
-        self.leader_traits
+        let levels = self.leaders.leader_traits.next_levels();
+        self.leaders
+            .leader_traits
             .iter()
             .map(|def| self.leader_trait_view(def, &headings, &levels))
             .collect()
@@ -196,8 +199,8 @@ impl GameData {
         headings: &Headings,
         levels: &NextLevels,
     ) -> LeaderTraitView {
-        let chain = self.leader_traits.chain(&def.key);
-        let tier = self.leader_traits.tier(def);
+        let chain = self.leaders.leader_traits.chain(&def.key);
+        let tier = self.leaders.leader_traits.tier(def);
         let (effects, unlisted) = self.trait_effects(def, headings, None);
         let per_empire = self.trait_empire_effects(def, headings, (&effects, &unlisted));
         let desc = |def: &&LeaderTraitDef| self.loc.description(&format!("{}_desc", def.key));
@@ -206,12 +209,18 @@ impl GameData {
             name: self.leader_trait_name(&chain, tier),
             description: chain.iter().find_map(desc),
             classes: match &def.classes {
-                TraitClasses::All => self.leader_classes.iter().map(|c| c.key.clone()).collect(),
+                TraitClasses::All => self
+                    .leaders
+                    .leader_classes
+                    .iter()
+                    .map(|c| c.key.clone())
+                    .collect(),
                 TraitClasses::Only(classes) => classes.clone(),
             },
             kind: def.kind,
             tier,
             replaces: self
+                .leaders
                 .leader_traits
                 .lower(&def.key)
                 .into_iter()
@@ -221,7 +230,7 @@ impl GameData {
             opposites: def
                 .opposites
                 .iter()
-                .filter(|key| self.leader_traits.get(key).is_some())
+                .filter(|key| self.leaders.leader_traits.get(key).is_some())
                 .cloned()
                 .collect(),
             dlcs: def.dlcs.clone(),
@@ -257,7 +266,7 @@ impl GameData {
     /// The texture key of the icon of the trait `key`, when the install has all its layers.
     pub(super) fn trait_icon(&self, key: &str, layers: &[IconLayer]) -> Option<String> {
         let there = |texture: &str| match texture.starts_with("GFX_") {
-            true => self.sprites.resolve(texture, None).is_some(),
+            true => self.drawing.sprites.resolve(texture, None).is_some(),
             false => self.layout.resolve_file(texture).is_some(),
         };
         let whole = !layers.is_empty() && layers.iter().all(|layer| there(&layer.texture));
@@ -268,8 +277,8 @@ impl GameData {
     /// Every leader tier, in definition order, whose first is a new leader's.
     pub fn leader_tier_views(&self) -> Vec<LeaderTierView> {
         let mark = |tier| {
-            self.sprites.resolve(TIER_MARKS, Some(tier))?;
-            let marks = self.sprites.frame_count(TIER_MARKS).unwrap_or(1);
+            self.drawing.sprites.resolve(TIER_MARKS, Some(tier))?;
+            let marks = self.drawing.sprites.frame_count(TIER_MARKS).unwrap_or(1);
             let key = TextureKey::sprite(TIER_MARKS, Some(tier)).filter(|_| tier <= marks)?;
             Some(key.to_string())
         };
@@ -286,13 +295,13 @@ impl GameData {
                 rank: rank.unwrap_or_else(|| name.clone()),
                 name,
                 color: written
-                    .and_then(|text| self.text_colors.first_in(&text))
+                    .and_then(|text| self.drawing.text_colors.first_in(&text))
                     .map(super::hex),
                 tier: def.tier,
                 mark: mark(def.tier),
             }
         };
-        self.leader_tiers.iter().map(view).collect()
+        self.leaders.leader_tiers.iter().map(view).collect()
     }
 
     /// Every council seat, in definition order.
@@ -314,7 +323,7 @@ impl GameData {
                 source: self.layout.mod_of(&def.source),
             }
         };
-        self.council_positions.iter().map(view).collect()
+        self.leaders.council_positions.iter().map(view).collect()
     }
 }
 

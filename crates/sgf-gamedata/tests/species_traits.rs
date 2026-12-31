@@ -483,7 +483,11 @@ fn the_real_install_shows_no_raw_key_in_a_species_trait_and_bakes_its_icon() {
     let words = |text: &str| text.split('£').step_by(2).collect::<String>();
     let mut without = Vec::new();
     for view in &views {
-        assert!(gd.leader_traits.get(&view.key).is_none(), "{}", view.key);
+        assert!(
+            gd.leaders.leader_traits.get(&view.key).is_none(),
+            "{}",
+            view.key
+        );
         assert!(!view.name.contains(['$', '§', '[', '_']), "{}", view.name);
         let (lines, _) = shown(view);
         if lines.is_empty() {

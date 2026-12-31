@@ -282,23 +282,23 @@ impl GameData {
             );
         }
         if kinds.contains(&RegistryKind::Graphics) {
-            out.models = Arc::new(textures::Assets::read(
+            out.drawing.models = Arc::new(textures::Assets::read(
                 &self.layout,
                 &mut fresh,
                 &mut Meter::silent(),
             ));
-            out.worlds = Arc::default();
-            out.ambient_portraits = Arc::default();
-            out.flat_art = Arc::default();
-            out.shattered = Arc::default();
+            out.drawing.worlds = Arc::default();
+            out.drawing.ambient_portraits = Arc::default();
+            out.drawing.flat_art = Arc::default();
+            out.drawing.shattered = Arc::default();
             replaced.insert(RegistryKind::Graphics);
             let (built, text_colors) = gfx::load(&self.layout, &mut fresh, &mut Meter::silent());
             if !built.is_empty() {
-                out.text_colors = Arc::new(text_colors);
+                out.drawing.text_colors = Arc::new(text_colors);
             }
-            out.sprites = kept(
+            out.drawing.sprites = kept(
                 RegistryKind::Graphics,
-                &self.sprites,
+                &self.drawing.sprites,
                 built,
                 Sprites::is_empty,
                 &mut replaced,
@@ -307,9 +307,9 @@ impl GameData {
         }
         if kinds.contains(&RegistryKind::Bypasses) {
             let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.bypasses = kept(
+            out.structures.bypasses = kept(
                 RegistryKind::Bypasses,
-                &self.bypasses,
+                &self.structures.bypasses,
                 built,
                 Bypasses::is_empty,
                 &mut replaced,
@@ -325,20 +325,20 @@ impl GameData {
             out.derive(&mut Meter::silent());
         }
         if replaced.contains(&RegistryKind::Scripts) {
-            out.paragons = Arc::default();
+            out.leaders.paragons = Arc::default();
         }
         if replaced.contains(&RegistryKind::Scripts)
             || replaced.contains(&RegistryKind::Initializers)
         {
-            out.system_modifiers = Arc::default();
-            out.ruins = Arc::default();
-            out.ambient_placed = Arc::default();
+            out.bodies.system_modifiers = Arc::default();
+            out.structures.ruins = Arc::default();
+            out.bodies.ambient_placed = Arc::default();
         }
         if kinds.contains(&RegistryKind::CountryTypes) {
             let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.country_types = kept(
+            out.empires.country_types = kept(
                 RegistryKind::CountryTypes,
-                &self.country_types,
+                &self.empires.country_types,
                 built,
                 CountryTypes::is_empty,
                 &mut replaced,
@@ -347,9 +347,9 @@ impl GameData {
         }
         if kinds.contains(&RegistryKind::Colors) {
             let built = colors::load(&self.layout, &mut fresh);
-            out.colors = kept(
+            out.empires.colors = kept(
                 RegistryKind::Colors,
-                &self.colors,
+                &self.empires.colors,
                 built,
                 |colors: &Colors| colors.entries.is_empty(),
                 &mut replaced,
@@ -358,9 +358,9 @@ impl GameData {
         }
         if kinds.contains(&RegistryKind::Flags) {
             let built = flags::Flags::load(&self.layout);
-            out.flags = kept(
+            out.empires.flags = kept(
                 RegistryKind::Flags,
-                &self.flags,
+                &self.empires.flags,
                 built,
                 |flags: &Flags| flags.emblems.is_empty() && flags.backgrounds.is_empty(),
                 &mut replaced,
@@ -388,7 +388,7 @@ impl GameData {
             let built = FlagCatalogue::load(
                 &self.layout,
                 &self.variables,
-                &self.precursors,
+                &self.galaxy.precursors,
                 &mut Meter::silent(),
             );
             out.flag_catalogue = kept(
@@ -402,8 +402,8 @@ impl GameData {
         }
 
         if kinds.contains(&RegistryKind::GalaxyOptions) {
-            out.galaxy_shapes = Arc::new(GalaxyShapes::load(&self.layout, &mut fresh));
-            out.galaxy_sizes = Arc::new(GalaxySizes::load(&self.layout, &mut fresh));
+            out.galaxy.galaxy_shapes = Arc::new(GalaxyShapes::load(&self.layout, &mut fresh));
+            out.galaxy.galaxy_sizes = Arc::new(GalaxySizes::load(&self.layout, &mut fresh));
             replaced.insert(RegistryKind::GalaxyOptions);
         }
 

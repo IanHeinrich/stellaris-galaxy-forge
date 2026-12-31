@@ -44,7 +44,11 @@ const TERRAFORM_FILES: [(&str, &str); 6] = [
 #[test]
 fn terraform_links_read_the_candidate_rule_and_the_links_that_check_it() {
     let (_dir, gd) = common::hand_written(&TERRAFORM_FILES);
-    let candidate = |class: &str| gd.terraform_links.candidate(class, &gd.static_modifiers);
+    let candidate = |class: &str| {
+        gd.bodies
+            .terraform_links
+            .candidate(class, &gd.bodies.static_modifiers)
+    };
     assert_eq!(candidate("pc_fx_rock"), Some("fx_candidate".to_owned()));
     assert_eq!(candidate("pc_fx_ice"), Some("fx_cold_candidate".to_owned()));
     assert_eq!(

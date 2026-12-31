@@ -172,7 +172,7 @@ fn with_district_set(gd: &GameData, sets: &[String]) -> BTreeSet<String> {
     let of = |class: &&PlanetClassDef| {
         (class.district_set.as_ref()).is_some_and(|set| sets.contains(set))
     };
-    let classes = gd.planet_classes.iter().filter(of);
+    let classes = gd.bodies.planet_classes.iter().filter(of);
     classes.map(|class| class.key.clone()).collect()
 }
 
@@ -199,7 +199,7 @@ fn the_deposits_zones_and_buildings_need_are_the_games() {
     );
     let mut ours: BTreeMap<String, Need> = BTreeMap::new();
     let elsewhere = |need: &&ColonyNeed| !need.key.starts_with(HABITAT_ZONES);
-    for need in gd.colony_needs.iter().filter(elsewhere) {
+    for need in gd.bodies.colony_needs.iter().filter(elsewhere) {
         let on_habitats = need.classes.iter().any(|class| habitats.contains(class));
         let found = (need.deposits.clone(), !on_habitats);
         let earlier = ours.insert(need.key.clone(), found);
@@ -222,7 +222,7 @@ fn a_mote_harvester_needs_one_of_the_deposits_the_game_lists() {
         return;
     };
     let harvester = |need: &&ColonyNeed| need.key == "building_mote_harvesters";
-    let needs: Vec<&ColonyNeed> = gd.colony_needs.iter().filter(harvester).collect();
+    let needs: Vec<&ColonyNeed> = gd.bodies.colony_needs.iter().filter(harvester).collect();
     let [need] = needs[..] else {
         panic!("{needs:?}");
     };

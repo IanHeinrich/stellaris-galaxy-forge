@@ -18,7 +18,12 @@ fn asteroid_belt_kinds_read_and_localised_or_readable() {
             "l_english:\n fx_named_belt:0 \"Named Belt\"\n",
         ),
     ]);
-    let keys: Vec<&str> = gd.asteroid_belts.iter().map(|b| b.key.as_str()).collect();
+    let keys: Vec<&str> = gd
+        .bodies
+        .asteroid_belts
+        .iter()
+        .map(|b| b.key.as_str())
+        .collect();
     assert_eq!(keys, ["fx_named_belt", "fx_unnamed_belt"]);
     assert_eq!(gd.loc.name_or_readable("fx_named_belt"), "Named Belt");
     assert_eq!(
@@ -118,7 +123,8 @@ fn vanilla_belt_kinds_resolve_their_looks() {
         return;
     };
     let look = |key: &str| {
-        gd.asteroid_belts
+        gd.bodies
+            .asteroid_belts
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .look
@@ -129,7 +135,13 @@ fn vanilla_belt_kinds_resolve_their_looks() {
     assert_eq!(look("debris_asteroid_belt"), BeltLook::Debris);
     assert_eq!(look("empty_asteroid_belt"), BeltLook::Dust);
     assert_eq!(look("space_fauna_belt"), BeltLook::Fauna);
-    assert!(gd.asteroid_belts.get("icy_asteroid_belt").unwrap().emissive);
-    let empty = gd.asteroid_belts.get("empty_asteroid_belt").unwrap();
+    assert!(
+        gd.bodies
+            .asteroid_belts
+            .get("icy_asteroid_belt")
+            .unwrap()
+            .emissive
+    );
+    let empty = gd.bodies.asteroid_belts.get("empty_asteroid_belt").unwrap();
     assert_eq!((empty.width, empty.density), (2.0, 0.3));
 }

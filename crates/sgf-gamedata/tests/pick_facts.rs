@@ -74,7 +74,12 @@ fn rows(gd: &GameData, session: &Session) -> Vec<Row> {
 
 /// The planets of `systems`: no star, moon or asteroid.
 fn planets(gd: &GameData, systems: &[PlacedSystem]) -> u32 {
-    let asteroid = |class: &str| gd.planet_classes.get(class).is_some_and(|c| c.asteroid);
+    let asteroid = |class: &str| {
+        gd.bodies
+            .planet_classes
+            .get(class)
+            .is_some_and(|c| c.asteroid)
+    };
     systems
         .iter()
         .flat_map(|system| &system.details.planets)

@@ -11,7 +11,9 @@ impl GameData {
     /// What each ring world chain of the install leaves at any stage, worked out once for these
     /// registries.
     pub fn ring_marks(&self) -> &RingMarks {
-        self.ring_marks.get_or_init(|| lay_out_stages(self))
+        self.structures
+            .ring_marks
+            .get_or_init(|| lay_out_stages(self))
     }
 }
 

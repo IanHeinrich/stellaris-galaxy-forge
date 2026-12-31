@@ -134,7 +134,8 @@ fn radius(ring: &NewRingWorld) -> Option<f64> {
 impl GameData {
     /// Every megastructure type in key order, with its effects and construction named.
     pub fn megastructure_views(&self) -> Vec<MegastructureView> {
-        self.megastructures
+        self.structures
+            .megastructures
             .iter()
             .map(|def| {
                 let finished = habitat(self, &def.key, true, None);
@@ -208,7 +209,7 @@ impl GameData {
 
     /// `sprite` as a texture key, when the install has the file it names.
     fn portrait(&self, sprite: &str) -> Option<String> {
-        let (file, _) = self.sprites.resolve(sprite, None)?;
+        let (file, _) = self.drawing.sprites.resolve(sprite, None)?;
         self.layout.resolve_file(&file)?;
         TextureKey::sprite(sprite, None).map(|key| key.to_string())
     }

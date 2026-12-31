@@ -143,7 +143,7 @@ impl GameData {
     }
 
     pub fn deposit_type_view(&self, key: &str) -> Option<DepositTypeView> {
-        let def = self.deposits.get(key)?;
+        let def = self.bodies.deposits.get(key)?;
         let category = self.deposit_category(def);
         let blocker = category.is_some_and(|c| c.blocker);
         let clearing = blocker.then(|| DepositClearingView {
@@ -174,7 +174,7 @@ impl GameData {
             district_caps: (def.planet_modifier.iter())
                 .filter_map(|(key, _)| self.district_cap(key))
                 .collect(),
-            needed_by: (self.colony_needs.of_deposit(&def.key))
+            needed_by: (self.bodies.colony_needs.of_deposit(&def.key))
                 .map(DepositNeedView::from)
                 .collect(),
         })
@@ -190,13 +190,13 @@ impl GameData {
     /// A `pm_*` key through the static modifier it applies, as the game does, or a
     /// static modifier's own key.
     pub fn modifier_view(&self, key: &str) -> Option<ModifierView> {
-        let static_key = match self.planet_modifiers.get(key) {
+        let static_key = match self.bodies.planet_modifiers.get(key) {
             Some(pm) => pm.modifier.clone(),
-            None => Some(self.static_modifiers.get(key)?.key.clone()),
+            None => Some(self.bodies.static_modifiers.get(key)?.key.clone()),
         };
         let def = static_key
             .as_deref()
-            .and_then(|k| self.static_modifiers.get(k));
+            .and_then(|k| self.bodies.static_modifiers.get(k));
         let name = self
             .loc
             .name(key)
@@ -223,7 +223,7 @@ impl GameData {
     }
 
     pub fn colony_type_view(&self, key: &str) -> Option<ColonyTypeView> {
-        let def = self.colony_types.get(key)?;
+        let def = self.bodies.colony_types.get(key)?;
         Some(ColonyTypeView {
             key: def.key.clone(),
             name: self.name_of(&def.key),
@@ -263,7 +263,7 @@ impl GameData {
 
     /// The key of a sprite the install defines.
     pub(crate) fn sprite_key(&self, sprite: &str) -> Option<String> {
-        self.sprites.get(sprite)?;
+        self.drawing.sprites.get(sprite)?;
         TextureKey::sprite(sprite, None).map(|key| key.to_string())
     }
 

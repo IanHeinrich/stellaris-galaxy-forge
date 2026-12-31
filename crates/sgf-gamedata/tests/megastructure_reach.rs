@@ -30,7 +30,7 @@ fn bypasses(connections: &[(&str, &str, &str)]) -> [String; 2] {
 }
 
 fn gateways(gd: &GameData) -> Vec<(&str, GatewayLinks)> {
-    let gateways = gd.bypasses.iter();
+    let gateways = gd.structures.bypasses.iter();
     gateways
         .filter_map(|def| Some((def.key.as_str(), def.gateway?)))
         .collect()
@@ -38,7 +38,7 @@ fn gateways(gd: &GameData) -> Vec<(&str, GatewayLinks)> {
 
 /// Whether the add dialog offers type `key` at a point of its own.
 fn placed_free(gd: &GameData, key: &str) -> bool {
-    let def = gd.megastructures.get(key).expect("the type");
+    let def = gd.structures.megastructures.get(key).expect("the type");
     let free = Placement::Free {
         outside_gravity_well: true,
     };
@@ -86,7 +86,11 @@ fn where_a_bypass_leads_says_whether_it_is_a_gateway() {
         [("fx_any", EveryOther), ("fx_hole", OneOther)]
     );
     assert!(placed_free(&gd, "fx_hole_gate"));
-    let pair = gd.megastructures.get("fx_pair_gate").expect("the type");
+    let pair = gd
+        .structures
+        .megastructures
+        .get("fx_pair_gate")
+        .expect("the type");
     assert_eq!(
         pair.placement,
         Placement::Unsupported {
@@ -149,7 +153,7 @@ fn an_unfollowed_add_on_the_systems_bodies_reaches_the_system() {
         .collect();
     let (_dir, gd) = common::hand_written(&[("common/megastructures/fx.txt", &text)]);
     for (key, reaches, _) in types {
-        let def = gd.megastructures.get(key).expect("the type");
+        let def = gd.structures.megastructures.get(key).expect("the type");
         assert!(
             !def.construction.unfollowed.is_empty() || key == "fx_flagged",
             "{key}"
@@ -165,7 +169,7 @@ fn the_installs_arc_furnaces_work_on_their_whole_system() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let types = gd.megastructures.iter();
+    let types = gd.structures.megastructures.iter();
     let wide: BTreeSet<&str> = types
         .filter(|def| def.construction.reaches_system())
         .map(|def| def.key.as_str())

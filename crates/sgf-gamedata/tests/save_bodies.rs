@@ -62,7 +62,12 @@ fn a_habitat_about_a_planet_without_the_moon_bit_stays_a_planet() {
     let star = details
         .planets
         .iter()
-        .find(|p| gd.planet_classes.get(&p.class).is_some_and(|c| c.star))
+        .find(|p| {
+            gd.bodies
+                .planet_classes
+                .get(&p.class)
+                .is_some_and(|c| c.star)
+        })
         .expect("the star");
     assert!(!star.own_line, "{}", star.class);
 }

@@ -277,7 +277,7 @@ impl GameData {
                     .iter()
                     .map(|key| ListMember {
                         key: key.clone(),
-                        weight: self.star_classes.get(key).map(|c| c.spawn_odds),
+                        weight: self.bodies.star_classes.get(key).map(|c| c.spawn_odds),
                     })
                     .collect(),
             },
@@ -332,16 +332,21 @@ impl GameData {
 
     /// A block written as a star: the bare `star`, a star's planet class or a star class.
     fn star_block(&self, class: &BodyClass) -> bool {
-        star_body(self, class)
+        star_body(&self.bodies, class)
             || class
                 .named()
-                .is_some_and(|key| self.star_classes.get(key).is_some())
+                .is_some_and(|key| self.bodies.star_classes.get(key).is_some())
     }
 
     /// A block of an asteroid class, or drawn as one.
     fn asteroid_block(&self, class: &BodyClass) -> bool {
         class.named().is_some_and(|key| {
-            key == RANDOM_ASTEROID || self.planet_classes.get(key).is_some_and(|c| c.asteroid)
+            key == RANDOM_ASTEROID
+                || self
+                    .bodies
+                    .planet_classes
+                    .get(key)
+                    .is_some_and(|c| c.asteroid)
         })
     }
 
@@ -437,13 +442,13 @@ impl GameData {
         if IDEAL.contains(&key) {
             return unknown(UnknownClass::Ideal);
         }
-        if self.planet_classes.get(key).is_some() {
+        if self.bodies.planet_classes.get(key).is_some() {
             return fixed(key);
         }
-        if self.star_classes.get(key).is_some() {
+        if self.bodies.star_classes.get(key).is_some() {
             return fixed(resolved);
         }
-        match self.planet_lists.get(key) {
+        match self.bodies.planet_lists.get(key) {
             Some(list) => SpawnClass::Rolled {
                 pool: ClassPool::PlanetList {
                     list: key.to_owned(),
@@ -468,7 +473,11 @@ impl GameData {
             },
             StatedDeposit::Set(deposit) => DepositStep::Set {
                 deposit: deposit.clone(),
-                category: self.deposits.get(deposit).and_then(|d| d.category.clone()),
+                category: self
+                    .bodies
+                    .deposits
+                    .get(deposit)
+                    .and_then(|d| d.category.clone()),
                 replaces: DepositReplacement::Unknown,
             },
             StatedDeposit::Clear(category) => DepositStep::Clear {
@@ -493,7 +502,10 @@ impl GameData {
                 | StatedDeposit::Set(key) => held.push(key.clone()),
                 StatedDeposit::Clear(None) => held.clear(),
                 StatedDeposit::Clear(Some(category)) => held.retain(|key| {
-                    self.deposits.get(key).and_then(|d| d.category.as_deref())
+                    self.bodies
+                        .deposits
+                        .get(key)
+                        .and_then(|d| d.category.as_deref())
                         != Some(category.as_str())
                 }),
                 StatedDeposit::ClearBlockers => held.retain(|key| !self.is_blocker(key)),
@@ -526,14 +538,14 @@ impl GameData {
             .map(|class| {
                 let star = if BodyClass::of(class) == BodyClass::Star {
                     system
-                } else if self.star_classes.get(class).is_some()
-                    && self.planet_classes.get(class).is_none()
+                } else if self.bodies.star_classes.get(class).is_some()
+                    && self.bodies.planet_classes.get(class).is_none()
                 {
                     class
                 } else {
                     return class.to_owned();
                 };
-                let star = self.star_classes.get(star);
+                let star = self.bodies.star_classes.get(star);
                 let key = star
                     .and_then(|c| c.planet_keys().nth(nth))
                     .or_else(|| star.and_then(|c| c.planet_keys().next()));
@@ -726,8 +738,12 @@ impl GameData {
         system: &str,
     ) -> PlanetSummary {
         let body = expanded.block;
-        layout.size =
-            body_size(Some(body), self.planet_classes.get(&class), expanded.moon).map(bounds);
+        layout.size = body_size(
+            Some(body),
+            self.bodies.planet_classes.get(&class),
+            expanded.moon,
+        )
+        .map(bounds);
         let name_key = body.name.clone().unwrap_or_default();
         let habitable = self.planet_habitable(&class);
         let deposits = self.stated_deposits(&body.stated.deposits);
@@ -776,7 +792,7 @@ impl GameData {
 
     /// A star's body: the bare `star`, or a planet class the install makes a star.
     fn is_star_body(&self, class: &str) -> bool {
-        star_body(self, &BodyClass::of(class))
+        star_body(&self.bodies, &BodyClass::of(class))
     }
 
     /// The star class a star body of `class` is drawn as, in a system of star class
@@ -788,6 +804,7 @@ impl GameData {
         }
         let mut single: Option<&StarClass> = None;
         for star in self
+            .bodies
             .star_classes
             .iter()
             .filter(|s| s.planet_keys().eq([class]))
@@ -808,7 +825,8 @@ impl GameData {
             BodyClass::Star => false,
             BodyClass::Random(_) => true,
             BodyClass::Named(key) => {
-                self.planet_classes.get(&key).is_none() && self.star_classes.get(&key).is_none()
+                self.bodies.planet_classes.get(&key).is_none()
+                    && self.bodies.star_classes.get(&key).is_none()
             }
         }
     }
@@ -831,13 +849,15 @@ impl GameData {
         let rolls = |c: &PlanetClassDef| !c.star && c.chance_of_ring > 0.0;
         match class {
             BodyClass::Star => false,
-            BodyClass::Random(colonizable) => self.planet_classes.drawable(*colonizable).any(rolls),
-            BodyClass::Named(key) => match self.planet_lists.get(key) {
+            BodyClass::Random(colonizable) => {
+                self.bodies.planet_classes.drawable(*colonizable).any(rolls)
+            }
+            BodyClass::Named(key) => match self.bodies.planet_lists.get(key) {
                 Some(list) => list
                     .iter()
-                    .filter_map(|k| self.planet_classes.get(k))
+                    .filter_map(|k| self.bodies.planet_classes.get(k))
                     .any(rolls),
-                None => self.planet_classes.get(key).is_some_and(rolls),
+                None => self.bodies.planet_classes.get(key).is_some_and(rolls),
             },
         }
     }

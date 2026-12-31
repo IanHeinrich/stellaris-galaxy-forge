@@ -243,8 +243,9 @@ impl GameData {
         gender: Option<&str>,
         rng: &mut Rng,
     ) -> Option<String> {
-        let drawn = |name: &str| (self.portraits.get(name)).is_some_and(|p| p.entity.is_some());
-        let Some(group) = self.portraits.group(name) else {
+        let drawn =
+            |name: &str| (self.empires.portraits.get(name)).is_some_and(|p| p.entity.is_some());
+        let Some(group) = self.empires.portraits.group(name) else {
             return drawn(name).then(|| name.to_owned());
         };
         let id = rng.next_u64() as u32;
@@ -255,7 +256,7 @@ impl GameData {
     }
 
     fn leader_face(&self, leader: &LeaderView, empire: &LeaderEmpire) -> Option<LeaderFace> {
-        let portraits = &*self.portraits;
+        let portraits = &*self.empires.portraits;
         let mut picking = Picking::new(leader, empire, self);
         let design = leader
             .design

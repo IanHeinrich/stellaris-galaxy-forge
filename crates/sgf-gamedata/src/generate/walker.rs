@@ -82,7 +82,7 @@ impl<'g> Bodies<'g> for Planets<'g, Option<RolledStar<'g>>> {
         block: &'g InitPlanet,
         placed: Placed<f64>,
     ) -> Result<(), GenerateError> {
-        if star_body(roller.gd, &block.class) {
+        if star_body(&roller.gd.bodies, &block.class) {
             let primary = self.star.is_none();
             let mut star = roller.star(block, placed, primary)?;
             if primary {

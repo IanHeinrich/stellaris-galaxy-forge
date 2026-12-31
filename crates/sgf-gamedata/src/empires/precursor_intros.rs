@@ -327,13 +327,13 @@ fn replay(gd: &GameData, id: &str) -> Option<IntroReplay> {
 fn followed(gd: &GameData, start: &PrecursorStart) -> Vec<String> {
     let site = start.planet.dig_site.as_ref();
     let stages = site
-        .and_then(|site| gd.dig_site_types.get(&site.site_type))
+        .and_then(|site| gd.bodies.dig_site_types.get(&site.site_type))
         .map(|def| def.stage_events.clone());
     let success = start
         .planet
         .anomaly
         .as_ref()
-        .and_then(|category| gd.anomaly_categories.get(category))
+        .and_then(|category| gd.bodies.anomaly_categories.get(category))
         .map(|def| def.on_success.clone());
     stages.into_iter().chain(success).flatten().collect()
 }

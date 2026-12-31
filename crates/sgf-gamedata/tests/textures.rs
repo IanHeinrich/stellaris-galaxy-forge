@@ -309,8 +309,9 @@ fn install_rings_and_citadels_have_art_on_the_outliner_sheet_alone() {
         return;
     };
     let (_dir, textures) = common::temp_textures();
+    let ship_sizes = &gd.structures.ship_sizes;
     for size in ["orbital_ring_tier_1", "starbase_deep_space_citadel_1"] {
-        let frame = gd.ship_sizes.get(size).and_then(|size| size.icon_frame);
+        let frame = ship_sizes.get(size).and_then(|size| size.icon_frame);
         let frame = frame.unwrap_or_else(|| panic!("{size} has a frame"));
         let small = gd.texture(
             &textures,
@@ -535,10 +536,8 @@ fn install_star_classes_flags_and_sprites_decode() {
     let centre = g_star.get_pixel(64, 64);
     assert!(centre.0[3] > 200 && centre.0[0] > 150, "{centre:?}");
 
-    let (arrow_file, _) = gd
-        .sprites
-        .resolve("GFX_vertical_arrow", None)
-        .expect("GFX_vertical_arrow is a vanilla sprite");
+    let arrow = gd.drawing.sprites.resolve("GFX_vertical_arrow", None);
+    let (arrow_file, _) = arrow.expect("GFX_vertical_arrow is a vanilla sprite");
     assert!(
         !arrow_file.starts_with("gfx/interface/"),
         "{arrow_file} no longer covers a texture outside gfx/interface"

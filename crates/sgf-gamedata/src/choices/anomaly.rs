@@ -30,7 +30,8 @@ pub struct AnomalyChoice {
 impl GameData {
     /// Every category a planet's page offers, by key.
     pub fn anomaly_choices(&self, asked: &AskedBody<'_>) -> Vec<AnomalyChoice> {
-        self.anomaly_categories
+        self.bodies
+            .anomaly_categories
             .iter()
             .filter(|def| def.offered())
             .map(|def| AnomalyChoice {
@@ -74,6 +75,7 @@ impl Subject for SurveyedBody<'_> {
                 let class = self.body.body.class;
                 Some(
                     self.gd
+                        .bodies
                         .star_classes
                         .get(key)
                         .is_some_and(|sc| sc.planets.iter().any(|p| p.key == class)),

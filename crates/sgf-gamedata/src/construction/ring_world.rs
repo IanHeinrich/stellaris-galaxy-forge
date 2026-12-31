@@ -120,18 +120,21 @@ pub fn quadrants(gd: &GameData, key: &str) -> Option<usize> {
 /// types that are gateways, with where each leads.
 pub fn ring_world_types(gd: &GameData) -> RingWorldTypes {
     RingWorldTypes::new(
-        gd.megastructures
+        gd.structures
+            .megastructures
             .iter()
             .map(|def| (def.key.clone(), def.ring_world)),
     )
     .with_system_wide(
-        gd.megastructures
+        gd.structures
+            .megastructures
             .iter()
             .filter(|def| def.construction.reaches_system())
             .map(|def| def.key.clone()),
     )
     .with_gateways(
-        gd.bypasses
+        gd.structures
+            .bypasses
             .iter()
             .filter_map(|def| Some((def.key.clone(), def.gateway?))),
     )
@@ -143,7 +146,9 @@ impl GameData {
     /// chain is laid out once, nearest the star first, on a system holding the section flags
     /// the rings before it took, as when a ring is built beside the base game's.
     pub fn ring_flags(&self) -> &[RingFlags] {
-        self.ring_flags.get_or_init(|| lay_out_rings(self))
+        self.structures
+            .ring_flags
+            .get_or_init(|| lay_out_rings(self))
     }
 }
 
@@ -158,7 +163,7 @@ fn finished(gd: &GameData, key: &str, held: &[String]) -> Option<NewRingWorld> {
 pub(super) fn chains(gd: &GameData) -> Vec<(f64, &str)> {
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     let mut chains: Vec<(f64, &str)> = Vec::new();
-    for def in gd.megastructures.iter() {
+    for def in gd.structures.megastructures.iter() {
         let ring_type = matches!(
             def.placement,
             Placement::Unsupported {
@@ -228,7 +233,7 @@ pub(super) fn section_prefix(flag: &str) -> Option<&str> {
 /// the registry marks [`MegastructureDef::ring_world`], whose segments are the game's ring
 /// world classes: a mod's ring can be made of classes of its own.
 fn joined<'g>(gd: &'g GameData, key: &str) -> Vec<&'g MegastructureDef> {
-    let types = &gd.megastructures;
+    let types = &gd.structures.megastructures;
     let Some(own) = types.get(key) else {
         return Vec::new();
     };

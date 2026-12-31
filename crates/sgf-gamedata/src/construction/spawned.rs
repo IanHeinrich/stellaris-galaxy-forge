@@ -61,7 +61,7 @@ pub fn at_host(gd: &GameData, key: &str, culture: Option<&str>) -> AtHost {
 /// defines, which the game draws as the class's own model.
 pub(crate) fn built_model(gd: &GameData, class: &str, culture: Option<&str>) -> Option<String> {
     let at_planet = plan(false, culture);
-    let model = gd.megastructures.iter().find_map(|def| {
+    let model = gd.structures.megastructures.iter().find_map(|def| {
         match &layout::lay_out(gd, &def.key, &at_planet)?.planets[..] {
             [planet] if planet.class == class && planet.at.around == Around::Host => {
                 planet.model.clone()
@@ -69,7 +69,7 @@ pub(crate) fn built_model(gd: &GameData, class: &str, culture: Option<&str>) -> 
             _ => None,
         }
     })?;
-    model_name(&model, culture).filter(|name| gd.models.defines(name))
+    model_name(&model, culture).filter(|name| gd.drawing.models.defines(name))
 }
 
 /// `model` as a save names it: a cultured one is prefixed with `culture`, and none without one.
@@ -84,7 +84,8 @@ fn model_name(model: &LaidModel, culture: Option<&str>) -> Option<String> {
 /// Whether a stage of `key`'s build chain spawns a planet round the body its row stands on
 /// and leaves the row standing.
 pub(crate) fn spawns_beside(gd: &GameData, key: &str) -> bool {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .chain(key)
         .iter()
         .any(|stage| stage.completes.spawns_beside())
@@ -93,7 +94,8 @@ pub(crate) fn spawns_beside(gd: &GameData, key: &str) -> bool {
 /// The types placed on a body whose chain spawns a planet beside the row that the editor
 /// cannot write, as [`at_host`] tells.
 pub(crate) fn unwritten_beside(gd: &GameData) -> Vec<String> {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .iter()
         .filter(|def| matches!(def.placement, Placement::Body { .. }))
         .filter(|def| spawns_beside(gd, &def.key))

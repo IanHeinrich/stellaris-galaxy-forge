@@ -43,7 +43,7 @@ impl GameData {
     /// Every ambient object type the initializers create, with the initializers that create
     /// it, in key order. Worked out the first time it is asked for.
     pub fn ambient_objects_placed(&self) -> &BTreeMap<String, Vec<String>> {
-        self.ambient_placed.get_or_init(|| {
+        self.bodies.ambient_placed.get_or_init(|| {
             let mut placed: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
             for init in self.initializers.iter() {
                 let bodies: Vec<Body<'_>> = initializers::expand(&init.planets).collect();
@@ -69,7 +69,7 @@ impl GameData {
     /// Every megastructure type the initializers spawn with no `owner`, with how and by which
     /// initializers, in key order. Worked out the first time it is asked for.
     pub fn initializer_ruins(&self) -> &[InitializerRuin] {
-        self.ruins.get_or_init(|| {
+        self.structures.ruins.get_or_init(|| {
             let mut ruins: BTreeMap<String, (BTreeSet<RuinPlacement>, BTreeSet<&str>)> =
                 BTreeMap::new();
             for init in self.initializers.iter() {
@@ -102,7 +102,7 @@ impl GameData {
         bodies: &[Body<'_>],
         from: Option<usize>,
     ) -> RuinPlacement {
-        let star = |i: usize| star_body(self, &bodies[i].block.class);
+        let star = |i: usize| star_body(&self.bodies, &bodies[i].block.class);
         match place {
             WrittenPlace::Random => RuinPlacement::Random,
             WrittenPlace::Planet(target) => {

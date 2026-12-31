@@ -160,8 +160,8 @@ impl GameData {
         owners: Option<&ScenarioOwners>,
         effect: &[Placed],
     ) -> Structures {
-        let inner =
-            inner_radius.unwrap_or_else(|| Bounds::fixed(self.system_radii.inner_about(0.0)));
+        let inner = inner_radius
+            .unwrap_or_else(|| Bounds::fixed(self.galaxy.system_radii.inner_about(0.0)));
         let mut cx = Context {
             id,
             planets,
@@ -170,10 +170,10 @@ impl GameData {
             inner_radius: inner.min.midpoint(inner.max),
             band: Bounds {
                 min: inner.min,
-                max: self.system_radii.outer(inner.max),
+                max: self.galaxy.system_radii.outer(inner.max),
             },
             owners,
-            megastructures: &self.megastructures,
+            megastructures: &self.structures.megastructures,
             random: 0,
         };
         let bodies = cx.bodies.clone();
@@ -216,7 +216,8 @@ impl GameData {
     /// The starbase level whose ship size is `size`, as a save names a station's level; `size`
     /// as written when no level has that ship size.
     fn starbase_level(&self, size: &str) -> String {
-        self.starbase_levels
+        self.structures
+            .starbase_levels
             .iter()
             .find(|level| level.ship_size.as_deref() == Some(size))
             .map_or_else(|| size.to_owned(), |level| level.key.clone())
@@ -236,8 +237,8 @@ impl GameData {
             };
             classes
                 .into_iter()
-                .filter_map(|key| self.star_classes.get(key)?.planet_keys().next())
-                .filter_map(|key| self.planet_classes.get(key)?.planet_size)
+                .filter_map(|key| self.bodies.star_classes.get(key)?.planet_keys().next())
+                .filter_map(|key| self.bodies.planet_classes.get(key)?.planet_size)
                 .map(bounds)
                 .reduce(|a, b| Bounds {
                     min: a.min.min(b.min),

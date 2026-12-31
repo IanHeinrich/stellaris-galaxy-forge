@@ -316,7 +316,7 @@ fn enrich<'a>(node: &SystemNode, gd: Option<&'a GameData>) -> Enrichment<'a> {
         .chain(gd.initializers.ancestors(&node.initializer))
         .collect();
     let countries: Vec<&SpawnedCountry> = chain.iter().flat_map(|i| &i.countries).collect();
-    let country_type = |c: &&SpawnedCountry| gd.country_types.get(&c.country_type);
+    let country_type = |c: &&SpawnedCountry| gd.empires.country_types.get(&c.country_type);
     Enrichment {
         known: own.is_some(),
         source_file: own
@@ -413,7 +413,8 @@ fn present_refs(
 }
 
 fn fits_kind(gd: Option<&GameData>, country: &PresentCountry, kind: SpecialKind) -> bool {
-    let Some(country_type) = gd.and_then(|gd| gd.country_types.get(&country.country_type)) else {
+    let Some(country_type) = gd.and_then(|gd| gd.empires.country_types.get(&country.country_type))
+    else {
         return false;
     };
     match kind {

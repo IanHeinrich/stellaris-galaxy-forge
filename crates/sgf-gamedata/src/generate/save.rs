@@ -52,6 +52,7 @@ fn settle_in(draw: &mut NameDraw, gd: &GameData, spec: &mut SystemSpec, fallback
         .get(&spec.initializer)
         .and_then(|init| init.display_name.as_deref());
     let black_hole = gd
+        .bodies
         .star_classes
         .get(&spec.star_class)
         .is_some_and(|class| class.class == BLACK_HOLE);
@@ -276,7 +277,7 @@ impl Pick {
             return Ok(Self::Random(Some(node.star_class.clone())));
         }
         let bodies = node.bodies.as_deref().unwrap_or_default();
-        let star = |class: &str| gd.planet_classes.get(class).is_some_and(|c| c.star);
+        let star = |class: &str| gd.bodies.planet_classes.get(class).is_some_and(|c| c.star);
         let stars: Vec<String> = bodies
             .iter()
             .filter(|body| star(&body.class))
@@ -318,7 +319,10 @@ impl Pick {
         name: &str,
         at: (f64, f64),
     ) -> Result<SystemAdd, GenerateError> {
-        let abundance = gd.deposit_defines.abundance(session.resource_abundance());
+        let abundance = gd
+            .bodies
+            .deposit_defines
+            .abundance(session.resource_abundance());
         match self {
             Self::Random(class) => {
                 generate(gd, seed, name, at, class.as_deref(), abundance).map(SystemAdd::from)

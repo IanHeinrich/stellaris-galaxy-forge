@@ -14,7 +14,7 @@ use sgf_gamedata::views::GameDataSummary;
 #[test]
 fn setting_ranges_come_from_the_defines_a_mod_overrides() {
     assert_eq!(
-        *common::cached_fixture().setting_ranges,
+        *common::cached_fixture().galaxy.setting_ranges,
         BTreeMap::new(),
         "the fixture install gives none"
     );
@@ -59,13 +59,13 @@ fn the_install_gives_a_range_to_every_setting_with_a_slider_but_the_crisis_stren
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    assert_eq!(gd.setting_ranges.len(), 23);
+    assert_eq!(gd.galaxy.setting_ranges.len(), 23);
     let settings = serde_json::to_value(GalaxySettings::default()).expect("the settings' keys");
-    for (key, range) in gd.setting_ranges.iter() {
+    for (key, range) in gd.galaxy.setting_ranges.iter() {
         assert!(settings.get(key).is_some(), "{key} is a setting of a save");
         assert!(range.min < range.max, "{key}: {range:?}");
     }
-    assert!(!gd.setting_ranges.contains_key("crises"));
+    assert!(!gd.galaxy.setting_ranges.contains_key("crises"));
 }
 
 /// The localisation keys of the install's English files, as each line starts.

@@ -240,7 +240,7 @@ fn the_real_install_rolls_leaders_a_save_takes() {
     };
     for open in [common::open_4_4, common::open_4_5, common::open_4_6] {
         let mut session = open();
-        for class in gd.leader_classes.iter() {
+        for class in gd.leaders.leader_classes.iter() {
             for seed in 0..20 {
                 let leader = rolled(gd, &session, &class.key, seed);
                 let named = |key: &str| gd.loc.get(key).is_some();

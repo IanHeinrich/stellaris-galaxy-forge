@@ -80,10 +80,13 @@ pub fn body_for_save(
         size: ask.size,
         moon: ask.parent.is_some(),
         orbit,
-        abundance: gd.deposit_defines.abundance(session.resource_abundance()),
+        abundance: gd
+            .bodies
+            .deposit_defines
+            .abundance(session.resource_abundance()),
     };
     let body = roll_body(gd, seed, &roll)?;
-    let class = gd.planet_classes.get(&body.class);
+    let class = gd.bodies.planet_classes.get(&body.class);
     let pooled =
         class.is_some_and(|class| named_from_pool(class, ask.name.is_some(), ask.parent.is_some()));
     let mut spec = NewBody {

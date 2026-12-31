@@ -174,7 +174,7 @@ impl GameData {
     /// The mod star class `class` comes from, by its name, when this install knows it; `None`
     /// for the base game.
     pub fn star_class_source(&self, class: &str) -> Option<String> {
-        let def = self.star_classes.get(class)?;
+        let def = self.bodies.star_classes.get(class)?;
         let (layer, _) = self.layout.layer_of(&def.source)?;
         (layer.name != VANILLA).then(|| layer.name.clone())
     }
