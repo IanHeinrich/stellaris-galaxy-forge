@@ -4,12 +4,12 @@ import type { Symmetry } from "../../lib/geometry/symmetry";
 import { reachOf } from "../../lib/guides";
 import { onTextChange, t, type MessageKey } from "../../lib/i18n/index";
 import { groundFor } from "../../lib/placement/ground";
-import { arrangement } from "../../lib/shapes/arrange";
+import { arrangement, seatsToSettle, type ArrangeGround } from "../../lib/shapes/arrange";
 import { shapePlacement } from "../../lib/shapes/placement";
 import { PLACEMENT_RULES, shapePath, type PlacementPath } from "../../lib/placement/rules";
 import { valueOf } from "../../lib/read";
 import { starWeights } from "../../lib/shapes/stars";
-import type { PendingShape, ShapeGround, ShapePreview } from "../../lib/shapes/types";
+import type { PendingShape, SettledSeats, ShapeGround, ShapePreview } from "../../lib/shapes/types";
 import type { SpatialGrid } from "../../lib/spatialGrid";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
@@ -51,6 +51,8 @@ interface Inputs {
   capabilities: Capabilities | null;
   /** The generator's star classes, which a save's shape rolls its stars among; null until read. */
   starClasses: readonly GeneratorStarClass[] | null;
+  /** Where the arranged systems last settled. */
+  settled: SettledSeats | null;
 }
 
 function inputsNow(): Inputs {
@@ -66,6 +68,7 @@ function inputsNow(): Inputs {
     laneDensity: useMapChromeStore.getState().laneDensity,
     capabilities: session.capabilities,
     starClasses: valueOf(useGameDataStore.getState().rolledStarClasses),
+    settled: tools.settledSeats,
   };
 }
 
@@ -91,9 +94,26 @@ export function shapeGround(pending: PendingShape): ShapeGround | null {
   return groundOf(inputsNow(), pending);
 }
 
-/** What placing `pending` would do to the galaxy as it stands now, worked out afresh; null when the document takes no shapes. */
-export function placementNow(pending: PendingShape): ShapePreview | null {
-  return placementOf(inputsNow(), pending);
+/**
+ * What placing `pending` would do to the galaxy as it stands now, worked out afresh; null when the
+ * document takes no shapes. Linked systems take the places `shown` gave them while the shape
+ * still has those, and near them where an edit since has changed its points.
+ */
+export function placementNow(pending: PendingShape, shown?: Moves): ShapePreview | null {
+  return placementOf(inputsNow(), pending, shown);
+}
+
+type Moves = SettledSeats["moves"];
+
+/** Where the last preview put the systems it kept together, which the next one of the same Arrange holds to. */
+let stood: SettledSeats | null = null;
+/** The settled seats `stood` last took up. */
+let taken: SettledSeats | null = null;
+
+/** Where the systems of `pending`'s Arrange stood last, each Arrange having an `ids` of its own. */
+function stoodFor(pending: PendingShape): Moves | undefined {
+  const { purpose } = pending;
+  return purpose.kind === "arrange" && stood?.ids === purpose.ids ? stood.moves : undefined;
 }
 
 let cached: { inputs: Inputs; preview: ShapePreview | null } | null = null;
@@ -106,27 +126,60 @@ function sameInputs(a: Inputs, b: Inputs): boolean {
   return (Object.keys(a) as Array<keyof Inputs>).every((key) => a[key] === b[key]);
 }
 
-/** What placing `pending` does to the galaxy `inputs` read: the systems it adds or the arrange it makes. */
-function placementOf(inputs: Inputs, pending: PendingShape): ShapePreview | null {
+function arrangeGround(inputs: Inputs, ground: ShapeGround): ArrangeGround {
+  return {
+    systems: inputs.systems,
+    extent: ground.extent,
+    rules: ground.rules,
+    symmetry: inputs.symmetry,
+    laneDensity: inputs.laneDensity,
+  };
+}
+
+/**
+ * What placing `pending` does to the galaxy `inputs` read: the systems it adds or the arrange it
+ * makes, holding linked systems to where they `stood`.
+ */
+function placementOf(inputs: Inputs, pending: PendingShape, stood?: Moves): ShapePreview | null {
   const ground = groundOf(inputs, pending);
   if (ground === null) return null;
-  if (pending.purpose.kind === "add") return shapePlacement(pending, ground);
+  const { purpose } = pending;
+  if (purpose.kind === "add") return shapePlacement(pending, ground);
   return arrangement(
-    { ...pending, purpose: pending.purpose },
-    {
-      systems: inputs.systems,
-      extent: ground.extent,
-      rules: ground.rules,
-      symmetry: inputs.symmetry,
-      laneDensity: inputs.laneDensity,
-    },
+    { ...pending, purpose },
+    arrangeGround(inputs, ground),
+    purpose.together ? { by: "links", stood } : { by: "nearest" },
   );
+}
+
+/** What settling the pending Arrange's linked systems takes; null when nothing is to settle. */
+export function settlingNow(): (ReturnType<typeof seatsToSettle> & { stood: Moves }) | null {
+  const inputs = inputsNow();
+  const { pending } = inputs;
+  if (pending?.purpose.kind !== "arrange" || !pending.purpose.together) return null;
+  const shown = previewOf(inputs)?.arranged;
+  const ground = groundOf(inputs, pending);
+  if (!shown || shown.refusal !== null || ground === null) return null;
+  const { purpose } = pending;
+  const settling = seatsToSettle(
+    { ...pending, purpose },
+    arrangeGround(inputs, ground),
+    shown.moves,
+  );
+  return settling && { ...settling, stood: shown.moves };
 }
 
 function previewOf(inputs: Inputs): ShapePreview | null {
   if (cached && sameInputs(cached.inputs, inputs)) return cached.preview;
-  const preview = inputs.pending && placementOf(inputs, inputs.pending);
+  const { pending, settled } = inputs;
+  if (settled !== taken) stood = taken = settled;
+  const preview = pending && placementOf(inputs, pending, stoodFor(pending));
   cached = { inputs, preview };
+  // A refused preview seats nobody, so the systems hold to where they were before it.
+  if (pending?.purpose.kind === "arrange" && pending.purpose.together) {
+    const { ids } = pending.purpose;
+    if (preview?.arranged?.refusal === null) stood = { ids, moves: preview.arranged.moves };
+  }
   return preview;
 }
 
@@ -149,5 +202,6 @@ export function useShapePreview(): ShapePreview | null {
     laneDensity: useMapChromeStore((s) => s.laneDensity),
     capabilities: useFileSessionStore((s) => s.capabilities),
     starClasses: useGameDataStore((s) => valueOf(s.rolledStarClasses)),
+    settled: useToolStore((s) => s.settledSeats),
   });
 }

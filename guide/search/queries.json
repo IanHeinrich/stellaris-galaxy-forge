@@ -542,6 +542,8 @@
   {"q": "tidy my systems into a shape", "expect": "edit/shapes#arrange-a-selection"},
   {"q": "keep lanes when arranging", "expect": "edit/shapes#arrange-a-selection"},
   {"q": "remove lanes to other systems when arranging", "expect": "edit/shapes#arrange-a-selection"},
+  {"q": "keep linked systems together", "expect": "edit/shapes#arrange-a-selection"},
+  {"q": "lanes tangled after arranging", "expect": "edit/shapes#arrange-a-selection"},
   {"q": "erase systems inside a circle", "expect": "edit/shapes#erase-with-a-shape"},
   {"q": "spiral arm of systems", "expect": "edit/shapes#the-shapes"},
   {"q": "swirl shape arms", "expect": "edit/shapes#the-shapes"},

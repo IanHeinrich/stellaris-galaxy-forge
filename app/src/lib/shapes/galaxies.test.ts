@@ -5,7 +5,7 @@ import type { Pt } from "../geometry/pt";
 import { provisionalId, provisionalIndex } from "../placement/lanes";
 import type { Symmetry } from "../geometry/symmetry";
 import { ROTATION_ORDERS } from "../geometry/symmetry";
-import { arrangeSpacing } from "./arrange";
+import { arrangeSpacing } from "./arrangeSpacing";
 import { toLocal } from "./frame";
 import { GALAXY_FORMS, galaxyScale } from "./galaxies";
 import STATS from "./galaxyStats.json";
@@ -244,7 +244,7 @@ describe("a galaxy's fill", () => {
 
   it("can be the shape a selection is arranged into, as many points as systems", () => {
     const shown = pending(galaxy("bar", { radius: 250 }), 10, {
-      purpose: { kind: "arrange", ids: [], lanes: "keep", alsoOuter: false },
+      purpose: { kind: "arrange", ids: [], lanes: "keep", alsoOuter: false, together: true },
     });
     for (const n of [12, 75]) {
       const spacing = arrangeSpacing(shown, ROLLED, n);

@@ -7,6 +7,7 @@ import { useEditorStore } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
+import { settleSoon } from "../editor/settleSeats";
 import { useHeightPreviewStore } from "../editor/heightPreviewStore";
 import { useInspectorStore } from "../inspectorStore";
 import { useLayoutStore } from "../app/layoutStore";
@@ -196,6 +197,18 @@ export function followLocks(): void {
         if (!kept.has(body)) scene.unlockBody(body);
       }
     }
+  });
+}
+
+// An Arrange's linked systems settle once what its preview is drawn from stops changing.
+export function followArrange(): void {
+  useToolStore.subscribe((state, previous) => {
+    if (state.pendingShape !== previous.pendingShape || state.symmetry !== previous.symmetry) {
+      settleSoon();
+    }
+  });
+  useGalaxyStore.subscribe((state, previous) => {
+    if (state.systems !== previous.systems) settleSoon();
   });
 }
 

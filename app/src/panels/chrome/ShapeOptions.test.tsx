@@ -211,12 +211,12 @@ describe("the shape options", () => {
   it("start Arrange's Lanes with what becomes of the selection's lanes, and show Gaps only under Rebuild", () => {
     const arrange = (lanes: "keep" | "rebuild") =>
       pend("circle", OUTLINE, {
-        purpose: { kind: "arrange", ids: [1, 2, 3], lanes, alsoOuter: false },
+        purpose: { kind: "arrange", ids: [1, 2, 3], lanes, alsoOuter: false, together: true },
       });
     useToolStore.setState({ pendingShape: arrange("keep") });
     let parts = sections(options());
     expect(parts.get("Lanes")).toMatch(
-      /^<div class="segmented joined" role="radiogroup" aria-label="Lanes between the selected systems">.*<\/div>$/,
+      /^<div class="segmented joined" role="radiogroup" aria-label="Lanes between the selected systems">.*<\/div><label[^>]*><input type="checkbox" checked=""\/>Keep linked systems together<\/label>$/,
     );
     expect(parts.get("Systems")).toMatch(/title="[^"]+">Selected<span class="muted">3 systems</);
     expect(parts.get("Size and form")).not.toContain('aria-label="Gaps"');
@@ -225,7 +225,7 @@ describe("the shape options", () => {
     parts = sections(options());
     expect(parts.get("Size and form")).toContain('aria-label="Gaps"');
     expect(parts.get("Lanes")).toMatch(
-      /aria-label="Lanes between the selected systems">.*Follow the shape.*Also remove lanes to other systems/,
+      /aria-label="Lanes between the selected systems">.*Keep linked systems together.*Follow the shape.*Also remove lanes to other systems/,
     );
   });
 
@@ -674,7 +674,7 @@ describe("the shape options on a save", () => {
 describe("the shape options with symmetry", () => {
   it("say that the shape is copied while symmetry is on, in Place and Arrange, and say nothing with it off", () => {
     const arrange = pend("circle", OUTLINE, {
-      purpose: { kind: "arrange", ids: [1, 2], lanes: "keep", alsoOuter: false },
+      purpose: { kind: "arrange", ids: [1, 2], lanes: "keep", alsoOuter: false, together: true },
     });
     for (const pending of [null, pend("circle", OUTLINE), arrange]) {
       useToolStore.setState({ pendingShape: pending });

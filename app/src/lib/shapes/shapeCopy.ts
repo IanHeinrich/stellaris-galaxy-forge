@@ -84,6 +84,7 @@ export type ShapeOption =
   | "shuffle"
   | "exact"
   | "centreAt"
+  | "together"
   | "alsoOuter"
   | "galaxyForm"
   | "symmetry";
@@ -105,6 +106,7 @@ export const SHAPE_OPTIONS: Record<ShapeOption, OptionCopy> = {
   shuffle: { label: "shapes.option.shuffle.label", hint: "shapes.option.shuffle.hint" },
   exact: { label: "shapes.option.exact.label", hint: "shapes.option.exact.hint" },
   centreAt: { label: "shapes.option.centre_at.label", hint: "shapes.option.centre_at.hint" },
+  together: { label: "shapes.option.together.label", hint: "shapes.option.together.hint" },
   alsoOuter: { label: "shapes.option.also_outer.label", hint: "shapes.option.also_outer.hint" },
   galaxyForm: { label: "shapes.option.galaxy_form.label", hint: "shapes.option.galaxy_form.hint" },
   symmetry: { label: "shapes.option.symmetry.label", hint: "shapes.option.symmetry.hint" },
@@ -245,19 +247,20 @@ export function arrangeTooSmall(n: number): string {
 
 /**
  * Why `n` systems can't be arranged when only `fit` points fit, naming what kept the rest out:
- * "Only 5 of 7 systems fit: 2 too close to other systems. Move or resize the shape."
+ * "Only 5 of 7 systems fit: 2 too close to other systems. Move or resize the shape." A fill drops
+ * its points past the edge uncounted, so those missing for no other reason count as past it.
  */
 export function arrangeShortfall(
   n: number,
   fit: number,
   { left, outside, crowded }: Pick<ShapePreview, "left" | "outside" | "crowded">,
 ): string {
+  const pastEdge = Math.max(outside.length, n - fit - left.length - crowded);
   const why = [
     left.length > 0 ? t("shapes.arrange.short_near_others", { n: left.length }) : null,
-    outside.length > 0 ? t("shapes.warning.past_edge", { n: outside.length }) : null,
+    pastEdge > 0 ? t("shapes.warning.past_edge", { n: pastEdge }) : null,
     crowded > 0 ? t("shapes.arrange.short_near_each_other", { n: crowded }) : null,
   ].filter((w): w is string => w !== null);
-  if (why.length === 0) return arrangeTooSmall(n);
   return t("shapes.arrange.shortfall", { n: fit, total: n, why: listed(why, "and") });
 }
 
