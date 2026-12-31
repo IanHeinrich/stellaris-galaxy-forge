@@ -4,6 +4,7 @@ import type { Pt } from "../geometry/pt";
 import { SEGMENT_CELL, SegmentIndex, segmentsCross } from "../geometry/segments";
 import { UnionFind } from "../geometry/unionFind";
 import { PointGrid } from "../placement/pointGrid";
+import { Cells } from "./nearestFree";
 
 /** The lanes of an arranged selection, and what decides which of them may be swapped for others. */
 export interface SwapProblem {
@@ -109,6 +110,9 @@ export function swapCrossing(problem: SwapProblem): { cut: Pair[]; added: Pair[]
   const cut = pairSet(cutLanes(problem, lengthOf));
   const lanes = new SegmentIndex();
   const has = new PairSet();
+  const ids = [...at.keys()];
+  const places = [...at.values()];
+  const cells = new Cells(places);
   /** The `most` shortest lanes from `a` to systems `takes` holds for, none longer than `longest`. */
   const nearest = (
     a: number,
@@ -117,20 +121,27 @@ export function swapCrossing(problem: SwapProblem): { cut: Pair[]; added: Pair[]
     longest = Infinity,
   ): Candidate[] => {
     const from = place(a);
-    const best: { b: number; length: number }[] = [];
+    const best: { k: number; length: number }[] = [];
     let limit = longest;
-    for (const [b, { x, y }] of at) {
-      const dx = x - from.x;
-      const dy = y - from.y;
-      const length = Math.sqrt(dx * dx + dy * dy);
-      if (length > limit || b === a || !takes(b)) continue;
-      let i = best.length;
-      while (i > 0 && best[i - 1].length > length) i--;
-      best.splice(i, 0, { b, length });
-      if (best.length > most) best.pop();
-      if (best.length === most) limit = Math.min(limit, best[most - 1].length);
-    }
-    return best.map(({ b, length }) => ({ lane: pairOf(a, b), length }));
+    cells.outward(
+      from,
+      (k) => {
+        const dx = places[k].x - from.x;
+        const dy = places[k].y - from.y;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        if (length > limit || ids[k] === a || !takes(ids[k])) return;
+        // Two as near go by their place among the systems, whichever cell is met first.
+        const after = (o: { k: number; length: number }) =>
+          o.length > length || (o.length === length && o.k > k);
+        let i = best.length;
+        while (i > 0 && after(best[i - 1])) i--;
+        best.splice(i, 0, { k, length });
+        if (best.length > most) best.pop();
+        if (best.length === most) limit = Math.min(limit, best[most - 1].length);
+      },
+      (beyond) => beyond > limit,
+    );
+    return best.map(({ k, length }) => ({ lane: pairOf(a, ids[k]), length }));
   };
   const lay = ([a, b]: Pair) => {
     lanes.add(place(a), place(b));
@@ -155,7 +166,6 @@ export function swapCrossing(problem: SwapProblem): { cut: Pair[]; added: Pair[]
   };
   const free = (lane: Pair) => !has.has(...lane) && !apart(...lane) && clear(lane);
 
-  const ids = [...at.keys()];
   const indexOf = new Map<number, number>();
   const nodeOf = (id: number) => {
     if (!indexOf.has(id)) indexOf.set(id, indexOf.size);
@@ -235,8 +245,17 @@ function cutLanes(
 ): Pair[] {
   const ends = crossing.map(([a, b]) => ({ a: at.get(a)!, b: at.get(b)! }));
   const meets: number[][] = crossing.map(() => []);
+  const boxes = ends.map(({ a, b }) => ({
+    x0: Math.min(a.x, b.x) - LANE_TOUCH,
+    y0: Math.min(a.y, b.y) - LANE_TOUCH,
+    x1: Math.max(a.x, b.x) + LANE_TOUCH,
+    y1: Math.max(a.y, b.y) + LANE_TOUCH,
+  }));
   ends.forEach((s, i) => {
+    const box = boxes[i];
     for (let j = i + 1; j < ends.length; j++) {
+      const p = boxes[j];
+      if (p.x0 > box.x1 || p.x1 < box.x0 || p.y0 > box.y1 || p.y1 < box.y0) continue;
       const o = ends[j];
       if (!segmentsCross(s.a, s.b, o.a, o.b) && !overlapping(s.a, s.b, o.a, o.b)) continue;
       meets[i].push(j);

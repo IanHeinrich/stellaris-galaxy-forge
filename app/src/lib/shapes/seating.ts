@@ -51,8 +51,12 @@ const SHAKE_SEED = 7;
 /** A trade must save this much, so rounding never trades two systems back and forth. */
 const LEAST_SAVING = 1e-6;
 
-/** How far a point may be from where a plain move puts it, for the file keeping it to a few decimals. */
-const MOVE_ROUNDING = 0.05;
+/**
+ * How far a system or the average point may be from where a plain move and resize puts it for the
+ * shape to count as the same one, as a share of its spread. A fill's points shift a little as it
+ * is laid again.
+ */
+const SAME_SHAPE = 0.02;
 
 /** How long the lanes were when last seated afresh, and the problem that was for. */
 let lastFresh: { problem: SeatProblem; length: number } | null = null;
@@ -61,7 +65,8 @@ let lastFresh: { problem: SeatProblem; length: number } | null = null;
  * The seat of each system while the shape changes: where it `stood` on the shape before, so the
  * systems hold still as it is dragged. With nowhere they stood, or once the lanes there are
  * `STALE` times as long as they need be, the seats `nearest` gives with trades that shorten the
- * lanes. While the shape only moves, how long they need be is remembered, not worked out again.
+ * lanes. While the shape only moves, turns or changes size, how long they need be is remembered,
+ * not worked out again.
  */
 export function liveSeats(
   problem: SeatProblem,
@@ -80,23 +85,37 @@ export function liveSeats(
 }
 
 /**
- * The least the lanes could need be, going by `lastFresh`, when `problem` is that one with the
- * shape moved: a lane out to a system that stays shortens by no more than the move. 0 otherwise.
+ * About the least the lanes need be, going by `lastFresh`, when `problem` is that one with the
+ * shape moved, resized or turned: lanes between systems grow with the shape, and one out to a
+ * system that stays shortens by no more than its end moves. 0 for any other problem.
  */
 function lengthNeeded({ points, wants, inner, outer }: SeatProblem): number {
   if (lastFresh === null) return 0;
   const was = lastFresh.problem;
   if (was.inner !== inner || was.outer !== outer || was.points.length !== points.length) return 0;
-  const x = points[0].x - was.points[0].x;
-  const y = points[0].y - was.points[0].y;
-  const moved = (now: readonly Pt[], before: readonly Pt[]) =>
-    now.every(
-      (p, i) =>
-        Math.abs(p.x - before[i].x - x) < MOVE_ROUNDING &&
-        Math.abs(p.y - before[i].y - y) < MOVE_ROUNDING,
-    );
-  if (!moved(points, was.points) || !moved(wants, was.wants)) return 0;
-  return lastFresh.length - outer.length * Math.hypot(x, y);
+  const [now, before] = [spreadOf(points), spreadOf(was.points)];
+  const scale = before.spread > 0 ? now.spread / before.spread : 1;
+  const least = SAME_SHAPE * now.spread;
+  // Hollowing a shape, or drawing in its arms, moves its points out or in though its size stays.
+  const out = meanFrom(points, now.mid) - meanFrom(was.points, before.mid) * scale;
+  if (Math.abs(out) > least) return 0;
+  const x = wants[0].x - was.wants[0].x * scale;
+  const y = wants[0].y - was.wants[0].y * scale;
+  const alike = wants.every(
+    (p, i) =>
+      Math.abs(p.x - was.wants[i].x * scale - x) <= least &&
+      Math.abs(p.y - was.wants[i].y * scale - y) <= least,
+  );
+  if (!alike) return 0;
+  if (outer.length === 0) return lastFresh.length * scale;
+  const moved = Math.hypot(now.mid.x - before.mid.x, now.mid.y - before.mid.y);
+  const grown = Math.abs(now.spread - before.spread) * 2;
+  return lastFresh.length * Math.min(1, scale) - outer.length * (moved + grown);
+}
+
+/** How far `points` are from `mid` on average. */
+function meanFrom(points: readonly Pt[], mid: Pt): number {
+  return points.reduce((sum, p) => sum + Math.hypot(p.x - mid.x, p.y - mid.y), 0) / points.length;
 }
 
 /**

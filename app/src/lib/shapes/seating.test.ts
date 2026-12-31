@@ -159,3 +159,46 @@ it("holds or seats afresh as it would without remembering the last length, howev
   }
   expect(Math.min(held, fresh)).toBeGreaterThan(5);
 });
+it("resizes or turns a shape without seating afresh, until the lanes are stale or the shape is another", () => {
+  const p = { ...make(seeded(4), 36, 1, true), outer: [], territory: [] };
+  const near = nearestFree(p.wants, p.points);
+  const good = settledSeats(p, near);
+  const mid = { x: 50, y: 50 };
+  const drag = (grow: number, turn: number, bend: (q: Pt) => Pt, seats: number[]) => {
+    const [c, s] = [grow * Math.cos(turn), grow * Math.sin(turn)];
+    const move = (q: Pt) => ({
+      x: mid.x + (q.x - mid.x) * c - (q.y - mid.y) * s,
+      y: mid.y + (q.x - mid.x) * s + (q.y - mid.y) * c,
+    });
+    const now = {
+      ...p,
+      points: p.points.map(bend).map(move),
+      wants: p.wants.map((q) => ({ x: q.x * grow, y: q.y * grow })),
+    };
+    let afresh = false;
+    const given = liveSeats(p, () => near);
+    expect(given).toHaveLength(36);
+    const got = liveSeats(
+      now,
+      () => ((afresh = true), near),
+      seats.map((j) => now.points[j]),
+    );
+    return { afresh, held: got.every((j, i) => j === seats[i]) };
+  };
+  const same = (q: Pt) => q;
+  for (const grow of [0.4, 0.95, 1.05, 3]) {
+    expect(drag(grow, 0, same, good)).toEqual({ afresh: false, held: true });
+  }
+  expect(drag(1, 0.5, same, good)).toEqual({ afresh: false, held: true });
+  const mixed = good.map((_, i) => good[(i * 7) % 36]);
+  expect(drag(1.05, 0, same, mixed)).toEqual({ afresh: true, held: false });
+  // The points nearer the middle pushed out to the edge, as a hollow does.
+  const hollow = (q: Pt) => {
+    const d = Math.hypot(q.x - mid.x, q.y - mid.y);
+    return {
+      x: mid.x + (q.x - mid.x) * (0.5 + 35 / d),
+      y: mid.y + (q.y - mid.y) * (0.5 + 35 / d),
+    };
+  };
+  expect(drag(1, 0, hollow, good).afresh).toBe(true);
+});

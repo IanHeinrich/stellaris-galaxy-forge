@@ -86,7 +86,7 @@ export function nearestFree(from: readonly Pt[], to: readonly Pt[]): number[] {
 }
 
 /** Points in a grid of square cells, to be met from the nearest cells outward. */
-class Cells {
+export class Cells {
   private readonly x0: number;
   private readonly y0: number;
   private readonly side: number;

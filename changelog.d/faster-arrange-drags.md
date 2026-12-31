@@ -1,3 +1,3 @@
 ### Changed
 
-- Dragging a shape to arrange several hundred systems is smoother.
+- Dragging or resizing a shape to arrange several hundred systems is smoother.
