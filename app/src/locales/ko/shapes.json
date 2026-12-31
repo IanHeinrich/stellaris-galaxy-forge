@@ -179,6 +179,14 @@
     "text": "도형의 중심을 이 좌표로 옮깁니다.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "연결된 성계를 가까이 유지",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "항로로 이어진 성계를 서로 가까이 배치해 교차하는 항로를 줄입니다. 끄면 각 성계가 가장 가까운 빈 지점으로 갑니다.",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "다른 성계로 가는 항로도 제거",
     "from": "d92a6bac"

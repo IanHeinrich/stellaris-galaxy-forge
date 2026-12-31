@@ -179,6 +179,14 @@
     "text": "Verschiebt das Zentrum der Form auf diese Koordinaten.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Verbundene Systeme beieinander halten",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "Setzt durch Routen verbundene Systeme nah beieinander, damit sich weniger Routen kreuzen. Ist dies aus, kommt jedes System auf den nächsten freien Punkt.",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "Auch Routen zu anderen Systemen entfernen",
     "from": "d92a6bac"

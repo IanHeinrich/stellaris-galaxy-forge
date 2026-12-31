@@ -179,6 +179,14 @@
     "text": "Move o centro da forma para estas coordenadas.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Manter juntos os sistemas conectados",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "Coloca perto uns dos outros os sistemas ligados por hiperestradas, para que menos hiperestradas se cruzem. Com isto desativado, cada sistema vai para o ponto livre mais próximo.",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "Remover também hiperestradas para outros sistemas",
     "from": "d92a6bac"
