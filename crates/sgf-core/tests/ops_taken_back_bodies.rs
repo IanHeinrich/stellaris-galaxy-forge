@@ -1,5 +1,6 @@
 //! What takes back the edits of bodies, empires and leaders, for `ops_taken_back`.
 
+use sgf_core::entity::EntityKind;
 use sgf_core::ops::{EmpireFlag, Op, Parent, StarBody};
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::OrbitPlacement;
@@ -11,6 +12,12 @@ use common::examples::precursors;
 const A_TYPED_NAME: &str = "a typed name is a literal, not the name's parts";
 const A_DRAWN_ORBIT: &str =
     "the orbit is the one the body was drawn at, not the file's rounded one";
+
+/// The one row of `kind` an edit wrote, which it added.
+fn added(result: &OpResult, kind: EntityKind) -> u32 {
+    let mut rows = result.rows.iter().filter(|row| row.kind == kind);
+    rows.next().expect("an added row").id
+}
 
 /// What takes back `op`, an edit `ops_taken_back` leaves to this file.
 pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
@@ -152,7 +159,9 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             "a new trait goes last",
             vec![Op::AddSpeciesTrait { species, r#trait }],
         ),
-        Op::AddLeader { .. } => Exactly(vec![Op::RemoveLeader { leader: 16_777_394 }]),
+        Op::AddLeader { .. } => Exactly(vec![Op::RemoveLeader {
+            leader: added(result, EntityKind::Leader),
+        }]),
         Op::AddParagon { .. } => But(
             "a paragon's species, the flag that stops a second offer and their event target outlive them",
             vec![Op::RemoveLeader { leader: 16_777_394 }],
@@ -162,7 +171,7 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             vec![Op::SetLeaderEmpire { leader, country: 0 }],
         ),
         Op::AddDeposit { .. } => Exactly(vec![Op::RemoveDeposit {
-            deposit: 16_777_216,
+            deposit: added(result, EntityKind::Deposit),
         }]),
         Op::RemoveDeposit { .. } => But(
             "a new deposit takes a dead slot, one generation on",
