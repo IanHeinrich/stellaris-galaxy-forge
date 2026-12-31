@@ -30,7 +30,7 @@ Scripts block under "Set for all" in the Inspector has it too.
   { n: 2, box: [2, 62, 182, 662], label: 'Groups' },
   { n: 3, box: [188, 62, 344, 662], label: 'Systems, with their star, planets and how many are on this map' },
   { n: 4, box: [546, 66, 360, 602], label: 'An example of the system, and what its initializer places' },
-  { n: 5, box: [518, 735, 388, 30], label: 'Set as default, Pin and Use this system' }
+  { n: 5, box: [518, 735, 388, 30], label: 'Set as default, Shuffle, Pin and Use this system' }
 ]">
 
 ![The initializer browser, with groups on the left, the list of systems, and an example of basic_init_02 on the right](../images/scenario/initializer-browser.png)

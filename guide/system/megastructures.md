@@ -139,7 +139,7 @@ planet's moons, so on a planet with moons the dialog has a Moons choice:
 - Remove its moons, as the game does. The dialog opens with this picked.
 - Keep its moons leaves the moons where they are.
 
-![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's 2 moons](../images/system/add-equatorial-shipyard.png)
+![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's moon](../images/system/add-equatorial-shipyard.png)
 
 Undo brings back any moons it removed.
 
