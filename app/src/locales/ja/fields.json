@@ -346,7 +346,7 @@
     "from": "f48e11ea"
   },
   "fields.saved_system.stays_behind": {
-    "text": "保存されないもの",
+    "text": "残るもの",
     "from": "75a19c70"
   },
   "fields.saved_system.taken": {
