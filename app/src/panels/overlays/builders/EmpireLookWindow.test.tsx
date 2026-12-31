@@ -209,7 +209,7 @@ const painted = (html: string) =>
       /<span class="look-swatch" style="background:([^"]*)"><\/span>([^<]*: [^<]*)</g,
     ),
   ].map(([, color, said]) => `${said} ${color}`);
-const flag = (html: string) => /class="empire-flag"><img src="tex:([^"]*)"/.exec(html)?.[1];
+const flag = (html: string) => /class="look-flag"><img src="tex:([^"]*)"/.exec(html)?.[1];
 
 describe("the window for an empire's name, flag and colours", () => {
   it("shows every choice in words, with the flag and both borders beside them", async () => {

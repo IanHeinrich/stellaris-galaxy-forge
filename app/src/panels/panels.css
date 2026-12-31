@@ -226,13 +226,16 @@
 }
 
 /* The spinner arrows take the room of two digits; typing and the arrow keys still step. */
-.edit-text input[type="number"] {
+.edit-text input[type="number"],
+.ins-setup-cell {
   appearance: textfield;
   font-variant-numeric: tabular-nums;
 }
 
 .edit-text input[type="number"]::-webkit-inner-spin-button,
-.edit-text input[type="number"]::-webkit-outer-spin-button {
+.edit-text input[type="number"]::-webkit-outer-spin-button,
+.ins-setup-cell::-webkit-inner-spin-button,
+.ins-setup-cell::-webkit-outer-spin-button {
   appearance: none;
   margin: 0;
 }
