@@ -83,14 +83,6 @@
     "text": "设置沿轮廓放置多少个恒星系。",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "已选择",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "“排列”会将这些恒星系移到形状上。",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "恒星系密度",
     "from": "8741b899"
@@ -180,12 +172,12 @@
     "from": "177b0d0c"
   },
   "shapes.option.together.label": {
-    "text": "让相连的恒星系靠在一起",
-    "from": "21ca1217"
+    "text": "让相连的恒星系和帝国保持在一起",
+    "from": "905278d3"
   },
   "shapes.option.together.hint": {
-    "text": "将由航道相连的恒星系放在彼此附近，减少航道交叉。关闭后，每个恒星系会移到最近的空闲点。",
-    "from": "b219c200"
+    "text": "将由航道相连的恒星系放在彼此附近，并尽可能让每个帝国的领土连成一片。关闭后，每个恒星系会移到最近的空闲点。",
+    "from": "3de1d881"
   },
   "shapes.option.also_outer.label": {
     "text": "同时移除通往其他恒星系的航道",
@@ -194,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "同时移除所选恒星系通往地图其余部分的航道。",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "替换会交叉的航道",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "仅将会与其他航道交叉或穿过形状空白部分的航道替换为附近的新航道，其余航道保留。",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "星系形状",

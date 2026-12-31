@@ -83,14 +83,6 @@
     "text": "輪郭に沿って置く星系の数を設定します。",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "選択中",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "「整列」で図形上へ移動する星系です。",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "星系の密度",
     "from": "8741b899"
@@ -180,12 +172,12 @@
     "from": "177b0d0c"
   },
   "shapes.option.together.label": {
-    "text": "つながった星系を近くにまとめる",
-    "from": "21ca1217"
+    "text": "つながった星系と帝国をまとめる",
+    "from": "905278d3"
   },
   "shapes.option.together.hint": {
-    "text": "レーンでつながった星系を互いに近くに置き、レーンの交差を減らします。オフにすると、各星系は最も近い空いた位置へ移動します。",
-    "from": "b219c200"
+    "text": "レーンでつながった星系を互いに近くに置き、各帝国の領土をできるだけひと続きに保ちます。オフにすると、各星系は最も近い空いた位置へ移動します。",
+    "from": "3de1d881"
   },
   "shapes.option.also_outer.label": {
     "text": "ほかの星系へのレーンも削除",
@@ -194,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "選択した星系から地図上のほかの星系へのレーンも削除します。",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "交差するレーンを置き換える",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "ほかのレーンや図形の空いた部分を横切ることになるレーンだけを、近くの新しいレーンに置き換えます。残りはそのままです。",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "銀河の形状",

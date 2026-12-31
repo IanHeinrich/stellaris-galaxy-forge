@@ -83,14 +83,6 @@
     "text": "Ustawia, ile układów leży wzdłuż obrysu.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "Zaznaczone",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "Układy, które „Rozmieść” przenosi na kształt.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "Gęstość układów",
     "from": "8741b899"
@@ -180,12 +172,12 @@
     "from": "177b0d0c"
   },
   "shapes.option.together.label": {
-    "text": "Trzymaj połączone układy razem",
-    "from": "21ca1217"
+    "text": "Trzymaj razem połączone układy i imperia",
+    "from": "905278d3"
   },
   "shapes.option.together.hint": {
-    "text": "Umieszcza układy połączone hiperliniami blisko siebie, aby mniej hiperlinii się krzyżowało. Po wyłączeniu każdy układ trafia do najbliższego wolnego punktu.",
-    "from": "b219c200"
+    "text": "Umieszcza układy połączone hiperliniami blisko siebie i w miarę możliwości utrzymuje terytorium każdego imperium w jednym kawałku. Po wyłączeniu każdy układ trafia do najbliższego wolnego punktu.",
+    "from": "3de1d881"
   },
   "shapes.option.also_outer.label": {
     "text": "Usuń też hiperlinie na zewnątrz",
@@ -194,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "Usuwa też hiperlinie z zaznaczonych układów do reszty mapy.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "Wymień hiperlinie, które by się przecięły",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "Zastępuje nowymi, pobliskimi tylko te hiperlinie, które przecięłyby inną hiperlinię lub pustą część kształtu. Pozostałe zachowuje.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "Kształt galaktyki",
