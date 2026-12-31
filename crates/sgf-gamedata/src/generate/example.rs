@@ -76,7 +76,7 @@ pub(super) fn any_layout(gd: &GameData, seed: u64) -> Option<&Initializer> {
 fn settle_ideal(gd: &GameData, blocks: &mut [InitPlanet], rng: &mut Rng) {
     for block in blocks {
         if block.class.named().is_some_and(|key| IDEAL.contains(&key)) {
-            let mut classes: Vec<_> = gd.planet_classes.drawable(Some(true)).collect();
+            let mut classes: Vec<_> = gd.bodies.planet_classes.drawable(Some(true)).collect();
             if classes.iter().any(|class| class.initial) {
                 classes.retain(|class| class.initial);
             }

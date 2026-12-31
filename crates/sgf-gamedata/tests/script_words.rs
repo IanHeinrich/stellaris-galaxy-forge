@@ -164,6 +164,7 @@ fn a_government_type_is_told_by_its_folder_and_needs_no_weight() {
         ),
     ]);
     let types: Vec<(&str, f64)> = gd
+        .empires
         .governments
         .iter()
         .map(|def| (def.key.as_str(), def.weight.base))

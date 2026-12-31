@@ -97,7 +97,7 @@ impl<'w, 's> Walk<'w, 's> {
             self.note(st, &format!("{spawn} with a ring"));
         }
         let size = size.map(whole).or_else(|| {
-            let fixed = st.gd.planet_classes.get(&class)?.planet_size?;
+            let fixed = st.gd.bodies.planet_classes.get(&class)?.planet_size?;
             (fixed.min == fixed.max).then(|| whole(fixed.min))
         });
         let planet = st.planets.len();
@@ -200,6 +200,7 @@ impl<'w, 's> Walk<'w, 's> {
         let src = self.src();
         let restores = st
             .gd
+            .structures
             .megastructures
             .get(&self.at.origin)
             .is_some_and(|def| def.upgrade_from.iter().any(|from| is_ruin(from)));

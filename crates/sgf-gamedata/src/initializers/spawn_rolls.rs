@@ -139,7 +139,7 @@ impl<'g> Rolls<'g> {
             StarSource::List(list) => Some(
                 list.stars
                     .iter()
-                    .filter_map(|key| gd.star_classes.get(key))
+                    .filter_map(|key| gd.bodies.star_classes.get(key))
                     .collect(),
             ),
             StarSource::Unknown => None,
@@ -353,7 +353,8 @@ impl<'g> Rolls<'g> {
         let gd = self.gd;
         match spawn {
             SpawnClass::Fixed { .. } => Some(
-                gd.planet_classes
+                gd.bodies
+                    .planet_classes
                     .get(resolved)
                     .into_iter()
                     .map(|c| (c, None))
@@ -362,11 +363,15 @@ impl<'g> Rolls<'g> {
             SpawnClass::Rolled {
                 pool: ClassPool::StarList { list },
             } => {
-                let list = gd.star_lists.get(list)?;
+                let list = gd.bodies.star_lists.get(list)?;
                 let mut out: Vec<(&'g PlanetClassDef, Option<f64>)> = Vec::new();
-                for star in list.stars.iter().filter_map(|key| gd.star_classes.get(key)) {
+                for star in list
+                    .stars
+                    .iter()
+                    .filter_map(|key| gd.bodies.star_classes.get(key))
+                {
                     for key in star.planet_keys() {
-                        if let Some(class) = gd.planet_classes.get(key)
+                        if let Some(class) = gd.bodies.planet_classes.get(key)
                             && !out.iter().any(|(held, _)| held.key == class.key)
                         {
                             out.push((class, None));
@@ -557,8 +562,9 @@ impl<'g> Rolls<'g> {
     fn name(&self, bodies: &[Body<'_>], planets: &mut [PlanetSummary], fits: &[Option<Fit>]) {
         let gd = self.gd;
         let star = |i: usize| {
-            star_body(gd, &bodies[i].block.class)
+            star_body(&gd.bodies, &bodies[i].block.class)
                 || gd
+                    .bodies
                     .planet_classes
                     .get(&planets[i].class)
                     .is_some_and(|c| c.star)
@@ -633,7 +639,12 @@ impl<'g> Rolls<'g> {
     /// numeral; `None` when it may or may not be.
     fn asteroid(&self, class: &SpawnClass, resolved: &str) -> Option<bool> {
         let gd = self.gd;
-        let asteroid = |key: &str| gd.planet_classes.get(key).is_some_and(|c| c.asteroid);
+        let asteroid = |key: &str| {
+            gd.bodies
+                .planet_classes
+                .get(key)
+                .is_some_and(|c| c.asteroid)
+        };
         match class {
             SpawnClass::Fixed { .. } => Some(asteroid(resolved)),
             SpawnClass::Rolled {
@@ -688,7 +699,7 @@ impl<'g> Rolls<'g> {
             let Ok(()) = orbit_walk::walk(&init.planets, &mut walker);
             walker.reach
         };
-        let radii = self.gd.system_radii;
+        let radii = self.gd.galaxy.system_radii;
         let (low, high) = (
             radii.inner_about(reach(true)),
             radii.inner_about(reach(false)),
@@ -704,10 +715,10 @@ impl<'g> Rolls<'g> {
     fn spawns_at(&self, block: &InitPlanet, orbit: f64, moon: bool, certain: bool) -> bool {
         let gd = self.gd;
         if let BodyClass::Named(key) = &block.class
-            && gd.planet_classes.get(key).is_none()
-            && gd.planet_lists.get(key).is_none()
+            && gd.bodies.planet_classes.get(key).is_none()
+            && gd.bodies.planet_lists.get(key).is_none()
             && key != RANDOM_ASTEROID
-            && gd.star_classes.get(key).is_none()
+            && gd.bodies.star_classes.get(key).is_none()
         {
             return !certain;
         }
@@ -895,11 +906,11 @@ impl<'p> Walk<'p> for Reach<'_, '_> {
         let before = (self.offset, self.draw_orbit, self.moon);
         self.offset = reached;
         self.draw_orbit = Some(at);
-        self.moon = !star_body(self.rolls.gd, &block.class)
+        self.moon = !star_body(&self.rolls.gd.bodies, &block.class)
             && !block
                 .class
                 .named()
-                .is_some_and(|key| self.rolls.gd.star_classes.get(key).is_some());
+                .is_some_and(|key| self.rolls.gd.bodies.star_classes.get(key).is_some());
         orbit_walk::walk(&block.moons, self)?;
         (self.offset, self.draw_orbit, self.moon) = before;
         Ok(())

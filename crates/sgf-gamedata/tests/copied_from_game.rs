@@ -394,13 +394,17 @@ fn the_names_an_edit_writes_or_looks_for_are_the_games() {
         .chain(DELETED_BYPASS_KINDS)
         .chain([SHROUD_TUNNEL])
     {
-        needs("a bypass:", kind, gd.bypasses.get(kind).is_some());
+        needs(
+            "a bypass:",
+            kind,
+            gd.structures.bypasses.get(kind).is_some(),
+        );
     }
     for kind in ORBITAL_TYPES {
         needs(
             "a megastructure:",
             kind,
-            gd.megastructures.get(kind).is_some(),
+            gd.structures.megastructures.get(kind).is_some(),
         );
     }
     for effect in HOME_EFFECTS.into_iter().chain(CLEARING_NOOPS) {
@@ -413,12 +417,12 @@ fn the_names_an_edit_writes_or_looks_for_are_the_games() {
     needs(
         "a leader tier:",
         DEFAULT_TIER,
-        gd.leader_tiers.get(DEFAULT_TIER).is_some(),
+        gd.leaders.leader_tiers.get(DEFAULT_TIER).is_some(),
     );
     needs(
         "a ship size:",
         OUTPOST_SIZE,
-        gd.ship_sizes.get(OUTPOST_SIZE).is_some(),
+        gd.structures.ship_sizes.get(OUTPOST_SIZE).is_some(),
     );
     for (dir, what, name) in [
         ("common/starbase_types", "a starbase type:", CAPITAL_ARKSHIP),
@@ -480,6 +484,7 @@ fn the_council_seats_no_civic_brings_are_the_games() {
         return;
     };
     let seats = gd
+        .leaders
         .council_positions
         .iter()
         .filter(|seat| seat.civic.is_none());

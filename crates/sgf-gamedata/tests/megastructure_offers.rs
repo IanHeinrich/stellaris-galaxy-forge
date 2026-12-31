@@ -10,7 +10,8 @@ use sgf_gamedata::registries::megastructure_swaps::Swap;
 use sgf_gamedata::registries::megastructures::{MegastructureDef, Placement, Unsupported};
 
 fn mega<'g>(gd: &'g GameData, key: &str) -> &'g MegastructureDef {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .get(key)
         .unwrap_or_else(|| panic!("{key}"))
 }
@@ -444,6 +445,7 @@ fn the_installs_types_are_offered_as_a_player_builds_them() {
         assert!(!offered(key), "{key}");
     }
     let halls: Vec<_> = gd
+        .structures
         .megastructures
         .iter()
         .filter(|def| def.key.starts_with("galactic_halls_"))
@@ -645,12 +647,14 @@ fn gigas_types_are_offered_as_the_audit_sorts_them() {
     assert!(o.into.ends_with("_o_star") && o.flags.is_empty() && o.classes.is_some());
 
     let intos: Vec<&str> = gd
+        .structures
         .megastructures
         .iter()
         .flat_map(|def| def.swaps.iter().map(|swap| swap.into.as_str()))
         .collect();
     let next = |stage: &str, skip: &[&str]| {
-        gd.megastructures
+        gd.structures
+            .megastructures
             .iter()
             .find(|def| {
                 def.upgrade_from.first().map(String::as_str) == Some(stage)
@@ -661,7 +665,7 @@ fn gigas_types_are_offered_as_the_audit_sorts_them() {
             .map(|def| def.key.as_str())
     };
     let mut pairs = 0;
-    for def in gd.megastructures.iter() {
+    for def in gd.structures.megastructures.iter() {
         for swap in def
             .swaps
             .iter()

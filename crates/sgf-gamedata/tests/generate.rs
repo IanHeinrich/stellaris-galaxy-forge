@@ -50,18 +50,22 @@ fn a_hand_written_install_gives_its_ranges_lists_and_class_fields() {
     assert_eq!(conditional.usage_odds, None, "a block of conditions");
     assert!(gd.initializers.get("fx_effect").unwrap().init_effect);
 
-    let list = gd.star_lists.get("rl_single").expect("the random list");
+    let list = gd
+        .bodies
+        .star_lists
+        .get("rl_single")
+        .expect("the random list");
     assert_eq!(list.stars, ["sc_sun", "sc_ember"]);
     assert!(
-        gd.star_classes.get("rl_single").is_none(),
+        gd.bodies.star_classes.get("rl_single").is_none(),
         "a list is no class"
     );
-    let sun = gd.star_classes.get("sc_sun").unwrap();
+    let sun = gd.bodies.star_classes.get("sc_sun").unwrap();
     assert_eq!(sun.num_planets, Some(Range { min: 2.0, max: 5.0 }));
     assert_eq!(sun.planet_odds("pc_meadow"), 0.25);
     assert_eq!(sun.planet_odds("pc_rock"), 1.0);
 
-    let meadow = gd.planet_classes.get("pc_meadow").unwrap();
+    let meadow = gd.bodies.planet_classes.get("pc_meadow").unwrap();
     assert_eq!(meadow.spawn_odds, 0.5);
     assert_eq!(
         meadow.distance_from_sun,
@@ -79,17 +83,22 @@ fn a_hand_written_install_gives_its_ranges_lists_and_class_fields() {
     );
     assert_eq!(meadow.chance_of_ring, 0.2);
     assert_eq!(
-        gd.planet_classes.get("pc_puff").unwrap().extra_planet_count,
+        gd.bodies
+            .planet_classes
+            .get("pc_puff")
+            .unwrap()
+            .extra_planet_count,
         2.0
     );
-    assert!(!gd.planet_classes.get("pc_puff").unwrap().can_be_moon);
+    assert!(!gd.bodies.planet_classes.get("pc_puff").unwrap().can_be_moon);
     assert!(
-        gd.planet_classes.get("pc_rock").unwrap().can_be_moon,
+        gd.bodies.planet_classes.get("pc_rock").unwrap().can_be_moon,
         "unless it says no"
     );
-    assert!(gd.planet_classes.get("pc_boulder").unwrap().asteroid);
+    assert!(gd.bodies.planet_classes.get("pc_boulder").unwrap().asteroid);
     assert_eq!(
-        gd.planet_classes
+        gd.bodies
+            .planet_classes
             .get("pc_sun_star")
             .unwrap()
             .distance_from_sun,
@@ -208,10 +217,15 @@ fn the_real_install_rolls_its_plain_initializers() {
         .sum();
     assert_eq!(odds, 72.0 + 6.0 + 4.0 + 3.0 + 3.0);
     assert_eq!(
-        gd.star_lists.get("rl_standard_stars").unwrap().stars.len(),
+        gd.bodies
+            .star_lists
+            .get("rl_standard_stars")
+            .unwrap()
+            .stars
+            .len(),
         7
     );
-    let habitable = gd.planet_classes.get("pc_continental").unwrap();
+    let habitable = gd.bodies.planet_classes.get("pc_continental").unwrap();
     assert_eq!(habitable.spawn_odds, 0.3, "@habitable_spawn_odds");
     assert_eq!(
         habitable.planet_size,
@@ -230,13 +244,13 @@ fn every_rolled_body_is_a_real_class_of_a_size_and_orbit_it_allows() {
     };
     for (seed, spec) in specs(gd).iter().enumerate() {
         let init = gd.initializers.get(&spec.initializer).unwrap();
-        let star_class = gd.star_classes.get(&spec.star_class).unwrap();
+        let star_class = gd.bodies.star_classes.get(&spec.star_class).unwrap();
         assert_eq!(
             spec.star.class,
             star_class.planet_keys().next().unwrap(),
             "seed {seed}"
         );
-        assert!(gd.planet_classes.get(&spec.star.class).unwrap().star);
+        assert!(gd.bodies.planet_classes.get(&spec.star.class).unwrap().star);
         assert_eq!(
             Some(spec.star.orbit),
             init.planets[0].orbit_distance.map(|d| d.min),
@@ -258,11 +272,19 @@ fn every_rolled_body_is_a_real_class_of_a_size_and_orbit_it_allows() {
         let mut last = 0.0;
         let mut stars = vec![spec.star.class.as_str()];
         for planet in &spec.planets {
-            let class = gd.planet_classes.get(&planet.class).expect("a real class");
+            let class = gd
+                .bodies
+                .planet_classes
+                .get(&planet.class)
+                .expect("a real class");
             if planet.kind == BodyKind::Star {
                 stars.push(&planet.class);
                 for satellite in &planet.moons {
-                    let class = gd.planet_classes.get(&satellite.class).expect("a class");
+                    let class = gd
+                        .bodies
+                        .planet_classes
+                        .get(&satellite.class)
+                        .expect("a class");
                     assert!(!class.star && !class.asteroid, "seed {seed}");
                     check_moons(gd, seed, satellite, None);
                 }
@@ -315,7 +337,11 @@ fn every_rolled_body_is_a_real_class_of_a_size_and_orbit_it_allows() {
 fn check_moons(gd: &GameData, seed: usize, planet: &BodySpec, fixed: Option<Range>) {
     let mut last = 0.0;
     for moon in &planet.moons {
-        let class = gd.planet_classes.get(&moon.class).expect("a real class");
+        let class = gd
+            .bodies
+            .planet_classes
+            .get(&moon.class)
+            .expect("a real class");
         assert!(class.can_be_moon, "seed {seed}: {}", moon.class);
         assert!(
             moon.orbit > last,

@@ -73,11 +73,11 @@ impl GameData {
     pub fn modifier_choices(&self) -> Vec<ModifierChoice> {
         let mut choices = Vec::new();
         let mut featured = HashSet::new();
-        for pm in self.planet_modifiers.iter() {
+        for pm in self.bodies.planet_modifiers.iter() {
             let Some(modifier) = pm.modifier.as_deref() else {
                 continue;
             };
-            if self.static_modifiers.get(modifier).is_none() {
+            if self.bodies.static_modifiers.get(modifier).is_none() {
                 continue;
             }
             featured.insert(modifier.to_owned());
@@ -87,8 +87,9 @@ impl GameData {
             }
         }
         let terraforming: HashSet<&str> = self
+            .bodies
             .terraform_links
-            .candidates(&self.static_modifiers)
+            .candidates(&self.bodies.static_modifiers)
             .map(|(modifier, _)| modifier)
             .collect();
         let marked = marker_flags(&self.scripts);
@@ -97,6 +98,7 @@ impl GameData {
             marker.then(|| marked.get(&def.key)).flatten()
         };
         let mut rest: Vec<&StaticModifierDef> = self
+            .bodies
             .static_modifiers
             .iter()
             .filter(|def| !featured.contains(&def.key))

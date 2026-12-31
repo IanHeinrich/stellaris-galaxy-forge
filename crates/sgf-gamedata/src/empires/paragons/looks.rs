@@ -180,7 +180,7 @@ impl GameData {
         rng: &mut Rng,
     ) -> Option<(NewSpecies, String)> {
         let portraits = |class: &str| -> Vec<&str> {
-            let mut names = portrait_sets::of_class(&self.portrait_sets, class);
+            let mut names = portrait_sets::of_class(&self.empires.portrait_sets, class);
             names.retain(|name| {
                 self.drawn_portrait(name, Some(class), gender, &mut rolls(name))
                     .is_some()
@@ -221,7 +221,8 @@ impl GameData {
         if !ROLLED_CLASSES.contains(&class) {
             return Vec::new();
         }
-        self.species_classes
+        self.empires
+            .species_classes
             .entries()
             .filter(|(_, def)| {
                 def.randomized && def.gendered && def.archetype.as_deref() == Some(NORMAL)

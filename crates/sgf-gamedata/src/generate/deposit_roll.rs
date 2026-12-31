@@ -95,7 +95,7 @@ impl<'a> NewBody<'a> {
     pub fn new(gd: &'a GameData, body: &'a RollBody<'a>, deposits: &'a [String]) -> Self {
         Self {
             body,
-            class_def: gd.planet_classes.get(body.class),
+            class_def: gd.bodies.planet_classes.get(body.class),
             deposits,
             triggers: &gd.scripted_triggers,
         }
@@ -158,7 +158,7 @@ pub fn fitting<'a>(
     body: &RollBody<'_>,
     deposits: &[String],
 ) -> Vec<&'a DepositDef> {
-    let class_def = gd.planet_classes.get(body.class);
+    let class_def = gd.bodies.planet_classes.get(body.class);
     let colonizable = body.kind != Kind::Star && class_def.is_some_and(|c| c.colonizable);
     let subject = NewBody {
         body,
@@ -166,7 +166,8 @@ pub fn fitting<'a>(
         deposits,
         triggers: &gd.scripted_triggers,
     };
-    gd.deposits
+    gd.bodies
+        .deposits
         .iter()
         .filter(|d| !d.roll.is_null && d.is_for_colonizable == colonizable)
         .filter(|d| {
@@ -192,9 +193,9 @@ pub(crate) fn roll(
     if abundance <= 0.0 {
         return Vec::new();
     }
-    let class_def = gd.planet_classes.get(body.class);
+    let class_def = gd.bodies.planet_classes.get(body.class);
     let colonizable = body.kind != Kind::Star && class_def.is_some_and(|c| c.colonizable);
-    let defines = &gd.deposit_defines;
+    let defines = &gd.bodies.deposit_defines;
     let size = f64::from(body.size);
     let mut roll = Roll {
         gd,
@@ -244,7 +245,8 @@ struct Draw {
 /// before the galaxy's Resource Abundance or the habitable factor scales it, in the install's
 /// order. A deposit whose `potential` does not surely hold is left out.
 fn weighed<'a>(gd: &'a GameData, subject: &NewBody<'_>, draw: &Draw) -> Vec<(&'a DepositDef, f64)> {
-    gd.deposits
+    gd.bodies
+        .deposits
         .iter()
         .filter(|d| match d.roll.is_null {
             true => draw.null,
@@ -275,7 +277,7 @@ pub(crate) fn first_draw<'a>(
     body: &RollBody<'_>,
     blockers: bool,
 ) -> Vec<(&'a DepositDef, f64)> {
-    let class_def = gd.planet_classes.get(body.class);
+    let class_def = gd.bodies.planet_classes.get(body.class);
     let draw = Draw {
         colonizable: body.kind != Kind::Star && class_def.is_some_and(|c| c.colonizable),
         blockers,
@@ -312,7 +314,7 @@ pub(crate) fn draw_one(
     rng: &mut Rng,
     which: RandomDeposit,
 ) -> Option<String> {
-    let class_def = gd.planet_classes.get(body.class);
+    let class_def = gd.bodies.planet_classes.get(body.class);
     let blocker = which == RandomDeposit::Blocker;
     let draw = Draw {
         colonizable: body.kind != Kind::Star && class_def.is_some_and(|c| c.colonizable),
@@ -395,7 +397,7 @@ impl<'a> Roll<'a> {
     fn count(&self, blockers: bool) -> usize {
         self.have
             .iter()
-            .filter(|key| self.gd.deposits.get(key).is_some())
+            .filter(|key| self.gd.bodies.deposits.get(key).is_some())
             .filter(|key| self.gd.is_blocker(key) == blockers)
             .count()
     }

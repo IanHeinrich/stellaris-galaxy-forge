@@ -411,6 +411,7 @@ fn load_playset() -> Option<GameData> {
 pub fn giga() -> Option<&'static GameData> {
     let gd = PLAYSET.as_ref()?;
     let giga = gd
+        .structures
         .megastructures
         .get("ring_world_2_intermediate")
         .and_then(|def| def.source.as_deref())

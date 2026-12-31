@@ -45,7 +45,7 @@ fn walked(gd: &GameData, init: &Initializer, blocks: &[InitPlanet], moons: bool)
             return false;
         }
         turned |= block.orbit_angle.is_none_or(ranged);
-        let star = !moons && star_body(gd, &block.class);
+        let star = !moons && star_body(&gd.bodies, &block.class);
         (turned && !centred)
             || drawn(gd, init, block, moons, star)
             || walked(gd, init, &block.moons, !star)
@@ -56,6 +56,7 @@ fn walked(gd: &GameData, init: &Initializer, blocks: &[InitPlanet], moons: bool)
 fn drawn(gd: &GameData, init: &Initializer, block: &InitPlanet, moon: bool, star: bool) -> bool {
     let classes: Vec<&PlanetClassDef> = match &block.class {
         BodyClass::Random(colonizable) => gd
+            .bodies
             .planet_classes
             .drawable(*colonizable)
             .filter(|class| can_be(class, moon))
@@ -63,10 +64,10 @@ fn drawn(gd: &GameData, init: &Initializer, block: &InitPlanet, moon: bool, star
         BodyClass::Star => layout_stars(gd, init)
             .iter()
             .flat_map(|star| star.planet_keys())
-            .filter_map(|key| gd.planet_classes.get(key))
+            .filter_map(|key| gd.bodies.planet_classes.get(key))
             .collect(),
         BodyClass::Named(key) => list_members(gd, key, moon)
-            .unwrap_or_else(|| gd.planet_classes.get(key).into_iter().collect()),
+            .unwrap_or_else(|| gd.bodies.planet_classes.get(key).into_iter().collect()),
     };
     let ring = |class: &PlanetClassDef| match ring_roll(block.has_ring, class) {
         RingRoll::Fixed(_) => false,

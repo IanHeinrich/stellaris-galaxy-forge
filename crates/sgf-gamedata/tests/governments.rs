@@ -255,7 +255,7 @@ fn ethics_and_civics_read_with_their_names_art_and_kind() {
     let gestalt: Vec<bool> = ethics.iter().map(|e| e.gestalt).collect();
     assert_eq!(gestalt, [false, false, false, false, true]);
     assert_eq!(gd.authority_views()[0].name, "Imperial");
-    assert_eq!(gd.ethic_points, 4, "a mod's define");
+    assert_eq!(gd.empires.ethic_points, 4, "a mod's define");
 
     let civics = gd.civic_views();
     let civic = |key: &str| -> &CivicView {
@@ -577,7 +577,7 @@ fn the_real_install_names_and_draws_every_ethic_and_civic() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    assert_eq!(gd.ethic_points, 3);
+    assert_eq!(gd.empires.ethic_points, 3);
     let ethics = gd.ethic_views();
     assert_eq!(ethics.len(), 25);
     assert!(ethics.iter().all(|e| e.icon.is_some()), "{ethics:?}");

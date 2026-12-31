@@ -85,7 +85,7 @@ impl<'a> Candidate<'a> {
     /// a trait they have, when there is one, before some they have no tier of. Veteran traits wait
     /// for a veteran class.
     fn offer(&self) -> Vec<String> {
-        let rules = &self.gd.leader_picks;
+        let rules = &self.gd.leaders.leader_picks;
         let next = self.leader.level + 1;
         let mut rng = Rng::new((u64::from(self.leader.id) << 32) | u64::from(next));
         let paragons = self.dlcs.contains(PARAGONS);
@@ -138,13 +138,13 @@ impl<'a> Candidate<'a> {
     }
 
     fn empire(&self) -> Empire<'_> {
-        Empire::new(&self.government, &self.gd.species_classes)
+        Empire::new(&self.government, &self.gd.empires.species_classes)
     }
 
     fn has(&self, kind: LeaderTraitKind) -> bool {
         let held = &self.leader.traits;
         held.iter()
-            .filter_map(|key| self.gd.leader_traits.get(key))
+            .filter_map(|key| self.gd.leaders.leader_traits.get(key))
             .any(|def| def.kind == kind)
     }
 
@@ -155,7 +155,7 @@ impl<'a> Candidate<'a> {
 
     /// The traits of `kinds` the game surely lets the leader pick, each with its weight.
     fn open(&self, kinds: &[LeaderTraitKind]) -> Vec<(&'a LeaderTraitDef, f64)> {
-        let traits = &self.gd.leader_traits;
+        let traits = &self.gd.leaders.leader_traits;
         let held: Vec<&LeaderTraitDef> = self
             .leader
             .traits
@@ -211,7 +211,7 @@ impl Subject for Candidate<'_> {
             Condition::Is(key, value) => match key.as_str() {
                 "has_trait" => Some(self.holds(value)),
                 "is_scope_type" if value == "country" => Some(true),
-                _ => self.empire().meets(&self.gd.civics, key, value),
+                _ => self.empire().meets(&self.gd.empires.civics, key, value),
             },
             Condition::Call(name, want) => {
                 let holds = match name.as_str() {

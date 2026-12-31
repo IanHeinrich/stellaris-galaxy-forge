@@ -131,7 +131,7 @@ impl GameData {
             None => (None, None),
         };
         let class = class
-            .filter(|key| self.planet_classes.get(key).is_some())
+            .filter(|key| self.bodies.planet_classes.get(key).is_some())
             .unwrap_or_else(|| spec.class.clone());
         let size = size.unwrap_or(spec.size);
         planet.size = Some(size);

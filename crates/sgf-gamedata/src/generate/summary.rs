@@ -9,6 +9,7 @@ use sgf_core::session::Session;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::game_data::Bodies;
 use crate::generate::body_effects::{self, LeftOut};
 use crate::generate::layouts::{
     ClusterPlan, DlcNeed, SaveFacts, layout_stars, notable, plain_initializers,
@@ -365,7 +366,7 @@ fn comes_with(gd: &GameData, init: &Initializer) -> (Vec<Planting>, bool) {
         for category in &planted.anomalies {
             plant(PlantingKind::Anomaly, category);
         }
-        let star = star_body(gd, &body.class);
+        let star = star_body(&gd.bodies, &body.class);
         for site in &planted.dig_sites {
             if !star && gd.dig_site_start(site).is_some() {
                 plant(PlantingKind::DigSite, site);
@@ -488,18 +489,21 @@ fn reach(gd: &GameData, init: &Initializer) -> Reach {
     for belt in &init.asteroid_belts {
         push(&mut out.belt_kinds, &belt.kind);
     }
-    let star = init.planets.iter().position(|p| star_body(gd, &p.class));
-    let orbiters = init
+    let star = init
         .planets
         .iter()
-        .flat_map(|block| match star_body(gd, &block.class) {
-            true => block.moons.as_slice(),
-            false => std::slice::from_ref(block),
-        });
+        .position(|p| star_body(&gd.bodies, &p.class));
+    let orbiters =
+        init.planets
+            .iter()
+            .flat_map(|block| match star_body(&gd.bodies, &block.class) {
+                true => block.moons.as_slice(),
+                false => std::slice::from_ref(block),
+            });
     for planet in orbiters.filter(|planet| planet.copies().max > 0) {
         let moons: u32 = planet.moons.iter().map(|moon| moon.copies().max).sum();
         out.max_moons = out.max_moons.max(moons);
-        out.rings |= can_ring(gd, planet);
+        out.rings |= can_ring(&gd.bodies, planet);
     }
     for (i, block) in init.planets.iter().enumerate() {
         let bodies: Vec<&InitPlanet> = match Some(i) == star {
@@ -511,8 +515,8 @@ fn reach(gd: &GameData, init: &Initializer) -> Reach {
                 push(&mut out.named, name);
             }
             if let Some(class) = body.class.named()
-                && gd.planet_classes.get(class).is_some()
-                && notable(gd, class)
+                && gd.bodies.planet_classes.get(class).is_some()
+                && notable(&gd.bodies, class)
             {
                 push(&mut out.notable, class);
             }
@@ -533,21 +537,22 @@ fn push(list: &mut Vec<String>, item: &str) {
 }
 
 /// The layout's `has_ring`, else whether any class the block can be has a chance of one.
-fn can_ring(gd: &GameData, block: &InitPlanet) -> bool {
+fn can_ring(bodies: &Bodies, block: &InitPlanet) -> bool {
     if let Some(ring) = block.has_ring {
         return ring;
     }
     let chance = |key: &str| {
-        gd.planet_classes
+        bodies
+            .planet_classes
             .get(key)
             .is_some_and(|c| c.chance_of_ring > 0.0)
     };
     match &block.class {
-        BodyClass::Random(colonizable) => gd
+        BodyClass::Random(colonizable) => bodies
             .planet_classes
             .drawable(*colonizable)
             .any(|c| c.chance_of_ring > 0.0),
-        BodyClass::Named(class) => match gd.planet_lists.get(class) {
+        BodyClass::Named(class) => match bodies.planet_lists.get(class) {
             Some(list) => list.iter().any(|key| chance(key)),
             None => chance(class),
         },

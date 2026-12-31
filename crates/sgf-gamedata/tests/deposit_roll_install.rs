@@ -28,7 +28,13 @@ const TALLIES: [(&str, f64); 8] = [
 ];
 
 fn size_of(gd: &GameData, class: &str, rng: &mut Rng) -> u32 {
-    let range = gd.planet_classes.get(class).unwrap().planet_size.unwrap();
+    let range = gd
+        .bodies
+        .planet_classes
+        .get(class)
+        .unwrap()
+        .planet_size
+        .unwrap();
     (range.min + (range.max - range.min) * rng.unit()).round() as u32
 }
 
@@ -135,8 +141,9 @@ const HABITABLE_MIX: [(&str, u32, u32); 44] = [
 #[test]
 fn the_real_install_gives_habitable_worlds_the_same_counts_and_blockers_at_every_abundance() {
     let Some(gd) = INSTALL.as_ref() else { return };
-    let defines = &gd.deposit_defines;
+    let defines = &gd.bodies.deposit_defines;
     let nulls: BTreeSet<&str> = gd
+        .bodies
         .deposits
         .iter()
         .filter(|d| d.roll.is_null)
@@ -205,7 +212,7 @@ fn the_real_install_gives_habitable_worlds_the_same_counts_and_blockers_at_every
 #[test]
 fn the_real_install_leaves_no_body_empty_at_the_maximum_and_all_at_zero() {
     let Some(gd) = INSTALL.as_ref() else { return };
-    let max = gd.deposit_defines.abundance_max;
+    let max = gd.bodies.deposit_defines.abundance_max;
     assert_eq!(max, 5.0);
     let mut unit = Rng::new(17);
     for (class, _) in TALLIES {
@@ -233,7 +240,7 @@ fn the_real_install_uses_no_condition_the_roll_cannot_judge() {
     let mut unknown = BTreeSet::new();
     let habitable = body("pc_continental", 15);
     let new = NewBody::new(gd, &habitable, &[]);
-    for deposit in gd.deposits.iter() {
+    for deposit in gd.bodies.deposits.iter() {
         if let Some(potential) = &deposit.roll.potential {
             potential.unknown_keys(&new, &mut unknown);
         }
@@ -269,7 +276,7 @@ fn a_generated_system_rolls_deposits_on_every_kind_of_body_at_abundance_2() {
         let spec = generate_at(gd, seed, 2.0);
         assert_eq!(spec.star.deposits.len(), 1, "seed {seed}: the star's one");
         for (body, moon) in generated(&spec).into_iter().skip(1) {
-            let class = gd.planet_classes.get(&body.class).unwrap();
+            let class = gd.bodies.planet_classes.get(&body.class).unwrap();
             let kind = match (class.colonizable, body.kind == BodyKind::Asteroid, moon) {
                 (true, ..) => "habitable",
                 (_, true, _) => "asteroid",
@@ -280,7 +287,7 @@ fn a_generated_system_rolls_deposits_on_every_kind_of_body_at_abundance_2() {
             entry.0 += 1;
             entry.1 += u32::from(!body.deposits.is_empty());
             for key in &body.deposits {
-                assert!(gd.deposits.get(key).is_some(), "seed {seed}: {key}");
+                assert!(gd.bodies.deposits.get(key).is_some(), "seed {seed}: {key}");
             }
             if class.colonizable {
                 assert!(

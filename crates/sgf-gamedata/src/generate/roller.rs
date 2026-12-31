@@ -155,6 +155,7 @@ impl<'g> Roller<'g> {
         };
         let class = self
             .gd
+            .bodies
             .planet_classes
             .get(&key)
             .ok_or_else(|| GenerateError::UnknownPlanetClass(key.clone()))?;
@@ -301,7 +302,7 @@ impl<'g> Roller<'g> {
                     .map(Some)
                     .ok_or_else(unknown);
             }
-            if let Some(fixed) = self.gd.planet_classes.get(key) {
+            if let Some(fixed) = self.gd.bodies.planet_classes.get(key) {
                 return Ok(Some(fixed));
             }
         }

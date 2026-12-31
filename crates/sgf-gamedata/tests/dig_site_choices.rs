@@ -93,6 +93,7 @@ fn each_type_starts_at_its_first_stage_and_says_whether_a_survey_finds_it() {
         "the unreadable first stage keeps its slot"
     );
     let def = gd
+        .bodies
         .dig_site_types
         .get("site_fx_unreadable")
         .expect("defined");
@@ -106,6 +107,7 @@ fn the_install_offers_every_site_type_but_the_two_with_on_create() {
     };
     let choices = gd.dig_site_choices();
     let unlisted: Vec<&str> = gd
+        .bodies
         .dig_site_types
         .iter()
         .filter(|def| !choices.iter().any(|c| c.key == def.key))
@@ -159,6 +161,7 @@ fn the_install_offers_every_site_type_but_the_two_with_on_create() {
         .collect();
     assert_eq!(undescribed, Vec::<&str>::new());
     let rolled_unoffered: Vec<&str> = gd
+        .bodies
         .dig_site_types
         .iter()
         .filter(|def| def.rolled && !choices.iter().any(|c| c.key == def.key && c.offered))

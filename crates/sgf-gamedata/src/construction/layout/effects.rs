@@ -296,7 +296,7 @@ impl<'w, 's> Walk<'w, 's> {
         let quoted = node
             .scalar_span()
             .is_some_and(|span| self.src().get(span.start) == Some(&b'"'));
-        quoted || st.gd.graphical_cultures.get(culture).is_some()
+        quoted || st.gd.structures.graphical_cultures.get(culture).is_some()
     }
 
     /// `set_variable` or `change_variable` on the system: the value is followed while every

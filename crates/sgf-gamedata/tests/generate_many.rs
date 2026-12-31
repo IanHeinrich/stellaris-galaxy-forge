@@ -70,7 +70,11 @@ fn black_holes_rolled_together_take_distinct_black_hole_names() {
     let names: HashSet<&str> = specs.iter().map(|spec| spec.name.as_str()).collect();
     assert_eq!(names.len(), specs.len(), "{names:?}");
     for spec in &specs {
-        assert!(gd.black_hole_names.contains(&spec.name), "{}", spec.name);
+        assert!(
+            gd.galaxy.black_hole_names.contains(&spec.name),
+            "{}",
+            spec.name
+        );
         assert!(
             session
                 .graph()
@@ -355,7 +359,8 @@ fn class_of(ask: &SystemAsk) -> &str {
 
 /// The install's star class the game names from its black hole names.
 fn black_hole(gd: &GameData) -> String {
-    gd.star_classes
+    gd.bodies
+        .star_classes
         .iter()
         .find(|class| class.class == "black_hole")
         .map(|class| class.key.clone())

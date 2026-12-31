@@ -141,7 +141,8 @@ impl GameData {
     /// The first call follows the scripts and the rest share what it read.
     pub fn paragon_views(&self) -> Vec<ParagonView> {
         let text = |key: &String| self.loc.description(key);
-        self.paragons
+        self.leaders
+            .paragons
             .get_or_init(|| self.read_paragons())
             .iter()
             .map(|paragon| ParagonView {
@@ -216,7 +217,7 @@ impl GameData {
         let made = &offered.made;
         let class = made.class.clone()?;
         let tier = made.tier.clone()?;
-        let above_first = self.leader_tiers.get(&tier)?.tier > 1;
+        let above_first = self.leaders.leader_tiers.get(&tier)?.tier > 1;
         let description = made.description.clone().filter(|_| above_first)?;
         let looks = Looks::of(made);
         let offer = match self.new_paragon(name, offered, looks.clone()) {
@@ -239,7 +240,8 @@ impl GameData {
             Err(reason) => ParagonOffer::Refused { reason },
         };
         Some(Version {
-            class: (self.leader_classes.current(&class)).map_or(class, |known| known.key.clone()),
+            class: (self.leaders.leader_classes.current(&class))
+                .map_or(class, |known| known.key.clone()),
             tier,
             portrait: made.portrait().map(str::to_owned),
             hints: ParagonHints {
@@ -308,7 +310,7 @@ impl GameData {
         let made_of = made.species.first().ok_or(ParagonRefusal::Unreadable)?;
         let class = made.class.as_ref().filter(|_| !made.unsure);
         let class = class
-            .and_then(|class| self.leader_classes.current(class))
+            .and_then(|class| self.leaders.leader_classes.current(class))
             .ok_or(ParagonRefusal::Unreadable)?;
         // One name draws the same look and age each time.
         let mut rng = rolls(name);

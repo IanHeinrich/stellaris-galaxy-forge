@@ -200,7 +200,7 @@ pub enum IdOf {
 /// What finishing type `key` leaves in its system when the sections are taken to `plan`'s
 /// stages; `None` when the install has no such type.
 pub fn lay_out(gd: &GameData, key: &str, plan: &Plan) -> Option<SystemLayout> {
-    let chain = gd.megastructures.chain(key);
+    let chain = gd.structures.megastructures.chain(key);
     let first = chain.first()?;
     let mut state = State {
         gd,

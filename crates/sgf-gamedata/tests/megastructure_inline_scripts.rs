@@ -53,7 +53,11 @@ fn a_block_of_script_passed_through_nested_calls_loses_an_escape_at_each() {
         ("common/megastructures/00_fx.txt", coded),
         ("common/inline_scripts/fx/code.txt", "$code$\n"),
     ]);
-    let coded = gd.megastructures.get("fx_coded").expect("the type");
+    let coded = gd
+        .structures
+        .megastructures
+        .get("fx_coded")
+        .expect("the type");
     assert_eq!(coded.entity.as_deref(), Some("fx coded {"));
 }
 
@@ -70,7 +74,11 @@ fn a_type_defined_through_nested_inline_scripts_reads_their_text() {
         ),
         ("common/inline_scripts/fx/loop.txt", LOOP),
     ]);
-    let given = gd.megastructures.get("fx_sphere_1_a_star").expect("a star");
+    let given = gd
+        .structures
+        .megastructures
+        .get("fx_sphere_1_a_star")
+        .expect("a star");
     assert_eq!(given.entity.as_deref(), Some("fx_phase_01_entity"));
     assert_eq!(
         given.upgrade_from,
@@ -88,9 +96,14 @@ fn a_type_defined_through_nested_inline_scripts_reads_their_text() {
         "a quoted value goes in as script"
     );
     assert!(!given.script_only, "STAR is not given");
-    let defaulted = gd.megastructures.get("fx_sphere_1_b_star").expect("b star");
+    let defaulted = gd
+        .structures
+        .megastructures
+        .get("fx_sphere_1_b_star")
+        .expect("b star");
     assert_eq!(defaulted.entity.as_deref(), Some("fx_default_entity"));
     let looped = gd
+        .structures
         .megastructures
         .get("fx_loop")
         .expect("a script that calls itself");
@@ -111,12 +124,12 @@ fn gigas_types_read_through_their_inline_scripts() {
             .as_deref()
             .is_some_and(|s| s.starts_with("Gigastructural"))
     };
-    let types: Vec<_> = gd.megastructures.iter().filter(giga).collect();
+    let types: Vec<_> = gd.structures.megastructures.iter().filter(giga).collect();
     let no_model = types.iter().filter(|def| def.entity.is_none()).count();
     println!("{} Giga types, {no_model} with no model", types.len());
     assert!(no_model < 250, "{no_model} Giga types with no model");
 
-    let mega = |key: &str| gd.megastructures.get(key).expect(key);
+    let mega = |key: &str| gd.structures.megastructures.get(key).expect(key);
     let stage = mega("dyson_sphere_1_a_star");
     assert_eq!(
         stage.entity.as_deref(),

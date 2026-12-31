@@ -55,6 +55,7 @@ impl GameData {
     /// defines no static modifier for is dropped, since the choices are what can be added.
     pub fn system_modifier_choices(&self, present: &[String]) -> Vec<ModifierChoice> {
         let scripted = self
+            .bodies
             .system_modifiers
             .get_or_init(|| scripted_system_modifiers(self));
         let mut keys = scripted.clone();
@@ -62,7 +63,7 @@ impl GameData {
         keys.into_iter()
             .filter(|key| !NEBULA_MODIFIERS.contains(&key.as_str()))
             .filter_map(|key| {
-                let def = self.static_modifiers.get(&key)?;
+                let def = self.bodies.static_modifiers.get(&key)?;
                 self.choice(&key, None, ModifierCategory::framed(def), Vec::new())
             })
             .collect()

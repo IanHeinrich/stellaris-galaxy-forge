@@ -346,7 +346,8 @@ fn site_or_read<'s>(
 }
 
 pub(super) fn defined<'g>(gd: &'g GameData, kind: &str) -> Result<&'g MegastructureDef, Refusal> {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .get(kind)
         .ok_or_else(|| Refusal::NoType(kind.to_owned()))
 }
@@ -376,9 +377,13 @@ pub(super) fn culture(session: &Session, owner: Option<u32>) -> Option<String> {
 /// `named`, the culture a script gives it, or failing that the culture the game's own scripts
 /// give one. `None` for a type whose model the game draws with no culture.
 fn unowned_culture(gd: &GameData, kind: &str, named: Option<&str>) -> Option<String> {
-    let entity = gd.megastructures.get(kind)?.entity.as_deref()?;
-    let cultures = gd.graphical_cultures.iter().map(|c| c.key.as_str());
-    let needed = gd.models.unowned_culture(cultures, entity)?;
+    let entity = gd.structures.megastructures.get(kind)?.entity.as_deref()?;
+    let cultures = gd
+        .structures
+        .graphical_cultures
+        .iter()
+        .map(|c| c.key.as_str());
+    let needed = gd.drawing.models.unowned_culture(cultures, entity)?;
     Some(named.unwrap_or(needed).to_owned())
 }
 
@@ -521,7 +526,12 @@ fn add_op(
 ) -> Op {
     let bypass = def.bypass_type.as_ref().map(|kind| NewBypass {
         kind: kind.clone(),
-        active: def.activates_gateway || gd.bypasses.get(kind).is_some_and(|b| b.always_active),
+        active: def.activates_gateway
+            || gd
+                .structures
+                .bypasses
+                .get(kind)
+                .is_some_and(|b| b.always_active),
     });
     let (body_flags, star_only) = (body_flags(def), star_only(def));
     let at = match place {
@@ -668,6 +678,7 @@ pub(crate) fn layout_structures<'g, 'i>(
     let mut ring_rows = Vec::new();
     for spawn in &init.megastructures {
         let def = gd
+            .structures
             .megastructures
             .get(&spawn.kind)
             .filter(|_| spawn.always)

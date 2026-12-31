@@ -34,7 +34,7 @@ pub struct InitPlanetView {
 impl InitPlanetView {
     fn new(p: &InitPlanet, moon: bool, gd: &GameData) -> Self {
         let class = match &p.class {
-            BodyClass::Named(key) => gd.planet_classes.get(key),
+            BodyClass::Named(key) => gd.bodies.planet_classes.get(key),
             BodyClass::Star | BodyClass::Random(_) => None,
         };
         Self {

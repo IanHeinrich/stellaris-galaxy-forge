@@ -83,8 +83,8 @@ fn without_pool() -> Session {
 #[test]
 fn a_hand_written_install_lists_its_nebula_names_once_each_in_file_order() {
     let (_dir, gd) = install_naming(&[FREE, HELD_4_5]);
-    assert_eq!(*gd.nebula_names, [FREE, HELD_4_5, "Fx_Mist"]);
-    assert_eq!(*gd.star_names, ["Fx_Star"]);
+    assert_eq!(*gd.galaxy.nebula_names, [FREE, HELD_4_5, "Fx_Mist"]);
+    assert_eq!(*gd.galaxy.star_names, ["Fx_Star"]);
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn a_spent_pool_falls_back_on_the_install_less_the_names_in_use_then_on_none() {
     }
 
     let mut spent = gd.clone();
-    spent.nebula_names = Arc::new(vec![HELD_4_5.to_owned()]);
+    spent.galaxy.nebula_names = Arc::new(vec![HELD_4_5.to_owned()]);
     assert_eq!(pick_nebula_name(&session, &spent, 3), None);
 }
 
@@ -135,7 +135,7 @@ fn a_scenario_draws_from_the_install_less_its_own_nebulae() {
         );
     }
     let mut spent = gd.clone();
-    spent.nebula_names = Arc::new(vec![HELD_SCENARIO.to_owned()]);
+    spent.galaxy.nebula_names = Arc::new(vec![HELD_SCENARIO.to_owned()]);
     assert_eq!(pick_nebula_name(&session, &spent, 3), None);
 }
 
@@ -148,20 +148,20 @@ fn the_real_install_lists_every_name_the_sample_pool_holds() {
     let pool = free_nebula_names(session.doc());
     assert_eq!(
         pool.len() + session.graph().nebulae.len(),
-        gd.nebula_names.len()
+        gd.galaxy.nebula_names.len()
     );
     for name in pool
         .iter()
         .chain(session.graph().nebulae.iter().map(|n| &n.name.key))
     {
-        assert!(gd.nebula_names.contains(name), "{name}");
+        assert!(gd.galaxy.nebula_names.contains(name), "{name}");
     }
 }
 
 #[test]
 fn a_hand_written_install_lists_its_star_names_once_each_in_file_order() {
     let (_dir, gd) = install_with_stars();
-    assert_eq!(*gd.star_names, ["Fx_Beta", "Fx_Gamma", "Fx_Alpha"]);
+    assert_eq!(*gd.galaxy.star_names, ["Fx_Beta", "Fx_Gamma", "Fx_Alpha"]);
 }
 
 /// The 4.5 sample with its pool of unused star names holding `pool` instead.
@@ -189,7 +189,7 @@ fn the_real_installs_star_names_hold_the_sample_pool() {
     let session = common::open_4_5();
     let pool = free_star_names(session.doc());
     assert!(
-        pool.iter().all(|name| gd.star_names.contains(name)),
+        pool.iter().all(|name| gd.galaxy.star_names.contains(name)),
         "the pool is the install's list less the names the galaxy took"
     );
 }
@@ -213,7 +213,7 @@ fn a_name_comes_from_the_pool_then_from_the_install_then_from_no_one() {
         .collect();
     let name = pick_system_name(&session, gd, 5).expect("a name from the install");
     assert!(
-        gd.star_names.contains(&name) && !used.contains(&name),
+        gd.galaxy.star_names.contains(&name) && !used.contains(&name),
         "{name}"
     );
     assert_eq!(pick_system_name(&session, gd, 5), Some(name.clone()));
@@ -232,7 +232,7 @@ fn a_name_comes_from_the_pool_then_from_the_install_then_from_no_one() {
     assert_eq!(session.system(601).unwrap().name.key, name);
 
     let mut spent = gd.clone();
-    spent.star_names = Arc::new(used);
+    spent.galaxy.star_names = Arc::new(used);
     assert_eq!(pick_system_name(&session, &spent, 5), None);
 }
 
@@ -253,5 +253,5 @@ fn a_pooled_name_a_system_holds_is_passed_over_and_one_listed_twice_counts_once(
     let session = with_star_pool("\t\t\"Dristmak\"\n");
     let name = pick_system_name(&session, gd, 3).expect("a name from the install");
     assert_ne!(name, "Dristmak");
-    assert!(gd.star_names.contains(&name));
+    assert!(gd.galaxy.star_names.contains(&name));
 }

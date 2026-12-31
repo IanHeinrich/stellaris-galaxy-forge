@@ -35,7 +35,10 @@ impl GameData {
     /// Whether a body of `class` has a line along its orbit: every class but a star and one
     /// the install defines with `orbit_lines = no`.
     pub fn own_orbit_line(&self, class: &str) -> bool {
-        self.planet_classes.get(class).is_none_or(|c| c.orbit_lines)
+        self.bodies
+            .planet_classes
+            .get(class)
+            .is_none_or(|c| c.orbit_lines)
     }
 
     /// What the install says of stars and asteroids, for a session: the planet classes flagged
@@ -43,7 +46,7 @@ impl GameData {
     /// system, and which stars don't show which models.
     pub fn session_star_classes(&self) -> StarClasses {
         let classes = |flagged: fn(&PlanetClassDef) -> bool| {
-            let classes = self.planet_classes.iter().filter(|c| flagged(c));
+            let classes = self.bodies.planet_classes.iter().filter(|c| flagged(c));
             Some(classes.map(|c| c.key.clone()).collect())
         };
         StarClasses {
@@ -58,6 +61,7 @@ impl GameData {
                 })
                 .collect(),
             ordinary: self
+                .bodies
                 .planet_classes
                 .iter()
                 .filter(|c| c.star && !c.draws_as_planet())

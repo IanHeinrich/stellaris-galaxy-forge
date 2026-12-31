@@ -45,10 +45,18 @@ fn vanilla_definitions_and_localisation() {
             .any(|i| i.name == "fallen_1")
     );
 
-    let hole = gd.star_classes.get("sc_black_hole").expect("sc_black_hole");
+    let hole = gd
+        .bodies
+        .star_classes
+        .get("sc_black_hole")
+        .expect("sc_black_hole");
     assert_eq!(hole.texture_icon(), "black_hole");
     assert_eq!(hole.icon_scale, 2.0);
-    let binary = gd.star_classes.get("sc_binary_1").expect("sc_binary_1");
+    let binary = gd
+        .bodies
+        .star_classes
+        .get("sc_binary_1")
+        .expect("sc_binary_1");
     assert_eq!(binary.icon.as_deref(), Some("e_binary_star"));
     assert_eq!(
         binary.planet_keys().collect::<Vec<_>>(),
@@ -64,20 +72,27 @@ fn vanilla_definitions_and_localisation() {
     assert!(!sc_g.is_empty() && !sc_g.contains('$'), "{sc_g}");
 
     assert!(
-        gd.country_types
+        gd.empires
+            .country_types
             .get("guardian_dragon")
             .unwrap()
             .is_leviathan()
     );
-    assert!(gd.country_types.get("enclave").unwrap().is_enclave);
-    assert!(gd.country_types.get("fallen_empire").unwrap().fallen_empire);
-    let country_type = |name: &str| gd.country_types.get(name).unwrap();
+    assert!(gd.empires.country_types.get("enclave").unwrap().is_enclave);
+    assert!(
+        gd.empires
+            .country_types
+            .get("fallen_empire")
+            .unwrap()
+            .fallen_empire
+    );
+    let country_type = |name: &str| gd.empires.country_types.get(name).unwrap();
     assert!(!country_type("enclave").generate_borders);
     assert!(country_type("dormant_marauders").generate_borders);
     assert!(country_type("default").generate_borders);
     assert!(country_type("amoeba").is_space_critter);
     let views = gd.country_type_views();
-    assert_eq!(views.len(), gd.country_types.len());
+    assert_eq!(views.len(), gd.empires.country_types.len());
     assert!(views.windows(2).all(|w| w[0].name < w[1].name));
     let amoeba = views.iter().find(|v| v.name == "amoeba").expect("amoeba");
     assert!(amoeba.is_space_critter && amoeba.space_creatures && !amoeba.generate_borders);
@@ -110,7 +125,7 @@ fn resource_icons_resolve_to_registered_sprites() {
     ] {
         let sprite = icon(resource).unwrap_or_else(|| panic!("no sprite for {resource}"));
         eprintln!("{resource} -> {sprite}");
-        assert!(gd.sprites.get(&sprite).is_some());
+        assert!(gd.drawing.sprites.get(&sprite).is_some());
     }
     // The texture `icons/resources/nanites.dds` exists, but no `.gfx` file names a sprite for it.
     assert_eq!(icon("nanites"), None);
@@ -126,9 +141,10 @@ fn resource_icons_resolve_to_registered_sprites() {
     assert!(icons.len() >= 12, "{icons:?}");
     assert!(icons.windows(2).all(|w| w[0].resource < w[1].resource));
     for icon in &icons {
-        assert!(gd.sprites.get(&icon.sprite).is_some(), "{icon:?}");
+        assert!(gd.drawing.sprites.get(&icon.sprite).is_some(), "{icon:?}");
     }
     let produced: std::collections::BTreeSet<&str> = gd
+        .bodies
         .deposits
         .iter()
         .flat_map(|d| d.produces.iter().map(|(r, _)| r.as_str()))

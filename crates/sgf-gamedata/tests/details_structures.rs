@@ -80,7 +80,7 @@ fn every_way_an_initializer_places_a_megastructure_gives_a_row_where_it_stands()
         .as_ref()
         .and_then(|s| s.inner_radius)
         .expect("an inner radius");
-    let band = range(inner.min, gd.system_radii.outer(inner.max));
+    let band = range(inner.min, gd.galaxy.system_radii.outer(inner.max));
 
     let rows: Vec<(&str, Option<u32>, &SpawnPlace, bool)> = details
         .megastructures
@@ -367,9 +367,10 @@ fn describe(rows: &[MegastructureSummary], starbase: Option<&StarbaseSummary>) -
 
 /// Whether the scenario body `body` can be a body of the save's `class`.
 fn can_be(gd: &GameData, body: &PlanetSummary, class: &str) -> bool {
-    let star = gd.planet_classes.get(class).is_some_and(|c| c.star);
+    let star = gd.bodies.planet_classes.get(class).is_some_and(|c| c.star);
     let drawn = |colonizable| {
-        gd.planet_classes
+        gd.bodies
+            .planet_classes
             .drawable(colonizable)
             .any(|c| c.key == class)
     };

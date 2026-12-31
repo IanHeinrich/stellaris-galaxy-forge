@@ -12,47 +12,51 @@ use sgf_gamedata::views::{MapColor, ShipSizeView, StarbaseLevelView, TerraformCa
 #[test]
 fn sprites_resolve() {
     let gd = common::cached_fixture();
+    let sprites = &gd.drawing.sprites;
     assert_eq!(
-        gd.sprites.resolve("GFX_fixture_flat", None),
+        sprites.resolve("GFX_fixture_flat", None),
         Some(("gfx/interface/icons/fixture_flat.dds".to_owned(), None))
     );
     assert_eq!(
-        gd.sprites.resolve("GFX_fixture_camel", None),
+        sprites.resolve("GFX_fixture_camel", None),
         Some(("gfx/interface/icons/fixture_camel.dds".to_owned(), None))
     );
     assert_eq!(
-        gd.sprites.resolve("GFX_fixture_camel", Some(2)),
+        sprites.resolve("GFX_fixture_camel", Some(2)),
         Some(("gfx/interface/icons/fixture_camel.dds".to_owned(), Some(2)))
     );
-    assert_eq!(gd.sprites.frame_count("GFX_fixture_sheet"), Some(6));
+    assert_eq!(sprites.frame_count("GFX_fixture_sheet"), Some(6));
     assert_eq!(
-        gd.sprites.frame_count("GFX_fixture_sheet_frame"),
+        sprites.frame_count("GFX_fixture_sheet_frame"),
         Some(6),
         "a sheet-frame sprite reports its sheet's frame count"
     );
     assert_eq!(
-        gd.sprites.resolve("GFX_fixture_sheet_frame", None),
+        sprites.resolve("GFX_fixture_sheet_frame", None),
         Some(("gfx/interface/icons/fixture_sheet.dds".to_owned(), Some(4))),
         "the sheet's file, at the sprite's own default_frame"
     );
     assert_eq!(
-        gd.sprites.resolve("GFX_fixture_sheet_frame", Some(2)),
+        sprites.resolve("GFX_fixture_sheet_frame", Some(2)),
         Some(("gfx/interface/icons/fixture_sheet.dds".to_owned(), Some(2))),
         "an explicit frame overrides default_frame"
     );
-    assert_eq!(gd.sprites.resolve("GFX_unknown", None), None);
+    assert_eq!(sprites.resolve("GFX_unknown", None), None);
 }
 
 #[test]
 fn a_mod_overrides_a_sprite_by_name() {
     let without_mods = common::cached_fixture();
     assert_eq!(
-        without_mods.sprites.resolve("GFX_fixture_flat", None),
+        without_mods
+            .drawing
+            .sprites
+            .resolve("GFX_fixture_flat", None),
         Some(("gfx/interface/icons/fixture_flat.dds".to_owned(), None))
     );
     let with_mods = common::cached_fixture_with_mods();
     assert_eq!(
-        with_mods.sprites.resolve("GFX_fixture_flat", None),
+        with_mods.drawing.sprites.resolve("GFX_fixture_flat", None),
         Some((
             "gfx/interface/icons/fixture_flat_override.dds".to_owned(),
             None
@@ -63,12 +67,13 @@ fn a_mod_overrides_a_sprite_by_name() {
 #[test]
 fn colors_read_rgb_and_hsv() {
     let gd = common::cached_fixture();
-    let navy = gd.colors.entries.get("fixture_navy").expect("fixture_navy");
+    let colors = &gd.empires.colors;
+    let navy = colors.entries.get("fixture_navy").expect("fixture_navy");
     assert_eq!(navy.flag, [10, 20, 30]);
     assert_eq!(navy.map, [40, 50, 60]);
     assert_eq!(navy.ship, [70, 80, 90]);
 
-    let teal = gd.colors.entries.get("fixture_teal").expect("fixture_teal");
+    let teal = colors.entries.get("fixture_teal").expect("fixture_teal");
     assert_eq!(teal.flag, [71, 179, 179]);
     assert_eq!(teal.map, [71, 179, 179]);
     assert_eq!(teal.ship, [71, 179, 179]);
@@ -80,7 +85,7 @@ fn the_install_gives_a_colour_a_map_rgb_of_its_own() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let orange = gd.colors.entries.get("orange").expect("orange");
+    let orange = gd.empires.colors.entries.get("orange").expect("orange");
     assert_eq!(orange.flag, [215, 100, 35]);
     assert_eq!(orange.map, [237, 118, 25]);
 }
@@ -96,7 +101,7 @@ fn a_duplicate_colour_key_reads_the_first_one() {
         ),
         ("common/.keep", ""),
     ]);
-    let duped = gd.colors.entries.get("duped").expect("duped");
+    let duped = gd.empires.colors.entries.get("duped").expect("duped");
     assert_eq!(duped.flag, [1, 2, 3]);
 }
 
@@ -128,30 +133,30 @@ fn a_mod_shipping_its_own_colors_txt_supplies_the_palette_and_is_named_as_its_so
     };
 
     let vanilla = load(&[]);
-    assert!(vanilla.colors.entries.get("blue").is_some());
-    assert_eq!(vanilla.colors.source, None);
+    assert!(vanilla.empires.colors.entries.get("blue").is_some());
+    assert_eq!(vanilla.empires.colors.source, None);
 
     let modded = load(&["palette"]);
     assert!(
-        modded.colors.entries.get("blue").is_none(),
+        modded.empires.colors.entries.get("blue").is_none(),
         "the mod's file wins whole"
     );
     assert_eq!(
-        modded.colors.entries.get("mod_teal").map(|c| c.map),
+        modded.empires.colors.entries.get("mod_teal").map(|c| c.map),
         Some([0, 100, 100])
     );
-    assert_eq!(modded.colors.source.as_deref(), Some("palette"));
+    assert_eq!(modded.empires.colors.source.as_deref(), Some("palette"));
 }
 
 #[test]
 fn deposit_produces_sums_repeated_keys_and_skips_triggers() {
     let gd = common::cached_fixture();
-    let glow = gd.deposits.get("d_glow_2").expect("d_glow_2");
+    let deposits = &gd.bodies.deposits;
+    let glow = deposits.get("d_glow_2").expect("d_glow_2");
     assert_eq!(glow.produces, vec![("glow".to_owned(), 2.0)]);
     assert!(!glow.is_for_colonizable);
 
-    let blocker = gd
-        .deposits
+    let blocker = deposits
         .get("d_fixture_blocker")
         .expect("d_fixture_blocker");
     assert!(blocker.produces.is_empty());
@@ -166,13 +171,13 @@ fn deposit_produces_sums_repeated_keys_and_skips_triggers() {
 #[test]
 fn planet_class_colonizable_vs_star() {
     let gd = common::cached_fixture();
-    let meadow = gd.planet_classes.get("pc_meadow").expect("pc_meadow");
+    let planet_classes = &gd.bodies.planet_classes;
+    let meadow = planet_classes.get("pc_meadow").expect("pc_meadow");
     assert!(meadow.colonizable);
     assert!(!meadow.star);
     assert_eq!(meadow.climate.as_deref(), Some("wet"));
 
-    let star = gd
-        .planet_classes
+    let star = planet_classes
         .get("pc_fixture_star")
         .expect("pc_fixture_star");
     assert!(star.star);
@@ -192,9 +197,10 @@ fn a_planet_list_is_no_planet_class_and_two_files_writing_lists_override_nothing
         ),
         ("localisation/english/fx_l_english.yml", "l_english:\n"),
     ]);
-    let classes: Vec<&str> = gd.planet_classes.iter().map(|c| c.key.as_str()).collect();
+    let planet_classes = &gd.bodies.planet_classes;
+    let classes: Vec<&str> = planet_classes.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(classes, ["pc_ice", "pc_rock"]);
-    assert_eq!(gd.planet_lists.len(), 2);
+    assert_eq!(gd.bodies.planet_lists.len(), 2);
     assert_eq!(common::reported(&gd), Vec::<&Diagnostic>::new());
 }
 
@@ -247,8 +253,8 @@ pc_b_star = {
 ",
         ),
     ]);
-    let lists: Vec<(&str, Vec<&str>)> = gd
-        .star_lists
+    let star_lists = &gd.bodies.star_lists;
+    let lists: Vec<(&str, Vec<&str>)> = star_lists
         .iter()
         .map(|l| (l.key.as_str(), l.stars.iter().map(String::as_str).collect()))
         .collect();
@@ -261,7 +267,8 @@ pc_b_star = {
         ],
         "both forms, each list by its own name, none under `random_list`"
     );
-    let classes: Vec<&str> = gd.star_classes.iter().map(|c| c.key.as_str()).collect();
+    let star_classes = &gd.bodies.star_classes;
+    let classes: Vec<&str> = star_classes.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(classes, ["sc_a", "sc_b"], "a list is no star class");
     let details = gd
         .initializer_details(1, "fx_listed", None)
@@ -282,14 +289,13 @@ pc_b_star = {
 #[test]
 fn starbase_level_frame_and_negative_frame() {
     let gd = common::cached_fixture();
-    let hut = gd
-        .starbase_levels
+    let starbase_levels = &gd.structures.starbase_levels;
+    let hut = starbase_levels
         .get("starbase_level_hut")
         .expect("starbase_level_hut");
     assert_eq!(hut.icon_frame, Some(2));
 
-    let roamer = gd
-        .starbase_levels
+    let roamer = starbase_levels
         .get("starbase_level_roamer")
         .expect("starbase_level_roamer");
     assert_eq!(roamer.icon_frame, None, "icon_frame = -1 means none");
@@ -305,7 +311,7 @@ fn a_starbase_level_names_the_ship_size_the_game_calls_it_by() {
         return;
     };
     let name = |level: &str| {
-        let view = StarbaseLevelView::from(gd.starbase_levels.get(level).expect(level));
+        let view = StarbaseLevelView::from(gd.structures.starbase_levels.get(level).expect(level));
         gd.loc.name(&view.ship_size.expect("a ship size"))
     };
     for level in [
@@ -326,13 +332,11 @@ fn a_starbase_level_names_the_ship_size_the_game_calls_it_by() {
 #[test]
 fn ship_size_icon_is_read_and_absent_icon_is_none() {
     let gd = common::cached_fixture();
-    let hut = gd.ship_sizes.get("starbase_hut").expect("starbase_hut");
+    let ship_sizes = &gd.structures.ship_sizes;
+    let hut = ship_sizes.get("starbase_hut").expect("starbase_hut");
     assert_eq!(hut.icon.as_deref(), Some("ship_size_military_1"));
 
-    let roamer = gd
-        .ship_sizes
-        .get("starbase_roamer")
-        .expect("starbase_roamer");
+    let roamer = ship_sizes.get("starbase_roamer").expect("starbase_roamer");
     assert_eq!(roamer.icon, None, "a ship size without an icon field");
 
     let view = ShipSizeView::from(hut);
@@ -345,7 +349,7 @@ fn only_a_hull_that_stays_in_place_is_a_starbase() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let role = |key: &str| gd.ship_sizes.get(key).expect(key).role;
+    let role = |key: &str| gd.structures.ship_sizes.get(key).expect(key).role;
     for key in [
         "starbase_outpost",
         "starbase_citadel",
@@ -367,6 +371,7 @@ fn a_mod_overrides_a_ship_size_icon() {
     let without_mods = common::cached_fixture();
     assert_eq!(
         without_mods
+            .structures
             .ship_sizes
             .get("science")
             .unwrap()
@@ -376,7 +381,13 @@ fn a_mod_overrides_a_ship_size_icon() {
     );
     let with_mods = common::cached_fixture_with_mods();
     assert_eq!(
-        with_mods.ship_sizes.get("science").unwrap().icon.as_deref(),
+        with_mods
+            .structures
+            .ship_sizes
+            .get("science")
+            .unwrap()
+            .icon
+            .as_deref(),
         Some("ship_size_science_modded")
     );
 }
@@ -384,10 +395,11 @@ fn a_mod_overrides_a_ship_size_icon() {
 #[test]
 fn bypass_icon_frame_and_always_active_are_read_and_an_absent_frame_is_none() {
     let gd = common::cached_fixture();
-    let gateway = gd.bypasses.get("fixture_gateway").expect("fixture_gateway");
+    let bypasses = &gd.structures.bypasses;
+    let gateway = bypasses.get("fixture_gateway").expect("fixture_gateway");
     assert_eq!(gateway.icon_frame, Some(25));
 
-    let rift = gd.bypasses.get("fixture_rift").expect("fixture_rift");
+    let rift = bypasses.get("fixture_rift").expect("fixture_rift");
     assert_eq!(
         rift.icon_frame, None,
         "a bypass without an icon_frame field"
@@ -412,7 +424,7 @@ fn a_flag_colour_has_the_games_name_without_the_code_under_it() {
             "\u{feff}l_english:\n FLAG_COLOR_named: \"Volatile Mote Orange\\n§g#A73900§!\"\n",
         ),
     ]);
-    let labels: Vec<(String, Option<String>)> = (gd.colors.entries.iter())
+    let labels: Vec<(String, Option<String>)> = (gd.empires.colors.entries.iter())
         .map(|c| MapColor::new(c, &gd.loc))
         .map(|view| (view.name, view.label))
         .collect();
@@ -428,17 +440,20 @@ fn a_flag_colour_has_the_games_name_without_the_code_under_it() {
 #[test]
 fn defines_survive_trailing_comments() {
     let gd = common::cached_fixture();
-    assert_eq!(gd.border.system_radius, 40.0);
-    assert_eq!(gd.border.hyperlane_thickness, 15.0);
-    assert_eq!(gd.border.influence_max_distance_factor, 1.5);
-    assert_eq!(gd.border.ownerless_system_radius, 28.0);
+    assert_eq!(gd.drawing.border.system_radius, 40.0);
+    assert_eq!(gd.drawing.border.hyperlane_thickness, 15.0);
+    assert_eq!(gd.drawing.border.influence_max_distance_factor, 1.5);
+    assert_eq!(gd.drawing.border.ownerless_system_radius, 28.0);
     assert_eq!(
-        gd.border.ownerless_hyperlane_thickness, 20.0,
+        gd.drawing.border.ownerless_hyperlane_thickness, 20.0,
         "absent, so vanilla's"
     );
-    assert_eq!(gd.border.ownerless_influence_max_distance_factor, 1.88);
-    assert_eq!(gd.border.moon_scale, 0.65);
-    assert_eq!(gd.border.name_min_width, 80.0);
+    assert_eq!(
+        gd.drawing.border.ownerless_influence_max_distance_factor,
+        1.88
+    );
+    assert_eq!(gd.drawing.border.moon_scale, 0.65);
+    assert_eq!(gd.drawing.border.name_min_width, 80.0);
 }
 
 #[test]
@@ -448,7 +463,10 @@ fn a_name_width_of_zero_or_less_keeps_the_default() {
             "common/defines/00_defines.txt",
             &format!("NGraphics = {{ MAPNAME_BORDER_MIN_SIZE = {written} }}"),
         )]);
-        assert_eq!(gd.border.name_min_width, 100.0, "written as {written}");
+        assert_eq!(
+            gd.drawing.border.name_min_width, 100.0,
+            "written as {written}"
+        );
     }
 }
 
@@ -494,18 +512,24 @@ fn vanilla_registries() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    assert!(gd.sprites.len() >= 76, "{}", gd.sprites.len());
-    assert!(gd.deposits.len() >= 580, "{}", gd.deposits.len());
-
+    let sprites = &gd.drawing.sprites;
+    assert!(sprites.len() >= 76, "{}", sprites.len());
     assert!(
-        gd.asteroid_belts.get("rocky_asteroid_belt").is_some(),
+        gd.bodies.deposits.len() >= 580,
+        "{}",
+        gd.bodies.deposits.len()
+    );
+
+    let asteroid_belts = &gd.bodies.asteroid_belts;
+    assert!(
+        asteroid_belts.get("rocky_asteroid_belt").is_some(),
         "{:?}",
-        gd.asteroid_belts.iter().map(|b| &b.key).collect::<Vec<_>>()
+        asteroid_belts.iter().map(|b| &b.key).collect::<Vec<_>>()
     );
     for init in gd.initializers.iter() {
         for belt in &init.asteroid_belts {
             assert!(
-                gd.asteroid_belts.get(&belt.kind).is_some(),
+                asteroid_belts.get(&belt.kind).is_some(),
                 "{} names undeclared belt kind {}",
                 init.name,
                 belt.kind
@@ -513,25 +537,31 @@ fn vanilla_registries() {
         }
     }
 
-    assert_eq!(gd.planet_classes.len(), 69, "{}", gd.planet_classes.len());
-    assert!(gd.planet_classes.iter().all(|c| c.key.starts_with("pc_")));
-    assert_eq!(gd.colors.entries.len(), 72, "{}", gd.colors.entries.len());
+    let planet_classes = &gd.bodies.planet_classes;
+    assert_eq!(planet_classes.len(), 69, "{}", planet_classes.len());
+    assert!(planet_classes.iter().all(|c| c.key.starts_with("pc_")));
+    assert_eq!(
+        gd.empires.colors.entries.len(),
+        72,
+        "{}",
+        gd.empires.colors.entries.len()
+    );
 
-    let blue = gd.colors.entries.get("blue").expect("blue");
+    let blue = gd.empires.colors.entries.get("blue").expect("blue");
     assert_eq!(blue.map, [46, 63, 153]);
     let view = MapColor::new(blue, &gd.loc);
     assert_eq!(view.map, "#2e3f99", "the view writes it as hex");
     assert_eq!(view.label.as_deref(), Some("UNE Blue"));
 
-    let continental = gd
-        .planet_classes
+    let continental = planet_classes
         .get("pc_continental")
         .expect("pc_continental");
     assert!(continental.colonizable);
-    let g_star = gd.planet_classes.get("pc_g_star").expect("pc_g_star");
+    let g_star = planet_classes.get("pc_g_star").expect("pc_g_star");
     assert!(g_star.star);
 
-    let candidate = |class: &str| gd.terraform_links.candidate(class, &gd.static_modifiers);
+    let terraform_links = &gd.bodies.terraform_links;
+    let candidate = |class: &str| terraform_links.candidate(class, &gd.bodies.static_modifiers);
     for class in ["pc_barren", "pc_barren_cold", "pc_gray_goo"] {
         assert_eq!(
             candidate(class),
@@ -569,24 +599,24 @@ fn vanilla_registries() {
         ]
     );
 
-    let energy_3 = gd.deposits.get("d_energy_3").expect("d_energy_3");
+    let energy_3 = gd.bodies.deposits.get("d_energy_3").expect("d_energy_3");
     assert_eq!(energy_3.produces, vec![("energy".to_owned(), 3.0)]);
     assert!(!energy_3.is_for_colonizable);
 
-    let citadel = gd
-        .starbase_levels
+    let starbase_levels = &gd.structures.starbase_levels;
+    let citadel = starbase_levels
         .get("starbase_level_citadel")
         .expect("starbase_level_citadel");
     assert_eq!(citadel.icon_frame, Some(5));
-    let swarm = gd
-        .starbase_levels
+    let swarm = starbase_levels
         .get("starbase_level_swarm")
         .expect("starbase_level_swarm");
     assert_eq!(swarm.icon_frame, None);
 
-    let corvette = gd.ship_sizes.get("corvette").expect("corvette");
+    let corvette = gd.structures.ship_sizes.get("corvette").expect("corvette");
     assert_eq!(corvette.icon.as_deref(), Some("ship_size_military_1"));
 
+    let bypasses = &gd.structures.bypasses;
     for (key, frame) in [
         ("gateway", 25),
         ("quantum_catapult", 25),
@@ -596,36 +626,36 @@ fn vanilla_registries() {
         ("lgate", 30),
         ("relay_bypass", 30),
     ] {
-        let bypass = gd.bypasses.get(key).unwrap_or_else(|| panic!("{key}"));
+        let bypass = bypasses.get(key).unwrap_or_else(|| panic!("{key}"));
         assert_eq!(bypass.icon_frame, Some(frame), "{key}");
     }
 
-    assert_eq!(gd.border.system_radius, 35.0);
-    assert_eq!(gd.border.hyperlane_thickness, 20.0);
-    assert_eq!(gd.border.influence_max_distance_factor, 1.88);
-    assert_eq!(gd.border.ownerless_system_radius, 30.0);
-    assert_eq!(gd.border.ownerless_hyperlane_thickness, 20.0);
-    assert_eq!(gd.border.ownerless_influence_max_distance_factor, 1.88);
-    assert_eq!(gd.border.moon_scale, 0.7);
-    assert_eq!(gd.border.name_min_width, 100.0);
+    assert_eq!(gd.drawing.border.system_radius, 35.0);
+    assert_eq!(gd.drawing.border.hyperlane_thickness, 20.0);
+    assert_eq!(gd.drawing.border.influence_max_distance_factor, 1.88);
+    assert_eq!(gd.drawing.border.ownerless_system_radius, 30.0);
+    assert_eq!(gd.drawing.border.ownerless_hyperlane_thickness, 20.0);
+    assert_eq!(
+        gd.drawing.border.ownerless_influence_max_distance_factor,
+        1.88
+    );
+    assert_eq!(gd.drawing.border.moon_scale, 0.7);
+    assert_eq!(gd.drawing.border.name_min_width, 100.0);
 
     assert_eq!(
-        gd.sprites.resolve("GFX_planet_type_continental", None),
+        sprites.resolve("GFX_planet_type_continental", None),
         Some((
             "gfx/interface/icons/planet_type_icons.dds".to_owned(),
             Some(4)
         ))
     );
+    assert_eq!(sprites.frame_count("GFX_planet_type_continental"), Some(46));
     assert_eq!(
-        gd.sprites.frame_count("GFX_planet_type_continental"),
-        Some(46)
-    );
-    assert_eq!(
-        gd.sprites.resolve("GFX_resource_energy", None),
+        sprites.resolve("GFX_resource_energy", None),
         Some(("gfx/interface/icons/resources/energy.dds".to_owned(), None))
     );
     eprintln!(
         "GFX_starbase_ship_size_small frame count: {:?}",
-        gd.sprites.frame_count("GFX_starbase_ship_size_small")
+        sprites.frame_count("GFX_starbase_ship_size_small")
     );
 }

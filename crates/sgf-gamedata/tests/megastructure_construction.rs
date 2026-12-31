@@ -20,7 +20,8 @@ fn the_install_says_what_a_dismantle_takes_back() {
         return;
     };
     let dismantle = |key: &str| {
-        gd.megastructures
+        gd.structures
+            .megastructures
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .dismantle
@@ -84,7 +85,11 @@ fn a_dismantle_follows_the_parameters_it_passes() {
             "mod_take_back = {\n\tremove_modifier = mod_furnace_$STAGE$_mod\n\tremove_deposit = d_mod_furnace_$STAGE$\n}\n",
         ),
     ]);
-    let furnace = gd.megastructures.get("mod_furnace").expect("mod_furnace");
+    let furnace = gd
+        .structures
+        .megastructures
+        .get("mod_furnace")
+        .expect("mod_furnace");
     assert_eq!(
         furnace.dismantle,
         MegastructureDismantle {
@@ -142,7 +147,8 @@ fn the_installs_construction_is_replayed_on_a_system() {
     };
     let site = soyun();
     let replay = |key: &str, host: Option<u32>| {
-        gd.megastructures
+        gd.structures
+            .megastructures
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .construction
@@ -212,6 +218,7 @@ fn the_installs_construction_is_replayed_on_a_system() {
         assert!(replay(key, host).is_empty(), "{key}");
     }
     let unowned = gd
+        .structures
         .megastructures
         .get("orbital_arc_furnace_4")
         .expect("orbital_arc_furnace_4")
@@ -276,6 +283,7 @@ country_event = {
         ),
     ]);
     let forge = &gd
+        .structures
         .megastructures
         .get("mod_forge")
         .expect("mod_forge")
@@ -357,6 +365,7 @@ fn a_construction_says_what_it_does_not_write_apart_from_what_it_cannot_tell() {
 ",
     )]);
     let drain = &gd
+        .structures
         .megastructures
         .get("mod_drain")
         .expect("mod_drain")
@@ -420,6 +429,7 @@ fn a_construction_follows_a_scope_that_may_not_exist() {
 ",
     )]);
     let lens = &gd
+        .structures
         .megastructures
         .get("mod_lens")
         .expect("mod_lens")
@@ -460,7 +470,11 @@ fn a_ruin_a_scripted_effect_spawns_takes_its_working_types_placement() {
             "mod_ruin_it = {\n\tif = {\n\t\tlimit = { is_megastructure_type = mod_beacon_1 }\n\t\tsolar_system = { spawn_megastructure = { type = \"mod_wreck\" coords_from = prev } }\n\t}\n}\n",
         ),
     ]);
-    let wreck = gd.megastructures.get("mod_wreck").expect("mod_wreck");
+    let wreck = gd
+        .structures
+        .megastructures
+        .get("mod_wreck")
+        .expect("mod_wreck");
     assert_eq!(
         wreck.placement,
         Placement::Body { star_only: false },
@@ -477,6 +491,7 @@ fn a_ruin_a_scripted_effect_spawns_takes_its_working_types_placement() {
         ),
     ]);
     let ruin = gd
+        .structures
         .megastructures
         .get("mod_tower_ruined")
         .expect("mod_tower_ruined");
@@ -528,7 +543,11 @@ mod_unmark = {
 ",
         ),
     ]);
-    let furnace = gd.megastructures.get("mod_furnace").expect("mod_furnace");
+    let furnace = gd
+        .structures
+        .megastructures
+        .get("mod_furnace")
+        .expect("mod_furnace");
     let site = ConstructionSite {
         system: 1,
         bodies: vec![body(11, "pc_molten", &[])],
@@ -588,7 +607,11 @@ mod_uncount = {
 ",
         ),
     ]);
-    let forge = gd.megastructures.get("mod_forge").expect("mod_forge");
+    let forge = gd
+        .structures
+        .megastructures
+        .get("mod_forge")
+        .expect("mod_forge");
     let site = ConstructionSite {
         system: 1,
         bodies: vec![body(11, "pc_molten", &[])],

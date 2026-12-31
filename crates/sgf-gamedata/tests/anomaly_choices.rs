@@ -145,7 +145,7 @@ fn real_anomaly_choices_leave_out_those_the_game_would_not_run() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let all = gd.anomaly_categories.len();
+    let all = gd.bodies.anomaly_categories.len();
     let choices = gd.anomaly_choices(&asked("pc_barren"));
     assert!(
         (200..all).contains(&choices.len()),

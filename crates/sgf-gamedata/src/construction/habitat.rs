@@ -32,7 +32,7 @@ pub fn habitat(
     on_star: bool,
     culture: Option<&str>,
 ) -> Option<NewHabitat> {
-    let def = gd.megastructures.get(key)?;
+    let def = gd.structures.megastructures.get(key)?;
     if !def.completes.removes_row {
         return None;
     }
@@ -143,6 +143,7 @@ fn orbital(gd: &GameData, section: &Section, on_star: bool) -> Option<HabitatOrb
 /// which is the body when a habitat's district spawns the orbital.
 pub(crate) fn orbital_name(gd: &GameData, body: NameTemplate) -> Option<NameTemplate> {
     let named = gd
+        .structures
         .megastructures
         .iter()
         .filter_map(|def| habitat(gd, &def.key, false, None)?.orbital)

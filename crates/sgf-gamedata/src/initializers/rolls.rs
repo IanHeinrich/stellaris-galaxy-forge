@@ -30,7 +30,8 @@ impl<'g> ClassDraw<'g> {
         let weigh = |c: &PlanetClassDef| c.spawn_odds * star.planet_odds(&c.key);
         match class {
             BodyClass::Random(colonizable) => Some(Self(
-                gd.planet_classes
+                gd.bodies
+                    .planet_classes
                     .drawable(*colonizable)
                     .filter(|c| can_be(c, moon))
                     .map(|c| (c, weigh(c)))
@@ -38,7 +39,8 @@ impl<'g> ClassDraw<'g> {
             )),
             BodyClass::Named(key) if drawn_by_orbit(gd, class) && key == RANDOM_ASTEROID => {
                 Some(Self(
-                    gd.planet_classes
+                    gd.bodies
+                        .planet_classes
                         .iter()
                         .filter(|c| c.asteroid && c.spawn_odds > 0.0)
                         .map(|c| (c, weigh(c)))
@@ -88,10 +90,10 @@ pub(crate) fn list_members<'g>(
     key: &str,
     moon: bool,
 ) -> Option<Vec<&'g PlanetClassDef>> {
-    let list = gd.planet_lists.get(key)?;
+    let list = gd.bodies.planet_lists.get(key)?;
     let listed: Vec<&PlanetClassDef> = list
         .iter()
-        .filter_map(|key| gd.planet_classes.get(key))
+        .filter_map(|key| gd.bodies.planet_classes.get(key))
         .collect();
     let moons: Vec<&PlanetClassDef> = listed
         .iter()
@@ -110,7 +112,9 @@ pub(crate) fn drawn_by_orbit(gd: &GameData, class: &BodyClass) -> bool {
     match class {
         BodyClass::Star => false,
         BodyClass::Random(_) => true,
-        BodyClass::Named(key) => key == RANDOM_ASTEROID && gd.planet_classes.get(key).is_none(),
+        BodyClass::Named(key) => {
+            key == RANDOM_ASTEROID && gd.bodies.planet_classes.get(key).is_none()
+        }
     }
 }
 

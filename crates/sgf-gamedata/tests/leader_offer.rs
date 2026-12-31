@@ -238,7 +238,7 @@ fn the_real_install_offers_every_class_two_new_traits_or_its_veteran_classes() {
             let offer = offer_of(gd, &session, leader.id, leader.level + 1);
             let defs: Vec<_> = offer
                 .iter()
-                .map(|key| gd.leader_traits.get(key).expect("a trait"))
+                .map(|key| gd.leaders.leader_traits.get(key).expect("a trait"))
                 .collect();
             let new = defs.iter().filter(|def| def.replaces.is_empty()).count();
             assert_eq!(new, 2, "{}: {offer:?}", leader.class);

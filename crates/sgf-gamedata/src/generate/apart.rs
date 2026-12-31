@@ -6,6 +6,7 @@ use sgf_core::ops::{BodyKind, BodySpec, SystemAdd};
 
 use super::GenerateError;
 use crate::GameData;
+use crate::game_data::Bodies;
 use crate::rng::Rng;
 
 /// Separates the seeds tried after a seed's own from every other draw of it.
@@ -77,7 +78,7 @@ fn least_room(gd: &GameData, add: &SystemAdd) -> f64 {
 fn star_discs(gd: &GameData, body: &BodySpec, (x, y): (f64, f64), discs: &mut Vec<Disc>) {
     let disc = disc(gd, body, (x, y));
     let at = (disc.x, disc.y);
-    if is_star(gd, body) {
+    if is_star(&gd.bodies, body) {
         discs.push(disc);
     }
     for moon in &body.moons {
@@ -85,15 +86,15 @@ fn star_discs(gd: &GameData, body: &BodySpec, (x, y): (f64, f64), discs: &mut Ve
     }
 }
 
-fn is_star(gd: &GameData, body: &BodySpec) -> bool {
-    let class = gd.planet_classes.get(&body.class);
+fn is_star(bodies: &Bodies, body: &BodySpec) -> bool {
+    let class = bodies.planet_classes.get(&body.class);
     body.kind == BodyKind::Star || class.is_some_and(|class| class.star)
 }
 
 /// The disc of `body`, which orbits what stands at (`x`, `y`).
 fn disc(gd: &GameData, body: &BodySpec, (x, y): (f64, f64)) -> Disc {
     let angle = body.angle.to_radians();
-    let class = gd.planet_classes.get(&body.class);
+    let class = gd.bodies.planet_classes.get(&body.class);
     let scale = class.and_then(|class| gd.disc_scale(class));
     Disc {
         x: x + body.orbit * angle.cos(),
@@ -107,7 +108,7 @@ fn disc(gd: &GameData, body: &BodySpec, (x, y): (f64, f64)) -> Disc {
 fn move_out(gd: &GameData, add: &mut SystemAdd) {
     let mut placed = vec![disc(gd, &add.spec.star, (0.0, 0.0))];
     for i in 0..add.spec.planets.len() {
-        if !is_star(gd, &add.spec.planets[i]) {
+        if !is_star(&gd.bodies, &add.spec.planets[i]) {
             continue;
         }
         let body = &mut add.spec.planets[i];

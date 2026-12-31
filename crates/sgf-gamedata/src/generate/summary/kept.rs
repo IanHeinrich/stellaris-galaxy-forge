@@ -54,7 +54,7 @@ pub(crate) fn kept_summary(
     for belt in &system.belts {
         push(&mut reach.belt_kinds, &belt.kind);
     }
-    let own = gd.and_then(|gd| gd.star_classes.get(star_class));
+    let own = gd.and_then(|gd| gd.bodies.star_classes.get(star_class));
     let of_class = |class: &str| own.is_some_and(|own| own.planet_keys().any(|key| key == class));
     let mut named_bodies: Vec<Feature> = Vec::new();
     let mut modifiers: Vec<Feature> = Vec::new();
@@ -66,9 +66,9 @@ pub(crate) fn kept_summary(
         if let Some(given) = &body.name {
             add_name(loc, &mut named_bodies, given);
         }
-        let unknown = |gd: &GameData| gd.planet_classes.get(&body.class).is_none();
+        let unknown = |gd: &GameData| gd.bodies.planet_classes.get(&body.class).is_none();
         if let Some(gd) = gd
-            && (unknown(gd) || notable(gd, &body.class))
+            && (unknown(gd) || notable(&gd.bodies, &body.class))
             && !asteroid(body)
             && !(body.kind == BodyKind::Star && of_class(&body.class))
         {
@@ -109,7 +109,7 @@ pub(crate) fn kept_summary(
         plant(&mut comes_with, loc, PlantingKind::Habitat, &habitat.class);
     }
     let of_ring = |row: &SpecMegastructure| match gd {
-        Some(gd) => (gd.megastructures.get(&row.kind)).is_some_and(|def| def.ring_world),
+        Some(gd) => (gd.structures.megastructures.get(&row.kind)).is_some_and(|def| def.ring_world),
         None => RingWorldTypes::default().is_ring_row(&row.kind),
     };
     if !system.sections.is_empty() || system.megastructures.iter().any(of_ring) {

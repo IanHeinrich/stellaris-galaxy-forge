@@ -44,6 +44,7 @@ pub(crate) fn first_draw<'a>(
             && pm.spawn_chance.could_be_positive(&subject)
     };
     let pool: Vec<&PlanetModifierDef> = gd
+        .bodies
         .planet_modifiers
         .iter()
         .filter(|pm| !pm.is_null && possible(pm))
@@ -59,6 +60,7 @@ pub(crate) fn first_draw<'a>(
         }
     };
     let weights: Option<Vec<f64>> = gd
+        .bodies
         .planet_modifiers
         .iter()
         .filter(|pm| pm.is_null)

@@ -182,7 +182,7 @@ fn filed_line(gd: &GameData, built: &BuiltSystem) -> Result<String, GenerateErro
         FiledReason::Chosen => "chosen".to_owned(),
     };
     // The game names every binary "Binary Stars", so a class of several stars goes by them.
-    let class = match gd.star_classes.get(&filed.class) {
+    let class = match gd.bodies.star_classes.get(&filed.class) {
         Some(class) if class.planets.len() > 1 => class
             .planet_keys()
             .map(name)

@@ -157,9 +157,9 @@ fn the_installs_portrait_sets_all_have_a_class() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let sets = gd.portrait_sets.iter();
+    let sets = gd.empires.portrait_sets.iter();
     let without = sets.filter(|set| set.species_class.is_none()).count();
-    assert_eq!((gd.portrait_sets.is_empty(), without), (false, 0));
+    assert_eq!((gd.empires.portrait_sets.is_empty(), without), (false, 0));
 }
 
 /// A species of class `class` made for Ada.

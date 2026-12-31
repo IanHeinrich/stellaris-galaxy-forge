@@ -590,7 +590,7 @@ fn the_real_install_names_every_trait_and_bakes_its_icon() {
     }
 
     let of = |key: &str| {
-        let def = gd.leader_traits.get(key);
+        let def = gd.leaders.leader_traits.get(key);
         let def = def.unwrap_or_else(|| panic!("{key} is a trait"));
         let layers: Vec<(&str, Option<[u8; 4]>)> = def
             .icon

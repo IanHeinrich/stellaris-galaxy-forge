@@ -179,7 +179,7 @@ impl<'a> Replay<'a> {
             country: s.graph().countries.iter().find(|c| c.id == country),
             government: get_government(s.doc(), country).ok().flatten(),
             homeworld,
-            class: page.and_then(|page| gd.planet_classes.get(&page.class)),
+            class: page.and_then(|page| gd.bodies.planet_classes.get(&page.class)),
             age: None,
             start: PreFtlAgeStart::default(),
             world: TombWorld::default(),
@@ -226,7 +226,7 @@ impl<'a> Replay<'a> {
         let (Some(country), Some(held)) = (self.country, self.government.clone()) else {
             return Assigned::None;
         };
-        self.gd.governments.assigned(&Ruled {
+        self.gd.empires.governments.assigned(&Ruled {
             replay: self,
             government: EmpireGovernment {
                 authority: new.authority.clone().or(held.authority),
@@ -384,8 +384,11 @@ impl Subject for Judged<'_, '_> {
             }
             (Scope::Country, Condition::Is(key, value)) => {
                 let gd = replay.gd;
-                Empire::new(replay.government.as_ref()?, &gd.species_classes)
-                    .meets(&gd.civics, key, value)
+                Empire::new(replay.government.as_ref()?, &gd.empires.species_classes).meets(
+                    &gd.empires.civics,
+                    key,
+                    value,
+                )
             }
             (Scope::Country, Condition::CountryType(kind)) => {
                 Some(&replay.country?.country_type == kind)
@@ -413,10 +416,10 @@ struct Ruled<'a, 'r> {
 impl Subject for Ruled<'_, '_> {
     fn leaf(&self, leaf: &Condition) -> Option<bool> {
         let gd = self.replay.gd;
-        let empire = Empire::new(&self.government, &gd.species_classes);
+        let empire = Empire::new(&self.government, &gd.empires.species_classes);
         match leaf {
             Condition::Is(key, flag) if key == "has_country_flag" => Some(self.replay.holds(flag)),
-            Condition::Is(key, value) => empire.meets(&gd.civics, key, value),
+            Condition::Is(key, value) => empire.meets(&gd.empires.civics, key, value),
             Condition::CountryType(kind) => empire.holds(Holding::CountryType, kind),
             Condition::Call(name, want) if name == "is_ai" => Some(self.ai == *want),
             _ => None,

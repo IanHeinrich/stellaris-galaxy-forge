@@ -588,11 +588,16 @@ fn the_installs_paragons_are_all_judged() {
             } = &version.offer
             {
                 assert!(
-                    gd.portraits.get(&paragon.portrait).is_some(),
+                    gd.empires.portraits.get(&paragon.portrait).is_some(),
                     "{}",
                     view.key
                 );
-                assert!(gd.species_classes.get(&species(paragon).class).is_some());
+                assert!(
+                    gd.empires
+                        .species_classes
+                        .get(&species(paragon).class)
+                        .is_some()
+                );
                 assert!(!paragon.traits.is_empty(), "{}", view.key);
                 if *minds_ethics {
                     mind_ethics.push(view.key.as_str());

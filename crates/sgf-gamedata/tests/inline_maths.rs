@@ -164,7 +164,7 @@ fx_unrolled = { stage = { difficulty = 1 } weight = @[ 0 * 3 ] }
 #[test]
 fn a_weight_and_a_comparison_read_inline_maths_written_with_spaces() {
     let (_dir, gd) = common::hand_written(&WEIGHTS);
-    let roll = |key: &str| &gd.deposits.get(key).expect(key).roll;
+    let roll = |key: &str| &gd.bodies.deposits.get(key).expect(key).roll;
     let scalar = &roll("d_fx_scalar").drop_weight;
     assert_eq!((scalar.base, scalar.factor), (4.0, 1.0));
     assert!(scalar.modifiers.is_empty());
@@ -194,19 +194,20 @@ fn a_weight_and_a_comparison_read_inline_maths_written_with_spaces() {
         ]))
     );
 
-    let cat = gd.anomaly_categories.get("fx_cat").expect("fx_cat");
+    let cat = gd.bodies.anomaly_categories.get("fx_cat").expect("fx_cat");
     assert_eq!(cat.level, Some(3));
     assert_eq!(cat.spawn_chance.base, 6.0);
 
-    let modifier = gd.planet_modifiers.get("pm_fx").expect("pm_fx");
+    let modifier = gd.bodies.planet_modifiers.get("pm_fx").expect("pm_fx");
     assert_eq!(modifier.spawn_chance.base, 4.0);
     assert_eq!(modifier.spawn_chance.modifiers[0].factor, Some(3.0));
 
-    let site = gd.dig_site_types.get("fx_site").expect("fx_site");
+    let site = gd.bodies.dig_site_types.get("fx_site").expect("fx_site");
     assert_eq!(site.difficulties, [Some(6)]);
     assert!(site.rolled);
     assert!(
-        !gd.dig_site_types
+        !gd.bodies
+            .dig_site_types
             .get("fx_unrolled")
             .expect("fx_unrolled")
             .rolled
@@ -236,7 +237,7 @@ fn a_star_class_and_an_offset_read_inline_maths_written_with_spaces() {
             "fx_offset = { entity_offset = { x = @[ 2 * local ] y = @[ -3 * local ] } }\n",
         ),
     ]);
-    let star = gd.star_classes.get("sc_fx").expect("sc_fx");
+    let star = gd.bodies.star_classes.get("sc_fx").expect("sc_fx");
     assert_eq!(star.spawn_odds, 8.0);
     assert_eq!(star.icon_scale, 1.5);
     assert_eq!(star.num_planets, Some(Range { min: 4.0, max: 9.0 }));
@@ -244,7 +245,11 @@ fn a_star_class_and_an_offset_read_inline_maths_written_with_spaces() {
         star.planet_odds,
         [("pc_rock".to_owned(), 6.0), ("pc_ice".to_owned(), 0.5)]
     );
-    let offset = gd.megastructures.get("fx_offset").expect("fx_offset");
+    let offset = gd
+        .structures
+        .megastructures
+        .get("fx_offset")
+        .expect("fx_offset");
     assert_eq!(offset.entity_offset, (4.0, -6.0));
 }
 
@@ -370,7 +375,11 @@ country_event = {
 ",
         ),
     ]);
-    let calc = gd.megastructures.get("mod_calc").expect("mod_calc");
+    let calc = gd
+        .structures
+        .megastructures
+        .get("mod_calc")
+        .expect("mod_calc");
     let effects: Vec<&Effect> = calc.construction.steps.iter().map(|s| &s.effect).collect();
     let modifier = |modifier: &str, days: i32| Effect::AddModifier {
         modifier: modifier.to_owned(),

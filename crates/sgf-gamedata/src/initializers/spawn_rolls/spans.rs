@@ -81,12 +81,18 @@ impl Rolls<'_> {
         if let Some(drawn) = placed.known() {
             return agreed(drawn.classes.iter().map(|(class, _)| class.asteroid));
         }
-        let asteroid = |key: &str| self.gd.planet_classes.get(key).is_some_and(|c| c.asteroid);
+        let asteroid = |key: &str| {
+            self.gd
+                .bodies
+                .planet_classes
+                .get(key)
+                .is_some_and(|c| c.asteroid)
+        };
         match body
             .block
             .class
             .named()
-            .and_then(|key| self.gd.planet_lists.get(key))
+            .and_then(|key| self.gd.bodies.planet_lists.get(key))
         {
             Some(list) => agreed(list.iter().map(|key| asteroid(key))),
             None => Some(asteroid(class)),

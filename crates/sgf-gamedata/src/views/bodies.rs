@@ -240,7 +240,8 @@ impl GameData {
     /// Every planet class, each with the terraform candidate modifier the install's
     /// terraform links give it, if any.
     pub fn planet_class_views(&self) -> Vec<PlanetClassView> {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .iter()
             .map(|pc| PlanetClassView {
                 key: pc.key.clone(),
@@ -252,8 +253,9 @@ impl GameData {
                 habitable: pc.colonizable,
                 star: pc.star,
                 terraform_candidate: self
+                    .bodies
                     .terraform_links
-                    .candidate(&pc.key, &self.static_modifiers),
+                    .candidate(&pc.key, &self.bodies.static_modifiers),
                 asteroid: marker(pc.asteroid),
                 ringworld: marker(pc.ringworld),
                 draws_as_planet: marker(pc.draws_as_planet()),
@@ -263,7 +265,7 @@ impl GameData {
                 moonless: marker(!pc.can_be_moon),
                 look_only: marker(pc.look_only),
                 hidden_model: marker(pc.hidden_model),
-                change: self.planet_classes.change(pc),
+                change: self.bodies.planet_classes.change(pc),
                 becomes: self.structure_shapes(pc),
                 models: self.class_models(&pc.key),
                 disc_scale: self.disc_scale(pc),
@@ -277,7 +279,7 @@ impl GameData {
         let entity = class.entity.as_deref()?;
         let modelled = |class: &PlanetClassDef| class.habitat || class.ringworld;
         let shared = || {
-            let mut others = self.planet_classes.iter();
+            let mut others = self.bodies.planet_classes.iter();
             others.any(|other| modelled(other) && other.entity.as_deref() == Some(entity))
         };
         let built = class.artificial && !class.hidden_model;
@@ -299,21 +301,27 @@ impl GameData {
             return None;
         }
         let asset_scale = planet_disc::asset_scale(self.models(), class.entity.as_deref()?)?;
-        Some(DISC_PER_ENTITY_SCALE * class.entity_scale? * asset_scale * self.border.body_scale)
+        Some(
+            DISC_PER_ENTITY_SCALE
+                * class.entity_scale?
+                * asset_scale
+                * self.drawing.border.body_scale,
+        )
     }
 
     /// The other built worlds a planet of `class` is offered, by key: those of its shape, as
     /// [`sgf_core::ops::StructureWorld::same_shape`] judges it, but for one the localisation gives
     /// no name, since a player can't tell what it is. Empty for any other class.
     pub fn structure_shapes(&self, class: &PlanetClassDef) -> Vec<String> {
-        let ClassChange::Structure(shape) = self.planet_classes.change(class) else {
+        let ClassChange::Structure(shape) = self.bodies.planet_classes.change(class) else {
             return Vec::new();
         };
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .iter()
             .filter(|other| other.key != class.key && self.loc.raw(&other.key).is_some())
             .filter(|other| {
-                let change = self.planet_classes.change(other);
+                let change = self.bodies.planet_classes.change(other);
                 matches!(change, ClassChange::Structure(o) if o.same_shape(&shape))
             })
             .map(|other| other.key.clone())
@@ -323,18 +331,19 @@ impl GameData {
     /// What changing a save planet's class needs to know of `class`; `None` when the install
     /// has no such class.
     pub fn planet_class_rule(&self, class: &str) -> Option<PlanetClassRule> {
-        let def = self.planet_classes.get(class)?;
+        let def = self.bodies.planet_classes.get(class)?;
         Some(PlanetClassRule {
             class: def.key.clone(),
-            change: self.planet_classes.change(def),
+            change: self.bodies.planet_classes.change(def),
             models: self.class_models(class),
         })
     }
 
     /// Every terraforming candidate modifier, in the install's rule order.
     pub fn terraform_candidate_views(&self) -> Vec<TerraformCandidateView> {
-        self.terraform_links
-            .candidates(&self.static_modifiers)
+        self.bodies
+            .terraform_links
+            .candidates(&self.bodies.static_modifiers)
             .map(|(modifier, requires)| TerraformCandidateView {
                 modifier: modifier.to_owned(),
                 requires: requires

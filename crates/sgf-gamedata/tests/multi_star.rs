@@ -36,12 +36,14 @@ fn multi_star(gd: &GameData, key: &str) -> bool {
     let init = gd.initializers.get(key).expect(key);
     let class = init.class.as_deref().unwrap_or_default();
     let several = |star: &str| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .get(star)
             .is_some_and(|c| c.planets.len() > 1)
     };
     several(class)
         || gd
+            .bodies
             .star_lists
             .get(class)
             .is_some_and(|list| list.stars.iter().any(|star| several(star)))
@@ -268,7 +270,13 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
     let mut companion_deposits: BTreeSet<String> = BTreeSet::new();
     let mut fractional = 0;
     for (layout, class) in RANDOM {
-        let keys: Vec<&str> = gd.star_classes.get(class).unwrap().planet_keys().collect();
+        let keys: Vec<&str> = gd
+            .bodies
+            .star_classes
+            .get(class)
+            .unwrap()
+            .planet_keys()
+            .collect();
         let pick = Pick::Random(Some(class.to_owned()));
         let mut drawn = 0;
         for seed in 0..300 {
@@ -289,7 +297,7 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
             for companion in stars(&spec).into_iter().skip(1) {
                 companion_deposits.extend(companion.deposits.iter().cloned());
                 for satellite in &companion.moons {
-                    let def = gd.planet_classes.get(&satellite.class).unwrap();
+                    let def = gd.bodies.planet_classes.get(&satellite.class).unwrap();
                     assert!(!def.star, "{layout} seed {seed}");
                     if layout == "trinary_init_02" {
                         let band = def.distance_from_sun.expect("a drawn class has a band");
@@ -301,7 +309,13 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
                         );
                     }
                     for moon in &satellite.moons {
-                        assert!(gd.planet_classes.get(&moon.class).unwrap().can_be_moon);
+                        assert!(
+                            gd.bodies
+                                .planet_classes
+                                .get(&moon.class)
+                                .unwrap()
+                                .can_be_moon
+                        );
                         assert!(moon.moons.is_empty());
                     }
                 }
@@ -315,7 +329,11 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
                     );
                 }
                 "binary_init_02" => {
-                    let unhabitable = gd.planet_lists.get("rl_unhabitable_planets").unwrap();
+                    let unhabitable = gd
+                        .bodies
+                        .planet_lists
+                        .get("rl_unhabitable_planets")
+                        .unwrap();
                     let companion = stars(&spec)[1];
                     assert_eq!((spec.star.orbit, companion.orbit), (0.0, 240.0));
                     assert!((2..=3).contains(&companion.moons.len()));
@@ -366,7 +384,7 @@ fn a_rolled_trinary_systems_placeholders_are_its_planets_alone() {
         let rolled = gd.system_roll(7, "", "sc_trinary_1", roll, 400.0);
         assert!(rolled.rolls_planets);
         for body in &rolled.placeholders {
-            let class = gd.planet_classes.get(&body.class).expect("a class");
+            let class = gd.bodies.planet_classes.get(&body.class).expect("a class");
             assert!(!class.star, "roll {roll}: {}", body.class);
             assert!(body.orbit <= 400.0);
         }

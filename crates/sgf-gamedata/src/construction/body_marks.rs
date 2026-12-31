@@ -19,7 +19,12 @@ pub fn body_marks<'k>(gd: &GameData, kinds: impl IntoIterator<Item = &'k str>) -
     BodyMarks(
         kinds
             .into_iter()
-            .filter_map(|kind| Some((kind.to_owned(), marks(gd, gd.megastructures.get(kind)?))))
+            .filter_map(|kind| {
+                Some((
+                    kind.to_owned(),
+                    marks(gd, gd.structures.megastructures.get(kind)?),
+                ))
+            })
             .collect(),
     )
 }
@@ -88,7 +93,7 @@ pub(crate) fn with_body_marks(gd: &GameData, session: &Session, op: Op) -> Op {
 
 /// What a row of type `def` leaves on its body, and on its system and owner.
 pub fn marks(gd: &GameData, def: &MegastructureDef) -> MegastructureMarks {
-    let chain = gd.megastructures.chain(&def.key);
+    let chain = gd.structures.megastructures.chain(&def.key);
     let mut flags = body_flags(def);
     for flag in chain.iter().flat_map(|stage| &stage.completes.body_flags) {
         if !flags.contains(flag) {
@@ -144,7 +149,8 @@ pub fn type_choices(gd: &GameData, session: &Session, megastructure: u32) -> Vec
 }
 
 fn linked_types(gd: &GameData, kind: &str) -> Vec<String> {
-    gd.megastructures
+    gd.structures
+        .megastructures
         .linked(kind)
         .into_iter()
         .filter(|def| !def.ring_world)
@@ -163,7 +169,7 @@ pub fn type_change(gd: &GameData, session: &Session, megastructure: u32, kind: &
         .save("errors.doing.change_megastructure_type")
         .ok()?;
     let standing = save.megastructure_standing(megastructure)?;
-    let Some(old) = gd.megastructures.get(&standing.kind) else {
+    let Some(old) = gd.structures.megastructures.get(&standing.kind) else {
         return Some(Op::SetMegastructureType {
             megastructure,
             kind: kind.to_owned(),
@@ -182,7 +188,7 @@ pub fn type_change(gd: &GameData, session: &Session, megastructure: u32, kind: &
         from: MegastructureLeaves::default(),
         to: MegastructureLeaves::default(),
     };
-    let Some(new) = gd.megastructures.get(kind) else {
+    let Some(new) = gd.structures.megastructures.get(kind) else {
         return Some(op);
     };
     let site = save.construction_site(standing.system).ok()?;

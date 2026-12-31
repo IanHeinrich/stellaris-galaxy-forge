@@ -20,9 +20,9 @@ fn the_installed_game_gives_every_define_that_is_read() {
         return;
     };
     assert_eq!(missing(gd), Vec::<String>::new());
-    let picks = gd.leader_picks;
+    let picks = gd.leaders.leader_picks;
     assert_eq!((picks.top_level, picks.first_traits), (10, 1));
-    assert_eq!(gd.dig_site_days, 90);
+    assert_eq!(gd.bodies.dig_site_days, 90);
 }
 
 #[test]
@@ -31,8 +31,8 @@ fn a_define_no_file_gives_or_that_is_no_number_is_named() {
         "common/defines/00_defines.txt",
         "NGameplay = { LEADER_MAX_SKILL_CAP = ten ETHOS_MAX_POINTS = 5 }\n",
     )]);
-    assert_eq!(gd.ethic_points, 5);
-    assert_eq!(gd.leader_picks.top_level, 10);
+    assert_eq!(gd.empires.ethic_points, 5);
+    assert_eq!(gd.leaders.leader_picks.top_level, 10);
     let missing = missing(&gd);
     let named = |key: &str| missing.iter().any(|missing| missing == key);
     assert!(named("NGameplay.LEADER_MAX_SKILL_CAP"), "{missing:?}");
@@ -63,7 +63,7 @@ fn a_mods_defines_replace_the_games() {
             )],
         )],
     );
-    let picks = gd.leader_picks;
+    let picks = gd.leaders.leader_picks;
     assert_eq!((picks.top_level, picks.first_traits), (15, 2));
-    assert_eq!(gd.dig_site_days, 30);
+    assert_eq!(gd.bodies.dig_site_days, 30);
 }

@@ -36,7 +36,8 @@ impl GameData {
     pub fn ambient_object_views(&self) -> Vec<AmbientObjectView> {
         let portraits = self.ambient_portraits();
         let placed = self.ambient_objects_placed();
-        self.ambient_objects
+        self.bodies
+            .ambient_objects
             .iter()
             .map(|def| AmbientObjectView {
                 key: def.key.clone(),
@@ -58,8 +59,9 @@ impl GameData {
     }
 
     fn ambient_portraits(&self) -> &HashMap<String, String> {
-        self.ambient_portraits.get_or_init(|| {
+        self.drawing.ambient_portraits.get_or_init(|| {
             let entities: Vec<&str> = self
+                .bodies
                 .ambient_objects
                 .iter()
                 .filter_map(|def| def.entity.as_deref())

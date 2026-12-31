@@ -36,7 +36,8 @@ impl StrategicResourceView {
 impl GameData {
     /// Every resource an empire can store, in definition order.
     pub fn strategic_resource_views(&self) -> Vec<StrategicResourceView> {
-        self.strategic_resources
+        self.empires
+            .strategic_resources
             .iter()
             .map(|def| StrategicResourceView::new(def, self))
             .collect()

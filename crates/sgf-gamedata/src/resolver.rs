@@ -31,7 +31,7 @@ pub fn export_resolvers(
 
 impl DetailsResolver for GameData {
     fn deposit_produces(&self, key: &str) -> Option<Vec<(String, f64)>> {
-        let deposit = self.deposits.get(key)?;
+        let deposit = self.bodies.deposits.get(key)?;
         if !deposit.orbital() {
             return None;
         }
@@ -45,7 +45,11 @@ impl DetailsResolver for GameData {
             "random_colonizable" | "random_ruler" | "random_non_machine" | "random_non_ideal"
             | "ideal_planet_class" => Some(true),
             "random_non_colonizable" | "random_asteroid" => Some(false),
-            _ => self.planet_classes.get(class).map(|pc| pc.colonizable),
+            _ => self
+                .bodies
+                .planet_classes
+                .get(class)
+                .map(|pc| pc.colonizable),
         }
     }
 }

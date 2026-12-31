@@ -67,7 +67,7 @@ fn structures() -> (tempfile::TempDir, GameData) {
 }
 
 fn becomes(gd: &GameData, class: &str) -> Vec<String> {
-    let def = gd.planet_classes.get(class).expect(class);
+    let def = gd.bodies.planet_classes.get(class).expect(class);
     gd.structure_shapes(def)
 }
 

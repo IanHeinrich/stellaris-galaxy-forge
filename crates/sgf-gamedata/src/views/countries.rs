@@ -148,7 +148,8 @@ impl From<&CountryType> for CountryTypeView {
 impl GameData {
     /// Every country type, sorted by name.
     pub fn country_type_views(&self) -> Vec<CountryTypeView> {
-        self.country_types
+        self.empires
+            .country_types
             .iter()
             .map(CountryTypeView::from)
             .collect()

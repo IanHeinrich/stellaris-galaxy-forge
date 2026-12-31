@@ -86,7 +86,7 @@ pub fn name_text(gd: Option<&GameData>, name: &BodyName) -> String {
 
 /// Whether the install makes planet class `class` an asteroid, or by its key where it can't say.
 pub fn is_asteroid(gd: Option<&GameData>, class: &str) -> bool {
-    gd.and_then(|gd| gd.planet_classes.get(class))
+    gd.and_then(|gd| gd.bodies.planet_classes.get(class))
         .map_or(class.starts_with(ASTEROID_CLASS_PREFIX), |def| def.asteroid)
 }
 
@@ -101,7 +101,7 @@ fn standing<'g>(
     let kinds: BTreeSet<&str> = rows.iter().map(|m| m.kind.as_str()).collect();
     let defs = kinds.into_iter();
     Ok(defs
-        .filter_map(|kind| gd.megastructures.get(kind))
+        .filter_map(|kind| gd.structures.megastructures.get(kind))
         .collect())
 }
 
@@ -289,7 +289,7 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
             }),
         )
         .chain(system.megastructures.iter().filter_map(|row| {
-            let def = gd.megastructures.get(&row.kind)?;
+            let def = gd.structures.megastructures.get(&row.kind)?;
             named(&row.kind, def.source.clone())
         }))
         .collect()
@@ -298,7 +298,7 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
 /// What a row of type `kind` leaves on its body and system; `None` for a type the install lacks, or
 /// that no kept system has.
 pub(crate) fn kept_marks(gd: &GameData, kind: &str) -> Option<MegastructureMarks> {
-    let def = gd.megastructures.get(kind)?;
+    let def = gd.structures.megastructures.get(kind)?;
     keeps_row(gd, def).then(|| marks(gd, def))
 }
 
@@ -324,7 +324,7 @@ fn fit_megastructures(gd: &GameData, system: &mut KeptSystem) -> Vec<String> {
 }
 
 pub(crate) fn defines_anomaly(gd: &GameData, category: &str) -> bool {
-    gd.anomaly_categories.get(category).is_some()
+    gd.bodies.anomaly_categories.get(category).is_some()
 }
 
 /// The op that adds `saved` to `session`'s save at `at`, named `name` as typed when given, with
@@ -412,7 +412,7 @@ fn extras(gd: Option<&GameData>, session: &Session, system: &KeptSystem) -> Syst
 /// turn into a brown dwarf's on the galaxy map: the one its stars are filed under. `None` when the
 /// install has its own class, or has not every star of it.
 fn refiled(gd: &GameData, system: &KeptSystem) -> Option<String> {
-    if gd.star_classes.get(&system.star_class).is_some() {
+    if gd.bodies.star_classes.get(&system.star_class).is_some() {
         return None;
     }
     let companions = system.planets.iter().filter(|b| b.kind == BodyKind::Star);

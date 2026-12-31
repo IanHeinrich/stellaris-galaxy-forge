@@ -9,7 +9,10 @@ use sgf_gamedata::views::GameDataSummary;
 /// changing one of them wins over the install, and the others keep the install's.
 #[test]
 fn system_radii_come_from_the_defines_a_mod_overrides() {
-    assert_eq!(common::cached_fixture().system_radii, SystemRadii::VANILLA);
+    assert_eq!(
+        common::cached_fixture().galaxy.system_radii,
+        SystemRadii::VANILLA
+    );
 
     let dir = tempfile::tempdir().expect("temp dir");
     let install = dir.path().join("install");
@@ -42,14 +45,17 @@ fn system_radii_come_from_the_defines_a_mod_overrides() {
     );
     let gd = common::load_tree(&install, Some(&user), true);
     assert_eq!(
-        gd.system_radii,
+        gd.galaxy.system_radii,
         SystemRadii {
             min_inner: 160.0,
             inner_offset: 45.0,
             outer_offset: 110.0,
         }
     );
-    assert_eq!(GameDataSummary::from(&gd).system_radii, gd.system_radii);
+    assert_eq!(
+        GameDataSummary::from(&gd).system_radii,
+        gd.galaxy.system_radii
+    );
 }
 
 #[test]
@@ -57,5 +63,5 @@ fn vanilla_system_radii_are_read_from_the_install() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    assert_eq!(gd.system_radii, SystemRadii::VANILLA);
+    assert_eq!(gd.galaxy.system_radii, SystemRadii::VANILLA);
 }

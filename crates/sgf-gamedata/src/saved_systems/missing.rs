@@ -45,10 +45,10 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         }
     };
     let star_class = system.star_class.as_str();
-    let known = gd.star_classes.get(star_class).is_some() || refiled(gd, system).is_some();
+    let known = gd.bodies.star_classes.get(star_class).is_some() || refiled(gd, system).is_some();
     check(known, MissingKind::StarClass, star_class);
     for belt in &system.belts {
-        let known = gd.asteroid_belts.get(&belt.kind).is_some();
+        let known = gd.bodies.asteroid_belts.get(&belt.kind).is_some();
         check(known, MissingKind::AsteroidBelt, &belt.kind);
     }
     let placed = bodies(system)
@@ -59,21 +59,21 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
     let sections = (system.sections.iter())
         .map(|section| (&section.class, &section.deposits, &section.modifiers));
     for (class, deposits, modifiers) in placed.chain(habitats).chain(sections) {
-        let known = gd.planet_classes.get(class).is_some();
+        let known = gd.bodies.planet_classes.get(class).is_some();
         check(known, MissingKind::PlanetClass, class);
         for deposit in deposits {
-            let known = gd.deposits.get(deposit).is_some();
+            let known = gd.bodies.deposits.get(deposit).is_some();
             check(known, MissingKind::Deposit, deposit);
         }
         for held in modifiers {
             // With no days it is written as its feature alone, and `modifier` is only a guess
             // from the feature's name.
             if !held.days.is_empty() {
-                let known = gd.static_modifiers.get(&held.modifier).is_some();
+                let known = gd.bodies.static_modifiers.get(&held.modifier).is_some();
                 check(known, MissingKind::Modifier, &held.modifier);
             }
             if let Some(feature) = &held.feature {
-                let known = gd.planet_modifiers.get(feature).is_some();
+                let known = gd.bodies.planet_modifiers.get(feature).is_some();
                 check(known, MissingKind::PlanetFeature, feature);
             }
         }
