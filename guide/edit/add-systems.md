@@ -209,11 +209,11 @@ of these, and the system is built again around your choice. Pick
 "One star" under Arrangement to turn it back into a single star.
 
 <Annotated :marks="[
-  { n: 1, box: [8, 119, 330, 24], label: 'Name' },
-  { n: 2, box: [8, 145, 330, 24], label: 'Star class' },
-  { n: 3, box: [8, 171, 330, 24], label: 'Reroll the bodies' },
-  { n: 4, box: [8, 242, 95, 42], label: 'Delete system' },
-  { n: 5, box: [8, 304, 330, 160], label: 'Position and height' }
+  { n: 1, box: [16, 181, 306, 24], label: 'Name' },
+  { n: 2, box: [16, 233, 306, 24], label: 'Star class' },
+  { n: 3, box: [16, 259, 306, 24], label: 'Reroll the bodies' },
+  { n: 4, box: [168, 330, 98, 21], label: 'Delete system' },
+  { n: 5, box: [10, 450, 322, 125], label: 'Position and height' }
 ]">
 
 ![The page of a system added this session, with its Name, Star class, Reroll and Delete system](../images/edit/added-system-inspector.png)

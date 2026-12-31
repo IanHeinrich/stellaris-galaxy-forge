@@ -250,6 +250,8 @@ A guardian, such as the Ether Drake, has a larger icon and its name on a
 plate. It keeps its own icon in a group. Where plates are crowded, zoom
 in to see its name.
 
+![The Ether Drake beside its star, with a larger icon and its name on a plate](../images/system/guardian.png)
+
 Hover over a fleet to see its name, its owner and its power. Click it to
 open its page in the Inspector. The page shows the fleet's owner, its
 distance and angle from the centre, its ships, its power, its order and

@@ -11,10 +11,10 @@ In a Stellaris 4.x save, select planets in the
 [planet page's](planet-pages.md) fields change all of them at once.
 
 <Annotated :marks="[
-  { n: 1, box: [8, 87, 330, 80], label: 'The selected planets' },
-  { n: 2, box: [8, 200, 330, 56], label: 'Cut or copy them all' },
-  { n: 3, box: [8, 295, 330, 155], label: 'Fields that change every selected planet' },
-  { n: 4, box: [8, 468, 330, 380], label: 'Deposits, with Add to the other and Remove from' }
+  { n: 1, box: [8, 82, 322, 88], label: 'The selected planets' },
+  { n: 2, box: [8, 180, 322, 96], label: 'Cut or copy them all' },
+  { n: 3, box: [8, 286, 322, 170], label: 'Fields that change every selected planet' },
+  { n: 4, box: [8, 465, 322, 398], label: 'Deposits, with Add to the other and Remove from' }
 ]">
 
 ![The Inspector with 3 planets selected, showing their shared Size, Class and Ring fields and the deposits they have](../images/system/edit-several-planets.png)

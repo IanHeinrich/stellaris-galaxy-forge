@@ -49,10 +49,10 @@ From the system view:
 5. Click the Add button.
 
 <Annotated :marks="[
-  { n: 1, box: [10, 108, 228, 610], label: 'The megastructures, with a filter above and the groups on the left' },
-  { n: 2, box: [244, 108, 512, 603], label: 'Its stages, ruins included, with where it goes and its owner under them' },
-  { n: 3, box: [761, 108, 268, 603], label: 'The picked stage as the game shows it' },
-  { n: 4, box: [812, 756, 216, 36], label: 'Add' }
+  { n: 1, box: [4, 70, 452, 520], label: 'The megastructures, with a filter above' },
+  { n: 2, box: [474, 69, 432, 130], label: 'The picked stage as the game shows it' },
+  { n: 3, box: [474, 205, 432, 424], label: 'Its stages, ruins included, with where it goes and its owner under them' },
+  { n: 4, box: [690, 734, 216, 29], label: 'Add' }
 ]">
 
 ![The Add megastructure dialog on the star Xraneax, with the Dyson Sphere's finished stage picked](../images/system/add-megastructure-dialog.png)
@@ -139,7 +139,7 @@ planet's moons, so on a planet with moons the dialog has a Moons choice:
 - Remove its moons, as the game does. The dialog opens with this picked.
 - Keep its moons leaves the moons where they are.
 
-![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's 2 moons](../images/system/add-equatorial-shipyard.png)
+![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's moon](../images/system/add-equatorial-shipyard.png)
 
 Undo brings back any moons it removed.
 
@@ -197,10 +197,9 @@ colonies. The dialog opens with Keep picked.
 6. Click Add Ring World.
 
 <Annotated :marks="[
-  { n: 2, box: [374, 116, 126, 116], label: 'The Ring tile' },
-  { n: 3, box: [248, 504, 504, 26], label: 'Size' },
-  { n: 4, box: [248, 530, 504, 150], label: 'A stage for each quadrant' },
-  { n: 5, box: [248, 682, 240, 26], label: 'Keep or Clear system' }
+  { n: 2, box: [622, 212, 136, 108], label: 'The Ring tile' },
+  { n: 4, box: [479, 340, 422, 140], label: 'A stage for each quadrant' },
+  { n: 5, box: [481, 486, 212, 22], label: 'Keep or Clear system' }
 ]">
 
 ![The Add megastructure dialog on Ring World, with a stage for each quadrant and Clear system picked](../images/system/add-ring-world.png)

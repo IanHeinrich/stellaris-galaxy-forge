@@ -18,12 +18,12 @@ is on [Colonies and deleting planets](colonies.md), and the empires that
 surveyed it are on [Surveys and map knowledge](../edit/surveys.md).
 
 <Annotated :marks="[
-  { n: 1, box: [8, 86, 330, 85], label: 'Name, size and class' },
-  { n: 2, box: [8, 203, 330, 47], label: 'Model and ring' },
-  { n: 3, box: [8, 255, 330, 22], label: 'The system it is in' },
-  { n: 4, box: [8, 298, 330, 70], label: 'Orbit radius and angle' },
-  { n: 5, box: [8, 388, 330, 340], label: 'Deposits and blockers' },
-  { n: 6, box: [10, 736, 110, 24], label: 'Add deposit or blocker…' }
+  { n: 1, box: [8, 110, 320, 94], label: 'Name, size and class' },
+  { n: 2, box: [8, 207, 320, 25], label: 'Its look, with Edit look for its model, ring and landscape' },
+  { n: 3, box: [8, 234, 320, 24], label: 'The system it is in' },
+  { n: 4, box: [8, 295, 320, 50], label: 'Orbit radius and angle' },
+  { n: 5, box: [8, 358, 320, 130], label: 'A line at its orbit' },
+  { n: 6, box: [8, 496, 325, 368], label: 'Deposits and blockers' }
 ]">
 
 ![The page of the planet Baloryz, with its name, size, class, look, orbit and deposits](../images/system/planet-page.png)
@@ -53,6 +53,8 @@ its class's own look. To change it:
    first.
 3. Choose a landscape, and tick Ring if you want one.
 4. Click Save changes. One undo takes all of it back.
+
+![The window for the look of Baloryz, with the models and landscapes on the left, and the planet and its landscape on the right](../images/system/planet-look.png)
 
 This only changes how the planet looks. Its class, habitability and
 districts stay the same.
