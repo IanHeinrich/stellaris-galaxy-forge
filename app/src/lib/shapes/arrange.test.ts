@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
 import { node } from "../../store/fixture";
 import type { Fill, PendingShape } from "./types";
+import { seeded } from "../random";
 import { arrangement, nearestFree } from "./arrange";
 import { NO_EXTRAS } from "./extras";
 import { PLACEMENT_RULES } from "../placement/rules";
@@ -75,6 +76,33 @@ describe("arranging", () => {
       const want = new Array<number>(n).fill(-1);
       const taken = new Set<number>();
       for (const [, j, i] of pairs) {
+        if (want[i] !== -1 || taken.has(j)) continue;
+        want[i] = j;
+        taken.add(j);
+      }
+      expect(nearestFree(from, to)).toEqual(want);
+    }
+  });
+
+  it("finds the same points in a crowd, on a line, on one spot and from far away", () => {
+    const r = seeded(6);
+    const spots: Array<() => { x: number; y: number }> = [
+      () => ({ x: r() * 5, y: r() * 900 }),
+      () => ({ x: r() * 400, y: 7 }),
+      () => ({ x: 3, y: 3 }),
+      () => ({ x: Math.round(r() * 9) * 20, y: Math.round(r() * 9) * 20 }),
+      () => (r() < 0.9 ? { x: r() * 10, y: r() * 10 } : { x: r() * 1000, y: r() * 1000 }),
+    ];
+    for (const spot of spots) {
+      const to = Array.from({ length: 150 }, spot);
+      const from = Array.from({ length: 150 }, () => ({ x: r() * 2000 - 1000, y: r() * 600 }));
+      const pairs = from.flatMap((f, i) =>
+        to.map((p, j) => ({ i, j, d: Math.round(Math.hypot(f.x - p.x, f.y - p.y) * 1024) })),
+      );
+      pairs.sort((a, b) => a.d - b.d || a.j - b.j || a.i - b.i);
+      const want = new Array<number>(from.length).fill(-1);
+      const taken = new Set<number>();
+      for (const { i, j } of pairs) {
         if (want[i] !== -1 || taken.has(j)) continue;
         want[i] = j;
         taken.add(j);

@@ -94,29 +94,48 @@ function onto(points: readonly Pt[], pending: PendingShape): Pt[] {
   return points.map((p) => ({ x: c.x + (p.x - mid.x) * scale, y: c.y + (p.y - mid.y) * scale }));
 }
 
-/** The galaxy without the selection, which the shape is laid into, and what is read of it. */
+/** The galaxy without the selection, which the shape is laid into, and what is read of the two. */
 interface Others {
   systems: ReadonlyMap<number, SystemNode>;
   ground: PlacementGround;
   /** Their lanes, which a kept lane must not run into. */
   lanes: SegmentIndex<MeshPoint>;
+  /** The lanes between the selection's systems, and those out to others. */
+  inner: readonly Pair[];
+  outer: readonly Pair[];
+  /** The same for a seating, by place in the selection, and what stays where it is. */
+  seats: Pick<SeatProblem, "inner" | "outer" | "fixedLanes" | "fixedSystems">;
 }
 
 /** The last `Others` built, kept while the galaxy and the selection are the same. */
 let othersCache: { systems: ReadonlyMap<number, SystemNode>; key: string; others: Others } | null =
   null;
 
-/** The galaxy without `selected`, built again only when the systems or the selection change. */
-function othersOf(systems: ReadonlyMap<number, SystemNode>, selected: ReadonlySet<number>): Others {
-  const key = [...selected].sort((a, b) => a - b).join(",");
+/** The galaxy without `ids`, built again only when the systems or the selection change. */
+function othersOf(systems: ReadonlyMap<number, SystemNode>, ids: readonly number[]): Others {
+  const key = ids.join(",");
   if (othersCache?.systems === systems && othersCache.key === key) return othersCache.others;
-  const kept = new Map([...systems].filter(([id]) => !selected.has(id)));
+  const indexOf = new Map(ids.map((id, i) => [id, i]));
+  const kept = new Map([...systems].filter(([id]) => !indexOf.has(id)));
   const grid = new SpatialGrid();
   grid.build(kept.values());
+  const lanes = laneIndex(kept);
+  const { inner, outer } = lanesOf(systems, new Set(ids));
   const others = {
     systems: kept,
     ground: new PlacementGround(kept, grid, SYMMETRY_OFF),
-    lanes: laneIndex(kept),
+    lanes,
+    inner,
+    outer,
+    seats: {
+      inner: inner.map(([a, b]) => [indexOf.get(a)!, indexOf.get(b)!] as const),
+      outer: outer.map(([a, b]) => {
+        const [mine, other] = indexOf.has(a) ? [a, b] : [b, a];
+        return [indexOf.get(mine)!, kept.get(other)!] as const;
+      }),
+      fixedLanes: lanes.all(),
+      fixedSystems: [...kept.values()],
+    },
   };
   othersCache = { systems, key, others };
   return others;
@@ -219,33 +238,8 @@ function pairSet(pairs: Iterable<Pair>): PairSet {
   return set;
 }
 
-/** What seating the selection weighs: every lane between its systems, and those out to others that stay. */
-function seatProblem(
-  points: readonly Pt[],
-  wants: readonly Pt[],
-  ids: readonly number[],
-  purpose: ArrangingShape["purpose"],
-  inner: readonly Pair[],
-  outer: readonly Pair[],
-  others: Others,
-): SeatProblem {
-  const indexOf = new Map(ids.map((id, i) => [id, i]));
-  const outerStays = purpose.lanes === "keep" || !purpose.alsoOuter;
-  return {
-    points,
-    wants,
-    inner: inner.map(([a, b]) => [indexOf.get(a)!, indexOf.get(b)!]),
-    outer: !outerStays
-      ? []
-      : outer.map(([a, b]) => {
-          const [mine, other] = indexOf.has(a) ? [a, b] : [b, a];
-          return [indexOf.get(mine)!, others.systems.get(other)!];
-        }),
-    innerStays: purpose.lanes === "keep",
-    fixedLanes: others.lanes.all(),
-    fixedSystems: [...others.systems.values()],
-  };
-}
+/** No lanes out to others, when those are taken out. */
+const NO_OUTER: SeatProblem["outer"] = [];
 
 /** Where `stood` put each of `ids`, in their order; undefined when it lacks one. */
 function placesOf(stood: readonly SystemMove[] | undefined, ids: readonly number[]) {
@@ -283,12 +277,10 @@ interface LaidOver {
   shapeGround: ShapeGround;
   options: { spacing: number | undefined; clear: number };
   placed: ShapePreview;
-  /** The lanes between the systems, and those out to others. */
-  inner: Pair[];
-  outer: Pair[];
-  /** Where each system would stand with the selection laid over the shape, and the nearest free point to that. */
+  /** Where each system would stand with the selection laid over the shape. */
   wants: Pt[];
-  nearest: number[];
+  /** The nearest free point to where each would stand, worked out when first asked for. */
+  nearest: () => number[];
 }
 
 /** `pending`'s selection laid over its shape, or the preview that says why it doesn't fit. */
@@ -300,8 +292,7 @@ function layOver(pending: ArrangingShape, ground: ArrangeGround): LaidOver | Sha
   const refusal = arrangeRefusal(n, ground.symmetry);
   if (refusal !== null) return refused(refusal, n);
 
-  const selected = new Set(ids);
-  const others = othersOf(systems, selected);
+  const others = othersOf(systems, ids);
   const laid: PendingShape = {
     ...pending,
     fill: fillFor(pending.fill, n),
@@ -328,18 +319,21 @@ function layOver(pending: ArrangingShape, ground: ArrangeGround): LaidOver | Sha
     };
   }
 
-  const { inner, outer } = lanesOf(systems, selected);
   const wants = onto(
     ids.map((id) => systems.get(id)!),
     pending,
   );
-  const nearest = nearestFree(wants, points);
-  return { ids, others, laid, shapeGround, options, placed, inner, outer, wants, nearest };
+  let found: number[] | undefined;
+  const nearest = () => (found ??= nearestFree(wants, points));
+  return { ids, others, laid, shapeGround, options, placed, wants, nearest };
 }
 
+/** What seating the selection weighs: every lane between its systems, and those out to others that stay. */
 function problemOf(over: LaidOver, purpose: ArrangingShape["purpose"]): SeatProblem {
-  const { placed, wants, ids, inner, outer, others } = over;
-  return seatProblem(placed.points, wants, ids, purpose, inner, outer, others);
+  const { placed, wants, others } = over;
+  const keep = purpose.lanes === "keep";
+  const outer = keep || !purpose.alsoOuter ? others.seats.outer : NO_OUTER;
+  return { ...others.seats, points: placed.points, wants, outer, innerStays: keep };
 }
 
 /**
@@ -358,7 +352,7 @@ export function seatsToSettle(
   const bare = ({ x, y }: Pt): Pt => ({ x, y });
   const outer = problem.outer.map(([i, end]) => [i, bare(end)] as const);
   const fixedSystems = problem.fixedSystems.map(bare);
-  const request = { problem: { ...problem, outer, fixedSystems }, nearest };
+  const request = { problem: { ...problem, outer, fixedSystems }, nearest: nearest() };
   return { ids, request: { ...request, stood: placesOf(stood, ids) } };
 }
 
@@ -391,17 +385,18 @@ export function arrangement(
   const { purpose } = pending;
   const over = layOver(pending, ground);
   if ("points" in over) return over;
-  const { ids, others, laid, shapeGround, options, placed, inner, outer, nearest } = over;
+  const { ids, others, laid, shapeGround, options, placed, nearest } = over;
+  const { inner, outer } = others;
   const n = ids.length;
   const { points } = placed;
   const at = (id: number): Pt => systems.get(id)!;
 
-  let pointOf = nearest;
-  if (seating.by === "links") {
-    const stood = placesOf(seating.stood, ids);
-    pointOf =
-      (stood && samePoints(stood, points)) ?? liveSeats(problemOf(over, purpose), nearest, stood);
-  }
+  const stood = seating.by === "links" ? placesOf(seating.stood, ids) : undefined;
+  const pointOf =
+    seating.by === "nearest"
+      ? nearest()
+      : ((stood && samePoints(stood, points)) ??
+        liveSeats(problemOf(over, purpose), nearest, stood));
   const moves = movesTo(ids, points, pointOf);
   const pointOfId = new Map(ids.map((id, i) => [id, pointOf[i]]));
   const shownId = (id: number) => {
