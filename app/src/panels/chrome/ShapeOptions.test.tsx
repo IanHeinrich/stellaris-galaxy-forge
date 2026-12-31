@@ -64,6 +64,11 @@ function pend(kind: ShapeKind, fill: Fill, over: Partial<PendingShape> = {}): Pe
   };
 }
 
+/** What a shape is for when it arranges `ids`, keeping them together. */
+function arranging(ids: number[], lanes: "keep" | "rebuild" | "clear"): PendingShape["purpose"] {
+  return { kind: "arrange", ids, lanes, alsoOuter: false, swap: false, together: true };
+}
+
 const OUTLINE: Fill = { kind: "outline", count: 24 };
 
 /** The generator's star classes, as a save with game data reads them. */
@@ -210,16 +215,7 @@ describe("the shape options", () => {
 
   it("start Arrange's Lanes with what becomes of the selection's lanes, and show Gaps only under Rebuild", () => {
     const arrange = (lanes: "keep" | "rebuild") =>
-      pend("circle", OUTLINE, {
-        purpose: {
-          kind: "arrange",
-          ids: [1, 2, 3],
-          lanes,
-          alsoOuter: false,
-          swap: false,
-          together: true,
-        },
-      });
+      pend("circle", OUTLINE, { purpose: arranging([1, 2, 3], lanes) });
     useToolStore.setState({ pendingShape: arrange("keep") });
     let parts = sections(options());
     expect(parts.get("Lanes")).toMatch(
@@ -683,16 +679,7 @@ describe("the shape options on a save", () => {
 
 describe("the shape options with symmetry", () => {
   it("say that the shape is copied while symmetry is on, in Place and Arrange, and say nothing with it off", () => {
-    const arrange = pend("circle", OUTLINE, {
-      purpose: {
-        kind: "arrange",
-        ids: [1, 2],
-        lanes: "keep",
-        alsoOuter: false,
-        swap: false,
-        together: true,
-      },
-    });
+    const arrange = pend("circle", OUTLINE, { purpose: arranging([1, 2], "keep") });
     for (const pending of [null, pend("circle", OUTLINE), arrange]) {
       useToolStore.setState({ pendingShape: pending });
       useToolStore.getState().setSymmetry({ kind: "off" });
