@@ -179,6 +179,14 @@
     "text": "Déplace le centre de la forme vers ces coordonnées.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Garder ensemble les systèmes reliés",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "Place près les uns des autres les systèmes reliés par des hyperlignes, pour que moins d'hyperlignes se croisent. Si l'option est désactivée, chaque système va au point libre le plus proche.",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "Retirer aussi les hyperlignes vers les autres systèmes",
     "from": "d92a6bac"

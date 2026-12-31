@@ -179,6 +179,14 @@
     "text": "図形の中心をこの座標に移動します。",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "つながった星系を近くにまとめる",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "レーンでつながった星系を互いに近くに置き、レーンの交差を減らします。オフにすると、各星系は最も近い空いた位置へ移動します。",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "ほかの星系へのレーンも削除",
     "from": "d92a6bac"

@@ -179,6 +179,14 @@
     "text": "将形状中心移到这些坐标。",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "让相连的恒星系靠在一起",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "将由航道相连的恒星系放在彼此附近，减少航道交叉。关闭后，每个恒星系会移到最近的空闲点。",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "同时移除通往其他恒星系的航道",
     "from": "d92a6bac"

@@ -179,6 +179,14 @@
     "text": "Przenosi środek kształtu na te współrzędne.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Trzymaj połączone układy razem",
+    "from": "21ca1217"
+  },
+  "shapes.option.together.hint": {
+    "text": "Umieszcza układy połączone hiperliniami blisko siebie, aby mniej hiperlinii się krzyżowało. Po wyłączeniu każdy układ trafia do najbliższego wolnego punktu.",
+    "from": "b219c200"
+  },
   "shapes.option.also_outer.label": {
     "text": "Usuń też hiperlinie na zewnątrz",
     "from": "d92a6bac"
