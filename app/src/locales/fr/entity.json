@@ -804,12 +804,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "Pour reconnaître ou révéler seulement certains systèmes, sélectionnez-les sur la carte et choisissez {empire} sous « {block} ». Vous pouvez aussi y retirer des reconnaissances.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Pour révéler seulement certains systèmes, sélectionnez-les sur la carte et choisissez {empire} sous « {block} ».",
-    "from": "aacbf316"
+    "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Impossible de lire ce que cet empire connaît de la carte : {error}",

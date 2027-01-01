@@ -204,8 +204,7 @@
     "one": "{n} body has an anomaly the empire won't find if you survey it here.",
     "other": "{n} bodies have an anomaly the empire won't find if you survey them here."
   },
-  "entity.knowledge.some_systems": "To survey or reveal only some systems, select them on the map and choose {empire} under {block}. You can take surveys off there too.",
-  "entity.knowledge.reveal_some": "To reveal only some systems, select them on the map and choose {empire} under {block}.",
+  "entity.knowledge.some_systems": "To change only some systems, select them on the map.",
   "entity.knowledge.unreadable": "What this empire knows of the map could not be read: {error}",
   "entity.overview.all": "All {count}",
   "entity.overview.more": "+{count}",

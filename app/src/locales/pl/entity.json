@@ -806,12 +806,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "Aby zbadać lub odkryć tylko niektóre układy, zaznacz je na mapie i w sekcji „{block}” wybierz imperium: {empire}. Tam też możesz cofnąć badania.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Aby odkryć tylko niektóre układy, zaznacz je na mapie i w sekcji „{block}” wybierz imperium: {empire}.",
-    "from": "aacbf316"
+    "text": "Aby zmienić tylko niektóre układy, zaznacz je na mapie.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Nie można odczytać, co to imperium wie o mapie: {error}",

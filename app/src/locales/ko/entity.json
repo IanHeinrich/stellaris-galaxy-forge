@@ -800,12 +800,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "일부 성계만 탐사 처리하거나 공개하려면 지도에서 선택한 뒤 '{block}'에서 {empire}을(를) 고르세요. 탐사 취소도 그곳에서 할 수 있습니다.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "일부 성계만 공개하려면 지도에서 선택한 뒤 '{block}'에서 {empire}을(를) 고르세요.",
-    "from": "aacbf316"
+    "text": "일부 성계만 바꾸려면 지도에서 선택하세요.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "이 제국이 지도에서 아는 내용을 읽을 수 없습니다: {error}",

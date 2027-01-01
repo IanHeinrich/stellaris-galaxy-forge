@@ -64,7 +64,7 @@ describe("an empire's map knowledge", () => {
     expect(shown(await pageWith(PART))).toContain(
       `Map knowledge Systems 20 of 593 known ${REVEAL_ALL} Bodies 45 of 6,141 surveyed ${SURVEY_ALL}`,
     );
-    expect(shown(page())).toMatch(/surveys off there too\. Script flags/);
+    expect(shown(page())).toMatch(/select them on the map\. Script flags/);
   });
 
   it("surveys and reveals the whole galaxy in one edit each", async () => {
@@ -101,16 +101,14 @@ describe("an empire's map knowledge", () => {
     expect(await pageWith({ ...PART, bodies_surveyed: 6141 })).not.toContain(SURVEY_ALL);
   });
 
-  it("says where to survey or reveal single systems, even once all are known", async () => {
-    const line = (key: "some_systems" | "reveal_some") =>
-      escaped(
-        t(`entity.knowledge.${key}`, { empire: "Test Empire", block: t("system.surveys.title") }),
-      );
+  it("says how to change only some systems, even once all are known", async () => {
+    const line = t("entity.knowledge.some_systems");
     const all = { ...PART, systems_visited: 593, bodies_surveyed: 6141 };
-    expect(await pageWith(all)).toContain(line("some_systems"));
-    useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, surveys: false } });
-    expect(page()).toContain(line("reveal_some"));
-    expect(page()).not.toContain(line("some_systems"));
+    expect(await pageWith(all)).toContain(line);
+    useFileSessionStore.setState({
+      capabilities: { ...SAVE_CAPABILITIES, surveys: false, reveal_systems: false },
+    });
+    expect(page()).not.toContain(line);
   });
 
   it("says how many anomalies a survey of the rest leaves unfound, and nothing at none", async () => {

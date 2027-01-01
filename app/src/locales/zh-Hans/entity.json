@@ -800,12 +800,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "如果只想调查或揭示部分恒星系，请在地图上选中它们，然后在“{block}”中选择{empire}。也可以在那里撤回调查。",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "如果只想揭示部分恒星系，请在地图上选中它们，然后在“{block}”中选择{empire}。",
-    "from": "aacbf316"
+    "text": "如果只想更改部分恒星系，请在地图上选中它们。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "无法读取此帝国的已知地图：{error}",
