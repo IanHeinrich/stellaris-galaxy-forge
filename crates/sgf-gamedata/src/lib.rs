@@ -435,6 +435,7 @@ impl GameData {
         let system_radii = registries::defines::system_radii(&defines);
         let setting_ranges = registries::defines::setting_ranges(&defines);
         let ethic_points = registries::defines::ethic_points(&defines);
+        let technology_deal = registries::defines::technology_deal(&defines);
         let leader_picks = LeaderPicks::load(&defines);
         let leader_ages = registries::defines::leader_ages(&defines);
         let dig_site_days = registries::defines::dig_site_days(&defines);
@@ -590,8 +591,10 @@ impl GameData {
                 pre_ftl_ages: Arc::new(pre_ftl_ages),
                 technologies: Arc::new(technologies),
                 technology_tiers: Arc::new(technology_tiers),
+                technology_deal,
                 technology_categories: Arc::new(technology_categories),
                 technology_unlocks: Arc::default(),
+                technology_givers: Arc::default(),
             },
             leaders: Leaders {
                 leader_classes: Arc::new(leader_classes),

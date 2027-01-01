@@ -799,6 +799,14 @@
     },
     "from": "53b82087"
   },
+  "entity.knowledge.some_systems": {
+    "text": "一部の星系だけを調査済みにしたり開示したりするには、地図でそれらを選択し、「{block}」で{empire}を選びます。調査の取り消しもそこでできます。",
+    "from": "43f9b23c"
+  },
+  "entity.knowledge.reveal_some": {
+    "text": "一部の星系だけを開示するには、地図でそれらを選択し、「{block}」で{empire}を選びます。",
+    "from": "aacbf316"
+  },
   "entity.knowledge.unreadable": {
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
     "from": "b362ae29"
