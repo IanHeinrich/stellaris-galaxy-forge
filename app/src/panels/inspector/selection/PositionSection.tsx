@@ -8,7 +8,7 @@ import { useT } from "../../../store/app/languageStore";
 import { rotateSelection } from "../../../store/editor/positionEdits";
 import { ArrangeButton, SwapSystemsButton } from "../../BulkActions";
 import { useArrange } from "../../useSelectionActions";
-import { BulkHeight } from "../../BulkHeight";
+import { BulkHeight } from "./BulkHeight";
 import { EditBlock, EditNote, EditRow, TextField, ToggleField } from "../../EditField";
 import { Section } from "../parts";
 
