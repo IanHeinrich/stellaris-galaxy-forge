@@ -79,12 +79,12 @@ The app can't read every condition that changes a chance. Where one could
 change it a lot, you see a range or "Can't tell". It also goes by the empire as
 it is now, so what the empire gains before then isn't counted.
 
-## Find out where a special unlock comes from
+## See what gives a special unlock
 
 Click a technology whose status is Special unlock. The panel names what can
 give it, such as the Colossus Project ascension perk for Colossi. Events go by
-the title you see in the game. What gives the whole technology comes first,
-then what makes it a research option, then what only adds progress. Rest the
+the title you see in the game. What gives the whole technology is listed
+first, then what makes it a research option, then what only adds progress. Rest the
 pointer on a name to read what the game says about it.
 
 The list comes from the files of your game and your mods. It doesn't say what
