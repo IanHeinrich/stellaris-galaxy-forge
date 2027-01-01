@@ -1420,6 +1420,10 @@
     "text": "Die Relikte dieses Reichs konnten nicht gelesen werden: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Relikt hinzufügen: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Relikt hinzufügen",
     "from": "5097f04b"
@@ -1448,12 +1452,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "Hierher verschieben",
-    "from": "48a30c58"
+    "text": "Verschieben zu {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "Hierher verschieben von",
-    "from": "f54570e6"
+    "text": "Verschieben zu {empire} von",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Dieses Reich hat es bereits",

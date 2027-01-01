@@ -1413,6 +1413,10 @@
     "text": "无法读取此帝国的遗珍：{error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "添加遗珍：{empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "添加遗珍",
     "from": "5097f04b"
@@ -1440,12 +1444,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "移至此处",
-    "from": "48a30c58"
+    "text": "移至{empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "移至此处，来自",
-    "from": "f54570e6"
+    "text": "移至{empire}，来自",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "此帝国已有该遗珍",

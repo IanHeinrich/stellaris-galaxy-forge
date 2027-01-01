@@ -14,14 +14,21 @@
   min-height: 0;
   padding: 12px 14px;
   overflow-y: auto;
+  scroll-padding-top: 54px;
 }
 
+/* Stays in view over the wall, covering the padding above it too. */
 .wall-heading {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px -14px 0;
+  padding: 12px 14px 8px;
+  background: var(--bg-panel);
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 26px;
-  margin-bottom: 8px;
 }
 
 /* What the wall shows, in the style of a list's own headings. */

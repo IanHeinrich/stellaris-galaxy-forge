@@ -73,7 +73,15 @@ function HeldActions({ country, relic }: { country: number; relic: RelicTile }) 
 }
 
 /** What can be done with one of every relic: add a new one, or move one here from an empire that has it. */
-function AddActions({ country, relic }: { country: number; relic: RelicTile }) {
+function AddActions({
+  country,
+  empire,
+  relic,
+}: {
+  country: number;
+  empire: string;
+  relic: RelicTile;
+}) {
   const t = useT();
   const { key, held, holders } = relic;
   if (held) return <p className="muted">{t("entity.relic_picker.has_it")}</p>;
@@ -86,13 +94,13 @@ function AddActions({ country, relic }: { country: number; relic: RelicTile }) {
         </button>
         {holders.length === 1 && (
           <button type="button" className="wall-gold" onClick={() => move(holders[0].country)}>
-            {t("entity.relic_picker.move_it")}
+            {t("entity.relic_picker.move_it", { empire })}
           </button>
         )}
       </div>
       {holders.length > 1 && (
         <PickEmpire
-          label={t("entity.relic_picker.move_from")}
+          label={t("entity.relic_picker.move_from", { empire })}
           only={(id) => holders.some((holder) => holder.country === id)}
           onPick={move}
         />
@@ -152,7 +160,7 @@ export function RelicDetail({
       )}
       <h3>{t("technologies.edit.title")}</h3>
       {adding ? (
-        <AddActions country={country} relic={relic} />
+        <AddActions country={country} empire={empire} relic={relic} />
       ) : (
         <HeldActions country={country} relic={relic} />
       )}

@@ -370,6 +370,7 @@
   "entity.relics.pick_empire": "Pick an empire",
   "entity.relics.event_bound": "Part of what it does depends on the event that gives it in the game, so it may not all work.",
   "entity.relics.unreadable": "This empire's relics could not be read: {error}",
+  "entity.relic_picker.window": "Add a relic to {empire}",
   "entity.relic_picker.name": "Add a relic",
   "entity.relic_picker.search_name": "Search relics",
   "entity.relic_picker.placeholder": "Search name or empire",
@@ -379,8 +380,8 @@
     "other": "Held by {n} empires"
   },
   "entity.relic_picker.add_new": "Add a new one",
-  "entity.relic_picker.move_it": "Move it here",
-  "entity.relic_picker.move_from": "Move it here from",
+  "entity.relic_picker.move_it": "Move to {empire}",
+  "entity.relic_picker.move_from": "Move to {empire} from",
   "entity.relic_picker.has_it": "This empire already has it",
   "entity.relic_picker.reading": "Reading the relics…",
   "entity.relic_picker.none_match": "No relic matches",
