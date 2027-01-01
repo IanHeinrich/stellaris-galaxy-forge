@@ -41,6 +41,7 @@ export function standing(over: Partial<TechnologyStanding> = {}): TechnologyStan
     unread: [],
     needs: [],
     dependents: [],
+    chance: null,
     ...over,
   };
 }

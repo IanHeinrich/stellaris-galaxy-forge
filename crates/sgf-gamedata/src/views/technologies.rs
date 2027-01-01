@@ -11,11 +11,13 @@ use sgf_core::views::technologies::EmpireTechnologies;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::empires::technology_chances::Circumstances;
 use crate::empires::technology_offers::{Barred, Researcher, Web, finished, researched};
 use crate::generate::layouts::SaveFacts;
 use crate::loc::localisation::Localisation;
 use crate::registries::technologies::{Repeats, TechnologyDef, TechnologySwap};
 use crate::registries::technology_unlocks;
+use crate::views::technology_chances::ChanceView;
 use crate::views::technology_gifts::{EffectView, UnlockView};
 
 const ICONS: &str = "gfx/interface/icons/technologies";
@@ -94,6 +96,8 @@ pub struct TechnologyStanding {
     pub needs: Vec<u32>,
     /// The places of those the empire has that would be left without what they need if it went.
     pub dependents: Vec<u32>,
+    /// How likely it is among the next options the game deals; `None` where that isn't a question.
+    pub chance: Option<ChanceView>,
 }
 
 /// The technology some empires see in place of another, such as those with biological ships.
@@ -278,6 +282,7 @@ impl GameData {
             &save,
             graph.global_flags.iter().map(|flag| flag.name.as_str()),
             !graph.player_countries.contains(&id),
+            Circumstances::read(session, id),
         );
         let (standings, tiers) = self.standings(&researcher, &held);
         Ok(Some(ResearchView {
@@ -320,65 +325,69 @@ impl GameData {
             });
         }
         let places = |at: Vec<usize>| at.into_iter().map(|place| place as u32).collect::<Vec<_>>();
-        let standings = (defs.iter().zip(needs).zip(shown).enumerate())
-            .map(|(at, ((def, needs), shown_as))| {
-                let has = holds(&def.key);
-                let potential = potentials[at];
-                let mut unread = Default::default();
-                if potential.is_none() {
-                    def.potential.unknown_keys(empire, &mut unread);
-                }
-                let tier = &tiers[&(areas[at], def.tier)];
-                let met = (def.requires.iter()).all(|group| group.iter().any(|key| holds(key)));
-                let listed = |area: &sgf_core::views::technologies::AreaResearch| {
-                    area.options.contains(&def.key)
-                };
-                let status = if (research.areas.iter()).any(|area| {
-                    area.current
-                        .as_ref()
-                        .is_some_and(|c| c.technology == def.key)
-                }) {
-                    TechnologyStatus::Researching
-                } else if finished(def, empire.level(&def.key)) {
-                    TechnologyStatus::Researched
-                } else if research.kept_on_offer.contains(&def.key) {
-                    TechnologyStatus::KeptOnOffer
-                } else if research.areas.iter().any(listed) {
-                    TechnologyStatus::OnOffer
-                } else if def.weight.is_none() && def.from_debris {
-                    TechnologyStatus::FromEventsOrDebris
-                } else if def.weight.is_none() {
-                    TechnologyStatus::FromEvents
-                } else if !web.complete(def, &holds) {
-                    TechnologyStatus::NeedsMod
-                } else if potential == Some(false) {
-                    TechnologyStatus::CantBeOffered
-                } else if !met {
-                    TechnologyStatus::NeedsOthers
-                } else if tier.has < tier.needs {
-                    TechnologyStatus::TierLocked
-                } else if potential.is_none() {
-                    TechnologyStatus::MayBeOffered
-                } else if (def.weight.as_ref()).is_some_and(|weight| weight.range(empire).1 <= 0.0)
-                {
-                    TechnologyStatus::NoChance
-                } else {
-                    TechnologyStatus::CanBeOffered
-                };
-                TechnologyStanding {
-                    shown_as,
-                    starting: starting[at],
-                    status,
-                    barred: self.bars(empire.barred(&def.potential)),
-                    unread: unread.into_iter().collect(),
-                    needs: places(needs),
-                    dependents: match has {
-                        true => places(web.dependents(at, &holds, &|at| starting[at])),
-                        false => Vec::new(),
-                    },
-                }
-            })
-            .collect();
+        let mut standings: Vec<TechnologyStanding> =
+            (defs.iter().zip(needs).zip(shown).enumerate())
+                .map(|(at, ((def, needs), shown_as))| {
+                    let has = holds(&def.key);
+                    let potential = potentials[at];
+                    let mut unread = Default::default();
+                    if potential.is_none() {
+                        def.potential.unknown_keys(empire, &mut unread);
+                    }
+                    let tier = &tiers[&(areas[at], def.tier)];
+                    let met = (def.requires.iter()).all(|group| group.iter().any(|key| holds(key)));
+                    let listed = |area: &sgf_core::views::technologies::AreaResearch| {
+                        area.options.contains(&def.key)
+                    };
+                    let status = if (research.areas.iter()).any(|area| {
+                        area.current
+                            .as_ref()
+                            .is_some_and(|c| c.technology == def.key)
+                    }) {
+                        TechnologyStatus::Researching
+                    } else if finished(def, empire.level(&def.key)) {
+                        TechnologyStatus::Researched
+                    } else if research.kept_on_offer.contains(&def.key) {
+                        TechnologyStatus::KeptOnOffer
+                    } else if research.areas.iter().any(listed) {
+                        TechnologyStatus::OnOffer
+                    } else if def.weight.is_none() && def.from_debris {
+                        TechnologyStatus::FromEventsOrDebris
+                    } else if def.weight.is_none() {
+                        TechnologyStatus::FromEvents
+                    } else if !web.complete(def, &holds) {
+                        TechnologyStatus::NeedsMod
+                    } else if potential == Some(false) {
+                        TechnologyStatus::CantBeOffered
+                    } else if !met {
+                        TechnologyStatus::NeedsOthers
+                    } else if tier.has < tier.needs {
+                        TechnologyStatus::TierLocked
+                    } else if potential.is_none() {
+                        TechnologyStatus::MayBeOffered
+                    } else if (def.weight.as_ref())
+                        .is_some_and(|weight| weight.range(empire).1 <= 0.0)
+                    {
+                        TechnologyStatus::NoChance
+                    } else {
+                        TechnologyStatus::CanBeOffered
+                    };
+                    TechnologyStanding {
+                        shown_as,
+                        starting: starting[at],
+                        status,
+                        barred: self.bars(empire.barred(&def.potential)),
+                        unread: unread.into_iter().collect(),
+                        needs: places(needs),
+                        dependents: match has {
+                            true => places(web.dependents(at, &holds, &|at| starting[at])),
+                            false => Vec::new(),
+                        },
+                        chance: None,
+                    }
+                })
+                .collect();
+        self.estimate_chances(empire, research, &areas, &mut standings);
         let mut tiers: Vec<TierView> = tiers.into_values().collect();
         tiers.sort_by_key(|tier| (tier.area.key(), tier.tier));
         (standings, tiers)

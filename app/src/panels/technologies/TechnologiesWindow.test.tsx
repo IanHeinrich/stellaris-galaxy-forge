@@ -92,6 +92,17 @@ describe("the technologies window", () => {
     expect(text).not.toContain("Why it isn't an option");
   });
 
+  it("gives the chance of a possible next option as an estimate, with what sways it", () => {
+    const chance = {
+      estimate: { kind: "about" as const, percent: 20 },
+      reasons: [{ more: true, with: true, name: "Materialist" }],
+    };
+    const standings = CATALOGUE.map(() => standing({ chance }));
+    const text = opened("tech_battleships", research({ standings }));
+    expect(text).toMatch(/Estimated chance\s*About 20%\s*More likely with Materialist/);
+    expect(opened("tech_gift")).not.toContain("Estimated chance");
+  });
+
   it("says what rules an empire out, and keeps it as no option that it does", () => {
     const standings = CATALOGUE.map(() =>
       standing({ status: "cant_be_offered", barred: [{ kind: "nomads_only" }] }),

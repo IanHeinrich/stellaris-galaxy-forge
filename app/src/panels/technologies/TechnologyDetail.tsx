@@ -15,6 +15,7 @@ import { thousands } from "../../lib/text";
 import { useT } from "../../store/app/languageStore";
 import { GameText } from "../GameText";
 import { CategoryIcon } from "./CategoryIcon";
+import { Chance } from "./Chance";
 import { Gives } from "./Gives";
 import { TechnologyEdits } from "./TechnologyEdits";
 import { TechnologyIcon } from "./Row";
@@ -215,6 +216,7 @@ export function TechnologyDetail({
             {statusText(row)}
           </b>
         </Fact>
+        {row.standing?.chance && <Chance chance={row.standing.chance} />}
         <Fact label={t("technologies.detail.tier")}>
           {[
             String(def.tier),

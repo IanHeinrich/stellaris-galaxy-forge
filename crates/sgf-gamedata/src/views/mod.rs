@@ -14,6 +14,7 @@ mod roll;
 mod species_traits;
 mod summary;
 mod technologies;
+mod technology_chances;
 mod technology_gifts;
 mod trait_effects;
 
@@ -40,6 +41,7 @@ pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary
 pub use technologies::{
     ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView, TierView,
 };
+pub use technology_chances::{ChanceReason, ChanceView, TechnologyChance};
 pub use technology_gifts::{EffectView, UnlockView};
 pub use trait_effects::{TraitAudience, TraitEffectsView, TraitEmpireEffects};
 

@@ -7,8 +7,9 @@ use sgf_core::views::government::EmpireGovernment;
 use sgf_core::views::technologies::{EmpirePast, EmpireTechnologies};
 
 use crate::GameData;
-use crate::condition::{Condition, Subject};
+use crate::condition::{COUNCIL_TRAIT, Condition, Subject};
 use crate::empires::requirements::{Empire, Holding};
+use crate::empires::technology_chances::Circumstances;
 use crate::generate::layouts::SaveFacts;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::registries::technologies::{Repeats, Technologies, TechnologyDef, TechnologySwap};
@@ -25,6 +26,7 @@ pub struct Researcher<'a> {
     galaxy_flags: HashSet<&'a str>,
     ai: bool,
     held: HashMap<&'a str, u32>,
+    now: Circumstances,
 }
 
 /// Why a technology's `potential` leaves an empire out.
@@ -57,6 +59,7 @@ impl<'a> Researcher<'a> {
         save: &'a SaveFacts,
         galaxy_flags: impl Iterator<Item = &'a str>,
         ai: bool,
+        now: Circumstances,
     ) -> Self {
         Self {
             gd,
@@ -65,6 +68,7 @@ impl<'a> Researcher<'a> {
             save,
             galaxy_flags: galaxy_flags.collect(),
             ai,
+            now,
             held: (technologies.technologies.iter())
                 .map(|held| (held.technology.as_str(), held.level))
                 .collect(),
@@ -220,8 +224,10 @@ impl Subject for Researcher<'_> {
                 "has_tradition" | "has_active_tradition" => lists(&self.past.traditions, value),
                 "has_ascension_perk" => lists(&self.past.ascension_perks, value),
                 "uses_ship_category" => self.ships(value),
+                COUNCIL_TRAIT => Some(self.now.council_traits.as_ref()?.contains(value)),
                 _ => self.empire()?.meets(&self.gd.empires.civics, key, value),
             },
+            Condition::Count(key, cmp, than) => Some(cmp.holds(self.now.count(key)?, *than)),
             Condition::Call(name, want) => match name.as_str() {
                 "is_nomadic" => Some(self.government?.nomadic == *want),
                 "is_ai" => Some(self.ai == *want),
@@ -233,6 +239,20 @@ impl Subject for Researcher<'_> {
 
     fn triggers(&self) -> Option<&ScriptedTriggers> {
         Some(&self.gd.scripted_triggers)
+    }
+
+    /// Those of the game's scripts that read the species the empire was founded by.
+    fn known_trigger(&self, name: &str) -> Option<bool> {
+        match name {
+            "is_lithoid_empire" => self.empire()?.holds(Holding::SpeciesArchetype, "LITHOID"),
+            "is_infernal_empire" => self.empire()?.holds(Holding::Traits, "trait_infernal"),
+            "is_individual_machine" => {
+                let empire = self.empire()?;
+                let gestalt = empire.holds(Holding::Ethics, "ethic_gestalt_consciousness")?;
+                Some(!gestalt && empire.holds(Holding::SpeciesArchetype, "MACHINE")?)
+            }
+            _ => None,
+        }
     }
 }
 

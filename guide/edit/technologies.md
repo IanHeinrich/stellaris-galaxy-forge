@@ -63,6 +63,21 @@ Click a technology. Under "Why it isn't an option", a ✓ marks what the empire
 has, a ✗ what it lacks, and a ? a condition the app can't read. Click a name
 there to go to that technology.
 
+## See how likely one is to come up
+
+Click a technology that is a possible next option. "Estimated chance" says how
+likely it is to be a research option the next time the empire gets new ones in
+that area. Rest the pointer on it to read what it goes by. Below it may be what
+makes the technology more or less likely, such as an ethic.
+
+This is the app's own estimate. It matched the unmodded game best at low
+chances, which is why those are a percentage and the rest are a word such as
+"Likely". With technologies from mods in the area, it is always a word.
+
+The app can't read every condition that changes a chance. Where one could
+change it a lot, you see a range or "Can't tell". It also goes by the empire as
+it is now, so what the empire gains before then isn't counted.
+
 ## See what a technology gives
 
 Click a technology. "Gives you" lists what it unlocks and how much each bonus

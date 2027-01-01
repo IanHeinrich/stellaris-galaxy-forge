@@ -21,6 +21,15 @@ const IF: &str = "if";
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
 
+/// How many years the galaxy has played, and how many planets an empire owns.
+pub(crate) const YEARS_PASSED: &str = "years_passed";
+pub(crate) const OWNED_PLANETS: &str = "num_owned_planets";
+/// The keys read as a [`Condition::Count`].
+const COUNTED: [&str; 2] = [YEARS_PASSED, OWNED_PLANETS];
+/// The scripted trigger that asks whether a councillor has the trait its `TRAIT` names, read as a
+/// [`Condition::Is`].
+pub(crate) const COUNCIL_TRAIT: &str = "has_trait_in_council";
+
 /// The scopes of a leader that lead to its empire, but for their case.
 const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
 /// The scope of a leader that leads to its species.
@@ -88,6 +97,8 @@ pub enum Condition {
     },
     /// `has_trait = …` and the other checks of [`NAMED`], by key and value.
     Is(String, String),
+    /// How many of something an empire has, by one of the keys of [`COUNTED`].
+    Count(String, Comparison, f64),
     /// A block under any other key, read in an effect walk, or under one of [`EMPIRE_SCOPES`],
     /// [`SPECIES_SCOPE`] or [`PLANET_SCOPE`] anywhere: the scope the key leads to, and what
     /// must hold there.
@@ -401,6 +412,7 @@ impl Condition {
             Self::Call(name, _)
             | Self::Unknown(name)
             | Self::Is(name, _)
+            | Self::Count(name, ..)
             | Self::Scoped(name, _) => name,
             Self::StarFlag(_) => "has_star_flag",
             Self::GlobalFlag(_) => "has_global_flag",

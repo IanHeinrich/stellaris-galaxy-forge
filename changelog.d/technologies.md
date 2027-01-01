@@ -6,6 +6,8 @@
 - See how every technology stands for an empire: researched, a research
   option, still locked, or only from an ascension perk, an event or the like.
   When one can't be a research option, the window says why.
+- See a rough estimate of how likely a technology is to be one of an empire's
+  next research options.
 - See each research area as a tree you can drag and zoom, with the way to a
   technology marked.
 - Search technologies by name, by what they unlock or improve, or in everyday
