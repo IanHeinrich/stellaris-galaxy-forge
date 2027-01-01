@@ -473,8 +473,9 @@ is the same as when you [give one away](#give-a-system-to-another-empire).
 ## Survey or reveal the galaxy for an empire
 
 Look at the Map knowledge card to see how many systems the empire knows and
-how many bodies it has surveyed. See
-[Surveys and map knowledge](surveys.md).
+how many bodies it has surveyed, or to reveal or survey the whole galaxy for
+it. For only some systems, select them on the map and choose the empire under
+Survey and reveal. See [Surveys and map knowledge](surveys.md).
 
 ## Change a pre-FTL civilisation's age
 

@@ -664,6 +664,8 @@
   {"q": "add technology", "expect": "edit/technologies#add-or-remove-a-technology"},
   {"q": "finish research", "expect": "edit/technologies"},
   {"q": "research option", "expect": "edit/technologies"},
+  {"q": "tech chance", "expect": "edit/technologies#see-how-likely-one-is-to-come-up"},
   {"q": "add relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
-  {"q": "steal a relic", "expect": "edit/empires#add-move-or-remove-a-relic"}
+  {"q": "steal a relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
+  {"q": "special unlock", "expect": "edit/technologies"}
 ]

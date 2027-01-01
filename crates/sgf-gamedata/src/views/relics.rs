@@ -67,13 +67,16 @@ impl RelicsView {
     }
 }
 
+/// The game's words for a relic that does nothing, "N/A".
+const NOTHING: &str = "LABEL_NA";
+
 impl GameData {
     /// Every relic, in definition order.
     pub fn relic_views(&self) -> Vec<RelicView> {
         let view = |def: &RelicDef| RelicView {
             key: def.key.clone(),
             name: self.loc.name_or_readable(&def.key),
-            description: self.loc.rich(&format!("{}_desc", def.key)),
+            description: self.loc.rich_whole(&format!("{}_desc", def.key)),
             icon: def.icon.as_deref().and_then(|icon| self.icon_key(icon)),
             event_bound: def.event_bound,
             source: self.layout.mod_of(&def.source),
@@ -99,16 +102,7 @@ impl GameData {
         let government = entity::get_government(doc, id)?;
         let past = entity::get_empire_past(doc, id)?;
         let save = SaveFacts::read(session);
-        let graph = session.graph();
-        let empire = Researcher::new(
-            self,
-            government.as_ref(),
-            &past,
-            &held,
-            &save,
-            graph.global_flags.iter().map(|flag| flag.name.as_str()),
-            !graph.player_countries.contains(&id),
-        );
+        let empire = Researcher::new(self, session, id, government.as_ref(), &past, &held, &save);
         let effects = |def: &RelicDef| RelicEffects {
             relic: def.key.clone(),
             lines: (def.bonuses.iter())
@@ -126,7 +120,7 @@ impl GameData {
         let modifiers = (bonus.modifiers.iter())
             .filter(|(key, _)| self.loc.names_modifier(key))
             .map(|(key, value)| self.loc.modifier_line(key, *value));
-        let text = bonus.text.iter();
+        let text = bonus.text.iter().filter(|key| *key != NOTHING);
         modifiers
             .chain(text.flat_map(|key| self.loc.whole_lines(key)))
             .collect()

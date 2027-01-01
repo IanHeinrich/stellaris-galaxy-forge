@@ -1,5 +1,7 @@
 use std::sync::{Arc, OnceLock};
 
+use crate::empires::technology_givers::Givers;
+use crate::registries::defines::TechnologyDeal;
 use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,
@@ -44,7 +46,11 @@ pub struct Empires {
     pub technologies: Arc<Technologies>,
     /// `common/technology/tier`: what opens each tier of technologies.
     pub technology_tiers: Arc<TechnologyTiers>,
+    /// How the game deals an empire its research options.
+    pub technology_deal: TechnologyDeal,
     pub technology_categories: Arc<TechnologyCategories>,
     /// What each technology unlocks, read the first time the technologies are asked for.
     pub(crate) technology_unlocks: Arc<OnceLock<Unlocks>>,
+    /// What gives each technology, read with them.
+    pub(crate) technology_givers: Arc<OnceLock<Givers>>,
 }

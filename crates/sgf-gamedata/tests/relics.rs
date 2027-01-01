@@ -47,6 +47,30 @@ fn a_relic_that_leans_on_the_events_that_give_it_says_so() {
 }
 
 #[test]
+fn a_description_the_game_fills_in_is_left_out() {
+    let text = "l_english:\n r_plain_desc:0 \"Made by [Owner.GetName].\"\n \
+                r_flagged_desc:0 \"The winners:[contest.GetWinner1][contest.GetWinner2]\"\n \
+                r_counted_desc:0 \"$r_flagged_desc$ No more.\"\n";
+    let (_dir, gd) = common::hand_written(&[
+        ("common/relics/relics.txt", RELICS),
+        ("localisation/english/relics_l_english.yml", text),
+    ]);
+    let described: Vec<(String, Option<String>)> = (gd.relic_views().into_iter())
+        .map(|view| (view.key, view.description))
+        .take(3)
+        .collect();
+    let expected = [
+        ("r_plain", Some("Made by your empire.")),
+        ("r_flagged", None),
+        ("r_counted", None),
+    ];
+    assert_eq!(
+        described,
+        expected.map(|(key, text)| (key.to_owned(), text.map(str::to_owned)))
+    );
+}
+
+#[test]
 fn the_real_relics_have_a_name_and_a_picture_and_say_what_they_do_for_an_empire() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
@@ -61,6 +85,13 @@ fn the_real_relics_have_a_name_and_a_picture_and_say_what_they_do_for_an_empire(
             "{view:?}"
         );
         assert!(view.icon.is_some(), "{view:?}");
+        // The game fills in the winners' names and what befell the Baol.
+        let filled = ["r_cfl_trophy", "r_tarnished_cfl_trophy", "r_the_last_baol"];
+        assert_eq!(
+            view.description.is_none(),
+            filled.contains(&view.key.as_str()),
+            "{view:?}"
+        );
     }
     for bound in [
         "r_celestial_tear",
@@ -95,6 +126,8 @@ fn the_real_relics_have_a_name_and_a_picture_and_say_what_they_do_for_an_empire(
         "{:?}",
         lines("r_dragon_trophy")
     );
+    // The game says "N/A" of it.
+    assert!(lines("r_celestial_chart_0").is_empty());
     // Its bonus for nomads is not one this empire gets.
     assert_eq!(
         lines("r_khans_throne").len(),
