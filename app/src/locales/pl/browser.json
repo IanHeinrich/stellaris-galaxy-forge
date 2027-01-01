@@ -31,6 +31,14 @@
     "text": "Umieść na mapie",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "Szukaj imperiów",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Twoje imperium",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name}: brak układów",
     "from": "dc06307c"

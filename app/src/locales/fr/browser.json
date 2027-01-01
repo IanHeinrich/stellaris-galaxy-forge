@@ -31,6 +31,14 @@
     "text": "Placer sur la carte",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "Rechercher des empires",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Votre empire",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name} : aucun système",
     "from": "dc06307c"

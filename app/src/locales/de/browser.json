@@ -31,6 +31,14 @@
     "text": "Auf der Karte platzieren",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "Reiche suchen",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Dein Reich",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name} hält keine Systeme",
     "from": "dc06307c"

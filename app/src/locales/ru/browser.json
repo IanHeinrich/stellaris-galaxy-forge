@@ -31,6 +31,14 @@
     "text": "Разместить на карте",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "Поиск государств",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Ваше государство",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name}: систем нет",
     "from": "dc06307c"

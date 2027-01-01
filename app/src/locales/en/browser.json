@@ -7,6 +7,8 @@
   "browser.kind.added": "✓ {added}",
   "browser.kind.done": "Done",
   "browser.kind.place": "Place on the map",
+  "browser.empires.filter": "Search empires",
+  "browser.empires.own": "Your empire",
   "browser.empires.holds_none": "{name} holds no systems",
   "browser.empires.at_system": "at {system}",
   "browser.empires.go_clan_home": "Go to the clan's home",

@@ -133,7 +133,7 @@ describe("a save's empire rows", () => {
     expect(html).not.toContain(">assumed<");
   });
 
-  it("offers a pencil on each empire that opens its page in the inspector", async () => {
+  it("opens the empire's page in the inspector from its strip", async () => {
     await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
     useLayoutStore.setState({ tab: "empires", previousTab: "empires" });
     useInspectorStore.setState({
@@ -147,8 +147,6 @@ describe("a save's empire rows", () => {
     const html = drawnBy(empires);
     expect(html).toContain('aria-label="Open Test Empire&#x27;s page"');
     expect(html).not.toContain("Map colours");
-    // A row with no systems keeps the fit action's room, so every pencil stands in one column.
-    expect(html).toMatch(/✎<\/button>(<button|<span class="browser-no-action")/);
 
     drawnButton("Open Test Empire's page").onClick();
     const { stack, tab } = useInspectorStore.getState();
@@ -158,7 +156,30 @@ describe("a save's empire rows", () => {
     expect(useLayoutStore.getState()).toMatchObject({ tab: "inspector", previousTab: "empires" });
   });
 
-  it("offers no pencil on a scenario's territories", async () => {
+  it("puts the player's own empire above the others", async () => {
+    const larger = countryNode({
+      id: 8,
+      name: name("Larger Empire"),
+      name_key: "Larger Empire",
+      system_count: 50,
+    });
+    await openWith(OPEN_RESULT, {
+      galaxy: { countries: [larger, EMPIRE], player_country: EMPIRE.id },
+    });
+
+    const html = empires();
+    expect(html.indexOf("Your empire")).toBeGreaterThan(-1);
+    expect(html.indexOf(">Test Empire<")).toBeLessThan(html.indexOf(">Larger Empire<"));
+    expect(html.match(/>Test Empire</g), "listed once").toHaveLength(1);
+  });
+
+  it("names no empire as the player's in a save without one", async () => {
+    await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE], player_country: undefined } });
+
+    expect(empires()).not.toContain("Your empire");
+  });
+
+  it("opens no page for a scenario's territories", async () => {
     await openScenarioWithOwners();
 
     expect(empires()).not.toContain("&#x27;s page");
