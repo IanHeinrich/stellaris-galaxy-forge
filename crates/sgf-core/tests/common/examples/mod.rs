@@ -90,6 +90,16 @@ impl Example {
         }
     }
 
+    /// A save example that needs [`empires::add_trophy`] applied in the session.
+    fn added_relic(op: Op) -> Self {
+        Self {
+            save: Some(op),
+            scenario: None,
+            open_save: empires::save_with_added_relic,
+            first: Some(empires::add_trophy),
+        }
+    }
+
     /// A save example that needs a megastructure added to the 4.5 sample in the session.
     fn added_megastructure(op: Op) -> Self {
         Self {

@@ -128,6 +128,9 @@ pub enum Kind {
     SetCurrentResearch,
     SetStoredResearch,
     SetTechnologyOnOffer,
+    AddRelic,
+    RemoveRelic,
+    MoveRelic,
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
@@ -557,6 +560,9 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         | Kind::SetCurrentResearch
         | Kind::SetStoredResearch
         | Kind::SetTechnologyOnOffer
+        | Kind::AddRelic
+        | Kind::RemoveRelic
+        | Kind::MoveRelic
         | Kind::SetLeaderLevel
         | Kind::SetLeaderAge
         | Kind::SetLeaderTier

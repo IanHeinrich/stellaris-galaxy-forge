@@ -165,7 +165,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/ops/op.rs",
-        1300,
+        1400,
         "One enum with a variant for each op and its docs.",
     ),
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
@@ -260,7 +260,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/registries/",
-        60,
+        70,
         "One file for each of the game's registries, and the few that resolve them.",
     ),
     (

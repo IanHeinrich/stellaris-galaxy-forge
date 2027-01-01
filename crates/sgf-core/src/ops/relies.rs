@@ -265,6 +265,9 @@ impl OpKind {
             | Self::SetCurrentResearch
             | Self::SetStoredResearch
             | Self::SetTechnologyOnOffer
+            | Self::AddRelic
+            | Self::RemoveRelic
+            | Self::MoveRelic
             | Self::SetLeaderLevel
             | Self::SetLeaderAge
             | Self::SetLeaderTier

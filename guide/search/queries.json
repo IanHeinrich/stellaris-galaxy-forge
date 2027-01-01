@@ -661,5 +661,7 @@
   {"q": "tech tree", "expect": "edit/technologies"},
   {"q": "add technology", "expect": "edit/technologies#add-or-remove-a-technology"},
   {"q": "finish research", "expect": "edit/technologies"},
-  {"q": "research option", "expect": "edit/technologies"}
+  {"q": "research option", "expect": "edit/technologies"},
+  {"q": "add relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
+  {"q": "steal a relic", "expect": "edit/empires#add-move-or-remove-a-relic"}
 ]

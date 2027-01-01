@@ -12,6 +12,7 @@ pub(crate) mod pre_ftl_age;
 pub(crate) mod precursor;
 pub(crate) mod precursor_marks;
 pub(crate) mod precursor_planet;
+pub(crate) mod relics;
 pub(crate) mod remove_country;
 pub(crate) mod sectors;
 pub(crate) mod special_projects;

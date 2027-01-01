@@ -140,6 +140,13 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             technology,
             keep: false,
         }]),
+        Op::AddRelic { country, relic } => Exactly(vec![Op::RemoveRelic { country, relic }]),
+        Op::RemoveRelic { country, relic } => Exactly(vec![Op::AddRelic { country, relic }]),
+        Op::MoveRelic { relic, from, to } => Exactly(vec![Op::MoveRelic {
+            relic,
+            from: to,
+            to: from,
+        }]),
         Op::SetLeaderLevel { leader, .. } => But(
             "a leader sent down a level drops its experience, which a raise leaves",
             vec![Op::SetLeaderLevel {

@@ -892,6 +892,28 @@ pub enum Op {
         technology: String,
         keep: bool,
     },
+    /// A relic added last to those an empire has. Only the relic is written: what the game's events
+    /// do as they give it is a rule of the install, and so is whether two empires may have one. A
+    /// relic the empire has, one that is not an identifier and a country that researches nothing,
+    /// such as a space creature, are refused. Save documents only.
+    AddRelic {
+        country: u32,
+        relic: String,
+    },
+    /// A relic taken from an empire. What activating it has done stays, and so does the time left
+    /// until the empire can activate another. One the empire does not have is refused. Save
+    /// documents only.
+    RemoveRelic {
+        country: u32,
+        relic: String,
+    },
+    /// A relic one empire has given to another, as [`Op::RemoveRelic`] and [`Op::AddRelic`] write
+    /// it, and refused where either is. Save documents only.
+    MoveRelic {
+        relic: String,
+        from: u32,
+        to: u32,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a

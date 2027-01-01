@@ -56,6 +56,13 @@ way to deal, queue or finish research.
   `SetCurrentResearch`, `SetStoredResearch`
 - Adding a technology to the research options: `SetTechnologyOnOffer`
 
+## Relics
+
+Dangerous: relics removed or renamed, or a new place for an empire to keep
+them.
+
+- Adding, removing and moving a relic: `AddRelic`, `RemoveRelic`, `MoveRelic`
+
 ## Resources, trade and deposits
 
 Dangerous: a resource removed or replaced, or stockpiles or planet deposits

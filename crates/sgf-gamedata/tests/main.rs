@@ -105,6 +105,7 @@ mod prepare_seats;
 mod prepare_shells;
 mod prepare_sol;
 mod registries;
+mod relics;
 mod reload;
 mod roll_body;
 mod sample_install_facts;
