@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Inspecionar aqui ignora {n} anomalia que uma nave científica encontraria.",
-      "many": "Inspecionar aqui ignora {n} anomalias que uma nave científica encontraria.",
-      "other": "Inspecionar aqui ignora {n} anomalias que uma nave científica encontraria."
+      "one": "Inspecionar tudo não revelará {n} anomalia oculta.",
+      "many": "Inspecionar tudo não revelará {n} anomalias ocultas.",
+      "other": "Inspecionar tudo não revelará {n} anomalias ocultas."
     },
-    "from": "422620a6"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Para mudar só alguns sistemas, selecione-os no mapa.",

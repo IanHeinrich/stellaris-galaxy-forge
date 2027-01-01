@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Reconnaître ici ignore {n} anomalie qu'un vaisseau scientifique trouverait.",
-      "many": "Reconnaître ici ignore {n} anomalies qu'un vaisseau scientifique trouverait.",
-      "other": "Reconnaître ici ignore {n} anomalies qu'un vaisseau scientifique trouverait."
+      "one": "Tout reconnaître ne révélera pas {n} anomalie cachée.",
+      "many": "Tout reconnaître ne révélera pas {n} anomalies cachées.",
+      "other": "Tout reconnaître ne révélera pas {n} anomalies cachées."
     },
-    "from": "422620a6"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",

@@ -201,8 +201,8 @@
   "entity.knowledge.survey_all": "Survey every body",
   "entity.knowledge.reveal_all": "Reveal the galaxy",
   "entity.knowledge.anomalies_wait": {
-    "one": "Surveying here skips {n} anomaly a science ship would find.",
-    "other": "Surveying here skips {n} anomalies a science ship would find."
+    "one": "Surveying everything won't reveal {n} hidden anomaly.",
+    "other": "Surveying everything won't reveal {n} hidden anomalies."
   },
   "entity.knowledge.some_systems": "To change only some systems, select them on the map.",
   "entity.knowledge.unreadable": "What this empire knows of the map could not be read: {error}",

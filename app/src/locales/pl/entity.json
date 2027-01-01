@@ -798,12 +798,12 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Badanie tutaj pomija {n} anomalię, którą znalazłby statek badawczy.",
-      "few": "Badanie tutaj pomija {n} anomalie, które znalazłby statek badawczy.",
-      "many": "Badanie tutaj pomija {n} anomalii, które znalazłby statek badawczy.",
-      "other": "Badanie tutaj pomija {n} anomalii, które znalazłby statek badawczy."
+      "one": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii.",
+      "few": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "many": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "other": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii."
     },
-    "from": "422620a6"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Aby zmienić tylko niektóre układy, zaznacz je na mapie.",
