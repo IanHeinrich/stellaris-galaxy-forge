@@ -173,6 +173,16 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "{empire}에 기술 {technologies} 추가",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "other": "{empire}에 {technology} 및 다른 기술 {n}개 추가"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "{holders}에 {what} 추가",
     "from": "42c10151"
@@ -256,6 +266,12 @@
   "ops.changed_owners": {
     "text": "{systems}의 소유자 변경",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "other": "{empire}의 기술 {n}개 변경"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "{bodies} 변경: {to}",
@@ -639,6 +655,10 @@
     "text": "{bodies}의 궤도선 유지",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{empire}의 연구 선택지에 추가: {technology}",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{from}에서 {to}까지 {lanes}",
     "from": "a3de5d9e"
@@ -995,6 +1015,16 @@
     "text": "{what} 제거({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "{empire}에서 기술 {technologies} 제거",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "other": "{empire}에서 {technology} 및 다른 기술 {n}개 제거"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "{holders}에서 {what} 제거",
     "from": "68170c69"
@@ -1171,6 +1201,30 @@
     "text": "{nebula} 반경 설정: {radius}(이전 {before})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "{empire}의 연구 설정: {technology}",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "{empire}의 {technology} 연구 진행도 변경: {old} → {new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "{empire}의 공학 연구 비축 변경: {old} → {new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "{empire}의 물리학 연구 비축 변경: {old} → {new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "{empire}의 사회학 연구 비축 변경: {old} → {new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "{empire}의 {technology} 레벨 설정: {level}",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "{nebula}의 반경 설정: {radius}",
     "from": "e032afcc"
@@ -1245,6 +1299,10 @@
     "text": "{edit}, 위치: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "{empire}의 {technology} 연구 중지",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject} 및 궤도선",
     "from": "57c270c2"
@@ -1256,6 +1314,10 @@
   "ops.swapped_systems": {
     "text": "{system} 및 {with} 위치 교환",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "{empire}의 연구 변경: {old} → {technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems}({ids})",
@@ -1280,6 +1342,10 @@
   "ops.took_system": {
     "text": "{system}의 소유자 {from} 제거, {what} 삭제",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "{empire}의 연구 선택지에서 제거: {technology}",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "{system} 모성계 지정 해제",

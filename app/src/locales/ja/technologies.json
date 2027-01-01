@@ -1,0 +1,608 @@
+{
+  "technologies.title": {
+    "text": "{empire}のテクノロジー",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "テクノロジー",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "テクノロジーを検索",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "名前、アンロック内容、効果で検索",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "テクノロジーを読み込み中……",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "テクノロジーを読み込めません：{error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "この帝国はテクノロジーを研究しません。",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "テクノロジー",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "テクノロジーのグループ",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "一致するテクノロジーはありません。",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "このフィルターでは一致するテクノロジーはありません。",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "フィルターを解除",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · ティア{tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "ティア{tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "アンロック内容",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "すべてのアンロック内容",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "追加元",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "ゲームとMOD",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "基本ゲーム",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "物理学",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "社会学",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "工学",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "現在の選択肢",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "次に出る可能性あり",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "ティア未解禁",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "選択肢対象外",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "特殊な解禁",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "繰り返し研究",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "研究済み",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "レベル{level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "研究中",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "現在の研究選択肢",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "常に選択肢",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "次の選択肢の候補",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "前提条件が不足",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "ティア{tier}は未解禁",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "選択肢対象外",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "選択肢の可能性あり",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "現在は確率0",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "特殊な解禁",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "特殊またはデブリ",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "無効のMODが必要",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "一致",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "もしかして",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "関連",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "説明文に記載",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "入力に最も近い項目",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "別名：{text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "{text}をアンロック",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "{text}を強化",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "ファイル内の名前：{text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "艦船",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "艦船コンポーネント",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "艦船区画",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "建造物",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "区域",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "区域特化",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "巨大構造物",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "星系基地",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "地上軍",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "布告",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "ディシジョン",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "政策",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "アセンションパーク",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "資源",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "爆撃",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "職業",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "遺産",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "特性",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "{name}がないこと",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "箱舟で暮らす帝国",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "箱舟で暮らしていない帝国",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "生物船",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "生物船がないこと",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "艦船の種類：{category}",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "艦船の種類{category}がないこと",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "没落した帝国など、別の種類の帝国",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "このプレイでまだ起きていない出来事",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "このプレイで起きた出来事により対象外",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "ゲームファイル内の条件：{condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "ゲームがこれを研究選択肢として出すことはありません。アセンションパークやイベントなど、特別な方法で入手する必要があります。",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "ゲームがこれを研究選択肢として出すことはありません。アセンションパーク、イベント、またはこれを使う艦船のデブリの調査など、特別な方法で入手する必要があります。",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "研究選択肢になり得ますが、帝国の現状では確率が0です。",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "有効などのMODも追加しないテクノロジーが必要です。",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Forgeがセーブデータから読み取れない条件があります。",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "ステータス",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "ティア",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "希少",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "危険",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "基本コスト",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "追加元",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "別名",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "提供されるもの",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "ボーナス",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "他{count}件",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "必要条件",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "前提となった条件",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "選択肢にならない理由",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "または",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "ティア{tier}の{area}テクノロジー",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has}/{needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "出現確率が0より大きいこと",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Forgeが読み取れない条件：{condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "達成",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "未達成",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "不明",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "other": "発展先：テクノロジー{n}件"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}（有効なMODにはありません）",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "このセーブデータを編集",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "other": "前提条件{n}件も追加"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "これだけ追加",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "削除",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "other": "派生{n}件も削除"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "これだけ削除",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "研究選択肢に追加",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "ゲームがこの帝国の新しい研究選択肢を選ぶたびに、研究が終わるまで必ず含まれます",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "研究選択肢から削除",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "次にゲームが新しい研究選択肢を選ぶときに加わり、その後も帝国が研究するまで毎回含まれます。",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "ゲームがこの帝国にこのテクノロジーを研究選択肢として出すことはないため、追加できません。理由は上をご覧ください。",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "現在の研究に設定",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "現在の{area}研究に代えて、今から最初から研究します",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "この帝国はこのテクノロジーを持って始まるため、セーブデータのロード時にゲームが再び与えます。",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "レベル",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "ゲームの上限は{most}です。",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}。",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "元に戻した操作：{edit}",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "元に戻す",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "完了",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "現在の研究",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "なし",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "other": "{count}ポイント"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "研究",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "other": "テクノロジー{n}件"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "この帝国の研究を読み込めません：{error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "テクノロジーを開く…",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "テクノロジーの表示と変更にはゲームデータを読み込んでください。",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}：{label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "研究中",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "進捗",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "これまでに投じた研究力",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "完了",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "「完了」は進捗を満たし、プレイ初日にゲームがテクノロジーを完了させます。",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "備蓄",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "蓄えた研究力。次の研究を速めます",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "{technology}を表示",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "この分野の研究力は、まずスペシャルプロジェクトに使われます。",
+    "from": "70e2d7d7"
+  }
+}

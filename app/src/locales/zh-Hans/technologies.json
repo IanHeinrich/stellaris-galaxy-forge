@@ -1,0 +1,608 @@
+{
+  "technologies.title": {
+    "text": "{empire}的科技",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "科技",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "搜索科技",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "按名称、解锁内容或效果搜索",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "正在读取科技……",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "无法读取科技：{error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "该帝国不研究科技。",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "科技",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "科技分组",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "没有匹配的科技。",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "当前筛选条件下没有匹配的科技。",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "清除筛选",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · 层级{tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "层级{tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "解锁内容",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "任意解锁内容",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "来源",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "游戏和模组",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "基础游戏",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "物理学",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "社会学",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "工程学",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "当前选项",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "可能的下一项",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "层级未解锁",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "不可选",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "特殊解锁",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "循环科技",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "已研究",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "等级{level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "研究中",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "当前研究选项",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "始终为选项",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "下次可能出现",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "缺少前置条件",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "层级{tier}未解锁",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "不可选",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "可能可选",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "当前几率为零",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "特殊解锁",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "特殊解锁或残骸",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "需要未启用的模组",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "匹配项",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "你是不是要找",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "相关",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "描述中提及",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "与输入内容最接近",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "又称{text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "解锁{text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "提升{text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "文件中的名称：{text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "舰船",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "舰船组件",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "舰船区段",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "建筑",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "区划",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "区划特化",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "巨型结构",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "恒星基地",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "陆军",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "法令",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "决议",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "政策",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "飞升天赋",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "资源",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "轰炸",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "岗位",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "遗珍",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "特质",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "没有{name}",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "住在方舟上的帝国",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "不住在方舟上的帝国",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "生物舰船",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "没有生物舰船",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "{category}类舰船",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "没有{category}类舰船",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "其他类型的帝国，如失落帝国",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "本局游戏中尚未发生的某件事",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "本局游戏中发生的某件事已将其排除",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "游戏文件中的条件：{condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "游戏从不将其作为研究选项提供。必须通过特殊途径获得，例如飞升天赋或事件。",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "游戏从不将其作为研究选项提供。必须通过特殊途径获得，例如飞升天赋、事件，或研究使用该科技的舰船残骸。",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "它本可成为研究选项，但以帝国目前的状况，几率为零。",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "它需要一项任何启用的模组都未添加的科技。",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "它有一个Forge无法从存档中读取的条件。",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "状态",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "层级",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "罕见",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "危险",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "基础花费",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "来源",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "又称",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "提供",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "加成",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "另有{count}项",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "需要",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "研发基础",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "不可选的原因",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "或",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "层级{tier}的{area}科技",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has}/{needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "出现几率大于零",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Forge无法读取的条件：{condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "已满足",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "未满足",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "未知",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "other": "通向{n}项科技"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}，没有任何启用的模组添加它",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "编辑此存档",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "other": "连同{n}项前置条件添加"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "仅添加此项",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "移除",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "other": "连同{n}项后续科技移除"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "仅移除此项",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "添加到研究选项",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "每次游戏为该帝国挑选新的研究选项时，都会包含这一项，直到研究完成",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "从研究选项中移除",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "下次游戏挑选新的研究选项时，它会加入其中，之后每次都会出现，直到该帝国完成研究。",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "游戏从不将此科技作为研究选项提供给该帝国，因此无法添加。原因见上方。",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "设为当前研究",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "立即从头研究此项，取代当前的{area}研究",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "这个帝国开局就拥有该科技，所以载入存档时游戏会重新给予。",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "等级",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "游戏的上限是{most}。",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}。",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "已撤销：{edit}",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "撤销",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "完成",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "正在研究",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "无",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "other": "{count}点"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "研究",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "other": "{n}项科技"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "无法读取该帝国的研究：{error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "打开科技…",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "载入游戏数据后才能查看和更改科技。",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}：{label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "研究中",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "进度",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "目前已投入的研究点数",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "完成",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "“完成”会填满进度，游戏会在你开始游玩的第一天完成该科技。",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "库存",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "积存的点数，用于加速接下来的研究",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "显示{technology}",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "该领域的研究点数优先用于一个特殊项目。",
+    "from": "70e2d7d7"
+  }
+}

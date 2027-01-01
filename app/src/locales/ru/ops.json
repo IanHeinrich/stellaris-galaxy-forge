@@ -176,6 +176,19 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "Добавлено: {technologies} ({empire})",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Добавлено: {technology} и еще {n} технология ({empire})",
+      "few": "Добавлено: {technology} и еще {n} технологии ({empire})",
+      "many": "Добавлено: {technology} и еще {n} технологий ({empire})",
+      "other": "Добавлено: {technology} и еще {n} технологии ({empire})"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "Добавлено: {what} ({holders})",
     "from": "42c10151"
@@ -265,6 +278,15 @@
   "ops.changed_owners": {
     "text": "Изменено: {systems}, владелец",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Изменено: {n} технология ({empire})",
+      "few": "Изменено: {n} технологии ({empire})",
+      "many": "Изменено: {n} технологий ({empire})",
+      "other": "Изменено: {n} технологии ({empire})"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Изменено: {bodies} (→ {to})",
@@ -675,6 +697,10 @@
     "text": "Сохранено: линия орбиты ({bodies})",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "Добавлено в варианты исследования: {technology} ({empire})",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} ({from} → {to})",
     "from": "a3de5d9e"
@@ -1043,6 +1069,19 @@
     "text": "Убрано: {what} ({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "Убрано: {technologies} ({empire})",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Убрано: {technology} и еще {n} технология ({empire})",
+      "few": "Убрано: {technology} и еще {n} технологии ({empire})",
+      "many": "Убрано: {technology} и еще {n} технологий ({empire})",
+      "other": "Убрано: {technology} и еще {n} технологии ({empire})"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "Убрано: {what} ({holders})",
     "from": "68170c69"
@@ -1231,6 +1270,30 @@
     "text": "Изменено: {nebula}, радиус ({before} → {radius})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "Изменено: {empire}, исследование (→ {technology})",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Изменено: {technology}, прогресс ({empire}; {old} → {new})",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Изменено: {empire}, накопленные инженерные исследования ({old} → {new})",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Изменено: {empire}, накопленные физические исследования ({old} → {new})",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Изменено: {empire}, накопленные социологические исследования ({old} → {new})",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Изменено: {technology}, уровень ({empire}; → {level})",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "Изменено: {nebula}, радиус (→ {radius})",
     "from": "e032afcc"
@@ -1320,6 +1383,10 @@
     "text": "{edit}, позиция: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Остановлено исследование: {technology} ({empire})",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, линия орбиты",
     "from": "57c270c2"
@@ -1331,6 +1398,10 @@
   "ops.swapped_systems": {
     "text": "Переставлено: {system} ↔ {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Изменено: {empire}, исследование ({old} → {technology})",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1355,6 +1426,10 @@
   "ops.took_system": {
     "text": "Отобрано: {system} ({from}); удалено: {what}",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "Убрано из вариантов исследования: {technology} ({empire})",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Убрано: отметка родной системы государства ({system})",

@@ -175,6 +175,18 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "Adición de {technologies} a {empire}",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Adición de {technology} y {n} tecnología más a {empire}",
+      "many": "Adición de {technology} y {n} de tecnologías más a {empire}",
+      "other": "Adición de {technology} y {n} tecnologías más a {empire}"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "Adición de {what} a {holders}",
     "from": "42c10151"
@@ -262,6 +274,14 @@
   "ops.changed_owners": {
     "text": "Cambio del dueño de {systems}",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Cambio de {n} tecnología de {empire}",
+      "many": "Cambio de {n} de tecnologías de {empire}",
+      "other": "Cambio de {n} tecnologías de {empire}"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Conversión de {bodies} en {to}",
@@ -663,6 +683,10 @@
     "text": "Conservación de una línea en la órbita de {bodies}",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{technology} añadida a las opciones de investigación de {empire}",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} de {from} a {to}",
     "from": "a3de5d9e"
@@ -1027,6 +1051,18 @@
     "text": "Eliminación de {what} ({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "Eliminación de {technologies} en {empire}",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Eliminación de {technology} y {n} tecnología más en {empire}",
+      "many": "Eliminación de {technology} y {n} de tecnologías más en {empire}",
+      "other": "Eliminación de {technology} y {n} tecnologías más en {empire}"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "Eliminación de {what} en {holders}",
     "from": "68170c69"
@@ -1211,6 +1247,30 @@
     "text": "Cambio del radio de {nebula} a {radius} (antes {before})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "Cambio de la investigación de {empire} a {technology}",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Cambio del avance de {empire} en {technology}: {old} → {new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Cambio de la investigación en ingeniería en reserva de {empire}: {old} → {new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Cambio de la investigación en física en reserva de {empire}: {old} → {new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Cambio de la investigación en sociedad en reserva de {empire}: {old} → {new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Cambio del nivel de {technology} de {empire} a {level}",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "Cambio del radio de {nebula} a {radius}",
     "from": "e032afcc"
@@ -1295,6 +1355,10 @@
     "text": "{edit}, en {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Interrupción de la investigación de {technology} en {empire}",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, con su línea de órbita",
     "from": "57c270c2"
@@ -1306,6 +1370,10 @@
   "ops.swapped_systems": {
     "text": "Intercambio de {system} y {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Cambio de la investigación de {empire}: {old} → {technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1330,6 +1398,10 @@
   "ops.took_system": {
     "text": "Retirada de {system} a {from}, con eliminación de {what}",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "{technology} quitada de las opciones de investigación de {empire}",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Desmarcado de {system} como sistema natal de un imperio",
