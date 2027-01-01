@@ -128,7 +128,7 @@ Every page is made of the same parts, so a page holds only what is its own:
 - `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
   badges, an action such as closing the page, and the line below. `HeadClose` is the ×. An empire's
   has a `picture`, with its button under the name.
-- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
+- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (species,
   wormhole): its head stands while the rest is read, and says why when it can't be.
 - `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
   block keeps its title, says why and has "Try again", and the rest of the page stays.
@@ -170,8 +170,8 @@ own, and names the few that aren't rows: tables of fields, chips and names in a 
 
 ## Leader and species rows
 
-`leaders/LeadersWindow.tsx` shows an empire's leaders, and edits the chosen one with the fields of
-their own page (`entity/leaders/LeaderFields.tsx` and `LeaderTraits.tsx`). `LeaderRank.tsx` draws the
+`leaders/LeadersWindow.tsx` shows an empire's leaders, and edits the chosen one with
+`entity/leaders/LeaderFields.tsx` and `LeaderTraits.tsx`. `LeaderRank.tsx` draws the
 game's mark and colour for a renowned or legendary one.
 
 `lib/leaders/speciesFamilies.ts` puts a species and its subspecies in one family, and those of one

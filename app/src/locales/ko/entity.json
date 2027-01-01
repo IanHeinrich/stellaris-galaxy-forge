@@ -2830,13 +2830,5 @@
   "entity.leaders.reading": {
     "text": "지도자 읽는 중...",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "페이지 열기",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "이 창을 닫고 세이브에 있는 이 지도자의 정보를 인스펙터 페이지로 엽니다",
-    "from": "0b70d1ef"
   }
 }

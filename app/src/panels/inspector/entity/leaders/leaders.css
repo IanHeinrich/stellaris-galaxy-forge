@@ -42,26 +42,6 @@
   object-fit: fill;
 }
 
-.ins-prow.leader-row {
-  position: relative;
-  padding-left: 9px;
-  isolation: isolate;
-}
-
-.leader-traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 3px;
-}
-
-.leader-traits > span,
-.leader-traits > span > span {
-  display: block;
-  width: 15px;
-  height: 15px;
-}
-
 /* The species of a family, or those alike, under the row that opened them. */
 .species-under {
   margin-left: 18px;

@@ -102,8 +102,8 @@ function ImmortalRow({ leader }: { leader: LeaderData }) {
 }
 
 /**
- * A leader's name, rarity, level, age and immortality, each sent as it is changed, and their
- * empire; an envoy's level and empire are information.
+ * A leader's name, rarity, level, age and immortality, each sent as it is changed, their
+ * empire, and when they were hired.
  */
 export function LeaderFields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
@@ -159,6 +159,7 @@ export function LeaderFields({ leader, country }: { leader: LeaderData; country:
       </EditRow>
       {capable && <ImmortalRow leader={leader} />}
       {movable && <EmpireRow leader={leader.id} country={country} />}
+      {leader.hired !== null && <EditRow label={t("entity.leader.hired")}>{leader.hired}</EditRow>}
     </EditBlock>
   );
 }

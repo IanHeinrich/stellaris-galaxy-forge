@@ -55,7 +55,7 @@ export type DeletionTarget =
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
   | { kind: "fleet"; system: number | null; id: number; name: string }
-  | { kind: "leader"; leader: LeaderView; country: number; empire: string }
+  | { kind: "leader"; leader: LeaderView; empire: string }
   | { kind: "system"; system: number; id: number; name: string };
 
 type Kind = DeletionTarget["kind"];
@@ -133,10 +133,10 @@ const DELETIONS: {
     op: deleteFleetOp(target.id),
     run: () => deleteFleet(target.id, target.name),
   }),
-  leader: ({ leader, country, empire }) => ({
+  leader: ({ leader, empire }) => ({
     label: t(DISMISS_LEADER),
     op: dismissLeaderOp(leader.id),
-    run: () => dismissLeader(leader, country, empire),
+    run: () => dismissLeader(leader, empire),
   }),
   system: (target) => ({
     label: t(DELETE_SYSTEM),

@@ -124,7 +124,7 @@ it("names what its ids stand for and has its Type field on a page opened by a li
   holdPage("view", { addr, path: view.path }, view);
   const entry = megastructureEntry(ARRAY, "Sentry Array");
   useInspectorStore.setState({ stack: [entry], tab: "overview" });
-  // Nothing has read the system, as when an empire's or a leader's page leads here.
+  // Nothing has read the system, as when an empire's page leads here.
   const { render } = hookHost(() => renderToStaticMarkup(<MegastructureView entry={entry} />));
   expect(render()).toContain("Sentry Array I");
   for (let i = 0; i < 4; i++) {
