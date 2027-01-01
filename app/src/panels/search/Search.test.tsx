@@ -110,13 +110,13 @@ it("opens a part of an empire by what it is called, the player's empire first", 
   mockedIpc.openDocument.mockResolvedValue({ ...OPEN_RESULT, galaxy });
   await session().openSave(OPEN_RESULT.path);
 
-  const rows = (query: string) =>
+  const useRows = (query: string) =>
     usePartRows(parseQuery(query)).map((row) => [row.name(), row.subline]);
-  expect(rows("relics")).toEqual([
+  expect(useRows("relics")).toEqual([
     ["Relics", "Your empire"],
     ["Relics", "Yondar Hive"],
   ]);
   usePartRows(parseQuery("e:leaders yondar"))[0].activate(false);
   expect(useLeadersStore.getState().country).toBe(21);
-  expect(rows("p:relics")).toEqual([]);
+  expect(useRows("p:relics")).toEqual([]);
 });
