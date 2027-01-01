@@ -90,15 +90,16 @@ fn a_chance_follows_the_weight_and_says_what_changed_it() {
     let text = technologies();
     let (_dir, gd) = common::hand_written(&files(&text));
     let session = beginner();
-    // The player gets three options in each area, one of society's being there always. So a plain
-    // one has three draws at 10 in some 240.
+    // The player gets three options in each area, one of society's being there always. Drawing
+    // three from 22 at 10, one at 30 and one at 0.1 takes a plain one 12.1% of the time and the
+    // loud one 33.0%.
     let estimate = |key: &str| chance(&gd, &session, key).expect("could come up").estimate;
     let about = |percent| TechnologyChance::About { percent };
-    assert_eq!(estimate("tech_plain_0"), about(15));
+    assert_eq!(estimate("tech_plain_0"), about(10));
     assert_eq!(estimate("tech_loud"), about(35));
     assert_eq!(estimate("tech_hushed"), TechnologyChance::VeryUnlikely);
     assert_eq!(estimate("tech_odd"), TechnologyChance::Unread);
-    assert_eq!(estimate("tech_old"), about(15));
+    assert_eq!(estimate("tech_old"), about(10));
     assert_eq!(chance(&gd, &session, "tech_start"), None);
     assert_eq!(chance(&gd, &session, "tech_never"), None);
 

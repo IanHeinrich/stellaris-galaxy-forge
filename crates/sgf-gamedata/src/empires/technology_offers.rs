@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::ops::ResearchArea;
+use sgf_core::session::Session;
 use sgf_core::views::government::EmpireGovernment;
 use sgf_core::views::technologies::{EmpirePast, EmpireTechnologies};
 use ts_rs::TS;
@@ -78,24 +79,27 @@ pub enum Barred {
 }
 
 impl<'a> Researcher<'a> {
+    /// Save country `id` of `session`, with what else is read of it.
     pub fn new(
         gd: &'a GameData,
+        session: &'a Session,
+        id: u32,
         government: Option<&'a EmpireGovernment>,
         past: &'a EmpirePast,
         technologies: &'a EmpireTechnologies,
         save: &'a SaveFacts,
-        galaxy_flags: impl Iterator<Item = &'a str>,
-        ai: bool,
-        now: Circumstances,
     ) -> Self {
+        let graph = session.graph();
         Self {
             gd,
             government,
             past,
             save,
-            galaxy_flags: galaxy_flags.collect(),
-            ai,
-            now,
+            galaxy_flags: (graph.global_flags.iter())
+                .map(|flag| flag.name.as_str())
+                .collect(),
+            ai: !graph.player_countries.contains(&id),
+            now: Circumstances::read(session, id),
             held: (technologies.technologies.iter())
                 .map(|held| (held.technology.as_str(), held.level))
                 .collect(),

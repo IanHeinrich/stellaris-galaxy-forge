@@ -11,7 +11,6 @@ use sgf_core::views::technologies::EmpireTechnologies;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::empires::technology_chances::Circumstances;
 use crate::empires::technology_givers;
 use crate::empires::technology_offers::{Barred, Founders, Researcher, Web, finished, researched};
 use crate::generate::layouts::SaveFacts;
@@ -291,17 +290,8 @@ impl GameData {
         let government = entity::get_government(doc, id)?;
         let past = entity::get_empire_past(doc, id)?;
         let save = SaveFacts::read(session);
-        let graph = session.graph();
-        let researcher = Researcher::new(
-            self,
-            government.as_ref(),
-            &past,
-            &held,
-            &save,
-            graph.global_flags.iter().map(|flag| flag.name.as_str()),
-            !graph.player_countries.contains(&id),
-            Circumstances::read(session, id),
-        );
+        let researcher =
+            Researcher::new(self, session, id, government.as_ref(), &past, &held, &save);
         let (standings, tiers) = self.standings(&researcher, &held);
         Ok(Some(ResearchView {
             held,

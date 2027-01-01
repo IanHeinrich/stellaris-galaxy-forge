@@ -1,7 +1,7 @@
 use std::sync::{Arc, OnceLock};
 
-use crate::registries::defines::TechnologyDeal;
 use crate::empires::technology_givers::Givers;
+use crate::registries::defines::TechnologyDeal;
 use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,

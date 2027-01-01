@@ -306,6 +306,49 @@ fn what_an_empire_is_barred_by_reads_in_words_where_forge_reads_it() {
     );
 }
 
+/// The archetype of the class of species that founded an empire settles both, each way round.
+#[test]
+fn what_founded_an_empire_reads_in_words_as_what_bars_it() {
+    let session = holding(&[]);
+    let government = sgf_core::entity::get_government(session.doc(), 0).expect("the player");
+    let founder = government.and_then(|government| government.founder);
+    let class = founder.expect("a founding species").class;
+    let asks = [
+        ("tech_machines", "is_individual_machine = yes"),
+        ("tech_no_machines", "is_individual_machine = no"),
+        ("tech_lithoids", "is_lithoid_empire = yes"),
+        ("tech_no_lithoids", "is_lithoid_empire = no"),
+    ];
+    let text = asks.map(|(key, ask)| {
+        format!("{key} = {{ area = physics tier = 0 weight = 1 potential = {{ {ask} }} }}\n")
+    });
+    let barred = |archetype: &str| {
+        let classes = format!("{class} = {{ archetype = {archetype} }}");
+        let (_dir, gd) = common::hand_written(&[
+            ("localisation/english/t_l_english.yml", LOC),
+            ("common/species_classes/a.txt", &classes),
+            ("common/technology/a.txt", &text.concat()),
+        ]);
+        asks.map(|(key, _)| standing(&gd, &session, key).0.barred)
+    };
+    let machines = Founders::IndividualMachines;
+    let lithoids = Founders::Lithoids;
+    let only = |founders| vec![TechnologyBar::FoundedBy { founders }];
+    let not = |founders| vec![TechnologyBar::NotFoundedBy { founders }];
+    assert_eq!(
+        barred("MACHINE"),
+        [vec![], not(machines), only(lithoids), vec![]]
+    );
+    assert_eq!(
+        barred("LITHOID"),
+        [only(machines), vec![], vec![], not(lithoids)]
+    );
+    assert_eq!(
+        barred("BIOLOGICAL"),
+        [only(machines), vec![], only(lithoids), vec![]]
+    );
+}
+
 #[test]
 fn what_an_empire_can_pick_from_comes_before_what_it_could_be_offered() {
     let (_dir, gd) = install();
