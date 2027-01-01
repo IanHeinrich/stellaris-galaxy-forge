@@ -44,6 +44,7 @@ import type {
 import { MarkClick } from "./markClick";
 import { MarkStrokes } from "./markStrokes";
 import { PointerBridge } from "./pointerBridge";
+import { territoryAt } from "../picking/territoryAt";
 import { PointerTips } from "./PointerTips";
 import { SelectEdits } from "./selectEdits";
 import { ShapeDrags } from "./shapeDrags";
@@ -362,6 +363,7 @@ export class InteractionController {
       nebula: null,
       shape: null,
       prevented: null,
+      territory: null,
       rotate: null,
     });
   }
@@ -432,6 +434,7 @@ export class InteractionController {
             }),
       nebula,
       prevented,
+      territory: rightClick ? territoryAt(this.layers, w) : null,
       rotate: pickRotate(gizmo, this.cam, input.sx, input.sy),
     };
   }

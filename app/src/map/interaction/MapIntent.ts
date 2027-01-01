@@ -70,6 +70,8 @@ export interface MapInput {
    * no edge, so nothing else a pointer does ever meets it.
    */
   prevented: LaneRef | null;
+  /** The country whose territory shows under a right-click on nothing else; null for none. */
+  territory: number | null;
 }
 
 /** What the Select tool asks of the map. Edits become ops; previews stay on the map. */

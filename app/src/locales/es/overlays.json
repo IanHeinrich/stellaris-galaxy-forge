@@ -559,6 +559,26 @@
     "text": "Permitir hipervías hacia la selección ({count})",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "Abrir imperio",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "Tecnologías…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "Líderes…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "Reliquias…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "Editar nombre, bandera y colores…",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "Asignar inicializador…",
     "from": "6d0802b5"

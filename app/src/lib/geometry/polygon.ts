@@ -32,6 +32,11 @@ export function inRing(p: Pt, ring: readonly Pt[]): boolean {
   return inside;
 }
 
+/** Whether `p` lies inside one of `region`'s polygons and outside the holes in it. */
+export function inRegion(p: Pt, region: Region): boolean {
+  return region.some(([outer, ...holes]) => inRing(p, outer) && !holes.some((h) => inRing(p, h)));
+}
+
 export function boxOf(ring: readonly Pt[]): Rect {
   const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const p of ring) {

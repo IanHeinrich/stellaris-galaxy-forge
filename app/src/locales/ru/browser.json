@@ -403,6 +403,10 @@
     "text": "без владельца",
     "from": "555e8980"
   },
+  "browser.search.part_technologies": {
+    "text": "Технологии",
+    "from": "6b9fa95d"
+  },
   "browser.search.recent": {
     "text": "Недавние",
     "from": "690dbe9d"

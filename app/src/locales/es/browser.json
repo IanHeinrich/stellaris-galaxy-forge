@@ -399,6 +399,10 @@
     "text": "sin dueño",
     "from": "555e8980"
   },
+  "browser.search.part_technologies": {
+    "text": "Tecnologías",
+    "from": "6b9fa95d"
+  },
   "browser.search.recent": {
     "text": "Recientes",
     "from": "690dbe9d"

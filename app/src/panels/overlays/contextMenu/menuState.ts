@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import type { CountryNode } from "../../../generated/CountryNode";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { linkChange, type LinkChange } from "../../../lib/scenario/feLinks";
 import type { Side } from "../../../lib/menuAim";
@@ -6,6 +7,7 @@ import { useSystemNames } from "../../../store/browserRows";
 import { useEditorStore } from "../../../store/editorStore";
 import { linkToFeZone, unlinkFromFeZone } from "../../../store/editor/feZoneEdits";
 import { useCanEdit, usePaintLayer } from "../../../store/fileSessionStore";
+import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 
 export const NO_SYSTEMS: number[] = [];
@@ -31,6 +33,17 @@ export function useSelected(): {
   const [selectedName] = useSystemNames(selection.length === 1 ? selection : NO_SYSTEMS);
   const selected = selection.length === 1 ? systems.get(selection[0]) : undefined;
   return { selection, selected, selectedName };
+}
+
+/** The empire whose territory shows where empty space was right-clicked; null where none does. */
+export function useEmpireAt({
+  country,
+}: Extract<ContextTarget, { kind: "space" }>): CountryNode | null {
+  const pages = useCanEdit("empires");
+  const node = useGalaxyStore((s) =>
+    country === undefined ? undefined : s.countries.get(country),
+  );
+  return pages ? (node ?? null) : null;
 }
 
 export interface ZoneLink {

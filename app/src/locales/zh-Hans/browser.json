@@ -391,6 +391,10 @@
     "text": "无人宣称",
     "from": "555e8980"
   },
+  "browser.search.part_technologies": {
+    "text": "科技",
+    "from": "6b9fa95d"
+  },
   "browser.search.recent": {
     "text": "最近",
     "from": "690dbe9d"

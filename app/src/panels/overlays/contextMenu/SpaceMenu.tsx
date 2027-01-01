@@ -23,11 +23,12 @@ import { addSystemAt } from "../../../store/editor/systemAddEdits";
 import { createSystemFrom, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { focusNebulaRadius } from "../../nebula";
 import { AddSystemItems } from "./AddSystemItems";
+import { EmpireItems } from "./EmpireItems";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
-import { NO_SYSTEMS, useZones } from "./menuState";
+import { NO_SYSTEMS, useEmpireAt, useZones } from "./menuState";
 
-/** The menu on empty space: what can be placed at the point right-clicked. */
+/** The menu on empty space: the empire it belongs to, and what can be placed at the point. */
 export function SpaceMenu({
   target,
   frame,
@@ -41,6 +42,7 @@ export function SpaceMenu({
   const canCreate = useCanEdit("create_systems");
   const canNebulae = useCanEdit("nebulae");
   const canAdd = useCanEdit("added_systems");
+  const empire = useEmpireAt(target);
   const zones = useZones();
   const anchor = nearestSystem(target, systems.values());
   const [anchorName] = useSystemNames(anchor ? [anchor.id] : NO_SYSTEMS);
@@ -49,7 +51,7 @@ export function SpaceMenu({
   const initializers = valueOf(useRegistry("initializers", canCreate && defaultKey !== null));
   const standing = initializers?.find((entry) => entry.name === defaultKey);
 
-  if (!canCreate && !canNebulae && !canAdd) return null;
+  if (empire === null && !canCreate && !canNebulae && !canAdd) return null;
   const zoneRefusal =
     anchor === null
       ? t(NEEDS_A_SYSTEM)
@@ -57,7 +59,8 @@ export function SpaceMenu({
   const freeClan = canCreate ? nextFreeClan(systems) : null;
   return (
     <MenuFrame {...frame} label={t("overlays.menu.empty_space")}>
-      {canAdd && <AddSystemItems x={target.x} y={target.y} />}
+      {empire !== null && <EmpireItems country={empire} />}
+      {canAdd && <AddSystemItems x={target.x} y={target.y} separated={empire !== null} />}
       {canCreate && defaultKey !== null && (
         <MenuItem
           className="menu-item"

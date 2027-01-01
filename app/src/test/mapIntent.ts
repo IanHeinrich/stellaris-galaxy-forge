@@ -110,6 +110,7 @@ export function at(
 ): MapInput {
   return {
     kind,
+    territory: null,
     sx,
     sy,
     wx: sx,

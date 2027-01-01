@@ -3,6 +3,7 @@ import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SystemNode } from "../../generated/SystemNode";
 import { territoryParams, type TerritorySystem } from "../../lib/geometry/territory";
+import type { Pt } from "../../lib/geometry/pt";
 import type { BandWidths, Reply, Shape } from "../../lib/geometry/territories";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
 import { ownerTerritoryKind } from "../../lib/empires/ownership";
@@ -167,6 +168,11 @@ export class OwnersLayer implements MapLayer {
     Ticker.shared.remove(this.restrokeTick, this);
     this.container.destroy({ children: true });
     this.labels.destroy();
+  }
+
+  ownerAt(at: Pt): number | null {
+    for (const [id, shape] of this.shapes) if (shape.paintedAt(at)) return id;
+    return null;
   }
 
   private applyVisibility(): void {

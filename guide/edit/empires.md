@@ -82,6 +82,11 @@ aliases:
 Click an empire in the Empires tab to open its page, or click the owner's
 name at the top of one of its systems. Your own empire is first in the tab.
 
+On the galaxy map, right-click inside an empire's borders to open its page,
+or to go straight to its technologies, leaders, relics, or name, flag and
+colours. You can also [search](../map/search.md) for "relics", "leaders" or
+"technologies".
+
 The page has a card for each part of the empire, such as its resources,
 research, leaders and species. Click a card to see and change everything in
 that part. Script flags and a few facts about the empire are

@@ -64,6 +64,8 @@ export interface MapLayer {
    * drags, brushes or is off the map.
    */
   setHoverPoint?(at: Pt | null): void;
+  /** Whose territory the layer shows at a world point; null where it shows none. */
+  ownerAt?(at: Pt): number | null;
   /** Whether the details layer is drawing its own row of icons under every system. */
   setDetailsShown?(shown: boolean): void;
   /** Whether the marauder clans layer is on, for a layer that paints the clans' territories. */

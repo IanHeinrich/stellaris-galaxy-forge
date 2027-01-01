@@ -51,7 +51,8 @@ export type ContextTarget =
   | { kind: "nebula"; index: number }
   /** A fallen empire zone's ring, named by the system that anchors it. */
   | { kind: "feZone"; anchor: number }
-  | { kind: "space"; x: number; y: number }
+  /** Empty space, with the country whose territory shows there. */
+  | { kind: "space"; x: number; y: number; country?: number }
   | { kind: "body"; system: number; id: number }
   /** A belt of the system view, right-clicked on one of its handles. */
   | { kind: "belt"; system: number; index: number }

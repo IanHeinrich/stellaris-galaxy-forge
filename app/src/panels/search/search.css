@@ -142,6 +142,19 @@
   color: var(--accent);
 }
 
+.palette-picture {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -2px;
+}
+
+.palette-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .palette-name {
   white-space: nowrap;
   overflow: hidden;
