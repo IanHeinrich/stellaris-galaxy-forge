@@ -204,6 +204,8 @@
     "one": "Surveying everything won't reveal {n} hidden anomaly.",
     "other": "Surveying everything won't reveal {n} hidden anomalies."
   },
+  "entity.knowledge.survey_title": "Survey every body?",
+  "entity.knowledge.anomalies_found": "In the game, a science ship finds them as it surveys.",
   "entity.knowledge.some_systems": "To change only some systems, select them on the map.",
   "entity.knowledge.unreadable": "What this empire knows of the map could not be read: {error}",
   "entity.overview.all": "All {count}",

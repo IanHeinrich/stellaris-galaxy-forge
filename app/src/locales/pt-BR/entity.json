@@ -803,6 +803,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "Inspecionar todos os corpos?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "No jogo, uma nave científica as encontra ao inspecionar.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "Para mudar só alguns sistemas, selecione-os no mapa.",
     "from": "e42931eb"

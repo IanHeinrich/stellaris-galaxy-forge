@@ -803,6 +803,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "Marquer tous les corps comme reconnus ?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "Dans le jeu, un vaisseau scientifique les trouve lors de ses reconnaissances.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
     "from": "e42931eb"

@@ -4,7 +4,6 @@ import { revealGalaxy, surveyGalaxy } from "../../../../../store/empires/surveys
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { EditNote } from "../../../../EditField";
 import { Icon } from "../../../../parts";
-import { AnomaliesNote } from "../../KnowledgeNote";
 import { PageBlock } from "../../PageBlock";
 
 const SYSTEM_ICON = "sprite:GFX_text_system";
@@ -68,10 +67,9 @@ function Knowledge({ country, knowledge }: { country: number; knowledge: MapKnow
           amount={t("entity.knowledge.bodies_surveyed", { known: bodies_surveyed, total: bodies })}
           rest={bodies - bodies_surveyed}
           action={t("entity.knowledge.survey_all")}
-          run={() => surveyGalaxy(country)}
+          run={() => surveyGalaxy(country, anomalies_waiting)}
         />
       )}
-      {surveys && <AnomaliesNote waiting={anomalies_waiting} />}
       {reveals && <EditNote>{t("entity.knowledge.some_systems")}</EditNote>}
     </div>
   );

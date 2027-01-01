@@ -801,6 +801,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "Alles erkunden?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "Im Spiel findet sie ein Forschungsschiff beim Erkunden.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "Um nur einige Systeme zu ändern, wähle sie auf der Karte aus.",
     "from": "e42931eb"

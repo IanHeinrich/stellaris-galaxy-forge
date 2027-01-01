@@ -805,6 +805,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "Изучить все тела?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "В игре их находит научный корабль при изучении.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "Чтобы изменить только некоторые системы, выделите их на карте.",
     "from": "e42931eb"
