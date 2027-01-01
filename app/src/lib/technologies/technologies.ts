@@ -4,6 +4,8 @@
  */
 import type { ResearchArea } from "../../generated/ResearchArea";
 import type { ResearchView } from "../../generated/ResearchView";
+import type { Founders } from "../../generated/Founders";
+import type { GiverKind } from "../../generated/GiverKind";
 import type { ShownAs } from "../../generated/ShownAs";
 import type { TechnologyBar } from "../../generated/TechnologyBar";
 import type { TechnologyStanding } from "../../generated/TechnologyStanding";
@@ -50,6 +52,31 @@ export const UNLOCK_NAMES: Record<UnlockKind, MessageKey> = {
   trait: "technologies.unlock.trait",
 };
 
+export const GIVER_NAMES: Record<GiverKind, MessageKey> = {
+  ascension_perk: "technologies.unlock.ascension_perk",
+  tradition: "technologies.giver.tradition",
+  origin: "technologies.giver.origin",
+  civic: "technologies.giver.civic",
+  relic: "technologies.unlock.relic",
+  patron: "technologies.giver.patron",
+  crisis_level: "technologies.giver.crisis_level",
+  crisis_perk: "technologies.giver.crisis_perk",
+  decision: "technologies.unlock.decision",
+  edict: "technologies.unlock.edict",
+  policy: "technologies.unlock.policy",
+  building: "technologies.unlock.building",
+  megastructure: "technologies.unlock.megastructure",
+  artifact_action: "technologies.giver.artifact_action",
+  astral_action: "technologies.giver.astral_action",
+  archaeological_site: "technologies.giver.archaeological_site",
+  astral_rift: "technologies.giver.astral_rift",
+  anomaly: "technologies.giver.anomaly",
+  situation: "technologies.giver.situation",
+  operation: "technologies.giver.operation",
+  special_project: "technologies.giver.special_project",
+  event: "technologies.giver.event",
+};
+
 /** One technology as the window lists it. */
 export interface TechnologyRow {
   /** Its place in the catalogue. */
@@ -66,6 +93,17 @@ function asShown(def: TechnologyView, shown: ShownAs | null | undefined): Techno
   if (!shown) return def;
   const others = [def.name, ...def.other_names].filter((name) => name !== shown.name);
   return { ...def, ...shown, other_names: [...new Set(others)] };
+}
+
+/** The technology `key` as the empire sees it; undefined where the install has none. */
+export function shownTechnology(
+  catalogue: readonly TechnologyView[],
+  { standings }: ResearchView,
+  key: string,
+): TechnologyView | undefined {
+  const at = catalogue.findIndex((each) => each.key === key);
+  const known = standings.length === catalogue.length;
+  return at < 0 ? undefined : asShown(catalogue[at], known ? standings[at].shown_as : null);
 }
 
 /** Every technology with how it stands, in the order the list shows them. */
@@ -115,6 +153,17 @@ export function statusText({ def, standing, level }: TechnologyRow): string {
 /** The game's category of ships that are grown. */
 const BIOLOGICAL = "bio_ship";
 
+const FOUNDED_BY: Record<Founders, MessageKey> = {
+  individual_machines: "technologies.bar.founded_by_machines",
+  lithoids: "technologies.bar.founded_by_lithoids",
+  infernals: "technologies.bar.founded_by_infernals",
+};
+const NOT_FOUNDED_BY: Record<Founders, MessageKey> = {
+  individual_machines: "technologies.bar.not_founded_by_machines",
+  lithoids: "technologies.bar.not_founded_by_lithoids",
+  infernals: "technologies.bar.not_founded_by_infernals",
+};
+
 /** Why the game leaves the empire out of a technology. */
 export function barText(bar: TechnologyBar): string {
   switch (bar.kind) {
@@ -134,6 +183,12 @@ export function barText(bar: TechnologyBar): string {
       return bar.category === BIOLOGICAL
         ? t("technologies.bar.no_biological_ships")
         : t("technologies.bar.no_ships", { category: bar.category });
+    case "founded_by":
+      return t(FOUNDED_BY[bar.founders]);
+    case "not_founded_by":
+      return t(NOT_FOUNDED_BY[bar.founders]);
+    case "planets":
+      return t("technologies.bar.planets");
     case "other_countries":
       return t("technologies.bar.other_countries");
     case "not_yet":

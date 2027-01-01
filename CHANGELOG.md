@@ -33,6 +33,10 @@ a release is made.
     of repeatable ones.
   - See how every technology stands for an empire, and why one can't be a
     research option. Technologies from your mods are listed too.
+  - See a rough estimate of how likely a technology is to be one of an empire's
+    next research options.
+  - See what can give a technology that is a special unlock, such as an
+    ascension perk, a relic or an event.
   - See what each technology gives: how much each bonus is, and a picture and
     description of what it unlocks. Ship parts link to the Stellaris wiki.
   - See each research area as a tree you can drag and zoom, with the way to a
@@ -174,8 +178,11 @@ a release is made.
   - The Empires tab shows each empire's flag, full name, capital, number of
     systems, ethics and ruler, in its map colour. Your own empire comes first,
     and you can search a long list.
-  - An empire's page is shorter and easier to scan. Leaders are listed with
-    their portrait and traits, and a species shares a row with its subspecies.
+  - An empire's page shows each part as a card with the game's own icons, and
+    fits on one screen in most windows. Click a card to open that part, or
+    change the main resources right on theirs. Gold marks what you can edit.
+  - Leaders are listed with their portrait and traits, and a species shares a
+    row with its subspecies.
   - A planet's deposits and blockers are one list.
   - Long lists show the first few rows with a button for the rest, and a filter
     from 10 rows. What you open stays open while you edit.

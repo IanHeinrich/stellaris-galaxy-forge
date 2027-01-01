@@ -139,6 +139,16 @@ it("names biological ships in words", () => {
   );
 });
 
+it("names the kind of species that founds an empire in words", () => {
+  const founders = "individual_machines" as const;
+  expect(barText({ kind: "founded_by", founders })).toBe(
+    "An empire founded by individual machines",
+  );
+  expect(barText({ kind: "not_founded_by", founders })).toBe(
+    "An empire that wasn't founded by individual machines",
+  );
+});
+
 it("names any of several conditions once", () => {
   expect(barText({ kind: "needs", names: ["Militarist", "Pacifist"] })).toBe(
     "Militarist or Pacifist",

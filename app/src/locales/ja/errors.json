@@ -1091,6 +1091,10 @@
     "text": "銀河にフラグ {flag}を持つ星系がないため、{precursor}を追加できません。",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "{country}は帝国ではないため、遺産を追加できません。",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "ファイルに銀河の設定がありません。",
     "from": "64d2aa30"
@@ -1234,6 +1238,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "乱数値{value}は大きすぎます。Paint a Galaxyの枠に使えるのは{most}未満です。",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country}はすでに{relic}を持っています。",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country}は{relic}を持っていません。",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "{entry}が破損しているため、この操作はできません。「問題」を確認してください。",
@@ -2610,6 +2622,10 @@
   "errors.what.precursor": {
     "text": "先駆種族",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "遺産",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "資源",

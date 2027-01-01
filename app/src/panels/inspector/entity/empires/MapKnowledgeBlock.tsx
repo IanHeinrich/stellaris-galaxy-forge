@@ -4,7 +4,7 @@ import { useT } from "../../../../store/app/languageStore";
 import { revealGalaxy, surveyGalaxy } from "../../../../store/empires/surveys";
 import { CountedButton } from "../../../BulkActions";
 import { EditRow } from "../../../EditField";
-import { FoldBlock } from "../../FoldBlock";
+import { PartPage } from "../../PartPage";
 import { AnomaliesNote } from "../KnowledgeNote";
 import { PageBlock } from "../PageBlock";
 
@@ -43,7 +43,7 @@ function Knowledge({
   const { systems_visited, systems, bodies_surveyed, bodies, anomalies_waiting } = knowledge;
   const known = t("entity.knowledge.systems_known", { known: systems_visited, total: systems });
   return (
-    <FoldBlock id="country.knowledge" title={t("entity.knowledge.title")} tail={known} folded>
+    <PartPage title={t("entity.knowledge.title")}>
       <EditRow label={t("entity.knowledge.systems")}>{known}</EditRow>
       {surveys && (
         <EditRow label={t("entity.knowledge.bodies")}>
@@ -67,6 +67,6 @@ function Knowledge({
         />
       )}
       {surveys && <AnomaliesNote waiting={anomalies_waiting} />}
-    </FoldBlock>
+    </PartPage>
   );
 }

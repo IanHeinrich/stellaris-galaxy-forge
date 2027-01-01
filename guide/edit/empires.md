@@ -82,6 +82,11 @@ aliases:
 Click an empire in the Empires tab to open its page, or click the owner's
 name at the top of one of its systems. Your own empire is first in the tab.
 
+The page has a card for each part of the empire, such as its resources,
+research, leaders and species. Click a card to see and change everything in
+that part. Script flags, map knowledge and a few facts about the empire are
+in the rows below the cards. To go back, click ‹ at the top or press Esc.
+
 ![The Empires tab, with your own empire first and each empire's flag, name, capital, number of systems, ethics and ruler](../images/edit/empires-tab.png)
 
 ## Rename an empire
@@ -90,33 +95,34 @@ Click Edit name, flag and colours at the top of an empire's page, type a
 new name under the flag and click Save changes. Renaming your own empire also renames the save on the load game
 screen.
 
-![An empire's page, with its flag, stored resources, leaders and species](../images/edit/empire-page.png)
+![An empire's page, with its flag and ruler at the top, then cards for its resources, research, leaders, relics, government, species and precursors](../images/edit/empire-page.png)
 
 ## Change stored resources
 
-In the Stored resources section of an empire's page, type a new amount of
-energy, alloys, influence or another resource. Amounts are whole numbers,
-as in the game's top bar. Set one to 0 to take the resource away.
-Research points are in the page's Research section, covered in
-[Technologies](technologies.md).
+On the Resources card of an empire's page, type a new amount of energy,
+alloys, influence or another main resource. Amounts are whole numbers, as in
+the game's top bar. To change the rest, such as rare crystals, click All at
+the top of the card. Set an amount to 0 to take the resource away. Stored
+research points are in the [technologies window](technologies.md).
 
-To add a resource that isn't listed, click Add resource, pick it and type
-an amount. Resources from your mods are grouped under each mod's name.
+To add a resource the empire doesn't have, click All, then Add resource. Pick
+it and type an amount. Resources from your mods are grouped under each mod's
+name.
 
-On the page, resources that mods add are folded away under From mods, with
-a filter when there are many.
+Resources that mods add are folded away under From mods, with a filter when
+there are many.
 
 You can go over the base storage limit. At the end of the month, the game
 sells or loses what the empire can't store, as seen in Stellaris 4.6. A
-note at the foot of the section tells you when any amount is over the
+note under the amounts tells you when any amount is over the
 base limit.
 
 Pre-FTL civilisations, marauders and most enclaves store no resources, so
-their pages don't have this section.
+their pages don't have this card.
 
 ## Leaders
 
-The Leaders section of an empire's page lists its ruler, its council, its
+Click Leaders on an empire's page to list its ruler, its council, its
 other leaders and its envoys. Renowned and legendary leaders have the same
 coloured stripe as in the game. Click a leader to open their page, then type
 a new name, level or age, or change their rarity, immortality or traits. The
@@ -202,10 +208,10 @@ Envoys have no traits. You need a save from Stellaris 4.0 or later.
 You need your Stellaris install loaded to hire or add a leader, and a save
 from Stellaris 4.0 or later for all four.
 
-Click Add leader at the foot of the Leaders section. New leader has a row
+On an empire's page, click Leaders, then Add leader under the list. New leader has a row
 for each class. Click Add, and a level 1 leader of the empire's main species
 joins with a name, age and starting trait of their own. To change these,
-open the leader's page from the Leaders section.
+click the leader in the list.
 
 Candidates lists the leaders the empire could hire in the game right now.
 Click Hire to take one on. Stellaris rolls new candidates every few years,
@@ -277,8 +283,8 @@ number of them, and puts the number right within a day of loading the save.
 
 ## Add, move or remove a relic
 
-The Relics section of an empire's page lists the relics it has. Point at one
-to see what it does.
+Click Relics on an empire's page to list the relics it has. Point at one to
+see what it does.
 
 To add a relic, click Add relic. From another empire comes first, with the
 relics other empires have. Click Move here to take one from its empire. New
@@ -296,12 +302,12 @@ story. That part isn't added, and it stays with the empire it happened to.
 Most relics don't need it. One that does has a note saying it may not all
 work.
 
-Creatures and other countries that research nothing don't have this section.
+Creatures and other countries that research nothing don't have this card.
 
 ## Species traits
 
-The Species section of an empire's page lists the species of its pops, with
-the founder species first. A species and its subspecies share a row. Click
+Click Species on an empire's page to list the species of its pops, with the
+founder species first. A species and its subspecies share a row. Click
 it to see the traits each subspecies gained in green and the ones it lost in
 red. Subspecies with the same name and traits share a row too, which opens
 to list each one. To find the species with a trait, type the trait in the
@@ -339,7 +345,7 @@ Mechanical. The other empires kept theirs.
 
 ## Government, ethics and civics
 
-The Government section of an empire's page shows its authority, ethics and
+Click Government on an empire's page to see its authority, ethics and
 civics. An edit here is not a reform, so your next reform is available
 when it was before.
 

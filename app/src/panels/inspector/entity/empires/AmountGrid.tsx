@@ -9,11 +9,14 @@ import { useAmountColumns } from "./amountColumns";
 export function AmountGrid<T extends { resource: string; name: string }>({
   id,
   rows,
+  limit = LIST_LIMIT,
   row,
 }: {
   /** Names the list on its page. */
   id: string;
   rows: readonly T[];
+  /** How many a single column shows before the button for the rest. */
+  limit?: number;
   row: (row: T) => ReactNode;
 }) {
   const [grid, columns] = useAmountColumns(rows.map(({ name }) => name));
@@ -23,7 +26,7 @@ export function AmountGrid<T extends { resource: string; name: string }>({
         id={id}
         items={rows}
         itemKey={({ resource }) => resource}
-        limit={columns === 2 ? Infinity : LIST_LIMIT}
+        limit={columns === 2 ? Infinity : limit}
         row={row}
       />
     </div>

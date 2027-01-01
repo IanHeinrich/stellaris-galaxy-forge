@@ -131,6 +131,10 @@
     "text": "{empire}에 {precursor} 추가, 행성: {planet}",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "{empire}에 {relic} 추가",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "{bodies}에 고리 추가",
     "from": "67b29c38"
@@ -825,6 +829,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "{relic} 이동: {from} → {to}",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "{system}의 거대 구조물 {kind} 이동: {from} → {to}",
     "from": "0f54d31f"
@@ -1010,6 +1018,10 @@
   "ops.removed_precursor_on": {
     "text": "{empire}에서 {precursor} 제거, 행성: {planet}",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "{empire}에서 {relic} 제거",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "{bodies}에서 고리 제거",

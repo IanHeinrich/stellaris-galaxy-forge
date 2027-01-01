@@ -135,8 +135,9 @@ Every page is made of the same parts, so a page holds only what is its own:
   `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
   part of its system's contents. A read that fails after an edit says so as a first one does,
   though the older answer is still held.
-- `inspector/FoldBlock.tsx` is a section that folds, remembered as a list's rows are. A link that
-  leads to one opens it with `openPageFold`.
+- `inspector/PartPage.tsx` is the frame of one part of an empire's page. The empire's page is cards
+  (`entity/empires/overview/`), and each opens its part as a page above it, a `country_part` entry
+  from `store/empires/countryParts.ts`, so Back, Esc and the breadcrumb lead back to the empire.
 - `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
   `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
   hover card.

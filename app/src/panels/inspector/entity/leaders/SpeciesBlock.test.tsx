@@ -47,7 +47,7 @@ it("lists an empire's species as read, the founder marked, and folds a long list
   ]);
   const host = block();
   const text = shown(host.render());
-  expect(text).toMatch(/^▾ Species · 11 Korinth Founder species 12,370 pops Other0 10 pops/);
+  expect(text).toMatch(/^Species · 11 Korinth Founder species 12,370 pops Other0 10 pops/);
   expect(text).toMatch(/Show 6 more$/);
 
   drawnButton("Show 6 more").onClick();
@@ -89,7 +89,7 @@ it("gives a species and its subspecies one row, which opens them by the traits t
   ]);
   const host = block();
   expect(shown(host.render())).toBe(
-    "▾ Species · 2 7 with subspecies Zenak Founder species 2 pops " +
+    "Species · 2 7 with subspecies Zenak Founder species 2 pops " +
       "▸ Korinth 5 subspecies 158 pops",
   );
 
@@ -111,11 +111,11 @@ it("gives a species and its subspecies one row, which opens them by the traits t
 
 it("names a family by the species it comes from, though the empire has no pops of it", () => {
   has([{ ...made(20, 4, [INTELLIGENT]), name: name("SPEC_Mutatis") }]);
-  expect(shown(block().render())).toBe("▾ Species · 1 Mutatis +Intelligent 4 pops");
+  expect(shown(block().render())).toBe("Species · 1 Mutatis +Intelligent 4 pops");
 
   has([20, 21].map((id) => ({ ...made(id, 4, [INTELLIGENT]), name: name("SPEC_Mutatis") })));
   expect(shown(block().render())).toBe(
-    "▾ Species · 1 2 with subspecies ▸ Korinth 2 subspecies 8 pops",
+    "Species · 1 2 with subspecies ▸ Korinth 2 subspecies 8 pops",
   );
 });
 
@@ -131,7 +131,7 @@ it("lists the traits of species whose base the save doesn't hold, apart where th
   const row = lastDrawn(({ props }) => props.expanded !== undefined, "the family");
   (row as { onOpen(): void }).onOpen();
   expect(shown(host.render())).toBe(
-    "▾ Species · 1 3 with subspecies ▾ Korinth 3 subspecies 18 pops " +
+    "Species · 1 3 with subspecies ▾ Korinth 3 subspecies 18 pops " +
       "Korinth Weak 9 pops ▸ Korinth Intelligent, Weak · 2 subspecies 9 pops",
   );
 });
@@ -143,7 +143,7 @@ it("tells rows apart by the names they show", () => {
     empireSpecies({ id: 9, name: name("SPEC_Korinth"), pops: 1, founder: false }),
   ]);
   expect(shown(block().render())).toBe(
-    "▾ Species · 3 Zenak #20 +Intelligent 9 pops Zenak #8 2 pops Korinth 1 pop",
+    "Species · 3 Zenak #20 +Intelligent 9 pops Zenak #8 2 pops Korinth 1 pop",
   );
 });
 
@@ -160,7 +160,7 @@ it("filters by a trait of any version, by the name the game gives it", () => {
   const filter = lastDrawn((el) => el.type === FilterField, "the filter");
   (filter as ComponentProps<typeof FilterField>).onChange("clever");
   expect(shown(host.render())).toBe(
-    "▾ Species · 11 12 with subspecies ▸ Korinth 1 subspecies 7 pops",
+    "Species · 11 12 with subspecies ▸ Korinth 1 subspecies 7 pops",
   );
 });
 
@@ -171,7 +171,7 @@ it("tells families of one name apart by id, and draws nothing for an empire with
     empireSpecies({ id: 8, name: name("SPEC_Zenak"), pops: 2, founder: false }),
   ]);
   expect(shown(block().render())).toBe(
-    "▾ Species · 3 Korinth #1 Founder species 0 pops Korinth #469 5 pops Zenak 2 pops",
+    "Species · 3 Korinth #1 Founder species 0 pops Korinth #469 5 pops Zenak 2 pops",
   );
   has([]);
   expect(block().render()).toBe("");

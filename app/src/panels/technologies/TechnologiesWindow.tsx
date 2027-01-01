@@ -16,6 +16,7 @@ import {
   type TechnologyFilter,
 } from "../../lib/technologies/technologies";
 import { useT, useTextMemo } from "../../store/app/languageStore";
+import { hasGameData, useGameDataStore } from "../../store/gameDataStore";
 import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { retryPage, usePage } from "../../store/pages/usePage";
@@ -99,6 +100,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
   const asTree = useTechnologiesStore((s) => s.asTree);
   const node = useGalaxyStore((s) => s.countries.get(country));
   const technologies = useRegistry("technologies");
+  const hasData = useGameDataStore(hasGameData);
   const page = usePage("research", country);
   const read = bothRead(technologies, page);
   const catalogue = valueOf(technologies) ?? NO_TECHNOLOGIES;
@@ -162,7 +164,12 @@ function Shown({ country, first }: { country: number; first: string | null }) {
         onSelect: setGroup,
         under:
           research === null ? undefined : (
-            <CurrentResearch areas={research.held.areas} byKey={byKey} onShow={setChosen} />
+            <CurrentResearch
+              country={country}
+              areas={research.held.areas}
+              byKey={byKey}
+              onShow={setChosen}
+            />
           ),
       }}
       keys={keys}
@@ -199,7 +206,9 @@ function Shown({ country, first }: { country: number; first: string | null }) {
         ) : undefined
       }
       unread={
-        ready ? (
+        !hasData ? (
+          t("technologies.block.needs_game_data")
+        ) : ready ? (
           research === null && t("technologies.none_held")
         ) : (
           <ReadLine

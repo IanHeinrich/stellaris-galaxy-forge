@@ -1360,6 +1360,114 @@
     "text": "Для добавления гражданской модели нужны данные игры",
     "from": "2bf4a141"
   },
+  "entity.relics.title": {
+    "text": "Реликвии",
+    "from": "41c382b7"
+  },
+  "entity.relics.none": {
+    "text": "Нет реликвий",
+    "from": "d1a16237"
+  },
+  "entity.relics.move": {
+    "text": "Переместить в другое государство",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_named": {
+    "text": "Переместить в другое государство: {name}",
+    "from": "b650022b"
+  },
+  "entity.relics.move_to": {
+    "text": "Переместить в",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "Выберите государство",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.remove": {
+    "text": "Убрать эту реликвию",
+    "from": "20a35172"
+  },
+  "entity.relics.event_bound": {
+    "text": "Часть ее действия зависит от события, которое дает ее в игре, поэтому может работать не все.",
+    "from": "878b552a"
+  },
+  "entity.relics.event_bound_short": {
+    "text": "Без своего события может работать не полностью",
+    "from": "974fd020"
+  },
+  "entity.relics.unreadable": {
+    "text": "Не удалось прочитать реликвии этого государства: {error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.name": {
+    "text": "Добавить реликвию",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.title": {
+    "text": "Добавить реликвию ({name})",
+    "from": "7dd3debf"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "Поиск реликвий",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "Поиск по названию или государству",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.elsewhere": {
+    "text": "Из другого государства",
+    "from": "cfd7f586"
+  },
+  "entity.relic_picker.new": {
+    "text": "Новая реликвия",
+    "from": "e51dad4e"
+  },
+  "entity.relic_picker.from": {
+    "text": "Владелец: {empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.move_here": {
+    "text": "Переместить сюда",
+    "from": "56f12477"
+  },
+  "entity.relic_picker.move_named": {
+    "text": "Переместить сюда: {name}",
+    "from": "c95eaf81"
+  },
+  "entity.relic_picker.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.relic_picker.moved": {
+    "text": "Перемещено сюда: {name}",
+    "from": "ecf45fa6"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "У этого государства она уже есть",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "Чтение реликвий…",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "Нет подходящих реликвий",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ Добавить реликвию…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "Добавляет новую реликвию или перемещает сюда реликвию другого государства",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "Для добавления реликвии нужны данные игры",
+    "from": "1c6d64e3"
+  },
   "entity.resource_picker.name": {
     "text": "Добавить ресурс",
     "from": "3b25ab8b"
@@ -2610,10 +2718,6 @@
   "entity.country.capital": {
     "text": "Столица",
     "from": "1a1cf792"
-  },
-  "entity.country.capital_named": {
-    "text": "Столица: {name}",
-    "from": "0c099f7e"
   },
   "entity.country.select_capital": {
     "text": "Выделить столичную систему",

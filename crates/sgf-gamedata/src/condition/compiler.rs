@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use sgf_core::cst::Node;
 
-use super::{Comparison, Condition, IF, connective, is_leader_scope};
+use super::{COUNCIL_TRAIT, COUNTED, Comparison, Condition, IF, connective, is_leader_scope};
 use crate::install::inline_script::key_at;
 use crate::install::script::written;
 use crate::install::walk::Script;
@@ -196,6 +196,14 @@ impl Compiler<'_> {
             "num_modifiers" => self
                 .comparison(siblings, at)
                 .map(|(cmp, n)| Condition::Modifiers(cmp, n))
+                .unwrap_or_else(unknown),
+            _ if COUNTED.contains(&key) => self
+                .comparison(siblings, at)
+                .map(|(cmp, n)| Condition::Count(key.to_owned(), cmp, n))
+                .unwrap_or_else(unknown),
+            COUNCIL_TRAIT => (node.find("TRAIT", self.src))
+                .and_then(|name| name.scalar_str(self.src))
+                .map(|name| Condition::Is(key.to_owned(), self.put(name).into_owned()))
                 .unwrap_or_else(unknown),
             _ => match (yes, value) {
                 (Some(want), _) => Condition::Call(key.to_owned(), want),

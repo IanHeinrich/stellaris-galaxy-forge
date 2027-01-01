@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment } from "react";
 import type { CountryNode } from "../../../../generated/CountryNode";
 import type { EmpirePrecursor } from "../../../../generated/EmpirePrecursor";
 import type { HeldPrecursor } from "../../../../generated/HeldPrecursor";
@@ -11,7 +11,6 @@ import {
   chosenPlanet,
   empireName,
   giveBlocked,
-  NO_PRECURSOR_LABEL,
   notNearLine,
   OTHER_REASON,
   placeHint,
@@ -29,9 +28,6 @@ import {
 import { msg } from "../../../../lib/i18n";
 import { failed, valueOf } from "../../../../lib/read";
 import type { PrecursorChoice } from "../../../../lib/empires/precursors";
-import { listed } from "../../../../lib/text";
-import { toCss } from "../../../../lib/visual/color";
-import { precursorColor } from "../../../../lib/visual/precursorColors";
 import {
   givePrecursor,
   removePrecursor,
@@ -46,22 +42,16 @@ import { useOpenedPrecursors } from "../../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import type { IconPickerItem } from "../../../IconPicker";
 import { ReadNote } from "../../../ReadLine";
-import { FoldBlock } from "../../FoldBlock";
+import { PartPage } from "../../PartPage";
 import { LockedMark } from "../../parts";
-import { openPageFold } from "../../usePageFold";
 import { ConfirmLine } from "../ConfirmLine";
-
-const SECTION = "country.precursors";
-
-function swatch(index: number) {
-  return <span className="swatch" style={{ background: toCss(precursorColor(index)) }} />;
-}
+import { PrecursorSwatch } from "./PrecursorSwatch";
 
 function optionItem(option: PrecursorOption): IconPickerItem {
   return {
     key: option.key,
     label: option.label,
-    icon: swatch(option.index),
+    icon: <PrecursorSwatch index={option.index} />,
     disabledReason: option.disabledReason,
   };
 }
@@ -91,7 +81,7 @@ function HeldRow({
   return (
     <div className="edit-wide precursor-held-row">
       <span className="precursor-held-name">
-        {index !== undefined && swatch(index)}
+        {index !== undefined && <PrecursorSwatch index={index} />}
         {name}
       </span>
       {held.kind === "given" ? (
@@ -161,24 +151,14 @@ function PrecursorFields({
   options: readonly PrecursorOption[];
 }) {
   const t = useT();
-  const box = useRef<HTMLDivElement>(null);
   const focus = useEmpirePrecursorStore((s) => s.focus);
   const settle = useEmpirePrecursorStore((s) => s.settle);
   const wait = useEmpirePrecursorStore((s) => s.wait);
-  const arrive = useEmpirePrecursorStore((s) => s.arrive);
   const pickPlanet = useEmpirePrecursorStore((s) => s.pickPlanet);
   const retryPlanets = useEmpirePrecursorStore((s) => s.retryPlanets);
   const giving = useEmpirePrecursorStore((s) => s.giving);
   const systems = useGalaxyStore((s) => s.systems);
   const mine = focus !== null && focus.country === country.id ? focus : null;
-  const arriving = mine?.arriving === true;
-  useEffect(() => {
-    if (!arriving) return;
-    arrive();
-    openPageFold(SECTION);
-    // Once it is open, which it is by the next frame.
-    requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
-  }, [arriving, arrive]);
 
   const names = precursorNames(regions);
   const nameOf = (key: string) => names.get(key) ?? key;
@@ -214,76 +194,60 @@ function PrecursorFields({
   const hint = catchUpHint(held, offers, names);
 
   return (
-    <div ref={box} className="precursor-block">
-      <FoldBlock
-        id={SECTION}
-        title={t("entity.precursor.title")}
-        tail={
-          held === null
-            ? undefined
-            : held.length === 0
-              ? t(NO_PRECURSOR_LABEL)
-              : listed(
-                  held.map((one) => nameOf(one.precursor)),
-                  "comma",
-                )
-        }
-        folded
-      >
-        {held?.map((one) => (
-          <Fragment key={one.precursor}>
-            <HeldRow
-              held={one}
-              name={nameOf(one.precursor)}
-              index={indexOf.get(one.precursor)}
-              onRemove={() => void removePrecursor(country.id, one.precursor)}
-            />
-            {one.kind === "given" && far(one.precursor) && (
-              <EditNote>{notNearLine(nameOf(one.precursor))}</EditNote>
-            )}
-          </Fragment>
-        ))}
-        <EditRow label={t("entity.precursor.add")}>
-          <PickerField
-            label={t("entity.precursor.add_label")}
-            title={t("entity.precursor.add_hint")}
-            disabledReason={held === null ? t("entity.precursor.needs_game_data") : undefined}
-            current={current}
-            items={items}
-            empty={t("entity.precursor.all_given")}
-            onPick={pick}
+    <PartPage title={t("entity.precursor.title")}>
+      {held?.map((one) => (
+        <Fragment key={one.precursor}>
+          <HeldRow
+            held={one}
+            name={nameOf(one.precursor)}
+            index={indexOf.get(one.precursor)}
+            onRemove={() => void removePrecursor(country.id, one.precursor)}
           />
-        </EditRow>
-        {places !== undefined && <EditNote>{placeHint(pendingName, places)}</EditNote>}
-        {planetFor !== null && places !== undefined && (
-          <PlanetField
-            places={places}
-            planets={planets}
-            chosen={body}
-            onPick={pickPlanet}
-            onRetry={() => retryPlanets(country.id, planetFor)}
+          {one.kind === "given" && far(one.precursor) && (
+            <EditNote>{notNearLine(nameOf(one.precursor))}</EditNote>
+          )}
+        </Fragment>
+      ))}
+      <EditRow label={t("entity.precursor.add")}>
+        <PickerField
+          label={t("entity.precursor.add_label")}
+          title={t("entity.precursor.add_hint")}
+          disabledReason={held === null ? t("entity.precursor.needs_game_data") : undefined}
+          current={current}
+          items={items}
+          empty={t("entity.precursor.all_given")}
+          onPick={pick}
+        />
+      </EditRow>
+      {places !== undefined && <EditNote>{placeHint(pendingName, places)}</EditNote>}
+      {planetFor !== null && places !== undefined && (
+        <PlanetField
+          places={places}
+          planets={planets}
+          chosen={body}
+          onPick={pickPlanet}
+          onRetry={() => retryPlanets(country.id, planetFor)}
+        />
+      )}
+      {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
+      {held?.some((one) => one.kind === "other") && <EditNote>{t(OTHER_REASON)}</EditNote>}
+      {hint !== null && <EditNote>{hint}</EditNote>}
+      {pending !== null && (
+        <div className="edit-wide">
+          <ConfirmLine
+            tone="accent"
+            warnings={[]}
+            confirmLabel={t("entity.precursor.give", { name: pendingName })}
+            confirmDisabledReason={blocked ?? undefined}
+            onConfirm={() => {
+              if (planetFor === null) give(pending);
+              else if (blocked === null && body !== null) give(pending, body);
+            }}
+            onCancel={settle}
           />
-        )}
-        {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
-        {held?.some((one) => one.kind === "other") && <EditNote>{t(OTHER_REASON)}</EditNote>}
-        {hint !== null && <EditNote>{hint}</EditNote>}
-        {pending !== null && (
-          <div className="edit-wide">
-            <ConfirmLine
-              tone="accent"
-              warnings={[]}
-              confirmLabel={t("entity.precursor.give", { name: pendingName })}
-              confirmDisabledReason={blocked ?? undefined}
-              onConfirm={() => {
-                if (planetFor === null) give(pending);
-                else if (blocked === null && body !== null) give(pending, body);
-              }}
-              onCancel={settle}
-            />
-          </div>
-        )}
-      </FoldBlock>
-    </div>
+        </div>
+      )}
+    </PartPage>
   );
 }
 

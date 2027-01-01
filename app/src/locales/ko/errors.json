@@ -1091,6 +1091,10 @@
     "text": "은하의 어느 성계에도 {flag} 플래그가 없어 {precursor}(을)를 추가할 수 없습니다.",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "{country}에는 유물을 추가할 수 없습니다. 제국이 아닙니다.",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "파일에 은하 설정이 없습니다.",
     "from": "64d2aa30"
@@ -1234,6 +1238,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "무작위 값 {value}(이)가 너무 큽니다. Paint a Galaxy 자리에는 {most} 미만의 값을 씁니다.",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country}에 이미 {relic}(이)가 있습니다.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country}에 {relic}(이)가 없습니다.",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "{entry}(이)가 손상되어 이 작업을 할 수 없습니다. '문제'를 확인하십시오.",
@@ -2610,6 +2622,10 @@
   "errors.what.precursor": {
     "text": "선구자",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "유물",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "자원",

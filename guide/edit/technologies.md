@@ -5,10 +5,10 @@ aliases: [technology, technologies, tech, techs, tech tree, research, research p
 ---
 # Technologies and research <Badge type="tip" text="Save" />
 
-Open an empire's page and unfold Research. It shows what the empire is
-researching in physics, society and engineering. Click Open technologies to
-see everything the game and your mods define. You need your Stellaris install
-loaded for that window.
+The Research card on an empire's page shows what the empire is researching in
+physics, society and engineering. Click it to open the technologies window,
+which lists everything the game and your mods define. You need your Stellaris
+install loaded to see the list.
 
 ![The technologies window after a search for "big ships", with Battleships chosen and what it needs on the right](../images/edit/technologies.png)
 
@@ -63,6 +63,34 @@ Click a technology. Under "Why it isn't an option", a ✓ marks what the empire
 has, a ✗ what it lacks, and a ? a condition the app can't read. Click a name
 there to go to that technology.
 
+## See how likely one is to come up
+
+Click a technology that is a possible next option. "Estimated chance" says how
+likely it is to be a research option the next time the empire gets new ones in
+that area. Rest the pointer on it to read what it goes by. Below it may be what
+makes the technology more or less likely, such as an ethic.
+
+This is the app's own estimate. Below 45% it is a percentage. Above that we
+have tested it less, so you see "Some chance", or "Likely" when it is 80% or
+more. Likely isn't certain: some still didn't come up when we tested it. With
+technologies from mods in the area, it is always a word.
+
+The app can't read every condition that changes a chance. Where one could
+change it a lot, you see a range or "Can't tell". It also goes by the empire as
+it is now, so what the empire gains before then isn't counted.
+
+## See what gives a special unlock
+
+Click a technology whose status is Special unlock. The panel names what can
+give it, such as the Colossus Project ascension perk for Colossi. Events go by
+the title you see in the game. What gives the whole technology is listed
+first, then what makes it a research option, then what only adds progress. Rest the
+pointer on a name to read what the game says about it.
+
+The list comes from the files of your game and your mods. It doesn't say what
+else has to be true first, such as an origin or a choice in the event, and it
+can miss something. When the app finds nothing, it says so.
+
 ## See what a technology gives
 
 Click a technology. "Gives you" lists what it unlocks and how much each bonus
@@ -98,12 +126,14 @@ events that researching it in the game would.
 Click Set as current research to have the empire research a technology now,
 starting from no progress. Progress on the one it replaces isn't kept.
 
-On the empire's page, type the progress in research points, or click Finish.
-The game then completes the technology on the first day you play. Stored is
-the points saved up in that area, which speed up later research.
+Researching now, at the bottom left of the window, shows each area. Type the
+progress in research points, or click Finish. The game then completes the
+technology on the first day you play. Stored is the points saved up in that
+area, which speed up later research.
 
-The window shows a technology's base cost. What an empire pays also depends on
-its size and the galaxy's technology cost, so the two differ.
+The bars and the window use a technology's base cost. What an empire pays also
+depends on its size and the galaxy's technology cost, so a full bar can still
+need more points.
 
 ## Add a technology to the research options
 

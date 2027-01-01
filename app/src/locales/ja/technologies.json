@@ -323,6 +323,66 @@
     "text": "特性",
     "from": "28e3e479"
   },
+  "technologies.giver.tradition": {
+    "text": "伝統",
+    "from": "6cc5a78d"
+  },
+  "technologies.giver.origin": {
+    "text": "起源",
+    "from": "d3e1c5f8"
+  },
+  "technologies.giver.civic": {
+    "text": "国是",
+    "from": "a6e75391"
+  },
+  "technologies.giver.patron": {
+    "text": "シュラウドのパトロン",
+    "from": "e8bcaa63"
+  },
+  "technologies.giver.crisis_level": {
+    "text": "危機レベル",
+    "from": "9f09b0f4"
+  },
+  "technologies.giver.crisis_perk": {
+    "text": "危機パーク",
+    "from": "25e5c374"
+  },
+  "technologies.giver.artifact_action": {
+    "text": "出土品",
+    "from": "5289170f"
+  },
+  "technologies.giver.astral_action": {
+    "text": "アストラル・スレッド",
+    "from": "932a01b7"
+  },
+  "technologies.giver.archaeological_site": {
+    "text": "考古学調査地点",
+    "from": "e00ef15a"
+  },
+  "technologies.giver.astral_rift": {
+    "text": "天体の裂け目",
+    "from": "56c99269"
+  },
+  "technologies.giver.anomaly": {
+    "text": "アノマリー",
+    "from": "79622828"
+  },
+  "technologies.giver.situation": {
+    "text": "状況",
+    "from": "b3aeeb32"
+  },
+  "technologies.giver.operation": {
+    "text": "諜報作戦",
+    "from": "5f86d85c"
+  },
+  "technologies.giver.special_project": {
+    "text": "スペシャルプロジェクト",
+    "from": "65556ca8"
+  },
+  "technologies.giver.event": {
+    "text": "イベント",
+    "from": "4e1f49a9"
+  },
   "technologies.bar.needs": {
     "text": "{names}",
     "from": "6fa717d6"
@@ -355,6 +415,34 @@
     "text": "艦船の種類{category}がないこと",
     "from": "6b65d7a5"
   },
+  "technologies.bar.founded_by_machines": {
+    "text": "個体的機械が建国した帝国",
+    "from": "61fd7215"
+  },
+  "technologies.bar.not_founded_by_machines": {
+    "text": "個体的機械以外が建国した帝国",
+    "from": "6d6bc5f4"
+  },
+  "technologies.bar.founded_by_lithoids": {
+    "text": "岩石種族が建国した帝国",
+    "from": "dca36a9a"
+  },
+  "technologies.bar.not_founded_by_lithoids": {
+    "text": "岩石種族以外が建国した帝国",
+    "from": "ad918f74"
+  },
+  "technologies.bar.founded_by_infernals": {
+    "text": "好熱種族が建国した帝国",
+    "from": "cbb44e36"
+  },
+  "technologies.bar.not_founded_by_infernals": {
+    "text": "好熱種族以外が建国した帝国",
+    "from": "e4ca0ee5"
+  },
+  "technologies.bar.planets": {
+    "text": "この帝国の現在の惑星数より多い、または少ないこと",
+    "from": "af6bca02"
+  },
   "technologies.bar.other_countries": {
     "text": "没落した帝国など、別の種類の帝国",
     "from": "283eb0b2"
@@ -372,12 +460,12 @@
     "from": "5e31076c"
   },
   "technologies.note.from_events": {
-    "text": "ゲームがこれを研究選択肢として出すことはありません。アセンションパークやイベントなど、特別な方法で入手する必要があります。",
-    "from": "b01ec558"
+    "text": "これが偶然に研究選択肢になることはありません。アセンションパークやイベントなど、特別な方法で解禁する必要があります。",
+    "from": "52af7d62"
   },
   "technologies.note.from_events_or_debris": {
-    "text": "ゲームがこれを研究選択肢として出すことはありません。アセンションパーク、イベント、またはこれを使う艦船のデブリの調査など、特別な方法で入手する必要があります。",
-    "from": "e2bb501a"
+    "text": "これが偶然に研究選択肢になることはありません。アセンションパーク、イベント、またはこれを使う艦船のデブリの調査など、特別な方法で解禁する必要があります。",
+    "from": "a23d1722"
   },
   "technologies.note.no_chance": {
     "text": "研究選択肢になり得ますが、帝国の現状では確率が0です。",
@@ -418,6 +506,22 @@
   "technologies.detail.also_called": {
     "text": "別名",
     "from": "194383ab"
+  },
+  "technologies.detail.given_by": {
+    "text": "入手できる方法",
+    "from": "7647d04f"
+  },
+  "technologies.detail.option_from": {
+    "text": "研究選択肢になる方法",
+    "from": "b9c9c542"
+  },
+  "technologies.detail.progress_from": {
+    "text": "進捗を得られる方法",
+    "from": "12c555b3"
+  },
+  "technologies.detail.giver_unknown": {
+    "text": "ゲームのファイルから入手方法を見つけられませんでした。",
+    "from": "65992f4a"
   },
   "technologies.detail.gives": {
     "text": "提供されるもの",
@@ -488,6 +592,62 @@
   "technologies.detail.missing": {
     "text": "{key}（有効なMODにはありません）",
     "from": "90c0b66e"
+  },
+  "technologies.chance.label": {
+    "text": "推定確率",
+    "from": "861ce62e"
+  },
+  "technologies.chance.hint": {
+    "text": "この帝国が次にこの分野で新しい研究選択肢を得るとき、これが選択肢に入る確率をForgeが独自に推定したものです。ゲームとModのファイルにある確率と、帝国の現在の状態をもとにしています。Forgeはファイル内のすべての条件を読み取れるわけではないため、実際の確率とは異なることがあります。",
+    "from": "b07b9c12"
+  },
+  "technologies.chance.about": {
+    "text": "約{percent}%",
+    "from": "7aac28d0"
+  },
+  "technologies.chance.between": {
+    "text": "{least}%～{most}%",
+    "from": "80838766"
+  },
+  "technologies.chance.up_to": {
+    "text": "最大{most}%",
+    "from": "7db171fa"
+  },
+  "technologies.chance.very_unlikely": {
+    "text": "可能性はかなり低い",
+    "from": "4d06484a"
+  },
+  "technologies.chance.unlikely": {
+    "text": "可能性は低い",
+    "from": "25dbcf22"
+  },
+  "technologies.chance.some_chance": {
+    "text": "可能性あり",
+    "from": "115a0054"
+  },
+  "technologies.chance.likely": {
+    "text": "可能性は高い",
+    "from": "06f8af77"
+  },
+  "technologies.chance.unread": {
+    "text": "判定不能",
+    "from": "01e763bd"
+  },
+  "technologies.chance.more_with": {
+    "text": "{name}があると確率上昇",
+    "from": "d8d00baf"
+  },
+  "technologies.chance.more_without": {
+    "text": "{name}がないと確率上昇",
+    "from": "ee3a9e79"
+  },
+  "technologies.chance.less_with": {
+    "text": "{name}があると確率低下",
+    "from": "90ef04e0"
+  },
+  "technologies.chance.less_without": {
+    "text": "{name}がないと確率低下",
+    "from": "b1904dff"
   },
   "technologies.edit.title": {
     "text": "このセーブデータを編集",
@@ -605,10 +765,6 @@
     "text": "この帝国の研究を読み込めません：{error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "テクノロジーを開く…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "テクノロジーの表示と変更にはゲームデータを読み込んでください。",
     "from": "eae02853"
@@ -616,10 +772,6 @@
   "technologies.block.of_area": {
     "text": "{area}：{label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "研究中",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "進捗",
@@ -644,10 +796,6 @@
   "technologies.block.stored_hint": {
     "text": "蓄えた研究力。次の研究を速めます",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "{technology}を表示",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "この分野の研究力は、まずスペシャルプロジェクトに使われます。",

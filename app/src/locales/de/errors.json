@@ -1097,6 +1097,10 @@
     "text": "{precursor} kann nicht hinzugefügt werden, weil kein System der Galaxie das zugehörige Flag {flag} hat.",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "Zu {country} kann kein Relikt hinzugefügt werden, weil es kein Reich ist.",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "Die Datei hat keine Galaxieeinstellungen.",
     "from": "64d2aa30"
@@ -1240,6 +1244,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "Der Zufallswert {value} ist zu hoch. Ein Startplatz der Mod Paint a Galaxy nimmt einen unter {most}.",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country} hat {relic} bereits.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country} hat {relic} nicht.",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "{entry} ist beschädigt, daher ist das nicht möglich. Siehe „Probleme“.",
@@ -2624,6 +2636,10 @@
   "errors.what.precursor": {
     "text": "Vorläufer",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "Relikt",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "Ressource",
