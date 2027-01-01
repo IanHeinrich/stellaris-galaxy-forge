@@ -182,6 +182,13 @@ impl Localisation {
         (!text.is_empty()).then_some(text)
     }
 
+    /// [`Self::rich`], but `None` for a text the game puts words into that nothing here can stand
+    /// in for, such as a list of names, which would leave a sentence with a hole in it.
+    pub fn rich_whole(&self, key: &str) -> Option<String> {
+        let resolved = self.resolve_key(key, &mut Vec::new())?;
+        (!has_hole(&self.fill_concepts(&base(&resolved)))).then(|| self.rich(key))?
+    }
+
     /// `text` with each link to a tooltip as the words the game shows for it: `['concept_pops',
     /// Pops]` as its own words, `['trait:trait_aquatic']` as the name of what it links to.
     pub(super) fn fill_concepts(&self, text: &str) -> String {
@@ -445,6 +452,18 @@ pub(super) fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
         }
     }
     out
+}
+
+/// Whether [`markup`] would take a `[scope.Expression]` out of `text` with nothing in its place.
+fn has_hole(text: &str) -> bool {
+    text.split('[').skip(1).any(|part| {
+        part.split_once(']').is_some_and(|(expression, _)| {
+            !expression.is_empty()
+                && !expression.contains(char::is_whitespace)
+                && !expression.contains("::")
+                && stand_in(expression).is_none()
+        })
+    })
 }
 
 /// The words of `[Scope.GetName::a <1> plot|||vowel:an <1> plot]` in their plain variant, with a
