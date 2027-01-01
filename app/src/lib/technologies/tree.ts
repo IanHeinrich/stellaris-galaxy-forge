@@ -293,6 +293,12 @@ export function fitted(tree: Size, pane: Size): TreeView {
   };
 }
 
+/** The start of `tree`, at its top left corner, at a size to read. */
+export function atStart(tree: Size, pane: Size): TreeView {
+  const all = fitted(tree, pane);
+  return all.zoom >= ZOOM.readable ? all : { x: 0, y: 0, zoom: ZOOM.readable };
+}
+
 /** The card at `node` in the middle of `pane`, no smaller than can be read. */
 export function centred(node: { x: number; y: number }, pane: Size, zoom: number): TreeView {
   const to = kept(zoom, ZOOM.readable);

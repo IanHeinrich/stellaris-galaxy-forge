@@ -103,6 +103,14 @@
     "text": "Árvore",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "Ocultar filtros",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Mostrar filtros",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "Tecnologias ({area})",
     "from": "149fb523"
@@ -478,6 +486,10 @@
   "technologies.note.may_be_offered": {
     "text": "Há uma condição que o Galaxy Forge não consegue ler no jogo salvo.",
     "from": "38fd9417"
+  },
+  "technologies.detail.close": {
+    "text": "Fechar detalhes",
+    "from": "edc82d69"
   },
   "technologies.detail.status": {
     "text": "Status",
