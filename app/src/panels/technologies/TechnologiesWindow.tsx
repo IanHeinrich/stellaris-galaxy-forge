@@ -30,6 +30,7 @@ import { TechnologyDetail } from "./TechnologyDetail";
 import { Row } from "./Row";
 import { CategoryIcon } from "./CategoryIcon";
 import { GroupMark } from "./StandingMark";
+import { TechnologyTree } from "./tree/TechnologyTree";
 import "./technologies.css";
 
 const NO_TECHNOLOGIES: readonly TechnologyView[] = [];
@@ -46,6 +47,8 @@ function Filters({
   onFilter: (part: Partial<TechnologyFilter>) => void;
 }) {
   const t = useT();
+  const asTree = useTechnologiesStore((s) => s.asTree);
+  const showAs = useTechnologiesStore((s) => s.showAs);
   const kinds = useTextMemo((): SelectChoice<string>[] => {
     const held = new Set(catalogue.flatMap((each) => each.unlocks.map(({ kind }) => kind)));
     return (Object.keys(UNLOCK_NAMES) as UnlockKind[])
@@ -58,6 +61,14 @@ function Filters({
   );
   return (
     <span className="tech-filters">
+      <span className="tech-views" role="group" aria-label={t("technologies.view.label")}>
+        <button type="button" aria-pressed={!asTree} onClick={() => showAs(false)}>
+          {t("technologies.view.list")}
+        </button>
+        <button type="button" aria-pressed={asTree} onClick={() => showAs(true)}>
+          {t("technologies.view.tree")}
+        </button>
+      </span>
       <Select
         label={t("technologies.filter.unlocks")}
         value={filter.unlocks ?? ANY}
@@ -85,6 +96,7 @@ function Filters({
 function Shown({ country, first }: { country: number; first: string | null }) {
   const t = useT();
   const close = useTechnologiesStore((s) => s.close);
+  const asTree = useTechnologiesStore((s) => s.asTree);
   const node = useGalaxyStore((s) => s.countries.get(country));
   const technologies = useRegistry("technologies");
   const page = usePage("research", country);
@@ -105,6 +117,8 @@ function Shown({ country, first }: { country: number; first: string | null }) {
   const shown = useMemo(() => new Map(listed.map((row) => [row.def.key, row])), [listed]);
   const keys = useMemo(() => [...shown.keys()], [shown]);
 
+  const lit = useMemo(() => (keys.length === rows.length ? null : new Set(keys)), [keys, rows]);
+
   const ready = read.kind === "ready";
   const searching = filter.query.trim() !== "";
   const narrowed = group !== null || filter.unlocks !== null || filter.source !== null;
@@ -124,7 +138,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
       title={
         name === "" ? t("technologies.title_unnamed") : t("technologies.title", { empire: name })
       }
-      className="tech"
+      className={asTree ? "tech as-tree" : "tech"}
       onClose={close}
       searchLabel={t("technologies.search")}
       searchPlaceholder={t("technologies.search_hint")}
@@ -172,6 +186,18 @@ function Shown({ country, first }: { country: number; first: string | null }) {
           return listedRow === undefined ? null : <Row row={listedRow} />;
         },
       }}
+      canvas={
+        asTree && research !== null ? (
+          <TechnologyTree
+            rows={rows}
+            byKey={byKey}
+            tiers={research.tiers}
+            chosen={chosen}
+            lit={lit}
+            onChoose={setChosen}
+          />
+        ) : undefined
+      }
       unread={
         ready ? (
           research === null && t("technologies.none_held")
