@@ -141,7 +141,7 @@ fn every_trait_with_no_leader_class_is_a_species_trait() {
     let dry = get(&views, "trait_auto_dry");
     assert!(dry.hidden && !views[0].hidden);
     assert_eq!(dry.kind, SpeciesTraitKind::Climate);
-    assert_eq!(shown(dry).0, ["+80% Dry Habitability"]);
+    assert_eq!(shown(dry).0, ["§G+80%§! Dry Habitability"]);
 }
 
 #[test]
@@ -347,8 +347,8 @@ fn a_card_lists_what_the_games_tooltip_does() {
         ),
         (
             vec![
-                "+10% Happiness".to_owned(),
-                "-40 Leader Lifespan".to_owned(),
+                "§G+10%§! Happiness".to_owned(),
+                "§R-40§! Leader Lifespan".to_owned(),
                 "§RCannot reproduce naturally§!".to_owned(),
                 "Leaders from this species have additional traits".to_owned(),
                 "£food£ Upkeep per 100 Pops: §R+1§!".to_owned(),
@@ -376,7 +376,7 @@ fn a_card_lists_what_the_games_tooltip_does() {
 #[test]
 fn a_card_says_when_it_leaves_something_out() {
     let none = Vec::<String>::new;
-    let happy = vec!["+5% Happiness".to_owned()];
+    let happy = vec!["§G+5%§! Happiness".to_owned()];
     let triggered = |when: &str| {
         card(&format!(
             "triggered_species_modifier = {{ {when} pop_happiness = 0.05 }}"
@@ -434,7 +434,7 @@ fn a_text_that_shuts_out_the_others_is_all_a_card_says() {
             triggered_desc = {{ exclusive_trigger = {{ {when} }} text = only }}"
         ))
     };
-    let happy = || vec!["+10% Happiness".to_owned()];
+    let happy = || vec!["§G+10%§! Happiness".to_owned()];
     assert_eq!(with("always = yes"), (vec!["Only this".to_owned()], false));
     assert_eq!(with("always = no"), (happy(), false));
     assert_eq!(with("exists = from"), (happy(), true));
@@ -533,7 +533,7 @@ fn the_real_install_gives_these_species_traits() {
         (
             "Intelligent",
             Positive,
-            one("+10% Job Efficiency for Researcher jobs")
+            one("§G+10%§! Job Efficiency for Researcher jobs")
         )
     );
     assert_eq!(
@@ -546,7 +546,7 @@ fn the_real_install_gives_these_species_traits() {
     );
     let tundra = told("trait_pc_tundra_preference");
     assert_eq!((tundra.0, tundra.1), ("Tundra Preference", Climate));
-    assert_eq!(tundra.2[0], "+80% Tundra Habitability");
+    assert_eq!(tundra.2[0], "§G+80%§! Tundra Habitability");
     assert_eq!(told("trait_slow_breeders").1, Negative);
     for (key, unlisted) in [
         ("trait_organic", false),

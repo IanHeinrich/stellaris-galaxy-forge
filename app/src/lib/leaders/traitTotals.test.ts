@@ -17,6 +17,15 @@ describe("a leader's trait totals", () => {
     ]);
   });
 
+  it("colours a total by whether it is good, not by its sign", () => {
+    expect(
+      traitTotals([
+        council("§G+3%§! Happiness", "§R+10%§! Upkeep", "§R+5§! Crime", "+5% Collateral Damage"),
+        council("§R-5%§! Happiness", "§G-4%§! Upkeep", "§G-5§! Crime", "+5% Collateral Damage"),
+      ]),
+    ).toEqual(council("§R-2%§! Happiness", "§R+6%§! Upkeep", "0 Crime", "+10% Collateral Damage"));
+  });
+
   it("keeps a percentage apart from an amount", () => {
     expect(
       traitTotals([council("+5% Unity"), council("+5 Unity"), council("+1% Unity")])[0].lines,

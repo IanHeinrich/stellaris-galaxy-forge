@@ -136,10 +136,10 @@ shows what the leader is posted to, such as a planet, an army or a ship. Point
 at it to see where, or click the leader.
 
 Click a leader, then type a new name, level or age on the right, or change
-their rarity, immortality, empire or traits. Each trait
-says what it does. Where several give the same bonus, Trait totals adds them
-up. Undo at the foot of the window
-takes back what you did since you opened it.
+their rarity, immortality, empire or traits. Each trait says what it does, with
+good numbers in green and bad ones in red. Where several give the same bonus,
+Trait totals adds them up. Undo at the foot of the window takes back what you
+did since you opened it.
 
 To find a leader, search for a name, class or role, or click a class above
 the portraits to see only its leaders.

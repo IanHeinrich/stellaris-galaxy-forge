@@ -465,6 +465,16 @@ describe("a leader's traits", () => {
     ]);
   });
 
+  it("have a veteran class apart from the rest", async () => {
+    await reads(LEADERS);
+    const views = new Map(GAME_DATA.leaderTraits).set(RESILIENT.key, {
+      ...RESILIENT,
+      kind: "subclass",
+    });
+    useGameDataStore.setState({ leaderTraits: views });
+    expect(shown(pageOf(COUNCILLOR.id))).toMatch(/Veteran class Resilient .*Traits From a mod/);
+  });
+
   it("are offered by class, then by mod, without those they have, and say what matters", async () => {
     await reads(LEADERS);
     const html = await openPicker();

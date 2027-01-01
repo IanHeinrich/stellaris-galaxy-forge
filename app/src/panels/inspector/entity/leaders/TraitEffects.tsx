@@ -1,7 +1,7 @@
 import { splitBonus, type EffectGroup } from "../../../../lib/leaders/traitTotals";
 import { GameText } from "../../../GameText";
 
-/** Effects by where they apply, each bonus with its number in a column of its own. */
+/** Effects by where they apply, each bonus with its number in a column of its own, green or red. */
 export function TraitEffects({ groups }: { groups: readonly EffectGroup[] }) {
   return groups.map(({ heading, lines }, i) => (
     <span key={i} className="trait-effects">
@@ -17,7 +17,8 @@ export function TraitEffects({ groups }: { groups: readonly EffectGroup[] }) {
         }
         return (
           <span key={j} className="trait-bonus">
-            <b>{bonus.amount}</b> <GameText text={bonus.words} />
+            <b className={bonus.tone === null ? undefined : `gt-${bonus.tone}`}>{bonus.amount}</b>{" "}
+            <GameText text={bonus.words} />
           </span>
         );
       })}
