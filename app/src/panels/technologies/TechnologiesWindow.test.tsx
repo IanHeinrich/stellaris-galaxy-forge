@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ResearchView } from "../../generated/ResearchView";
@@ -50,6 +53,16 @@ describe("the technologies window", () => {
     const html = renderToStaticMarkup(<TechnologiesWindow />);
     expect(html).toContain('role="img" aria-label="Tier 3 is locked" title="Tier 3 is locked"');
     expect(html).toContain('title="Level 2"');
+  });
+
+  it("says how much a technology improves, and links a ship part to the wiki", () => {
+    holdPage("research", EMPIRE.id, research());
+    useTechnologiesStore.getState().open(EMPIRE.id, "tech_battleships");
+    const html = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(html).toContain("<span>Naval Capacity</span><span>+20</span>");
+    expect(html).toContain('title="Find Lances on the Stellaris wiki"');
+    expect(html).toMatch(/class="tech-gift"><svg.*?<span>Battleship/);
+    expect(html).not.toContain("Find Battleship on the Stellaris wiki");
   });
 
   it("offers to remove what relies on a technology with it", () => {

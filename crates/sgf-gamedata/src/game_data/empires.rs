@@ -4,7 +4,7 @@ use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,
     PreFtlAges, SpeciesArchetypes, SpeciesClasses, SpeciesTraits, StrategicResources, Technologies,
-    TechnologyTiers,
+    TechnologyCategories, TechnologyTiers,
 };
 
 /// What an empire and its species are made of.
@@ -42,6 +42,7 @@ pub struct Empires {
     pub technologies: Arc<Technologies>,
     /// `common/technology/tier`: what opens each tier of technologies.
     pub technology_tiers: Arc<TechnologyTiers>,
+    pub technology_categories: Arc<TechnologyCategories>,
     /// What each technology unlocks, read the first time the technologies are asked for.
     pub(crate) technology_unlocks: Arc<OnceLock<Unlocks>>,
 }

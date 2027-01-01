@@ -44,3 +44,6 @@ export const LOCALES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forg
 
 /** The issues on GitHub, where a known problem is reported; an issue's number follows it. */
 export const ISSUES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forge/issues/";
+
+/** The Stellaris wiki, where the pages on ship parts give their numbers. */
+export const WIKI_URL = "https://stellaris.paradoxwikis.com/";

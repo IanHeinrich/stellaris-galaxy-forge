@@ -384,6 +384,16 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
 }
 
 #[test]
+fn a_page_of_the_stellaris_wiki_is_a_link_the_app_opens() {
+    use sgf_app_lib::links::{WIKI_URL, is_ours};
+
+    assert!(is_ours(&format!(
+        "{WIKI_URL}Weapon_components#:~:text=Gamma%20Lasers"
+    )));
+    assert!(!is_ours("https://stellaris.paradoxwikis.com.evil.com/"));
+}
+
+#[test]
 fn an_issue_on_github_is_a_link_the_app_opens() {
     use sgf_app_lib::links::{ISSUES_URL, is_ours};
 

@@ -37,9 +37,12 @@ fn is_issue_url(url: &str) -> bool {
         .is_some_and(|issue| !issue.is_empty() && issue.chars().all(|c| c.is_ascii_digit()))
 }
 
+/// The Stellaris wiki, where the pages on ship parts give their numbers.
+pub const WIKI_URL: &str = "https://stellaris.paradoxwikis.com/";
+
 /// Whether `url` is one of the app's own links: the releases page, the app's Workshop page and its
-/// bug reports, the guide, a language's app text, an issue on GitHub and the [`WorkshopLinks`]
-/// pages.
+/// bug reports, the guide, a language's app text, an issue on GitHub, the
+/// Stellaris wiki and the [`WorkshopLinks`] pages.
 pub fn is_ours(url: &str) -> bool {
     url == RELEASES_URL
         || url == WORKSHOP_URL
@@ -47,5 +50,6 @@ pub fn is_ours(url: &str) -> bool {
         || is_guide_url(url)
         || is_locales_url(url)
         || is_issue_url(url)
+        || url.starts_with(WIKI_URL)
         || WorkshopLinks::default().contains(url)
 }

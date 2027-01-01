@@ -1,6 +1,8 @@
 import type { ResearchView } from "../../generated/ResearchView";
 import type { TechnologyStanding } from "../../generated/TechnologyStanding";
 import type { TechnologyView } from "../../generated/TechnologyView";
+import type { UnlockKind } from "../../generated/UnlockKind";
+import type { UnlockView } from "../../generated/UnlockView";
 
 export function technology(key: string, over: Partial<TechnologyView> = {}): TechnologyView {
   return {
@@ -11,6 +13,7 @@ export function technology(key: string, over: Partial<TechnologyView> = {}): Tec
     icon: null,
     area: "engineering",
     category: "Voidcraft",
+    category_icon: null,
     tier: 1,
     cost: 1000,
     repeatable: false,
@@ -23,6 +26,10 @@ export function technology(key: string, over: Partial<TechnologyView> = {}): Tec
     source: null,
     ...over,
   };
+}
+
+function unlock(name: string, kind: UnlockKind, over: Partial<UnlockView> = {}): UnlockView {
+  return { name, kind, icon: null, description: null, part: null, ...over };
 }
 
 export function standing(over: Partial<TechnologyStanding> = {}): TechnologyStanding {
@@ -42,14 +49,17 @@ export function standing(over: Partial<TechnologyStanding> = {}): TechnologyStan
 export const CATALOGUE: readonly TechnologyView[] = [
   technology("tech_hulls", {
     name: "Corvette Hulls",
-    unlocks: [{ name: "Corvette", kind: "ship" }],
+    unlocks: [unlock("Corvette", "ship")],
   }),
   technology("tech_battleships", {
     name: "Battleships",
     tier: 3,
     requires: [["tech_hulls"]],
-    unlocks: [{ name: "Battleship", kind: "ship" }],
-    effects: ["Naval Capacity"],
+    unlocks: [
+      unlock("Battleship", "ship"),
+      unlock("Lances", "ship_part", { part: "weapon", description: "A beam." }),
+    ],
+    effects: [{ name: "Naval Capacity", amount: "+20", icon: null }],
   }),
   technology("tech_endless", {
     name: "Hull Plating",

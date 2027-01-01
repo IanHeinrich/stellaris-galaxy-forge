@@ -14,6 +14,7 @@ mod roll;
 mod species_traits;
 mod summary;
 mod technologies;
+mod technology_gifts;
 mod trait_effects;
 
 pub use bodies::{
@@ -38,8 +39,8 @@ pub use species_traits::{ClimateTrait, SpeciesTraitKind, SpeciesTraitView};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
 pub use technologies::{
     ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView, TierView,
-    UnlockView,
 };
+pub use technology_gifts::{EffectView, UnlockView};
 pub use trait_effects::{TraitAudience, TraitEffectsView, TraitEmpireEffects};
 
 fn hex(rgb: [u8; 3]) -> String {
