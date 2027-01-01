@@ -44,6 +44,8 @@ a release is made.
 - **Leaders**
   - Change the name, level, age and traits of any empire's leaders. Raising a
     level gives trait picks, which you make in Stellaris.
+  - Change a leader's rarity to ordinary, renowned or legendary, and make any
+    leader immortal.
   - Hire one of an empire's candidates, add a new commander, official or
     scientist, dismiss a leader, or move them to another empire.
   - Add a paragon from the game or your mods to any empire, or move one over
