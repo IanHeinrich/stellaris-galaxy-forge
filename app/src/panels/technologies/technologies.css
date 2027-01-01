@@ -164,9 +164,18 @@
 }
 
 .tech-buttons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
+}
+
+.tech-buttons > button {
+  white-space: normal;
+}
+
+/* Of an odd number the first stands alone over the pairs. */
+.tech-buttons > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .tech-now {

@@ -46,7 +46,7 @@ describe("the technologies window", () => {
 
   it("offers to remove what relies on a technology with it", () => {
     const text = opened("tech_hulls");
-    expect(text).toContain("Remove with 1 that needs it");
+    expect(text).toContain("Remove with 1 built on it");
     expect(text).toContain("Remove only this one");
   });
 

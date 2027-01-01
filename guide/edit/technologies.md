@@ -49,8 +49,8 @@ there to go to that technology.
 
 Click a technology, then use the buttons at the foot of the panel.
 
-- Research with its prerequisites adds it and everything it is built on.
-- Research only this one adds it alone. The game accepts a technology without
+- Add with its prerequisites adds it and everything it is built on.
+- Add only this one adds it alone. The game accepts a technology without
   what it is built on.
 - Remove takes it away. If others need it, you can remove them with it.
 

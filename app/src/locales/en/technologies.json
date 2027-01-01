@@ -110,16 +110,16 @@
   },
   "technologies.detail.missing": "{key}, which no active mod adds",
   "technologies.edit.title": "Edit this save",
-  "technologies.edit.research": "Research",
+  "technologies.edit.research": "Add",
   "technologies.edit.research_with": {
-    "one": "Research with {n} prerequisite",
-    "other": "Research with {n} prerequisites"
+    "one": "Add with {n} prerequisite",
+    "other": "Add with {n} prerequisites"
   },
-  "technologies.edit.research_one": "Research only this one",
+  "technologies.edit.research_one": "Add only this one",
   "technologies.edit.remove": "Remove",
   "technologies.edit.remove_with": {
-    "one": "Remove with {n} that needs it",
-    "other": "Remove with {n} that need it"
+    "one": "Remove with {n} built on it",
+    "other": "Remove with {n} built on it"
   },
   "technologies.edit.remove_one": "Remove only this one",
   "technologies.edit.keep": "Keep as an option",
