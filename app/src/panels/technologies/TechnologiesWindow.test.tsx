@@ -1,0 +1,91 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
+
+import type { ResearchView } from "../../generated/ResearchView";
+import { ready } from "../../lib/read";
+import { CATALOGUE, research, standing } from "../../lib/technologies/technologyFixture";
+import { countryNode, OPEN_RESULT } from "../../store/fixture";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { holdPage } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
+import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
+import { armSession, resetStores } from "../../store/storeFixture";
+import { shown } from "../../test/elements";
+import { openWith } from "../../test/session";
+import { ResearchBlock } from "../inspector/entity/empires/ResearchBlock";
+import { openPageFold } from "../inspector/usePageFold";
+import { TechnologiesWindow } from "./TechnologiesWindow";
+
+const EMPIRE = countryNode();
+
+/** The window opened on `technology`, over an empire whose research is `view`. */
+function opened(technology: string, view: ResearchView = research()): string {
+  holdPage("research", EMPIRE.id, view);
+  useTechnologiesStore.getState().open(EMPIRE.id, technology);
+  return shown(renderToStaticMarkup(<TechnologiesWindow />));
+}
+
+beforeEach(async () => {
+  resetStores();
+  armSession();
+  usePageStore.getState().clear();
+  await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
+  useGameDataStore.setState({ status: "ready", technologies: ready([...CATALOGUE]) });
+});
+
+describe("the technologies window", () => {
+  it("says why a technology isn't on offer, and what it takes to research it", () => {
+    const text = opened("tech_battleships");
+    expect(text).toContain("Why it isn't an option");
+    expect(text).toMatch(/Tier 2 Engineering technologies\s*2 of 6/);
+    expect(text).toContain("Set as current research");
+  });
+
+  it("shows how each stands by a sign in the list, which says so when hovered", () => {
+    holdPage("research", EMPIRE.id, research());
+    useTechnologiesStore.getState().open(EMPIRE.id, "tech_hulls");
+    const html = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(html).toContain('role="img" aria-label="Tier 3 is locked" title="Tier 3 is locked"');
+    expect(html).toContain('title="Level 2"');
+  });
+
+  it("offers to remove what relies on a technology with it", () => {
+    const text = opened("tech_hulls");
+    expect(text).toContain("Remove with 1 built on it");
+    expect(text).toContain("Remove only this one");
+  });
+
+  it("removes no technology that the game gives back", () => {
+    expect(opened("tech_anti_gravity")).toContain("This empire starts with the technology");
+  });
+
+  it("says that one only comes from a special unlock, beside what it needs", () => {
+    const text = opened("tech_gift");
+    expect(text).toContain("The game never gives this as a research option.");
+    expect(text).not.toContain("Why it isn't an option");
+  });
+
+  it("says what rules an empire out, and keeps it as no option that it does", () => {
+    const standings = CATALOGUE.map(() =>
+      standing({ status: "cant_be_offered", barred: [{ kind: "nomads_only" }] }),
+    );
+    const text = opened("tech_battleships", research({ standings }));
+    expect(text).toContain("An empire that lives on arkships");
+    expect(text).toContain("so it can't be added");
+  });
+});
+
+describe("an empire's research on its page", () => {
+  it("shows what it researches in each area, by the technology's name", () => {
+    holdPage("research", EMPIRE.id, research());
+    openPageFold("country.research");
+    const html = renderToStaticMarkup(<ResearchBlock country={EMPIRE.id} />);
+    expect(shown(html)).toContain("Artificial Dragonscales");
+    expect(html).toContain('aria-label="Physics: Progress"');
+    expect(html).toContain('value="1235"');
+    expect(html).not.toContain('aria-label="Society: Progress"');
+  });
+});

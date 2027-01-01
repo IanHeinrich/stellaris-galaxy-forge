@@ -1,0 +1,19 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Switched empire #0's research from tech_fusion_power to tech_lasers_2
+
+--- gamestate
++++ gamestate
+@@ -530904,8 +530904,8 @@
+ 			{
+ 				
+ 				{
+-					progress=80.04474
+-					technology="tech_fusion_power"
++					progress=100.5
++					technology="tech_lasers_2"
+ 					date=					"2206.07.10"
+ 				}
+ 			}

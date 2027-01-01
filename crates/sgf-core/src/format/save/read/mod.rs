@@ -25,3 +25,4 @@ pub(crate) mod ring_world_clearing;
 pub(crate) mod stored_resources;
 pub(crate) mod surveys;
 pub(crate) mod table_rows;
+pub(crate) mod technologies;

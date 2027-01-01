@@ -80,6 +80,13 @@ describe("the sections of an empire's stored resources", () => {
     });
   });
 
+  it("leave research to the page's Research section", () => {
+    expect(sections(["physics_research", "zinc"])).toMatchObject({
+      base: ["energy", "minerals"],
+      fromMods: 1,
+    });
+  });
+
   it("fold nothing without game data", () => {
     expect(sections(["zinc", "energy"], "", [])).toEqual({
       base: ["energy", "zinc"],

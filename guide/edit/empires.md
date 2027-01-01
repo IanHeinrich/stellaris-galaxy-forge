@@ -23,6 +23,8 @@ screen.
 In the Stored resources section of an empire's page, type a new amount of
 energy, alloys, influence or another resource. Amounts are whole numbers,
 as in the game's top bar. Set one to 0 to take the resource away.
+Research points are in the page's Research section, covered in
+[Technologies](technologies.md).
 
 To add a resource that isn't listed, click Add resource, pick it and type
 an amount. Resources from your mods are grouped under each mod's name.

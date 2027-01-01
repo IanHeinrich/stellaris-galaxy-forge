@@ -5,6 +5,7 @@ expression: "format!(\"{}\\n{}\", newest.name, lacking.join(\"\\n\"))"
 4.6-late.sav
 country/#/flag/use_map_color
 country/#/name/literal
+country/#/tech_status/society_queue/[]/special_project
 deposit/#/killed
 galactic_object/#/arm
 galactic_object/#/psionic_aura

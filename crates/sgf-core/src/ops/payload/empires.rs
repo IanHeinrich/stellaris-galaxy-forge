@@ -204,3 +204,44 @@ pub enum PrecursorScope {
     Planet,
     System,
 }
+
+/// A technology and how many times it is researched, in [`Op::SetTechnologies`]: 1 for most, more
+/// for a repeatable one, and 0 for one the empire does not have.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TechnologyLevel {
+    pub technology: String,
+    pub level: u32,
+}
+
+/// One of the three fields of research, each with its own slot and its own stored points.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ResearchArea {
+    Physics,
+    Society,
+    Engineering,
+}
+
+impl ResearchArea {
+    /// In the order a save lists them.
+    pub const ALL: [Self; 3] = [Self::Physics, Self::Society, Self::Engineering];
+
+    /// The key a save and the install name it by.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Physics => "physics",
+            Self::Society => "society",
+            Self::Engineering => "engineering",
+        }
+    }
+}
+
+/// What an empire is researching in one area, and the points it has put into it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CurrentResearch {
+    pub technology: String,
+    pub progress: f64,
+}

@@ -1,0 +1,45 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added tech_fusion_power to empire #0
+
+--- gamestate
++++ gamestate
+@@ -530900,6 +530900,8 @@
+ 			level=1
+ 			technology="tech_engineering_1"
+ 			level=1
++			technology="tech_fusion_power"
++			level=1
+ 			physics_queue=
+ 			{
+ 				
+@@ -530909,11 +530911,6 @@
+ 					date=					"2206.07.10"
+ 				}
+ 				
+-				{
+-					progress=80.04474
+-					technology="tech_fusion_power"
+-					date=					"2206.07.10"
+-				}
+ 			}
+ 			society_queue=
+ 			{
+@@ -530942,7 +530939,6 @@
+ 				physics=
+ 				{
+ 					"tech_space_science_1"
+-					"tech_fusion_power"
+ 					"tech_automated_exploration"
+ 				}
+ 				society=
+@@ -530980,7 +530976,6 @@
+ 				"tech_space_science_1"="1"
+ 				"tech_administrative_ai"="1"
+ 				"tech_automated_exploration"="1"
+-				"tech_fusion_power"="1"
+ 				"tech_power_plant_2"="1"
+ 				"tech_space_trading"="1"
+ 				"tech_eco_simulation"="1"

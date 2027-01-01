@@ -1,0 +1,16 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #0's progress on tech_fusion_power from 0 to 50
+
+--- gamestate
++++ gamestate
+@@ -530904,6 +530904,7 @@
+ 			{
+ 				
+ 				{
++					progress=50
+ 					technology="tech_fusion_power"
+ 					date=					"2206.07.10"
+ 				}

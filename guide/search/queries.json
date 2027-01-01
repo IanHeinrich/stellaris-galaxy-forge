@@ -654,5 +654,9 @@
   {"q": "doesn't recognise parts of this save", "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"},
   {"q": "save not recognised after game update", "expect": "reference/versions"},
   {"q": "close without saving", "expect": "safety/saving"},
-  {"q": "save changes before closing", "expect": "safety/saving"}
+  {"q": "save changes before closing", "expect": "safety/saving"},
+  {"q": "tech tree", "expect": "edit/technologies"},
+  {"q": "add technology", "expect": "edit/technologies#add-or-remove-a-technology"},
+  {"q": "finish research", "expect": "edit/technologies"},
+  {"q": "research option", "expect": "edit/technologies"}
 ]

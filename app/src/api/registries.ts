@@ -32,6 +32,7 @@ import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StrategicResourceView } from "../generated/StrategicResourceView";
+import type { TechnologyView } from "../generated/TechnologyView";
 import type { TerraformCandidateView } from "../generated/TerraformCandidateView";
 
 /** Every star class of the loaded game data; empty without it. */
@@ -185,6 +186,11 @@ export function getAuthorities(): Promise<AuthorityView[]> {
 /** Every civic and origin of the loaded game data, in definition order; empty without it. */
 export function getCivics(): Promise<CivicView[]> {
   return invoke<CivicView[]>("get_civics");
+}
+
+/** Every technology of the loaded game data, in definition order; empty without it. */
+export function getTechnologies(): Promise<TechnologyView[]> {
+  return invoke<TechnologyView[]>("get_technologies");
 }
 
 export function getResourceIcons(): Promise<ResourceIcon[]> {

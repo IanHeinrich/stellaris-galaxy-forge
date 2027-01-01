@@ -117,7 +117,7 @@ impl Build {
 fn technology(condition: &Condition, triggers: &ScriptedTriggers) -> bool {
     let mut asks = false;
     condition.leaves(triggers, &mut |leaf| {
-        asks |= matches!(leaf, Condition::Unknown(key) if key == "has_technology");
+        asks |= matches!(leaf, Condition::Is(key, _) | Condition::Unknown(key) if key == "has_technology");
     });
     asks
 }

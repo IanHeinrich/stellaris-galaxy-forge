@@ -27,6 +27,7 @@ import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
 import { PreFtlBlock } from "./PreFtlBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { SpeciesBlock } from "../leaders/SpeciesBlock";
+import { ResearchBlock } from "./ResearchBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
 
@@ -142,6 +143,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       />
       <PreFtlBlock country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
+      <ResearchBlock country={country.id} />
       <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
       <SpeciesBlock key={`species:${country.id}`} country={country.id} />
       <GovernmentBlock country={country.id} />

@@ -8,6 +8,7 @@ import type { GovernmentView } from "../generated/GovernmentView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { Op } from "../generated/Op";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
+import type { ResearchView } from "../generated/ResearchView";
 import type { ResourceAmount } from "../generated/ResourceAmount";
 
 /**
@@ -24,6 +25,14 @@ export function getStoredResources(id: number): Promise<ResourceAmount[] | null>
  */
 export function getGovernment(id: number): Promise<GovernmentView | null> {
   return invoke<GovernmentView | null>("get_government", { id });
+}
+
+/**
+ * What save country `id` has researched and how each technology stands for it when game data is
+ * loaded; `null` for a country that researches nothing. See `get_research`.
+ */
+export function getResearch(id: number): Promise<ResearchView | null> {
+  return invoke<ResearchView | null>("get_research", { id });
 }
 
 /**

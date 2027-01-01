@@ -52,7 +52,7 @@ use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, planet_lists,
     portrait_sets, portraits, pre_ftl_ages, registry, section_templates, star_names,
-    starbase_levels, strategic_resources, traits,
+    starbase_levels, strategic_resources, technologies, traits,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -106,6 +106,7 @@ pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
 pub use registries::strategic_resources::StrategicResources;
+pub use registries::technologies::{Technologies, TechnologyTiers};
 pub use registries::terraform_links::TerraformLinks;
 pub use registries::trait_effects::ScriptValues;
 pub use reload::RegistryKind;
@@ -495,6 +496,7 @@ impl GameData {
         let portrait_sets = portrait_sets::load(&layout, &vars, &mut diagnostics);
         let species_archetypes = registry::load(&layout, &vars, &mut diagnostics);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
+        let (technologies, technology_tiers) = technologies::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
@@ -581,6 +583,9 @@ impl GameData {
                 flags: Arc::new(flags),
                 strategic_resources: Arc::new(strategic_resources),
                 pre_ftl_ages: Arc::new(pre_ftl_ages),
+                technologies: Arc::new(technologies),
+                technology_tiers: Arc::new(technology_tiers),
+                technology_unlocks: Arc::default(),
             },
             leaders: Leaders {
                 leader_classes: Arc::new(leader_classes),

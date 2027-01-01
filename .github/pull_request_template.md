@@ -31,6 +31,7 @@ Tick the ones this change touches; the game is the oracle for anything it reads.
 - [ ] A renamed AI empire shows its new name in game and keeps it after a government reform. The player's renamed empire shows its new name in game and on the load game screen. A pre-FTL civilisation shows the same age in the app as in game
 - [ ] An empire's stored resources load as set: one raised, one it never held, one below 0 and one taken away. A month passes cleanly
 - [ ] An empire given new ethics shows them, a civic added that doesn't fit shows as inactive, and a civic with a councillor removed is gone: its council seat is gone too, its leader is free, and a month passes cleanly
+- [ ] An empire given technologies, one with a repeatable level, lists them as researched, and one taken away is gone. Research set to finish completes on the first day, a technology added to the research options is among the next ones the game gives, and a month passes cleanly
 - [ ] A renamed ruler and a renamed leader show their new names, a leader given a new age or level shows it, one with frozen ageing too, and all hold after a month and a save
 - [ ] A trait added to a leader and one removed show in the leader's window, and a raised level's trait picks are offered there and can be taken
 - [ ] An added system loads with its bodies, names and lanes; it can be surveyed, claimed and colonised, and survives a save and reload

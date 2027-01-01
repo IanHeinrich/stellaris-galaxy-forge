@@ -60,7 +60,7 @@ use crate::format::save::write::bodies::{
 };
 use crate::format::save::write::empires::{
     delete_pre_ftl, empire_flag, empire_name, government, map_colors, pre_ftl_age, precursor,
-    stored_resources, surveys, visited,
+    stored_resources, surveys, technologies, visited,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -476,6 +476,25 @@ impl Format for Save {
                 amount,
                 after,
             } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
+            Op::SetTechnologies {
+                country,
+                technologies,
+            } => technologies::plan_set(plan, s, *country, technologies),
+            Op::SetCurrentResearch {
+                country,
+                area,
+                research,
+            } => technologies::plan_current(plan, s, *country, *area, research.as_ref()),
+            Op::SetStoredResearch {
+                country,
+                area,
+                points,
+            } => technologies::plan_stored(plan, s, *country, *area, *points),
+            Op::SetTechnologyOnOffer {
+                country,
+                technology,
+                keep,
+            } => technologies::plan_keep(plan, s, *country, technology, *keep),
             Op::SetEmpireEthics { country, ethics } => {
                 government::plan_ethics(plan, s, *country, ethics)
             }

@@ -1,0 +1,27 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added tech_lasers_2 and tech_lasers_3 to Red Giant Empire #0
+
+--- gamestate
++++ gamestate
+@@ -392168,6 +392168,10 @@
+ 			level=1
+ 			technology="tech_holo_entertainment"
+ 			level=1
++			technology="tech_lasers_2"
++			level=1
++			technology="tech_lasers_3"
++			level=1
+ 			stored_techpoints=
+ 			{
+ 				0 0 0 
+@@ -392177,7 +392181,6 @@
+ 				physics=
+ 				{
+ 					"tech_physics_1"
+-					"tech_lasers_2"
+ 					"tech_space_science_1"
+ 				}
+ 				society=

@@ -6,6 +6,8 @@ import { listStep } from "../gridKeys";
 export interface TreeGroup {
   id: string;
   label: string;
+  /** A sign before the label. */
+  icon?: ReactNode;
   count: number | null;
   /** The heading it stands under, drawn above the first of each run. */
   heading?: string;
@@ -85,6 +87,7 @@ export function GroupTree({ label, groups, total, selected, onSelect, under }: G
               .join(" ")}
             onClick={() => onSelect(row.id)}
           >
+            {row.icon}
             <span className="browse-group-label">{row.label}</span>
             {row.count !== null && <span className="browse-count">{row.count}</span>}
           </button>

@@ -118,6 +118,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Nebulae', link: '/edit/nebulae' },
       { text: 'Stars', link: '/edit/stars' },
       { text: 'Empires and the L-Gate', link: '/edit/empires' },
+      { text: 'Technologies and research', link: '/edit/technologies' },
       { text: 'Precursors', link: '/edit/precursors' },
       { text: 'Surveys and map knowledge', link: '/edit/surveys' },
       { text: 'Game setup and difficulty', link: '/edit/game-setup' },

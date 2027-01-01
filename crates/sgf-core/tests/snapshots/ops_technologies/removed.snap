@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed tech_lasers_1 from Red Giant Empire #0
+
+--- gamestate
++++ gamestate
+@@ -392148,8 +392148,6 @@
+ 			level=1
+ 			technology="tech_hyper_drive_1"
+ 			level=1
+-			technology="tech_lasers_1"
+-			level=1
+ 			technology="tech_pd_tracking_1"
+ 			level=1
+ 			technology="tech_planetary_defenses"

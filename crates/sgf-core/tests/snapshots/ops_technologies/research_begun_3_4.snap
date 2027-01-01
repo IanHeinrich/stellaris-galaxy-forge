@@ -1,0 +1,23 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #0 to research tech_lasers_2
+
+--- gamestate
++++ gamestate
+@@ -593786,6 +593786,14 @@
+ 			level=1
+ 			technology="tech_cultural_heritage"
+ 			level=1
++			physics_queue=
++			{
++				{
++					progress=100.5
++					technology="tech_lasers_2"
++					date=					"2200.04.11"
++				}
++			}
+ 			stored_techpoints={
+ 				88.38912 88.38912 110.49472 
+ 			}

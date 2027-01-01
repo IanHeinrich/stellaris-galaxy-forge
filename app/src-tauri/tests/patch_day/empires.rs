@@ -12,7 +12,8 @@ use sgf_core::views::details::ResourceAmount;
 use sgf_gamedata::empires::empire_precursor::{HeldPrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::flag_catalogue::view::FlagRow;
 use sgf_gamedata::views::{
-    CivicFit, CivicSeat, EthicView, FlagParts, GovernmentView, MapColor, StrategicResourceView,
+    CivicFit, CivicSeat, EthicView, FlagParts, GovernmentView, MapColor, ResearchView,
+    StrategicResourceView, TechnologyStatus, TechnologyView,
 };
 
 use super::run::{Edit, Miss, Run, TRIES, Target, Tried, no_target, op};
@@ -95,6 +96,100 @@ pub fn set_stored_resource(run: &mut Run) -> Tried {
         }
     }
     run.first("no empire with a stockpile", picks)
+}
+
+/// Empires by id, each with its research.
+type Researching = Vec<(u32, ResearchView)>;
+
+/// Each empire with what it has researched, and the keys of the install's technologies.
+fn research(run: &Run) -> Result<(Researching, Vec<TechnologyView>), Miss> {
+    let mut found = Vec::new();
+    for country in run.empires() {
+        let view: Option<ResearchView> = run.call("get_research", json!({ "id": country }))?;
+        found.extend(view.map(|view| (country, view)));
+    }
+    Ok((found, run.call("get_technologies", json!({}))?))
+}
+
+/// The first technology of each empire with `status`.
+fn first_standing(run: &Run, status: TechnologyStatus) -> Result<Vec<(u32, String)>, Miss> {
+    let (empires, all) = research(run)?;
+    let pick = |(country, view): (u32, ResearchView)| {
+        let at = view
+            .standings
+            .iter()
+            .position(|each| each.status == status)?;
+        Some((country, all[at].key.clone()))
+    };
+    Ok(empires.into_iter().filter_map(pick).collect())
+}
+
+/// A technology it could be offered, with the last one it got taken out.
+pub fn set_technologies(run: &mut Run) -> Tried {
+    let (empires, _) = research(run)?;
+    let last = |country: u32| {
+        let held = &(empires.iter().find(|(id, _)| *id == country))?.1.held;
+        Some(held.technologies.last()?.technology.clone())
+    };
+    let picks = (first_standing(run, TechnologyStatus::CanBeOffered)?.into_iter())
+        .filter_map(|(country, gained)| {
+            let edit = json!({
+                "type": "SetTechnologies", "country": country,
+                "technologies": [
+                    { "technology": last(country)?, "level": 0 },
+                    { "technology": gained, "level": 1 },
+                ],
+            });
+            Some(of_country(country, op(edit)))
+        })
+        .collect();
+    run.first("no empire with a technology to gain", picks)
+}
+
+pub fn set_current_research(run: &mut Run) -> Tried {
+    let (empires, _) = research(run)?;
+    let picks = (empires.into_iter())
+        .filter_map(|(country, view)| {
+            let area = view
+                .held
+                .areas
+                .iter()
+                .find(|area| !area.options.is_empty())?;
+            let edit = json!({
+                "type": "SetCurrentResearch", "country": country, "area": area.area,
+                "research": { "technology": area.options[0], "progress": 123.0 },
+            });
+            Some(of_country(country, op(edit)))
+        })
+        .collect();
+    run.first("no empire with a technology to research", picks)
+}
+
+pub fn set_stored_research(run: &mut Run) -> Tried {
+    let picks = (research(run)?.0.into_iter())
+        .map(|(country, view)| {
+            let area = &view.held.areas[0];
+            let edit = json!({
+                "type": "SetStoredResearch", "country": country, "area": area.area,
+                "points": area.stored.round() + 500.0,
+            });
+            of_country(country, op(edit))
+        })
+        .collect();
+    run.first("no empire that researches", picks)
+}
+
+pub fn set_technology_on_offer(run: &mut Run) -> Tried {
+    let picks = (first_standing(run, TechnologyStatus::CanBeOffered)?.into_iter())
+        .map(|(country, technology)| {
+            let edit = json!({
+                "type": "SetTechnologyOnOffer", "country": country,
+                "technology": technology, "keep": true,
+            });
+            of_country(country, op(edit))
+        })
+        .collect();
+    run.first("no empire with a technology to keep on offer", picks)
 }
 
 fn governments(run: &Run) -> Result<Vec<(u32, GovernmentView)>, Miss> {

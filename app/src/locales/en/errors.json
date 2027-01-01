@@ -270,6 +270,7 @@
   "errors.op.modifier_multiplier": "A modifier's multiplier must be between -{max} and {max}.",
   "errors.op.modifier_present": "The modifier {modifier} is already on {body}.",
   "errors.op.moons_not_allowed": "There can't be moons round {what}.",
+  "errors.op.negative_research": "Research points can't be below 0.",
   "errors.op.nested_batch": "A batch can't hold another batch.",
   "errors.op.no_bodies": "Can't put a planet in {system}, because the save lists nothing there.",
   "errors.op.no_colony": "There's no colony on {body}.",
@@ -291,6 +292,7 @@
   "errors.op.no_star_bodies": "No star was given to change.",
   "errors.op.no_stored_resources": "Can't set the resources of {country}, because it doesn't store any.",
   "errors.op.no_such_lane": "There's no lane between {a} and {b}.",
+  "errors.op.no_technologies": "Can't change the technologies of {country}, because it doesn't research any.",
   "errors.op.not_a_body": "Planet #{body} isn't in system #{system}.",
   "errors.op.not_a_wormhole": "Can't move the {kind} in {system}. Only a wormhole can be moved.",
   "errors.op.not_a_wormhole_pair": "There's no wormhole between {a} and {b}.",
@@ -348,6 +350,8 @@
   "errors.op.system_owner_kept": "Can't change the owner of {system}, because {reason}.",
   "errors.op.same_point": "Can't put a system there, because {system} is already at that point.",
   "errors.op.same_point_together": "Two of the new systems are at the same point.",
+  "errors.op.technology_kept": "{technology} is already always a research option of {country}.",
+  "errors.op.technology_not_kept": "{technology} wasn't added to the research options of {country}, so it can't be removed from them.",
   "errors.op.too_many_systems": {
     "one": "Can't add {n} system at once. The most is {cap}.",
     "other": "Can't add {n} systems at once. The most is {cap}."
@@ -604,6 +608,7 @@
   "errors.unchanged.precursor_held.completed_chain": "Can't add {precursor}, because {empire} already has it and has completed its event chain {chain}.",
   "errors.unchanged.precursor_held.flag": "Can't add {precursor}, because {empire} already has it and its flag {flag}.",
   "errors.unchanged.precursor_not_held": "Can't remove {precursor}, because {empire} doesn't have it.",
+  "errors.unchanged.research": "The research of {country} is already that.",
   "errors.unchanged.rotation": {
     "one": "A turn of {degrees}° about ({x}, {y}) leaves {n} system where it stands.",
     "other": "A turn of {degrees}° about ({x}, {y}) leaves {n} systems where they stand."
@@ -613,6 +618,7 @@
   "errors.unchanged.species_trait_absent": "Can't remove {trait}, because {species} doesn't have it.",
   "errors.unchanged.species_trait_present": "Can't add {trait}, because {species} already has it.",
   "errors.unchanged.star_class": "The star type of {system} is already {class}, with those star bodies.",
+  "errors.unchanged.stored_research": "The stored research of {country} is already that.",
   "errors.unchanged.stored_resource": "The amount of {resource} that {country} has is already that.",
   "errors.unchanged.surveyed": "No need to survey {body}, because {empire} already has.",
   "errors.unchanged.system_modifier_absent": "Can't remove the modifier {modifier}, because it isn't added to {system}.",
@@ -621,6 +627,7 @@
   "errors.unchanged.system_name": "That's already the name of {system}.",
   "errors.unchanged.system_owner": "No need to give {system} to {empire}, which already owns it.",
   "errors.unchanged.system_unowned": "No need to make {system} unowned, because nobody owns it.",
+  "errors.unchanged.technologies": "No need to change those technologies, because {country} already has them that way.",
   "errors.unchanged.visited": "No need to reveal {system}, because {empire} has already been there.",
   "errors.unchanged.wormhole_ids": "The wormhole between {a} and {b} already has ids the game doesn't share.",
   "errors.unchanged.wormhole_stands_there": "The wormhole in {system} already stands there.",
@@ -685,6 +692,7 @@
   "errors.what.star_flag": "a star flag",
   "errors.what.system_flag": "a system flag",
   "errors.what.system_inner_radius": "a system's inner radius",
+  "errors.what.technology": "a technology",
   "errors.what.the_star": "the star",
   "errors.what.variable": "a variable",
   "errors.what.wormhole_distance": "a wormhole's distance from the star",

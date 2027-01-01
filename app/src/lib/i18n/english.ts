@@ -23,6 +23,7 @@ import status from "../../locales/en/status.json";
 import core from "../../locales/en/core.json";
 import errors from "../../locales/en/errors.json";
 import ops from "../../locales/en/ops.json";
+import technologies from "../../locales/en/technologies.json";
 import validation from "../../locales/en/validation.json";
 
 /**
@@ -55,6 +56,7 @@ export const ENGLISH = {
   ...core,
   ...errors,
   ...ops,
+  ...technologies,
   ...validation,
 };
 

@@ -18,7 +18,7 @@ const HELD_FROM: Version = (4, 0);
 const SIGNS: [&str; 3] = ["#", "[]", "*"];
 
 /// The words of the paths that no code names, as they only lead to a key.
-const NAMES: &[&str] = &["pop_factions"];
+const NAMES: &[&str] = &["pop_factions", "physics", "society", "engineering"];
 
 type Written = BTreeMap<String, Vec<Span>>;
 

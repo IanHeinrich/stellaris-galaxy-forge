@@ -9,3 +9,4 @@ pub mod paragons;
 pub mod pre_ftl;
 pub mod precursor_intros;
 pub mod requirements;
+pub mod technology_offers;

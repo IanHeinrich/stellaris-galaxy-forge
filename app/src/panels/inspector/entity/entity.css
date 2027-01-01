@@ -122,3 +122,16 @@
 .dp-more {
   white-space: nowrap;
 }
+
+/* What an empire researches, which opens its technologies. */
+.research-now {
+  flex: 1;
+  padding-left: 0;
+  text-align: left;
+}
+
+.research-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
