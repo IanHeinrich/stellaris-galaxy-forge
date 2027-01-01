@@ -1345,6 +1345,114 @@
     "text": "添加国民理念需要游戏数据",
     "from": "2bf4a141"
   },
+  "entity.relics.title": {
+    "text": "遗珍",
+    "from": "41c382b7"
+  },
+  "entity.relics.none": {
+    "text": "没有遗珍",
+    "from": "d1a16237"
+  },
+  "entity.relics.move": {
+    "text": "移至其他帝国",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_named": {
+    "text": "将{name}移至其他帝国",
+    "from": "b650022b"
+  },
+  "entity.relics.move_to": {
+    "text": "移至",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "选择帝国",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.remove": {
+    "text": "移除此遗珍",
+    "from": "20a35172"
+  },
+  "entity.relics.event_bound": {
+    "text": "它的部分效果取决于游戏中给予它的事件，因此可能无法全部生效。",
+    "from": "878b552a"
+  },
+  "entity.relics.event_bound_short": {
+    "text": "没有对应事件时可能无法全部生效",
+    "from": "974fd020"
+  },
+  "entity.relics.unreadable": {
+    "text": "无法读取此帝国的遗珍：{error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.name": {
+    "text": "添加遗珍",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.title": {
+    "text": "为{name}添加遗珍",
+    "from": "7dd3debf"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "搜索遗珍",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "搜索名称或帝国",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.elsewhere": {
+    "text": "来自其他帝国",
+    "from": "cfd7f586"
+  },
+  "entity.relic_picker.new": {
+    "text": "新遗珍",
+    "from": "e51dad4e"
+  },
+  "entity.relic_picker.from": {
+    "text": "由{empire}持有",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.move_here": {
+    "text": "移至此处",
+    "from": "56f12477"
+  },
+  "entity.relic_picker.move_named": {
+    "text": "将{name}移至此处",
+    "from": "c95eaf81"
+  },
+  "entity.relic_picker.added": {
+    "text": "已添加{name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.relic_picker.moved": {
+    "text": "已将{name}移至此处",
+    "from": "ecf45fa6"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "此帝国已有该遗珍",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "正在读取遗珍……",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "没有匹配的遗珍",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ 添加遗珍…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "添加新遗珍，或从其他帝国移来一件",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "添加遗珍需要游戏数据",
+    "from": "1c6d64e3"
+  },
   "entity.resource_picker.name": {
     "text": "添加资源",
     "from": "3b25ab8b"

@@ -1345,6 +1345,114 @@
     "text": "国是の追加にはゲームデータが必要です",
     "from": "2bf4a141"
   },
+  "entity.relics.title": {
+    "text": "遺産",
+    "from": "41c382b7"
+  },
+  "entity.relics.none": {
+    "text": "遺産なし",
+    "from": "d1a16237"
+  },
+  "entity.relics.move": {
+    "text": "別の帝国に移動",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_named": {
+    "text": "{name}を別の帝国に移動",
+    "from": "b650022b"
+  },
+  "entity.relics.move_to": {
+    "text": "移動先",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "帝国を選択",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.remove": {
+    "text": "この遺産を削除",
+    "from": "20a35172"
+  },
+  "entity.relics.event_bound": {
+    "text": "効果の一部は、ゲーム内でこの遺産を入手するイベントに左右されるため、すべては機能しない場合があります。",
+    "from": "878b552a"
+  },
+  "entity.relics.event_bound_short": {
+    "text": "入手イベントがないと、すべては機能しない場合があります",
+    "from": "974fd020"
+  },
+  "entity.relics.unreadable": {
+    "text": "この帝国の遺産を読み取れませんでした：{error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.name": {
+    "text": "遺産を追加",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.title": {
+    "text": "{name}に遺産を追加",
+    "from": "7dd3debf"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "遺産を検索",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "名前または帝国で検索",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.elsewhere": {
+    "text": "別の帝国から",
+    "from": "cfd7f586"
+  },
+  "entity.relic_picker.new": {
+    "text": "新しい遺産",
+    "from": "e51dad4e"
+  },
+  "entity.relic_picker.from": {
+    "text": "所有：{empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.move_here": {
+    "text": "ここに移動",
+    "from": "56f12477"
+  },
+  "entity.relic_picker.move_named": {
+    "text": "{name}をここに移動",
+    "from": "c95eaf81"
+  },
+  "entity.relic_picker.added": {
+    "text": "{name}を追加しました",
+    "from": "ec0b1e3c"
+  },
+  "entity.relic_picker.moved": {
+    "text": "{name}をここに移動しました",
+    "from": "ecf45fa6"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "この帝国はすでに持っています",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "遺産を読み込み中……",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "該当する遺産はありません",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ 遺産を追加…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "新しい遺産を追加するか、別の帝国の遺産をここに移動します",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "遺産の追加にはゲームデータが必要です",
+    "from": "1c6d64e3"
+  },
   "entity.resource_picker.name": {
     "text": "資源を追加",
     "from": "3b25ab8b"

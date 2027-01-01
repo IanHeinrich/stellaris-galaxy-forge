@@ -131,6 +131,10 @@
     "text": "为{empire}添加{precursor}，位于{planet}",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "为{empire}添加{relic}",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "为{bodies}添加行星环",
     "from": "67b29c38"
@@ -825,6 +829,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "将{relic}从{from}移至{to}",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "将{system}中的巨型结构{kind}从{from}移至{to}",
     "from": "0f54d31f"
@@ -1010,6 +1018,10 @@
   "ops.removed_precursor_on": {
     "text": "从{empire}移除{precursor}，位于{planet}",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "从{empire}移除{relic}",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "移除{bodies}的行星环",

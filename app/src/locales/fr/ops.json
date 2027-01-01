@@ -131,6 +131,10 @@
     "text": "Ajout : {precursor} à {empire}, sur {planet}",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "Ajout : {relic} à {empire}",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "Ajout : anneau sur {bodies}",
     "from": "67b29c38"
@@ -859,6 +863,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "Déplacement : {relic}, {from} → {to}",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Déplacement : mégastructure {kind} dans {system}, {from} → {to}",
     "from": "0f54d31f"
@@ -1046,6 +1054,10 @@
   "ops.removed_precursor_on": {
     "text": "Retrait : {precursor}, {empire}, sur {planet}",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "Retrait : {relic}, {empire}",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "Retrait : anneau sur {bodies}",

@@ -1109,6 +1109,10 @@
     "text": "Нельзя добавить предтеч {precursor}: ни у одной системы галактики нет их флага {flag}.",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "Нельзя добавить реликвию ({country}): это не государство.",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "В файле нет параметров галактики.",
     "from": "64d2aa30"
@@ -1252,6 +1256,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "Случайное значение {value} слишком велико. Для места Paint a Galaxy оно должно быть меньше {most}.",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country}: уже есть {relic}.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country}: нет реликвии {relic}.",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "Сделать это нельзя, потому что запись повреждена: {entry}. Откройте вкладку «Проблемы».",
@@ -2652,6 +2664,10 @@
   "errors.what.precursor": {
     "text": "предтечи",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "реликвия",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "ресурс",

@@ -1355,6 +1355,114 @@
     "text": "Para añadir un principio se necesitan los datos del juego",
     "from": "2bf4a141"
   },
+  "entity.relics.title": {
+    "text": "Reliquias",
+    "from": "41c382b7"
+  },
+  "entity.relics.none": {
+    "text": "Sin reliquias",
+    "from": "d1a16237"
+  },
+  "entity.relics.move": {
+    "text": "Mover a otro imperio",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_named": {
+    "text": "Mover {name} a otro imperio",
+    "from": "b650022b"
+  },
+  "entity.relics.move_to": {
+    "text": "Mover a",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "Elegir un imperio",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.remove": {
+    "text": "Quitar esta reliquia",
+    "from": "20a35172"
+  },
+  "entity.relics.event_bound": {
+    "text": "Parte de lo que hace depende del evento que la otorga en el juego, así que puede que no funcione todo.",
+    "from": "878b552a"
+  },
+  "entity.relics.event_bound_short": {
+    "text": "Puede que no funcione todo sin su evento",
+    "from": "974fd020"
+  },
+  "entity.relics.unreadable": {
+    "text": "No se pudieron leer las reliquias de este imperio: {error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.name": {
+    "text": "Añadir una reliquia",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.title": {
+    "text": "Añadir una reliquia a {name}",
+    "from": "7dd3debf"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "Buscar reliquias",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "Buscar nombre o imperio",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.elsewhere": {
+    "text": "De otro imperio",
+    "from": "cfd7f586"
+  },
+  "entity.relic_picker.new": {
+    "text": "Nueva reliquia",
+    "from": "e51dad4e"
+  },
+  "entity.relic_picker.from": {
+    "text": "En posesión de {empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.move_here": {
+    "text": "Mover aquí",
+    "from": "56f12477"
+  },
+  "entity.relic_picker.move_named": {
+    "text": "Mover {name} aquí",
+    "from": "c95eaf81"
+  },
+  "entity.relic_picker.added": {
+    "text": "Se añadió {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.relic_picker.moved": {
+    "text": "Se movió {name} aquí",
+    "from": "ecf45fa6"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "Este imperio ya la tiene",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "Leyendo las reliquias…",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "Ninguna reliquia coincide",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ Añadir reliquia…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "Añade una nueva reliquia o mueve aquí una de otro imperio",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "Añadir una reliquia requiere los datos del juego",
+    "from": "1c6d64e3"
+  },
   "entity.resource_picker.name": {
     "text": "Añadir un recurso",
     "from": "3b25ab8b"

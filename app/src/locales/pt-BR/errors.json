@@ -1103,6 +1103,10 @@
     "text": "Não é possível adicionar {precursor}, porque nenhum sistema da galáxia tem a flag {flag} desse precursor.",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "Não é possível adicionar uma relíquia a {country}, porque não é um império.",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "O arquivo não tem configurações da galáxia.",
     "from": "64d2aa30"
@@ -1246,6 +1250,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "O valor aleatório {value} é alto demais. Uma vaga do Paint a Galaxy aceita um valor abaixo de {most}.",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country} já tem {relic}.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country} não tem {relic}.",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "Não é possível fazer isto, porque há danos em {entry}. Veja Problemas.",
@@ -2638,6 +2650,10 @@
   "errors.what.precursor": {
     "text": "precursor",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "relíquia",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "recurso",

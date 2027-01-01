@@ -131,6 +131,10 @@
     "text": "{precursor} für {empire} hinzugefügt, auf {planet}",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "{relic} zu {empire} hinzugefügt",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "Ring hinzugefügt: {bodies}",
     "from": "67b29c38"
@@ -842,6 +846,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "{relic} von {from} zu {to} verschoben",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Megastruktur {kind} in {system} verschoben: {from} → {to}",
     "from": "0f54d31f"
@@ -1028,6 +1036,10 @@
   "ops.removed_precursor_on": {
     "text": "{precursor} von {empire} entfernt, auf {planet}",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "{relic} von {empire} entfernt",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "Ring entfernt: {bodies}",
