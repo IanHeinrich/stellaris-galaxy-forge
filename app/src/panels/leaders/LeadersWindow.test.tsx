@@ -84,7 +84,7 @@ beforeEach(async () => {
 describe("the leaders window", () => {
   it("shows each leader's name, level and role, envoys last, with a line for a rarity", () => {
     expect(draw()).toContain("Leaders of Test Empire");
-    expect(wall()).toEqual(["* 1 Linntyla Ruler", "7 Haghonon Army", "Monnobaki No posting"]);
+    expect(wall()).toEqual(["* 1 Linntyla Ruler", "7 Haghonon", "Monnobaki"]);
     expect(drawHtml().match(/class="leader-line"[^>]*background:#a382ff/g)).toHaveLength(1);
   });
 
@@ -101,18 +101,21 @@ describe("the leaders window", () => {
     const minister = { ...SCIENTIST, council_seat: "councilor_defense" };
     holdPage("leaders", EMPIRE.id, [ENVOY, ADA, minister, RULER]);
     const html = drawHtml();
-    expect(wall()).toEqual([
-      "* 7 Haghonon Army",
-      "1 Linntyla",
-      "1 Ada No posting",
-      "Monnobaki No posting",
-    ]);
+    expect(wall()).toEqual(["* 7 Haghonon", "1 Linntyla", "1 Ada", "Monnobaki"]);
     expect(shown(html)).toMatch(/Council 7 Haghonon.*Linntyla Other leaders 1 Ada/);
     expect(html).toMatch(/class="leader-seat" title="Minister of Defense"/);
     expect(html).toMatch(/class="leader-seat" title="Ruler"/);
-    expect(html.match(/class="gi" title="[^"]*"/g)).toEqual(['class="gi" title="Army"']);
     drawnButton("Envoy 1").onClick();
     expect(draw()).not.toContain("Council ");
+  });
+
+  it("marks where a leader is posted on the portrait, and names it for the chosen one", () => {
+    const posts = /class="leader-post" title="([^"]*)"/g;
+    expect([...drawHtml().matchAll(posts)].map(([, where]) => where)).toEqual(["Army"]);
+    expect(drawHtml()).not.toContain('title="Posting"');
+    useLeadersStore.getState().open(EMPIRE.id);
+    drawnButton("Scientist 1").onClick();
+    expect(drawHtml()).toMatch(/<span title="Posting">.*?Army<\/span>/);
   });
 
   it("edits the chosen leader beside the wall", () => {
@@ -124,7 +127,7 @@ describe("the leaders window", () => {
     draw();
     expect(drawnField(TextField, "Name").value).toBe("Linntyla");
     (tile().onClick as () => void)();
-    expect(wall()[2]).toBe("* Monnobaki No posting");
+    expect(wall()[2]).toBe("* Monnobaki");
     expect(drawnField(TextField, "Name").value).toBe("Monnobaki");
     expect(() => drawnField(TextField, "Level")).toThrow();
   });
@@ -132,7 +135,7 @@ describe("the leaders window", () => {
   it("leaves one class, until it has nobody left", () => {
     expect(draw()).toContain("All 3 Official 1 Scientist 1 Envoy 1");
     drawnButton("Scientist 1").onClick();
-    expect(wall()).toEqual(["* 7 Haghonon Army"]);
+    expect(wall()).toEqual(["* 7 Haghonon"]);
     holdPage("leaders", EMPIRE.id, [RULER, ENVOY]);
     expect(wall()).toHaveLength(2);
   });
@@ -156,7 +159,7 @@ describe("the leaders window", () => {
     draw();
     holdPage("leaders", EMPIRE.id, [RULER, ENVOY, SCIENTIST, ADA]);
     draw();
-    expect(wall()).toContain(`* ${ADA.level} Ada No posting`);
+    expect(wall()).toContain(`* ${ADA.level} Ada`);
   });
 
   it("opens the chosen leader's page, whose arrows go through the wall", () => {

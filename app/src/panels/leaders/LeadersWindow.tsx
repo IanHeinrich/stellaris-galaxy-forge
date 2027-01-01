@@ -4,12 +4,12 @@ import {
   classCounts,
   councilSeat,
   isEnvoy,
+  leaderOffice,
   leaderPosting,
   leaderRank,
-  leaderRole,
   matchingLeaders,
   onCouncil,
-  postingKind,
+  postingIcon,
   type LeaderData,
 } from "../../lib/leaders/leaders";
 import { leaderName } from "../../lib/names";
@@ -35,19 +35,16 @@ import "./leaders.css";
 const NO_LEADERS: readonly LeaderView[] = [];
 
 /**
- * A leader by portrait, with their level, their rarity as a line along the top, and the icon of
- * their council seat. Under their name is where they are posted, with an icon for the kind, and their office where the game has
- * no icon for it.
+ * A leader by portrait, with their level, their rarity as a line along the top, and the icons of
+ * their council seat and of where they are posted. Their office is in words where the game has no
+ * icon for it.
  */
 function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
   const t = useT();
   const rank = leaderRank(leader, data);
   const seat = councilSeat(leader, data);
-  const kind = postingKind(leader);
-  const role =
-    seat === null
-      ? leaderRole(leader, data)
-      : leader.posting !== null && leaderPosting(leader, data);
+  const office = seat === null ? leaderOffice(leader, data) : null;
+  const posting = postingIcon(leader, data);
   return (
     <>
       {rank !== null && (
@@ -59,6 +56,9 @@ function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
       )}
       <span className="leader-art">
         <LeaderArt face={leader.face?.key} leaderClass={leader.class} />
+        {posting !== null && (
+          <Icon className="leader-post" keys={[posting]} title={leaderPosting(leader, data)} />
+        )}
       </span>
       {!isEnvoy(leader) && (
         <span
@@ -71,12 +71,7 @@ function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
       {seat !== null && <Icon className="leader-seat" keys={[seat.icon]} title={seat.name} />}
       <span className="leader-words">
         <span>{leaderName(leader)}</span>
-        {role !== false && (
-          <span className="leader-post muted">
-            {kind !== null && <Icon className="gi" keys={[kind.icon]} title={kind.name} />}
-            {role}
-          </span>
-        )}
+        {office !== null && <span className="muted">{office}</span>}
       </span>
     </>
   );
