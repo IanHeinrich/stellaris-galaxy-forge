@@ -4,7 +4,10 @@ import type { CountryNode } from "../../../../generated/CountryNode";
 import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
 
 // The emblem comes from the map's texture cache, which no test renderer can fill.
-vi.mock("../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../../../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../../store/bindStores";
@@ -14,7 +17,7 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry, type InspectorTab } from "../../../../store/inspectorStore";
 import { useEmpireLookStore } from "../../../../store/pickers/empireLookStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
-import { empireSpecies } from "../../../../test/builders";
+import { empireSpecies, leaderView, name } from "../../../../test/builders";
 import { shown } from "../../../../test/elements";
 import { openWith } from "../../../../test/session";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
@@ -120,6 +123,15 @@ describe("an empire's Overview", () => {
     const korinth = empireSpecies({ pops: 30 });
     holdPage("empireSpecies", EMPIRE.id, [korinth, empireSpecies({ id: 90, pops: 2 })]);
     expect(shown(page("overview"))).toContain("Species 2 › Korinth and 1 more");
+  });
+
+  it("fills its portraits with envoys once its other leaders are shown", async () => {
+    await openSaveWith(EMPIRE);
+    const named = (id: number, kind: string) =>
+      leaderView({ id, class: kind, name: name(`Leader ${id}`) });
+    holdPage("leaders", EMPIRE.id, [named(1, "envoy"), named(2, "scientist"), named(3, "envoy")]);
+    const faces = [...page("overview").matchAll(/class="empire-face" title="([^"]*)"/g)];
+    expect(faces.map(([, title]) => title)).toEqual(["Leader 2", "Leader 1", "Leader 3"]);
   });
 
   it("heads with the flag, the name and what the empire is, over a button for the window", async () => {
