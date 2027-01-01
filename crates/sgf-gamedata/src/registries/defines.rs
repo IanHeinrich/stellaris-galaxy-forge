@@ -284,6 +284,24 @@ pub(crate) fn ethic_points(defines: &Defines<'_>) -> u32 {
     defines.whole("ETHOS_MAX_POINTS", VANILLA_ETHIC_POINTS)
 }
 
+/// `NGameplay`: how the game deals an empire its research options.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TechnologyDeal {
+    /// `NUM_TECH_ALTERNATIVES`: how many options each area has before anything adds to them.
+    pub options: u32,
+    /// `TECH_WEIGHT_PREVIOUS_OPTION`: what the weight of one of the last options is times.
+    pub previous: f64,
+}
+
+/// Vanilla's where no file gives one.
+pub(crate) fn technology_deal(defines: &Defines<'_>) -> TechnologyDeal {
+    let gameplay = |key| defines.last(GAMEPLAY, key, number);
+    TechnologyDeal {
+        options: gameplay("NUM_TECH_ALTERNATIVES").map_or(3, whole),
+        previous: gameplay("TECH_WEIGHT_PREVIOUS_OPTION").unwrap_or(0.5),
+    }
+}
+
 /// `NGameplay.LEADER_AGE_MIN` and `LEADER_AGE_MAX`: how old a new leader is whose species sets no
 /// ages.
 pub(crate) fn leader_ages(defines: &Defines<'_>) -> LeaderAges {
