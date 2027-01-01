@@ -1064,6 +1064,30 @@
     "text": "Возраст",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Бессмертие",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Бессмертие даёт черта «{trait}».",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Бессмертные лидеры никогда не умирают от старости.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Обычный",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "не входит в лимит лидеров",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Редкость",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Черты",
     "from": "e0ab4adb"

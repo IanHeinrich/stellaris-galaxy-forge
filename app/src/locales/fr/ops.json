@@ -723,6 +723,26 @@
     "text": "{edit}, avec changement de classe en {class} et de taille en {size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "Immortalité accordée : {leader}",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Passage en héros légendaire : {leader}",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Immortalité retirée : {leader}",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Passage en personnalité ordinaire : {leader}",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Passage en héros réputé : {leader}",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "Conversion : {body} → lune (parent : {parent})",
     "from": "eb35be82"
@@ -1234,6 +1254,10 @@
   "ops.set_leader_age": {
     "text": "Âge : {leader}, {old} → {new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Changement de rareté : {leader}",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Issue de la Porte-L : {outcome}",
