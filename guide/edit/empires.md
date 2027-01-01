@@ -336,7 +336,8 @@ their pacts, and the main reasons for each one's opinion of the other.
 To end a truce, click End truce. The two can then declare war on each other
 again.
 
-To free a subject, open its own window and pick Nobody in the Overlord field.
+To free a vassal or any other subject, open its own window and pick Nobody in
+the Overlord field.
 To give it to another empire, pick that empire there. It stays a subject of
 the same kind, with the same terms. A fallen empire can't be an overlord here,
 and neither can an empire that is a subject itself. A freed subject stays in
