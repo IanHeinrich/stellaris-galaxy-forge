@@ -13,12 +13,14 @@ use crate::empires::technology_offers::{Barred, Researcher, finished};
 use crate::registries::technologies::TechnologyDef;
 use crate::views::technologies::{TechnologyStanding, TechnologyStatus};
 
-/// Where "very unlikely", "unlikely" and "some chance" end. In 378 deals of the unmodded game,
-/// estimates up to [`LIKELY`] came true as often as they said, and those above it less often, so
-/// from there on only the word is right.
+/// Where "very unlikely", "unlikely" and "some chance" end, and where a percentage gives way to
+/// those words. A prototype of this estimate was held against 378 deals of the unmodded game. Below
+/// [`EXACT`] its estimates came true about as often as they said. From there to [`LIKELY`] they
+/// came true about half the time, whatever they said, and above it three times in four.
 const VERY_UNLIKELY: f64 = 0.025;
 const UNLIKELY: f64 = 0.2;
-const LIKELY: f64 = 0.45;
+const EXACT: f64 = 0.45;
+const LIKELY: f64 = 0.8;
 /// The steps a percentage is given in, and the widest range still worth giving.
 const STEP: u32 = 5;
 const WIDEST: u32 = 20;
@@ -71,7 +73,7 @@ impl TechnologyChance {
     fn of(Odds { least, most }: Odds, only_words: bool) -> Self {
         let word = (Self::word(least) == Self::word(most)).then(|| Self::word(least));
         let edge = matches!(word, Some(Self::VeryUnlikely | Self::Likely));
-        if only_words || edge || most >= LIKELY {
+        if only_words || edge || most >= EXACT {
             return word.unwrap_or(Self::Unread);
         }
         let percent = |chance: f64| (chance * 100.0 / f64::from(STEP)).round() as u32 * STEP;

@@ -234,13 +234,14 @@ export function TechnologyDetail({
         )}
         {def.source !== null && <Fact label={t("technologies.detail.source")}>{def.source}</Fact>}
         {note !== null && <p className="edit-note warn">{note}</p>}
-        <GivenBy def={def} />
         {row.standing !== null &&
           row.level === 0 &&
           NEVER_DEALT.includes(row.standing.status) &&
-          def.givers.length === 0 && (
+          (def.givers.length === 0 ? (
             <p className="muted">{t("technologies.detail.giver_unknown")}</p>
-          )}
+          ) : (
+            <GivenBy def={def} />
+          ))}
         <Needs row={row} byKey={byKey} research={research} onShow={onShow} />
         <Gives def={def} />
         {leads.length > 0 && (

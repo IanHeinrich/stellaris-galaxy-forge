@@ -4,6 +4,7 @@
  */
 import type { ResearchArea } from "../../generated/ResearchArea";
 import type { ResearchView } from "../../generated/ResearchView";
+import type { Founders } from "../../generated/Founders";
 import type { GiverKind } from "../../generated/GiverKind";
 import type { ShownAs } from "../../generated/ShownAs";
 import type { TechnologyBar } from "../../generated/TechnologyBar";
@@ -141,6 +142,17 @@ export function statusText({ def, standing, level }: TechnologyRow): string {
 /** The game's category of ships that are grown. */
 const BIOLOGICAL = "bio_ship";
 
+const FOUNDED_BY: Record<Founders, MessageKey> = {
+  individual_machines: "technologies.bar.founded_by_machines",
+  lithoids: "technologies.bar.founded_by_lithoids",
+  infernals: "technologies.bar.founded_by_infernals",
+};
+const NOT_FOUNDED_BY: Record<Founders, MessageKey> = {
+  individual_machines: "technologies.bar.not_founded_by_machines",
+  lithoids: "technologies.bar.not_founded_by_lithoids",
+  infernals: "technologies.bar.not_founded_by_infernals",
+};
+
 /** Why the game leaves the empire out of a technology. */
 export function barText(bar: TechnologyBar): string {
   switch (bar.kind) {
@@ -160,6 +172,12 @@ export function barText(bar: TechnologyBar): string {
       return bar.category === BIOLOGICAL
         ? t("technologies.bar.no_biological_ships")
         : t("technologies.bar.no_ships", { category: bar.category });
+    case "founded_by":
+      return t(FOUNDED_BY[bar.founders]);
+    case "not_founded_by":
+      return t(NOT_FOUNDED_BY[bar.founders]);
+    case "planets":
+      return t("technologies.bar.planets");
     case "other_countries":
       return t("technologies.bar.other_countries");
     case "not_yet":

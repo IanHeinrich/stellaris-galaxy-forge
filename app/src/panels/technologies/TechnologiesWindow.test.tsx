@@ -103,6 +103,11 @@ describe("the technologies window", () => {
     expect(opened("tech_gift")).not.toContain("Estimated chance");
   });
 
+  it("names what can give a technology only while it is a special unlock", () => {
+    const standings = CATALOGUE.map(() => standing({ status: "can_be_offered" }));
+    expect(opened("tech_gift", research({ standings }))).not.toContain("Can be given by");
+  });
+
   it("names what can give a special unlock, by how much of it that gives", () => {
     const text = opened("tech_gift");
     expect(text).toMatch(/Can be given by\s*Dragon Hunt\s*Ascension perk/);

@@ -2,12 +2,14 @@
 
 use std::collections::{HashMap, HashSet};
 
+use serde::{Deserialize, Serialize};
 use sgf_core::ops::ResearchArea;
 use sgf_core::views::government::EmpireGovernment;
 use sgf_core::views::technologies::{EmpirePast, EmpireTechnologies};
+use ts_rs::TS;
 
 use crate::GameData;
-use crate::condition::{COUNCIL_TRAIT, Condition, Subject};
+use crate::condition::{COUNCIL_TRAIT, Comparison, Condition, OWNED_PLANETS, Subject};
 use crate::empires::requirements::{Empire, Holding};
 use crate::empires::technology_chances::Circumstances;
 use crate::generate::layouts::SaveFacts;
@@ -29,6 +31,27 @@ pub struct Researcher<'a> {
     now: Circumstances,
 }
 
+/// A kind of species that founds empires, which the game's scripts ask for by a trigger.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum Founders {
+    IndividualMachines,
+    Lithoids,
+    Infernals,
+}
+
+impl Founders {
+    fn asked_by(trigger: &str) -> Option<Self> {
+        Some(match trigger {
+            "is_individual_machine" => Self::IndividualMachines,
+            "is_lithoid_empire" => Self::Lithoids,
+            "is_infernal_empire" => Self::Infernals,
+            _ => return None,
+        })
+    }
+}
+
 /// Why a technology's `potential` leaves an empire out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Barred {
@@ -42,6 +65,10 @@ pub enum Barred {
     Nomadic(bool),
     /// Its ships are of this category, or for `true` are not.
     Ships(String, bool),
+    /// These did not found it, or for `false` did.
+    FoundedBy(Founders, bool),
+    /// It owns too many planets, or too few.
+    Planets,
     /// It is another kind of country.
     OtherCountry,
     /// Something that happens as the game is played has not, or for `false` has.
@@ -158,7 +185,13 @@ impl<'a> Researcher<'a> {
                         self.explain(&called.condition, want, depth + 1, out);
                     }
                     _ if name == "is_nomadic" => push(out, Barred::Nomadic(want)),
-                    _ => push(out, Barred::Other(name.clone())),
+                    _ => push(
+                        out,
+                        Founders::asked_by(name).map_or_else(
+                            || Barred::Other(name.clone()),
+                            |founders| Barred::FoundedBy(founders, want),
+                        ),
+                    ),
                 }
             }
             // A scope that is there says nothing of why.
@@ -200,6 +233,12 @@ fn reason(leaf: &Condition, want: bool) -> Barred {
         Condition::HostDlc(dlc) => Barred::WithoutDlc(dlc.clone()),
         Condition::CountryType(_) => Barred::OtherCountry,
         Condition::GlobalFlag(_) => Barred::Event(want),
+        Condition::Count(key, ..) if key == OWNED_PLANETS => Barred::Planets,
+        // Years that have to pass are yet to, and the time for others is over.
+        Condition::Count(_, cmp, _) => {
+            let later = matches!(cmp, Comparison::Greater | Comparison::GreaterOrEqual);
+            Barred::Event(later == want)
+        }
         Condition::Is(key, value) => match key.as_str() {
             "has_country_flag" => Barred::Event(want),
             "uses_ship_category" => Barred::Ships(value.clone(), want),
@@ -243,15 +282,14 @@ impl Subject for Researcher<'_> {
 
     /// Those of the game's scripts that read the species the empire was founded by.
     fn known_trigger(&self, name: &str) -> Option<bool> {
-        match name {
-            "is_lithoid_empire" => self.empire()?.holds(Holding::SpeciesArchetype, "LITHOID"),
-            "is_infernal_empire" => self.empire()?.holds(Holding::Traits, "trait_infernal"),
-            "is_individual_machine" => {
+        match Founders::asked_by(name)? {
+            Founders::Lithoids => self.empire()?.holds(Holding::SpeciesArchetype, "LITHOID"),
+            Founders::Infernals => self.empire()?.holds(Holding::Traits, "trait_infernal"),
+            Founders::IndividualMachines => {
                 let empire = self.empire()?;
                 let gestalt = empire.holds(Holding::Ethics, "ethic_gestalt_consciousness")?;
                 Some(!gestalt && empire.holds(Holding::SpeciesArchetype, "MACHINE")?)
             }
-            _ => None,
         }
     }
 }

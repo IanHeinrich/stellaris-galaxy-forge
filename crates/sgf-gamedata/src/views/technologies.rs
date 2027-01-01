@@ -13,7 +13,7 @@ use ts_rs::TS;
 use crate::GameData;
 use crate::empires::technology_chances::Circumstances;
 use crate::empires::technology_givers;
-use crate::empires::technology_offers::{Barred, Researcher, Web, finished, researched};
+use crate::empires::technology_offers::{Barred, Founders, Researcher, Web, finished, researched};
 use crate::generate::layouts::SaveFacts;
 use crate::loc::localisation::Localisation;
 use crate::registries::technologies::{Repeats, TechnologyDef, TechnologySwap};
@@ -164,6 +164,12 @@ pub enum TechnologyBar {
     Ships { category: String },
     /// No empire with this kind of ship can have it.
     OtherShips { category: String },
+    /// Only an empire these founded can have it.
+    FoundedBy { founders: Founders },
+    /// No empire these founded can have it.
+    NotFoundedBy { founders: Founders },
+    /// The empire owns too many planets for it, or too few.
+    Planets,
     /// Only another kind of country can have it.
     OtherCountries,
     /// Something has to happen in the game first.
@@ -430,6 +436,9 @@ impl GameData {
                 Barred::Nomadic(false) => TechnologyBar::NoNomads,
                 Barred::Ships(category, true) => TechnologyBar::Ships { category },
                 Barred::Ships(category, false) => TechnologyBar::OtherShips { category },
+                Barred::FoundedBy(founders, true) => TechnologyBar::FoundedBy { founders },
+                Barred::FoundedBy(founders, false) => TechnologyBar::NotFoundedBy { founders },
+                Barred::Planets => TechnologyBar::Planets,
                 Barred::OtherCountry => TechnologyBar::OtherCountries,
                 Barred::Event(true) => TechnologyBar::NotYet,
                 Barred::Event(false) => TechnologyBar::TooLate,

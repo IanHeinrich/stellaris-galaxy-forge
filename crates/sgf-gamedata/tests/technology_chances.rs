@@ -114,6 +114,23 @@ fn a_chance_follows_the_weight_and_says_what_changed_it() {
 }
 
 #[test]
+fn a_high_chance_is_a_word_and_likely_only_near_the_top() {
+    let estimate = |factor: u32| {
+        let much = format!(
+            "{}tech_much = {{ area = society tier = 1 category = {{ x }} cost = 1 weight = {} }}",
+            technologies(),
+            10 * factor
+        );
+        let (_dir, gd) = common::hand_written(&files(&much));
+        let found = chance(&gd, &beginner(), "tech_much");
+        found.expect("could come up").estimate
+    };
+    // Some 65% and 95%.
+    assert_eq!(estimate(10), TechnologyChance::SomeChance);
+    assert_eq!(estimate(40), TechnologyChance::Likely);
+}
+
+#[test]
 fn an_area_with_a_mods_technologies_has_words_alone() {
     let text = technologies();
     let added = "tech_modded = { area = society tier = 1 category = { x } cost = 1 weight = 10 }";

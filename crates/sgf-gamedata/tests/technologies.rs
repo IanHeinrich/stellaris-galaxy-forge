@@ -5,6 +5,7 @@
 use sgf_core::ops::{Op, ResearchArea, TechnologyLevel};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
+use sgf_gamedata::empires::technology_offers::Founders;
 use sgf_gamedata::registries::technology_unlocks::{ShipPartSort, UnlockKind};
 use sgf_gamedata::views::{
     EffectView, ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView,
@@ -274,6 +275,35 @@ fn each_technology_says_how_it_stands_and_why() {
     let second = second.expect("a second tier");
     // The one it can repeat does not count towards opening a tier.
     assert_eq!((second.has, second.needs), (1, 2));
+}
+
+#[test]
+fn what_an_empire_is_barred_by_reads_in_words_where_forge_reads_it() {
+    let asks = [
+        ("tech_fire", "is_infernal_empire = yes"),
+        ("tech_late", "years_passed > 1000"),
+        ("tech_early", "NOT = { years_passed > -1 }"),
+        ("tech_wide", "num_owned_planets > 1000"),
+    ];
+    let text = asks.map(|(key, ask)| {
+        format!("{key} = {{ area = physics tier = 0 weight = 1 potential = {{ {ask} }} }}\n")
+    });
+    let (_dir, gd) = common::hand_written(&[
+        ("localisation/english/t_l_english.yml", LOC),
+        ("common/technology/a.txt", &text.concat()),
+    ]);
+    let session = holding(&[]);
+    let barred = asks.map(|(key, _)| standing(&gd, &session, key).0.barred);
+    let founders = Founders::Infernals;
+    assert_eq!(
+        barred,
+        [
+            [TechnologyBar::FoundedBy { founders }],
+            [TechnologyBar::NotYet],
+            [TechnologyBar::TooLate],
+            [TechnologyBar::Planets],
+        ]
+    );
 }
 
 #[test]

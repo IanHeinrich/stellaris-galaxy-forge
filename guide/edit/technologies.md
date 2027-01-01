@@ -70,9 +70,10 @@ likely it is to be a research option the next time the empire gets new ones in
 that area. Rest the pointer on it to read what it goes by. Below it may be what
 makes the technology more or less likely, such as an ethic.
 
-This is the app's own estimate. It matched the unmodded game best at low
-chances, which is why those are a percentage and the rest are a word such as
-"Likely". With technologies from mods in the area, it is always a word.
+This is the app's own estimate. Below 45% it is a percentage. Above that it
+was often too high when tested against the unmodded game, so you see "Some
+chance", or "Likely" when it is 80% or more. Even then, about one in four didn't
+come up. With technologies from mods in the area, it is always a word.
 
 The app can't read every condition that changes a chance. Where one could
 change it a lot, you see a range or "Can't tell". It also goes by the empire as
