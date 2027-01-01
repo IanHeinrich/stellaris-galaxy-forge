@@ -293,3 +293,13 @@
 .tech-wiki {
   margin-left: 8px;
 }
+
+.tech-views {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tech-views > [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft, rgb(255 209 102 / 12%));
+}

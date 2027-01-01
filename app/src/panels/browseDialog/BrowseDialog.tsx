@@ -33,6 +33,8 @@ export interface BrowseDialogProps<K extends string> {
     ListBoxProps<K>,
     "label" | "idPrefix" | "rowClassName" | "heading" | "none" | "after" | "renderRow" | "button"
   >;
+  /** Drawn in place of the list, which still says what the keys and the search go through. */
+  canvas?: ReactNode;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
   /**
@@ -74,6 +76,7 @@ export function BrowseDialog<K extends string>({
   keys,
   found = keys,
   rows,
+  canvas,
   unread,
   highlighted,
   onHighlight,
@@ -139,6 +142,8 @@ export function BrowseDialog<K extends string>({
         {tree && <GroupTree {...tree} />}
         {unread ? (
           <div className="browse-empty">{unread}</div>
+        ) : canvas ? (
+          canvas
         ) : (
           <ListBox
             {...rows}

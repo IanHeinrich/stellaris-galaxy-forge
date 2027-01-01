@@ -65,6 +65,17 @@ describe("the technologies window", () => {
     expect(html).not.toContain("Find Battleship on the Stellaris wiki");
   });
 
+  it("shows an area as a tree, with what a technology needs from another area", () => {
+    useTechnologiesStore.getState().showAs(true);
+    holdPage("research", EMPIRE.id, research());
+    useTechnologiesStore.getState().open(EMPIRE.id, "tech_battleships");
+    const html = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(html).toContain('aria-label="Engineering technologies"');
+    expect(html).toMatch(/class="tree-card [^"]*chosen[^"]*"[^>]*title="Battleships"/);
+    expect(html).not.toContain('title="Artificial Dragonscales"');
+    useTechnologiesStore.getState().showAs(false);
+  });
+
   it("offers to remove what relies on a technology with it", () => {
     const text = opened("tech_hulls");
     expect(text).toContain("Remove with 1 built on it");
