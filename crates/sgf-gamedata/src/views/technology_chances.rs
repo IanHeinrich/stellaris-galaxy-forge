@@ -14,9 +14,9 @@ use crate::registries::technologies::TechnologyDef;
 use crate::views::technologies::{TechnologyStanding, TechnologyStatus};
 
 /// Where "very unlikely", "unlikely" and "some chance" end, and where a percentage gives way to
-/// those words. A prototype of this estimate was held against 378 deals of the unmodded game. Below
-/// [`EXACT`] its estimates came true about as often as they said. From there to [`LIKELY`] they
-/// came true about half the time, whatever they said, and above it three times in four.
+/// those words. Held against 342 deals of one unmodded save, estimates below [`EXACT`] came true as
+/// often as they said, within about three points. Above it there were too few cases for a number,
+/// and from [`LIKELY`] up nine in ten came true.
 const VERY_UNLIKELY: f64 = 0.025;
 const UNLIKELY: f64 = 0.2;
 const EXACT: f64 = 0.45;
