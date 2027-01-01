@@ -2695,10 +2695,6 @@
     "text": "수도",
     "from": "1a1cf792"
   },
-  "entity.country.capital_named": {
-    "text": "수도 {name}",
-    "from": "0c099f7e"
-  },
   "entity.country.select_capital": {
     "text": "수도 성계 선택",
     "from": "c3237f3a"

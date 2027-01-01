@@ -1001,33 +1001,6 @@ button.ins-group-head .tri {
   padding: 4px 0 2px 16px;
 }
 
-/* A section of a page of many: its heading as a block's title, and its rows at the page's width. */
-.fold-block > button.ins-group-head {
-  font-size: var(--text-small);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--fg-muted);
-}
-
-.fold-block > button.ins-group-head .ins-group-title {
-  flex: none;
-}
-
-.fold-block > button.ins-group-head .ins-group-tail {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--fg);
-}
-
-.fold-block > .ins-group-body {
-  padding: 6px 0 4px;
-}
-
 .ins-group-body > .ins-hint:first-child {
   padding-top: 0;
 }

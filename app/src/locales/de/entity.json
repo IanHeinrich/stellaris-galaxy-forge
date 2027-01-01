@@ -2703,10 +2703,6 @@
     "text": "Hauptwelt",
     "from": "1a1cf792"
   },
-  "entity.country.capital_named": {
-    "text": "Hauptwelt {name}",
-    "from": "0c099f7e"
-  },
   "entity.country.select_capital": {
     "text": "Hauptsystem auswählen",
     "from": "c3237f3a"

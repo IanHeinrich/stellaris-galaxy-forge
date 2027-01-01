@@ -615,10 +615,6 @@
     "text": "Não foi possível ler a pesquisa deste império: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "Abrir tecnologias…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "Carregue os dados do jogo para ver e alterar tecnologias.",
     "from": "eae02853"
@@ -626,10 +622,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "Pesquisando",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "Progresso",
@@ -654,10 +646,6 @@
   "technologies.block.stored_hint": {
     "text": "Pontos guardados, que aceleram a próxima pesquisa",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "Mostrar {technology}",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "Um projeto especial recebe primeiro os pontos desta área.",

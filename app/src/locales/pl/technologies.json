@@ -620,10 +620,6 @@
     "text": "Nie można odczytać badań tego imperium: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "Otwórz technologie…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "Wczytaj dane gry, aby zobaczyć i zmienić technologie.",
     "from": "eae02853"
@@ -631,10 +627,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "Badana",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "Postęp",
@@ -659,10 +651,6 @@
   "technologies.block.stored_hint": {
     "text": "Odłożone punkty, które przyspieszają następne badania",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "Pokaż: {technology}",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "Punkty z tej dziedziny najpierw bierze projekt specjalny.",

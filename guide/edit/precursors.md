@@ -12,8 +12,8 @@ and move each precursor's region.
 
 1. Open your empire's page. The Empires tab lists it, and so does the
    owner's name at the top of one of your systems.
-2. Click Precursors to open that section. Its heading names the
-   precursors your empire has, or None.
+2. Click Precursors. The card names the precursors your empire has, or
+   says None.
 3. Open the Add precursor field and pick one. The list has every
    precursor whose region the save has, in its map colour, except those
    your empire has already.
@@ -64,7 +64,7 @@ and you can't pick it. One reserved for an empire's origin, such as Lost
 Makers, says "reserved by" and the empire's name. An empire whose origin
 reserved one can still be given others.
 
-The section is on human empires' pages only, because AI empires never get a
+Precursors is on human empires' pages only, because AI empires never get a
 precursor this way.
 
 ### When a precursor can't be removed
@@ -80,18 +80,19 @@ under the list.
 
 A precursor's anomalies and dig sites turn up in its region. If none of
 a precursor's systems lie within 5 hyperlane jumps of your empire, the
-section says "No Cybrex systems near your space". To fix that,
+page says "No Cybrex systems near your space". To fix that,
 [move the region](flags.md#move-a-precursor-region) closer.
 
-## Other ways to the Precursors section
+## Other ways to your empire's precursors
 
-Each of these opens your empire's page at the Precursors section. None of
-them changes anything until you pick or confirm there.
+Each of these opens your empire's Precursors page. None of them changes
+anything until you pick or confirm there.
 
 - In the Layers menu, with Precursors on, the first line under
-  Precursors is your empire and its precursors. Click it to open the section.
+  Precursors is your empire and its precursors. Click it to open the
+  page.
 - On a system's page, under Precursor regions, a link such as "Give
-  United Nations of Earth Cybrex" opens the section with Cybrex chosen.
+  United Nations of Earth Cybrex" opens the page with Cybrex chosen.
   Click Give Cybrex to confirm, or Cancel. The link shows only for a
   precursor your empire doesn't have. For Zroni, Baol, Jinxon or
   adAkkaria, the Dig site or Anomaly field starts on a planet of that

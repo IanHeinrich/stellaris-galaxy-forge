@@ -605,10 +605,6 @@
     "text": "この帝国の研究を読み込めません：{error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "テクノロジーを開く…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "テクノロジーの表示と変更にはゲームデータを読み込んでください。",
     "from": "eae02853"
@@ -616,10 +612,6 @@
   "technologies.block.of_area": {
     "text": "{area}：{label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "研究中",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "進捗",
@@ -644,10 +636,6 @@
   "technologies.block.stored_hint": {
     "text": "蓄えた研究力。次の研究を速めます",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "{technology}を表示",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "この分野の研究力は、まずスペシャルプロジェクトに使われます。",

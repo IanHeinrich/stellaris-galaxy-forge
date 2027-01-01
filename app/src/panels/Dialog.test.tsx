@@ -44,6 +44,25 @@ it("takes the focus a control had when that is taken away, so its keys go on wor
   expect(dialog.focus).toHaveBeenCalledOnce();
 });
 
+it("takes the focus back from a field that Enter leaves, so Escape still closes it", () => {
+  const page = Object.assign(new EventTarget(), { body: {}, activeElement: null as unknown });
+  vi.stubGlobal("document", page);
+  const { render } = hookHost(
+    () => Dialog({ label: "Add", onClose: () => undefined, children: null }) as Drawn,
+  );
+  const drawn = render();
+  const dialog = { focus: vi.fn(), contains: () => true };
+  drawn.props.ref.current = dialog;
+  const enter = { key: "Enter", repeat: false, target: {}, preventDefault: () => undefined };
+
+  page.activeElement = enter.target;
+  drawn.props.onKeyDown(enter as never);
+  expect(dialog.focus).not.toHaveBeenCalled();
+  page.activeElement = page.body;
+  drawn.props.onKeyDown(enter as never);
+  expect(dialog.focus).toHaveBeenCalledOnce();
+});
+
 it("submits its form once for Enter, and keeps that Enter from the button that gets the focus back", () => {
   const button = { isConnected: true, parentElement: null, focus: vi.fn() };
   const page = Object.assign(new EventTarget(), { activeElement: button });

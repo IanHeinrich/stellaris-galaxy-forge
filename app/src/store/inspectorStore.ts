@@ -11,6 +11,7 @@ import { latest } from "./reads";
 import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { hasGameData, useGameDataStore } from "./gameDataStore";
+import type { CountryPart } from "./empires/countryParts";
 import { useLayoutStore, type DockTab } from "./app/layoutStore";
 import { freshAnswer, heldPage, usePageStore, type PageAsk } from "./pages/pageStore";
 import { PREF_KEYS } from "./app/prefKeys";
@@ -42,6 +43,8 @@ export type EntityRef =
   | { kind: "starbase"; system: number; id: number }
   | { kind: "megastructure"; id: number }
   | { kind: "country"; id: number }
+  /** A part of a country's page, such as its leaders, opened from its card there. */
+  | { kind: "country_part"; country: number; part: CountryPart }
   | { kind: "pop_group"; id: number }
   | { kind: "sector"; id: number }
   | { kind: "deposit"; id: number }
@@ -245,6 +248,13 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   country: {
     ...entity<RefOf<"country">>(unnamed),
     closes: { gone: namedIn("countries"), read: nothing },
+  },
+  country_part: {
+    ...mapOnly<RefOf<"country_part">>((ref) => `country_part:${ref.country}:${ref.part}`),
+    closes: {
+      gone: ({ country }, { countries }) => countries?.includes(country) === true,
+      read: nothing,
+    },
   },
   pop_group: entity(unnamed),
   sector: entity(unnamed),

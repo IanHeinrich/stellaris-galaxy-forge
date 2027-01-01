@@ -605,10 +605,6 @@
     "text": "이 제국의 연구를 읽지 못했습니다: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "기술 열기...",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "기술을 보고 변경하려면 게임 데이터를 불러오십시오.",
     "from": "eae02853"
@@ -616,10 +612,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "연구 중",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "진행도",
@@ -644,10 +636,6 @@
   "technologies.block.stored_hint": {
     "text": "쌓아 둔 포인트로, 다음 연구를 가속합니다",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "{technology} 표시",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "이 분야의 연구 포인트는 특별 프로젝트에 먼저 쓰입니다.",

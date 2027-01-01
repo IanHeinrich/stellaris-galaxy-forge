@@ -19,6 +19,7 @@ import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { countryPartEntry } from "../../../../store/empires/countryParts";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
@@ -212,7 +213,8 @@ function pageOf(id: number): string {
 }
 
 function empirePage(): string {
-  useInspectorStore.setState({ stack: [COUNTRY_PAGE], tab: "overview" });
+  const leaders = countryPartEntry(EMPIRE.id, "leaders");
+  useInspectorStore.setState({ stack: [COUNTRY_PAGE, leaders], tab: "overview" });
   return draw();
 }
 
@@ -226,8 +228,7 @@ const nameField = () => {
   if (props.kind !== "text") throw new Error("a text field");
   return props;
 };
-const block = (html: string) =>
-  shown(html.slice(html.indexOf("Leaders · "), html.indexOf("Script flags")));
+const block = (html: string) => shown(html.slice(html.indexOf("Leaders · ")));
 const top = () => useInspectorStore.getState().stack.at(-1)?.ref;
 
 beforeEach(async () => {
@@ -276,7 +277,8 @@ describe("an empire's Leaders block", () => {
       capabilities: { ...SAVE_CAPABILITIES, leader_roster: false },
     });
     await reads([]);
-    expect(empirePage()).not.toContain("Leaders");
+    useInspectorStore.setState({ stack: [COUNTRY_PAGE], tab: "overview" });
+    expect(draw()).not.toContain("Leaders");
   });
 });
 

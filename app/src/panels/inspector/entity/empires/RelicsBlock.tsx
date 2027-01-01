@@ -7,7 +7,7 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { EditNote } from "../../../EditField";
 import { Icon } from "../../../parts";
 import { EmpireField } from "../../EmpireField";
-import { FoldBlock } from "../../FoldBlock";
+import { PartPage } from "../../PartPage";
 import { Empty } from "../../parts";
 import { useEveryEmpire } from "../../useEmpireChoices";
 import { PageBlock } from "../PageBlock";
@@ -120,12 +120,7 @@ function Relics({ country, view }: { country: number; view: RelicsView }) {
   const [moving, setMoving] = useState<string | null>(null);
   const target = useMemo(() => ({ key: `relics:${country}`, country, view }), [country, view]);
   return (
-    <FoldBlock
-      id="country.relics"
-      title={t("entity.relics.title")}
-      tail={String(view.held.length)}
-      folded
-    >
+    <PartPage title={t("entity.relics.title")}>
       {view.held.length === 0 && (
         <div className="edit-wide">
           <Empty>{t("entity.relics.none")}</Empty>
@@ -144,7 +139,7 @@ function Relics({ country, view }: { country: number; view: RelicsView }) {
       <div className="edit-wide">
         <EntityPicker kind={RELIC_PICKER} target={target} />
       </div>
-    </FoldBlock>
+    </PartPage>
   );
 }
 

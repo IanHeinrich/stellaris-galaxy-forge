@@ -18,12 +18,11 @@ import { useInspectorStore, type Entry } from "../../../../store/inspectorStore"
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { drawnBy, drawnButton } from "../../../../test/drawn";
 import { escaped, shown } from "../../../../test/elements";
-import { toggleGroup } from "../../../../test/groups";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
-import { openPageFold } from "../../usePageFold";
 import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 
 bindStores();
 
@@ -36,9 +35,7 @@ const counted = (label: string, count: number) =>
   t("fields.bulk.counted", { label, count: String(count) });
 
 function page(): string {
-  useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-  openPageFold("country.knowledge");
-  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+  return drawPart(EMPIRE.id, "knowledge");
 }
 
 /** Lands `known` as the read the page asks for when it opens, and draws the page. */
@@ -66,16 +63,14 @@ beforeEach(async () => {
 });
 
 describe("an empire's map knowledge", () => {
-  it("counts what it knows, between the flags and About", async () => {
+  it("counts what it knows, on its page and on the empire's between the flags and About", async () => {
     const html = await pageWith(PART);
-    const known = "Map knowledge 20 of 593 known";
     expect(shown(html)).toContain(
-      `▸ Script flags None ▾ ${known} Systems 20 of 593 known Bodies 45 of 6,141 surveyed`,
+      "Map knowledge Systems 20 of 593 known Bodies 45 of 6,141 surveyed",
     );
-    toggleGroup("country.knowledge");
     useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-    const folded = shown(renderToStaticMarkup(<CountryView entry={PAGE} />));
-    expect(folded).toContain(`▸ ${known} ▸ About`);
+    const page = shown(renderToStaticMarkup(<CountryView entry={PAGE} />));
+    expect(page).toContain("Script flags None › Map knowledge 20 of 593 known › About");
   });
 
   it("surveys and reveals the whole galaxy in one edit each", async () => {
@@ -122,10 +117,9 @@ describe("an empire's map knowledge", () => {
     usePageStore.getState().request("knowledge", { country: EMPIRE.id, systems: null });
     await pagesSettled();
     const said = escaped(t("entity.knowledge.unreadable", { error: "the country is damaged" }));
-    openPageFold("country.knowledge");
-    useInspectorStore.setState({ stack: [PAGE], tab: "overview", groups: {} });
-    const folded = drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
-    expect(folded).toContain(said);
+    useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
+    const page = drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+    expect(page).toContain(said);
     mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("still damaged"));
     drawnButton("Try again").onClick();
     await pagesSettled();

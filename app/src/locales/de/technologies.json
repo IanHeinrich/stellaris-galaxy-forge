@@ -610,10 +610,6 @@
     "text": "Die Forschung dieses Reichs konnte nicht gelesen werden: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "Technologien öffnen…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "Lade die Spieldaten, um Technologien zu sehen und zu ändern.",
     "from": "eae02853"
@@ -621,10 +617,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "Erforscht",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "Fortschritt",
@@ -649,10 +641,6 @@
   "technologies.block.stored_hint": {
     "text": "Angesparte Punkte, die die nächste Forschung beschleunigen",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "{technology} anzeigen",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "Ein Spezialprojekt erhält zuerst die Punkte dieses Bereichs.",

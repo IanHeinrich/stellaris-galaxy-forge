@@ -7,7 +7,6 @@ import { useT } from "../../../../store/app/languageStore";
 import { setPreFtlAge } from "../../../../store/empires/preFtlEdits";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import { useNamed } from "../../../useNamed";
-import { FoldBlock } from "../../FoldBlock";
 import { RemovalAction } from "../RemovalAction";
 
 /** The age of `civilisations`, one or more: where they differ, a pick sets it for them all. */
@@ -46,7 +45,7 @@ export function PreFtlBlock({ country }: { country: CountryNode }) {
   const removes = useCanEdit("remove_pre_ftl");
   if (country.preftl_age === undefined || (!ages && !removes)) return null;
   return (
-    <FoldBlock id="country.pre_ftl" title={t("entity.pre_ftl.title")}>
+    <EditBlock title={t("entity.pre_ftl.title")}>
       {ages && <AgeField civilisations={[country]} />}
       {removes && (
         <RemovalAction
@@ -58,7 +57,7 @@ export function PreFtlBlock({ country }: { country: CountryNode }) {
           }}
         />
       )}
-    </FoldBlock>
+    </EditBlock>
   );
 }
 

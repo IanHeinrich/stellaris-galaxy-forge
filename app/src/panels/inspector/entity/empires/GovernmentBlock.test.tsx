@@ -1,4 +1,3 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
 
@@ -17,24 +16,21 @@ import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useEthicPickerStore } from "../../../../store/empires/ethicPickerStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { PickerWindows } from "../../../../test/pickerWindows";
 import { governmentView } from "../../../../test/builders";
-import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
+import { drawnButton, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
-import { openGroups } from "../../../../test/groups";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import type { CardItem } from "../../HoverCard";
-import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 import { PickedCardRow } from "../picker/PickedCardRow";
 
 bindStores();
 
 const EMPIRE = countryNode();
-const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const ethic = (name: string, axis: string, cost = 1): EthicView => ({
   key: `ethic_${name.toLowerCase().replace(" ", "_")}`,
@@ -129,15 +125,7 @@ const holding = (over: Partial<EmpireGovernment>): GovernmentView => ({
 });
 
 function page(): string {
-  useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-  return drawnBy(() =>
-    renderToStaticMarkup(
-      <>
-        <CountryView entry={PAGE} />
-        <PickerWindows />
-      </>,
-    ),
-  );
+  return drawPart(EMPIRE.id, "government", <PickerWindows />);
 }
 
 /** Lands `view` as every read of the government, and draws the page. */
@@ -221,8 +209,9 @@ describe("an empire's government", () => {
       expect(html).toContain(`aria-label="Remove ${name}"`);
     }
     expect(html).not.toContain("Stellaris expects");
-    openGroups("country.about");
-    expect(shown(page())).toMatch(/About Capital .*Origin Prosperous Unification/);
+    expect(shown(drawPart(EMPIRE.id, "about"))).toMatch(
+      /About Capital .*Origin Prosperous Unification/,
+    );
   });
 
   it("says why a civic is inactive, and only of one that surely is", async () => {
@@ -309,9 +298,8 @@ describe("an empire's government", () => {
       countryTypes: new Map(),
     });
     await pageWith(holding({ origin: "origin_lost_colony" }));
-    openGroups("country.about");
+    expect(drawPart(EMPIRE.id, "about")).toContain("Lost Colony");
     const html = page();
-    expect(html).toContain("Lost Colony");
     expect(html).not.toContain("points");
     expect(drawnButton("+ Add ethic…").disabled).toBe(true);
     expect(drawnButton("+ Add civic…").disabled).toBe(true);

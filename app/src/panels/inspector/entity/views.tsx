@@ -4,6 +4,7 @@ import type { EntityKind } from "../../../generated/EntityKind";
 import { capabilityFor } from "../../../lib/entities";
 import type { EntityRef, Entry } from "../../../store/inspectorStore";
 import { AmbientObjectView } from "./megastructures/AmbientObjectView";
+import { CountryPartView } from "./empires/CountryPartView";
 import { CountryView } from "./empires/CountryView";
 import { EntityView } from "./EntityView";
 import { FleetView } from "./megastructures/FleetView";
@@ -47,6 +48,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   // A scenario's own ruins open it too, so the page says what the document can show.
   megastructure: { component: MegastructureView },
   country: entity("country", CountryView),
+  country_part: { component: CountryPartView, requires: capabilityFor("country") },
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
