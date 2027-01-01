@@ -174,7 +174,7 @@ fn a_block_shows_only_its_own_text_unless_it_says_otherwise() {
     assert_eq!(block(""), ["Governor Effects [official]: Only this"]);
     assert_eq!(
         block("show_only_custom_tooltip = no"),
-        ["Governor Effects [official]: +1 Crime; Only this"]
+        ["Governor Effects [official]: §R+1§! Crime; Only this"]
     );
 }
 
@@ -186,7 +186,7 @@ fn a_triggered_modifier_says_who_it_is_for_or_is_left_out() {
             triggered_planet_modifier = {{ potential = {{ {potential} }} planet_crime_add = 1 }}"
         ))
     };
-    let usual = ["Governor Effects [official]: +1 Crime"];
+    let usual = ["Governor Effects [official]: §R+1§! Crime"];
     assert_eq!(block("is_ruler = no exists = owner"), usual);
     assert_eq!(block("leader_class = official"), usual);
     assert_eq!(block("leader_class = commander"), [""; 0]);
@@ -217,7 +217,7 @@ fn a_triggered_modifier_says_who_it_is_for_or_is_left_out() {
     ] {
         assert_eq!(
             block(potential),
-            [format!("Governor Effects ({label:?}) [official]: +1 Crime")],
+            [format!("Governor Effects ({label:?}) [official]: §R+1§! Crime")],
             "{potential}"
         );
     }
@@ -250,11 +250,11 @@ fn an_empire_of_one_kind_has_only_its_own_effects() {
     };
     assert_eq!(
         own(EmpireKind::Regular),
-        ["Governor Effects [official]: +1 Stability; +1 Crime"]
+        ["Governor Effects [official]: §G+1§! Stability; §R+1§! Crime"]
     );
     assert_eq!(
         own(EmpireKind::Nomadic),
-        ["Governor Effects [official]: +1 Stability; +1 Crime; +4 Crime"]
+        ["Governor Effects [official]: §G+1§! Stability; §R+1§! Crime; §R+4§! Crime"]
     );
     assert_eq!(
         own(EmpireKind::MachineIntelligence),
@@ -366,7 +366,7 @@ fn a_version_the_kind_of_empire_does_not_settle_keeps_its_heading_beside_the_oth
     }
     assert_eq!(
         within(&two("is_synthetic_empire"), EmpireKind::IndividualMachine).0,
-        ["Governor Effects [official]: +1 Crime"]
+        ["Governor Effects [official]: §R+1§! Crime"]
     );
 }
 
@@ -402,14 +402,14 @@ fn a_multiplied_modifier_is_shown_only_where_the_number_is_known() {
             triggered_planet_modifier = {{ planet_crime_add = 2 mult = {mult} }}"
         ))
     };
-    assert_eq!(by("3"), ["Governor Effects [official]: +6 Crime"]);
+    assert_eq!(by("3"), ["Governor Effects [official]: §R+6§! Crime"]);
     assert_eq!(
         by("value:plain_value"),
-        ["Governor Effects [official]: +4 Crime"]
+        ["Governor Effects [official]: §R+4§! Crime"]
     );
     assert_eq!(
         by("trigger:has_total_skill"),
-        ["Governor Effects (per level) [official]: +2 Crime"]
+        ["Governor Effects (per level) [official]: §R+2§! Crime"]
     );
     assert_eq!(by("value:counted_value"), [""; 0]);
     assert_eq!(by("owner.trigger:num_wars"), [""; 0]);
@@ -455,7 +455,7 @@ fn a_block_another_kind_of_empire_has_its_own_of_says_whom_it_leaves_out() {
     // So does one no other kind has anything beside.
     assert_eq!(
         blocks(&[("owner = { is_gestalt = no }", 1)]),
-        ["Governor Effects [official]: +1 Crime"]
+        ["Governor Effects [official]: §R+1§! Crime"]
     );
     // What the others have too is said once.
     assert_eq!(
@@ -463,7 +463,7 @@ fn a_block_another_kind_of_empire_has_its_own_of_says_whom_it_leaves_out() {
             ("owner = { is_gestalt = no }", 1),
             ("owner = { is_gestalt = yes }", 1),
         ]),
-        ["Governor Effects [official]: +1 Crime"]
+        ["Governor Effects [official]: §R+1§! Crime"]
     );
 }
 
@@ -494,7 +494,7 @@ fn a_view_says_where_it_leaves_an_effect_out() {
 
 #[test]
 fn an_ordinary_leader_empire_and_planet_have_nothing_special() {
-    let usual = ["Governor Effects [official]: +1 Crime"];
+    let usual = ["Governor Effects [official]: §R+1§! Crime"];
     for potential in [
         "rules_calm = yes",
         "planet = { NOT = { has_modifier = slaves } NOT = { has_knights_zone = yes } }",
@@ -519,7 +519,7 @@ fn a_block_that_scales_by_the_unknown_is_read_from_the_games_preview_of_it() {
         }";
     let view = view(body);
     let effects: Vec<String> = view.effects.iter().map(shown).collect();
-    assert_eq!(effects, ["Governor Effects [official]: +3 Crime"]);
+    assert_eq!(effects, ["Governor Effects [official]: §R+3§! Crime"]);
     assert_eq!(view.unlisted, [""; 0]);
 }
 
@@ -532,13 +532,13 @@ fn a_modifier_is_named_by_its_icon_and_the_names_its_text_calls() {
     };
     assert_eq!(
         line("planet_guards_stability_add = 1"),
-        ["Governor Effects [official]: +1 Stability Produced per 100 many Guards"]
+        ["Governor Effects [official]: §G+1§! Stability Produced per 100 many Guards"]
     );
     assert_eq!(line("planet_nameless_stability_add = 1"), [""; 0]);
     assert_eq!(line("endless_add = 1"), [""; 0]);
     assert_eq!(
         line("ship_hull_regen_add_perc = 0.005"),
-        ["Governor Effects [official]: +0.5 Hull Regen"]
+        ["Governor Effects [official]: §G+0.5§! Hull Regen"]
     );
 }
 
@@ -618,8 +618,8 @@ fn the_real_install_gives_each_kind_of_empire_its_own_cards() {
         assert!(both.iter().all(|each| text.contains(each)), "{key}: {text}");
     }
     let home = |kind| card("leader_trait_homesteader", kind).remove(0);
-    assert!(home(EmpireKind::Regular).ends_with(": +200 Farmer Jobs"));
-    assert!(home(EmpireKind::HiveMind).ends_with(": +200 Agri-Drone Jobs"));
+    assert!(home(EmpireKind::Regular).ends_with(": §G+200§! Farmer Jobs"));
+    assert!(home(EmpireKind::HiveMind).ends_with(": §G+200§! Agri-Drone Jobs"));
 }
 
 #[test]
@@ -643,7 +643,7 @@ fn the_real_install_gives_these_cards() {
     };
     assert_eq!(
         card("leader_trait_engineer", "commander"),
-        ["Military Fleet Effects [commander]: +0.5 Hull Regen Rating; +1 Armor Regen Rating",]
+        ["Military Fleet Effects [commander]: §G+0.5§! Hull Regen Rating; §G+1§! Armor Regen Rating",]
     );
     assert_eq!(
         card("leader_trait_judicial_subjugation", "official"),
