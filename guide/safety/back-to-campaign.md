@@ -22,5 +22,5 @@ I've checked these in game on the versions listed in
 
 ## Ironman
 
-You can edit an Ironman save and keep playing it in Ironman mode. I
-haven't tested achievements.
+You can edit an Ironman save, keep playing it in Ironman mode and still
+earn achievements.
