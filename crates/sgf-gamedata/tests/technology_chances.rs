@@ -148,6 +148,8 @@ fn survey(gd: &GameData, session: &Session) {
             }
         }
     }
+    assert!(worst.as_secs() < 1, "{worst:?}");
+    assert!(told.len() > 1, "{told:?}");
     eprintln!(
         "{} technologies, {worst:?} at most, {told:?}",
         gd.technology_views().len()
@@ -166,15 +168,4 @@ fn the_games_technologies_have_a_chance_where_they_could_come_up() {
 fn the_technologies_of_the_enabled_mods_have_a_chance_too() {
     let Some(gd) = PLAYSET.as_ref() else { return };
     survey(gd, &common::open_4_6());
-}
-#[test]
-fn zz_look() {
-    let Ok(path) = std::env::var("SGF_LOOK") else { return };
-let held; let gd = if let Ok(user) = std::env::var("SGF_LOOK_USER") { held = sgf_gamedata::load(&sgf_gamedata::LoadOptions { user_dir: Some(user.into()), ..Default::default() }, sgf_gamedata::Meter::silent()).unwrap(); &held } else { INSTALL.as_ref().unwrap() };
-    let session = Session::open(std::path::Path::new(&path)).unwrap();
-    for c in session.graph().countries.iter().filter(|c| c.country_type == "default") {
-        std::fs::OpenOptions::new().create(true).append(true).open(std::env::var("SGF_DEBUG_CHANCES").unwrap()).map(|mut f| { use std::io::Write; writeln!(f, "EMPIRE {}", c.id).unwrap() }).unwrap();
-        let st = Instant::now(); let v = research(gd, &session, c.id); println!("TIME {} {:?}", c.id, st.elapsed());
-        for (s, t) in v.standings.iter().zip(gd.technology_views()) { if let Some(ch) = &s.chance { println!("LOOK {} {} {:?}", c.id, t.key, ch); } }
-    }
 }

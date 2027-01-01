@@ -127,25 +127,6 @@ impl GameData {
                 })
                 .unzip();
             for (at, odds) in places.into_iter().zip(odds(&entrants, options)) {
-                if let Ok(out) = std::env::var("SGF_DEBUG_CHANCES") {
-                    use std::io::Write;
-                    writeln!(
-                        std::fs::OpenOptions::new()
-                            .create(true)
-                            .append(true)
-                            .open(out)
-                            .unwrap(),
-                        "{} {:?} {} {:?} {} {} {}",
-                        defs.at(at).unwrap().key,
-                        area,
-                        options,
-                        standings[at].status,
-                        odds.least,
-                        odds.least,
-                        odds.most
-                    )
-                    .unwrap();
-                }
                 if standings[at].status == TechnologyStatus::CanBeOffered {
                     standings[at].chance = Some(ChanceView {
                         estimate: TechnologyChance::of(odds, modded),
