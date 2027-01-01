@@ -10,7 +10,7 @@ use sgf_app_lib::events::{
     UPDATE_PROGRESS_EVENT,
 };
 use sgf_app_lib::links::{
-    BUG_REPORTS_URL, GUIDE_URL, ISSUES_URL, LOCALES_URL, RELEASES_URL, WORKSHOP_URL,
+    BUG_REPORTS_URL, GUIDE_URL, ISSUES_URL, LOCALES_URL, RELEASES_URL, WIKI_URL, WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -100,6 +100,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "The issues on GitHub, where a known problem is reported; an issue's number follows it.",
             "ISSUES_URL",
             ISSUES_URL,
+        ),
+        (
+            "The Stellaris wiki, where the pages on ship parts give their numbers.",
+            "WIKI_URL",
+            WIKI_URL,
         ),
     ] {
         writeln!(out, "/** {doc} */\nexport const {name} = {value:?};\n").unwrap();

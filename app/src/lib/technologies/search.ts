@@ -79,7 +79,7 @@ export function searchIndex(catalogue: readonly TechnologyView[]): SearchIndex {
       field("name", each.name),
       ...each.other_names.map((name) => field("other_name", name)),
       ...each.unlocks.map(({ name }) => field("unlock", name)),
-      ...each.effects.map((name) => field("effect", name)),
+      ...each.effects.map(({ name }) => field("effect", name)),
       field("category", each.category),
       field("key", each.key.replace(/^.*?tech_/, "").replace(/_/g, " ")),
       ...(each.description === null ? [] : [field("text", each.description)]),

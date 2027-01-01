@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
-import { heightTint, isFlat, relativeHeight } from "../lib/height";
-import { useGalaxyStore } from "../store/galaxyStore";
-import { useT } from "../store/app/languageStore";
+import { heightTint, isFlat, relativeHeight } from "../../../lib/height";
+import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/app/languageStore";
 import {
   flattenSelected,
   setSelectedHeights,
   type HeightChange,
-} from "../store/editor/positionEdits";
-import type { MessageKey } from "../lib/i18n";
-import { toCss } from "../lib/visual/color";
-import { FLATTEN_TITLE } from "../lib/selectionCopy";
-import { EditBlock, TextField } from "./EditField";
-import "./panels.css";
+} from "../../../store/editor/positionEdits";
+import type { MessageKey } from "../../../lib/i18n";
+import { toCss } from "../../../lib/visual/color";
+import { FLATTEN_TITLE } from "../../../lib/selectionCopy";
+import { EditBlock, TextField } from "../../EditField";
+import "../../panels.css";
 
 const HEIGHT_CHANGES: ReadonlyArray<{ change: HeightChange; label: MessageKey }> = [
   { change: "set", label: "fields.bulk_height.set" },

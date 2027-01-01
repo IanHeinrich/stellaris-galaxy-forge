@@ -47,6 +47,16 @@ Click a technology. Under "Why it isn't an option", a ✓ marks what the empire
 has, a ✗ what it lacks, and a ? a condition the app can't read. Click a name
 there to go to that technology.
 
+## See what a technology gives
+
+Click a technology. "Gives you" lists what it unlocks and how much each bonus
+is. Rest the pointer on something it unlocks to see its picture and what the
+game says about it.
+
+For the damage, range and cost of a ship part, click Wiki beside it. Your
+browser opens the Stellaris wiki at that kind of part. Parts from mods have no
+link.
+
 ## Add or remove a technology
 
 Click a technology, then use the buttons at the foot of the panel.

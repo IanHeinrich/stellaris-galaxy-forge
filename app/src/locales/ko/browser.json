@@ -31,6 +31,14 @@
     "text": "지도에 배치",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "제국 검색",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "내 제국",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name}: 보유한 성계 없음",
     "from": "dc06307c"

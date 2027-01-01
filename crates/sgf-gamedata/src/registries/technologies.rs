@@ -16,10 +16,12 @@ use crate::weight::Weight;
 
 pub type Technologies = InOrder<TechnologyDef>;
 pub type TechnologyTiers = Registry<TierDef>;
+pub type TechnologyCategories = Registry<CategoryDef>;
 
 /// The folder the technologies, their categories and their tiers are in.
 pub(crate) const DIR: &str = "common/technology";
 const TIERS: &str = "common/technology/tier";
+const CATEGORIES: &str = "common/technology/category";
 /// The folders of [`DIR`] that hold something other than technologies.
 const NOT_TECHNOLOGIES: [&str; 2] = ["category", "tier"];
 
@@ -49,8 +51,8 @@ pub struct TechnologyDef {
     pub potential: Condition,
     /// How likely it is to be offered; `None` for one the game never deals by itself.
     pub weight: Option<Weight>,
-    /// The modifiers it gives, by key.
-    pub effects: Vec<String>,
+    /// The modifiers it gives, by key, and how much of each.
+    pub effects: Vec<(String, f64)>,
     /// The localisation keys of what its tooltip says it unlocks.
     pub unlock_titles: Vec<String>,
     /// What it is to some empires instead: the first whose condition holds.
@@ -81,6 +83,22 @@ pub enum Repeats {
 pub struct TierDef {
     /// How many technologies of the tier below, in the same area, open it.
     pub needs: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CategoryDef {
+    /// The path of its icon.
+    pub icon: Option<String>,
+}
+
+impl FromDef for CategoryDef {
+    const DIR: &'static str = CATEGORIES;
+
+    fn read(_key: String, def: &Def) -> Self {
+        Self {
+            icon: def.scalar("icon").map(str::to_owned),
+        }
+    }
 }
 
 impl FromDef for TierDef {
@@ -133,7 +151,7 @@ impl TechnologyDef {
             potential: condition(node, "potential"),
             weight: weight(def).filter(Weight::ever_positive),
             effects: (node.find("modifier", src))
-                .map(|block| def.numbers(block).into_iter().map(|(key, _)| key).collect())
+                .map(|block| def.numbers(block))
                 .unwrap_or_default(),
             unlock_titles,
             swaps: (node.find_all("technology_swap", src))
@@ -183,7 +201,7 @@ pub(crate) fn load(
     layout: &Layout,
     globals: &Arc<Variables>,
     diagnostics: &mut Vec<Diagnostic>,
-) -> (Technologies, TechnologyTiers) {
+) -> (Technologies, TechnologyTiers, TechnologyCategories) {
     let files = (layout.winners_in(DIR).into_iter())
         .filter(|won| {
             let below = won.rel.get(DIR.len() + 1..).unwrap_or_default();
@@ -200,5 +218,7 @@ pub(crate) fn load(
         .into_iter()
         .filter_map(|(key, def)| Some((key.clone(), TechnologyDef::read(key, &def)?)))
         .collect();
-    (technologies, registry::load(layout, globals, diagnostics))
+    let tiers = registry::load(layout, globals, diagnostics);
+    let categories = registry::load(layout, globals, diagnostics);
+    (technologies, tiers, categories)
 }

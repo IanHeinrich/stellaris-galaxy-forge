@@ -31,6 +31,14 @@
     "text": "放置到地图上",
     "from": "8a12958c"
   },
+  "browser.empires.filter": {
+    "text": "搜索帝国",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "你的帝国",
+    "from": "27b80cff"
+  },
   "browser.empires.holds_none": {
     "text": "{name}没有任何恒星系",
     "from": "dc06307c"

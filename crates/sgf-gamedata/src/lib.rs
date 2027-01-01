@@ -106,7 +106,7 @@ pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
 pub use registries::strategic_resources::StrategicResources;
-pub use registries::technologies::{Technologies, TechnologyTiers};
+pub use registries::technologies::{Technologies, TechnologyCategories, TechnologyTiers};
 pub use registries::terraform_links::TerraformLinks;
 pub use registries::trait_effects::ScriptValues;
 pub use reload::RegistryKind;
@@ -496,7 +496,8 @@ impl GameData {
         let portrait_sets = portrait_sets::load(&layout, &vars, &mut diagnostics);
         let species_archetypes = registry::load(&layout, &vars, &mut diagnostics);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
-        let (technologies, technology_tiers) = technologies::load(&layout, &vars, &mut diagnostics);
+        let (technologies, technology_tiers, technology_categories) =
+            technologies::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
@@ -585,6 +586,7 @@ impl GameData {
                 pre_ftl_ages: Arc::new(pre_ftl_ages),
                 technologies: Arc::new(technologies),
                 technology_tiers: Arc::new(technology_tiers),
+                technology_categories: Arc::new(technology_categories),
                 technology_unlocks: Arc::default(),
             },
             leaders: Leaders {

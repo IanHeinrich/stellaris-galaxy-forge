@@ -33,6 +33,8 @@ a release is made.
     of repeatable ones.
   - See how every technology stands for an empire, and why one can't be a
     research option. Technologies from your mods are listed too.
+  - See what each technology gives: how much each bonus is, and a picture and
+    description of what it unlocks. Ship parts link to the Stellaris wiki.
   - Search by name, by what a technology unlocks or improves, or in everyday
     words such as "big ships".
   - Add a technology to an empire's research options, so it is there each time
