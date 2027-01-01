@@ -53,17 +53,18 @@ You can't hide a system again, except with Undo.
 
 ## Survey or reveal the whole galaxy
 
-Click Map knowledge on an [empire's page](empires.md) to see how many
+The Map knowledge card on an [empire's page](empires.md) shows how many
 systems the empire knows and how many bodies it has surveyed.
 
 - Click Survey every body to survey every planet, moon and star in the
   galaxy.
 - Click Reveal the galaxy to show the empire every system.
 
-One Undo takes either back.
+One Undo takes either back. A button is gone once there is nothing left for
+it to do.
 
 Surveying the whole galaxy doesn't find anomalies that no empire has found
-yet. A note under the buttons counts them.
+yet. The app says how many there are and asks before it goes ahead.
 
 Surveys need a save from Stellaris 3.10 or later. I've only tested both in
 the game on 4.6 saves.

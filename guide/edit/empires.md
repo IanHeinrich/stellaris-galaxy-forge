@@ -84,7 +84,7 @@ name at the top of one of its systems. Your own empire is first in the tab.
 
 The page has a card for each part of the empire, such as its resources,
 research, leaders and species. Click a card to see and change everything in
-that part. Script flags, map knowledge and a few facts about the empire are
+that part. Script flags and a few facts about the empire are
 in the rows below the cards. To go back, click ‹ at the top or press Esc.
 
 ![The Empires tab, with your own empire first and each empire's flag, name, capital, number of systems, ethics and ruler](../images/edit/empires-tab.png)
@@ -95,7 +95,7 @@ Click Edit name, flag and colours at the top of an empire's page, type a
 new name under the flag and click Save changes. Renaming your own empire also renames the save on the load game
 screen.
 
-![An empire's page, with its flag and ruler at the top, then cards for its resources, research, leaders, relics, government, species and precursors](../images/edit/empire-page.png)
+![An empire's page, with its flag and ruler at the top, then cards for its resources, research, leaders, relics, government, species, precursors and map knowledge](../images/edit/empire-page.png)
 
 ## Change stored resources
 
@@ -459,9 +459,10 @@ is the same as when you [give one away](#give-a-system-to-another-empire).
 
 ## Survey or reveal the galaxy for an empire
 
-Open the Map knowledge section to see how many systems the empire knows and
-how many bodies it has surveyed. See
-[Surveys and map knowledge](surveys.md).
+Look at the Map knowledge card to see how many systems the empire knows and
+how many bodies it has surveyed, or to reveal or survey the whole galaxy for
+it. For only some systems, select them on the map and choose the empire under
+Survey and reveal. See [Surveys and map knowledge](surveys.md).
 
 ## Change a pre-FTL civilisation's age
 

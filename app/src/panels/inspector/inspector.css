@@ -155,10 +155,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Solid under its tint, as it stands on an empire's map colour. */
 .ins-head-edit {
   margin-top: 6px;
   padding: 2px 10px;
   font-size: var(--text-control);
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent-dim);
+}
+
+.ins-head-edit:hover:not(:disabled) {
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent);
 }
 
 /* The card that heads a page, out to the pane's edges. Its art fills it, dimmed towards the foot so

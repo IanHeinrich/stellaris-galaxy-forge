@@ -798,12 +798,24 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Na {n} ciele niebieskim jest anomalia, której imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "few": "Na {n} ciałach niebieskich są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "many": "Na {n} ciałach niebieskich są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "other": "Na {n} ciała niebieskiego są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj."
+      "one": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii.",
+      "few": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "many": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "other": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Zbadać wszystkie obiekty?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "W grze znajduje je statek badawczy podczas badania.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "Aby zmienić tylko niektóre układy, zaznacz je na mapie.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Nie można odczytać, co to imperium wie o mapie: {error}",

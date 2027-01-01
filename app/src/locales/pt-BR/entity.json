@@ -797,11 +797,23 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corpo tem uma anomalia que o império não encontrará se você o inspecionar aqui.",
-      "many": "{n} de corpos têm uma anomalia que o império não encontrará se você os inspecionar aqui.",
-      "other": "{n} corpos têm uma anomalia que o império não encontrará se você os inspecionar aqui."
+      "one": "Inspecionar tudo não revelará {n} anomalia oculta.",
+      "many": "Inspecionar tudo não revelará {n} anomalias ocultas.",
+      "other": "Inspecionar tudo não revelará {n} anomalias ocultas."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Inspecionar todos os corpos?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "No jogo, uma nave científica as encontra ao inspecionar.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "Para mudar só alguns sistemas, selecione-os no mapa.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Não foi possível ler o que este império conhece do mapa: {error}",

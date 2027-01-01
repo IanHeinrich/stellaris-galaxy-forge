@@ -795,9 +795,21 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "天体{n}個にアノマリーがあります。ここで調査済みにすると、帝国はそれを発見できません。"
+      "other": "すべて調査済みにしても、隠れたアノマリー{n}件は見つかりません。"
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "すべての天体を調査済みにしますか？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "ゲーム内では、調査船が調査中に見つけます。",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "一部の星系だけを変えるには、地図で選択します。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",

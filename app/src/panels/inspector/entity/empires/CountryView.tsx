@@ -3,6 +3,7 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { EntityView } from "../EntityView";
 import { EmpireHead } from "./overview/EmpireHead";
+import { MapKnowledgeCard } from "./overview/MapKnowledgeCard";
 import { LeadersCard, SpeciesCard } from "./overview/PeopleCards";
 import { GovernmentCard, PrecursorsCard, RelicsCard } from "./overview/PartCards";
 import { PartRows } from "./overview/PartRows";
@@ -29,6 +30,9 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         <GovernmentCard country={id} />
         <SpeciesCard country={id} />
         <PrecursorsCard country={id} />
+      </div>
+      <div className="empire-cards">
+        <MapKnowledgeCard country={id} />
       </div>
       <PartRows country={country} />
     </>
