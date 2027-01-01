@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} cuerpo tiene una anomalía que el imperio no encontrará si lo sondeas aquí.",
-      "many": "{n} de cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí.",
-      "other": "{n} cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí."
+      "one": "Sondear aquí omite {n} anomalía que una nave científica encontraría.",
+      "many": "Sondear aquí omite {n} anomalías que una nave científica encontraría.",
+      "other": "Sondear aquí omite {n} anomalías que una nave científica encontraría."
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "Para cambiar solo algunos sistemas, selecciónalos en el mapa.",

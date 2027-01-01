@@ -795,9 +795,9 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "天体{n}個にアノマリーがあります。ここで調査済みにすると、帝国はそれを発見できません。"
+      "other": "ここで調査済みにすると、調査船なら見つけるアノマリー{n}件が見つかりません。"
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "一部の星系だけを変えるには、地図で選択します。",

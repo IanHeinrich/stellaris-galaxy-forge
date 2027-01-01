@@ -795,9 +795,9 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "{n}个天体有异常现象，如果在这里将其设为已调查，帝国就不会发现这些异常现象。"
+      "other": "在此调查会跳过科研船本可发现的 {n} 个异常现象。"
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "如果只想更改部分恒星系，请在地图上选中它们。",

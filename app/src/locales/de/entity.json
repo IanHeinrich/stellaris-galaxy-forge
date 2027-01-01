@@ -796,10 +796,10 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Auf {n} Himmelskörper liegt eine Anomalie, die das Reich nicht findet, wenn du ihn hier erkundest.",
-      "other": "Auf {n} Himmelskörpern liegt je eine Anomalie, die das Reich nicht findet, wenn du sie hier erkundest."
+      "one": "Hier zu erkunden überspringt {n} Anomalie, die ein Forschungsschiff finden würde.",
+      "other": "Hier zu erkunden überspringt {n} Anomalien, die ein Forschungsschiff finden würde."
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "Um nur einige Systeme zu ändern, wähle sie auf der Karte aus.",

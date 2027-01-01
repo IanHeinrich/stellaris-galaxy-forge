@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corpo tem uma anomalia que o império não encontrará se você o inspecionar aqui.",
-      "many": "{n} de corpos têm uma anomalia que o império não encontrará se você os inspecionar aqui.",
-      "other": "{n} corpos têm uma anomalia que o império não encontrará se você os inspecionar aqui."
+      "one": "Inspecionar aqui ignora {n} anomalia que uma nave científica encontraria.",
+      "many": "Inspecionar aqui ignora {n} anomalias que uma nave científica encontraria.",
+      "other": "Inspecionar aqui ignora {n} anomalias que uma nave científica encontraria."
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "Para mudar só alguns sistemas, selecione-os no mapa.",

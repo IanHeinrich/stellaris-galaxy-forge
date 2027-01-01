@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corps a une anomalie que l'empire ne trouvera pas si vous le marquez comme reconnu ici.",
-      "many": "{n} de corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici.",
-      "other": "{n} corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici."
+      "one": "Reconnaître ici ignore {n} anomalie qu'un vaisseau scientifique trouverait.",
+      "many": "Reconnaître ici ignore {n} anomalies qu'un vaisseau scientifique trouverait.",
+      "other": "Reconnaître ici ignore {n} anomalies qu'un vaisseau scientifique trouverait."
     },
-    "from": "53b82087"
+    "from": "422620a6"
   },
   "entity.knowledge.some_systems": {
     "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
