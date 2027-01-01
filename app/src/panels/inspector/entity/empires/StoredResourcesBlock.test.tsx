@@ -14,7 +14,6 @@ import { bindStores } from "../../../../store/bindStores";
 import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import {
   useResourcePickerStore,
   type ResourceTarget,
@@ -28,14 +27,13 @@ import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { TextField } from "../../../EditField";
 import { FilterField } from "../../../parts";
-import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 import { RESOURCE_PICKER } from "./ResourcePicker";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 
 bindStores();
 
 const EMPIRE = countryNode();
-const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const define = (
   key: string,
@@ -60,8 +58,7 @@ const HELD: ResourceAmount[] = [
 ];
 
 function page(): string {
-  useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+  return drawPart(EMPIRE.id, "resources");
 }
 
 /** Lands `held` as the read the page asks for when it opens, and draws the page. */
@@ -94,11 +91,9 @@ beforeEach(async () => {
 });
 
 describe("an empire's stored resources", () => {
-  it("lists the usual resources the install defines after the name, 0 where it has none", async () => {
+  it("lists the usual resources the install defines, 0 where it has none", async () => {
     const html = await pageWith(HELD);
 
-    expect(html.indexOf("Edit name")).toBeLessThan(html.indexOf("Stored resources"));
-    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf("Script flags"));
     expect(field("Energy Credits")).toMatchObject({ value: 1073 });
     expect(field("Minerals")).toMatchObject({ value: 0 });
     expect(field("Unity").value).toBe(0);
@@ -106,20 +101,15 @@ describe("an empire's stored resources", () => {
     expect(html).not.toContain('aria-label="Zro"');
   });
 
-  it("shows eight in one column, the rest behind a button, and one added past them", async () => {
+  it("shows every one in one column, and one added here with the focus", async () => {
     const ten = Array.from({ length: 10 }, (_, i) => define(`sr_${i}`, `Crystal ${i}`));
     useGameDataStore.setState({ strategicResources: [...ten, define("sr_x", "Zro")] });
     const draw = await blockWith(ten.map((def) => ({ resource: def.key, amount: 1 })));
-    let html = draw();
-    expect(html).toContain("Show 2 more");
-    expect(html).toContain('aria-label="Crystal 7"');
-    expect(html).not.toContain('aria-label="Crystal 8"');
+    expect(draw()).toContain('aria-label="Crystal 9"');
 
     pickerTarget().choose("sr_x");
-    html = draw();
-    expect(html).toContain('aria-label="Crystal 8"');
+    draw();
     expect(field("Zro").autoFocus).toBe(true);
-    expect(html).toContain("Show fewer");
   });
 
   it("says once, at its foot, what the game does with amounts over the base limit", async () => {

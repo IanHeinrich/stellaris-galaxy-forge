@@ -192,6 +192,7 @@
   "technologies.edit.done": "Done",
   "technologies.now.title": "Researching now",
   "technologies.now.nothing": "Nothing",
+  "technologies.now.of_base": "{points} points. The base cost is {cost}.",
   "technologies.now.points": {
     "one": "{count} point",
     "other": "{count} points"
@@ -202,16 +203,13 @@
     "other": "{n} technologies"
   },
   "technologies.block.unreadable": "Couldn't read this empire's research: {error}",
-  "technologies.block.open": "Open technologies…",
   "technologies.block.needs_game_data": "Load the game data to see and change technologies.",
   "technologies.block.of_area": "{area}: {label}",
-  "technologies.block.researching": "Researching",
   "technologies.block.progress": "Progress",
   "technologies.block.progress_hint": "Research points put into it so far",
   "technologies.block.finish": "Finish",
   "technologies.block.finish_note": "Finish fills the progress, and the game completes the technology on the first day you play.",
   "technologies.block.stored": "Stored",
   "technologies.block.stored_hint": "Points saved up, which speed up what it researches next",
-  "technologies.block.show": "Show {technology}",
   "technologies.block.special_project": "A special project takes this area's points first."
 }

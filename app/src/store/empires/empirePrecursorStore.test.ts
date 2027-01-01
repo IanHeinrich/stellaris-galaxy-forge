@@ -13,6 +13,7 @@ import {
   removePrecursor,
   useEmpirePrecursorStore,
 } from "./empirePrecursorStore";
+import { useInspectorStore } from "../inspectorStore";
 import { useGameDataStore } from "../gameDataStore";
 import { editResult } from "../fixture";
 import { ready } from "../../lib/read";
@@ -157,16 +158,18 @@ describe("an empire's precursors", () => {
     expect(store().stale).toBe(false);
   });
 
-  it("opens the empire's page, its chosen precursor waiting", () => {
+  it("opens the empire's precursors over its page, its chosen precursor waiting", () => {
     store().openBlock(COUNTRY, "Test Empire", "precursor_5", 3);
     expect(store().focus).toMatchObject({
       country: COUNTRY,
       chosen: "precursor_5",
       system: 3,
-      arriving: true,
     });
-    store().arrive();
-    expect(store().focus).toMatchObject({ chosen: "precursor_5", arriving: false });
+    expect(useInspectorStore.getState().stack.map(({ ref }) => ref)).toEqual([
+      { kind: "galaxy" },
+      { kind: "country", id: COUNTRY },
+      { kind: "country_part", country: COUNTRY, part: "precursors" },
+    ]);
     store().pickPlanet(9);
     expect(store().focus).toMatchObject({ chosen: "precursor_5", body: 9 });
     store().wait(COUNTRY, "precursor_zroni_1");

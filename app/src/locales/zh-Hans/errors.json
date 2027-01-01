@@ -1091,6 +1091,10 @@
     "text": "无法添加{precursor}，因为星系中没有恒星系带有它的标记{flag}。",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "无法为{country}添加遗珍，因为它不是帝国。",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "文件没有星系设置。",
     "from": "64d2aa30"
@@ -1234,6 +1238,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "随机值{value}过大。Paint a Galaxy出生位只接受小于{most}的值。",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country}已有{relic}。",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country}没有{relic}。",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "{entry}已损坏，因此无法执行此操作。请查看“问题”。",
@@ -2610,6 +2622,10 @@
   "errors.what.precursor": {
     "text": "先驱者",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "遗珍",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "资源",

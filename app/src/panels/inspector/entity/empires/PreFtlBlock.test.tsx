@@ -17,7 +17,6 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { colonyPage, detail } from "../../../../test/builders";
-import { openGroups } from "../../../../test/groups";
 import { drawnBy, drawnField } from "../../../../test/drawn";
 import { mockedIpc } from "../../../../test/ipc";
 import { PickerField } from "../../../EditField";
@@ -25,6 +24,7 @@ import { details, land, open, resetStores, SYSTEM } from "../../inspectorFixture
 import { SelectionView } from "../../selection/SelectionView";
 import { landPage, render, summaryOf, WORLD } from "../bodies/bodyPageFixture";
 import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 
 bindStores();
 
@@ -142,8 +142,7 @@ describe("a pre-FTL civilisation's page", () => {
       capabilities: { ...SAVE_CAPABILITIES, remove_pre_ftl: false, pre_ftl_ages: false },
     });
     expect(overview(KEL)).not.toContain(NOTE);
-    openGroups("country.about");
-    expect(overview(KEL)).toContain('<span class="k">Age</span>');
+    expect(drawPart(KEL.id, "about")).toContain('<span class="k">Age</span>');
   });
 
   it("shows why the core refuses its removal", async () => {

@@ -615,10 +615,6 @@
     "text": "No se pudo leer la investigación de este imperio: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "Abrir tecnologías…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "Carga los datos del juego para ver y cambiar tecnologías.",
     "from": "eae02853"
@@ -626,10 +622,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "Investigando",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "Avance",
@@ -654,10 +646,6 @@
   "technologies.block.stored_hint": {
     "text": "Puntos ahorrados que aceleran lo próximo que investigue",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "Mostrar {technology}",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "Un proyecto especial se lleva primero los puntos de este campo.",

@@ -1,10 +1,12 @@
 ### Changed
 
-- An empire's page is shorter and easier to scan.
-  - Its flag is at the top, with a button to change its name, flag and
-    colours.
-  - Resources are in two columns where their names fit.
-  - Precursors, script flags, map knowledge and About start folded.
+- An empire's page fits on one screen in most windows.
+  - Its flag and ruler are at the top, with a button to change its name, flag
+    and colours.
+  - Each part has a card with the game's own icons. Click a card to see and
+    change everything in it.
+  - Change the main resources right on their card.
+  - Gold marks the parts you can edit.
 - Leaders are listed with their portrait and traits. Renowned and legendary
   leaders have the same coloured stripe as in the game.
 - A species and its subspecies share a row on an empire's page. Open it to see

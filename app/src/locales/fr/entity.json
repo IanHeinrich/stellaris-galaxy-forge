@@ -1355,6 +1355,114 @@
     "text": "Ajouter un civisme nécessite les données du jeu",
     "from": "2bf4a141"
   },
+  "entity.relics.title": {
+    "text": "Reliques",
+    "from": "41c382b7"
+  },
+  "entity.relics.none": {
+    "text": "Aucune relique",
+    "from": "d1a16237"
+  },
+  "entity.relics.move": {
+    "text": "Déplacer vers un autre empire",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_named": {
+    "text": "Déplacer {name} vers un autre empire",
+    "from": "b650022b"
+  },
+  "entity.relics.move_to": {
+    "text": "Déplacer vers",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "Choisir un empire",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.remove": {
+    "text": "Retirer cette relique",
+    "from": "20a35172"
+  },
+  "entity.relics.event_bound": {
+    "text": "Une partie de ses effets dépend de l'événement qui la donne dans le jeu : tout ne fonctionnera peut-être pas.",
+    "from": "878b552a"
+  },
+  "entity.relics.event_bound_short": {
+    "text": "Peut ne pas fonctionner entièrement sans son événement",
+    "from": "974fd020"
+  },
+  "entity.relics.unreadable": {
+    "text": "Impossible de lire les reliques de cet empire : {error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.name": {
+    "text": "Ajouter une relique",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.title": {
+    "text": "Ajouter une relique à {name}",
+    "from": "7dd3debf"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "Rechercher des reliques",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "Rechercher un nom ou un empire",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.elsewhere": {
+    "text": "D'un autre empire",
+    "from": "cfd7f586"
+  },
+  "entity.relic_picker.new": {
+    "text": "Nouvelle relique",
+    "from": "e51dad4e"
+  },
+  "entity.relic_picker.from": {
+    "text": "Détenue par {empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.move_here": {
+    "text": "Déplacer ici",
+    "from": "56f12477"
+  },
+  "entity.relic_picker.move_named": {
+    "text": "Déplacer {name} ici",
+    "from": "c95eaf81"
+  },
+  "entity.relic_picker.added": {
+    "text": "Ajout : {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.relic_picker.moved": {
+    "text": "Déplacement ici : {name}",
+    "from": "ecf45fa6"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "Cet empire l'a déjà",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "Lecture des reliques…",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "Aucune relique ne correspond",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ Ajouter une relique…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "Ajoute une nouvelle relique, ou en déplace une ici depuis un autre empire",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "Ajouter une relique nécessite les données du jeu",
+    "from": "1c6d64e3"
+  },
   "entity.resource_picker.name": {
     "text": "Ajouter une ressource",
     "from": "3b25ab8b"
@@ -2602,10 +2710,6 @@
   "entity.country.capital": {
     "text": "Capitale",
     "from": "1a1cf792"
-  },
-  "entity.country.capital_named": {
-    "text": "Capitale : {name}",
-    "from": "0c099f7e"
   },
   "entity.country.select_capital": {
     "text": "Sélectionner le système de la capitale",

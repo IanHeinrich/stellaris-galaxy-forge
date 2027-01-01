@@ -1103,6 +1103,10 @@
     "text": "Impossible d'ajouter {precursor} : aucun système de la galaxie n'a son flag {flag}.",
     "from": "09fd8558"
   },
+  "errors.op.no_relics": {
+    "text": "Impossible d'ajouter une relique à {country} : ce n'est pas un empire.",
+    "from": "d0f46eca"
+  },
   "errors.op.no_settings": {
     "text": "Le fichier n'a aucun réglage de galaxie.",
     "from": "64d2aa30"
@@ -1246,6 +1250,14 @@
   "errors.op.random_value_out_of_range": {
     "text": "La valeur aléatoire {value} est trop élevée. Une place Paint a Galaxy en prend une inférieure à {most}.",
     "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country} a déjà {relic}.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country} n'a pas {relic}.",
+    "from": "1e9fef38"
   },
   "errors.op.relies_on_unread": {
     "text": "Impossible à faire : les données sont endommagées ({entry}). Voir l'onglet Problèmes.",
@@ -2638,6 +2650,10 @@
   "errors.what.precursor": {
     "text": "un précurseur",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "une relique",
+    "from": "b0f6cf0b"
   },
   "errors.what.resource": {
     "text": "une ressource",

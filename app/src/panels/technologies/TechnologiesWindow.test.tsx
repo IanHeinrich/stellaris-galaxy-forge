@@ -8,18 +8,19 @@ vi.mock("../useTextureUrl", () => ({
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ResearchView } from "../../generated/ResearchView";
-import { ready } from "../../lib/read";
+import { ready, WAITING } from "../../lib/read";
 import { CATALOGUE, research, standing } from "../../lib/technologies/technologyFixture";
-import { countryNode, OPEN_RESULT } from "../../store/fixture";
+import { countryNode, editResult, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { holdPage } from "../../store/pages/pageFixture";
 import { usePageStore } from "../../store/pages/pageStore";
 import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
 import { armSession, resetStores } from "../../store/storeFixture";
+import { drawnBy, drawnButton } from "../../test/drawn";
 import { shown } from "../../test/elements";
+import { mockedIpc } from "../../test/ipc";
 import { openWith } from "../../test/session";
-import { ResearchBlock } from "../inspector/entity/empires/ResearchBlock";
-import { openPageFold } from "../inspector/usePageFold";
+import { until } from "../../test/wait";
 import { TechnologiesWindow } from "./TechnologiesWindow";
 
 const EMPIRE = countryNode();
@@ -132,14 +133,28 @@ describe("the technologies window", () => {
   });
 });
 
-describe("an empire's research on its page", () => {
-  it("shows what it researches in each area, by the technology's name", () => {
-    holdPage("research", EMPIRE.id, research());
-    openPageFold("country.research");
-    const html = renderToStaticMarkup(<ResearchBlock country={EMPIRE.id} />);
-    expect(shown(html)).toContain("Artificial Dragonscales");
+describe("what the empire researches now", () => {
+  it("has the progress of what it researches and the stored points of each area", () => {
+    const html = (opened("tech_hulls"), renderToStaticMarkup(<TechnologiesWindow />));
     expect(html).toContain('aria-label="Physics: Progress"');
     expect(html).toContain('value="1235"');
+    expect(html).toContain('title="1,234 points. The base cost is 1,000."');
     expect(html).not.toContain('aria-label="Society: Progress"');
+    expect(html).toContain('aria-label="Society: Stored"');
+  });
+
+  it("finishes what it researches", async () => {
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    mockedIpc.getResearch.mockResolvedValue(research());
+    drawnBy(() => opened("tech_hulls"));
+    drawnButton("Finish").onClick();
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1));
+  });
+
+  it("can still be changed without game data", () => {
+    useGameDataStore.setState({ status: "idle", technologies: WAITING });
+    const html = (opened("tech_hulls"), renderToStaticMarkup(<TechnologiesWindow />));
+    expect(html).toContain("Load the game data to see and change technologies.");
+    expect(html).toContain('aria-label="Physics: Progress"');
   });
 });

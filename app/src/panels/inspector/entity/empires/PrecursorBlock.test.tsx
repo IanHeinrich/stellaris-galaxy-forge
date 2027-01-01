@@ -34,8 +34,8 @@ import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { PickerField } from "../../../EditField";
 import { PrecursorRegionsBlock } from "../../flags/PrecursorRegionsBlock";
-import { openPageFold } from "../../usePageFold";
 import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 import { ready } from "../../../../lib/read";
 
 bindStores();
@@ -112,12 +112,7 @@ function zroniPlanets(planets: PrecursorPlanetChoice[]): void {
 
 function page(read: EmpirePrecursors): string {
   useEmpirePrecursorStore.setState({ read, stale: false });
-  useInspectorStore.setState({
-    stack: [{ ref: { kind: "system", id: 1 }, label: "Alpha Centauri" }, PAGE],
-    tab: "overview",
-  });
-  openPageFold("country.precursors");
-  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+  return drawPart(EMPIRE.id, "precursors");
 }
 
 beforeEach(async () => {
@@ -143,9 +138,9 @@ describe("the empire page's Precursors block", () => {
     expect(useEmpirePrecursorStore.getState().unread).toBeNull();
   });
 
-  it("shows None and Add precursor, before the script flags, listing the regions with the refused disabled", () => {
+  it("shows Add precursor, listing the regions with the refused disabled", () => {
     const html = page(readAs([]));
-    expect(shown(html)).toMatch(/▾ Precursors None Add .*▸ Script flags/);
+    expect(shown(html)).toMatch(/^Precursors Add /);
     expect(html).toContain('aria-label="Add precursor: Choose a precursor"');
     const field = drawnField(PickerField, "Add precursor");
     expect(field.items.map((item) => [item.label, item.disabledReason])).toEqual([
@@ -205,14 +200,14 @@ describe("the empire page's Precursors block", () => {
     expect(html).not.toContain("No Vultaum systems");
   });
 
-  it("starts folded, saying which it has", () => {
+  it("says on the empire's own page which it has", () => {
     useEmpirePrecursorStore.setState({
       read: readAs([given("precursor_5"), given("precursor_1")]),
       stale: false,
     });
     useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
     const text = shown(renderToStaticMarkup(<CountryView entry={PAGE} />));
-    expect(text).toContain("▸ Precursors Cybrex, Vultaum ▸ Script flags");
+    expect(text).toContain("Precursors › Cybrex Vultaum Script flags");
   });
 
   it("shows each held precursor's colour before its name", () => {
@@ -386,8 +381,9 @@ describe("the system page's Precursor regions block", () => {
       chosen: "precursor_1",
     });
     expect(useInspectorStore.getState().stack.at(-1)?.ref).toEqual({
-      kind: "country",
-      id: EMPIRE.id,
+      kind: "country_part",
+      country: EMPIRE.id,
+      part: "precursors",
     });
   });
 

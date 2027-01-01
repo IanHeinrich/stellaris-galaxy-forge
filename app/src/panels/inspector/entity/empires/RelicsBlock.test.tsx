@@ -15,7 +15,6 @@ import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { drawnBy, drawnButton } from "../../../../test/drawn";
-import { toggleGroup } from "../../../../test/groups";
 import { mockedIpc } from "../../../../test/ipc";
 import { RelicsBlock } from "./RelicsBlock";
 
@@ -51,7 +50,6 @@ beforeEach(() => {
   armSession();
   const ref = { kind: "country" as const, id: EMPIRE.id };
   useInspectorStore.setState({ stack: [{ ref, label: "Test Empire" }], tab: "overview" });
-  toggleGroup("country.relics");
   useGameDataStore.setState({ status: "ready", relics: new Map([[TEAR.key, TEAR]]) });
 });
 

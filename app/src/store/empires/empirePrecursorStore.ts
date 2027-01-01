@@ -13,8 +13,8 @@ import type { PlanetsRead } from "../../lib/empires/empirePrecursors";
 import { failed, ready, WAITING } from "../../lib/read";
 import { applyOp } from "../editor/editorEdits";
 import { useGameDataStore, useLoadedNow } from "../gameDataStore";
-import { useInspectorStore } from "../inspectorStore";
 import { keyedReads } from "../reads";
+import { openCountryPart } from "./countryParts";
 
 /** The one read this store holds. */
 const EMPIRES = "empires";
@@ -31,8 +31,6 @@ export interface PrecursorFocus {
   system: number | null;
   /** The planet the player picked for `chosen`; null until one is picked. */
   body: number | null;
-  /** Whether the block has yet to open and scroll into view for a link, which it does once. */
-  arriving: boolean;
 }
 
 /** A change sent and not yet read back, which the block shows in place of the stale read. */
@@ -79,15 +77,13 @@ export interface EmpirePrecursorState {
   /** Drops what the game data answered, as a reload of it does, so the reads run again. */
   dropReads(): void;
   /**
-   * Opens country `country`'s page at its Precursors block, from outside the inspector; with
+   * Opens the precursors of country `country`, from outside the inspector; with
    * `chosen`, that precursor waits in the block for one confirm click, its planet first sought
    * in system `system`.
    */
   openBlock(country: number, label: string, chosen?: string | null, system?: number | null): void;
   /** Holds precursor `precursor`, chosen in country `country`'s block, until a planet is confirmed. */
   wait(country: number, precursor: string): void;
-  /** Notes that the block has opened and scrolled into view for the link. */
-  arrive(): void;
   /** Picks planet `body` for the precursor waiting. */
   pickPlanet(body: number): void;
   /** Forgets the request once the block has shown it, or the player has answered it. */
@@ -166,19 +162,14 @@ export const useEmpirePrecursorStore = create<EmpirePrecursorState>((set, get) =
   },
 
   openBlock(country, label, chosen = null, system = null) {
-    useInspectorStore.getState().openPage({ ref: { kind: "country", id: country }, label });
-    set({ focus: { country, chosen, system, body: null, arriving: true } });
+    openCountryPart(country, label, "precursors");
+    set({ focus: { country, chosen, system, body: null } });
   },
 
   wait(country, precursor) {
     set({
-      focus: { country, chosen: precursor, system: null, body: null, arriving: false },
+      focus: { country, chosen: precursor, system: null, body: null },
     });
-  },
-
-  arrive() {
-    const { focus } = get();
-    if (focus !== null) set({ focus: { ...focus, arriving: false } });
   },
 
   pickPlanet(body) {

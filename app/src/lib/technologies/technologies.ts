@@ -95,6 +95,17 @@ function asShown(def: TechnologyView, shown: ShownAs | null | undefined): Techno
   return { ...def, ...shown, other_names: [...new Set(others)] };
 }
 
+/** The technology `key` as the empire sees it; undefined where the install has none. */
+export function shownTechnology(
+  catalogue: readonly TechnologyView[],
+  { standings }: ResearchView,
+  key: string,
+): TechnologyView | undefined {
+  const at = catalogue.findIndex((each) => each.key === key);
+  const known = standings.length === catalogue.length;
+  return at < 0 ? undefined : asShown(catalogue[at], known ? standings[at].shown_as : null);
+}
+
 /** Every technology with how it stands, in the order the list shows them. */
 export function technologyRows(
   catalogue: readonly TechnologyView[],

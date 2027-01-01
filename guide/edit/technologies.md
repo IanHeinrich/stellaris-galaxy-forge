@@ -5,10 +5,10 @@ aliases: [technology, technologies, tech, techs, tech tree, research, research p
 ---
 # Technologies and research <Badge type="tip" text="Save" />
 
-Open an empire's page and unfold Research. It shows what the empire is
-researching in physics, society and engineering. Click Open technologies to
-see everything the game and your mods define. You need your Stellaris install
-loaded for that window.
+The Research card on an empire's page shows what the empire is researching in
+physics, society and engineering. Click it to open the technologies window,
+which lists everything the game and your mods define. You need your Stellaris
+install loaded to see the list.
 
 ![The technologies window after a search for "big ships", with Battleships chosen and what it needs on the right](../images/edit/technologies.png)
 
@@ -126,12 +126,14 @@ events that researching it in the game would.
 Click Set as current research to have the empire research a technology now,
 starting from no progress. Progress on the one it replaces isn't kept.
 
-On the empire's page, type the progress in research points, or click Finish.
-The game then completes the technology on the first day you play. Stored is
-the points saved up in that area, which speed up later research.
+Researching now, at the bottom left of the window, shows each area. Type the
+progress in research points, or click Finish. The game then completes the
+technology on the first day you play. Stored is the points saved up in that
+area, which speed up later research.
 
-The window shows a technology's base cost. What an empire pays also depends on
-its size and the galaxy's technology cost, so the two differ.
+The bars and the window use a technology's base cost. What an empire pays also
+depends on its size and the galaxy's technology cost, so a full bar can still
+need more points.
 
 ## Add a technology to the research options
 
