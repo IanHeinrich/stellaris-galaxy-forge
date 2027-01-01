@@ -27,6 +27,18 @@ a release is made.
     survey off again. You can also reveal systems to any empire.
   - Move pre-FTL civilisations to another age, or remove one. Its planet can
     stay as it is or become a tomb world.
+- **Technologies**
+  - Change the technologies of any empire. Add one alone or with everything it
+    needs, remove one alone or with everything that needs it, and set the level
+    of repeatable ones.
+  - See how every technology stands for an empire, and why one can't be a
+    research option. Technologies from your mods are listed too.
+  - Search by name, by what a technology unlocks or improves, or in everyday
+    words such as "big ships".
+  - Add a technology to an empire's research options, so it is there each time
+    the game gives new ones.
+  - Set what an empire is researching, how far along it is and its stored
+    research points.
 - **Leaders**
   - Change the name, level, age and traits of any empire's leaders. Raising a
     level gives trait picks, which you make in Stellaris.
@@ -149,6 +161,9 @@ a release is made.
   - The multi-star builder asks how many stars first, and opens on a pair or
     trio the game itself makes.
 - **Pages**
+  - The Empires tab shows each empire's flag, full name, capital, number of
+    systems, ethics and ruler, in its map colour. Your own empire comes first,
+    and you can search a long list.
   - An empire's page is shorter and easier to scan. Leaders are listed with
     their portrait and traits, and a species shares a row with its subspecies.
   - A planet's deposits and blockers are one list.
