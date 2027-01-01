@@ -6,6 +6,8 @@
 - See how every technology stands for an empire: researched, a research
   option, still locked, or only from an ascension perk, an event or the like.
   When one can't be a research option, the window says why.
+- See each research area as a tree you can drag and zoom, with the way to a
+  technology marked.
 - Search technologies by name, by what they unlock or improve, or in everyday
   words such as "big ships". Technologies from your mods are listed too.
 - See what each technology gives: how much each bonus is, and a picture and

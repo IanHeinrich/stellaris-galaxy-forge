@@ -41,6 +41,22 @@ to read it. The filters on the left have the same icons.
 | Special unlock or debris | The same, or the debris of ships that use it. |
 | Needs a mod that is off | It is built on a technology that no active mod adds. |
 
+## See them as a tree
+
+Click Tree above the list. Each research area has a tree of its own. Tiers run
+from left to right, and a line joins each technology to one it is built on.
+
+![The tree of engineering technologies, with the way to Titans in gold](../images/edit/technologies-tree.png)
+
+- Drag to move, and scroll to zoom. Fit shows the whole area.
+- Click a technology to see its details on the right. Everything it is built on
+  and what it leads to stand out, and the rest fades. What the empire must
+  research first is marked in gold.
+- The filters on the left and the search work here too. What they leave out
+  turns faint.
+- A colored bar on the left edge of a technology means it also needs one from
+  another category. Rest the pointer on it to see which.
+
 ## Find out why one isn't an option
 
 Click a technology. Under "Why it isn't an option", a ✓ marks what the empire
