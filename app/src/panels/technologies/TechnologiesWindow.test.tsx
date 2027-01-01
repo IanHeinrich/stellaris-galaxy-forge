@@ -62,7 +62,7 @@ describe("the technologies window", () => {
     expect(opened("tech_anti_gravity")).toContain("This empire starts with the technology");
   });
 
-  it("says that one only comes from events, beside what it needs", () => {
+  it("says that one only comes from a special unlock, beside what it needs", () => {
     const text = opened("tech_gift");
     expect(text).toContain("The game never gives this as a research option.");
     expect(text).not.toContain("Why it isn't an option");

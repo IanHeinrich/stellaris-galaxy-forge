@@ -5,6 +5,11 @@
   --engineering: #f2a65a;
 }
 
+/* Wide enough for "Missing prerequisites" with its sign and count on a line. */
+.tech .browse-cols {
+  --groups: 222px;
+}
+
 .tech .browse-hint {
   font-family: inherit;
   font-size: var(--text-control);

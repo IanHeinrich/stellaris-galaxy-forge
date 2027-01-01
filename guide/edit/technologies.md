@@ -20,9 +20,8 @@ Battleships, and then close spellings. The everyday words work in English
 only. Names and unlocks work in the language of your game data.
 
 On the left, pick how technologies stand for this empire, or a category such
-as Voidcraft. Locked lists those with missing prerequisites or a locked tier.
-Above the list, pick what they unlock. With mods loaded, you can also pick
-one mod.
+as Voidcraft. Above the list, pick what they unlock. With mods loaded, you can
+also pick one mod.
 
 In the list, an icon shows how each technology stands. Rest the pointer on it
 to read it. The filters on the left have the same icons.
@@ -38,8 +37,8 @@ to read it. The filters on the left have the same icons.
 | Not an option | The game rules this empire out, and the panel says why. |
 | Might be an option | It has a condition the app can't read from the save. |
 | No chance right now | Its chance is zero as the empire is now. |
-| Only from events | The game never gives it as an option. An event, an ascension perk or the like gives it. |
-| Only from events or debris | The same, or the debris of ships that use it. |
+| Special unlock | The game never gives it as an option by itself. An ascension perk, an event or the like gives it. |
+| Special unlock or debris | The same, or the debris of ships that use it. |
 | Needs a mod that is off | It is built on a technology that no active mod adds. |
 
 ## Find out why one isn't an option

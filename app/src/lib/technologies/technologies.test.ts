@@ -34,7 +34,7 @@ describe("the technologies of an empire", () => {
 
   it("say how they stand, and a repeatable one its level", () => {
     expect(ROWS.map(statusText)).toEqual([
-      "Only from events",
+      "Special unlock",
       "Researched",
       "Researched",
       "Tier 3 is locked",
@@ -54,9 +54,10 @@ describe("the technologies of an empire", () => {
       "Researched 3",
       "Options now 0",
       "Possible next 0",
-      "Locked 2",
+      "Missing prerequisites 1",
+      "Tier locked 1",
       "Not an option 0",
-      "From events 1",
+      "Special unlocks 1",
       "Repeatable 1",
       "Physics 1",
       "Materials 1",

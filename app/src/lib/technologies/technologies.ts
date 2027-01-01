@@ -161,7 +161,14 @@ export function statusNote({ standing }: TechnologyRow): string | null {
 
 /** The groups by how a technology stands. */
 export type StandingGroup =
-  "researched" | "on_offer" | "can" | "needs_others" | "not_offered" | "events" | "repeatable";
+  | "researched"
+  | "on_offer"
+  | "can"
+  | "needs_others"
+  | "tier"
+  | "not_offered"
+  | "events"
+  | "repeatable";
 
 /** What the side of the window narrows the list to. */
 export type TechnologyGroup =
@@ -171,7 +178,8 @@ const WITH: Partial<Record<StandingGroup, readonly TechnologyStatus[]>> = {
   researched: ["researched"],
   on_offer: ["on_offer", "kept_on_offer", "researching"],
   can: ["can_be_offered", "may_be_offered"],
-  needs_others: ["needs_others", "tier_locked"],
+  needs_others: ["needs_others"],
+  tier: ["tier_locked"],
   not_offered: ["cant_be_offered", "no_chance", "needs_mod"],
   events: ["from_events", "from_events_or_debris"],
 };
@@ -180,7 +188,8 @@ const GROUP_NAMES: Record<StandingGroup, MessageKey> = {
   researched: "technologies.status.researched",
   on_offer: "technologies.group.now",
   can: "technologies.group.next",
-  needs_others: "technologies.group.locked",
+  needs_others: "technologies.status.needs_others",
+  tier: "technologies.group.tier",
   not_offered: "technologies.group.not_offered",
   events: "technologies.group.events",
   repeatable: "technologies.group.repeatable",
