@@ -138,6 +138,17 @@ fn a_megastructure_its_system_does_not_list_is_a_mismatch() {
     );
 }
 
+/// The game keeps the row of a waystation that is gone, with `killed=yes`, and no system lists it.
+#[test]
+fn a_killed_megastructure_no_system_lists_is_no_mismatch() {
+    let mut doc = common::load_4_5();
+    let row = entity(&doc, "megastructures", None, 1);
+    patch(&mut doc, row, "origin=7", "origin=8");
+    let row = entity(&doc, "megastructures", None, 1);
+    patch(&mut doc, row, "\t\tplanet=", "\t\tkilled=yes\n\t\tplanet=");
+    assert_eq!(added(&doc), []);
+}
+
 #[test]
 fn a_bypass_its_owner_keeps_and_no_system_lists_is_a_mismatch() {
     let mut doc = common::load_4_5();

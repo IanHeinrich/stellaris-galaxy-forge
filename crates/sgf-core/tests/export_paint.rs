@@ -1,6 +1,10 @@
 //! The Paint a Galaxy export profile on the sample save: the committed fixture, the
 //! fallen empires it replaces with zones and the links into them.
+use std::path::Path;
+
 use sgf_core::VERSION;
+use sgf_core::document::Document;
+use sgf_core::export::{self, ScenarioProfile};
 use sgf_core::format::scenario::FeLinkFlags;
 use sgf_core::format::scenario::fe_zone::{self, FeKind};
 use sgf_core::ops::rules::fe_zone as placement;
@@ -296,4 +300,28 @@ fn the_export_isolates_no_system_the_save_linked() {
         isolated.iter().all(|id| isolated_before.contains(id)),
         "{isolated:?} beyond {isolated_before:?}"
     );
+}
+
+/// The late sample's first fallen empire has no room at its capital, and its second one's
+/// systems are beside it. They leave the file, so none may hold the first one's zone.
+#[test]
+fn a_fallen_empires_zone_is_not_put_on_a_system_left_out_with_another() {
+    let save = Session::open(Path::new(common::SAMPLE_4_6_LATE)).expect("open the late sample");
+    let (text, report) = export::scenario_text(
+        save.graph(),
+        &export::options_for(save.graph(), "late"),
+        &|_: &str| None,
+        &|_: &str| None,
+        ScenarioProfile::PaintAGalaxy,
+    );
+    let doc = Document::from_scenario_bytes(text).expect("the export reads back");
+    let reopened = Session::from_document(None, doc).expect("project the export");
+    let exact: Vec<bool> = report.fallen_empires.iter().map(|f| f.exact).collect();
+    assert_eq!(exact, [false, true]);
+    let typed = assert_paint_export_holds_together(save.graph(), &reopened, &report);
+    let anchors: Vec<u32> = (report.fallen_empires.iter())
+        .filter_map(|f| f.anchor)
+        .collect();
+    assert_eq!(anchors.len(), 2);
+    assert!(anchors.iter().all(|a| typed.contains_key(a)), "{anchors:?}");
 }

@@ -38,7 +38,15 @@ pub fn assert_paint_export_holds_together(
         .iter()
         .map(|f| f.systems_left_out)
         .sum();
-    let missing = left_out(save, written);
+    let mut missing = left_out(save, written);
+    // A system added for a zone is numbered on from the highest id kept, which may be that of
+    // one left out.
+    let added = report.fallen_empires.iter().filter(|f| f.exact);
+    missing.extend(
+        added
+            .filter_map(|f| f.anchor)
+            .filter(|id| save.systems.contains_key(id)),
+    );
     assert_eq!(missing.len() as u32, omitted + clusters, "{missing:?}");
     let mut ids: Vec<u32> = written.order.clone();
     ids.sort_unstable();

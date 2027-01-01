@@ -151,10 +151,10 @@ pub(super) fn megastructure_system_live(f: &mut Findings) {
     }
 }
 
-/// The system a megastructure row stands in lists it.
+/// The system a megastructure row stands in lists it, unless the row is killed.
 pub(super) fn megastructure_listed_by_system(f: &mut Findings) {
     let save = f.save;
-    for (id, row) in save.megastructures.iter() {
+    for (id, row) in save.megastructures.iter().filter(|(_, row)| !row.killed) {
         let Some((o, at)) = row.origin.and_then(|o| Some((o, save.systems.get(o)?))) else {
             continue;
         };
