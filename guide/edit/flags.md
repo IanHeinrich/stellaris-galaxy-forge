@@ -12,8 +12,7 @@ happened, or switch a mod's game rule on.
 ## Edit flags
 
 The Galaxy page, a system's page and a planet's page each have a Flags
-section. On an empire's page it is called Script flags, and you click it to
-open it. Clear the selection to see the Galaxy page, whose flags apply to
+section. On an empire's page, click Script flags below the cards. Clear the selection to see the Galaxy page, whose flags apply to
 the whole galaxy.
 
 Each row shows the flag's name and the date it was set. A flag that runs

@@ -572,7 +572,7 @@ describe("a leader's Empire field", () => {
     const on = (id: number) =>
       until(() => {
         expect(stack()).toHaveLength(3);
-        expect(stack()[1].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
+        expect(stack()[2].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
         expect(staleAsks("leaders")).toEqual([]);
       });
 

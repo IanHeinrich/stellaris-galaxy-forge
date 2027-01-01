@@ -20,7 +20,10 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
   const t = useT();
   const open = useInspectorStore((s) => s.open);
   useGameDataStore((s) => s.names);
-  const shown = leaders.filter((leader) => !isEnvoy(leader)).slice(0, PORTRAITS);
+  const shown = [...leaders.filter((leader) => !isEnvoy(leader)), ...leaders.filter(isEnvoy)].slice(
+    0,
+    PORTRAITS,
+  );
   return (
     <EmpireCard
       title={t("entity.leaders.heading")}

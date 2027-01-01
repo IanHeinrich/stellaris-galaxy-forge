@@ -101,20 +101,15 @@ describe("an empire's stored resources", () => {
     expect(html).not.toContain('aria-label="Zro"');
   });
 
-  it("shows eight in one column, the rest behind a button, and one added past them", async () => {
+  it("shows every one in one column, and one added here with the focus", async () => {
     const ten = Array.from({ length: 10 }, (_, i) => define(`sr_${i}`, `Crystal ${i}`));
     useGameDataStore.setState({ strategicResources: [...ten, define("sr_x", "Zro")] });
     const draw = await blockWith(ten.map((def) => ({ resource: def.key, amount: 1 })));
-    let html = draw();
-    expect(html).toContain("Show 2 more");
-    expect(html).toContain('aria-label="Crystal 7"');
-    expect(html).not.toContain('aria-label="Crystal 8"');
+    expect(draw()).toContain('aria-label="Crystal 9"');
 
     pickerTarget().choose("sr_x");
-    html = draw();
-    expect(html).toContain('aria-label="Crystal 8"');
+    draw();
     expect(field("Zro").autoFocus).toBe(true);
-    expect(html).toContain("Show fewer");
   });
 
   it("says once, at its foot, what the game does with amounts over the base limit", async () => {

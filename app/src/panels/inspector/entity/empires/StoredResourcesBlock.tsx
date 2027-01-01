@@ -71,7 +71,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
   return (
     <PartPage title={t("entity.stored.title")}>
       <div className="edit-wide">
-        <AmountGrid id="country.resources" rows={base} row={field} />
+        <AmountGrid id="country.resources" rows={base} limit={Infinity} row={field} />
       </div>
       {fromMods > 0 && (
         <div className="edit-wide">

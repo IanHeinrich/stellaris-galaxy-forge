@@ -3,7 +3,7 @@
   position: relative;
   isolation: isolate;
   margin: 4px 0 8px;
-  padding: 8px 10px 8px 12px;
+  padding: 8px 10px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-left: 3px solid var(--empire);
@@ -16,18 +16,28 @@
 }
 
 .empire-head .ins-head-pictured {
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 9px;
   margin: 0;
 }
 
 .empire-head .ins-flag {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
+}
+
+.empire-head .ins-head .name {
+  font-size: 17px;
+}
+
+.empire-head .ins-head-edit {
+  padding: 2px 7px;
+  font-size: var(--text-note);
 }
 
 .empire-head.ruled .ins-head,
 .empire-head.ruled .ins-sub {
-  padding-right: 64px;
+  padding-right: 60px;
 }
 
 .empire-head-ruler {
@@ -35,7 +45,7 @@
   top: 0;
   right: 0;
   z-index: -1;
-  width: 84px;
+  width: 80px;
 }
 
 .empire-head-ruler img {
@@ -113,6 +123,10 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
+}
+
+.empire-amounts + .edit-note {
+  margin-top: 7px;
 }
 
 @container (width < 270px) {
