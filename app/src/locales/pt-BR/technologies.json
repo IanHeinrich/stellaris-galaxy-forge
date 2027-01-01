@@ -1,0 +1,618 @@
+{
+  "technologies.title": {
+    "text": "Tecnologias de {empire}",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "Tecnologias",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "Pesquisar tecnologias",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "Pesquise por nome, ou pelo que libera ou faz",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "Lendo tecnologias…",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "Não foi possível ler as tecnologias: {error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "Este império não pesquisa tecnologias.",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "Tecnologias",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "Grupos de tecnologias",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "Nenhuma tecnologia encontrada.",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "Nenhuma tecnologia encontrada com esses filtros.",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "Limpar filtros",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · Nível {tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "Nível {tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "O que libera",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "Libera qualquer coisa",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "Origem",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "Jogo e mods",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "Jogo base",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "Física",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "Sociedade",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "Engenharia",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "Opções atuais",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "Possíveis a seguir",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "Nível bloqueado",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "Fora das opções",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "Desbloqueios especiais",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "Repetível",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "Pesquisada",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "Nível {level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "Pesquisando",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "Opção de pesquisa atual",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "Sempre uma opção",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "Possível próxima opção",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "Faltam pré-requisitos",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "Nível {tier} bloqueado",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "Não é uma opção",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "Talvez seja opção",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "Sem chance no momento",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "Desbloqueio especial",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "Especial ou destroços",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "Requer mod desativado",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "Resultados",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "Você quis dizer",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "Relacionadas",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "Citadas na descrição",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "Mais próximas do que você digitou",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "Também chamada de {text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "Libera {text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "Melhora {text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "Nos arquivos: {text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "Nave",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "Componente de nave",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "Seção de nave",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "Construção",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "Distrito",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "Especialização de distrito",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "Megaestrutura",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "Base estelar",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "Exército",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "Edito",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "Decisão",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "Política",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "Regalia da ascensão",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "Recurso",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "Bombardeio",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "Emprego",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "Relíquia",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "Característica",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "Não ter {name}",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "Um império que vive em naves-arcas",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "Um império que não vive em naves-arcas",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "Naves biológicas",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "Sem naves biológicas",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "Naves do tipo {category}",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "Sem naves do tipo {category}",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "Outro tipo de império, como um império caído",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "Algo que ainda não aconteceu nesta partida",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "Algo que aconteceu nesta partida a descarta",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "Uma condição nos arquivos do jogo: {condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "O jogo nunca a oferece como opção de pesquisa. Algo especial precisa concedê-la, como uma regalia da ascensão ou um evento.",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "O jogo nunca a oferece como opção de pesquisa. Algo especial precisa concedê-la, como uma regalia da ascensão, um evento ou o estudo dos destroços de naves que a usam.",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "Poderia ser uma opção de pesquisa, mas a chance é zero no estado atual do império.",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "Requer uma tecnologia que nenhum mod ativo adiciona.",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Há uma condição que o Galaxy Forge não consegue ler no jogo salvo.",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "Status",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "Nível",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "Rara",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "Perigosa",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "Custo base",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "Origem",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "Outros nomes",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "Concede",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "Bônus",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "Mais {count}",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "Requer",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "Foi baseada em",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "Por que não é uma opção",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "ou",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "Tecnologias de nível {tier} em {area}",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has} de {needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "Chance acima de zero",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Uma condição que o Galaxy Forge não consegue ler: {condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "Cumprido",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "Não cumprido",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "Desconhecido",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "one": "Leva a {n} tecnologia",
+      "many": "Leva a {n} de tecnologias",
+      "other": "Leva a {n} tecnologias"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}, que nenhum mod ativo adiciona",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "Editar este jogo salvo",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "Adicionar",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "one": "Adicionar com {n} pré-requisito",
+      "many": "Adicionar com {n} de pré-requisitos",
+      "other": "Adicionar com {n} pré-requisitos"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "Adicionar só esta",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "Remover",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "one": "Remover com {n} derivada",
+      "many": "Remover com {n} de derivadas",
+      "other": "Remover com {n} derivadas"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "Remover só esta",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "Adicionar às opções de pesquisa",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "Cada vez que o jogo escolhe novas opções de pesquisa para o império, esta é uma delas, até ser pesquisada",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "Remover das opções de pesquisa",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "Ela entra nas opções de pesquisa na próxima vez que o jogo escolher novas, e aparece todas as vezes depois disso até o império pesquisá-la.",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "O jogo nunca oferece esta tecnologia a este império como opção de pesquisa, então ela não pode ser adicionada. Veja o motivo acima.",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "Definir como pesquisa atual",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "Pesquisa esta agora, desde o início, no lugar da pesquisa atual de {area}",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "Este império começa com a tecnologia, então o jogo a devolve quando o jogo salvo é carregado.",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "Nível",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "O jogo para em {most}.",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "Desfeito: {edit}",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "Desfazer",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "Concluído",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "Pesquisando agora",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "Nada",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "one": "{count} ponto",
+      "many": "{count} de pontos",
+      "other": "{count} pontos"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "Pesquisa",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "one": "{n} tecnologia",
+      "many": "{n} de tecnologias",
+      "other": "{n} tecnologias"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "Não foi possível ler a pesquisa deste império: {error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "Abrir tecnologias…",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "Carregue os dados do jogo para ver e alterar tecnologias.",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}: {label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "Pesquisando",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "Progresso",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "Pontos de pesquisa já investidos nela",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "Concluir",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "Concluir preenche o progresso, e o jogo completa a tecnologia no primeiro dia jogado.",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "Armazenado",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "Pontos guardados, que aceleram a próxima pesquisa",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "Mostrar {technology}",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "Um projeto especial recebe primeiro os pontos desta área.",
+    "from": "70e2d7d7"
+  }
+}

@@ -23,6 +23,7 @@ export const GUIDE_PLACES = {
   newScenario: "scenario/make-a-scenario",
   exportScenario: "scenario/make-a-scenario#start-a-scenario",
   initializers: "scenario/initializers",
+  technologies: "edit/technologies",
 } as const satisfies Record<string, string>;
 
 export type GuidePlace = keyof typeof GUIDE_PLACES;

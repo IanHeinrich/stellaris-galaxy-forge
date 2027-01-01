@@ -1035,6 +1035,10 @@
     "text": "Não pode ter luas: {what}.",
     "from": "6cbccde6"
   },
+  "errors.op.negative_research": {
+    "text": "Os pontos de pesquisa não podem ficar abaixo de 0.",
+    "from": "e03f997a"
+  },
   "errors.op.nested_batch": {
     "text": "Um lote não pode conter outro lote.",
     "from": "348311d3"
@@ -1118,6 +1122,10 @@
   "errors.op.no_such_lane": {
     "text": "Não há hiperestrada entre {a} e {b}.",
     "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "Não é possível alterar as tecnologias de {country}, porque esse país não pesquisa nenhuma.",
+    "from": "8d0b94c4"
   },
   "errors.op.not_a_body": {
     "text": "O planeta #{body} não está no sistema #{system}.",
@@ -1338,6 +1346,14 @@
   "errors.op.same_point_together": {
     "text": "Dois dos sistemas novos estão no mesmo ponto.",
     "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology} já é sempre uma opção de pesquisa de {country}.",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology} não foi adicionada às opções de pesquisa de {country}, então não pode ser removida delas.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
@@ -2315,6 +2331,10 @@
     "text": "Não é possível remover {precursor}, porque {empire} não tem esse precursor.",
     "from": "748c86e3"
   },
+  "errors.unchanged.research": {
+    "text": "A pesquisa de {country} já é essa.",
+    "from": "f544a3c3"
+  },
   "errors.unchanged.rotation": {
     "text": {
       "one": "Um giro de {degrees}° em torno de ({x}, {y}) deixa {n} sistema onde está.",
@@ -2342,6 +2362,10 @@
   "errors.unchanged.star_class": {
     "text": "O tipo de estrela de {system} já é {class}, com esses corpos de estrela.",
     "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "A pesquisa armazenada de {country} já é essa.",
+    "from": "9f918e9f"
   },
   "errors.unchanged.stored_resource": {
     "text": "A quantidade de {resource} de {country} já é essa.",
@@ -2374,6 +2398,10 @@
   "errors.unchanged.system_unowned": {
     "text": "Não é preciso deixar {system} sem dono, porque já está assim.",
     "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "Não é preciso alterar essas tecnologias, porque {country} já as tem assim.",
+    "from": "28eee7e8"
   },
   "errors.unchanged.visited": {
     "text": "Não é preciso revelar {system}, porque {empire} já esteve lá.",
@@ -2630,6 +2658,10 @@
   "errors.what.system_inner_radius": {
     "text": "raio interno de um sistema",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "tecnologia",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "estrela",

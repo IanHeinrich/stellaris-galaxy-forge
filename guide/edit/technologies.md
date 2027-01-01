@@ -1,0 +1,88 @@
+---
+title: Technologies and research
+description: See every technology an empire has, can get or can't, find one by name or by what it unlocks, add or remove technologies, change repeatable levels, set the current research and its progress, and add a technology to the research options.
+aliases: [technology, technologies, tech, techs, tech tree, research, research points, research progress, finish research, current research, stored research, add technology, remove technology, unlock technology, give tech, repeatable technology, repeatables, tier, research options, research alternatives, research choices, add to research options, why is a tech not an option, rare technology, prerequisites]
+---
+# Technologies and research <Badge type="tip" text="Save" />
+
+Open an empire's page and unfold Research. It shows what the empire is
+researching in physics, society and engineering. Click Open technologies to
+see everything the game and your mods define. You need your Stellaris install
+loaded for that window.
+
+![The technologies window after a search for "big ships", with Battleships chosen and what it needs on the right](../images/edit/technologies.png)
+
+## Find a technology
+
+Type a name, something it unlocks or something it improves. Results with your
+words come first. Below them are related technologies, so "big ships" finds
+Battleships, and then close spellings. The everyday words work in English
+only. Names and unlocks work in the language of your game data.
+
+On the left, pick how technologies stand for this empire, or a category such
+as Voidcraft. Above the list, pick what they unlock. With mods loaded, you can
+also pick one mod.
+
+In the list, an icon shows how each technology stands. Rest the pointer on it
+to read it. The filters on the left have the same icons.
+
+| Status | What it means |
+| --- | --- |
+| Researched | The empire has it. |
+| Research option now | It is one of the options in the game's research window. |
+| Always an option | It is one of the options every time the game gives new ones, until it is researched. |
+| Possible next option | The game can pick it the next time it gives new options. |
+| Missing prerequisites | The empire lacks a technology it is built on. |
+| Tier 3 is locked | The empire needs more technologies of the tier below, in the same area. |
+| Not an option | The game rules this empire out, and the panel says why. |
+| Might be an option | It has a condition the app can't read from the save. |
+| No chance right now | Its chance is zero as the empire is now. |
+| Special unlock | The game never gives it as an option by itself. An ascension perk, an event or the like gives it. |
+| Special unlock or debris | The same, or the debris of ships that use it. |
+| Needs a mod that is off | It is built on a technology that no active mod adds. |
+
+## Find out why one isn't an option
+
+Click a technology. Under "Why it isn't an option", a ✓ marks what the empire
+has, a ✗ what it lacks, and a ? a condition the app can't read. Click a name
+there to go to that technology.
+
+## Add or remove a technology
+
+Click a technology, then use the buttons at the foot of the panel.
+
+- Add with its prerequisites adds it and everything it is built on.
+- Add only this one adds it alone. The game accepts a technology without
+  what it is built on.
+- Remove takes it away. If others need it, you can remove them with it.
+
+For a repeatable technology, type a level. 0 takes it away.
+
+The line at the foot of the window says what the last edit did. Undo there
+takes back the edits you made since you opened the window.
+
+Empires start with some technologies, and the game gives those back when it
+loads the save. They can't be removed here.
+
+Adding a technology doesn't update ship designs, build anything or start the
+events that researching it in the game would.
+
+## Change what an empire is researching
+
+Click Set as current research to have the empire research a technology now,
+starting from no progress. Progress on the one it replaces isn't kept.
+
+On the empire's page, type the progress in research points, or click Finish.
+The game then completes the technology on the first day you play. Stored is
+the points saved up in that area, which speed up later research.
+
+The window shows a technology's base cost. What an empire pays also depends on
+its size and the galaxy's technology cost, so the two differ.
+
+## Add a technology to the research options
+
+Click Add to research options to make a technology one of the options each
+time the game gives new ones, which it does when the empire finishes a
+technology in that area. It doesn't join the options there now, and the empire
+still has to research it. Remove from research options undoes this. The button is off when the game rules the empire out,
+because the game wouldn't show it.

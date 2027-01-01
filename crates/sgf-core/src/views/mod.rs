@@ -19,6 +19,7 @@ mod planet_move;
 mod search;
 mod spawn;
 pub mod species;
+pub mod technologies;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

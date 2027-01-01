@@ -1,0 +1,49 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added tech_planetary_unification to empire #0
+
+--- gamestate
++++ gamestate
+@@ -530900,6 +530900,8 @@
+ 			level=1
+ 			technology="tech_engineering_1"
+ 			level=1
++			technology="tech_planetary_unification"
++			level=1
+ 			physics_queue=
+ 			{
+ 				
+@@ -530909,15 +530911,6 @@
+ 					date=					"2206.07.10"
+ 				}
+ 			}
+-			society_queue=
+-			{
+-				
+-				{
+-					progress=78.50544
+-					technology="tech_planetary_unification"
+-					date=					"2206.08.16"
+-				}
+-			}
+ 			engineering_queue=
+ 			{
+ 				
+@@ -530944,7 +530937,6 @@
+ 					"tech_space_trading"
+ 					"tech_ground_defense_planning"
+ 					"tech_doctrine_fleet_size_1"
+-					"tech_planetary_unification"
+ 				}
+ 				engineering=
+ 				{
+@@ -530996,7 +530988,6 @@
+ 			auto_researching_physics=no
+ 			auto_researching_society=no
+ 			auto_researching_engineering=no
+-			always_available_tech="tech_planetary_unification"
+ 			last_increased_tech="tech_engineering_1"
+ 		}
+ 		timeline_events=

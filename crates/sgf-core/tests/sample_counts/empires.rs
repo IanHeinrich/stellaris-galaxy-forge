@@ -3,6 +3,7 @@
 use sgf_core::document::Document;
 use sgf_core::entity::{
     get_government, get_leader_candidates, get_leaders, get_species, get_stored_resources,
+    get_technologies,
 };
 use sgf_core::session::Session;
 use sgf_core::views::species::SpeciesView;
@@ -19,6 +20,10 @@ pub fn empires(session: &Session) -> Vec<(&'static str, u64)> {
     let stores: Vec<_> = countries
         .iter()
         .filter_map(|c| get_stored_resources(doc, c.id).expect("a country"))
+        .collect();
+    let technologies: Vec<_> = countries
+        .iter()
+        .filter_map(|c| get_technologies(doc, c.id).expect("a country"))
         .collect();
     let leaders: Vec<_> = countries
         .iter()
@@ -39,6 +44,10 @@ pub fn empires(session: &Session) -> Vec<(&'static str, u64)> {
         ("council seats", total(&governments, |g| g.seats.len())),
         ("countries with a store", stores.len() as u64),
         ("resources stored", total(&stores, Vec::len)),
+        (
+            "technologies researched",
+            total(&technologies, |t| t.technologies.len()),
+        ),
         ("leaders", leaders.len() as u64),
         ("leader traits", total(&leaders, |l| l.traits.len())),
         (

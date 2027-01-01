@@ -217,6 +217,10 @@ impl Op {
             | Self::DeletePreFtl { country, .. }
             | Self::RenameEmpire { country, .. }
             | Self::SetStoredResource { country, .. }
+            | Self::SetTechnologies { country, .. }
+            | Self::SetCurrentResearch { country, .. }
+            | Self::SetStoredResearch { country, .. }
+            | Self::SetTechnologyOnOffer { country, .. }
             | Self::SetEmpireEthics { country, .. }
             | Self::AddCivic { country, .. }
             | Self::RemoveCivic { country, .. }

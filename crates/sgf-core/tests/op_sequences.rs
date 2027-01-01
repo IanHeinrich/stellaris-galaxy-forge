@@ -124,6 +124,10 @@ pub enum Kind {
     SetEmpireFlag,
     SetEmpireMapColors,
     SetStoredResource,
+    SetTechnologies,
+    SetCurrentResearch,
+    SetStoredResearch,
+    SetTechnologyOnOffer,
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
@@ -547,6 +551,10 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         }
         Kind::RenameEmpire
         | Kind::SetStoredResource
+        | Kind::SetTechnologies
+        | Kind::SetCurrentResearch
+        | Kind::SetStoredResearch
+        | Kind::SetTechnologyOnOffer
         | Kind::SetLeaderLevel
         | Kind::SetLeaderAge
         | Kind::RenameLeader

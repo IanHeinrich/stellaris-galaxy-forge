@@ -121,6 +121,8 @@ const FIRST_USE = {
   modifierChoices: whole(ipc.getModifierChoices),
   /** The dig sites a planet can be given. */
   digSiteChoices: whole(ipc.getDigSiteChoices),
+  /** Every technology, in the order an empire's standings follow. */
+  technologies: whole(ipc.getTechnologies),
 };
 
 type Given<Row> = Row extends { give: (answer: never) => infer V } ? V : never;

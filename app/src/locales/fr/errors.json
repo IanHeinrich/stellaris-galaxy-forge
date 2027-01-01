@@ -1035,6 +1035,10 @@
     "text": "Impossible de donner des lunes à {what}.",
     "from": "6cbccde6"
   },
+  "errors.op.negative_research": {
+    "text": "Les points de recherche ne peuvent pas être inférieurs à zéro.",
+    "from": "e03f997a"
+  },
   "errors.op.nested_batch": {
     "text": "Un lot ne peut pas contenir un autre lot.",
     "from": "348311d3"
@@ -1118,6 +1122,10 @@
   "errors.op.no_such_lane": {
     "text": "Il n'y a aucune hyperligne entre {a} et {b}.",
     "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "Impossible de changer les technologies : {country} n'en recherche aucune.",
+    "from": "8d0b94c4"
   },
   "errors.op.not_a_body": {
     "text": "La planète #{body} n'est pas dans le système #{system}.",
@@ -1338,6 +1346,14 @@
   "errors.op.same_point_together": {
     "text": "Deux des nouveaux systèmes sont au même endroit.",
     "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology} est déjà toujours une option de recherche de {country}.",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology} n'a pas été ajoutée aux options de recherche de {country}, elle ne peut donc pas en être retirée.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
@@ -2315,6 +2331,10 @@
     "text": "Impossible de retirer {precursor} : {empire} ne l'a pas.",
     "from": "748c86e3"
   },
+  "errors.unchanged.research": {
+    "text": "La recherche est déjà ainsi : {country}.",
+    "from": "f544a3c3"
+  },
   "errors.unchanged.rotation": {
     "text": {
       "one": "Une rotation de {degrees}° autour de ({x} ; {y}) laisse {n} système en place.",
@@ -2342,6 +2362,10 @@
   "errors.unchanged.star_class": {
     "text": "{system} a déjà la classe d'étoile {class}, avec ces étoiles.",
     "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "La recherche en réserve est déjà ainsi : {country}.",
+    "from": "9f918e9f"
   },
   "errors.unchanged.stored_resource": {
     "text": "{country} a déjà cette quantité de la ressource {resource}.",
@@ -2374,6 +2398,10 @@
   "errors.unchanged.system_unowned": {
     "text": "{system} est déjà sans propriétaire.",
     "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "Inutile de changer ces technologies : {country} les a déjà ainsi.",
+    "from": "28eee7e8"
   },
   "errors.unchanged.visited": {
     "text": "Inutile de révéler {system} : {empire} y est déjà allé.",
@@ -2630,6 +2658,10 @@
   "errors.what.system_inner_radius": {
     "text": "le rayon intérieur d'un système",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "une technologie",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "l'étoile",

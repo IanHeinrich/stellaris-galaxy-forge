@@ -261,6 +261,10 @@ impl OpKind {
             | Self::AddVisitedSystem
             | Self::AddVisitedSystems
             | Self::SetStoredResource
+            | Self::SetTechnologies
+            | Self::SetCurrentResearch
+            | Self::SetStoredResearch
+            | Self::SetTechnologyOnOffer
             | Self::SetLeaderLevel
             | Self::SetLeaderAge
             | Self::RenameLeader

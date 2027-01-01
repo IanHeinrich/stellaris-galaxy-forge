@@ -176,6 +176,19 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "Dodano: {technologies} ({empire})",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Dodano: {technology} i {n} inna technologia ({empire})",
+      "few": "Dodano: {technology} i {n} inne technologie ({empire})",
+      "many": "Dodano: {technology} i {n} innych technologii ({empire})",
+      "other": "Dodano: {technology} i {n} innej technologii ({empire})"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "Dodano: {what} ({holders})",
     "from": "42c10151"
@@ -265,6 +278,15 @@
   "ops.changed_owners": {
     "text": "Zmieniono właściciela: {systems}",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Zmieniono: {n} technologia ({empire})",
+      "few": "Zmieniono: {n} technologie ({empire})",
+      "many": "Zmieniono: {n} technologii ({empire})",
+      "other": "Zmieniono: {n} technologii ({empire})"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Zmieniono klasę: {bodies} (→ {to})",
@@ -675,6 +697,10 @@
     "text": "Zachowano: linia orbity ({bodies})",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "Dodano do opcji badań: {technology} ({empire})",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} ({from} → {to})",
     "from": "a3de5d9e"
@@ -1043,6 +1069,19 @@
     "text": "Usunięto: {what} ({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "Usunięto: {technologies} ({empire})",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Usunięto: {technology} i {n} inna technologia ({empire})",
+      "few": "Usunięto: {technology} i {n} inne technologie ({empire})",
+      "many": "Usunięto: {technology} i {n} innych technologii ({empire})",
+      "other": "Usunięto: {technology} i {n} innej technologii ({empire})"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "Usunięto: {what} ({holders})",
     "from": "68170c69"
@@ -1231,6 +1270,30 @@
     "text": "Zmieniono promień: {nebula} ({before} → {radius})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "Zmieniono badania: {empire} (→ {technology})",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Zmieniono postęp badań: {technology} ({empire}; {old} → {new})",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Zmieniono zgromadzone badania techniczne: {empire} ({old} → {new})",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Zmieniono zgromadzone badania fizyczne: {empire} ({old} → {new})",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Zmieniono zgromadzone badania socjologiczne: {empire} ({old} → {new})",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Zmieniono poziom: {technology} ({empire}; → {level})",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "Zmieniono promień: {nebula} (→ {radius})",
     "from": "e032afcc"
@@ -1320,6 +1383,10 @@
     "text": "{edit}; położenie: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Przerwano badania: {technology} ({empire})",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, linia orbity",
     "from": "57c270c2"
@@ -1331,6 +1398,10 @@
   "ops.swapped_systems": {
     "text": "Zamieniono miejscami: {system} ↔ {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Zmieniono badania: {empire} ({old} → {technology})",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1355,6 +1426,10 @@
   "ops.took_system": {
     "text": "Odebrano: {system} ({from}); usunięto: {what}",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "Usunięto z opcji badań: {technology} ({empire})",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Usunięto oznaczenie układu macierzystego imperium: {system}",

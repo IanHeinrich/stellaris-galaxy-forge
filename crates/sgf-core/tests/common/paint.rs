@@ -12,11 +12,14 @@ use sgf_core::validate::IssueCode;
 
 use super::fixture::PAINTED;
 
-/// The ids of the save that the export holds no longer, ascending.
-pub fn left_out(save: &Galaxy, written: &Galaxy) -> BTreeSet<u32> {
+/// The ids of the save that the export holds no longer, ascending. A system added for a zone
+/// is numbered on from the highest id kept, which may be that of one left out.
+pub fn left_out(save: &Galaxy, written: &Galaxy, report: &ExportReport) -> BTreeSet<u32> {
+    let added = report.fallen_empires.iter().filter(|f| f.exact);
+    let added: BTreeSet<u32> = added.filter_map(|f| f.anchor).collect();
     save.systems
         .keys()
-        .filter(|id| !written.systems.contains_key(id))
+        .filter(|id| !written.systems.contains_key(id) || added.contains(id))
         .copied()
         .collect()
 }
@@ -38,15 +41,7 @@ pub fn assert_paint_export_holds_together(
         .iter()
         .map(|f| f.systems_left_out)
         .sum();
-    let mut missing = left_out(save, written);
-    // A system added for a zone is numbered on from the highest id kept, which may be that of
-    // one left out.
-    let added = report.fallen_empires.iter().filter(|f| f.exact);
-    missing.extend(
-        added
-            .filter_map(|f| f.anchor)
-            .filter(|id| save.systems.contains_key(id)),
-    );
+    let missing = left_out(save, written, report);
     assert_eq!(missing.len() as u32, omitted + clusters, "{missing:?}");
     let mut ids: Vec<u32> = written.order.clone();
     ids.sort_unstable();

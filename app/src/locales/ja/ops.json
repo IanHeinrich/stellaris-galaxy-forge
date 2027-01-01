@@ -173,6 +173,16 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "{empire}にテクノロジー {technologies}を追加",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "other": "{empire}にテクノロジー {technology}と他{n}件を追加"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "{holders}に{what}を追加",
     "from": "42c10151"
@@ -256,6 +266,12 @@
   "ops.changed_owners": {
     "text": "{systems}の所有者を変更",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "other": "{empire}のテクノロジー{n}件を変更"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "{bodies}を{to}に変更",
@@ -639,6 +655,10 @@
     "text": "{bodies}の軌道上の線を維持",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{technology}を{empire}の研究選択肢に追加",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{from}から{to}への{lanes}",
     "from": "a3de5d9e"
@@ -995,6 +1015,16 @@
     "text": "{what}を削除 ({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "{empire}からテクノロジー {technologies}を削除",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "other": "{empire}からテクノロジー {technology}と他{n}件を削除"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "{holders}から{what}を削除",
     "from": "68170c69"
@@ -1171,6 +1201,30 @@
     "text": "{nebula}の半径を{radius}に変更 (変更前は{before})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "{empire}の研究対象を{technology}に設定",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "{empire}の{technology}の研究進捗を{old}から{new}に変更",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "{empire}の備蓄工学研究力を{old}から{new}に変更",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "{empire}の備蓄物理学研究力を{old}から{new}に変更",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "{empire}の備蓄社会学研究力を{old}から{new}に変更",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "{empire}の{technology}をレベル{level}に設定",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "{nebula}の半径を{radius}に設定",
     "from": "e032afcc"
@@ -1245,6 +1299,10 @@
     "text": "{edit}、{at}に配置",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "{empire}の{technology}の研究を中止",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}と軌道線",
     "from": "57c270c2"
@@ -1256,6 +1314,10 @@
   "ops.swapped_systems": {
     "text": "{system}と{with}を入れ替え",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "{empire}の研究を{old}から{technology}に変更",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1280,6 +1342,10 @@
   "ops.took_system": {
     "text": "{from}の{system}を未領有に変更、{what}を削除",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "{technology}を{empire}の研究選択肢から削除",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "{system}の帝国の母星系の指定を解除",

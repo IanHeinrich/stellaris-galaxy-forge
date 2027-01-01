@@ -110,6 +110,10 @@ SetPreFtlAge Save c96e015b32202cea
 DeletePreFtl Save 6f099d11feb63ba3
 RenameEmpire Save b843dfbb87ecb4ee
 SetStoredResource Save a5852949b4c477e6
+SetTechnologies Save cc803739c10e1572
+SetCurrentResearch Save 139a5b776f1a1a69
+SetStoredResearch Save 03c4ba17bdca681e
+SetTechnologyOnOffer Save 6216fabb0f2814ed
 SetEmpireEthics Save 5017e84777231ec0
 AddCivic Save 762c933725321df6
 RemoveCivic Save a56b962e6e5c7422

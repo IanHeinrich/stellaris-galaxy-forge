@@ -1,0 +1,613 @@
+{
+  "technologies.title": {
+    "text": "Technologien von {empire}",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "Technologien",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "Technologien suchen",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "Nach Name suchen oder danach, was sie freischaltet oder bewirkt",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "Technologien werden gelesen…",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "Die Technologien konnten nicht gelesen werden: {error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "Dieses Reich erforscht keine Technologien.",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "Technologien",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "Technologiegruppen",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "Keine Technologie passt.",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "Mit diesen Filtern passt keine Technologie.",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "Filter zurücksetzen",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · Stufe {tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "Stufe {tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "Was sie freischaltet",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "Alle Freischaltungen",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "Herkunft",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "Spiel und Mods",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "Grundspiel",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "Physik",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "Sozial",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "Ingenieur",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "Aktuelle Optionen",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "Als Nächstes möglich",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "Stufe gesperrt",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "Keine Option",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "Besondere Freischaltungen",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "Wiederholbar",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "Erforscht",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "Stufe {level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "Wird erforscht",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "Derzeit Option",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "Immer eine Option",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "Mögliche Option",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "Voraussetzungen fehlen",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "Stufe {tier} gesperrt",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "Keine Option",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "Vielleicht Option",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "Derzeit ohne Chance",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "Besondere Freischaltung",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "Besonders oder Trümmer",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "Mod ist deaktiviert",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "Treffer",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "Meintest du",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "Verwandt",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "In der Beschreibung erwähnt",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "Am nächsten an deiner Eingabe",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "Auch genannt: {text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "Schaltet frei: {text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "Verbessert: {text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "In den Dateien: {text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "Schiff",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "Schiffsbauteil",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "Schiffssektion",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "Gebäude",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "Distrikt",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "Distrikt-Spezialisierung",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "Megastruktur",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "Sternenbasis",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "Armee",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "Erlass",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "Entscheidung",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "Richtlinie",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "Aufstiegsvorteil",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "Ressource",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "Bombardierung",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "Job",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "Relikt",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "Eigenschaft",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "Ohne {name}",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "Ein Reich, das auf Archeschiffen lebt",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "Ein Reich, das nicht auf Archeschiffen lebt",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "Biologische Schiffe",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "Keine biologischen Schiffe",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "Schiffe der Art {category}",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "Keine Schiffe der Art {category}",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "Eine andere Art Reich, etwa ein Gefallenes Reich",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "Etwas, das in diesem Spiel noch nicht passiert ist",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "Etwas in diesem Spiel Geschehenes schließt sie aus",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "Eine Bedingung aus den Spieldateien: {condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "Das Spiel bietet sie nie als Forschungsoption an. Etwas Besonderes muss sie vergeben, etwa ein Aufstiegsvorteil oder ein Ereignis.",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "Das Spiel bietet sie nie als Forschungsoption an. Etwas Besonderes muss sie vergeben, etwa ein Aufstiegsvorteil, ein Ereignis oder die Untersuchung der Trümmer von Schiffen, die sie nutzen.",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "Sie könnte eine Forschungsoption sein, aber beim jetzigen Stand des Reichs ist ihre Chance null.",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "Sie braucht eine Technologie, die keine der aktiven Mods hinzufügt.",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Sie hat eine Bedingung, die Forge nicht aus dem Spielstand lesen kann.",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "Status",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "Stufe",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "Selten",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "Gefährlich",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "Basiskosten",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "Aus",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "Auch genannt",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "Bringt dir",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "Bonus",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "{count} weitere",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "Benötigt",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "Baute auf",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "Warum keine Option",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "oder",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "Technologien der Stufe {tier} ({area})",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has} von {needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "Eine Chance über null",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Für Forge nicht lesbare Bedingung: {condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "Erfüllt",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "Nicht erfüllt",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "Unbekannt",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "one": "Führt zu {n} Technologie",
+      "other": "Führt zu {n} Technologien"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}: von keiner aktiven Mod hinzugefügt",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "Diesen Spielstand ändern",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "Hinzufügen",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "one": "Mit {n} Voraussetzung hinzufügen",
+      "other": "Mit {n} Voraussetzungen hinzufügen"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "Nur diese hinzufügen",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "Entfernen",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "one": "Samt {n} Folgetechnologie entfernen",
+      "other": "Samt {n} Folgetechnologien entfernen"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "Nur diese entfernen",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "Zu Forschungsoptionen hinzufügen",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "Jedes Mal, wenn das Spiel neue Forschungsoptionen für das Reich wählt, ist diese dabei, bis sie erforscht ist",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "Aus Forschungsoptionen entfernen",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "Sie kommt zu den Forschungsoptionen, sobald das Spiel neue wählt, und ist danach jedes Mal dabei, bis das Reich sie erforscht.",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "Das Spiel bietet diesem Reich die Technologie nie als Forschungsoption an, daher kann sie nicht hinzugefügt werden. Der Grund steht oben.",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "Jetzt erforschen",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "Erforscht sie ab jetzt von vorn anstelle der aktuellen Forschung ({area})",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "Dieses Reich beginnt mit der Technologie, daher gibt das Spiel sie beim Laden des Spielstands zurück.",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "Stufe",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "Das Spiel endet bei {most}.",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "Rückgängig gemacht: {edit}",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "Rückgängig",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "Fertig",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "Aktuelle Forschung",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "Nichts",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "one": "{count} Punkt",
+      "other": "{count} Punkte"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "Forschung",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "one": "{n} Technologie",
+      "other": "{n} Technologien"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "Die Forschung dieses Reichs konnte nicht gelesen werden: {error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "Technologien öffnen…",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "Lade die Spieldaten, um Technologien zu sehen und zu ändern.",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}: {label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "Erforscht",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "Fortschritt",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "Bisher eingesetzte Forschungspunkte",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "Abschließen",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "„Abschließen“ füllt den Fortschritt, und das Spiel schließt die Technologie am ersten gespielten Tag ab.",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "Gelagert",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "Angesparte Punkte, die die nächste Forschung beschleunigen",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "{technology} anzeigen",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "Ein Spezialprojekt erhält zuerst die Punkte dieses Bereichs.",
+    "from": "70e2d7d7"
+  }
+}

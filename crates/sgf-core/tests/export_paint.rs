@@ -150,7 +150,7 @@ fn each_fallen_empire_is_replaced_by_a_zone_anchored_on_its_capital() {
 
     let typed = assert_paint_export_holds_together(save.graph(), &reopened, report);
     assert_eq!(typed.keys().copied().collect::<Vec<_>>(), ANCHORS);
-    let missing = left_out(save.graph(), galaxy);
+    let missing = left_out(save.graph(), galaxy, report);
     let hubs: Vec<u32> = save
         .graph()
         .systems
@@ -226,7 +226,7 @@ fn each_zone_links_the_systems_that_had_a_lane_into_its_cluster() {
         ..
     } = painted();
     let galaxy: &Galaxy = reopened.graph();
-    let missing = left_out(save.graph(), galaxy);
+    let missing = left_out(save.graph(), galaxy, report);
     assert_eq!(
         report
             .fallen_empires

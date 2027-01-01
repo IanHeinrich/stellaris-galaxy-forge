@@ -1,5 +1,7 @@
 //! The examples of the ops on empires.
-use sgf_core::ops::{EmpireFlag, MapColorPair, Op, PreFtlRemains};
+use sgf_core::ops::{
+    CurrentResearch, EmpireFlag, MapColorPair, Op, PreFtlRemains, ResearchArea, TechnologyLevel,
+};
 
 use super::Example;
 use super::precursors::{add_vultaum, remove_vultaum};
@@ -60,6 +62,31 @@ pub(super) fn examples() -> Vec<Example> {
             resource: "energy".to_owned(),
             amount: 500.0,
             after: Vec::new(),
+        }),
+        Example::save(Op::SetTechnologies {
+            country: 0,
+            technologies: vec![TechnologyLevel {
+                technology: "tech_lasers_3".to_owned(),
+                level: 1,
+            }],
+        }),
+        Example::save(Op::SetCurrentResearch {
+            country: 0,
+            area: ResearchArea::Physics,
+            research: Some(CurrentResearch {
+                technology: "tech_lasers_2".to_owned(),
+                progress: 250.0,
+            }),
+        }),
+        Example::save(Op::SetStoredResearch {
+            country: 0,
+            area: ResearchArea::Society,
+            points: 1000.0,
+        }),
+        Example::save(Op::SetTechnologyOnOffer {
+            country: 0,
+            technology: "tech_lasers_3".to_owned(),
+            keep: true,
         }),
         Example::save(Op::SetEmpireEthics {
             country: 0,

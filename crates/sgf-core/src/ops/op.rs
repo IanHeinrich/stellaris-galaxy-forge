@@ -851,6 +851,47 @@ pub enum Op {
         #[ts(optional, as = "Option<Vec<String>>")]
         after: Vec<String>,
     },
+    /// The technologies an empire has researched: each listed one as many times as it says, and one
+    /// at 0 taken out. One it gains leaves its options, the area researching it and what it is
+    /// always offered. What a technology needs is a rule of the install, so a missing one is not
+    /// refused, and neither is removing one the game gives back when it loads the save. A technology
+    /// listed twice or that is not an identifier, a list that changes nothing and a country that
+    /// researches nothing are refused. Save documents only.
+    SetTechnologies {
+        country: u32,
+        technologies: Vec<TechnologyLevel>,
+    },
+    /// What an empire is researching in one area and the points put into it, or nothing for `None`.
+    /// A special project there keeps its place ahead. Points at or over the cost are not refused,
+    /// because the game finishes the technology within a day. Points below 0 or not finite, a
+    /// technology that is not an identifier, what it is researching already and a country that
+    /// researches nothing are refused. Save documents only.
+    SetCurrentResearch {
+        country: u32,
+        area: ResearchArea,
+        /// Written out even when `None`: a payload that lacks the key is refused, since no research
+        /// loses the points put into it.
+        #[serde(with = "Option")]
+        #[ts(as = "Option<CurrentResearch>")]
+        research: Option<CurrentResearch>,
+    },
+    /// The research points an empire has saved up in one area. Points below 0 or not finite, the
+    /// points it has already and a country that researches nothing are refused. Save documents only.
+    SetStoredResearch {
+        country: u32,
+        area: ResearchArea,
+        points: f64,
+    },
+    /// Whether a technology is always among an empire's options, each time the game picks them,
+    /// until the empire has researched it as often as it can be. Whether the empire may ever
+    /// research it, or again, is a rule of the install, so none is refused for that. One that is so
+    /// already, one that is not an identifier and a country that researches nothing are refused.
+    /// Save documents only.
+    SetTechnologyOnOffer {
+        country: u32,
+        technology: String,
+        keep: bool,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a
