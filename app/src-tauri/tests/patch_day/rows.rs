@@ -22,6 +22,7 @@ const LEADERS: &str = "Leaders, traits and the council";
 const GOVERNMENT: &str = "Ethics, civics, government and factions";
 const EMPIRES: &str = "Empire names, flags and colours";
 const TECHNOLOGY: &str = "Technology and research";
+const RELICS: &str = "Relics";
 const RESOURCES: &str = "Resources, trade and deposits";
 const COLONIES: &str = "Pops, jobs, colonies, districts and zones";
 const PLANETS: &str = "Planets, moons and terraforming";
@@ -248,6 +249,9 @@ pub const ROWS: &[Row] = &[
         TECHNOLOGY,
         empires::set_technology_on_offer,
     ),
+    tried("AddRelic", RELICS, empires::add_relic),
+    tried("RemoveRelic", RELICS, empires::remove_relic),
+    tried("MoveRelic", RELICS, empires::move_relic),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),
@@ -255,6 +259,8 @@ pub const ROWS: &[Row] = &[
     tried("RemovePrecursor", EVENTS, empires::remove_precursor),
     tried("SetLeaderLevel", LEADERS, leaders::set_leader_level),
     tried("SetLeaderAge", LEADERS, leaders::set_leader_age),
+    tried("SetLeaderTier", LEADERS, leaders::set_leader_tier),
+    tried("SetLeaderImmortal", LEADERS, leaders::set_leader_immortal),
     tried("RenameLeader", LEADERS, leaders::rename_leader),
     tried("AddLeaderTrait", LEADERS, leaders::add_leader_trait),
     tried("RemoveLeaderTrait", LEADERS, leaders::remove_leader_trait),

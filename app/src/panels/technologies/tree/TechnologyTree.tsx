@@ -9,9 +9,9 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import type { ResearchArea } from "../../generated/ResearchArea";
-import type { TierView } from "../../generated/TierView";
-import { AREA_NAMES, AREAS, type TechnologyRow } from "../../lib/technologies/technologies";
+import type { ResearchArea } from "../../../generated/ResearchArea";
+import type { TierView } from "../../../generated/TierView";
+import { AREA_NAMES, AREAS, type TechnologyRow } from "../../../lib/technologies/technologies";
 import {
   CARD,
   centred,
@@ -27,11 +27,14 @@ import {
   type TechnologyTree as Tree,
   type TreeNode,
   type TreeView,
-} from "../../lib/technologies/tree";
-import { useT } from "../../store/app/languageStore";
-import { CategoryIcon } from "./CategoryIcon";
-import { TechnologyIcon } from "./Row";
-import { StandingMark } from "./StandingMark";
+} from "../../../lib/technologies/tree";
+import { useT } from "../../../store/app/languageStore";
+import { CategoryIcon } from "../CategoryIcon";
+import { TechnologyIcon } from "../Row";
+import { StandingMark } from "../StandingMark";
+// First, so that the tree's own rules win where the two tie.
+import "../technologies.css";
+import "./tree.css";
 
 /** Below this zoom a card is a block of colour, and below the next it has a name alone. */
 const BLOCKS = 0.45;

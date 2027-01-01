@@ -14,6 +14,8 @@ levels, reworked traits, or council seats that work differently.
 
 - Level: `SetLeaderLevel`
 - Age: `SetLeaderAge`
+- Rarity: `SetLeaderTier`
+- Immortality: `SetLeaderImmortal`
 - Name: `RenameLeader`
 - Traits: `AddLeaderTrait`, `RemoveLeaderTrait`
 - Civics, which can bring a council seat: `AddCivic`, `RemoveCivic`
@@ -53,6 +55,13 @@ way to deal, queue or finish research.
 - What an empire is researching, its progress and its stored points:
   `SetCurrentResearch`, `SetStoredResearch`
 - Adding a technology to the research options: `SetTechnologyOnOffer`
+
+## Relics
+
+Dangerous: relics removed or renamed, or a new place for an empire to keep
+them.
+
+- Adding, removing and moving a relic: `AddRelic`, `RemoveRelic`, `MoveRelic`
 
 ## Resources, trade and deposits
 

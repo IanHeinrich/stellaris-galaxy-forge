@@ -4,8 +4,8 @@ use crate::registries::defines::TechnologyDeal;
 use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,
-    PreFtlAges, SpeciesArchetypes, SpeciesClasses, SpeciesTraits, StrategicResources, Technologies,
-    TechnologyCategories, TechnologyTiers,
+    PreFtlAges, Relics, SpeciesArchetypes, SpeciesClasses, SpeciesTraits, StrategicResources,
+    Technologies, TechnologyCategories, TechnologyTiers,
 };
 
 /// What an empire and its species are made of.
@@ -37,6 +37,8 @@ pub struct Empires {
     pub flags: Arc<Flags>,
     /// `common/strategic_resources`: what an empire can store, in definition order.
     pub strategic_resources: Arc<StrategicResources>,
+    /// `common/relics`, in definition order.
+    pub relics: Arc<Relics>,
     /// `common/technology_ages/preftl`: the ages of a pre-FTL civilisation, first to last.
     pub pre_ftl_ages: Arc<PreFtlAges>,
     /// `common/technology`, in definition order.

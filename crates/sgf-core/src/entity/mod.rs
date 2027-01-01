@@ -16,6 +16,8 @@ use crate::cst::{CstError, Node};
 use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
+use crate::format::save::added::rows_where;
+use crate::format::save::read::government::listed;
 use crate::format::save::read::{stored_resources, technologies};
 use crate::keys;
 use crate::message::Message;
@@ -23,12 +25,14 @@ use crate::overlay::OverlayError;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::span::Span;
+use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
 use crate::views::government::EmpireGovernment;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
 use crate::views::leaders::{LeaderEmpire, LeaderView};
+use crate::views::relics::EmpireRelics;
 use crate::views::species::{EmpireSpecies, SpeciesLook, SpeciesView};
 use crate::views::technologies::{EmpirePast, EmpireTechnologies};
 use crate::views::{ErrorKind, SgfError};
@@ -190,6 +194,22 @@ pub fn get_technologies(
     id: u32,
 ) -> Result<Option<EmpireTechnologies>, EntityError> {
     read_country(doc, id, technologies::read)
+}
+
+/// The relics of every country that has one, by country id. A scenario holds no countries, so there
+/// it is empty.
+pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
+    let held = |bytes: &[u8]| memchr::memmem::find(bytes, b"relics=").is_some();
+    let mut found: Vec<EmpireRelics> = rows_where(doc, Table::Country, held)?
+        .into_iter()
+        .map(|row| EmpireRelics {
+            country: row.id,
+            relics: listed(&row.node, keys::RELICS, row.src),
+        })
+        .filter(|empire| !empire.relics.is_empty())
+        .collect();
+    found.sort_by_key(|empire| empire.country);
+    Ok(found)
 }
 
 /// What of the past of save country `id` its technologies ask for. A scenario holds no countries,

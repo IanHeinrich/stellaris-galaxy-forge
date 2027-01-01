@@ -2177,6 +2177,18 @@
     "text": "{leader}의 나이가 이미 {age}입니다.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader}(은)는 이미 불멸입니다.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader}(은)는 이미 불멸이 아닙니다.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader}의 희귀도가 이미 선택한 것과 같습니다.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "{leader}(은)는 이미 {empire} 소속이므로 이동할 필요가 없습니다.",
     "from": "90e99a82"

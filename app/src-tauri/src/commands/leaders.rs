@@ -18,8 +18,8 @@ use super::{blocking, game_data, with_open};
 use crate::state::game_data::GameDataState;
 
 /// The living leaders save country `id` owns: its ruler, its council, the others and its
-/// envoys, each by level and then name, with the portrait to draw them with when game data is
-/// loaded; `not_found` on a scenario.
+/// envoys, each by level and then name, with the portrait to draw them with and the trait that makes
+/// them immortal when game data is loaded; `not_found` on a scenario.
 #[tauri::command]
 pub async fn get_leaders<R: Runtime>(
     app: AppHandle<R>,
@@ -27,14 +27,15 @@ pub async fn get_leaders<R: Runtime>(
 ) -> Result<Vec<LeaderView>, SgfError> {
     with_open(app.clone(), move |session| {
         let mut leaders = entity::get_leaders(session.doc(), session.graph(), id)?;
-        with_faces(&app, session, id, &mut leaders);
+        from_install(&app, session, id, &mut leaders);
         Ok(leaders)
     })
     .await
 }
 
-/// Gives `leaders` of country `id` the portrait to draw each with, when game data is loaded.
-fn with_faces<R: Runtime>(
+/// Gives `leaders` of country `id` what the install says of each, their portrait and the trait that
+/// makes them immortal, when game data is loaded.
+fn from_install<R: Runtime>(
     app: &AppHandle<R>,
     session: &Session,
     id: u32,
@@ -43,6 +44,7 @@ fn with_faces<R: Runtime>(
     if let Some(gd) = app.state::<GameDataState>().loaded() {
         let empire = entity::get_leader_empire(session.doc(), id, leaders);
         gd.resolve_leader_faces(leaders, &empire);
+        gd.resolve_immortal_leaders(leaders, &empire);
     }
 }
 
@@ -119,7 +121,7 @@ pub async fn get_leader_candidates<R: Runtime>(
 ) -> Result<LeaderCandidates, SgfError> {
     with_open(app.clone(), move |session| {
         let mut pool = entity::get_leader_candidates(session.doc(), id)?;
-        with_faces(&app, session, id, &mut pool.leaders);
+        from_install(&app, session, id, &mut pool.leaders);
         Ok(pool)
     })
     .await

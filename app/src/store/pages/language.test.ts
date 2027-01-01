@@ -27,6 +27,7 @@ const ASKED: { [K in PageKind]: [command: unknown, ask: AskOf<K>] } = {
   leaders: [mockedIpc.getLeaders, 1],
   government: [mockedIpc.getGovernment, 1],
   research: [mockedIpc.getResearch, 1],
+  relics: [mockedIpc.getRelics, 1],
   species: [mockedIpc.getSpecies, 5],
   empireSpecies: [mockedIpc.getEmpireSpecies, 1],
   knowledge: [mockedIpc.getMapKnowledge, { country: 1, systems: null }],

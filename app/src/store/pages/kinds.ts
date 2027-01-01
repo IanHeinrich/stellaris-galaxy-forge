@@ -18,6 +18,7 @@ import type { LeaderFace } from "../../generated/LeaderFace";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { MapKnowledge } from "../../generated/MapKnowledge";
 import type { PlanetPage } from "../../generated/PlanetPage";
+import type { RelicsView } from "../../generated/RelicsView";
 import type { ResourceAmount } from "../../generated/ResourceAmount";
 import type { ResearchView } from "../../generated/ResearchView";
 import type { SpeciesView } from "../../generated/SpeciesView";
@@ -71,6 +72,8 @@ export interface PageKinds {
   government: { ask: number; value: GovernmentView | null };
   /** What a save country has researched; `null` for one that researches nothing. */
   research: { ask: number; value: ResearchView | null };
+  /** The relics of a save country and of the others; `null` for one that can have none. */
+  relics: { ask: number; value: RelicsView | null };
   species: { ask: number; value: SpeciesRead };
   /** The species of a save country's pops, its founder species first. */
   empireSpecies: { ask: number; value: EmpireSpecies[] };
@@ -248,6 +251,13 @@ export const PAGE_KINDS: { [K in PageKind]: PageRow<AskOf<K>, ValueOf<K>> } = {
     key: String,
     // Its founder species' traits decide some of what it can be offered.
     edited: (edit, country) => edit.wrote("country", country) || edit.written("species").length > 0,
+    gameData: true,
+  },
+  relics: {
+    read: (country) => ipc.getRelics(country),
+    key: String,
+    // It lists what the other empires have, and some bonuses ask what its founder species is.
+    edited: (edit) => edit.written("country").length > 0 || edit.written("species").length > 0,
     gameData: true,
   },
   species: {

@@ -208,6 +208,9 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::SetCurrentResearch { .. }
         | Op::SetStoredResearch { .. }
         | Op::SetTechnologyOnOffer { .. }
+        | Op::AddRelic { .. }
+        | Op::RemoveRelic { .. }
+        | Op::MoveRelic { .. }
         | Op::SetEmpireEthics { .. }
         | Op::AddCivic { .. }
         | Op::RemoveCivic { .. }
@@ -215,6 +218,8 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::RemovePrecursor { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
+        | Op::SetLeaderTier { .. }
+        | Op::SetLeaderImmortal { .. }
         | Op::RenameLeader { .. }
         | Op::AddLeaderTrait { .. }
         | Op::RemoveLeaderTrait { .. }

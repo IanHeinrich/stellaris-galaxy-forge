@@ -30,7 +30,7 @@ import { TechnologyDetail } from "./TechnologyDetail";
 import { Row } from "./Row";
 import { CategoryIcon } from "./CategoryIcon";
 import { GroupMark } from "./StandingMark";
-import { TechnologyTree } from "./TechnologyTree";
+import { TechnologyTree } from "./tree/TechnologyTree";
 import "./technologies.css";
 
 const NO_TECHNOLOGIES: readonly TechnologyView[] = [];

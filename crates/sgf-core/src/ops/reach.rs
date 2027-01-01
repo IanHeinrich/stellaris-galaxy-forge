@@ -71,6 +71,9 @@ impl OpKind {
             | Self::SetCurrentResearch
             | Self::SetStoredResearch
             | Self::SetTechnologyOnOffer
+            | Self::AddRelic
+            | Self::RemoveRelic
+            | Self::MoveRelic
             | Self::SetEmpireEthics
             | Self::AddCivic
             | Self::RemoveCivic
@@ -123,6 +126,8 @@ impl OpKind {
             | Self::SetMegastructureType
             | Self::DeletePreFtl => OpReach::of(SAVE).details(Rebuild).whole_entries(),
             Self::AddEventTarget
+            | Self::SetLeaderTier
+            | Self::SetLeaderImmortal
             | Self::AddLeaderTrait
             | Self::RemoveLeaderTrait
             | Self::RecruitLeader

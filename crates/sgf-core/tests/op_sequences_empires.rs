@@ -2,7 +2,7 @@
 
 use sgf_core::entity::{
     get_empire_species, get_government, get_leader_candidates, get_leaders,
-    get_new_leader_defaults, get_species, get_technologies,
+    get_new_leader_defaults, get_relics, get_species, get_technologies,
 };
 use sgf_core::ops::{
     CurrentResearch, NewParagon, Op, PreFtlAgeStart, PreFtlRemains, ResearchArea, TechnologyLevel,
@@ -22,6 +22,7 @@ const TECHNOLOGIES: [&str; 4] = [
     "tech_planetary_unification",
     "tech_sgf_fuzz",
 ];
+const RELICS: [&str; 3] = ["r_dragon_trophy", "r_galatron", "r_sgf_fuzz"];
 const ETHICS: [&str; 4] = [
     "ethic_fanatic_egalitarian",
     "ethic_xenophile",
@@ -29,6 +30,11 @@ const ETHICS: [&str; 4] = [
     "ethic_materialist",
 ];
 const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
+const TIERS: [&str; 3] = [
+    "leader_tier_default",
+    "leader_tier_renowned",
+    "leader_tier_legendary",
+];
 /// Each trait after the one it is a higher tier of.
 const TRAITS: [&str; 4] = [
     "leader_trait_resilient",
@@ -115,6 +121,27 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
             area: *pick(&ResearchArea::ALL, b)?,
             points: f64::from(b % 1_000_000) / 1000.0,
         },
+        Kind::AddRelic => Op::AddRelic {
+            country: *pick(&empires(), a)?,
+            relic: RELICS[b as usize % RELICS.len()].to_owned(),
+        },
+        Kind::RemoveRelic => {
+            let held = get_relics(session.doc()).ok()?;
+            let empire = pick(&held, a)?;
+            Op::RemoveRelic {
+                country: empire.country,
+                relic: pick(&empire.relics, b)?.clone(),
+            }
+        }
+        Kind::MoveRelic => {
+            let held = get_relics(session.doc()).ok()?;
+            let empire = pick(&held, a)?;
+            Op::MoveRelic {
+                relic: pick(&empire.relics, b)?.clone(),
+                from: empire.country,
+                to: *pick(&empires(), b / 16)?,
+            }
+        }
         Kind::SetTechnologyOnOffer => {
             let country = *pick(&empires(), a)?;
             let kept = get_technologies(session.doc(), country)
@@ -145,6 +172,14 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::SetLeaderAge => Op::SetLeaderAge {
             leader: leader()?.id,
             age: b % 90,
+        },
+        Kind::SetLeaderTier => Op::SetLeaderTier {
+            leader: leader()?.id,
+            tier: (*pick(&TIERS, b)?).to_owned(),
+        },
+        Kind::SetLeaderImmortal => Op::SetLeaderImmortal {
+            leader: leader()?.id,
+            immortal: b.is_multiple_of(2),
         },
         Kind::RenameLeader => Op::RenameLeader {
             leader: leader()?.id,

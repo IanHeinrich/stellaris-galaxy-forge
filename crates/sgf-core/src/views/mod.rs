@@ -16,6 +16,7 @@ pub mod government;
 pub mod leader_roster;
 pub mod leaders;
 mod planet_move;
+pub mod relics;
 mod search;
 mod spawn;
 pub mod species;

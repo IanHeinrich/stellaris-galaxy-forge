@@ -32,6 +32,7 @@ use crate::registries::planet_modifiers::PlanetModifierDef;
 use crate::registries::portrait_sets::PortraitSetDef;
 use crate::registries::pre_ftl_ages::PreFtlAgeDef;
 use crate::registries::registry::FromDef;
+use crate::registries::relics::RelicDef;
 use crate::registries::scripted_triggers::ScriptedTrigger;
 use crate::registries::ship_sizes::ShipSizeDef;
 use crate::registries::species_archetypes::SpeciesArchetypeDef;
@@ -137,6 +138,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (precursors::DIR, RegistryKind::Definitions),
     (PreFtlAgeDef::DIR, RegistryKind::Definitions),
     (StrategicResourceDef::DIR, RegistryKind::Definitions),
+    (RelicDef::DIR, RegistryKind::Definitions),
     (NamedColor::DIR, RegistryKind::Definitions),
     (leader_classes::DIR, RegistryKind::Definitions),
     (portraits::DIR, RegistryKind::Definitions),

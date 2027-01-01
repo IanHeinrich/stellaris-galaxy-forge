@@ -91,6 +91,50 @@
     "text": "공학",
     "from": "729bb48d"
   },
+  "technologies.view.label": {
+    "text": "보기 방식",
+    "from": "e6565cb8"
+  },
+  "technologies.view.list": {
+    "text": "목록",
+    "from": "6f202f54"
+  },
+  "technologies.view.tree": {
+    "text": "트리",
+    "from": "b85f5fab"
+  },
+  "technologies.tree.label": {
+    "text": "{area} 기술",
+    "from": "149fb523"
+  },
+  "technologies.tree.areas": {
+    "text": "연구 분야",
+    "from": "1b85a342"
+  },
+  "technologies.tree.zoom_in": {
+    "text": "확대",
+    "from": "0e47f09a"
+  },
+  "technologies.tree.zoom_out": {
+    "text": "축소",
+    "from": "bc7b631a"
+  },
+  "technologies.tree.fit": {
+    "text": "맞추기",
+    "from": "9f872ed4"
+  },
+  "technologies.tree.fit_hint": {
+    "text": "트리 전체를 표시합니다",
+    "from": "c490ea77"
+  },
+  "technologies.tree.elsewhere": {
+    "text": "{category}의 {name}도 필요합니다",
+    "from": "ff4a16b6"
+  },
+  "technologies.tree.tier_locked": {
+    "text": "{tier}등급 기술 {needs}개가 있으면 열립니다. 이 제국은 {has}개입니다.",
+    "from": "3e526445"
+  },
   "technologies.group.now": {
     "text": "현재 선택지",
     "from": "3d8b9fe7"
@@ -379,9 +423,13 @@
     "text": "제공",
     "from": "7e48c4d4"
   },
-  "technologies.detail.bonus": {
-    "text": "보너스",
-    "from": "d587622d"
+  "technologies.detail.wiki": {
+    "text": "위키",
+    "from": "63ec69fd"
+  },
+  "technologies.detail.wiki_label": {
+    "text": "Stellaris 위키에서 {name} 찾기",
+    "from": "9f7b5996"
   },
   "technologies.detail.more": {
     "text": "{count}개 더",

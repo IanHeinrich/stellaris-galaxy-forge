@@ -3,6 +3,7 @@
 
 pub mod empire_precursor;
 pub(crate) mod leader_faces;
+mod leader_immortality;
 pub mod leader_offer;
 pub mod leader_roll;
 pub mod paragons;

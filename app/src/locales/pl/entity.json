@@ -1064,6 +1064,30 @@
     "text": "Wiek",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Nieśmiertelność",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Nieśmiertelność wynika z cechy {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Nieśmiertelni przywódcy nigdy nie umierają ze starości.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Zwykły",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "nie wlicza się do limitu przywódców",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Rzadkość",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Cechy",
     "from": "e0ab4adb"

@@ -104,7 +104,7 @@ after?: Array<string>, } | { "type": "SetTechnologies", country: number, technol
  * Written out even when `None`: a payload that lacks the key is refused, since no research
  * loses the points put into it.
  */
-research: CurrentResearch | null, } | { "type": "SetStoredResearch", country: number, area: ResearchArea, points: number, } | { "type": "SetTechnologyOnOffer", country: number, technology: string, keep: boolean, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
+research: CurrentResearch | null, } | { "type": "SetStoredResearch", country: number, area: ResearchArea, points: number, } | { "type": "SetTechnologyOnOffer", country: number, technology: string, keep: boolean, } | { "type": "AddRelic", country: number, relic: string, } | { "type": "RemoveRelic", country: number, relic: string, } | { "type": "MoveRelic", relic: string, from: number, to: number, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
 /**
  * The councillor type the civic brings; filled from the install's councillors.
  */
@@ -125,7 +125,7 @@ offer?: Array<string>,
 /**
  * The highest level a leader earns, from the install; left out, the base game's.
  */
-top_level?: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
+top_level?: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "SetLeaderTier", leader: number, tier: string, } | { "type": "SetLeaderImmortal", leader: number, immortal: boolean, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
 /**
  * The lower tiers of `trait`, held or not; filled from the install.
  */

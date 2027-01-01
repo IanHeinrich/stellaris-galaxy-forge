@@ -66,6 +66,7 @@ export const LOADED = {
   countryTypes: byKey(ipc.getCountryTypes, name),
   /** Every resource an empire can store, in definition order. */
   strategicResources: asIs(ipc.getStrategicResources, []),
+  relics: byKey(ipc.getRelicDefs, key),
   leaderClasses: byKey(ipc.getLeaderClasses, key),
   leaderTraits: byKey(ipc.getLeaderTraits, key),
   speciesTraits: byKey(ipc.getSpeciesTraits, key),

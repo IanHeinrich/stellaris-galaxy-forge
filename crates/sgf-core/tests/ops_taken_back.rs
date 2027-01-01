@@ -364,8 +364,13 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::SetCurrentResearch { .. }
         | Op::SetStoredResearch { .. }
         | Op::SetTechnologyOnOffer { .. }
+        | Op::AddRelic { .. }
+        | Op::RemoveRelic { .. }
+        | Op::MoveRelic { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
+        | Op::SetLeaderTier { .. }
+        | Op::SetLeaderImmortal { .. }
         | Op::RenameLeader { .. }
         | Op::SetPreFtlAge { .. }
         | Op::SetEmpireEthics { .. }

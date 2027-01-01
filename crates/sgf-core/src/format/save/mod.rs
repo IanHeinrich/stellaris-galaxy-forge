@@ -60,7 +60,7 @@ use crate::format::save::write::bodies::{
 };
 use crate::format::save::write::empires::{
     delete_pre_ftl, empire_flag, empire_name, government, map_colors, pre_ftl_age, precursor,
-    stored_resources, surveys, technologies, visited,
+    relics, stored_resources, surveys, technologies, visited,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -495,6 +495,9 @@ impl Format for Save {
                 technology,
                 keep,
             } => technologies::plan_keep(plan, s, *country, technology, *keep),
+            Op::AddRelic { country, relic } => relics::plan_add(plan, s, *country, relic),
+            Op::RemoveRelic { country, relic } => relics::plan_remove(plan, s, *country, relic),
+            Op::MoveRelic { relic, from, to } => relics::plan_move(plan, s, relic, *from, *to),
             Op::SetEmpireEthics { country, ethics } => {
                 government::plan_ethics(plan, s, *country, ethics)
             }
@@ -543,6 +546,10 @@ impl Format for Save {
                 top_level,
             } => leader_edits::plan_level(plan, s, *leader, *level, offer, *top_level),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
+            Op::SetLeaderTier { leader, tier } => leader_edits::plan_tier(plan, s, *leader, tier),
+            Op::SetLeaderImmortal { leader, immortal } => {
+                leader_edits::plan_immortal(plan, s, *leader, *immortal)
+            }
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddLeaderTrait {
                 leader,

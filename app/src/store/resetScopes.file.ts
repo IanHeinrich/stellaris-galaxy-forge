@@ -23,6 +23,7 @@ import { useEmpireLookStore } from "./pickers/empireLookStore";
 import { useTechnologiesStore } from "./pickers/technologiesStore";
 import { usePlanetLookStore } from "./pickers/planetLookStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
+import { useRelicPickerStore } from "./empires/relicPickerStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
@@ -56,6 +57,7 @@ export const pickers = (): readonly {
   useFlagPickerStore,
   useLeaderPickerStore,
   useModifierPickerStore,
+  useRelicPickerStore,
   useResourcePickerStore,
   useSpeciesTraitPickerStore,
   useSystemModifierPickerStore,

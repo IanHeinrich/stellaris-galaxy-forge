@@ -695,6 +695,26 @@
     "text": "{edit}、種類を{class}、規模を{size}に変更",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "{leader}を不死に変更",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "{leader}を伝説のパラゴンに変更",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "{leader}の不死を解除",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "{leader}を通常のリーダーに変更",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "{leader}を高名なパラゴンに変更",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "{body}を{parent}の衛星に変更",
     "from": "eb35be82"
@@ -1188,6 +1208,10 @@
   "ops.set_leader_age": {
     "text": "{leader}の年齢を{old}から{new}に変更",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "{leader}のレア度を変更",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Lゲートの結果を{outcome}に設定",

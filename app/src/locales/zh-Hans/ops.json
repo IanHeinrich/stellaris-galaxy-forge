@@ -695,6 +695,26 @@
     "text": "{edit}，并将其类型改为{class}、规模改为{size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "使{leader}不朽",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "将{leader}变为传奇英杰",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "取消{leader}的不朽",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "将{leader}变为普通领袖",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "将{leader}变为著名英杰",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "将{body}设为{parent}的卫星",
     "from": "eb35be82"
@@ -1188,6 +1208,10 @@
   "ops.set_leader_age": {
     "text": "将{leader}的年龄从{old}改为{new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "更改{leader}的稀有度",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "将L-星门结局设为{outcome}",

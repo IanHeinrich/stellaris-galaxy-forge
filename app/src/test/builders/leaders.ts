@@ -17,6 +17,7 @@ export function leaderView(over: Partial<LeaderView> = {}): LeaderView {
     level: 1,
     experience: 0,
     age: 43,
+    immortal: false,
     hired: "2200.01.01",
     traits: [],
     trait_picks: 0,
@@ -47,6 +48,7 @@ export function leaderTierView(
     color: null,
     tier,
     mark: `sprite:rank#${tier}`,
+    outside_limit: false,
     ...over,
   };
 }

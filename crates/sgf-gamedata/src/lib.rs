@@ -51,7 +51,7 @@ use registries::registry::FromDef;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, planet_lists,
-    portrait_sets, portraits, pre_ftl_ages, registry, section_templates, star_names,
+    portrait_sets, portraits, pre_ftl_ages, registry, relics, section_templates, star_names,
     starbase_levels, strategic_resources, technologies, traits,
 };
 use sgf_core::library::IgnoredGameDataPath;
@@ -96,6 +96,7 @@ pub use registries::portraits::Portraits;
 pub use registries::pre_ftl_ages::PreFtlAges;
 pub use registries::precursors::PrecursorCivilizations;
 pub use registries::registry::Registry;
+pub use registries::relics::{RelicBonus, RelicDef, Relics};
 pub use registries::scripted_triggers::ScriptedTriggers;
 pub use registries::section_templates::SectionTemplates;
 pub use registries::ship_sizes::ShipSizes;
@@ -474,6 +475,8 @@ impl GameData {
         let pre_ftl_ages = pre_ftl_ages::load(&layout, &vars, &mut diagnostics);
         meter.step("strategic_resources");
         let strategic_resources = strategic_resources::load(&layout, &vars, &mut diagnostics);
+        meter.step("relics");
+        let relics = relics::load(&layout, &vars, &scripts, &mut diagnostics);
         meter.step("leaders");
         let selectors = portraits::selectors(&layout, &vars, &mut diagnostics);
         let leader_classes = leader_classes::load(&layout, &vars, &selectors, &mut diagnostics);
@@ -584,6 +587,7 @@ impl GameData {
                 colors: Arc::new(colors),
                 flags: Arc::new(flags),
                 strategic_resources: Arc::new(strategic_resources),
+                relics: Arc::new(relics),
                 pre_ftl_ages: Arc::new(pre_ftl_ages),
                 technologies: Arc::new(technologies),
                 technology_tiers: Arc::new(technology_tiers),

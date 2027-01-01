@@ -146,6 +146,9 @@
   {"q": "rename leader", "expect": "edit/empires#leaders"},
   {"q": "trait picks", "expect": "edit/empires#leaders"},
   {"q": "envoy", "expect": "edit/empires#leaders"},
+  {"q": "leader rarity", "expect": "edit/empires#rarity-and-immortality"},
+  {"q": "make a leader legendary", "expect": "edit/empires#rarity-and-immortality"},
+  {"q": "immortal leader", "expect": "edit/empires#rarity-and-immortality"},
   {"q": "leader traits", "expect": "edit/empires#leader-traits"},
   {"q": "what does a leader trait do", "expect": "edit/empires#leader-traits"},
   {"q": "add trait", "expect": "edit/empires#leader-traits"},
@@ -659,5 +662,7 @@
   {"q": "add technology", "expect": "edit/technologies#add-or-remove-a-technology"},
   {"q": "finish research", "expect": "edit/technologies"},
   {"q": "research option", "expect": "edit/technologies"},
-  {"q": "tech chance", "expect": "edit/technologies#see-how-likely-one-is-to-come-up"}
+  {"q": "tech chance", "expect": "edit/technologies#see-how-likely-one-is-to-come-up"},
+  {"q": "add relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
+  {"q": "steal a relic", "expect": "edit/empires#add-move-or-remove-a-relic"}
 ]

@@ -100,7 +100,7 @@ pub struct Capabilities {
     pub surveys: bool,
     /// Systems can be revealed to a country.
     pub reveal_systems: bool,
-    /// A leader's traits can be added and removed.
+    /// A leader's traits can be added and removed, and their rarity and immortality changed.
     pub leader_traits: bool,
     /// A species' traits can be added and removed.
     pub species_traits: bool,
