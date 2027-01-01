@@ -797,19 +797,23 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} cuerpo tiene una anomalía que el imperio no encontrará si lo sondeas aquí.",
-      "many": "{n} de cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí.",
-      "other": "{n} cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí."
+      "one": "Sondearlo todo no revelará {n} anomalía oculta.",
+      "many": "Sondearlo todo no revelará {n} anomalías ocultas.",
+      "other": "Sondearlo todo no revelará {n} anomalías ocultas."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "¿Sondear todos los cuerpos?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "En el juego, una nave científica las encuentra al sondear.",
+    "from": "ebd90483"
   },
   "entity.knowledge.some_systems": {
-    "text": "Para sondear o revelar solo algunos sistemas, selecciónalos en el mapa y elige {empire} en «{block}». Ahí también puedes quitar sondeos.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Para revelar solo algunos sistemas, selecciónalos en el mapa y elige {empire} en «{block}».",
-    "from": "aacbf316"
+    "text": "Para cambiar solo algunos sistemas, selecciónalos en el mapa.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "No se pudo leer lo que este imperio conoce del mapa: {error}",
@@ -866,6 +870,14 @@
   "entity.leaders.heading": {
     "text": "Líderes",
     "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "Consejo",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Otros líderes",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "No se pudieron leer los líderes de este imperio: {error}",
@@ -1415,6 +1427,10 @@
     "text": "No se pudieron leer las reliquias de este imperio: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Añadir una reliquia: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Añadir una reliquia",
     "from": "5097f04b"
@@ -1444,12 +1460,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "Mover aquí",
-    "from": "48a30c58"
+    "text": "Mover a {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "Mover aquí desde",
-    "from": "f54570e6"
+    "text": "Mover a {empire} desde",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Este imperio ya la tiene",

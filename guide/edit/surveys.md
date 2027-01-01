@@ -64,7 +64,7 @@ One Undo takes either back. A button is gone once there is nothing left for
 it to do.
 
 Surveying the whole galaxy doesn't find anomalies that no empire has found
-yet. A note under the buttons counts them.
+yet. The app says how many there are and asks before it goes ahead.
 
 Surveys need a save from Stellaris 3.10 or later. I've only tested both in
 the game on 4.6 saves.

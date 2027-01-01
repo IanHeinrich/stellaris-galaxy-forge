@@ -88,6 +88,32 @@ describe("the leaders window", () => {
     expect(drawHtml().match(/class="leader-line"[^>]*background:#a382ff/g)).toHaveLength(1);
   });
 
+  it("puts the council first, in a part of its own, with the icon of each seat", () => {
+    const seats = [
+      {
+        key: "councilor_defense",
+        name: "Minister of Defense",
+        icon: "sprite:defense",
+        source: null,
+      },
+    ];
+    useGameDataStore.setState({ councilPositions: new Map(seats.map((seat) => [seat.key, seat])) });
+    const minister = { ...SCIENTIST, council_seat: "councilor_defense" };
+    holdPage("leaders", EMPIRE.id, [ENVOY, ADA, minister, RULER]);
+    const html = drawHtml();
+    expect(wall()).toEqual([
+      "* 7 Haghonon Army",
+      "1 Linntyla",
+      "1 Ada No posting",
+      "Monnobaki No posting",
+    ]);
+    expect(shown(html)).toMatch(/Council 7 Haghonon.*Linntyla Other leaders 1 Ada/);
+    expect(html).toMatch(/class="leader-seat" title="Minister of Defense"/);
+    expect(html).toMatch(/class="leader-seat" title="Ruler"/);
+    drawnButton("Envoy 1").onClick();
+    expect(draw()).not.toContain("Council ");
+  });
+
   it("edits the chosen leader beside the wall", () => {
     const tile = () =>
       lastDrawn(

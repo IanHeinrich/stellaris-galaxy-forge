@@ -795,17 +795,21 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "천체 {n}개에 이상 현상이 있으며, 여기에서 탐사 처리하면 제국이 이를 발견하지 못합니다."
+      "other": "모두 탐사 처리해도 숨겨진 이상 현상 {n}개는 드러나지 않습니다."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "모든 천체를 탐사 처리할까요?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "게임에서는 과학선이 탐사하면서 발견합니다.",
+    "from": "ebd90483"
   },
   "entity.knowledge.some_systems": {
-    "text": "일부 성계만 탐사 처리하거나 공개하려면 지도에서 선택한 뒤 '{block}'에서 {empire}을(를) 고르세요. 탐사 취소도 그곳에서 할 수 있습니다.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "일부 성계만 공개하려면 지도에서 선택한 뒤 '{block}'에서 {empire}을(를) 고르세요.",
-    "from": "aacbf316"
+    "text": "일부 성계만 바꾸려면 지도에서 선택하세요.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "이 제국이 지도에서 아는 내용을 읽을 수 없습니다: {error}",
@@ -860,6 +864,14 @@
   "entity.leaders.heading": {
     "text": "지도자",
     "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "평의회",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "그 밖의 지도자",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "이 제국의 지도자를 읽을 수 없습니다: {error}",
@@ -1401,6 +1413,10 @@
     "text": "이 제국의 유물을 읽을 수 없습니다: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "유물 추가: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "유물 추가",
     "from": "5097f04b"
@@ -1428,12 +1444,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "여기로 이동",
-    "from": "48a30c58"
+    "text": "이동: {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "여기로 가져올 제국",
-    "from": "f54570e6"
+    "text": "{empire}(으)로 가져올 제국",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "이 제국에 이미 있음",

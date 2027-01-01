@@ -797,19 +797,23 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corps a une anomalie que l'empire ne trouvera pas si vous le marquez comme reconnu ici.",
-      "many": "{n} de corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici.",
-      "other": "{n} corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici."
+      "one": "Tout reconnaître ne révélera pas {n} anomalie cachée.",
+      "many": "Tout reconnaître ne révélera pas {n} anomalies cachées.",
+      "other": "Tout reconnaître ne révélera pas {n} anomalies cachées."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Marquer tous les corps comme reconnus ?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "Dans le jeu, un vaisseau scientifique les trouve lors de ses reconnaissances.",
+    "from": "ebd90483"
   },
   "entity.knowledge.some_systems": {
-    "text": "Pour reconnaître ou révéler seulement certains systèmes, sélectionnez-les sur la carte et choisissez {empire} sous « {block} ». Vous pouvez aussi y retirer des reconnaissances.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Pour révéler seulement certains systèmes, sélectionnez-les sur la carte et choisissez {empire} sous « {block} ».",
-    "from": "aacbf316"
+    "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Impossible de lire ce que cet empire connaît de la carte : {error}",
@@ -866,6 +870,14 @@
   "entity.leaders.heading": {
     "text": "Personnalités",
     "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "Conseil",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Autres personnalités",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "Impossible de lire les personnalités de cet empire : {error}",
@@ -1415,6 +1427,10 @@
     "text": "Impossible de lire les reliques de cet empire : {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Ajouter une relique : {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Ajouter une relique",
     "from": "5097f04b"
@@ -1444,12 +1460,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "La déplacer ici",
-    "from": "48a30c58"
+    "text": "Déplacer vers {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "La déplacer ici depuis",
-    "from": "f54570e6"
+    "text": "Déplacer vers {empire} depuis",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Cet empire l'a déjà",

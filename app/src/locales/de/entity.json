@@ -796,18 +796,22 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Auf {n} Himmelskörper liegt eine Anomalie, die das Reich nicht findet, wenn du ihn hier erkundest.",
-      "other": "Auf {n} Himmelskörpern liegt je eine Anomalie, die das Reich nicht findet, wenn du sie hier erkundest."
+      "one": "Alles zu erkunden deckt {n} verborgene Anomalie nicht auf.",
+      "other": "Alles zu erkunden deckt {n} verborgene Anomalien nicht auf."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Alles erkunden?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "Im Spiel findet sie ein Forschungsschiff beim Erkunden.",
+    "from": "ebd90483"
   },
   "entity.knowledge.some_systems": {
-    "text": "Um nur einige Systeme zu erkunden oder aufzudecken, wähle sie auf der Karte aus und unter „{block}“ das Reich {empire}. Dort kannst du Erkundungen auch zurücknehmen.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Um nur einige Systeme aufzudecken, wähle sie auf der Karte aus und unter „{block}“ das Reich {empire}.",
-    "from": "aacbf316"
+    "text": "Um nur einige Systeme zu ändern, wähle sie auf der Karte aus.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Was dieses Reich von der Karte kennt, konnte nicht gelesen werden: {error}",
@@ -863,6 +867,14 @@
   "entity.leaders.heading": {
     "text": "Anführer",
     "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "Rat",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Andere Anführer",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "Die Anführer dieses Reichs konnten nicht gelesen werden: {error}",
@@ -1408,6 +1420,10 @@
     "text": "Die Relikte dieses Reichs konnten nicht gelesen werden: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Relikt hinzufügen: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Relikt hinzufügen",
     "from": "5097f04b"
@@ -1436,12 +1452,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "Hierher verschieben",
-    "from": "48a30c58"
+    "text": "Verschieben zu {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "Hierher verschieben von",
-    "from": "f54570e6"
+    "text": "Verschieben zu {empire} von",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Dieses Reich hat es bereits",

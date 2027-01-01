@@ -14,20 +14,40 @@
   min-height: 0;
   padding: 12px 14px;
   overflow-y: auto;
+  scroll-padding-top: 54px;
 }
 
+/* Stays in view over the wall, covering the padding above it too. */
 .wall-heading {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px -14px 0;
+  padding: 12px 14px 8px;
+  background: var(--bg-panel);
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 26px;
-  margin-bottom: 8px;
 }
 
 /* What the wall shows, in the style of a list's own headings. */
 .wall-heading h2 {
   flex: 1;
   margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-note);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wall-part + .wall-part {
+  margin-top: 14px;
+}
+
+.wall-part h3 {
+  margin: 0 0 6px;
   color: var(--fg-muted);
   font-size: var(--text-note);
   font-weight: 600;

@@ -9,7 +9,7 @@
 }
 
 .wall.leaders .wall-tiles {
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }
 
 /* The colour of the leader's rarity. */
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 124px;
+  height: 100px;
   overflow: hidden;
   background: linear-gradient(
     color-mix(in srgb, var(--fg-muted) 22%, var(--bg-elevated)),
@@ -50,10 +50,24 @@
   text-align: center;
 }
 
+.leader-seat {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  display: flex;
+}
+
+/* A shadow sets it off from a light portrait. */
+.leader-seat img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 2px var(--bg));
+}
+
 .leader-words {
   display: flex;
   flex-direction: column;
-  padding: 5px 8px 7px;
+  padding: 4px 6px 6px;
 }
 
 .leader-classes {

@@ -121,6 +121,28 @@ export function leaderPosting(leader: LeaderView, { ready }: LeaderData): string
     : postingName(leader.posting, ready);
 }
 
+/** The game's icon for a ruler's seat, which every government shares. */
+const RULER_ICON = "sprite:GFX_icon_councilor_ruler";
+
+/**
+ * The seat a leader holds on the council with the game's icon for it; `null` for none. A save
+ * names no seat for the ruler.
+ */
+export function councilSeat(
+  leader: LeaderView,
+  data: LeaderData,
+): { name: string; icon: string } | null {
+  const held = leader.council_seat === null ? undefined : data.seats.get(leader.council_seat);
+  const icon = held?.icon ?? (leader.ruler && data.seats.size > 0 ? RULER_ICON : null);
+  const name = leaderOffice(leader, data);
+  return icon === null || name === null ? null : { name, icon };
+}
+
+/** Whether a leader sits on the empire's council, as its ruler does. */
+export function onCouncil(leader: LeaderView): boolean {
+  return leader.ruler || leader.council_seat !== null;
+}
+
 /** A leader's row under their name: their office and their posting, whichever they have. */
 export function leaderRole(leader: LeaderView, data: LeaderData): string {
   const office = leaderOffice(leader, data);

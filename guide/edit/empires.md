@@ -127,11 +127,11 @@ their pages don't have this card.
 
 ## Leaders
 
-Click Leaders on an empire's page to open a window with its ruler, its
-council, its other leaders and its envoys. The number on a portrait is the
-leader's level. Renowned and legendary leaders have a line along the top, in the
-same colour as in the game. Under the name is the leader's role or where they
-are posted.
+Click Leaders on an empire's page to open a window with its leaders. The ruler
+and the rest of the council come first, each with the icon of their council
+seat. Point at the icon to see which seat it is. The number on a portrait is
+the leader's level. Renowned and legendary leaders have a line along the top, in the
+same colour as in the game. Under the name is where the leader is posted.
 
 Click a leader, then type a new name, level or age on the right, or change
 their rarity, immortality, empire or traits. Undo at the foot of the window
@@ -305,8 +305,8 @@ one to see what it does for this empire.
 To add one, click Add relic. Every relic in the game and your mods is there
 once, with the name of the empire that has it, if one does. Click a relic,
 then Add a new one, and the empire gets one of its own. To take the other
-empire's instead, click Move it here. When several empires have one, pick
-which to move it from.
+empire's instead, click the Move to button with your empire's name on it. When
+several empires have one, pick which to move it from.
 
 ![Adding a relic: every relic as a picture, with the chosen one's effects and buttons on the right](../images/edit/add-relic.png)
 

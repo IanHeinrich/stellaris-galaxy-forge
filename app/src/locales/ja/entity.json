@@ -795,17 +795,21 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "天体{n}個にアノマリーがあります。ここで調査済みにすると、帝国はそれを発見できません。"
+      "other": "すべて調査済みにしても、隠れたアノマリー{n}件は見つかりません。"
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "すべての天体を調査済みにしますか？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "ゲーム内では、調査船が調査中に見つけます。",
+    "from": "ebd90483"
   },
   "entity.knowledge.some_systems": {
-    "text": "一部の星系だけを調査済みにしたり開示したりするには、地図でそれらを選択し、「{block}」で{empire}を選びます。調査の取り消しもそこでできます。",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "一部の星系だけを開示するには、地図でそれらを選択し、「{block}」で{empire}を選びます。",
-    "from": "aacbf316"
+    "text": "一部の星系だけを変えるには、地図で選択します。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
@@ -860,6 +864,14 @@
   "entity.leaders.heading": {
     "text": "リーダー",
     "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "評議会",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "その他のリーダー",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "この帝国のリーダーを読み取れませんでした：{error}",
@@ -1401,6 +1413,10 @@
     "text": "この帝国の遺産を読み取れませんでした：{error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "遺産を追加：{empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "遺産を追加",
     "from": "5097f04b"
@@ -1428,12 +1444,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "ここに移動",
-    "from": "48a30c58"
+    "text": "{empire}に移動",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "ここへの移動元",
-    "from": "f54570e6"
+    "text": "{empire}への移動元",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "この帝国はすでに持っています",
