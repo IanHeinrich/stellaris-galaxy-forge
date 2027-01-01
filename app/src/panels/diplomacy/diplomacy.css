@@ -316,3 +316,27 @@
   align-self: flex-start;
   padding-left: 0;
 }
+
+/* Rows of the war, federation and galaxy pages. */
+.dip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dip-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dip-peace {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.dip-peace p {
+  margin: 4px 0;
+}

@@ -97,6 +97,7 @@ mod planet_pictures;
 mod planet_view_choices;
 mod planet_views;
 mod playset_report;
+mod powers;
 mod pre_ftl;
 mod precursor_intros;
 mod precursor_places;

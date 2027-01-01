@@ -373,17 +373,11 @@ impl Reader<'_> {
     }
 
     fn name(&self, key: &str) -> String {
-        match self.gd {
-            Some(gd) => gd.loc.name_or_readable(key),
-            None => Localisation::readable(key.strip_prefix("preset_").unwrap_or(key)),
-        }
+        named(self.gd, key, "preset_")
     }
 
     fn template(&self, name: &NameTemplate) -> String {
-        match self.gd {
-            Some(gd) => gd.loc.resolve_template(name),
-            None => name.stand_in(),
-        }
+        written(self.gd, name)
     }
 
     fn federation(&self) -> Option<FederationOfEmpire> {
@@ -424,6 +418,23 @@ impl Reader<'_> {
             side,
             enemies,
         })
+    }
+}
+
+/// The game's name for `key`, or the key made readable, without `prefix` where no game data is
+/// loaded.
+pub(super) fn named(gd: Option<&GameData>, key: &str, prefix: &str) -> String {
+    match gd {
+        Some(gd) => gd.loc.name_or_readable(key),
+        None => Localisation::readable(key.strip_prefix(prefix).unwrap_or(key)),
+    }
+}
+
+/// `name` as the game writes it.
+pub(super) fn written(gd: Option<&GameData>, name: &NameTemplate) -> String {
+    match gd {
+        Some(gd) => gd.loc.resolve_template(name),
+        None => name.stand_in(),
     }
 }
 

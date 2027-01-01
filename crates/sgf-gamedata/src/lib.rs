@@ -112,6 +112,7 @@ pub use registries::strategic_resources::StrategicResources;
 pub use registries::technologies::{Technologies, TechnologyCategories, TechnologyTiers};
 pub use registries::terraform_links::TerraformLinks;
 pub use registries::trait_effects::ScriptValues;
+pub use registries::war_goals::{WarGoalDef, WarGoals};
 pub use reload::RegistryKind;
 pub use resolver::{export_resolvers, resolver};
 pub use scripts::ScriptIndex;
@@ -480,6 +481,8 @@ impl GameData {
         let strategic_resources = strategic_resources::load(&layout, &vars, &mut diagnostics);
         meter.step("relics");
         let relics = relics::load(&layout, &vars, &scripts, &mut diagnostics);
+        meter.step("war_goals");
+        let war_goals = registry::load_in_order(&layout, &vars, &mut diagnostics);
         meter.step("leaders");
         let selectors = portraits::selectors(&layout, &vars, &mut diagnostics);
         let leader_classes = leader_classes::load(&layout, &vars, &selectors, &mut diagnostics);
@@ -592,6 +595,7 @@ impl GameData {
                 flags: Arc::new(flags),
                 strategic_resources: Arc::new(strategic_resources),
                 relics: Arc::new(relics),
+                war_goals: Arc::new(war_goals),
                 pre_ftl_ages: Arc::new(pre_ftl_ages),
                 technologies: Arc::new(technologies),
                 technology_tiers: Arc::new(technology_tiers),

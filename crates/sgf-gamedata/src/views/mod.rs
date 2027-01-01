@@ -10,6 +10,7 @@ mod governments;
 mod initializers;
 mod leaders;
 mod playset;
+mod powers;
 mod relics;
 mod resources;
 mod roll;
@@ -41,6 +42,10 @@ pub use leaders::{
     CouncilPositionView, LeaderClassView, LeaderFlagBackground, LeaderTierView, LeaderTraitView,
 };
 pub use playset::{ModView, PaintModView, WorkshopLinks};
+pub use powers::{
+    ColonyRow, FallenRow, FederationRow, FederationView, Powers, WarGoalRules, WarGoalView, WarRow,
+    WarSideView, WarView, federation_view, powers, war_view,
+};
 pub use relics::{RelicEffects, RelicView, RelicsView};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};

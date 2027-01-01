@@ -27,7 +27,7 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
-use crate::views::diplomacy::Diplomacy;
+use crate::views::diplomacy::{Diplomacy, HeldColony};
 use crate::views::government::EmpireGovernment;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
@@ -217,6 +217,11 @@ pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
 /// [`Diplomacy::unread`]. A scenario holds no countries, so there it is empty.
 pub fn get_diplomacy(doc: &Document) -> Diplomacy {
     diplomacy::of_save(doc)
+}
+
+/// The colonies `countries` own, in file order, with who holds each. A scenario holds none.
+pub fn get_colonies_of(doc: &Document, countries: &[u32]) -> Vec<HeldColony> {
+    diplomacy::colonies_of(doc, countries)
 }
 
 /// What of the past of save country `id` its technologies ask for. A scenario holds no countries,

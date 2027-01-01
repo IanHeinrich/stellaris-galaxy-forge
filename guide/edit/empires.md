@@ -342,6 +342,20 @@ the same kind, with the same terms. A fallen empire can't be an overlord here,
 and neither can an empire that is a subject itself. A freed subject stays in
 its federation, if it is in one.
 
+### Wars and federations
+
+The Galaxy page lists the save's wars, federations and fallen empires. Click one
+to open its page. The Diplomacy window of an empire opens its wars and its
+federation too.
+
+A war's page shows both sides with their leader, war goal and war exhaustion, and
+how many of their colonies are occupied. "What peace is waiting for" lists the
+colonies the defenders still hold. It also says so when the war is a total war,
+or one in which the game allows no peace.
+
+A federation's page shows its type, level, experience and cohesion, and its
+members with the president first.
+
 ## Species traits
 
 Click Species on an empire's page to list the species of its pops, with the

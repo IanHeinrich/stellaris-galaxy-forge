@@ -1,0 +1,85 @@
+//! The wars and federations of a late save as their pages show them, without the game's words and
+//! then with those of the real Stellaris install when this machine has one.
+
+use std::path::Path;
+
+use sgf_core::session::Session;
+use sgf_gamedata::views::{federation_view, powers, war_view};
+
+use crate::common;
+
+const WAR: u32 = 67_108_865;
+
+fn open(path: &str) -> Session {
+    Session::open(Path::new(path)).expect("open the sample")
+}
+
+#[test]
+fn a_war_says_who_leads_it_and_what_each_side_has_lost() {
+    let war = war_view(&open(common::SAMPLE_4_5_LATE), WAR, None).expect("the war");
+    assert_eq!(
+        war.since.map(|day| day.to_string()).as_deref(),
+        Some("2390.06.12")
+    );
+    let (attackers, defenders) = (&war.attackers, &war.defenders);
+    assert_eq!(attackers.leader, Some(16_777_219));
+    assert_eq!((attackers.members.len(), defenders.members.len()), (7, 2));
+    assert_eq!(defenders.members[0], 16_777_221);
+    assert_eq!((defenders.colonies, defenders.occupied), (30, 28));
+    assert_eq!(attackers.occupied, 1);
+    assert_eq!(defenders.held.len(), 2);
+    let goal = attackers.goal.as_ref().expect("a goal");
+    assert_eq!((goal.name.as_str(), goal.rules), ("Subjugation", None));
+}
+
+#[test]
+fn the_list_has_every_war_and_federation_and_each_opens() {
+    let session = open(common::SAMPLE_4_5_LATE);
+    let all = powers(&session, None);
+    assert_eq!(all.wars.len(), 1);
+    let sizes: Vec<u32> = all.federations.iter().map(|each| each.members).collect();
+    assert_eq!(sizes, [7, 2]);
+    assert_eq!(all.fallen.iter().filter(|each| each.awake).count(), 1);
+    for row in &all.federations {
+        let view = federation_view(&session, row.id, None).expect("the federation");
+        assert_eq!(view.members.first().copied(), view.president);
+    }
+    assert!(war_view(&session, 1, None).is_none());
+    assert!(federation_view(&session, 4_000_000, None).is_none());
+}
+
+#[test]
+fn the_install_names_a_war_goal_and_says_what_peace_it_allows() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let war = war_view(&open(common::SAMPLE_4_5_LATE), WAR, Some(gd)).expect("the war");
+    assert_eq!(
+        war.name,
+        "League of Star Nations - Stellar League Great War"
+    );
+    let rules = (war.attackers.goal.and_then(|goal| goal.rules)).expect("the install has it");
+    assert!(!rules.total_war && !rules.no_peace && rules.runs_at_end);
+
+    let goals = &gd.empires.war_goals;
+    assert!(
+        goals
+            .get("wg_cleansing")
+            .expect("it is vanilla's")
+            .total_war
+    );
+    for key in [
+        "wg_declared_crisis",
+        "wg_end_threat_synth_queen",
+        "wg_psionic_war",
+    ] {
+        assert!(goals.get(key).expect(key).without_peace(), "{key}");
+    }
+    assert!(
+        !goals
+            .get("wg_payback_tribute")
+            .expect("it is vanilla's")
+            .without_peace()
+    );
+    assert!(goals.len() > 80);
+}

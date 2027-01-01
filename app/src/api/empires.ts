@@ -4,6 +4,9 @@
  */
 import { invoke } from "./invoke";
 import type { DiplomacyView } from "../generated/DiplomacyView";
+import type { FederationView } from "../generated/FederationView";
+import type { Powers } from "../generated/Powers";
+import type { WarView } from "../generated/WarView";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
@@ -122,4 +125,22 @@ export function getRelics(id: number): Promise<RelicsView | null> {
  */
 export function getDiplomacy(id: number): Promise<DiplomacyView | null> {
   return invoke<DiplomacyView | null>("get_diplomacy", { id });
+}
+
+/**
+ * The wars, federations and fallen empires of the open save; none of each on a scenario. See
+ * `get_powers`.
+ */
+export function getPowers(): Promise<Powers> {
+  return invoke<Powers>("get_powers");
+}
+
+/** War `id` of the open save. See `get_war` for what it refuses. */
+export function getWar(id: number): Promise<WarView> {
+  return invoke<WarView>("get_war", { id });
+}
+
+/** Federation `id` of the open save. See `get_federation` for what it refuses. */
+export function getFederation(id: number): Promise<FederationView> {
+  return invoke<FederationView>("get_federation", { id });
 }

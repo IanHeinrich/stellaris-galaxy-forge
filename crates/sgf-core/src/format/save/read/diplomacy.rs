@@ -14,8 +14,8 @@ use crate::projections::galaxy::Skipped;
 use crate::projections::read;
 use crate::validate::links::Table;
 use crate::views::diplomacy::{
-    Bloc, BlocHead, Diplomacy, EmpireStanding, EmpireStandingKind, Federation, OpinionReason, Pact,
-    Relation, Subject, Truce, War, WarMember, WarSide,
+    Bloc, BlocHead, Diplomacy, EmpireStanding, EmpireStandingKind, Federation, HeldColony,
+    OpinionReason, Pact, Relation, Subject, Truce, War, WarMember, WarSide,
 };
 
 /// The key a relation names each pact by, in the order of [`Pact`].
@@ -79,6 +79,24 @@ pub(crate) fn of_save(doc: &Document) -> Diplomacy {
         subjects,
         unread: u32::try_from(skipped.len()).unwrap_or(u32::MAX),
     }
+}
+
+/// The colonies of `countries`, in file order, with who holds each. What can't be read is left out.
+pub(crate) fn colonies_of(doc: &Document, countries: &[u32]) -> Vec<HeldColony> {
+    let mut found = Vec::new();
+    each_row(doc, Table::Planet, &mut Skipped::default(), |row, _| {
+        let owner = some_id(&row.node, keys::OWNER, row.src);
+        let Some(owner) = owner.filter(|owner| countries.contains(owner)) else {
+            return;
+        };
+        found.push(HeldColony {
+            planet: row.id,
+            name: read::name(&row.node, row.src),
+            owner,
+            controller: some_id(&row.node, keys::CONTROLLER, row.src).unwrap_or(owner),
+        });
+    });
+    found
 }
 
 /// Whether the country `row` makes pacts. The game gives the module for it to the empires a player

@@ -35,6 +35,8 @@
   "errors.app.no_saved_systems": "Saved systems can't be added to this document.",
   "errors.app.no_settings_folder": "The app has no settings folder.",
   "errors.app.no_special": "Special systems can't be added to this document.",
+  "errors.app.no_federation": "That federation is no longer in the save.",
+  "errors.app.no_war": "That war is over.",
   "errors.app.no_update": "Check for updates first.",
   "errors.app.no_zones": "Only a scenario has fallen empire zones.",
   "errors.app.none_added": "None of these systems was added since you opened the save.",

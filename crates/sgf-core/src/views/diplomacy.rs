@@ -122,6 +122,17 @@ pub struct War {
     pub defenders: WarSide,
 }
 
+/// A colony of a country.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HeldColony {
+    /// Its planet.
+    pub planet: u32,
+    pub name: NameTemplate,
+    pub owner: u32,
+    /// Who holds it now: its owner, or the country that occupies it.
+    pub controller: u32,
+}
+
 /// One side of a war.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]

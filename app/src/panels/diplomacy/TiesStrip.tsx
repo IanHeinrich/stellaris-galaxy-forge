@@ -3,8 +3,15 @@ import type { DiplomacyView } from "../../generated/DiplomacyView";
 import type { EmpireWar } from "../../generated/EmpireWar";
 import { useT } from "../../store/app/languageStore";
 import { useCountryLabel } from "../../store/browserRows";
+import { federationEntry, warEntry } from "../../store/empires/powerPages";
+import { useInspectorStore, type Entry } from "../../store/inspectorStore";
+import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
+import { DrillLink } from "../inspector/parts";
 import { EmpireSymbol } from "./EmpireSymbol";
 import { OverlordField } from "./OverlordField";
+
+/** How many wars the strip names before it only counts them. */
+const WARS_SHOWN = 3;
 
 /** An empire by its symbol and name. */
 export function NamedEmpire({ country }: { country: number }) {
@@ -64,7 +71,12 @@ function Box({ title, children }: { title: string; children: ReactNode }) {
 export function TiesStrip({ country, view }: { country: number; view: DiplomacyView }) {
   const t = useT();
   const none = <span className="muted">{t("diplomacy.strip.none")}</span>;
-  const [war, ...others] = view.wars;
+  const { federation } = view;
+  const wars = view.wars.slice(0, WARS_SHOWN);
+  const show = (page: Entry) => {
+    useDiplomacyStore.getState().close();
+    useInspectorStore.getState().open(page);
+  };
   return (
     <div className="dip-strip" role="group" aria-label={t("diplomacy.strip.label")}>
       <Box title={t("diplomacy.card.overlord")}>
@@ -79,10 +91,28 @@ export function TiesStrip({ country, view }: { country: number; view: DiplomacyV
         )}
       </Box>
       <Box title={t("diplomacy.card.federation")}>
-        {view.federation === undefined ? none : <FederationName federation={view.federation} />}
+        {federation === undefined ? (
+          none
+        ) : (
+          <DrillLink onOpen={() => show(federationEntry(federation.id, federation.name))}>
+            <FederationName federation={federation} />
+          </DrillLink>
+        )}
       </Box>
       <Box title={t("diplomacy.card.wars")}>
-        {war === undefined ? t("diplomacy.card.peace") : <WarLine war={war} more={others.length} />}
+        {wars.length === 0
+          ? t("diplomacy.card.peace")
+          : wars.map((war, at) => (
+              <DrillLink
+                key={war.id}
+                onOpen={() => show(warEntry(war.id, t("diplomacy.war.unnamed_page")))}
+              >
+                <WarLine
+                  war={war}
+                  more={at === wars.length - 1 ? view.wars.length - wars.length : 0}
+                />
+              </DrillLink>
+            ))}
       </Box>
     </div>
   );
