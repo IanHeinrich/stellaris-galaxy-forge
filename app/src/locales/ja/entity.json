@@ -800,12 +800,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "一部の星系だけを調査済みにしたり開示したりするには、地図でそれらを選択し、「{block}」で{empire}を選びます。調査の取り消しもそこでできます。",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "一部の星系だけを開示するには、地図でそれらを選択し、「{block}」で{empire}を選びます。",
-    "from": "aacbf316"
+    "text": "一部の星系だけを変えるには、地図で選択します。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
@@ -1401,6 +1397,10 @@
     "text": "この帝国の遺産を読み取れませんでした：{error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "遺産を追加：{empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "遺産を追加",
     "from": "5097f04b"
@@ -1428,12 +1428,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "ここに移動",
-    "from": "48a30c58"
+    "text": "{empire}に移動",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "ここへの移動元",
-    "from": "f54570e6"
+    "text": "{empire}への移動元",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "この帝国はすでに持っています",

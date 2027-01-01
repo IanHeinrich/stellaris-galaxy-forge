@@ -806,12 +806,8 @@
     "from": "53b82087"
   },
   "entity.knowledge.some_systems": {
-    "text": "Чтобы изучить или открыть только некоторые системы, выделите их на карте и в разделе «{block}» выберите государство: {empire}. Там же можно отменить изучение.",
-    "from": "43f9b23c"
-  },
-  "entity.knowledge.reveal_some": {
-    "text": "Чтобы открыть только некоторые системы, выделите их на карте и в разделе «{block}» выберите государство: {empire}.",
-    "from": "aacbf316"
+    "text": "Чтобы изменить только некоторые системы, выделите их на карте.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Не удалось прочитать, что это государство знает о карте: {error}",
@@ -1422,6 +1418,10 @@
     "text": "Не удалось прочитать реликвии этого государства: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Добавить реликвию: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Добавить реликвию",
     "from": "5097f04b"
@@ -1452,12 +1452,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "Переместить сюда",
-    "from": "48a30c58"
+    "text": "Переместить: {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "Переместить сюда из",
-    "from": "f54570e6"
+    "text": "Переместить в {empire} из",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "У этого государства она уже есть",

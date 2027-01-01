@@ -204,8 +204,7 @@
     "one": "{n} body has an anomaly the empire won't find if you survey it here.",
     "other": "{n} bodies have an anomaly the empire won't find if you survey them here."
   },
-  "entity.knowledge.some_systems": "To survey or reveal only some systems, select them on the map and choose {empire} under {block}. You can take surveys off there too.",
-  "entity.knowledge.reveal_some": "To reveal only some systems, select them on the map and choose {empire} under {block}.",
+  "entity.knowledge.some_systems": "To change only some systems, select them on the map.",
   "entity.knowledge.unreadable": "What this empire knows of the map could not be read: {error}",
   "entity.overview.all": "All {count}",
   "entity.overview.more": "+{count}",
@@ -367,6 +366,7 @@
   "entity.relics.pick_empire": "Pick an empire",
   "entity.relics.event_bound": "Part of what it does depends on the event that gives it in the game, so it may not all work.",
   "entity.relics.unreadable": "This empire's relics could not be read: {error}",
+  "entity.relic_picker.window": "Add a relic to {empire}",
   "entity.relic_picker.name": "Add a relic",
   "entity.relic_picker.search_name": "Search relics",
   "entity.relic_picker.placeholder": "Search name or empire",
@@ -376,8 +376,8 @@
     "other": "Held by {n} empires"
   },
   "entity.relic_picker.add_new": "Add a new one",
-  "entity.relic_picker.move_it": "Move it here",
-  "entity.relic_picker.move_from": "Move it here from",
+  "entity.relic_picker.move_it": "Move to {empire}",
+  "entity.relic_picker.move_from": "Move to {empire} from",
   "entity.relic_picker.has_it": "This empire already has it",
   "entity.relic_picker.reading": "Reading the relics…",
   "entity.relic_picker.none_match": "No relic matches",

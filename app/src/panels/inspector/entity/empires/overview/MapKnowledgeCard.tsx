@@ -2,7 +2,6 @@ import type { MapKnowledge } from "../../../../../generated/MapKnowledge";
 import { useT } from "../../../../../store/app/languageStore";
 import { revealGalaxy, surveyGalaxy } from "../../../../../store/empires/surveys";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
-import { useCountryName } from "../../../../../store/browserRows";
 import { EditNote } from "../../../../EditField";
 import { Icon } from "../../../../parts";
 import { AnomaliesNote } from "../../KnowledgeNote";
@@ -46,7 +45,6 @@ function Known({
 
 function Knowledge({ country, knowledge }: { country: number; knowledge: MapKnowledge }) {
   const t = useT();
-  const empire = useCountryName(country) ?? `#${country}`;
   const surveys = useCanEdit("surveys");
   const reveals = useCanEdit("reveal_systems");
   const { systems_visited, systems, bodies_surveyed, bodies, anomalies_waiting } = knowledge;
@@ -74,14 +72,7 @@ function Knowledge({ country, knowledge }: { country: number; knowledge: MapKnow
         />
       )}
       {surveys && <AnomaliesNote waiting={anomalies_waiting} />}
-      {reveals && (
-        <EditNote>
-          {t(surveys ? "entity.knowledge.some_systems" : "entity.knowledge.reveal_some", {
-            empire,
-            block: t("system.surveys.title"),
-          })}
-        </EditNote>
-      )}
+      {reveals && <EditNote>{t("entity.knowledge.some_systems")}</EditNote>}
     </div>
   );
 }

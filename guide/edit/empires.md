@@ -300,8 +300,8 @@ one to see what it does for this empire.
 To add one, click Add relic. Every relic in the game and your mods is there
 once, with the name of the empire that has it, if one does. Click a relic,
 then Add a new one, and the empire gets one of its own. To take the other
-empire's instead, click Move it here. When several empires have one, pick
-which to move it from.
+empire's instead, click the Move to button with your empire's name on it. When
+several empires have one, pick which to move it from.
 
 ![Adding a relic: every relic as a picture, with the chosen one's effects and buttons on the right](../images/edit/add-relic.png)
 
