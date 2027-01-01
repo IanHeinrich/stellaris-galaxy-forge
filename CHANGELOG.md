@@ -66,7 +66,8 @@ a release is made.
   - Sero and Seralune start their story when you add them. Keides, Zadigal and
     Captain Ness can be added, but their story won't start.
   - See a leader's portrait, where they are posted, and what each trait does in
-    their kind of empire. Bonuses that several traits give are added up.
+    their kind of empire. Good numbers are green and bad ones red, and bonuses
+    that several traits give are added up.
 - **Fleets**
   - The system view shows each fleet where it is, in its owner's colour, with a
     line towards where it is heading. Where many would overlap, one icon shows
