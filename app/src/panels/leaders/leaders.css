@@ -104,6 +104,39 @@
   align-items: flex-start;
 }
 
+/* Two fields share a line, split at the same place on each, and take one each where a language
+   needs the room. */
+.leader-fields {
+  --edit-label-width: 44px;
+}
+
+.leader-fields .edit-cell {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.leader-fields .edit-cell > * {
+  /* From one width for all, as a field counts its own padding and border. */
+  flex: 54 1 14px;
+  min-width: max-content;
+}
+
+.leader-fields .edit-cell > :first-child {
+  flex-grow: 46;
+}
+
+.leader-fields .edit-cell > :only-child {
+  min-width: 0;
+}
+
+.leader-fields .edit-cell > .edit-text {
+  min-width: 48px;
+}
+
+.leader-rarity {
+  display: flex;
+}
+
 /* The leader's card reaches the pane's edges. */
 .wall.leaders .page-head {
   margin: -14px -14px 12px;

@@ -54,6 +54,8 @@ from left to right, and a line joins each technology to one it is built on.
   research first is marked in gold.
 - The filters on the left and the search work here too. What they leave out
   turns faint.
+- For more room, press × in the details, or Hide filters above the tree. Show
+  filters brings back the left side, with what the empire is researching now.
 - A colored bar on the left edge of a technology means it also needs one from
   another category. Rest the pointer on it to see which.
 

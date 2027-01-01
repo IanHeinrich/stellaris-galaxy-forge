@@ -90,11 +90,11 @@ describe("a leader's rarity and immortality", () => {
 
   it("has neither where the save takes no such edit, and no rarity for an envoy", async () => {
     await reads([COUNCILLOR, leaderView({ id: 9, class: "envoy" })]);
-    expect(shown(pageOf(9))).not.toContain("Rarity");
+    expect(pageOf(9)).not.toContain("Rarity");
     useFileSessionStore.setState({
       capabilities: { ...SAVE_CAPABILITIES, leader_traits: false },
     });
-    const text = shown(pageOf(COUNCILLOR.id));
+    const text = pageOf(COUNCILLOR.id);
     expect(text).not.toContain("Rarity");
     expect(text).not.toContain("Immortal");
   });
@@ -104,7 +104,7 @@ describe("a leader's rarity and immortality", () => {
     pageOf(5);
     expect(drawnField(PickerField, "Rarity").items).toHaveLength(4);
     useGameDataStore.setState({ leaderTiers: [] });
-    const text = shown(pageOf(5));
+    const text = pageOf(5);
     expect(text).not.toContain("Rarity");
     expect(text).toContain("Immortal");
   });

@@ -54,8 +54,11 @@ function EmpireRow({ leader, country }: { leader: number; country: number }) {
   );
 }
 
-/** A leader's rarity, which the game frames them by, as a list of those the install has. */
-function RarityRow({ leader }: { leader: LeaderData }) {
+/**
+ * A leader's rarity, which its bar of colour tells without a label beside it; nothing where the
+ * install has none.
+ */
+function RarityField({ leader }: { leader: LeaderData }) {
   const t = useT();
   const choices = rarities(leader, useLeaderData()).map(({ key, name, tier }) => ({
     key,
@@ -66,7 +69,7 @@ function RarityRow({ leader }: { leader: LeaderData }) {
   const current = choices.find(({ key }) => key === leader.tier);
   if (current === undefined) return null;
   return (
-    <EditRow label={t("entity.leader.rarity")}>
+    <span className="leader-rarity" title={t("entity.leader.rarity")}>
       <PickerField
         label={t("entity.leader.rarity")}
         current={{ ...current, note: undefined }}
@@ -75,22 +78,13 @@ function RarityRow({ leader }: { leader: LeaderData }) {
           if (tier !== leader.tier) applyOp({ type: "SetLeaderTier", leader: leader.id, tier });
         }}
       />
-    </EditRow>
+    </span>
   );
 }
 
-/** Whether a leader never dies of old age: a checkbox, or the trait that settles it. */
-function ImmortalRow({ leader }: { leader: LeaderData }) {
+/** Whether a leader never dies of old age, as a checkbox. */
+function ImmortalField({ leader }: { leader: LeaderData }) {
   const t = useT();
-  const by = leader.immortal_trait;
-  const named = useGameDataStore((s) =>
-    by === undefined ? undefined : (s.leaderTraits.get(by) ?? s.speciesTraits.get(by))?.name,
-  );
-  if (by !== undefined) {
-    return (
-      <EditNote>{t("entity.leader.immortal_by", { trait: named ?? traitWords(by) })}</EditNote>
-    );
-  }
   return (
     <ToggleField
       label={t("entity.leader.immortal")}
@@ -101,8 +95,19 @@ function ImmortalRow({ leader }: { leader: LeaderData }) {
   );
 }
 
+/** The trait that settles whether a leader dies of old age. */
+function ImmortalBy({ trait }: { trait: string }) {
+  const t = useT();
+  const named = useGameDataStore((s) => s.leaderTraits.get(trait) ?? s.speciesTraits.get(trait));
+  return (
+    <EditNote>
+      {t("entity.leader.immortal_by", { trait: named?.name ?? traitWords(trait) })}
+    </EditNote>
+  );
+}
+
 /**
- * A leader's name, rarity, level, age and immortality, each sent as it is changed, their
+ * A leader's name, level, rarity, age and immortality, each sent as it is changed, their
  * empire, and when they were hired.
  */
 export function LeaderFields({ leader, country }: { leader: LeaderData; country: number }) {
@@ -118,9 +123,20 @@ export function LeaderFields({ leader, country }: { leader: LeaderData; country:
     s.raised?.leader === leader.id ? s.raised.level : null,
   );
   const top = useGameDataStore((s) => s.summary?.top_leader_level ?? TOP_LEADER_LEVEL);
+  const settledBy = leader.immortal_trait;
   const note = picksNote(leader, ready && capable, raised, top);
   return (
-    <EditBlock title={t("entity.leader.title")}>
+    <EditBlock
+      title={t("entity.leader.title")}
+      className="leader-fields"
+      tail={
+        leader.hired === null ? undefined : (
+          <>
+            {t("entity.leader.hired")} {leader.hired}
+          </>
+        )
+      }
+    >
       <EditRow label={t("core.field.name")}>
         <TextField
           kind="text"
@@ -132,7 +148,6 @@ export function LeaderFields({ leader, country }: { leader: LeaderData; country:
       </EditRow>
       {!isEnvoy(leader) && (
         <>
-          {capable && <RarityRow leader={leader} />}
           <EditRow label={t("core.field.level")}>
             <TextField
               kind="number"
@@ -142,6 +157,7 @@ export function LeaderFields({ leader, country }: { leader: LeaderData; country:
                 if (changesLevel(leader, level)) void setLevel(country, leader, level);
               }}
             />
+            {capable && <RarityField leader={leader} />}
           </EditRow>
           {note !== null && <EditNote>{note}</EditNote>}
           {leader.level > top && (
@@ -156,10 +172,10 @@ export function LeaderFields({ leader, country }: { leader: LeaderData; country:
           value={leader.age}
           onCommit={(age) => send(setLeaderAgeOp(leader, age))}
         />
+        {capable && settledBy === undefined && <ImmortalField leader={leader} />}
       </EditRow>
-      {capable && <ImmortalRow leader={leader} />}
+      {capable && settledBy !== undefined && <ImmortalBy trait={settledBy} />}
       {movable && <EmpireRow leader={leader.id} country={country} />}
-      {leader.hired !== null && <EditRow label={t("entity.leader.hired")}>{leader.hired}</EditRow>}
     </EditBlock>
   );
 }

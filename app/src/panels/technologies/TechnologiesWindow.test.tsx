@@ -9,7 +9,12 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ResearchView } from "../../generated/ResearchView";
 import { ready, WAITING } from "../../lib/read";
-import { CATALOGUE, research, standing } from "../../lib/technologies/technologyFixture";
+import {
+  CATALOGUE,
+  research,
+  standing,
+  technology,
+} from "../../lib/technologies/technologyFixture";
 import { countryNode, editResult, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { holdPage } from "../../store/pages/pageFixture";
@@ -22,6 +27,7 @@ import { mockedIpc } from "../../test/ipc";
 import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { TechnologiesWindow } from "./TechnologiesWindow";
+import { TechnologyTree } from "./tree/TechnologyTree";
 
 const EMPIRE = countryNode();
 
@@ -75,6 +81,55 @@ describe("the technologies window", () => {
     expect(html).toMatch(/class="tree-card [^"]*chosen[^"]*"[^>]*title="Battleships"/);
     expect(html).not.toContain('title="Artificial Dragonscales"');
     useTechnologiesStore.getState().showAs(false);
+  });
+
+  it("opens the tree with none chosen, and its filters can be hidden", () => {
+    useTechnologiesStore.getState().showAs(true);
+    holdPage("research", EMPIRE.id, research());
+    useTechnologiesStore.getState().open(EMPIRE.id);
+    const html = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(html).toContain('class="browse-cols no-detail"');
+    expect(html).toContain("Hide filters");
+
+    drawnButton("Hide filters").onClick();
+    const without = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(without).toContain("no-filters");
+    expect(without).toContain("Show filters");
+
+    useTechnologiesStore.getState().showAs(false);
+    expect(renderToStaticMarkup(<TechnologiesWindow />)).not.toContain("no-filters");
+    useTechnologiesStore.getState().hideFilters(false);
+  });
+
+  it("fades what the filters leave out of the tree, with none chosen too", () => {
+    const row = (key: string, at: number) => ({
+      at,
+      def: technology(key, { area: "physics" }),
+      standing: null,
+      level: 0,
+    });
+    const byKey = new Map(["tech_a", "tech_b"].map((key, i) => [key, row(key, i)]));
+    const drawn = (lit: ReadonlySet<string> | null) =>
+      renderToStaticMarkup(
+        <TechnologyTree
+          rows={[...byKey.values()]}
+          byKey={byKey}
+          tiers={[]}
+          chosen={null}
+          lit={lit}
+          onChoose={() => undefined}
+        />,
+      );
+    expect(drawn(new Set(["tech_a"])).match(/class="tree-card [^"]*dim/g)).toHaveLength(1);
+    expect(drawn(null)).not.toMatch(/class="tree-card [^"]*(dim|faded)/);
+  });
+
+  it("closes the details beside the tree, which the list keeps", () => {
+    useTechnologiesStore.getState().showAs(true);
+    opened("tech_hulls");
+    expect(renderToStaticMarkup(<TechnologiesWindow />)).toContain('aria-label="Close details"');
+    useTechnologiesStore.getState().showAs(false);
+    expect(renderToStaticMarkup(<TechnologiesWindow />)).not.toContain("Close details");
   });
 
   it("offers to remove what relies on a technology with it", () => {

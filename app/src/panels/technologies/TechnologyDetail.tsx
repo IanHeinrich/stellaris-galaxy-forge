@@ -178,6 +178,7 @@ export function TechnologyDetail({
   byKey,
   research,
   onShow,
+  onClose,
 }: {
   country: number;
   row: TechnologyRow;
@@ -185,6 +186,8 @@ export function TechnologyDetail({
   byKey: ReadonlyMap<string, TechnologyRow>;
   research: ResearchView;
   onShow: (key: string) => void;
+  /** Gives the room back to what is beside it; left out where it always stays. */
+  onClose?: () => void;
 }) {
   const t = useT();
   const { def } = row;
@@ -205,6 +208,17 @@ export function TechnologyDetail({
               </span>
             </div>
           </div>
+          {onClose && (
+            <button
+              type="button"
+              className="link browse-close"
+              onClick={onClose}
+              title={t("technologies.detail.close")}
+              aria-label={t("technologies.detail.close")}
+            >
+              ×
+            </button>
+          )}
         </div>
         {def.description !== null && (
           <p className="tech-text">
