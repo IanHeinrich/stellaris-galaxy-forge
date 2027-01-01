@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { technologyRows } from "./technologies";
 import { research, standing, technology } from "./technologyFixture";
 import {
+  atStart,
   CARD,
   centred,
   chainOf,
@@ -10,6 +11,7 @@ import {
   laneInSight,
   technologyTree,
   wayTo,
+  ZOOM,
   zoomed,
 } from "./tree";
 
@@ -114,6 +116,15 @@ describe("moving about the tree", () => {
     const card = centred({ x: 1000, y: 1000 }, pane, all.zoom);
     expect(card.zoom).toBeGreaterThan(0.8);
     expect(card.x + (1000 + CARD.width / 2) * card.zoom).toBeCloseTo(400);
+  });
+
+  it("opens at the start at a size to read, or whole where it fits", () => {
+    expect(atStart({ width: 8000, height: 3000 }, pane)).toEqual({
+      x: 0,
+      y: 0,
+      zoom: ZOOM.readable,
+    });
+    expect(atStart({ width: 400, height: 300 }, pane).x).toBe(200);
   });
 
   it("names a category beside what is in sight of it", () => {

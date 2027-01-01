@@ -103,6 +103,14 @@
     "text": "ツリー",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "フィルターを非表示",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "フィルターを表示",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "{area}テクノロジー",
     "from": "149fb523"
@@ -478,6 +486,10 @@
   "technologies.note.may_be_offered": {
     "text": "Forgeがセーブデータから読み取れない条件があります。",
     "from": "38fd9417"
+  },
+  "technologies.detail.close": {
+    "text": "詳細を閉じる",
+    "from": "edc82d69"
   },
   "technologies.detail.status": {
     "text": "ステータス",

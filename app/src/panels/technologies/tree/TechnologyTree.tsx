@@ -13,6 +13,7 @@ import type { ResearchArea } from "../../../generated/ResearchArea";
 import type { TierView } from "../../../generated/TierView";
 import { AREA_NAMES, AREAS, type TechnologyRow } from "../../../lib/technologies/technologies";
 import {
+  atStart,
   CARD,
   centred,
   chainOf,
@@ -100,7 +101,8 @@ const World = memo(function World({
       chain !== null && chained(key) && "chained",
       way.has(key) && "way",
       // Where the list is narrowed, what it still has stands out as the chain does.
-      !chained(key) && (lit === null ? "faded" : !lit.has(key) && "dim"),
+      (chain === null || !chained(key)) &&
+        (lit === null ? chain !== null && "faded" : !lit.has(key) && "dim"),
     ]
       .filter(Boolean)
       .join(" ");
@@ -179,9 +181,14 @@ export function TechnologyTree({
 }) {
   const t = useT();
   const [pane, size] = usePaneSize();
-  const [picked, setPicked] = useState<{ area: ResearchArea; chosen: string | null } | null>(null);
-  const own = (chosen === null ? undefined : byKey.get(chosen))?.def.area ?? "physics";
-  const area = picked?.chosen === chosen ? picked.area : own;
+  const own = (chosen === null ? undefined : byKey.get(chosen))?.def.area;
+  const [at, setAt] = useState<{ area: ResearchArea; chosen: string | null }>({
+    area: own ?? "physics",
+    chosen,
+  });
+  // A technology chosen brings its area with it. With none, the tree stays on the area it shows.
+  if (at.chosen !== chosen) setAt({ area: own ?? at.area, chosen });
+  const area = at.area;
   const tree = useMemo(() => technologyTree(area, byKey), [area, byKey]);
   const way = useMemo(
     () => (chosen === null ? new Set<string>() : wayTo(chosen, rows)),
@@ -201,17 +208,21 @@ export function TechnologyTree({
     [size, tree],
   );
 
-  // A technology chosen outside the tree, or hidden past its edge, comes to the middle.
+  // A technology chosen outside the tree, or hidden past its edge, comes to the middle. The details
+  // that open for it can cover it too.
   const settled = useRef<string | null>(null);
+  const width = useRef(0);
   useLayoutEffect(() => {
     if (size === null || size.width === 0) return;
     const now = `${area}:${chosen ?? ""}`;
-    if (settled.current === now) return;
+    const narrower = size.width < width.current;
+    width.current = size.width;
+    if (settled.current === now && !narrower) return;
     const before = settled.current?.split(":")[0];
     settled.current = now;
     const node = chosen === null ? undefined : tree.nodes.get(chosen);
     setView((view) => {
-      if (node === undefined) return view === null || before !== area ? fitted(tree, size) : view;
+      if (node === undefined) return view === null || before !== area ? atStart(tree, size) : view;
       if (view !== null && before === area) {
         const [x, y] = [view.x + node.x * view.zoom, view.y + node.y * view.zoom];
         const inside =
@@ -276,7 +287,7 @@ export function TechnologyTree({
               type="button"
               className={`tech-area ${each}`}
               aria-pressed={each === area}
-              onClick={() => setPicked({ area: each, chosen })}
+              onClick={() => setAt({ area: each, chosen })}
             >
               {t(AREA_NAMES[each])}
             </button>
