@@ -591,6 +591,10 @@
     "text": "Nada",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points} puntos. El coste básico es {cost}.",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "one": "{count} punto",

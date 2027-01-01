@@ -585,6 +585,10 @@
     "text": "없음",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points}점. 기본 비용은 {cost}입니다.",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "other": "{count}포인트"

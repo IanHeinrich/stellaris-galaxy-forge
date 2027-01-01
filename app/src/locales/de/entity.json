@@ -805,9 +805,28 @@
     "text": "Was dieses Reich von der Karte kennt, konnte nicht gelesen werden: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Alle {count}",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "und {n} weitere",
+      "other": "und {n} weitere"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Nichts",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Gelagerte Ressourcen",
-    "from": "21bacba0"
+    "text": "Ressourcen",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Was das Reich auf Lager hat. Bei 0 bleibt dem Reich nichts davon.",
@@ -1354,6 +1373,25 @@
     "text": "Relikte",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "Relikte: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} Relikt",
+      "other": "{n} Relikte"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Wirkung",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Keine dauerhafte Wirkung, die Galaxy Forge auslesen kann",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "In ein anderes Reich verschieben",
     "from": "9b7823fa"
@@ -1389,6 +1427,25 @@
   "entity.relic_picker.from": {
     "text": "Im Besitz von {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Im Besitz von {n} Reich",
+      "other": "Im Besitz von {n} Reichen"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "Ein neues hinzufügen",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "Hierher verschieben",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "Hierher verschieben von",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "Dieses Reich hat es bereits",

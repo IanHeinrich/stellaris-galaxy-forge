@@ -803,9 +803,27 @@
     "text": "이 제국이 지도에서 아는 내용을 읽을 수 없습니다: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "전체 {count}",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "외 {n}종"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "비축 자원",
-    "from": "21bacba0"
+    "text": "자원",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "제국이 비축한 자원입니다. 0으로 설정하면 제국에 남는 것이 없습니다.",
@@ -1349,6 +1367,24 @@
     "text": "유물",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "유물: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "유물 {n}개"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "효과",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Galaxy Forge가 읽을 수 있는 지속 효과 없음",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "다른 제국으로 이동",
     "from": "9b7823fa"
@@ -1384,6 +1420,24 @@
   "entity.relic_picker.from": {
     "text": "보유: {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "제국 {n}곳이 보유"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "새로 추가",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "여기로 이동",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "여기로 가져올 제국",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "이 제국에 이미 있음",

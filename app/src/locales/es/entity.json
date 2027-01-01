@@ -807,9 +807,29 @@
     "text": "No se pudo leer lo que este imperio conoce del mapa: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Todo ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "y {n} más",
+      "many": "y {n} más",
+      "other": "y {n} más"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Nada",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Recursos almacenados",
-    "from": "21bacba0"
+    "text": "Recursos",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Lo que el imperio tiene almacenado. Si pones un recurso en 0, el imperio se queda sin él.",
@@ -1359,6 +1379,26 @@
     "text": "Reliquias",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "Reliquias: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} reliquia",
+      "many": "{n} de reliquias",
+      "other": "{n} reliquias"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Qué hace",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Ningún efecto permanente que Galaxy Forge pueda leer",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "Mover a otro imperio",
     "from": "9b7823fa"
@@ -1394,6 +1434,26 @@
   "entity.relic_picker.from": {
     "text": "En posesión de {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "En poder de {n} imperio",
+      "many": "En poder de {n} de imperios",
+      "other": "En poder de {n} imperios"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "Añadir una nueva",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "Mover aquí",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "Mover aquí desde",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "Este imperio ya la tiene",

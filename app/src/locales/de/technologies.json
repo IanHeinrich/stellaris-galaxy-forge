@@ -588,6 +588,10 @@
     "text": "Nichts",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points} Punkte. Die Basiskosten betragen {cost}.",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "one": "{count} Punkt",

@@ -803,9 +803,27 @@
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "すべて（{count}）",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "ほか{n}種"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "備蓄資源",
-    "from": "21bacba0"
+    "text": "資源",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "帝国が備蓄している資源です。0にすると、備蓄がなくなります。",
@@ -1349,6 +1367,24 @@
     "text": "遺産",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "遺産：{empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "遺産{n}個"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "効果",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Galaxy Forgeで読み取れる永続効果はありません",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "別の帝国に移動",
     "from": "9b7823fa"
@@ -1384,6 +1420,24 @@
   "entity.relic_picker.from": {
     "text": "所有：{empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "{n}個の帝国が所有"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "新しく追加",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "ここに移動",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "ここへの移動元",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "この帝国はすでに持っています",

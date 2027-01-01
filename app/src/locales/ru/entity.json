@@ -809,9 +809,30 @@
     "text": "Не удалось прочитать, что это государство знает о карте: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Все ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "и еще {n}",
+      "few": "и еще {n}",
+      "many": "и еще {n}",
+      "other": "и еще {n}"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Запасы ресурсов",
-    "from": "21bacba0"
+    "text": "Ресурсы",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Запасы государства. Если задать 0, у государства ничего не останется.",
@@ -1364,6 +1385,27 @@
     "text": "Реликвии",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "Реликвии: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} реликвия",
+      "few": "{n} реликвии",
+      "many": "{n} реликвий",
+      "other": "{n} реликвии"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Что она делает",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Нет постоянного эффекта, который Galaxy Forge может прочитать",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "Переместить в другое государство",
     "from": "9b7823fa"
@@ -1399,6 +1441,27 @@
   "entity.relic_picker.from": {
     "text": "Владелец: {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Есть у {n} государства",
+      "few": "Есть у {n} государств",
+      "many": "Есть у {n} государств",
+      "other": "Есть у {n} государства"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "Добавить новую",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "Переместить сюда",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "Переместить сюда из",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "У этого государства она уже есть",

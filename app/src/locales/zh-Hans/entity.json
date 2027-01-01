@@ -803,9 +803,27 @@
     "text": "无法读取此帝国的已知地图：{error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "全部{count}项",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "及其他{n}个"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "库存资源",
-    "from": "21bacba0"
+    "text": "资源",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "帝国的库存。设为0后，帝国将没有该资源。",
@@ -1349,6 +1367,24 @@
     "text": "遗珍",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "遗珍：{empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "{n}件遗珍"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "效果",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "没有Galaxy Forge能读取的持续效果",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "移至其他帝国",
     "from": "9b7823fa"
@@ -1384,6 +1420,24 @@
   "entity.relic_picker.from": {
     "text": "由{empire}持有",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "{n}个帝国持有"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "添加新的",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "移至此处",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "移至此处，来自",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "此帝国已有该遗珍",

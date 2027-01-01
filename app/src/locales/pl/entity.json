@@ -809,9 +809,30 @@
     "text": "Nie można odczytać, co to imperium wie o mapie: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Wszystkie ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "i jeszcze {n}",
+      "few": "i jeszcze {n}",
+      "many": "i jeszcze {n}",
+      "other": "i jeszcze {n}"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Brak",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Zgromadzone zasoby",
-    "from": "21bacba0"
+    "text": "Zasoby",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "To, co imperium ma w zapasie. Ustawienie 0 zostawia imperium bez tego zasobu.",
@@ -1364,6 +1385,27 @@
     "text": "Relikty",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "Relikty: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relikt",
+      "few": "{n} relikty",
+      "many": "{n} reliktów",
+      "other": "{n} reliktu"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Działanie",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Brak trwałego efektu, który Galaxy Forge potrafi odczytać",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "Przenieś do innego imperium",
     "from": "9b7823fa"
@@ -1399,6 +1441,27 @@
   "entity.relic_picker.from": {
     "text": "Posiadacz: {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Ma go {n} imperium",
+      "few": "Mają go {n} imperia",
+      "many": "Ma go {n} imperiów",
+      "other": "Ma go {n} imperium"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "Dodaj nowy",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "Przenieś tutaj",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "Przenieś tutaj z",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "To imperium już go ma",

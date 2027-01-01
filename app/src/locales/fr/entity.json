@@ -807,9 +807,29 @@
     "text": "Impossible de lire ce que cet empire connaît de la carte : {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Tout ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "et {n} autre",
+      "many": "et {n} d'autres",
+      "other": "et {n} autres"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Rien",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Ressources en réserve",
-    "from": "21bacba0"
+    "text": "Ressources",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Ce que l'empire a en réserve. Une valeur de 0 ne lui laisse rien.",
@@ -1359,6 +1379,26 @@
     "text": "Reliques",
     "from": "41c382b7"
   },
+  "entity.relics.window": {
+    "text": "Reliques : {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relique",
+      "many": "{n} de reliques",
+      "other": "{n} reliques"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Ce qu'elle fait",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Aucun effet permanent que Galaxy Forge puisse lire",
+    "from": "3632ee61"
+  },
   "entity.relics.move": {
     "text": "Déplacer vers un autre empire",
     "from": "9b7823fa"
@@ -1394,6 +1434,26 @@
   "entity.relic_picker.from": {
     "text": "Détenue par {empire}",
     "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Détenue par {n} empire",
+      "many": "Détenue par {n} d'empires",
+      "other": "Détenue par {n} empires"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "En ajouter une nouvelle",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "La déplacer ici",
+    "from": "48a30c58"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "La déplacer ici depuis",
+    "from": "f54570e6"
   },
   "entity.relic_picker.has_it": {
     "text": "Cet empire l'a déjà",

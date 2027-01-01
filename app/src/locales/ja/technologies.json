@@ -585,6 +585,10 @@
     "text": "なし",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points}ポイント。基本コストは{cost}です。",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "other": "{count}ポイント"
