@@ -131,6 +131,10 @@
     "text": "Добавлено: {precursor} ({empire}; {planet})",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "Добавлено: {relic} ({empire})",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "Добавлено: кольцо ({bodies})",
     "from": "67b29c38"
@@ -876,6 +880,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "Перемещено: {relic} ({from} → {to})",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Перемещено: мегасооружение {kind} ({system}; {from} → {to})",
     "from": "0f54d31f"
@@ -1064,6 +1072,10 @@
   "ops.removed_precursor_on": {
     "text": "Убрано: {precursor} ({empire}; {planet})",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "Убрано: {relic} ({empire})",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "Убрано: кольцо ({bodies})",

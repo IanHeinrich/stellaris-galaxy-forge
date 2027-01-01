@@ -131,6 +131,10 @@
     "text": "{empire}に{precursor}を追加 ({planet}上)",
     "from": "35347b76"
   },
+  "ops.added_relic": {
+    "text": "{empire}に{relic}を追加",
+    "from": "1dc46297"
+  },
   "ops.added_ring_to": {
     "text": "{bodies}に環を追加",
     "from": "67b29c38"
@@ -825,6 +829,10 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "{relic}を{from}から{to}へ移動",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "{system}の巨大構造物 {kind}を{from}から{to}へ移動",
     "from": "0f54d31f"
@@ -1010,6 +1018,10 @@
   "ops.removed_precursor_on": {
     "text": "{empire}から{precursor}を削除 ({planet}上)",
     "from": "6af162e8"
+  },
+  "ops.removed_relic": {
+    "text": "{empire}から{relic}を削除",
+    "from": "29c21da4"
   },
   "ops.removed_ring_from": {
     "text": "{bodies}から環を削除",
