@@ -22,7 +22,12 @@ import { WarView } from "./WarView";
 
 bindStores();
 
-const PLAIN: WarGoalRules = { total_war: false, no_peace: false, runs_at_end: false };
+const PLAIN: WarGoalRules = {
+  total_war: false,
+  no_peace: false,
+  runs_at_end: false,
+  can_end: true,
+};
 
 function side(over: Partial<WarSideView> = {}): WarSideView {
   return {
@@ -86,6 +91,16 @@ describe("a war's page", () => {
     const none = await page(war({ ...PLAIN, total_war: true, no_peace: true }, held));
     expect(none).toContain(t("diplomacy.war.no_peace"));
   });
+});
+
+it("a war can be ended and left by those its leaders called in, unless it is a kind not tried", async () => {
+  const html = await page(war(PLAIN));
+  expect(html).toContain(t("diplomacy.war.end.button"));
+  // Of the three in it, two lead a side.
+  expect(html.match(/class="row-remove/g)).toHaveLength(1);
+  const refused = await page(war({ ...PLAIN, no_peace: true, can_end: false }));
+  expect(refused).toContain(t("diplomacy.war.end.cannot"));
+  expect(refused).not.toContain("row-remove");
 });
 
 it("a federation's page lists its president and members", async () => {

@@ -21,3 +21,4 @@ pub(crate) mod stored_resources;
 pub(crate) mod surveys;
 pub(crate) mod technologies;
 pub(crate) mod visited;
+pub(crate) mod war;

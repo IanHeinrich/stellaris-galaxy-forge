@@ -285,6 +285,10 @@ impl OpKind {
             | Self::SetNebulaTurbulent
             | Self::AddSystemFromSpec => Relies::NOTHING,
             Self::RemoveTruce => Relies::on(&[Table::Truce]),
+            Self::DeleteWar => {
+                Relies::taking(&[Table::War]).and(Relies::on(&[Table::Truce, Table::War]))
+            }
+            Self::RemoveFromWar => Relies::on(&[Table::Truce, Table::War]),
             Self::SetOverlord => Relies::on(&[Table::Agreement]),
             Self::RemoveLane
             | Self::RemoveLanes

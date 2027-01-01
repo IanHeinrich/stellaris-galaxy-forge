@@ -2,9 +2,11 @@
 //! know, filled in before it is applied, and what a session is told of the install.
 
 use sgf_core::cst;
-use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source, get_government};
+use sgf_core::entity::{EntityAddr, EntityKind, get_diplomacy, get_entity_source, get_government};
 use sgf_core::message::Message;
-use sgf_core::ops::{ClassChange, Op, PlanetClassRule, PreFtlRemains, SystemRadii, TombWorld};
+use sgf_core::ops::{
+    ClassChange, Op, PlanetClassRule, PreFtlRemains, SystemRadii, TombWorld, WarFlags,
+};
 use sgf_core::session::Session;
 use sgf_core::views::{ErrorKind, SgfError};
 
@@ -130,6 +132,7 @@ impl GameData {
                 .planet_class_rule(&to.class)
                 .is_some_and(|to| matches!(to.change, ClassChange::Structure(_))),
             Op::SetPreFtlAge { start, .. } => start.is_empty(),
+            Op::DeleteWar { flags, .. } => flags.is_empty(),
             Op::DeletePreFtl {
                 leave: PreFtlRemains::TombWorld(world),
                 ..
@@ -207,6 +210,11 @@ impl GameData {
                 country,
                 leave: PreFtlRemains::TombWorld(world),
             } if world == TombWorld::default() => self.delete_pre_ftl(session, country, true).op,
+            Op::DeleteWar { war, truce, flags } if flags.is_empty() => Op::DeleteWar {
+                flags: self.war_flags(session, war),
+                war,
+                truce,
+            },
             Op::SetStoredResource {
                 country,
                 resource,
@@ -299,6 +307,15 @@ impl GameData {
         }
     }
 
+    /// The galaxy's flags that change as war `war` ends.
+    fn war_flags(&self, session: &Session, war: u32) -> WarFlags {
+        let wars = get_diplomacy(session.doc()).wars;
+        (wars.into_iter().find(|each| each.id == war))
+            .and_then(|war| self.empires.war_goals.get(&war.attackers.goal?))
+            .map(|goal| goal.flags.clone())
+            .unwrap_or_default()
+    }
+
     /// The council seat of country `country` that goes with its civic `civic`.
     fn seat_held(&self, session: &Session, country: u32, civic: &str) -> Option<String> {
         let held = get_government(session.doc(), country).ok()??;
@@ -326,6 +343,7 @@ fn apart(earlier: &Op, op: &Op) -> bool {
         )
         | (Op::SetBodyClass { body: a, .. }, Op::SetBodyClass { body: b, .. })
         | (Op::SetPreFtlAge { country: a, .. }, Op::SetPreFtlAge { country: b, .. })
+        | (Op::DeleteWar { war: a, .. }, Op::DeleteWar { war: b, .. })
         | (Op::DeletePreFtl { country: a, .. }, Op::DeletePreFtl { country: b, .. })
         | (Op::SetLeaderLevel { leader: a, .. }, Op::SetLeaderLevel { leader: b, .. }) => a != b,
         _ => false,

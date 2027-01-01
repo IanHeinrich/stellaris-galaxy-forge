@@ -6,7 +6,7 @@ use sgf_core::entity::{
 };
 use sgf_core::ops::{
     CurrentResearch, NewParagon, Op, PreFtlAgeStart, PreFtlRemains, ResearchArea, TechnologyLevel,
-    TombWorld,
+    TombWorld, WarFlags,
 };
 use sgf_core::session::Session;
 use sgf_core::views::diplomacy::Relation;
@@ -152,6 +152,24 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
             Op::RemoveTruce {
                 country: truce.country,
                 other: truce.other,
+            }
+        }
+        Kind::DeleteWar => Op::DeleteWar {
+            war: pick(&get_diplomacy(session.doc()).wars, a)?.id,
+            truce: b % 2 == 0,
+            flags: WarFlags::default(),
+        },
+        Kind::RemoveFromWar => {
+            let wars = get_diplomacy(session.doc()).wars;
+            let war = pick(&wars, a)?;
+            let members: Vec<u32> = (war.attackers.members.iter())
+                .chain(&war.defenders.members)
+                .map(|member| member.country)
+                .collect();
+            Op::RemoveFromWar {
+                war: war.id,
+                country: *pick(&members, b / 2)?,
+                truce: b % 2 == 0,
             }
         }
         Kind::SetOverlord => Op::SetOverlord {

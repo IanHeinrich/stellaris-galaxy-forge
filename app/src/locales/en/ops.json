@@ -143,6 +143,10 @@
     "one": "empire {ids}",
     "other": "empires {ids}"
   },
+  "ops.ended_war": "Ended the war of {attacker} and {defender}",
+  "ops.ended_war_with_truce": "Ended the war of {attacker} and {defender}, with a truce",
+  "ops.left_war": "Took {country} out of the war of {attacker} and {defender}",
+  "ops.left_war_with_truce": "Took {country} out of the war of {attacker} and {defender}, with a truce",
   "ops.ended_truce": "Ended the truce of {country} and {other}",
   "ops.erased": "Erased {systems}",
   "ops.fe_zone_links_nearest": "Left the mod to link the fallen empire zone at {system} to its nearest systems",

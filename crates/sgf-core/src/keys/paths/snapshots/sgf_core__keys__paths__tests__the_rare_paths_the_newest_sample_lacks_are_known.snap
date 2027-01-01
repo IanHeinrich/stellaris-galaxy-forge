@@ -6,6 +6,9 @@ expression: "format!(\"{}\\n{}\", newest.name, lacking.join(\"\\n\"))"
 country/#/flag/use_map_color
 country/#/name/literal
 country/#/relations_manager/relation/non_aggression_pledge
+country/#/relations_manager/wars
+country/#/relations_manager/relation/wars
+country/#/war_allies
 country/#/tech_status/society_queue/[]/special_project
 deposit/#/killed
 galactic_object/#/arm

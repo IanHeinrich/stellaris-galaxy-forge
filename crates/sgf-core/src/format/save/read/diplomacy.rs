@@ -35,7 +35,7 @@ const AWAKENED_FALLEN_EMPIRE: &str = "awakened_fallen_empire";
 /// The `active_status` of an agreement in force.
 pub(crate) const ACTIVE: &str = "active";
 /// The `call_type` of the country that leads its side of a war.
-const PRIMARY: &str = "primary";
+pub(crate) const PRIMARY: &str = "primary";
 
 /// The diplomacy of `doc`, one row parsed at a time; what can't be read is counted.
 pub(crate) fn of_save(doc: &Document) -> Diplomacy {

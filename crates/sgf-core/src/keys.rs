@@ -524,6 +524,8 @@ save_keys! {
     VISITED_OBJECTS = "visited_objects",
     VISUAL_HEIGHT = "visual_height",
     VOIDWORMS_SCALING = "voidworms_scaling",
+    WARS = "wars",
+    WAR_ALLIES = "war_allies",
     WAYSTATIONS = "waystations",
     WAYSTATION_NETWORKS = "waystation_networks",
     WEAPON = "weapon",

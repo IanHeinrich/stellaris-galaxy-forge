@@ -68,7 +68,10 @@
   "diplomacy.relations.named": "{name}: {band}, {value}",
   "diplomacy.opinion.title": "Opinions of each other",
   "diplomacy.opinion.note": "The save lists only some of the reasons.",
-  "diplomacy.opinion.more": { "one": "{n} more reason", "other": "{n} more reasons" },
+  "diplomacy.opinion.more": {
+    "one": "{n} more reason",
+    "other": "{n} more reasons"
+  },
   "diplomacy.opinion.fewer": "Show fewer",
   "diplomacy.opinion.trust": "Trust",
   "diplomacy.truce.title": "Truce",
@@ -99,7 +102,10 @@
   "diplomacy.pages.federations": "Federations",
   "diplomacy.pages.fallen": "Fallen empires",
   "diplomacy.pages.unreadable": "Couldn't read the save's diplomacy: {error}",
-  "diplomacy.pages.members": { "one": "{n} member", "other": "{n} members" },
+  "diplomacy.pages.members": {
+    "one": "{n} member",
+    "other": "{n} members"
+  },
   "diplomacy.pages.leader": "Leader",
   "diplomacy.pages.president": "President",
   "diplomacy.pages.awake": "Awake",
@@ -123,6 +129,18 @@
     "other": "The defenders still hold {n} colonies:"
   },
   "diplomacy.war.all_occupied": "Every colony of the defenders is occupied.",
+  "diplomacy.war.end.button": "End war",
+  "diplomacy.war.end.title": "End {name}?",
+  "diplomacy.war.end.text": "Both sides stop fighting, as in a white peace. Occupied colonies go back to their owners within days of play. Nobody gains the systems they claimed, and the attackers don't get their war goal.",
+  "diplomacy.war.end.without_truce": "End without a truce",
+  "diplomacy.war.end.with_truce": "End with a truce",
+  "diplomacy.war.end.cannot": "The app has not tested ending this kind of war.",
+  "diplomacy.war.end.no_peace_warning": "The game allows no peace in this war. Ending it skips whatever the game does when one side is gone.",
+  "diplomacy.war.leave.button": "Take {name} out of this war",
+  "diplomacy.war.leave.title": "Take {name} out of this war?",
+  "diplomacy.war.leave.text": "The war goes on without them. Colonies they occupy go back to their owners, and so do theirs.",
+  "diplomacy.war.leave.without_truce": "Leave without a truce",
+  "diplomacy.war.leave.with_truce": "Leave with a truce",
   "diplomacy.federation.reading": "Reading the federation…",
   "diplomacy.federation.unreadable": "Couldn't read this federation: {error}",
   "diplomacy.federation.since": "Founded",
@@ -130,5 +148,6 @@
   "diplomacy.federation.experience": "Experience",
   "diplomacy.federation.cohesion": "Cohesion",
   "diplomacy.federation.members": "Members",
-  "diplomacy.federation.associates": "Associate members"
+  "diplomacy.federation.associates": "Associate members",
+  "diplomacy.war.end.runs_at_end": "The game does extra work when this kind of war ends, and this edit skips most of it. Some of its events may not happen."
 }

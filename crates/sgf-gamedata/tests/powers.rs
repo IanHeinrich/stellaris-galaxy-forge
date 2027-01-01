@@ -68,6 +68,16 @@ fn the_install_names_a_war_goal_and_says_what_peace_it_allows() {
             .expect("it is vanilla's")
             .total_war
     );
+    // No other goal that both sides have changes a flag of the galaxy.
+    let sharing = goals.iter().filter(|goal| !goal.flags.is_empty());
+    assert_eq!(sharing.count(), 1);
+    let heaven = goals.get("wg_war_in_heaven").expect("it");
+    assert_eq!(heaven.flags.cleared, ["war_in_heaven_ongoing"]);
+    assert_eq!(heaven.flags.set, ["war_in_heaven_ended"]);
+    assert!(goals.get("wg_declared_crisis").expect("it").can_end);
+    for key in ["wg_end_threat_synth_queen", "wg_psionic_war"] {
+        assert!(!goals.get(key).expect(key).can_end, "{key}");
+    }
     for key in [
         "wg_declared_crisis",
         "wg_end_threat_synth_queen",

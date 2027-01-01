@@ -100,6 +100,16 @@ impl Example {
         }
     }
 
+    /// A save example on [`empires::save_with_war`].
+    fn warring(op: Op) -> Self {
+        Self {
+            save: Some(op),
+            scenario: None,
+            open_save: empires::save_with_war,
+            first: None,
+        }
+    }
+
     /// A save example that needs [`empires::add_trophy`] applied in the session.
     fn added_relic(op: Op) -> Self {
         Self {

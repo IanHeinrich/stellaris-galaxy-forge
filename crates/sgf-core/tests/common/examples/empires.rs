@@ -1,6 +1,7 @@
 //! The examples of the ops on empires.
 use sgf_core::ops::{
     CurrentResearch, EmpireFlag, MapColorPair, Op, PreFtlRemains, ResearchArea, TechnologyLevel,
+    WarFlags,
 };
 use sgf_core::session::Session;
 
@@ -104,6 +105,16 @@ pub(super) fn examples() -> Vec<Example> {
             country: 51,
             other: 52,
         }),
+        Example::warring(Op::DeleteWar {
+            war: 3,
+            truce: true,
+            flags: WarFlags::default(),
+        }),
+        Example::warring(Op::RemoveFromWar {
+            war: 3,
+            country: 51,
+            truce: true,
+        }),
         Example::bound(Op::SetOverlord {
             subject: 51,
             overlord: Some(52),
@@ -178,6 +189,74 @@ pub fn save_with_subject() -> Session {
         gamestate.replace_range(
             agreements,
             &format!("agreements=\n{{\n\tagreements=\n\t{{\n{row}\t}}\n}}"),
+        );
+    })
+}
+
+/// The 4.4 sample, which has no war, with 16777223 and its ally 51 at war with 52. The lines are as
+/// 4.6.2 writes them.
+pub fn save_with_war() -> Session {
+    crate::common::open_edited_sample(crate::common::SAMPLE, |gamestate, _| {
+        let list = |tabs: &str, key: &str, ids: &str| {
+            format!("{tabs}{key}=\n{tabs}{{\n{tabs}\t{ids} \n{tabs}}}\n")
+        };
+        for (country, other) in [(16_777_223, 52), (52, 16_777_223), (51, 52), (52, 51)] {
+            let met = format!(
+                "\t\t\t\towner={country}\n\t\t\t\tcountry={other}\n\t\t\t\tcontact=yes\n\t\t\t\talliance=yes\n"
+            );
+            let wars = list("\t\t\t\t", "wars", "3");
+            let at_war = format!("{met}\t\t\t\thostile=yes\n{wars}");
+            rewrite(gamestate, "country", country, &met, &at_war);
+        }
+        for (country, allies) in [(16_777_223, "51"), (51, "16777223"), (52, "")] {
+            let manager = "\t\trelations_manager=\n\t\t{\n";
+            let wars = list("\t\t\t", "wars", "3");
+            rewrite(
+                gamestate,
+                "country",
+                country,
+                manager,
+                &format!("{manager}{wars}"),
+            );
+            if allies.is_empty() {
+                continue;
+            }
+            let leaders = "\t\towned_leaders=";
+            let allies = list("\t\t", "war_allies", allies);
+            rewrite(
+                gamestate,
+                "country",
+                country,
+                leaders,
+                &format!("{allies}{leaders}"),
+            );
+        }
+        let side = |members: &[(&str, u32, u32)]| -> String {
+            (members.iter())
+                .map(|(call, country, caller)| {
+                    format!(
+                        "\t\t\t\n\t\t\t{{\n\t\t\t\tcall_type={call}\n\t\t\t\tcountry={country}\n\
+                         \t\t\t\tcaller={caller}\n\t\t\t\tfleets_gone_mia=0\n\t\t\t}}\n \n"
+                    )
+                })
+                .collect()
+        };
+        let attackers = side(&[
+            ("primary", 16_777_223, 4_294_967_295),
+            ("alliance", 51, 16_777_223),
+        ]);
+        let defenders = side(&[("primary", 52, 4_294_967_295)]);
+        let wars = section(gamestate, "war");
+        gamestate.replace_range(
+            wars,
+            &format!(
+                "war=\n{{\n\t3=\n\t{{\n\t\tname=\n\t\t{{\n\t\t\tkey=\"Border War\"\n\t\t}}\n\
+                 \t\tstart_date=\t\t\"2204.02.03\"\n\
+                 \t\tattackers=\n\t\t{{\n{attackers}\t\t}}\n\
+                 \t\tdefenders=\n\t\t{{\n{defenders}\t\t}}\n\
+                 \t\tattacker_war_goal=\n\t\t{{\n\t\t\ttype=\"wg_conquest\"\n\t\t}}\n\
+                 \t\tattacker_war_exhaustion=0.1\n\t\tdefender_war_exhaustion=0.2\n\t}}\n}}"
+            ),
         );
     })
 }

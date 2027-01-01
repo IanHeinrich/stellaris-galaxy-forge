@@ -60,7 +60,7 @@ use crate::format::save::write::bodies::{
 };
 use crate::format::save::write::empires::{
     delete_pre_ftl, diplomacy, empire_flag, empire_name, government, map_colors, pre_ftl_age,
-    precursor, relics, stored_resources, surveys, technologies, visited,
+    precursor, relics, stored_resources, surveys, technologies, visited, war,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -501,6 +501,12 @@ impl Format for Save {
             Op::RemoveTruce { country, other } => {
                 diplomacy::plan_remove_truce(plan, s, *country, *other)
             }
+            Op::DeleteWar { war, truce, flags } => war::plan_delete(plan, s, *war, *truce, flags),
+            Op::RemoveFromWar {
+                war,
+                country,
+                truce,
+            } => war::plan_remove_from(plan, s, *war, *country, *truce),
             Op::SetOverlord { subject, overlord } => {
                 diplomacy::plan_set_overlord(plan, s, *subject, *overlord)
             }

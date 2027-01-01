@@ -353,6 +353,17 @@ how many of their colonies are occupied. "What peace is waiting for" lists the
 colonies the defenders still hold. It also says so when the war is a total war,
 or one in which the game allows no peace.
 
+To end a war, click End war on its page. The app asks whether the two sides get a
+truce. Without one, they can declare war again at once. Both sides stop fighting,
+as in a white peace: nobody gains the systems they claimed. Occupied colonies go
+back to their owners within days of play.
+
+To take one empire out of a war that goes on, click the ✕ beside it. The leader
+of a side can't leave. If the empire shares a federation or an overlord with
+someone still in the war, the game may bring it back in.
+
+The app can't end a war against the Synthetic Queen or a psionic war yet.
+
 A federation's page shows its type, level, experience and cohesion, and its
 members with the president first.
 

@@ -148,6 +148,7 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             to: from,
         }]),
         Op::RemoveTruce { .. } => Undo("no edit makes a truce"),
+        Op::DeleteWar { .. } | Op::RemoveFromWar { .. } => Undo("no edit starts or joins a war"),
         Op::SetOverlord { subject, .. } => Exactly(vec![Op::SetOverlord {
             subject,
             overlord: Some(16_777_223),

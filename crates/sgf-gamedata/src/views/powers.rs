@@ -115,6 +115,8 @@ pub struct WarGoalRules {
     pub no_peace: bool,
     /// Whether the game has more to do when the war ends than to stop the fighting.
     pub runs_at_end: bool,
+    /// Whether the app can end the war, or take an empire out of it.
+    pub can_end: bool,
 }
 
 /// A federation.
@@ -247,6 +249,7 @@ fn goal(key: &str, gd: Option<&GameData>) -> WarGoalView {
             total_war: goal.total_war,
             no_peace: goal.without_peace(),
             runs_at_end: goal.runs_at_end,
+            can_end: goal.can_end,
         }),
     }
 }

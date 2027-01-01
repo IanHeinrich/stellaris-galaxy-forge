@@ -920,6 +920,26 @@ pub enum Op {
         country: u32,
         other: u32,
     },
+    /// A war ended for everyone in it, as a white peace: its war goals are not carried out, and the
+    /// game gives back the colonies it left occupied. With `truce`, each of one side has a truce
+    /// from today with each of the other. Of what the war goal's own script does at the end only
+    /// `flags` are written: those of `cleared` the galaxy has go, and if it had one, those of `set`
+    /// are added. Save documents only.
+    DeleteWar {
+        war: u32,
+        truce: bool,
+        #[serde(default, skip_serializing_if = "WarFlags::is_empty")]
+        #[ts(optional, as = "Option<WarFlags>")]
+        flags: WarFlags,
+    },
+    /// An empire taken out of a war that goes on for the rest, with a truce between it and each
+    /// enemy for `truce`. Refused are an empire that is not in the war and the leader of a side.
+    /// Save documents only.
+    RemoveFromWar {
+        war: u32,
+        country: u32,
+        truce: bool,
+    },
     /// A subject given to another overlord under the terms it has, or freed for `None`. Its
     /// federation and its wars stay as they are. Refused are a country that is no subject, its
     /// overlord of now, and an overlord that is a subject itself, has not met it or makes no pacts,

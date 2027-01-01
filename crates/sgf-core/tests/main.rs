@@ -202,6 +202,7 @@ mod ops_taken_back;
 mod ops_taken_back_bodies;
 mod ops_technologies;
 mod ops_visited;
+mod ops_war;
 mod ops_wormhole_pair;
 mod ops_wormhole_pair_renumber;
 mod orbit_rules;

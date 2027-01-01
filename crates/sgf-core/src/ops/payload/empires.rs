@@ -245,3 +245,19 @@ pub struct CurrentResearch {
     pub technology: String,
     pub progress: f64,
 }
+
+/// The flags of the galaxy that change as the war in [`Op::DeleteWar`] ends.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WarFlags {
+    /// Those that say the war is on.
+    pub cleared: Vec<String>,
+    /// Those that say it was.
+    pub set: Vec<String>,
+}
+
+impl WarFlags {
+    pub fn is_empty(&self) -> bool {
+        self.cleared.is_empty() && self.set.is_empty()
+    }
+}

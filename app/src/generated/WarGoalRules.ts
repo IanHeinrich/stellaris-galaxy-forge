@@ -12,4 +12,8 @@ no_peace: boolean,
 /**
  * Whether the game has more to do when the war ends than to stop the fighting.
  */
-runs_at_end: boolean, };
+runs_at_end: boolean, 
+/**
+ * Whether the app can end the war, or take an empire out of it.
+ */
+can_end: boolean, };

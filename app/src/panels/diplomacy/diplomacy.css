@@ -324,6 +324,17 @@
   gap: 6px;
 }
 
+.dip-row-acting {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dip-row-acting > .ins-prow {
+  flex: 1;
+  min-width: 0;
+}
+
 .dip-row-name {
   flex: 1;
   min-width: 0;
@@ -339,4 +350,11 @@
 
 .dip-peace p {
   margin: 4px 0;
+}
+
+.dip-war-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
 }

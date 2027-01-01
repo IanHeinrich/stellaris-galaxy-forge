@@ -9,6 +9,8 @@ import { ReadLine } from "../../../ReadLine";
 import { InspectorList } from "../../InspectorList";
 import { PageHead } from "../../PageHead";
 import { DrillRow, Group, Properties, PropertyRow } from "../../parts";
+import { RemoveButton } from "../RowParts";
+import { endWar, leaveWar } from "../../../../store/empires/warEdits";
 import "../../../diplomacy/diplomacy.css";
 
 function ColonyRow({ colony }: { colony: WarSideView["held"][number] }) {
@@ -17,6 +19,37 @@ function ColonyRow({ colony }: { colony: WarSideView["held"][number] }) {
       <span className="dip-row-name">{colony.name}</span>
       <span className="muted">{useCountryLabel(colony.owner)}</span>
     </DrillRow>
+  );
+}
+
+/** Ends the war, once asked. */
+function EndWarButton({ war }: { war: WarViewData }) {
+  const t = useT();
+  const rules = war.attackers.goal?.rules;
+  const refused = rules?.can_end === false;
+  const name = war.name === "" ? t("diplomacy.war.unnamed_page") : war.name;
+  return (
+    <div className="dip-war-actions">
+      <button type="button" disabled={refused} onClick={() => void endWar(war.id, name, rules)}>
+        {t("diplomacy.war.end.button")}
+      </button>
+      {refused && <span className="muted">{t("diplomacy.war.end.cannot")}</span>}
+    </div>
+  );
+}
+
+/** Takes `country` out of war `warId`, once asked. */
+function LeaveWarButton({ warId, country }: { warId: number; country: number }) {
+  const t = useT();
+  const name = useCountryLabel(country);
+  return (
+    <RemoveButton
+      remove={{
+        title: t("diplomacy.war.leave.button", { name }),
+        label: t("diplomacy.war.leave.button", { name }),
+        run: () => void leaveWar(warId, country, name),
+      }}
+    />
   );
 }
 
@@ -49,8 +82,25 @@ function Peace({ war: { attackers, defenders } }: { war: WarViewData }) {
 
 const percent = (exhaustion: number) => String(Math.round(exhaustion * 100));
 
-function Side({ id, title, side }: { id: string; title: string; side: WarSideView }) {
+function Side({
+  id,
+  title,
+  side,
+  warId,
+  canLeave,
+}: {
+  id: string;
+  title: string;
+  side: WarSideView;
+  warId: number;
+  /** Whether those the leader called in can be taken out of the war. */
+  canLeave: boolean;
+}) {
   const t = useT();
+  const leaveAction = (country: number) =>
+    !canLeave || country === side.leader ? undefined : (
+      <LeaveWarButton warId={warId} country={country} />
+    );
   return (
     <Group id={id} title={title} tail={String(side.members.length)}>
       <Properties>
@@ -69,6 +119,7 @@ function Side({ id, title, side }: { id: string; title: string; side: WarSideVie
         countries={side.members}
         head={side.leader}
         role={t("diplomacy.pages.leader")}
+        action={leaveAction}
       />
     </Group>
   );
@@ -104,8 +155,21 @@ export function WarView({ entry: { ref, label } }: { entry: Entry }) {
         <div className="edit-block-title">{t("diplomacy.war.peace_title")}</div>
         <Peace war={war} />
       </div>
-      <Side id="war.attackers" title={t("diplomacy.war.attackers")} side={war.attackers} />
-      <Side id="war.defenders" title={t("diplomacy.war.defenders")} side={war.defenders} />
+      <EndWarButton war={war} />
+      <Side
+        id="war.attackers"
+        title={t("diplomacy.war.attackers")}
+        side={war.attackers}
+        warId={war.id}
+        canLeave={war.attackers.goal?.rules?.can_end !== false}
+      />
+      <Side
+        id="war.defenders"
+        title={t("diplomacy.war.defenders")}
+        side={war.defenders}
+        warId={war.id}
+        canLeave={war.attackers.goal?.rules?.can_end !== false}
+      />
     </>
   );
 }

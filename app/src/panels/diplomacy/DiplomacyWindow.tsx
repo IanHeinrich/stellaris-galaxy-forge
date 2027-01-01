@@ -16,7 +16,7 @@ import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
 import { WindowFrame } from "../browseDialog/WindowFrame";
 import { columnsOf, groupedGridStep } from "../gridKeys";
 import { ReadLine } from "../ReadLine";
-import { EditFoot } from "../technologies/EditFoot";
+import { EditFoot } from "../browseDialog/EditFoot";
 import { BetweenTwo } from "./BetweenTwo";
 import { EmpireTile } from "./EmpireTile";
 import { TiesStrip } from "./TiesStrip";

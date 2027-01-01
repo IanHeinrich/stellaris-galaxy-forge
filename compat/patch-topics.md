@@ -65,9 +65,10 @@ them.
 
 ## Diplomacy
 
-Dangerous: changes to truces, subjects or the terms of their agreements, or
-new words or limits for how good relations are.
+Dangerous: changes to wars, how they end, truces, subjects or the terms of
+their agreements, or new words or limits for how good relations are.
 
+- Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
 - Ending a truce: `RemoveTruce`
 - Freeing a subject, or giving it to another overlord: `SetOverlord`
 

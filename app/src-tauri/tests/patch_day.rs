@@ -2,6 +2,7 @@
 //! update. With `SGF_PATCH_DAY_SAVE` naming a save and `SGF_PATCH_DAY_OUT` an empty folder, the
 //! edited saves and their list, `edits.json`, are written there.
 
+mod diplomacy;
 mod empires;
 mod kept;
 mod leaders;

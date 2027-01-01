@@ -19,7 +19,7 @@ use crate::session::Session;
 use crate::validate::links::Table;
 
 /// The relation block with `other` in the country `edit` holds.
-fn relation_with(edit: &Edit, other: u32) -> Result<Option<&Node>, OpError> {
+pub(super) fn relation_with(edit: &Edit, other: u32) -> Result<Option<&Node>, OpError> {
     let manager = edit.entity()?.find(keys::RELATIONS_MANAGER, &edit.buf);
     Ok(manager.and_then(|manager| {
         manager
