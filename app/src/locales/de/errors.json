@@ -2190,6 +2190,18 @@
     "text": "Das Alter von {leader} ist bereits {age}.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader} ist bereits unsterblich.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader} ist bereits sterblich.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader} hat bereits die gewählte Seltenheit.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "{leader} dient bereits {empire} und muss nicht verschoben werden.",
     "from": "90e99a82"

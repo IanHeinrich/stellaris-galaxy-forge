@@ -1059,6 +1059,30 @@
     "text": "Idade",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Imortal",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Imortal por causa da característica {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Líderes imortais nunca morrem de velhice.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Comum",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "não conta na capacidade de líderes",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Raridade",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Características",
     "from": "e0ab4adb"

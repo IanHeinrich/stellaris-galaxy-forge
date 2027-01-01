@@ -1059,6 +1059,30 @@
     "text": "Âge",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Immortel",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Immortalité due au trait {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Les personnalités immortelles ne meurent jamais de vieillesse.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Ordinaire",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "ne compte pas dans le nombre de personnalités",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Rareté",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Traits",
     "from": "e0ab4adb"

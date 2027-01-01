@@ -1049,6 +1049,30 @@
     "text": "年齢",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "不死",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "特性「{trait}」により不死です。",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "不死のリーダーは老齢で死ぬことがありません。",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "通常",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "リーダー上限数に含まれません",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "レア度",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "特性",
     "from": "e0ab4adb"

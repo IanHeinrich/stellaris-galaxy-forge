@@ -2203,6 +2203,18 @@
     "text": "L'âge est déjà {age} : {leader}.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "Cette personnalité est déjà immortelle : {leader}.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "Cette personnalité est déjà mortelle : {leader}.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "La rareté est déjà celle choisie : {leader}.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "Inutile de déplacer {leader} : cette personnalité est déjà au service de l'empire {empire}.",
     "from": "90e99a82"

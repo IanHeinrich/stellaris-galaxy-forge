@@ -2,6 +2,7 @@
 use sgf_core::ops::{
     CurrentResearch, EmpireFlag, MapColorPair, Op, PreFtlRemains, ResearchArea, TechnologyLevel,
 };
+use sgf_core::session::Session;
 
 use super::Example;
 use super::precursors::{add_vultaum, remove_vultaum};
@@ -88,6 +89,16 @@ pub(super) fn examples() -> Vec<Example> {
             technology: "tech_lasers_3".to_owned(),
             keep: true,
         }),
+        Example::save(add_trophy()),
+        Example::added_relic(Op::RemoveRelic {
+            country: 0,
+            relic: "r_dragon_trophy".to_owned(),
+        }),
+        Example::added_relic(Op::MoveRelic {
+            relic: "r_dragon_trophy".to_owned(),
+            from: 0,
+            to: 1,
+        }),
         Example::save(Op::SetEmpireEthics {
             country: 0,
             ethics: crate::common::names(&["ethic_fanatic_pacifist", "ethic_xenophile"]),
@@ -104,4 +115,18 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_6(add_vultaum()),
         Example::added_precursor(remove_vultaum()),
     ]
+}
+
+/// The player's first relic.
+pub(super) fn add_trophy() -> Op {
+    Op::AddRelic {
+        country: 0,
+        relic: "r_dragon_trophy".to_owned(),
+    }
+}
+
+pub(super) fn save_with_added_relic() -> Session {
+    let mut session = crate::common::open();
+    session.apply(add_trophy()).expect("add the trophy");
+    session
 }

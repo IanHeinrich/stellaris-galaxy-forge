@@ -9,7 +9,7 @@ use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::empires::precursor_intros::IntroError;
 use sgf_gamedata::generate::layouts::SaveFacts;
-use sgf_gamedata::views::{GovernmentView, ResearchView};
+use sgf_gamedata::views::{GovernmentView, RelicsView, ResearchView};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_session};
@@ -211,4 +211,22 @@ pub fn remove_precursor_op<R: Runtime>(
 
 fn refused(error: IntroError) -> SgfError {
     SgfError::new(ErrorKind::Op, error.message())
+}
+
+/// The relics of save country `id` and of the other empires, with what each relic does for it when
+/// game data is loaded. `None` for a country that researches nothing, such as a space creature;
+/// `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_relics<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<RelicsView>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(match gd {
+            Some(gd) => gd.relics_view(session, id)?,
+            None => RelicsView::without_game_data(session, id)?,
+        })
+    })
+    .await
 }

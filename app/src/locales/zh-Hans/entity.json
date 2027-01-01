@@ -1049,6 +1049,30 @@
     "text": "年龄",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "不朽",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "因特质{trait}而不朽。",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "不朽的领袖永远不会死于年老。",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "普通",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "不计入领袖上限",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "稀有度",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "特质",
     "from": "e0ab4adb"

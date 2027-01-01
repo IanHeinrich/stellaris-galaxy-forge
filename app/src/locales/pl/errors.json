@@ -2216,6 +2216,18 @@
     "text": "{leader} ma już taki wiek: {age}.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader} ma już nieśmiertelność.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader} nie ma nieśmiertelności.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader} ma już wybraną rzadkość.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "Nie trzeba przenosić: {leader} służy już temu imperium ({empire}).",
     "from": "90e99a82"

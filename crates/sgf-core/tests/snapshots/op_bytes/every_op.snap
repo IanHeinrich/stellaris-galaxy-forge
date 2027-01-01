@@ -114,6 +114,9 @@ SetTechnologies Save cc803739c10e1572
 SetCurrentResearch Save 139a5b776f1a1a69
 SetStoredResearch Save 03c4ba17bdca681e
 SetTechnologyOnOffer Save 6216fabb0f2814ed
+AddRelic Save 843448caa30c2349
+RemoveRelic Save d98530fbc62bbb0c
+MoveRelic Save f94eacd0092a714d
 SetEmpireEthics Save 5017e84777231ec0
 AddCivic Save 762c933725321df6
 RemoveCivic Save a56b962e6e5c7422

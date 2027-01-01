@@ -203,6 +203,10 @@ impl Op {
                 take(Country, *country);
                 bodies.iter().for_each(|&body| take(Planet, body));
             }
+            Self::MoveRelic { from, to, .. } => {
+                take(Country, *from);
+                take(Country, *to);
+            }
             Self::AddVisitedSystem { country, system } => {
                 take(Country, *country);
                 take(System, *system);
@@ -221,6 +225,8 @@ impl Op {
             | Self::SetCurrentResearch { country, .. }
             | Self::SetStoredResearch { country, .. }
             | Self::SetTechnologyOnOffer { country, .. }
+            | Self::AddRelic { country, .. }
+            | Self::RemoveRelic { country, .. }
             | Self::SetEmpireEthics { country, .. }
             | Self::AddCivic { country, .. }
             | Self::RemoveCivic { country, .. }
