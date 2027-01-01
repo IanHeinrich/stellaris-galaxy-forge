@@ -14,7 +14,8 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::condition::Condition;
-use crate::loc::modifiers::{Tooltip, TooltipLine, filled, formatted, modifier_amount};
+use crate::loc::good::coloured_amount;
+use crate::loc::modifiers::{Tooltip, TooltipLine, filled, formatted};
 use crate::registries::leader_traits::{LeaderTraitDef, TraitClasses};
 use crate::registries::trait_effects::{EffectScope, Scale, TraitEffects, TraitModifier};
 use crate::views::empire_kind::EmpireKind;
@@ -369,7 +370,8 @@ impl GameData {
 
     fn modifier_text_lines(&self, block: &TraitModifier, key: &str, value: f64) -> Tooltip {
         let Some(text) = &block.line_text else {
-            let line = self.loc.modifier_line(key, value);
+            let amount = coloured_amount(key, value);
+            let line = format!("{amount} {}", self.loc.modifier_name(key));
             let text = filled(&line, &|name, format| self.trait_number(name, format));
             let whole = !text.contains('$');
             let line = whole.then_some(TooltipLine { indent: 0, text });
@@ -380,7 +382,7 @@ impl GameData {
         };
         let fill = |name: &str, format: &str| match name {
             "NAME" => Some(self.loc.modifier_name(key)),
-            "VALUE" => Some(modifier_amount(key, value)),
+            "VALUE" => Some(coloured_amount(key, value)),
             _ => self.trait_number(name, format),
         };
         self.loc.tooltip(text, &fill)

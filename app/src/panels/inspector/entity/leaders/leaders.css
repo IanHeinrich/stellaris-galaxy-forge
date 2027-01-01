@@ -125,6 +125,12 @@
   display: inline;
 }
 
+/* What a veteran class is for, which the game's text has all in green. */
+.trait-class .trait-note,
+.trait-class .trait-note * {
+  color: var(--fg-muted);
+}
+
 /* Kept in one piece until it is wider than its line. */
 .trait-gained,
 .trait-lost {

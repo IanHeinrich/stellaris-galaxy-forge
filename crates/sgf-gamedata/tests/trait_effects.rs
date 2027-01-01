@@ -128,13 +128,13 @@ fn modifiers_are_grouped_by_what_they_apply_to() {
             can_retreat = no"
         ),
         [
-            "This Leader [commander scientist]: -25% Experience Gain; Leader Lifespan: §GImmortal§!",
-            "Governor Effects [commander scientist]: -5 Crime",
+            "This Leader [commander scientist]: §R-25%§! Experience Gain; Leader Lifespan: §GImmortal§!",
+            "Governor Effects [commander scientist]: §G-5§! Crime",
             "Fleet Effects [scientist]: §RFleet cannot use Emergency FTL.§!",
-            "Science Ship Effects [scientist]: +10% Fire Rate",
-            "Fleet Effects [commander]: +10% Fire Rate; §RFleet cannot use Emergency FTL.§!",
-            "Galactic Community Effects [commander scientist]: +5% Fire Rate",
-            "Council Effects [commander scientist]: +50% Fire Rate",
+            "Science Ship Effects [scientist]: §G+10%§! Fire Rate",
+            "Fleet Effects [commander]: §G+10%§! Fire Rate; §RFleet cannot use Emergency FTL.§!",
+            "Galactic Community Effects [commander scientist]: §G+5%§! Fire Rate",
+            "Council Effects [commander scientist]: §G+50%§! Fire Rate",
         ]
     );
 }
@@ -151,7 +151,7 @@ fn a_custom_text_replaces_the_modifiers_and_an_added_one_follows_them() {
             "{modifiers}\ncustom_tooltip_with_modifiers = added"
         )),
         [
-            "Governor Effects [official]: +1 Crime",
+            "Governor Effects [official]: §R+1§! Crime",
             "- [official]: And a £unity£ note"
         ]
     );
@@ -259,15 +259,15 @@ fn an_empire_of_one_kind_has_only_its_own_effects() {
     assert_eq!(
         own(EmpireKind::MachineIntelligence),
         [
-            "Governor Effects [official]: +1 Stability; +2 Crime",
-            "Governor Effects (Ruler) [official]: +3 Crime",
+            "Governor Effects [official]: §G+1§! Stability; §R+2§! Crime",
+            "Governor Effects (Ruler) [official]: §R+3§! Crime",
         ]
     );
     assert_eq!(
         own(EmpireKind::NomadicHiveMind),
         [
-            "Governor Effects [official]: +1 Stability; +2 Crime; +4 Crime; While at war:; +5 Crime",
-            "Governor Effects (Ruler) [official]: +3 Crime",
+            "Governor Effects [official]: §G+1§! Stability; §R+2§! Crime; §R+4§! Crime; While at war:; §R+5§! Crime",
+            "Governor Effects (Ruler) [official]: §R+3§! Crime",
         ]
     );
 }
@@ -288,8 +288,8 @@ fn a_ruler_keeps_their_own_version_within_one_kind_of_empire() {
     assert_eq!(
         within(&view, EmpireKind::HiveMind).0,
         [
-            "Governor Effects (not Ruler) [official]: +1 Crime",
-            "Governor Effects (Ruler) [official]: +2 Crime",
+            "Governor Effects (not Ruler) [official]: §R+1§! Crime",
+            "Governor Effects (Ruler) [official]: §R+2§! Crime",
         ]
     );
     let none: (Vec<String>, &[String]) = (Vec::new(), &[]);
@@ -388,8 +388,8 @@ fn a_condition_the_game_has_words_for_is_shown_with_them() {
             }"
         ),
         [
-            "This Leader [commander]: +10% Experience Gain; No effect on the council",
-            "Fleet Effects [commander]: While at war:; +10% Fire Rate",
+            "This Leader [commander]: §G+10%§! Experience Gain; No effect on the council",
+            "Fleet Effects [commander]: While at war:; §G+10%§! Fire Rate",
         ]
     );
 }
@@ -440,16 +440,16 @@ fn a_block_another_kind_of_empire_has_its_own_of_says_whom_it_leaves_out() {
             ("owner = { is_nomadic = no }", 1),
         ]),
         [
-            "Governor Effects (not Nomadic) [official]: +1 Crime",
-            "Governor Effects (Nomadic) [official]: +2 Crime",
+            "Governor Effects (not Nomadic) [official]: §R+1§! Crime",
+            "Governor Effects (Nomadic) [official]: §R+2§! Crime",
         ]
     );
     // One every empire has stays unlabelled beside one that adds to it.
     assert_eq!(
         blocks(&[("is_ruler = no", 1), ("owner = { is_gestalt = yes }", 2)]),
         [
-            "Governor Effects [official]: +1 Crime",
-            "Governor Effects (Gestalt) [official]: +2 Crime",
+            "Governor Effects [official]: §R+1§! Crime",
+            "Governor Effects (Gestalt) [official]: §R+2§! Crime",
         ]
     );
     // So does one no other kind has anything beside.
@@ -611,7 +611,7 @@ fn the_real_install_gives_each_kind_of_empire_its_own_cards() {
         assert_eq!(text.matches(growth).count(), 2, "{text}");
     }
     for (key, both) in [
-        ("leader_trait_taskmaster", ["+0.5 ", "+0.75 "]),
+        ("leader_trait_taskmaster", ["+0.5§! ", "+0.75§! "]),
         ("trait_ruler_fertility_preacher", ["Growth", "Assembly"]),
     ] {
         let text = card(key, EmpireKind::Regular).join("\n");
@@ -648,41 +648,41 @@ fn the_real_install_gives_these_cards() {
     assert_eq!(
         card("leader_trait_judicial_subjugation", "official"),
         [
-            "Planet Governor Effects [official]: -30 Crime; +5 Stability; -10% Happiness",
-            "Sector Governor Effects [official]: -15 Crime; +2 Stability; -5% Happiness",
+            "Planet Governor Effects [official]: §G-30§! Crime; §G+5§! Stability; §R-10%§! Happiness",
+            "Sector Governor Effects [official]: §G-15§! Crime; §G+2§! Stability; §R-5%§! Happiness",
         ]
     );
     assert_eq!(
         card("subclass_commander_governor", "commander"),
         [
-            "Planet Governor Effects [commander]: +1 Stability Produced per 100 Soldiers",
-            "Sector Governor Effects [commander]: +0.5 Stability Produced per 100 Soldiers",
+            "Planet Governor Effects [commander]: §G+1§! Stability Produced per 100 Soldiers",
+            "Sector Governor Effects [commander]: §G+0.5§! Stability Produced per 100 Soldiers",
             "- [commander]: §GVeteran Class focused on Governor Traits§!",
         ]
     );
     assert_eq!(
         card("leader_trait_arbiter", "commander"),
         [
-            "Planet Governor Effects (not IndividualMachine) [commander]: +25% Workers Pop Resource Output; +25% Job Efficiency for Slaves; -35% Pop Upkeep; -10% Happiness; -5% Pop Growth Speed",
-            "Planet Governor Effects (IndividualMachine) [commander]: +25% Workers Pop Resource Output; +25% Job Efficiency for Slaves; -35% Pop Upkeep; -10% Happiness; -5% Mechanical Pop Assembly Speed",
-            "Sector Governor Effects (not IndividualMachine) [commander]: +12.5% Workers Pop Resource Output; +12.5% Job Efficiency for Slaves; -17.5% Pop Upkeep; -5% Happiness; -2.5% Pop Growth Speed",
-            "Sector Governor Effects (IndividualMachine) [commander]: +12.5% Workers Pop Resource Output; +12.5% Job Efficiency for Slaves; -17.5% Pop Upkeep; -5% Happiness; -2.5% Mechanical Pop Assembly Speed",
+            "Planet Governor Effects (not IndividualMachine) [commander]: §G+25%§! Workers Pop Resource Output; §G+25%§! Job Efficiency for Slaves; §G-35%§! Pop Upkeep; §R-10%§! Happiness; §R-5%§! Pop Growth Speed",
+            "Planet Governor Effects (IndividualMachine) [commander]: §G+25%§! Workers Pop Resource Output; §G+25%§! Job Efficiency for Slaves; §G-35%§! Pop Upkeep; §R-10%§! Happiness; §R-5%§! Mechanical Pop Assembly Speed",
+            "Sector Governor Effects (not IndividualMachine) [commander]: §G+12.5%§! Workers Pop Resource Output; §G+12.5%§! Job Efficiency for Slaves; §G-17.5%§! Pop Upkeep; §R-5%§! Happiness; §R-2.5%§! Pop Growth Speed",
+            "Sector Governor Effects (IndividualMachine) [commander]: §G+12.5%§! Workers Pop Resource Output; §G+12.5%§! Job Efficiency for Slaves; §G-17.5%§! Pop Upkeep; §R-5%§! Happiness; §R-2.5%§! Mechanical Pop Assembly Speed",
         ]
     );
     assert_eq!(
         card("leader_trait_homesteader", "commander"),
         [
-            "Home Planet Effects (not Gestalt) [commander]: +200 Farmer Jobs",
-            "Home Planet Effects (Gestalt) [commander]: +200 Agri-Drone Jobs",
-            "Planet Governor Effects [commander]: +5% Food Produced from Farmers",
-            "Sector Governor Effects [commander]: +2.5% Food Produced from Farmers",
+            "Home Planet Effects (not Gestalt) [commander]: §G+200§! Farmer Jobs",
+            "Home Planet Effects (Gestalt) [commander]: §G+200§! Agri-Drone Jobs",
+            "Planet Governor Effects [commander]: §G+5%§! Food Produced from Farmers",
+            "Sector Governor Effects [commander]: §G+2.5%§! Food Produced from Farmers",
         ]
     );
     assert_eq!(
         card("leader_trait_honored_warmaster", "commander"),
         [
-            "Planet Governor Effects [commander]: +400 Soldier Jobs; +20% Job Efficiency for Soldier jobs",
-            "Sector Governor Effects [commander]: +200 Soldier Jobs; +10% Job Efficiency for Soldier jobs",
+            "Planet Governor Effects [commander]: §G+400§! Soldier Jobs; §G+20%§! Job Efficiency for Soldier jobs",
+            "Sector Governor Effects [commander]: §G+200§! Soldier Jobs; §G+10%§! Job Efficiency for Soldier jobs",
         ]
     );
 }
