@@ -217,7 +217,9 @@ fn a_triggered_modifier_says_who_it_is_for_or_is_left_out() {
     ] {
         assert_eq!(
             block(potential),
-            [format!("Governor Effects ({label:?}) [official]: §R+1§! Crime")],
+            [format!(
+                "Governor Effects ({label:?}) [official]: §R+1§! Crime"
+            )],
             "{potential}"
         );
     }
@@ -415,7 +417,7 @@ fn a_multiplied_modifier_is_shown_only_where_the_number_is_known() {
     assert_eq!(by("owner.trigger:num_wars"), [""; 0]);
     assert_eq!(
         by("owner.trigger:num_wars fix_key = per_level"),
-        ["Governor Effects [official]: Crime for each war: +2"]
+        ["Governor Effects [official]: Crime for each war: §R+2§!"]
     );
 }
 
@@ -643,7 +645,9 @@ fn the_real_install_gives_these_cards() {
     };
     assert_eq!(
         card("leader_trait_engineer", "commander"),
-        ["Military Fleet Effects [commander]: §G+0.5§! Hull Regen Rating; §G+1§! Armor Regen Rating",]
+        [
+            "Military Fleet Effects [commander]: §G+0.5§! Hull Regen Rating; §G+1§! Armor Regen Rating",
+        ]
     );
     assert_eq!(
         card("leader_trait_judicial_subjugation", "official"),
