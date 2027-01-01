@@ -9,6 +9,7 @@ import {
   leaderRole,
   matchingLeaders,
   onCouncil,
+  postingKind,
   type LeaderData,
 } from "../../lib/leaders/leaders";
 import { leaderName } from "../../lib/names";
@@ -35,13 +36,14 @@ const NO_LEADERS: readonly LeaderView[] = [];
 
 /**
  * A leader by portrait, with their level, their rarity as a line along the top, and the icon of
- * their council seat. Under their name is where they are posted, and their office where the game has
+ * their council seat. Under their name is where they are posted, with an icon for the kind, and their office where the game has
  * no icon for it.
  */
 function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
   const t = useT();
   const rank = leaderRank(leader, data);
   const seat = councilSeat(leader, data);
+  const kind = postingKind(leader);
   const role =
     seat === null
       ? leaderRole(leader, data)
@@ -69,7 +71,12 @@ function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
       {seat !== null && <Icon className="leader-seat" keys={[seat.icon]} title={seat.name} />}
       <span className="leader-words">
         <span>{leaderName(leader)}</span>
-        {role !== false && <span className="muted">{role}</span>}
+        {role !== false && (
+          <span className="leader-post muted">
+            {kind !== null && <Icon className="gi" keys={[kind.icon]} title={kind.name} />}
+            {role}
+          </span>
+        )}
       </span>
     </>
   );

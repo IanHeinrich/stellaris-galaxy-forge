@@ -107,6 +107,29 @@ const POSTINGS: ReadonlyMap<string, MessageKey> = new Map([
   ["tech", "entity.leader.posting.research"],
 ]);
 
+/** The game's icon for each kind of posting. */
+const POSTING_ICONS: ReadonlyMap<string, string> = new Map([
+  ["ship", "sprite:GFX_text_fleet_size"],
+  ["planet", "sprite:GFX_text_planet"],
+  ["army", "sprite:GFX_text_army_power"],
+  ["empire", "sprite:GFX_text_empire"],
+  ["federation", "sprite:GFX_text_federation"],
+  ["galactic_community", "sprite:GFX_text_diplo_weight"],
+  ["first_contact_system", "sprite:GFX_text_firstcontact"],
+  ["spy_network", "sprite:GFX_text_intel_encryption"],
+  ["sector", "sprite:GFX_text_sector"],
+  ["tech", "sprite:GFX_text_research"],
+  ["ideology", "sprite:GFX_text_faction_supporters"],
+]);
+
+/** What kind of posting a leader has, by the game's icon and in words; `null` for none or one without an icon. */
+export function postingKind({ posting }: LeaderView): { icon: string; name: string } | null {
+  const icon = posting === null ? undefined : POSTING_ICONS.get(posting.kind);
+  if (posting === null || icon === undefined) return null;
+  const words = POSTINGS.get(posting.kind);
+  return { icon, name: words === undefined ? readableKey(posting.kind) : t(words) };
+}
+
 function postingName({ kind, name }: LeaderPosting, ready: boolean): string {
   const named = ready && name !== null ? displayTemplate(name) : "";
   if (named !== "") return named;

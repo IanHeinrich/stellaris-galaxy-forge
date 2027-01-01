@@ -110,6 +110,7 @@ describe("the leaders window", () => {
     expect(shown(html)).toMatch(/Council 7 Haghonon.*Linntyla Other leaders 1 Ada/);
     expect(html).toMatch(/class="leader-seat" title="Minister of Defense"/);
     expect(html).toMatch(/class="leader-seat" title="Ruler"/);
+    expect(html.match(/class="gi" title="[^"]*"/g)).toEqual(['class="gi" title="Army"']);
     drawnButton("Envoy 1").onClick();
     expect(draw()).not.toContain("Council ");
   });
