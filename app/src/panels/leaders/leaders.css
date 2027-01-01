@@ -21,6 +21,7 @@
 }
 
 .leader-art {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -57,24 +58,31 @@
   display: flex;
 }
 
-/* A shadow sets it off from a light portrait. */
-.leader-seat img {
+.leader-post {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  display: flex;
+}
+
+/* A shadow sets an icon off from a light portrait. */
+.leader-seat img,
+.leader-art .leader-post img {
   width: 30px;
   height: 30px;
+  object-fit: contain;
   filter: drop-shadow(0 0 2px var(--bg));
+}
+
+.leader-art .leader-post img {
+  width: 22px;
+  height: 22px;
 }
 
 .leader-words {
   display: flex;
   flex-direction: column;
   padding: 4px 6px 6px;
-}
-
-/* A long name runs on under the icon, so a word of it keeps the whole width. */
-.leader-post .gi {
-  display: inline-block;
-  margin-right: 4px;
-  vertical-align: -3px;
 }
 
 .leader-classes {

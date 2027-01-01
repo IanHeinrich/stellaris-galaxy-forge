@@ -245,9 +245,9 @@ describe("a leader's page", () => {
     const html = pageOf(COUNCILLOR.id);
 
     const text = shown(html);
-    expect(text).toContain("Haghonon #2 Renowned Scientist Head of Research");
+    expect(text).toMatch(/Haghonon #2 Renowned Scientist Head of Research Ship/);
     expect(text).toMatch(
-      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship.* Hired 2200\.01\.01/,
+      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Hired 2200\.01\.01/,
     );
     expect(text).not.toContain("Empire Test Empire ›");
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
@@ -396,7 +396,8 @@ describe("a leader's page", () => {
     expect(nameField().value).toBe("Monnobaki");
     expect(numberField("Age").value).toBe(44);
     expect(() => numberField("Level")).toThrow();
-    expect(text).toContain("Class Envoy Level 1 Posting Galactic Community Empire Test Empire ›");
+    expect(text).toContain("Class Envoy Level 1 Empire Test Empire ›");
+    expect(text).toContain("Monnobaki #3 Envoy Galactic Community");
     expect(() => drawnButton("Dismiss")).toThrow();
     expect(text).not.toContain("Traits");
     expect(text).not.toContain("Add trait");
@@ -417,7 +418,7 @@ describe("a leader's page", () => {
       title: "Adding a trait needs the game data",
     });
     expect(text).not.toContain("Hired");
-    expect(shown(empirePage())).toContain("7 Haghonon Councilor research · Ship");
+    expect(shown(empirePage())).toContain("7 Haghonon Councilor research");
   });
 
   it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {

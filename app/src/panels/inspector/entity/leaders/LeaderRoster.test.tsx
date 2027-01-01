@@ -267,7 +267,7 @@ describe("the Add leader picker", () => {
     });
     usePageStore.getState().request("leaders", HOME.id);
     await settled();
-    expect(shown(draw())).toContain("1 Bea No posting");
+    expect(shown(draw())).toContain("1 Bea");
     expect(stack()).toEqual([HOME_PAGE]);
     expect(useLeaderPickerStore.getState().target).not.toBeNull();
   });

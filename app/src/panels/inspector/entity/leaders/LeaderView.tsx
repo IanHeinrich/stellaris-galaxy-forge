@@ -1,5 +1,5 @@
 import type { LeaderView as LeaderData } from "../../../../generated/LeaderView";
-import { isEnvoy, leaderClassName, leaderPosting } from "../../../../lib/leaders/leaders";
+import { isEnvoy, leaderClassName } from "../../../../lib/leaders/leaders";
 import { ready, valueOf, WAITING } from "../../../../lib/read";
 import { useCountryName } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
@@ -31,7 +31,6 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
         {isEnvoy(leader) && (
           <PropertyRow label={t("core.field.level")}>{String(leader.level)}</PropertyRow>
         )}
-        <PropertyRow label={t("entity.leader.posting")}>{leaderPosting(leader, data)}</PropertyRow>
         {!movable && (
           <LinkRow
             label={t("entity.country.empire")}

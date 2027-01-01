@@ -122,12 +122,9 @@ const POSTING_ICONS: ReadonlyMap<string, string> = new Map([
   ["ideology", "sprite:GFX_text_faction_supporters"],
 ]);
 
-/** What kind of posting a leader has, by the game's icon and in words; `null` for none or one without an icon. */
-export function postingKind({ posting }: LeaderView): { icon: string; name: string } | null {
-  const icon = posting === null ? undefined : POSTING_ICONS.get(posting.kind);
-  if (posting === null || icon === undefined) return null;
-  const words = POSTINGS.get(posting.kind);
-  return { icon, name: words === undefined ? readableKey(posting.kind) : t(words) };
+/** The game's icon for the kind of posting a leader has; `null` for none, or without game data. */
+export function postingIcon({ posting }: LeaderView, { ready }: LeaderData): string | null {
+  return posting === null || !ready ? null : (POSTING_ICONS.get(posting.kind) ?? null);
 }
 
 function postingName({ kind, name }: LeaderPosting, ready: boolean): string {

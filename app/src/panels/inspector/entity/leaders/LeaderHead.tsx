@@ -1,5 +1,11 @@
 import type { LeaderView as LeaderData } from "../../../../generated/LeaderView";
-import { leaderBackdrop, leaderOffice, leaderRank } from "../../../../lib/leaders/leaders";
+import {
+  leaderBackdrop,
+  leaderOffice,
+  leaderPosting,
+  leaderRank,
+  postingIcon,
+} from "../../../../lib/leaders/leaders";
 import { useT } from "../../../../store/app/languageStore";
 import { Icon } from "../../../parts";
 import { PageHead } from "../../PageHead";
@@ -10,7 +16,7 @@ function GameIcon({ icon }: { icon: string | null | undefined }) {
   return icon == null ? null : <Icon className="gi" keys={[icon]} />;
 }
 
-/** The leader's card: their portrait, class and office over their class's background. */
+/** The leader's card: their portrait, class, office and posting over their class's background. */
 export function LeaderHead({ leader, name }: { leader: LeaderData; name: string }) {
   const t = useT();
   const data = useLeaderData();
@@ -38,6 +44,12 @@ export function LeaderHead({ leader, name }: { leader: LeaderData; name: string 
               <span>
                 <GameIcon icon={seat?.icon} />
                 {office}
+              </span>
+            )}
+            {leader.posting !== null && (
+              <span title={t("entity.leader.posting")}>
+                <GameIcon icon={postingIcon(leader, data)} />
+                {leaderPosting(leader, data)}
               </span>
             )}
           </>
