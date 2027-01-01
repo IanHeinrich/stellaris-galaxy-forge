@@ -871,6 +871,14 @@
     "text": "Personnalités",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "Conseil",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Autres personnalités",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "Impossible de lire les personnalités de cet empire : {error}",
     "from": "89061afb"

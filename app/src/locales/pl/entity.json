@@ -874,6 +874,14 @@
     "text": "Przywódcy",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "Rada",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Pozostali przywódcy",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "Nie można odczytać przywódców tego imperium: {error}",
     "from": "89061afb"

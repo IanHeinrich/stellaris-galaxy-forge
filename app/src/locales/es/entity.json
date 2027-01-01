@@ -871,6 +871,14 @@
     "text": "Líderes",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "Consejo",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Otros líderes",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "No se pudieron leer los líderes de este imperio: {error}",
     "from": "89061afb"

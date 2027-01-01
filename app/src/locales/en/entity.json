@@ -223,6 +223,8 @@
   "entity.stored.filter": "Filter by name or mod",
   "entity.stored.unreadable": "This empire's resources could not be read: {error}",
   "entity.leaders.heading": "Leaders",
+  "entity.leaders.council": "Council",
+  "entity.leaders.others": "Other leaders",
   "entity.leaders.unreadable": "This empire's leaders could not be read: {error}",
   "entity.leaders.none_match": "No leader matches",
   "entity.leaders.level_and_age": "Level {level} · age {age}",

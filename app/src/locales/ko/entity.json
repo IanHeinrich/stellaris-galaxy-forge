@@ -865,6 +865,14 @@
     "text": "지도자",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "평의회",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "그 밖의 지도자",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "이 제국의 지도자를 읽을 수 없습니다: {error}",
     "from": "89061afb"

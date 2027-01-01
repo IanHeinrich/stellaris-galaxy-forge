@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LeaderView } from "../../generated/LeaderView";
 import {
   classCounts,
+  councilSeat,
   isEnvoy,
+  leaderPosting,
   leaderRank,
   leaderRole,
   matchingLeaders,
+  onCouncil,
   type LeaderData,
 } from "../../lib/leaders/leaders";
 import { leaderName } from "../../lib/names";
@@ -23,16 +26,26 @@ import { LeaderArt } from "../inspector/entity/leaders/LeaderArt";
 import { LEADER_PICKER } from "../inspector/entity/leaders/LeaderPicker";
 import { useLeaderData } from "../inspector/entity/leaders/useLeaderData";
 import { EntityPicker } from "../inspector/entity/picker/EntityPicker";
+import { Icon } from "../parts";
 import { ReadLine } from "../ReadLine";
 import { LeaderDetail } from "./LeaderDetail";
 import "./leaders.css";
 
 const NO_LEADERS: readonly LeaderView[] = [];
 
-/** A leader by portrait, with their level, their rarity as a line along the top, and their role. */
+/**
+ * A leader by portrait, with their level, their rarity as a line along the top, and the icon of
+ * their council seat. Under their name is where they are posted, and their office where the game has
+ * no icon for it.
+ */
 function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
   const t = useT();
   const rank = leaderRank(leader, data);
+  const seat = councilSeat(leader, data);
+  const role =
+    seat === null
+      ? leaderRole(leader, data)
+      : leader.posting !== null && leaderPosting(leader, data);
   return (
     <>
       {rank !== null && (
@@ -53,9 +66,10 @@ function Tile({ leader, data }: { leader: LeaderView; data: LeaderData }) {
           {leader.level}
         </span>
       )}
+      {seat !== null && <Icon className="leader-seat" keys={[seat.icon]} title={seat.name} />}
       <span className="leader-words">
         <span>{leaderName(leader)}</span>
-        <span className="muted">{leaderRole(leader, data)}</span>
+        {role !== false && <span className="muted">{role}</span>}
       </span>
     </>
   );
@@ -138,10 +152,20 @@ function Shown({ country }: { country: number }) {
   const only = leaders.some((leader) => leader.class === asked) ? asked : null;
   const ofClass = only === null ? leaders : leaders.filter((leader) => leader.class === only);
   const matching = matchingLeaders(ofClass, query, data);
+  const council = matching.filter(onCouncil);
+  const others = matching.filter((leader) => !onCouncil(leader));
   const shown = [
-    ...matching.filter((leader) => !isEnvoy(leader)),
-    ...matching.filter((leader) => isEnvoy(leader)),
+    ...council,
+    ...others.filter((leader) => !isEnvoy(leader)),
+    ...others.filter((leader) => isEnvoy(leader)),
   ];
+  const keys = shown.map(({ id }) => String(id));
+  // A save from before councils has none to set apart.
+  const parts = [
+    { label: t("entity.leaders.council"), keys: keys.slice(0, council.length) },
+    { label: t("entity.leaders.others"), keys: keys.slice(council.length) },
+  ].filter((part) => part.keys.length > 0);
+  const split = leaders.some((leader) => leader.council_seat !== null);
   const byKey = new Map(shown.map((leader) => [String(leader.id), leader]));
   const chosen = (picked === null ? undefined : byKey.get(picked)) ?? shown[0];
 
@@ -162,7 +186,8 @@ function Shown({ country }: { country: number }) {
         )
       }
       label={t("entity.leaders.heading")}
-      keys={shown.map(({ id }) => String(id))}
+      keys={keys}
+      sections={split ? parts : undefined}
       tile={(key) => {
         const leader = byKey.get(key);
         return leader && <Tile leader={leader} data={data} />;

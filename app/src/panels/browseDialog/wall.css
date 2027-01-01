@@ -42,6 +42,19 @@
   text-transform: uppercase;
 }
 
+.wall-part + .wall-part {
+  margin-top: 14px;
+}
+
+.wall-part h3 {
+  margin: 0 0 6px;
+  color: var(--fg-muted);
+  font-size: var(--text-note);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .wall-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));

@@ -865,6 +865,14 @@
     "text": "领袖",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "内阁",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "其他领袖",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "无法读取此帝国的领袖：{error}",
     "from": "89061afb"

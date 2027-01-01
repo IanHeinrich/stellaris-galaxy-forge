@@ -865,6 +865,14 @@
     "text": "リーダー",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "評議会",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "その他のリーダー",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "この帝国のリーダーを読み取れませんでした：{error}",
     "from": "89061afb"

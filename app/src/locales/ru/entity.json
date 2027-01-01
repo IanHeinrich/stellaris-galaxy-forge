@@ -874,6 +874,14 @@
     "text": "Лидеры",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "Совет",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Другие лидеры",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "Не удалось прочитать лидеров этого государства: {error}",
     "from": "89061afb"

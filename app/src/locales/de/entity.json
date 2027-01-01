@@ -868,6 +868,14 @@
     "text": "Anführer",
     "from": "1fb13407"
   },
+  "entity.leaders.council": {
+    "text": "Rat",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Andere Anführer",
+    "from": "c1d81d6e"
+  },
   "entity.leaders.unreadable": {
     "text": "Die Anführer dieses Reichs konnten nicht gelesen werden: {error}",
     "from": "89061afb"
