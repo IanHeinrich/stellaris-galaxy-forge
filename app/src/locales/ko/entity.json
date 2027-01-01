@@ -803,9 +803,27 @@
     "text": "이 제국이 지도에서 아는 내용을 읽을 수 없습니다: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "전체 {count}",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "외 {n}종"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "비축 자원",
-    "from": "21bacba0"
+    "text": "자원",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "제국이 비축한 자원입니다. 0으로 설정하면 제국에 남는 것이 없습니다.",
@@ -1349,17 +1367,27 @@
     "text": "유물",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "유물 없음",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "유물: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "유물 {n}개"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "효과",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Galaxy Forge가 읽을 수 있는 지속 효과 없음",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "다른 제국으로 이동",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "{name}: 다른 제국으로 이동",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "이동할 제국",
@@ -1369,29 +1397,21 @@
     "text": "제국 선택",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "이 유물 제거",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "효과 일부는 게임에서 이 유물을 주는 이벤트에 달려 있으므로 일부는 작동하지 않을 수 있습니다.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "해당 이벤트가 없으면 일부가 작동하지 않을 수 있음",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "이 제국의 유물을 읽을 수 없습니다: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "유물 추가: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "유물 추가",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "유물 추가: {name}",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "유물 검색",
@@ -1401,33 +1421,27 @@
     "text": "이름 또는 제국 검색",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "다른 제국에서",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "새 유물",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "보유: {empire}",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "여기로 이동",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "제국 {n}곳이 보유"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "{name}: 여기로 이동",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "새로 추가",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "{name} 추가됨",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "이동: {empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "{name}: 여기로 이동함",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "{empire}(으)로 가져올 제국",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "이 제국에 이미 있음",

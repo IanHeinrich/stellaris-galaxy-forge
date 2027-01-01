@@ -103,6 +103,14 @@
     "text": "科技树",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "隐藏筛选",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "显示筛选",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "{area}科技",
     "from": "149fb523"
@@ -479,6 +487,10 @@
     "text": "它有一个Forge无法从存档中读取的条件。",
     "from": "38fd9417"
   },
+  "technologies.detail.close": {
+    "text": "关闭详情",
+    "from": "edc82d69"
+  },
   "technologies.detail.status": {
     "text": "状态",
     "from": "920e413c"
@@ -744,6 +756,10 @@
   "technologies.now.nothing": {
     "text": "无",
     "from": "67e1bca0"
+  },
+  "technologies.now.of_base": {
+    "text": "{points}点。基础花费为{cost}。",
+    "from": "7adb6ca8"
   },
   "technologies.now.points": {
     "text": {

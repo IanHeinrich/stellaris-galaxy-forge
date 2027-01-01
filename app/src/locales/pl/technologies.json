@@ -103,6 +103,14 @@
     "text": "Drzewo",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "Ukryj filtry",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Pokaż filtry",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "Technologie ({area})",
     "from": "149fb523"
@@ -479,6 +487,10 @@
     "text": "Ma warunek, którego Galaxy Forge nie potrafi odczytać z zapisu.",
     "from": "38fd9417"
   },
+  "technologies.detail.close": {
+    "text": "Zamknij szczegóły",
+    "from": "edc82d69"
+  },
   "technologies.detail.status": {
     "text": "Stan",
     "from": "920e413c"
@@ -753,6 +765,10 @@
   "technologies.now.nothing": {
     "text": "Nic",
     "from": "67e1bca0"
+  },
+  "technologies.now.of_base": {
+    "text": "Punkty: {points}. Koszt podstawowy: {cost}.",
+    "from": "7adb6ca8"
   },
   "technologies.now.points": {
     "text": {

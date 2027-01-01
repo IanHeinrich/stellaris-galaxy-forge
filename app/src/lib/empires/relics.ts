@@ -1,7 +1,6 @@
 import type { RelicsView } from "../../generated/RelicsView";
 import type { RelicView } from "../../generated/RelicView";
-import { byLabel, searchText, type PickerSection, type PickRow } from "../details/picker";
-import { t } from "../i18n";
+import { byLabel, searchText } from "../details/picker";
 import { keyWords } from "../text";
 
 type Definitions = ReadonlyMap<string, RelicView>;
@@ -11,60 +10,84 @@ export function relicLabel(key: string): string {
   return keyWords(key.replace(/^r_/, ""));
 }
 
+/** One line of what a relic does, with its amount apart from what it changes where it starts or ends with one. */
+export interface RelicEffect {
+  name: string;
+  amount: string | null;
+}
+
 /** What having `relic` does for the empire of `view`, a line each. */
-export function relicEffects(view: RelicsView, relic: string): string[] {
-  return view.effects.find((each) => each.relic === relic)?.lines ?? [];
+export function relicEffects(view: RelicsView, relic: string): RelicEffect[] {
+  const lines = view.effects.find((each) => each.relic === relic)?.lines ?? [];
+  return lines.map((line) => {
+    const first = /^([+\-−]\d\S*) (.+)$/.exec(line);
+    if (first !== null) return { name: first[2], amount: first[1] };
+    const last = /^(.+): ([+\-−]\d\S*)$/.exec(line);
+    if (last !== null) return { name: last[1], amount: last[2] };
+    return { name: line, amount: null };
+  });
 }
 
-/** A relic the picker offers: a new one, or the one another empire has. */
-export interface RelicPickRow extends PickRow {
-  def: RelicView;
-  effects: string[];
-  /** The empire it would come from; `null` for a new one. */
-  from: { country: number; name: string } | null;
-  /** The empire has one. */
+/** A relic as the window on an empire's relics shows it. */
+export interface RelicTile {
+  key: string;
+  label: string;
+  /** What the game data says of it; `null` where that lacks it. */
+  def: RelicView | null;
+  /** The empire has it. */
   held: boolean;
+  /** The other empires that have it, by id. */
+  holders: { country: number; name: string }[];
+  usual: boolean;
+  search: string;
 }
 
-/**
- * The relics other empires have and this one lacks, a row for each empire that has it, then every
- * relic of the game data, both by name.
- */
-export function relicPickRows(
+function tile(
+  view: RelicsView,
+  key: string,
+  def: RelicView | null,
+  empireName: (country: number) => string,
+): RelicTile {
+  const label = def?.name ?? relicLabel(key);
+  const holders = view.elsewhere
+    .filter(({ relics }) => relics.includes(key))
+    .map(({ country }) => ({ country, name: empireName(country) }));
+  return {
+    key,
+    label,
+    def,
+    held: view.held.includes(key),
+    holders,
+    usual: def === null || def.source === null,
+    search: searchText([label, key, def?.source ?? ""]),
+  };
+}
+
+/** The relics the empire has, in the order it got them. */
+export function heldRelics(
   view: RelicsView,
   defs: Definitions,
   empireName: (country: number) => string,
-): RelicPickRow[] {
-  const row = (def: RelicView, from: RelicPickRow["from"]): RelicPickRow => ({
-    def,
-    from,
-    effects: relicEffects(view, def.key),
-    held: view.held.includes(def.key),
-    label: def.name,
-    usual: def.source === null,
-    search: searchText([def.name, def.key, def.source ?? "", from?.name ?? ""]),
-  });
-  const elsewhere = view.elsewhere.flatMap(({ country, relics }) =>
-    relics
-      .filter((relic) => !view.held.includes(relic))
-      .flatMap((relic) => defs.get(relic) ?? [])
-      .map((def) => row(def, { country, name: empireName(country) })),
-  );
-  return [...byLabel(elsewhere), ...byLabel([...defs.values()].map((def) => row(def, null)))];
+): RelicTile[] {
+  return view.held.map((key) => tile(view, key, defs.get(key) ?? null, empireName));
 }
 
-/** The rows `query` leaves: those of other empires first. */
-export function relicPickSections(
-  rows: readonly RelicPickRow[],
-  query: string,
-): PickerSection<RelicPickRow>[] {
+/** Every relic of the game data once, by name, which a search finds by the empires that have it too. */
+export function everyRelic(
+  view: RelicsView,
+  defs: Definitions,
+  empireName: (country: number) => string,
+): RelicTile[] {
+  return byLabel([...defs.values()].map((def) => tile(view, def.key, def, empireName))).map(
+    (each) => ({
+      ...each,
+      search: searchText([each.search, ...each.holders.map(({ name }) => name)]),
+    }),
+  );
+}
+
+/** The relics `query` leaves. */
+export function matchingRelics(relics: readonly RelicTile[], query: string): RelicTile[] {
   const words = searchText(query.trim());
-  const matching = rows.filter((row) => row.search.includes(words));
-  return [
-    {
-      title: t("entity.relic_picker.elsewhere"),
-      rows: matching.filter((row) => row.from !== null),
-    },
-    { title: t("entity.relic_picker.new"), rows: matching.filter((row) => row.from === null) },
-  ].filter((section) => section.rows.length > 0);
+  return relics.filter(({ search }) => search.includes(words));
 }

@@ -18,6 +18,7 @@ import { useEmpireLookStore } from "../../store/pickers/empireLookStore";
 import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
+import { useRelicsStore } from "../../store/empires/relicsStore";
 import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
 import { useUpdateStore } from "../../store/app/updateStore";
 import { AddSystemWindow } from "../addSystem/AddSystemWindow";
@@ -32,6 +33,7 @@ import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
 import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { RelicsWindow } from "../relics/RelicsWindow";
 import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
 import { AddBodyWindow } from "./add/AddBodyWindow";
 import { EmpireLookWindow } from "./builders/EmpireLookWindow";
@@ -174,6 +176,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: TechnologiesWindow,
     useOpen: () => useTechnologiesStore((s) => s.country),
     close: () => useTechnologiesStore.getState().close(),
+  },
+  {
+    Shown: RelicsWindow,
+    useOpen: () => useRelicsStore((s) => s.country),
+    close: () => useRelicsStore.getState().close(),
   },
   {
     Shown: AddSystemWindow,

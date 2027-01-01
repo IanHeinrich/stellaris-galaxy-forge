@@ -9,9 +9,22 @@
   background: var(--accent-soft, rgb(255 209 102 / 12%));
 }
 
-/* The tree has the whole window to itself but for the filters and the details. */
+/* The tree has the whole window to itself but for the filters and the details, which both go away. */
 .tech.as-tree {
   width: min(1900px, 100%);
+  height: 100%;
+}
+
+.tech.no-filters .browse-cols {
+  grid-template-columns: minmax(0, 1fr) var(--detail);
+}
+
+.tech.no-filters .browse-cols.no-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tech.no-filters .browse-cols > :is(.browse-side, .browse-tree) {
+  display: none;
 }
 
 .tech.as-tree .browse-cols {
@@ -28,6 +41,7 @@
 
 .tree-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;

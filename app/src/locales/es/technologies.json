@@ -103,6 +103,14 @@
     "text": "Árbol",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "Ocultar filtros",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Mostrar filtros",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "Tecnologías ({area})",
     "from": "149fb523"
@@ -479,6 +487,10 @@
     "text": "Tiene una condición que Forge no puede leer en la partida.",
     "from": "38fd9417"
   },
+  "technologies.detail.close": {
+    "text": "Cerrar detalles",
+    "from": "edc82d69"
+  },
   "technologies.detail.status": {
     "text": "Estado",
     "from": "920e413c"
@@ -750,6 +762,10 @@
   "technologies.now.nothing": {
     "text": "Nada",
     "from": "67e1bca0"
+  },
+  "technologies.now.of_base": {
+    "text": "{points} puntos. El coste básico es {cost}.",
+    "from": "7adb6ca8"
   },
   "technologies.now.points": {
     "text": {

@@ -103,6 +103,14 @@
     "text": "트리",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "필터 숨기기",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "필터 표시",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "{area} 기술",
     "from": "149fb523"
@@ -479,6 +487,10 @@
     "text": "Forge가 저장 게임에서 읽을 수 없는 조건이 있습니다.",
     "from": "38fd9417"
   },
+  "technologies.detail.close": {
+    "text": "세부 정보 닫기",
+    "from": "edc82d69"
+  },
   "technologies.detail.status": {
     "text": "상태",
     "from": "920e413c"
@@ -744,6 +756,10 @@
   "technologies.now.nothing": {
     "text": "없음",
     "from": "67e1bca0"
+  },
+  "technologies.now.of_base": {
+    "text": "{points}점. 기본 비용은 {cost}입니다.",
+    "from": "7adb6ca8"
   },
   "technologies.now.points": {
     "text": {

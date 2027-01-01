@@ -803,9 +803,27 @@
     "text": "无法读取此帝国的已知地图：{error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "全部{count}项",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "及其他{n}个"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "库存资源",
-    "from": "21bacba0"
+    "text": "资源",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "帝国的库存。设为0后，帝国将没有该资源。",
@@ -1349,17 +1367,27 @@
     "text": "遗珍",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "没有遗珍",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "遗珍：{empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "{n}件遗珍"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "效果",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "没有Galaxy Forge能读取的持续效果",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "移至其他帝国",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "将{name}移至其他帝国",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "移至",
@@ -1369,29 +1397,21 @@
     "text": "选择帝国",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "移除此遗珍",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "它的部分效果取决于游戏中给予它的事件，因此可能无法全部生效。",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "没有对应事件时可能无法全部生效",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "无法读取此帝国的遗珍：{error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "添加遗珍：{empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "添加遗珍",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "为{name}添加遗珍",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "搜索遗珍",
@@ -1401,33 +1421,27 @@
     "text": "搜索名称或帝国",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "来自其他帝国",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "新遗珍",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "由{empire}持有",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "移至此处",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "{n}个帝国持有"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "将{name}移至此处",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "添加新的",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "已添加{name}",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "移至{empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "已将{name}移至此处",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "移至{empire}，来自",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "此帝国已有该遗珍",
