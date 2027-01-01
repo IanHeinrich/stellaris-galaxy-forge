@@ -12,7 +12,7 @@ import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { RemoveButton } from "../entity/RowParts";
-import { FoldBlock } from "../FoldBlock";
+import { PartPage } from "../PartPage";
 import { HoverCard } from "../HoverCard";
 import { HoverRow } from "../HoverRow";
 import { InspectorList } from "../InspectorList";
@@ -154,7 +154,8 @@ function FlagLine({
 /**
  * A holder's flags, each with its date or timer, its card and, where the document edits this
  * holder's flags, its ✕ and the Add flag picker. `hidden` leaves out flags another block shows,
- * and `notes` go above the rows. As a `section` of a page of many it starts folded.
+ * and `notes` go above the rows. `alone` is for a page that
+ * shows nothing else.
  */
 export function FlagsBlock({
   holder,
@@ -163,7 +164,7 @@ export function FlagsBlock({
   system,
   hidden,
   notes,
-  section,
+  alone = false,
 }: {
   holder: FlagHolder;
   /** What the holder is called, which the Add flag window says; the galaxy has none. */
@@ -173,8 +174,7 @@ export function FlagsBlock({
   system: number | null;
   hidden?: (name: string) => boolean;
   notes?: ReactNode;
-  /** What the section is called on its page. */
-  section?: string;
+  alone?: boolean;
 }) {
   const t = useT();
   const level = flagLevel(holder);
@@ -226,18 +226,7 @@ export function FlagsBlock({
       </div>
     </>
   );
-  if (section !== undefined) {
-    return (
-      <FoldBlock
-        id={section}
-        title={t("flags.block.script_title")}
-        tail={count === 0 ? t("flags.block.none_held") : String(count)}
-        folded
-      >
-        {rows}
-      </FoldBlock>
-    );
-  }
+  if (alone) return <PartPage title={t("flags.block.script_title")}>{rows}</PartPage>;
   return (
     <EditBlock
       title={count === 0 ? t("flags.block.title") : t("flags.block.title_count", { n: count })}

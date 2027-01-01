@@ -1,5 +1,6 @@
 /* The technologies window: its filters, rows, details and edits. */
-.tech {
+.tech,
+.empire-research {
   --physics: #6db3f2;
   --society: #6fcf97;
   --engineering: #f2a65a;
@@ -7,7 +8,7 @@
 
 /* Wide enough for "Missing prerequisites" with its sign and count on a line. */
 .tech .browse-cols {
-  --groups: 222px;
+  --groups: 244px;
 }
 
 .tech .browse-hint {
@@ -214,8 +215,71 @@
 .tech-now-area {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 3px 0;
+  gap: 5px;
+  padding: 7px 0;
+}
+
+.tech-now-area + .tech-now-area {
+  border-top: 1px solid var(--border);
+}
+
+.tech-now-head,
+.tech-now-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tech-now-head > .tech-names {
+  flex: 1;
+}
+
+.tech-now-fields {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.tech-now-field {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-soft);
+}
+
+.tech-now-field .edit-text {
+  flex: 1;
+  min-width: 44px;
+  padding: 0 4px;
+}
+
+.tech-now-field .edit-field-icon {
+  display: none;
+}
+
+.tech-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.tech-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.tech-bar.physics > span {
+  background: var(--physics);
+}
+
+.tech-bar.society > span {
+  background: var(--society);
+}
+
+.tech-bar.engineering > span {
+  background: var(--engineering);
 }
 
 .tech-now-area button.link {

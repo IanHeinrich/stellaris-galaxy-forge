@@ -14,7 +14,6 @@ import { bindStores } from "../../../../store/bindStores";
 import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import {
   useResourcePickerStore,
   type ResourceTarget,
@@ -28,14 +27,13 @@ import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { TextField } from "../../../EditField";
 import { FilterField } from "../../../parts";
-import { CountryView } from "./CountryView";
+import { drawPart } from "./partFixture";
 import { RESOURCE_PICKER } from "./ResourcePicker";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 
 bindStores();
 
 const EMPIRE = countryNode();
-const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const define = (
   key: string,
@@ -60,8 +58,7 @@ const HELD: ResourceAmount[] = [
 ];
 
 function page(): string {
-  useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+  return drawPart(EMPIRE.id, "resources");
 }
 
 /** Lands `held` as the read the page asks for when it opens, and draws the page. */
@@ -94,11 +91,9 @@ beforeEach(async () => {
 });
 
 describe("an empire's stored resources", () => {
-  it("lists the usual resources the install defines after the name, 0 where it has none", async () => {
+  it("lists the usual resources the install defines, 0 where it has none", async () => {
     const html = await pageWith(HELD);
 
-    expect(html.indexOf("Edit name")).toBeLessThan(html.indexOf("Stored resources"));
-    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf("Script flags"));
     expect(field("Energy Credits")).toMatchObject({ value: 1073 });
     expect(field("Minerals")).toMatchObject({ value: 0 });
     expect(field("Unity").value).toBe(0);

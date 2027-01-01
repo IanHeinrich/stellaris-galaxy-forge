@@ -620,10 +620,6 @@
     "text": "Не удалось прочитать исследования этого государства: {error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "Открыть технологии…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "Загрузите данные игры, чтобы видеть и менять технологии.",
     "from": "eae02853"
@@ -631,10 +627,6 @@
   "technologies.block.of_area": {
     "text": "{area}: {label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "Исследуется",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "Прогресс",
@@ -659,10 +651,6 @@
   "technologies.block.stored_hint": {
     "text": "Отложенные очки, ускоряющие следующее исследование",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "Показать: {technology}",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "Очки этой области сначала получает особый проект.",

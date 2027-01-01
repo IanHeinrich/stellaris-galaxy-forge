@@ -24,10 +24,10 @@ const ALWAYS_SHOWN = [
   "trade",
 ];
 
-/** Resources that an empire's Research section shows, by the points saved up in each area. */
+/** Resources the technologies window shows, by the points saved up in each area. */
 const IN_RESEARCH: readonly string[] = Object.values(AREA_RESOURCES);
 
-/** A row of the Stored resources block. */
+/** A resource with how much of it an empire has. */
 export interface StoredRow extends ResourceAmountView {
   /** How much an empire can store before what raises it; `null` for no limit, or one not known. */
   max: number | null;
@@ -80,6 +80,16 @@ function modSections<R extends { source: string | null | undefined }>(
 /** Whether a row folds away with the resources mods add. */
 export function fromMod(row: StoredRow): boolean {
   return row.source !== null;
+}
+
+/** Whether it is one of the resources every empire's page shows. */
+export function isMain(row: StoredRow): boolean {
+  return ALWAYS_SHOWN.includes(row.resource);
+}
+
+/** Whether an empire has more of it stored than it can keep without what raises the limit. */
+export function isOverLimit(row: StoredRow): boolean {
+  return row.max !== null && row.amount > row.max;
 }
 
 export function matchesStored(row: StoredRow, query: string): boolean {

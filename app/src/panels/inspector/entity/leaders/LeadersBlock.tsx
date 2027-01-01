@@ -6,7 +6,7 @@ import { leaderEntry, useInspectorStore } from "../../../../store/inspectorStore
 import { useT } from "../../../../store/app/languageStore";
 import type { LeaderTarget } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
-import { FoldBlock } from "../../FoldBlock";
+import { PartPage } from "../../PartPage";
 import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
 import { PageBlock } from "../PageBlock";
 import { LEADER_PICKER } from "./LeaderPicker";
@@ -31,10 +31,7 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
   const editable = useCanEdit("leader_roster");
   const order = leaders.map((leader) => leader.id);
   return (
-    <FoldBlock
-      id="country.leaders"
-      title={t("entity.leaders.title", { count: String(leaders.length) })}
-    >
+    <PartPage title={t("entity.leaders.title", { count: String(leaders.length) })}>
       <div className="edit-wide">
         <InspectorList
           id="country.leaders"
@@ -58,7 +55,7 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
           add={editable && <AddLeader country={country} />}
         />
       </div>
-    </FoldBlock>
+    </PartPage>
   );
 }
 

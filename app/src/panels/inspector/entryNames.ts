@@ -106,6 +106,7 @@ export function useEntryName(): (entry: Entry) => string {
       case "sector":
       case "deposit":
       case "nodelist":
+      case "country_part":
         return undefined;
       default:
         return ref satisfies never;

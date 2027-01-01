@@ -6,7 +6,7 @@ import { sharedNames, speciesName } from "../../../../lib/names";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { Icon } from "../../../parts";
-import { FoldBlock } from "../../FoldBlock";
+import { PartPage } from "../../PartPage";
 import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { Dotted } from "../../parts";
@@ -67,10 +67,9 @@ function Listed({ list }: { list: readonly EmpireSpecies[] }) {
   const families = useMemo(() => speciesFamilies(list), [list]);
   const shared = sharedNames(families);
   return (
-    <FoldBlock
-      id="country.species"
+    <PartPage
       title={t("entity.species.block_title", { count: String(families.length) })}
-      tail={
+      sub={
         families.length === list.length
           ? undefined
           : t("entity.species.with_subspecies", { n: list.length })
@@ -96,7 +95,7 @@ function Listed({ list }: { list: readonly EmpireSpecies[] }) {
           row={(family) => <FamilyRow family={family} numbered={shared.has(speciesName(family))} />}
         />
       </div>
-    </FoldBlock>
+    </PartPage>
   );
 }
 

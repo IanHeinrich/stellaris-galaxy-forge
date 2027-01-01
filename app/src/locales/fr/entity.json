@@ -2711,10 +2711,6 @@
     "text": "Capitale",
     "from": "1a1cf792"
   },
-  "entity.country.capital_named": {
-    "text": "Capitale : {name}",
-    "from": "0c099f7e"
-  },
   "entity.country.select_capital": {
     "text": "Sélectionner le système de la capitale",
     "from": "c3237f3a"

@@ -75,7 +75,7 @@ describe("an empire's leaders", () => {
       /Spark of Genius/,
     );
     expect(shown(html)).toBe(
-      "▾ Leaders · 2 Haghonon Scientist · Army Level 1 " +
+      "Leaders · 2 Haghonon Scientist · Army Level 1 " +
         "▾ Envoys 1 Monnobaki Envoy · No posting Age 43 + Add leader…",
     );
   });

@@ -6,6 +6,9 @@ import { readTree } from "../../test/files";
 const OWN_LIMIT = [
   // Names in one sentence.
   "entity/bodies/rolls/Pools.tsx",
+  // Pictures on a card, whose page has the list.
+  "entity/empires/overview/PartCards.tsx",
+  "entity/empires/overview/PeopleCards.tsx",
   // Warning lines, with a count of the rest.
   "galaxy/LGateBlock.tsx",
   // Chips that wrap.

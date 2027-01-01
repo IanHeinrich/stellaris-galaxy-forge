@@ -605,10 +605,6 @@
     "text": "无法读取该帝国的研究：{error}",
     "from": "0ac27447"
   },
-  "technologies.block.open": {
-    "text": "打开科技…",
-    "from": "b0e0575d"
-  },
   "technologies.block.needs_game_data": {
     "text": "载入游戏数据后才能查看和更改科技。",
     "from": "eae02853"
@@ -616,10 +612,6 @@
   "technologies.block.of_area": {
     "text": "{area}：{label}",
     "from": "e2b4bff8"
-  },
-  "technologies.block.researching": {
-    "text": "研究中",
-    "from": "dc01b072"
   },
   "technologies.block.progress": {
     "text": "进度",
@@ -644,10 +636,6 @@
   "technologies.block.stored_hint": {
     "text": "积存的点数，用于加速接下来的研究",
     "from": "cbfb98d4"
-  },
-  "technologies.block.show": {
-    "text": "显示{technology}",
-    "from": "6a1aff7d"
   },
   "technologies.block.special_project": {
     "text": "该领域的研究点数优先用于一个特殊项目。",
