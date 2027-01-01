@@ -35,8 +35,8 @@ Paint a Galaxy mod.
 
 ## Does it break Ironman or achievements?
 
-You can edit Ironman saves and keep playing them in Ironman mode. I
-haven't tested achievements. See
+No. You can edit an Ironman save, keep playing it in Ironman mode and
+still earn achievements. See
 [Go back to your campaign](../safety/back-to-campaign.md#ironman).
 
 ## Why do I need the Paint a Galaxy mod?
