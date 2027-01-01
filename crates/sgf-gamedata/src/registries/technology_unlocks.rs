@@ -1,7 +1,7 @@
 //! What each technology unlocks: the buildings, ships, ship parts and other definitions across
 //! `common/` that ask for it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::cst::Node;
@@ -17,8 +17,25 @@ pub(crate) type Unlocks = HashMap<String, Vec<Unlock>>;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Unlock {
     pub(crate) kind: UnlockKind,
+    /// The key it is defined by.
+    pub(crate) key: String,
+    /// The icon its definition names, as it writes it.
+    pub(crate) icon: Option<String>,
+    /// What sort of ship part it is, for one of the base game's.
+    pub(crate) part: Option<ShipPartSort>,
     /// The localisation keys its name may be under, the best first.
     pub(crate) names: Vec<String>,
+}
+
+/// The sorts of ship part, as the ship designer and the game's wiki divide them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ShipPartSort {
+    Weapon,
+    Utility,
+    /// One of a set every ship has one of, such as its reactor or its thrusters.
+    Core,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
@@ -70,21 +87,36 @@ pub(crate) const DIRS: [(&str, UnlockKind); 21] = [
     ("common/traits", UnlockKind::Trait),
 ];
 
+/// The folder of the sets ship parts come in.
+pub(crate) const PART_SETS: &str = "common/component_sets";
+
 /// Read without reporting what is wrong in the files: the registries that read these folders for
 /// what is in them do that.
 pub(crate) fn load(layout: &Layout) -> Unlocks {
     let mut unlocks = Unlocks::new();
+    let core = core_sets(layout);
     for (dir, kind) in DIRS {
-        for (root, src) in ParsedDir::load(layout, dir, &mut Vec::new()).roots() {
+        for (file, root, src) in ParsedDir::load(layout, dir, &mut Vec::new()).files() {
+            let own = layout.mod_of(file).is_none();
             for node in root.children() {
                 let named = |key| node.find(key, src)?.scalar_str(src);
                 // Ship parts and sections write their key inside blocks that share one.
                 let Some(key) = named("key").or_else(|| node.key_str(src)) else {
                     continue;
                 };
+                let set = named("component_set");
+                let is_core = set.is_some_and(|set| core.contains(set));
                 let unlock = Unlock {
                     kind,
-                    names: names(key, kind, named("component_set")),
+                    key: key.to_owned(),
+                    icon: named("icon").map(str::to_owned),
+                    part: (own && kind == UnlockKind::ShipPart).then(|| match node.key_str(src) {
+                        _ if is_core => ShipPartSort::Core,
+                        Some("utility_component_template") => ShipPartSort::Utility,
+                        _ => ShipPartSort::Weapon,
+                    }),
+                    // A core set is called "Thrusters", whichever of them this is.
+                    names: names(key, kind, set.filter(|_| !is_core)),
                 };
                 let asked = (groups(node, src).into_iter().flatten())
                     .chain(placed_with(node, kind, src).map(str::to_owned));
@@ -98,6 +130,20 @@ pub(crate) fn load(layout: &Layout) -> Unlocks {
         }
     }
     unlocks
+}
+
+/// The sets every ship has one part of.
+fn core_sets(layout: &Layout) -> HashSet<String> {
+    let mut sets = HashSet::new();
+    for (root, src) in ParsedDir::load(layout, PART_SETS, &mut Vec::new()).roots() {
+        for node in root.children() {
+            let said = |key| node.find(key, src)?.scalar_str(src);
+            if said("required_component_set") == Some("yes") {
+                sets.extend(said("key").map(str::to_owned));
+            }
+        }
+    }
+    sets
 }
 
 /// The technology that lets an empire place the megastructure `node`, for one that asks for it in

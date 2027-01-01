@@ -1,7 +1,7 @@
 //! What the technologies window shows: every technology of the install, and how each stands for
 //! one empire.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{self, EntityError};
@@ -15,13 +15,12 @@ use crate::empires::technology_offers::{Barred, Researcher, Web, finished, resea
 use crate::generate::layouts::SaveFacts;
 use crate::loc::localisation::Localisation;
 use crate::registries::technologies::{Repeats, TechnologyDef, TechnologySwap};
-use crate::registries::technology_unlocks::{self, UnlockKind};
+use crate::registries::technology_unlocks;
+use crate::views::technology_gifts::{EffectView, UnlockView};
 
 const ICONS: &str = "gfx/interface/icons/technologies";
 /// The ends of the keys the game names a technology by for some empires.
 const OTHER_NAMES: [&str; 2] = ["_machine_intelligence", "_gestalt"];
-/// The longest name of something unlocked; anything longer is a sentence.
-const LONGEST_NAME: usize = 70;
 
 /// A technology of the install.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -38,6 +37,8 @@ pub struct TechnologyView {
     pub area: ResearchArea,
     /// The name of its category, such as Voidcraft.
     pub category: String,
+    /// An `icon:` or `sprite:` texture key.
+    pub category_icon: Option<String>,
     pub tier: u32,
     /// The points it takes before the galaxy's settings and the empire's size change them.
     pub cost: Option<f64>,
@@ -50,18 +51,9 @@ pub struct TechnologyView {
     /// What it needs: of each group, any one.
     pub requires: Vec<Vec<String>>,
     pub unlocks: Vec<UnlockView>,
-    /// The names of the modifiers it gives.
-    pub effects: Vec<String>,
+    pub effects: Vec<EffectView>,
     /// The mod whose file defines it; `None` for the base game.
     pub source: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct UnlockView {
-    pub name: String,
-    /// `None` for something only the technology's own tooltip names.
-    pub kind: Option<UnlockKind>,
 }
 
 /// What an empire has researched, and how every technology of the install stands for it.
@@ -113,6 +105,7 @@ pub struct ShownAs {
     pub icon: Option<String>,
     pub area: ResearchArea,
     pub category: String,
+    pub category_icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
@@ -209,6 +202,7 @@ impl GameData {
                 icon: self.technology_icon(def),
                 area: def.area,
                 category: self.category_name(def.category.as_deref()),
+                category_icon: self.category_icon(def.category.as_deref()),
                 tier: def.tier,
                 cost: def.cost,
                 repeatable,
@@ -217,7 +211,7 @@ impl GameData {
                 dangerous: def.dangerous,
                 requires: def.requires.clone(),
                 unlocks: self.unlock_views(def, unlocks.get(&def.key).map_or(&[], Vec::as_slice)),
-                effects: self.effect_names(def),
+                effects: self.effect_views(def),
                 source: self.layout.mod_of(&def.source),
                 key: def.key.clone(),
                 name,
@@ -231,7 +225,13 @@ impl GameData {
             .unwrap_or_default()
     }
 
+    fn category_icon(&self, key: Option<&str>) -> Option<String> {
+        let category = self.empires.technology_categories.get(key?)?;
+        self.icon_key(category.icon.as_deref()?)
+    }
+
     fn shown_as(&self, def: &TechnologyDef, swap: &TechnologySwap) -> ShownAs {
+        let category = swap.category.as_deref().or(def.category.as_deref());
         let own = || self.icon_key(&format!("{ICONS}/{}.dds", swap.name));
         ShownAs {
             name: (self.loc.name(&swap.name))
@@ -240,7 +240,8 @@ impl GameData {
                 .or_else(|| self.loc.description(&format!("{}_desc", def.key))),
             icon: (swap.own_icon.then(own).flatten()).or_else(|| self.technology_icon(def)),
             area: swap.area.unwrap_or(def.area),
-            category: self.category_name(swap.category.as_deref().or(def.category.as_deref())),
+            category: self.category_name(category),
+            category_icon: self.category_icon(category),
         }
     }
 
@@ -252,53 +253,6 @@ impl GameData {
         }
         .or_else(|| own(&def.key))
         .or_else(|| self.sprite_key(&format!("GFX_{}", def.key)))
-    }
-
-    fn effect_names(&self, def: &TechnologyDef) -> Vec<String> {
-        let mut names: Vec<String> = Vec::new();
-        for key in def
-            .effects
-            .iter()
-            .filter(|key| self.loc.names_modifier(key))
-        {
-            let name = self.loc.modifier_name(key);
-            if !names.contains(&name) {
-                names.push(name);
-            }
-        }
-        names
-    }
-
-    /// What `def` unlocks: what asks for it, then what only its own tooltip names.
-    fn unlock_views(
-        &self,
-        def: &TechnologyDef,
-        found: &[technology_unlocks::Unlock],
-    ) -> Vec<UnlockView> {
-        let plain =
-            |name: &String| !name.contains(['$', '[']) && name.chars().count() < LONGEST_NAME;
-        let mut told: HashSet<String> = HashSet::new();
-        let mut views = Vec::new();
-        let asking = found.iter().map(|unlock| {
-            let name = unlock.names.iter().find_map(|key| self.loc.name(key));
-            (name, Some(unlock.kind))
-        });
-        let tooltip = (def.unlock_titles.iter()).map(|key| {
-            // "Unlocks Building: Research Labs" names its kind first.
-            let name = self.loc.name(key).map(|said| match said.split_once(": ") {
-                Some((_, name)) => name.trim().to_owned(),
-                None => said,
-            });
-            (name, None)
-        });
-        for (name, kind) in asking.chain(tooltip) {
-            if let Some(name) = name.filter(plain)
-                && told.insert(name.to_lowercase())
-            {
-                views.push(UnlockView { name, kind });
-            }
-        }
-        views
     }
 
     /// What save country `id` of `session` has researched and how every technology stands for it;

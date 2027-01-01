@@ -5,9 +5,10 @@
 use sgf_core::ops::{Op, ResearchArea, TechnologyLevel};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::registries::technology_unlocks::UnlockKind;
+use sgf_gamedata::registries::technology_unlocks::{ShipPartSort, UnlockKind};
 use sgf_gamedata::views::{
-    ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView, UnlockView,
+    EffectView, ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView,
+    UnlockView,
 };
 
 use crate::common::{self, INSTALL, PLAYSET};
@@ -23,6 +24,9 @@ const LOC: &str = "\u{feff}l_english:
  big_ship:0 \"Big Ship\"
  SMALL_GUN:0 \"Small Gun\"
  GUN:0 \"Gun\"
+ GUN_DESC:0 \"It shoots.\"
+ all_thrusters:0 \"Thrusters\"
+ FAST_THRUSTERS:0 \"Fast Thrusters\"
  relay:0 \"Relay\"
  relay_two:0 \"Relay Two\"
  mod_ship_speed_mult:0 \"Ship Speed\"
@@ -108,7 +112,12 @@ fn install() -> (tempfile::TempDir, GameData) {
         (
             "common/component_templates/a.txt",
             "weapon_component_template = { key = SMALL_GUN component_set = GUN prerequisites = { tech_hulls } }
-             weapon_component_template = { key = LARGE_GUN component_set = GUN prerequisites = { tech_hulls } }",
+             weapon_component_template = { key = LARGE_GUN component_set = GUN prerequisites = { tech_hulls } }
+             utility_component_template = { key = FAST_THRUSTERS component_set = all_thrusters prerequisites = { tech_hulls } }",
+        ),
+        (
+            "common/component_sets/a.txt",
+            "component_set = { key = GUN } component_set = { key = all_thrusters required_component_set = yes }",
         ),
         (
             "common/megastructures/a.txt",
@@ -188,17 +197,33 @@ fn a_technology_reads_with_its_other_names_and_all_it_unlocks() {
         hulls.requires,
         [vec!["tech_start"], vec!["tech_plates", "tech_brood"]]
     );
-    assert_eq!(hulls.effects, ["Ship Speed"]);
+    let effect = |name: &str, amount: &str| EffectView {
+        name: name.to_owned(),
+        amount: amount.to_owned(),
+        icon: None,
+    };
+    assert_eq!(hulls.effects, [effect("Ship Speed", "+10%")]);
     let unlock = |name: &str, kind| UnlockView {
         name: name.to_owned(),
         kind,
+        icon: None,
+        description: None,
+        part: None,
     };
     // The two guns are sizes of one, and the tooltip's ship is the one found already.
     assert_eq!(
         hulls.unlocks,
         [
             unlock("Big Ship", Some(UnlockKind::Ship)),
-            unlock("Gun", Some(UnlockKind::ShipPart)),
+            UnlockView {
+                description: Some("It shoots.".to_owned()),
+                part: Some(ShipPartSort::Weapon),
+                ..unlock("Gun", Some(UnlockKind::ShipPart))
+            },
+            UnlockView {
+                part: Some(ShipPartSort::Core),
+                ..unlock("Fast Thrusters", Some(UnlockKind::ShipPart))
+            },
             unlock("Dry Dock", None),
         ]
     );
@@ -391,4 +416,31 @@ fn the_technologies_of_the_enabled_mods_read() {
         started.elapsed()
     );
     assert_eq!(view.standings.len(), all.len());
+}
+
+/// The game has words for all but its hulls, their sections and some computers, and a picture for
+/// all but some megastructures, blockers and the like.
+#[test]
+fn what_the_games_technologies_unlock_has_a_picture_and_a_description() {
+    let Some(gd) = INSTALL.as_ref() else { return };
+    let all = catalogue(gd);
+    let known =
+        || (all.iter().flat_map(|each| &each.unlocks)).filter(|unlock| unlock.kind.is_some());
+    let bare: Vec<&str> = known()
+        .filter(|unlock| match unlock.kind {
+            Some(UnlockKind::Ship | UnlockKind::ShipSection) => false,
+            Some(UnlockKind::ShipPart) => unlock.icon.is_none(),
+            Some(UnlockKind::Building | UnlockKind::District | UnlockKind::Edict) => {
+                unlock.icon.is_none() || unlock.description.is_none()
+            }
+            _ => unlock.description.is_none(),
+        })
+        .map(|unlock| &unlock.name[..])
+        .collect();
+    assert_eq!(bare, [""; 0]);
+    assert!(all.iter().all(|each| each.category_icon.is_some()));
+    let mut unlocks = all.iter().flat_map(|each| &each.unlocks);
+    assert!(unlocks.all(|unlock| unlock.icon.is_some()));
+    let part = |name: &str| known().find(|unlock| unlock.name == name)?.part;
+    assert_eq!(part("Gamma Laser"), Some(ShipPartSort::Weapon));
 }

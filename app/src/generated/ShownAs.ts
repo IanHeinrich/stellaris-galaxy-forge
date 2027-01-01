@@ -4,4 +4,4 @@ import type { ResearchArea } from "./ResearchArea";
 /**
  * The technology some empires see in place of another, such as those with biological ships.
  */
-export type ShownAs = { name: string, description: string | null, icon: string | null, area: ResearchArea, category: string, };
+export type ShownAs = { name: string, description: string | null, icon: string | null, area: ResearchArea, category: string, category_icon: string | null, };

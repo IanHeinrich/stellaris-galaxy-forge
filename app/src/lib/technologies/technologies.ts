@@ -219,6 +219,8 @@ export interface ShownGroup {
   count: number;
   /** Which way of standing it gathers, for one that gathers by that. */
   standing?: StandingGroup;
+  /** The texture of its picture. */
+  icon?: string | null;
   apart?: boolean;
   part?: boolean;
 }
@@ -239,14 +241,18 @@ export function technologyGroups(
     group(id, t(GROUP_NAMES[id]), { standing: id }),
   );
   const areas = AREAS.flatMap((area) => {
-    const categories = new Set(
-      all.filter((row) => row.def.area === area).map((row) => row.def.category),
+    const categories = new Map(
+      all
+        .filter((row) => row.def.area === area)
+        .map((row) => [row.def.category, row.def.category_icon]),
     );
     return [
       group(`area:${area}`, t(AREA_NAMES[area]), { apart: true }),
       ...[...categories]
-        .sort((a, b) => a.localeCompare(b))
-        .map((category) => group(`category:${area}:${category}`, category, { part: true })),
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([category, icon]) =>
+          group(`category:${area}:${category}`, category, { part: true, icon }),
+        ),
     ];
   });
   return [...standing, ...areas];

@@ -198,7 +198,9 @@ impl RegistryKind {
             if index::CLASS_USE_DIRS.iter().any(|dir| under(dir)) {
                 return Some(Self::Scripts);
             }
-            if technology_unlocks::DIRS.iter().any(|(dir, _)| under(dir)) {
+            if technology_unlocks::DIRS.iter().any(|(dir, _)| under(dir))
+                || under(technology_unlocks::PART_SETS)
+            {
                 return Some(Self::Definitions);
             }
         }

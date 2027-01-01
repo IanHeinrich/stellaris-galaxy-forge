@@ -124,23 +124,30 @@ fn first_standing(run: &Run, status: TechnologyStatus) -> Result<Vec<(u32, Strin
     Ok(empires.into_iter().filter_map(pick).collect())
 }
 
-/// A technology it could be offered, with the last one it got taken out.
+/// A technology it could be offered, with the last one it got taken out. One it started with
+/// stays, since the game gives it back.
 pub fn set_technologies(run: &mut Run) -> Tried {
-    let (empires, _) = research(run)?;
+    let (empires, all) = research(run)?;
     let last = |country: u32| {
-        let held = &(empires.iter().find(|(id, _)| *id == country))?.1.held;
-        Some(held.technologies.last()?.technology.clone())
+        let (_, view) = empires.iter().find(|(id, _)| *id == country)?;
+        let started_with = |key: &str| {
+            let at = all.iter().position(|each| each.key == key);
+            at.is_some_and(|at| view.standings[at].starting)
+        };
+        (view.held.technologies.iter().rev())
+            .find(|held| !started_with(&held.technology))
+            .map(|held| held.technology.clone())
     };
     let picks = (first_standing(run, TechnologyStatus::CanBeOffered)?.into_iter())
-        .filter_map(|(country, gained)| {
+        .map(|(country, gained)| {
+            let mut technologies = vec![json!({ "technology": gained, "level": 1 })];
+            technologies.extend(
+                last(country).map(|technology| json!({ "technology": technology, "level": 0 })),
+            );
             let edit = json!({
-                "type": "SetTechnologies", "country": country,
-                "technologies": [
-                    { "technology": last(country)?, "level": 0 },
-                    { "technology": gained, "level": 1 },
-                ],
+                "type": "SetTechnologies", "country": country, "technologies": technologies,
             });
-            Some(of_country(country, op(edit)))
+            of_country(country, op(edit))
         })
         .collect();
     run.first("no empire with a technology to gain", picks)

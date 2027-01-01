@@ -9,18 +9,16 @@ import {
   requirements,
   statusNote,
   statusText,
-  UNLOCK_NAMES,
   type TechnologyRow,
 } from "../../lib/technologies/technologies";
 import { thousands } from "../../lib/text";
 import { useT } from "../../store/app/languageStore";
 import { GameText } from "../GameText";
+import { CategoryIcon } from "./CategoryIcon";
+import { Gives } from "./Gives";
 import { TechnologyEdits } from "./TechnologyEdits";
 import { TechnologyIcon } from "./Row";
 import { StandingMark } from "./StandingMark";
-
-/** How many of a long list the pane names before it counts the rest. */
-const NAMED = 8;
 
 /** The statuses whose needs are all met, or are beside the point. */
 const NOTHING_MISSING: readonly TechnologyStatus[] = [
@@ -67,39 +65,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <span className="muted">{label}</span>
       <span>{children}</span>
     </div>
-  );
-}
-
-/** What a technology unlocks and improves. */
-function Gives({ def }: Pick<TechnologyRow, "def">) {
-  const t = useT();
-  const gives = [
-    ...def.unlocks.map(({ name, kind }) => ({ name, kind: kind && t(UNLOCK_NAMES[kind]) })),
-    ...def.effects.map((name) => ({ name, kind: t("technologies.detail.bonus") })),
-  ];
-  if (gives.length === 0) return null;
-  const more = gives.length - NAMED;
-  return (
-    <>
-      <div className="tech-heading">{t("technologies.detail.gives")}</div>
-      {gives.slice(0, NAMED).map(({ name, kind }) => (
-        <div key={`${kind ?? ""}:${name}`} className="tech-fact">
-          <span>{name}</span>
-          <span className="muted">{kind}</span>
-        </div>
-      ))}
-      {more > 0 && (
-        <div
-          className="muted"
-          title={gives
-            .slice(NAMED)
-            .map(({ name }) => name)
-            .join("\n")}
-        >
-          {t("technologies.detail.more", { count: String(more) })}
-        </div>
-      )}
-    </>
   );
 }
 
@@ -232,7 +197,10 @@ export function TechnologyDetail({
             <div className="browse-detail-name">{def.name}</div>
             <div>
               <span className={`tech-area ${def.area}`}>{t(AREA_NAMES[def.area])}</span>
-              <span className="muted"> · {def.category}</span>
+              <span className="muted">
+                {" · "}
+                <CategoryIcon icon={def.category_icon} /> {def.category}
+              </span>
             </div>
           </div>
         </div>

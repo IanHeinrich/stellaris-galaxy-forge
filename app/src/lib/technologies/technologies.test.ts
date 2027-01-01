@@ -121,6 +121,7 @@ it("stands as what the empire sees in its place, and is still found by its own n
     icon: null,
     area: "society" as const,
     category: "Biology",
+    category_icon: null,
   };
   const { standings } = research();
   const rows = technologyRows(

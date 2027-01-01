@@ -28,6 +28,7 @@ import { CurrentResearch } from "./CurrentResearch";
 import { EditFoot } from "./EditFoot";
 import { TechnologyDetail } from "./TechnologyDetail";
 import { Row } from "./Row";
+import { CategoryIcon } from "./CategoryIcon";
 import { GroupMark } from "./StandingMark";
 import "./technologies.css";
 
@@ -138,9 +139,9 @@ function Shown({ country, first }: { country: number; first: string | null }) {
       }
       tree={{
         label: t("technologies.list.groups"),
-        groups: groups.map(({ standing, ...group }) => ({
+        groups: groups.map(({ standing, icon, ...group }) => ({
           ...group,
-          icon: standing && <GroupMark group={standing} />,
+          icon: standing ? <GroupMark group={standing} /> : icon && <CategoryIcon icon={icon} />,
         })),
         total: kept.length,
         selected: group,
