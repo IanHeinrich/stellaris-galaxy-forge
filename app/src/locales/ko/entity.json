@@ -1103,6 +1103,10 @@
     "text": "특성",
     "from": "e0ab4adb"
   },
+  "entity.leader.trait_totals": {
+    "text": "특성 합계",
+    "from": "1d3233aa"
+  },
   "entity.leader.no_traits": {
     "text": "특성 없음",
     "from": "61faca60"

@@ -49,6 +49,82 @@
   border-left: 1px solid var(--border);
 }
 
+/* A card for each trait, as the game shows the traits to choose from, and one for their totals. */
+.trait-cards {
+  display: grid;
+  gap: 6px;
+}
+
+.trait-cards .pl-mod,
+.trait-totals {
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.trait-cards .pl-mod,
+.trait-cards .pl-mod:has(> .pl-mod-remove) {
+  grid-template-columns: 36px 1fr auto;
+  column-gap: 10px;
+}
+
+.trait-cards .pl-mod-icon,
+.trait-cards .pl-mod-icon img {
+  width: 36px;
+  height: 36px;
+}
+
+.trait-totals {
+  margin-top: 12px;
+}
+
+.trait-totals .ins-about {
+  margin: 0 0 4px;
+}
+
+.trait-does,
+.trait-effects,
+.trait-where,
+.trait-note {
+  display: block;
+  font-size: var(--text-small);
+}
+
+.trait-effects + .trait-effects {
+  margin-top: 6px;
+}
+
+.trait-where {
+  color: var(--fg-muted);
+}
+
+.trait-bonus {
+  display: grid;
+  grid-template-columns: minmax(5ch, max-content) minmax(0, 1fr);
+  column-gap: 6px;
+  font-size: var(--text-small);
+}
+
+.trait-bonus b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The totals take a line for each place, its bonuses side by side after it. */
+.trait-totals .trait-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.trait-totals .trait-effects + .trait-effects {
+  margin-top: 2px;
+}
+
+.trait-totals .trait-bonus {
+  display: inline;
+}
+
 /* Kept in one piece until it is wider than its line. */
 .trait-gained,
 .trait-lost {

@@ -3,7 +3,7 @@ import { RemoveButton, SpreadLines, type RemoveAction, type Spread } from "../Ro
 
 /** A line under a picked row's name; `className` is the line's own style. */
 export interface PickedLine {
-  className: "l2" | "l2 warn" | "l3" | "pl-anomaly-desc";
+  className: "l2" | "l2 warn" | "l3" | "pl-anomaly-desc" | "trait-does";
   text: ReactNode;
 }
 

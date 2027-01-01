@@ -1109,6 +1109,10 @@
     "text": "Eigenschaften",
     "from": "e0ab4adb"
   },
+  "entity.leader.trait_totals": {
+    "text": "Summe der Eigenschaften",
+    "from": "1d3233aa"
+  },
   "entity.leader.no_traits": {
     "text": "Keine Eigenschaften",
     "from": "61faca60"

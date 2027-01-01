@@ -6,4 +6,6 @@
   - The council comes first, each with the game's icon for their seat.
   - An icon on the portrait shows what a leader is posted to. Point at it to
     see where.
+  - Each of a leader's traits says what it does, and bonuses that several
+    traits give are added up.
   - Renowned and legendary leaders have a line in the game's colour.

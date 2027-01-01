@@ -246,7 +246,7 @@ describe("the chosen leader", () => {
     const text = shown(html);
     expect(text).toMatch(/Haghonon #2 Renowned Scientist Head of Research Ship/);
     expect(text).toMatch(
-      /Leader Hired 2200\.01\.01 Name .*Level .*Renowned .*Age .*Immortal Empire .*Traits Resilient ✕ From a mod ✕ \+ Add trait…/,
+      /Leader Hired 2200\.01\.01 Name .*Level .*Renowned .*Age .*Immortal Empire .*Traits Resilient This Leader .*\+20 Leader Lifespan .*✕ From a mod ✕ \+ Add trait…/,
     );
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
     expect(html).toContain('class="rank-mark" style="--rank:#a382ff"');
@@ -550,7 +550,7 @@ describe("a leader's traits", () => {
     });
     await reads(LEADERS);
     const html = pageOf(COUNCILLOR.id);
-    expect(shown(html)).toMatch(/Traits Resilient From a mod/);
+    expect(shown(html)).toMatch(/Traits Resilient This Leader .*From a mod/);
     expect(html).not.toContain("Remove Resilient");
     expect(html).not.toContain("Add trait");
   });

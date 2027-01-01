@@ -317,12 +317,6 @@
   color: var(--fg-muted);
 }
 
-.edit-block-tail {
-  float: right;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 /* Every block shares one label column, so fields start at the same place on every page. It is
    wider only in a block with a word that wouldn't fit, in the language and font shown. */
 .edit-grid {
