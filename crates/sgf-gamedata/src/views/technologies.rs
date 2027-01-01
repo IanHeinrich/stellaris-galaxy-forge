@@ -11,12 +11,15 @@ use sgf_core::views::technologies::EmpireTechnologies;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::empires::technology_offers::{Barred, Researcher, Web, finished, researched};
+use crate::empires::technology_givers;
+use crate::empires::technology_offers::{Barred, Founders, Researcher, Web, finished, researched};
 use crate::generate::layouts::SaveFacts;
 use crate::loc::localisation::Localisation;
 use crate::registries::technologies::{Repeats, TechnologyDef, TechnologySwap};
 use crate::registries::technology_unlocks;
+use crate::views::technology_chances::ChanceView;
 use crate::views::technology_gifts::{EffectView, UnlockView};
+use crate::views::technology_givers::GiverView;
 
 const ICONS: &str = "gfx/interface/icons/technologies";
 /// The ends of the keys the game names a technology by for some empires.
@@ -52,6 +55,11 @@ pub struct TechnologyView {
     pub requires: Vec<Vec<String>>,
     pub unlocks: Vec<UnlockView>,
     pub effects: Vec<EffectView>,
+    /// What can give it, the most first, for one the game never deals; empty where Forge finds
+    /// nothing that does.
+    pub givers: Vec<GiverView>,
+    /// How many more can than `givers` names.
+    pub more_givers: u32,
     /// The mod whose file defines it; `None` for the base game.
     pub source: Option<String>,
 }
@@ -94,6 +102,8 @@ pub struct TechnologyStanding {
     pub needs: Vec<u32>,
     /// The places of those the empire has that would be left without what they need if it went.
     pub dependents: Vec<u32>,
+    /// How likely it is among the next options the game deals; `None` where that isn't a question.
+    pub chance: Option<ChanceView>,
 }
 
 /// The technology some empires see in place of another, such as those with biological ships.
@@ -153,6 +163,12 @@ pub enum TechnologyBar {
     Ships { category: String },
     /// No empire with this kind of ship can have it.
     OtherShips { category: String },
+    /// Only an empire these founded can have it.
+    FoundedBy { founders: Founders },
+    /// No empire these founded can have it.
+    NotFoundedBy { founders: Founders },
+    /// The empire owns too many planets for it, or too few.
+    Planets,
     /// Only another kind of country can have it.
     OtherCountries,
     /// Something has to happen in the game first.
@@ -178,6 +194,8 @@ impl GameData {
     pub fn technology_views(&self) -> Vec<TechnologyView> {
         let unlocks = (self.empires.technology_unlocks)
             .get_or_init(|| technology_unlocks::load(&self.layout));
+        let givers = (self.empires.technology_givers)
+            .get_or_init(|| technology_givers::load(&self.layout, &self.scripts, &self.variables));
         let view = |def: &TechnologyDef| {
             let name = self.loc.name_or_readable(&def.key);
             let (repeatable, most) = match def.repeats {
@@ -196,6 +214,7 @@ impl GameData {
                 let other = self.loc.name(&key).filter(|other| *other != name);
                 other_names.extend(other.filter(|other| !other_names.contains(other)));
             }
+            let (given_by, more_givers) = self.giver_views(def, givers);
             TechnologyView {
                 other_names,
                 description: self.loc.description(&format!("{}_desc", def.key)),
@@ -212,6 +231,8 @@ impl GameData {
                 requires: def.requires.clone(),
                 unlocks: self.unlock_views(def, unlocks.get(&def.key).map_or(&[], Vec::as_slice)),
                 effects: self.effect_views(def),
+                givers: given_by,
+                more_givers,
                 source: self.layout.mod_of(&def.source),
                 key: def.key.clone(),
                 name,
@@ -269,16 +290,8 @@ impl GameData {
         let government = entity::get_government(doc, id)?;
         let past = entity::get_empire_past(doc, id)?;
         let save = SaveFacts::read(session);
-        let graph = session.graph();
-        let researcher = Researcher::new(
-            self,
-            government.as_ref(),
-            &past,
-            &held,
-            &save,
-            graph.global_flags.iter().map(|flag| flag.name.as_str()),
-            !graph.player_countries.contains(&id),
-        );
+        let researcher =
+            Researcher::new(self, session, id, government.as_ref(), &past, &held, &save);
         let (standings, tiers) = self.standings(&researcher, &held);
         Ok(Some(ResearchView {
             held,
@@ -320,7 +333,7 @@ impl GameData {
             });
         }
         let places = |at: Vec<usize>| at.into_iter().map(|place| place as u32).collect::<Vec<_>>();
-        let standings = (defs.iter().zip(needs).zip(shown).enumerate())
+        let mut standings = (defs.iter().zip(needs).zip(shown).enumerate())
             .map(|(at, ((def, needs), shown_as))| {
                 let has = holds(&def.key);
                 let potential = potentials[at];
@@ -376,9 +389,11 @@ impl GameData {
                         true => places(web.dependents(at, &holds, &|at| starting[at])),
                         false => Vec::new(),
                     },
+                    chance: None,
                 }
             })
-            .collect();
+            .collect::<Vec<_>>();
+        self.estimate_chances(empire, research, &areas, &mut standings);
         let mut tiers: Vec<TierView> = tiers.into_values().collect();
         tiers.sort_by_key(|tier| (tier.area.key(), tier.tier));
         (standings, tiers)
@@ -411,6 +426,9 @@ impl GameData {
                 Barred::Nomadic(false) => TechnologyBar::NoNomads,
                 Barred::Ships(category, true) => TechnologyBar::Ships { category },
                 Barred::Ships(category, false) => TechnologyBar::OtherShips { category },
+                Barred::FoundedBy(founders, true) => TechnologyBar::FoundedBy { founders },
+                Barred::FoundedBy(founders, false) => TechnologyBar::NotFoundedBy { founders },
+                Barred::Planets => TechnologyBar::Planets,
                 Barred::OtherCountry => TechnologyBar::OtherCountries,
                 Barred::Event(true) => TechnologyBar::NotYet,
                 Barred::Event(false) => TechnologyBar::TooLate,

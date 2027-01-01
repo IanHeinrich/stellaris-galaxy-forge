@@ -102,16 +102,7 @@ impl GameData {
         let government = entity::get_government(doc, id)?;
         let past = entity::get_empire_past(doc, id)?;
         let save = SaveFacts::read(session);
-        let graph = session.graph();
-        let empire = Researcher::new(
-            self,
-            government.as_ref(),
-            &past,
-            &held,
-            &save,
-            graph.global_flags.iter().map(|flag| flag.name.as_str()),
-            !graph.player_countries.contains(&id),
-        );
+        let empire = Researcher::new(self, session, id, government.as_ref(), &past, &held, &save);
         let effects = |def: &RelicDef| RelicEffects {
             relic: def.key.clone(),
             lines: (def.bonuses.iter())

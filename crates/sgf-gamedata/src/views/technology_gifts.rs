@@ -11,7 +11,7 @@ use crate::registries::technologies::TechnologyDef;
 use crate::registries::technology_unlocks::{ShipPartSort, Unlock, UnlockKind};
 
 /// The longest name of something unlocked; anything longer is a sentence.
-const LONGEST_NAME: usize = 70;
+pub(super) const LONGEST_NAME: usize = 70;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
