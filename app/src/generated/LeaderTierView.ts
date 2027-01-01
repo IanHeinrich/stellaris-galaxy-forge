@@ -16,4 +16,8 @@ color: string | null, tier: number,
 /**
  * A `sprite:` texture key, the mark at the left of a row about the leader.
  */
-mark: string | null, };
+mark: string | null, 
+/**
+ * Whether a leader of it doesn't count towards an empire's leader limit.
+ */
+outside_limit: boolean, };

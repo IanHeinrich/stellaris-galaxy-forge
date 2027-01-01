@@ -121,6 +121,8 @@ AddPrecursor Save 4a6c2727f9495ffc
 RemovePrecursor Save dcc3612bba13bea9
 SetLeaderLevel Save 59424e4294cb1a7f
 SetLeaderAge Save 4ccc4c996e57a86c
+SetLeaderTier Save 466067a3e590661c
+SetLeaderImmortal Save b14e24a38e565cef
 RenameLeader Save c22f2d37935e7244
 AddLeaderTrait Save 527782d28a8ca12e
 RemoveLeaderTrait Save 97b32b1511764dfd

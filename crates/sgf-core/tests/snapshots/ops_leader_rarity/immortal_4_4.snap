@@ -1,0 +1,16 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Made leader #687865873 immortal
+
+--- gamestate
++++ gamestate
+@@ -955272,6 +955272,7 @@
+ 			id=654311426
+ 			position=0
+ 		}
++		leader_flags=450
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=31

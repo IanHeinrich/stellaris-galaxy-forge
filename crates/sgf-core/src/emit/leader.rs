@@ -3,6 +3,7 @@
 
 use super::{Lines, quoted};
 use crate::date::GameDate;
+use crate::entity::facts::leader::{DEFAULT_FLAGS, IMMORTAL};
 use crate::keys;
 use crate::ops::NewLeader;
 use crate::projections::name::{NameTemplate, NameVariable};
@@ -26,9 +27,7 @@ pub(crate) struct ParagonLines {
 impl ParagonLines {
     /// The bits of `leader_flags`, which the game leaves out for a paragon with none of these.
     fn leader_flags(self) -> Option<u32> {
-        const BASE: u32 = 448;
         const EVENT_LEADER: u32 = 1;
-        const IMMORTAL: u32 = 2;
         const HIDE_AGE: u32 = 4;
         let bit = |on: bool, bit| if on { bit } else { 0 };
         let bits = bit(self.event_leader, EVENT_LEADER)
@@ -36,7 +35,7 @@ impl ParagonLines {
             + bit(self.hide_age, HIDE_AGE);
         match bits {
             0 => None,
-            bits => Some(BASE + bits),
+            bits => Some(DEFAULT_FLAGS + bits),
         }
     }
 }

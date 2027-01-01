@@ -125,7 +125,7 @@ offer?: Array<string>,
 /**
  * The highest level a leader earns, from the install; left out, the base game's.
  */
-top_level?: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
+top_level?: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "SetLeaderTier", leader: number, tier: string, } | { "type": "SetLeaderImmortal", leader: number, immortal: boolean, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
 /**
  * The lower tiers of `trait`, held or not; filled from the install.
  */

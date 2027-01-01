@@ -14,6 +14,8 @@ levels, reworked traits, or council seats that work differently.
 
 - Level: `SetLeaderLevel`
 - Age: `SetLeaderAge`
+- Rarity: `SetLeaderTier`
+- Immortality: `SetLeaderImmortal`
 - Name: `RenameLeader`
 - Traits: `AddLeaderTrait`, `RemoveLeaderTrait`
 - Civics, which can bring a council seat: `AddCivic`, `RemoveCivic`

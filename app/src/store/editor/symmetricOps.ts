@@ -146,6 +146,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetTechnologyOnOffer: null,
   SetLeaderLevel: null,
   SetLeaderAge: null,
+  SetLeaderTier: null,
+  SetLeaderImmortal: null,
   RenameLeader: null,
   SetEmpireEthics: null,
   AddCivic: null,

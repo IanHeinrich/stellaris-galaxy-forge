@@ -24,6 +24,14 @@
   );
 }
 
+.rank-swatch {
+  display: inline-block;
+  width: 5px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--border);
+}
+
 .rank-mark img,
 .ins-prow .rank-mark img {
   position: absolute;

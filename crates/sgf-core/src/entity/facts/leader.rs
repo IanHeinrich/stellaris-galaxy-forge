@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
-use crate::entity::facts::species::species_row;
+use crate::entity::facts::species::{species_row, species_traits};
 use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::read::dates::today;
@@ -233,22 +233,27 @@ pub(crate) fn empire(
 ) -> LeaderEmpire {
     let government = node.find(keys::GOVERNMENT, src);
     let text = |key| owned_text(government?, key, src);
-    let class = |id: u32| {
+    let species: BTreeSet<u32> = leaders.iter().filter_map(|leader| leader.species).collect();
+    let class = |&id: &u32| {
         let (species, src) = species_row(doc, id)?;
         Some((id, owned_text(&species, keys::CLASS, src)?))
+    };
+    let traits = |&id: &u32| {
+        let (species, src) = species_row(doc, id)?;
+        Some((id, species_traits(&species, src)))
     };
     LeaderEmpire {
         government: text(keys::TYPE),
         authority: text(keys::AUTHORITY),
-        species_classes: leaders
-            .iter()
-            .filter_map(|leader| leader.species)
-            .collect::<BTreeSet<u32>>()
-            .into_iter()
-            .filter_map(class)
-            .collect(),
+        species_classes: species.iter().filter_map(class).collect(),
+        species_traits: species.iter().filter_map(traits).collect(),
     }
 }
+
+/// The `leader_flags` of a leader without the line.
+pub(crate) const DEFAULT_FLAGS: u32 = 448;
+/// The bit of `leader_flags` for a leader who never dies of old age.
+pub(crate) const IMMORTAL: u32 = 2;
 
 /// Leader `id`, whose entity is `node`, whatever office its country gives it.
 pub(crate) fn view(
@@ -267,6 +272,9 @@ pub(crate) fn view(
         level: read::scalar_u32(node, keys::LEVEL, src).unwrap_or_default(),
         experience: read::scalar_f64(node, keys::EXPERIENCE, src).unwrap_or_default(),
         age: u32::try_from(real_age(node, src, today)).unwrap_or_default(),
+        immortal: read::scalar_u32(node, keys::LEADER_FLAGS, src)
+            .is_some_and(|flags| flags & IMMORTAL != 0),
+        immortal_trait: None,
         hired: date(node, keys::RECRUITMENT_DATE, src),
         traits: traits(node, &class, src),
         trait_picks: trait_picks(node, src),

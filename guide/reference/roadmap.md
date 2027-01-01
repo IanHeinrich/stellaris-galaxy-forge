@@ -14,8 +14,8 @@ Version 1.0 completes save editing. These are built and being tested:
 
 - Give systems to another empire, or make them unowned.
 - Change an empire's stored resources, ethics and civics.
-- Edit leaders: rename them, change their level, age and traits, hire new
-  ones, or move them to another empire.
+- Edit leaders: rename them, change their level, age, rarity and traits,
+  make them immortal, hire new ones, or move them to another empire.
 - Change a species' traits.
 - Move and delete fleets.
 - Change a save's date and its game setup settings, such as difficulty.

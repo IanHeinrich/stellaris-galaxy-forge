@@ -233,6 +233,8 @@ impl Op {
             }
             Self::SetLeaderLevel { leader, .. }
             | Self::SetLeaderAge { leader, .. }
+            | Self::SetLeaderTier { leader, .. }
+            | Self::SetLeaderImmortal { leader, .. }
             | Self::RenameLeader { leader, .. }
             | Self::AddLeaderTrait { leader, .. }
             | Self::RemoveLeaderTrait { leader, .. }

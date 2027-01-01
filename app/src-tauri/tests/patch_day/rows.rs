@@ -255,6 +255,8 @@ pub const ROWS: &[Row] = &[
     tried("RemovePrecursor", EVENTS, empires::remove_precursor),
     tried("SetLeaderLevel", LEADERS, leaders::set_leader_level),
     tried("SetLeaderAge", LEADERS, leaders::set_leader_age),
+    tried("SetLeaderTier", LEADERS, leaders::set_leader_tier),
+    tried("SetLeaderImmortal", LEADERS, leaders::set_leader_immortal),
     tried("RenameLeader", LEADERS, leaders::rename_leader),
     tried("AddLeaderTrait", LEADERS, leaders::add_leader_trait),
     tried("RemoveLeaderTrait", LEADERS, leaders::remove_leader_trait),

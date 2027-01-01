@@ -185,3 +185,21 @@ export function picksNote(
 export function setLeaderAgeOp(leader: LeaderView, age: number): Op | null {
   return changes(age, leader.age) ? { type: "SetLeaderAge", leader: leader.id, age } : null;
 }
+
+/** The tier of a leader the game gives no rank. */
+const ORDINARY_TIER = "leader_tier_default";
+
+/** The key and name of each rarity a leader can have, in the install's order; none without it. */
+export function rarities(
+  leader: LeaderView,
+  { tiers }: Pick<LeaderData, "tiers">,
+): { key: string; name: string; tier: LeaderTierView | null }[] {
+  if (tiers.length === 0 || leader.tier === null) return [];
+  const known = tiers.map((tier) => ({
+    key: tier.key,
+    name: tier.key === ORDINARY_TIER ? t("entity.leader.ordinary") : tier.rank,
+    tier,
+  }));
+  if (tiers.some(({ key }) => key === leader.tier)) return known;
+  return [...known, { key: leader.tier, name: readableKey(leader.tier), tier: null }];
+}

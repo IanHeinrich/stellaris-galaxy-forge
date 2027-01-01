@@ -366,6 +366,8 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::SetTechnologyOnOffer { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
+        | Op::SetLeaderTier { .. }
+        | Op::SetLeaderImmortal { .. }
         | Op::RenameLeader { .. }
         | Op::SetPreFtlAge { .. }
         | Op::SetEmpireEthics { .. }
