@@ -267,6 +267,8 @@ impl OpKind {
             | Self::SetTechnologyOnOffer
             | Self::SetLeaderLevel
             | Self::SetLeaderAge
+            | Self::SetLeaderTier
+            | Self::SetLeaderImmortal
             | Self::RenameLeader
             | Self::AddLeaderTrait
             | Self::RemoveLeaderTrait

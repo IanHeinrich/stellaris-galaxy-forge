@@ -14,6 +14,9 @@ use crate::registries::traits::IconLayer;
 use crate::textures::TextureKey;
 use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
 
+/// The tier the game leaves out of the leader limit. No definition says so: in 4.6.2 the leader
+/// window counted ordinary and renowned leaders and not legendary ones.
+const OUTSIDE_LIMIT: &str = "leader_tier_legendary";
 const CLASS_ICONS: &str = "GFX_leader_icons_medium";
 /// The marks of the leader tiers, a frame each by the number of the tier.
 const TIER_MARKS: &str = "GFX_leader_rarity_horizontal";
@@ -103,6 +106,8 @@ pub struct LeaderTierView {
     pub tier: u32,
     /// A `sprite:` texture key, the mark at the left of a row about the leader.
     pub mark: Option<String>,
+    /// Whether a leader of it doesn't count towards an empire's leader limit.
+    pub outside_limit: bool,
 }
 
 /// A seat of an empire's council.
@@ -299,6 +304,7 @@ impl GameData {
                     .map(super::hex),
                 tier: def.tier,
                 mark: mark(def.tier),
+                outside_limit: def.key == OUTSIDE_LIMIT,
             }
         };
         self.leaders.leader_tiers.iter().map(view).collect()

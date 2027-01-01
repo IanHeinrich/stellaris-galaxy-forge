@@ -277,7 +277,7 @@ fn files() -> Vec<(&'static str, Vec<u8>)> {
     ]
 }
 
-fn leader(id: u32, portrait: &str, class: &str, gender: &str) -> LeaderView {
+pub fn leader(id: u32, portrait: &str, class: &str, gender: &str) -> LeaderView {
     LeaderView {
         id,
         name: NameTemplate::default(),
@@ -287,6 +287,8 @@ fn leader(id: u32, portrait: &str, class: &str, gender: &str) -> LeaderView {
         level: 1,
         experience: 0.0,
         age: 30,
+        immortal: false,
+        immortal_trait: None,
         hired: None,
         traits: Vec::new(),
         trait_picks: 0,
@@ -308,6 +310,7 @@ fn empire(government: &str, authority: &str) -> LeaderEmpire {
         government: Some(government.to_owned()),
         authority: Some(authority.to_owned()),
         species_classes: BTreeMap::from([(7, "FAE".to_owned())]),
+        species_traits: BTreeMap::new(),
     }
 }
 

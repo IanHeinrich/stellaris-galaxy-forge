@@ -13,6 +13,8 @@ aliases:
     paragon,
     legendary leader,
     renowned leader,
+    leader rarity,
+    immortal leader,
     gray,
     nanite,
     hire leader,
@@ -115,15 +117,15 @@ their pages don't have this section.
 The Leaders section of an empire's page lists its ruler, its council, its
 other leaders and its envoys. Renowned and legendary leaders have the same
 coloured stripe as in the game. Click a leader to open their page, then type
-a new name, level or age, or change their traits. The page also shows where
-they are posted and when they were hired.
+a new name, level or age, or change their rarity, immortality or traits. The
+page also shows where they are posted and when they were hired.
 
 With your Stellaris install loaded, the page shows the leader's portrait.
 The ruler you designed and the paragons look as they do in the game. The save
 doesn't say which face any other leader has, so the page shows one their
 species can have. Point at the portrait to see whether it may differ.
 
-![The page of the scientist Haghonon, with their portrait, post, name, level, age, empire and traits](../images/edit/leader-page.png)
+![The page of the scientist Haghonon, with their portrait, post, name, rarity, level, age, a checkbox for immortality, empire and traits](../images/edit/leader-page.png)
 
 To go through the list, use the arrows at the top of a leader's page. They
 open the previous or next leader.
@@ -141,7 +143,32 @@ picks stop there instead. Picks need a save from Stellaris 4.0 or later.
 Without the game data, a raise brings picks only if some are already
 waiting.
 
-You can rename an envoy and change their age, but not their level.
+You can rename an envoy and change their age or immortality, but not their
+level or rarity.
+
+### Rarity and immortality
+
+Under Rarity, choose Ordinary, Renowned or Legendary. Mods can add more.
+The leader gets the stripe and the title of their new rarity, and keeps their
+level and traits. To give them other traits, use Add trait. Legendary leaders
+don't count towards the leader limit in Stellaris 4.6. Renowned ones do.
+You need your Stellaris install loaded to change the rarity.
+
+When your empire ascends, Stellaris may not give renowned and legendary
+leaders the psionic, synthetic or cyborg trait. Add it with Add trait.
+
+Tick Immortal, and the leader never dies of old age. They can still die in
+other ways, such as in battle. Some traits work differently for an immortal
+leader: in Stellaris 4.6, Resilient lowers their upkeep instead of adding
+years to their life. If a trait of the leader or their species already makes
+them immortal, the page names that trait and has no checkbox.
+
+Untick it, and a very old leader can die within days. The councillors of a
+hive mind or machine empire are immortal from the start. In Stellaris 4.6,
+when a hive mind's councillor died of old age, a new one at level 1 took
+their seat the same day.
+
+Both need a save from Stellaris 4.0 or later.
 
 ### Leader traits
 

@@ -56,6 +56,35 @@ pub fn set_leader_age(run: &mut Run) -> Tried {
     )
 }
 
+pub fn set_leader_tier(run: &mut Run) -> Tried {
+    const LEGENDARY: &str = "leader_tier_legendary";
+    edit_leader(
+        run,
+        "no leader of another rarity",
+        |leader| leader.tier.as_deref().is_some_and(|tier| tier != LEGENDARY),
+        |_, _, leader| {
+            Ok(Some(Edit::of(Op::SetLeaderTier {
+                leader: leader.id,
+                tier: LEGENDARY.to_owned(),
+            })))
+        },
+    )
+}
+
+pub fn set_leader_immortal(run: &mut Run) -> Tried {
+    edit_leader(
+        run,
+        "no mortal leader",
+        |leader| !leader.immortal,
+        |_, _, leader| {
+            Ok(Some(Edit::of(Op::SetLeaderImmortal {
+                leader: leader.id,
+                immortal: true,
+            })))
+        },
+    )
+}
+
 pub fn rename_leader(run: &mut Run) -> Tried {
     edit_leader(
         run,

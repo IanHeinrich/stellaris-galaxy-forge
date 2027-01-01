@@ -168,7 +168,7 @@ surveys: boolean,
  */
 reveal_systems: boolean, 
 /**
- * A leader's traits can be added and removed.
+ * A leader's traits can be added and removed, and their rarity and immortality changed.
  */
 leader_traits: boolean, 
 /**

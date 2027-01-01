@@ -123,6 +123,8 @@ impl OpKind {
             | Self::SetMegastructureType
             | Self::DeletePreFtl => OpReach::of(SAVE).details(Rebuild).whole_entries(),
             Self::AddEventTarget
+            | Self::SetLeaderTier
+            | Self::SetLeaderImmortal
             | Self::AddLeaderTrait
             | Self::RemoveLeaderTrait
             | Self::RecruitLeader

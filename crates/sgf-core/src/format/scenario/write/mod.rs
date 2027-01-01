@@ -215,6 +215,8 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::RemovePrecursor { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
+        | Op::SetLeaderTier { .. }
+        | Op::SetLeaderImmortal { .. }
         | Op::RenameLeader { .. }
         | Op::AddLeaderTrait { .. }
         | Op::RemoveLeaderTrait { .. }

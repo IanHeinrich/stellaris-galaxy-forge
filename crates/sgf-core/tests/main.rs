@@ -122,6 +122,7 @@ mod ops_history;
 mod ops_lane_lengths;
 mod ops_lanes;
 mod ops_leader;
+mod ops_leader_rarity;
 mod ops_leader_release;
 mod ops_leader_roster;
 mod ops_leader_traits;

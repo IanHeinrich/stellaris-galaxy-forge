@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Made leader #318767134 legendary
+
+--- gamestate
++++ gamestate
+@@ -439582,7 +439582,7 @@
+ 		country=0
+ 		creator=0
+ 		class="official"
+-		tier="leader_tier_default"
++		tier="leader_tier_legendary"
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=35

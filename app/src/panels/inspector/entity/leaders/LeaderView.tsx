@@ -13,9 +13,10 @@ import {
   setLeaderAgeOp,
   changesLevel,
   picksNote,
+  rarities,
 } from "../../../../lib/leaders/leaders";
 import { moveLeaderOp } from "../../../../lib/leaders/leaderRoster";
-import { removeLeaderTraitOp } from "../../../../lib/leaders/leaderTraits";
+import { removeLeaderTraitOp, traitWords } from "../../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../../lib/names";
 import { ready, valueOf, WAITING } from "../../../../lib/read";
 import { useCountryName } from "../../../../store/browserRows";
@@ -29,7 +30,15 @@ import { useT } from "../../../../store/app/languageStore";
 import { useLeaderEditsStore } from "../../../../store/leaders/leaderEdits";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { TraitTarget } from "../../../../store/leaders/traitPickerStore";
-import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../../EditField";
+import {
+  EditBlock,
+  EditKey,
+  EditNote,
+  EditRow,
+  PickerField,
+  TextField,
+  ToggleField,
+} from "../../../EditField";
 import { Icon } from "../../../parts";
 import { useOpCheck } from "../../../useOpCheck";
 import { EmpireField } from "../../EmpireField";
@@ -42,7 +51,7 @@ import { ReadPage } from "../ReadPage";
 import { RemovalAction } from "../RemovalAction";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
-import { RankedClass, RankMark } from "./LeaderRank";
+import { RankedClass, RankMark, RankSwatch } from "./LeaderRank";
 import { TraitList } from "./TraitList";
 import { useEmpireKind } from "../useEntity";
 import { useLeaderData } from "./useLeaderData";
@@ -115,9 +124,56 @@ function EmpireRow({ leader, country }: { leader: number; country: number }) {
   );
 }
 
+/** A leader's rarity, which the game frames them by, as a list of those the install has. */
+function RarityRow({ leader }: { leader: LeaderData }) {
+  const t = useT();
+  const choices = rarities(leader, useLeaderData()).map(({ key, name, tier }) => ({
+    key,
+    label: name,
+    icon: <RankSwatch color={tier?.color ?? null} />,
+    note: tier?.outside_limit === true ? t("entity.leader.outside_limit") : undefined,
+  }));
+  const current = choices.find(({ key }) => key === leader.tier);
+  if (current === undefined) return null;
+  return (
+    <EditRow label={t("entity.leader.rarity")}>
+      <PickerField
+        label={t("entity.leader.rarity")}
+        current={{ ...current, note: undefined }}
+        items={choices}
+        onPick={(tier) => {
+          if (tier !== leader.tier) applyOp({ type: "SetLeaderTier", leader: leader.id, tier });
+        }}
+      />
+    </EditRow>
+  );
+}
+
+/** Whether a leader never dies of old age: a checkbox, or the trait that settles it. */
+function ImmortalRow({ leader }: { leader: LeaderData }) {
+  const t = useT();
+  const by = leader.immortal_trait;
+  const named = useGameDataStore((s) =>
+    by === undefined ? undefined : (s.leaderTraits.get(by) ?? s.speciesTraits.get(by))?.name,
+  );
+  if (by !== undefined) {
+    return (
+      <EditNote>{t("entity.leader.immortal_by", { trait: named ?? traitWords(by) })}</EditNote>
+    );
+  }
+  return (
+    <ToggleField
+      label={t("entity.leader.immortal")}
+      title={t("entity.leader.immortal_title")}
+      checked={leader.immortal}
+      onChange={(immortal) => applyOp({ type: "SetLeaderImmortal", leader: leader.id, immortal })}
+    />
+  );
+}
+
 /**
- * A leader's name, level and age, each sent as it is typed, and their empire; an envoy's level and
- * empire are information.
+ * A leader's name, rarity, level, age and immortality, each sent as it is changed, and their
+ * empire; an envoy's level and empire are information.
  */
 function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
@@ -146,6 +202,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
       </EditRow>
       {!isEnvoy(leader) && (
         <>
+          {capable && <RarityRow leader={leader} />}
           <EditRow label={t("core.field.level")}>
             <TextField
               kind="number"
@@ -170,6 +227,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
           onCommit={(age) => send(setLeaderAgeOp(leader, age))}
         />
       </EditRow>
+      {capable && <ImmortalRow leader={leader} />}
       {movable && <EmpireRow leader={leader.id} country={country} />}
     </EditBlock>
   );
