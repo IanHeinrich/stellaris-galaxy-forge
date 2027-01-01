@@ -1,4 +1,4 @@
-/** Dismissing a leader once the user confirms, which ends where they were listed, or on their empire's page. */
+/** Dismissing a leader once the user confirms, which ends on their empire's page unless the leaders window lists them. */
 import type { LeaderView } from "../../generated/LeaderView";
 import { t } from "../../lib/i18n/index";
 import { DISMISS_LEADER, dismissLeaderOp, dismissQuestion } from "../../lib/leaders/leaderRoster";
@@ -6,9 +6,8 @@ import { leaderName } from "../../lib/names";
 import { openCountry } from "../commands";
 import { confirmDeletion, onlyWay } from "../confirmDeletion";
 import { applyOp } from "../editor/editorEdits";
-import { countryPartEntry } from "../empires/countryParts";
 import { useGameDataStore } from "../gameDataStore";
-import { refKey, useInspectorStore } from "../inspectorStore";
+import { useLeadersStore } from "./leadersStore";
 
 /** Dismisses `leader` of country `country`, named `empire`, once the user confirms. */
 export async function dismissLeader(
@@ -31,8 +30,6 @@ export async function dismissLeader(
     apply: () => applyOp(dismissLeaderOp(leader.id)),
     gone: () => ({ leaders: [leader.id] }),
   });
-  const listed = refKey(countryPartEntry(country, "leaders").ref);
-  const top = useInspectorStore.getState().stack.at(-1);
-  if (dismissed && (top === undefined || refKey(top.ref) !== listed)) openCountry(country, empire);
+  if (dismissed && useLeadersStore.getState().country === null) openCountry(country, empire);
   return dismissed;
 }

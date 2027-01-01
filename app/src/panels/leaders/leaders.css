@@ -1,0 +1,91 @@
+/* The leaders window: portraits on a wall, and the chosen leader's fields. */
+.wall.leaders .wall-tile {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.wall.leaders .wall-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+/* The colour of the leader's rarity. */
+.leader-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 1;
+}
+
+.leader-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 124px;
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in srgb, var(--fg-muted) 22%, var(--bg-elevated)),
+    var(--bg-elevated)
+  );
+}
+
+.leader-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.leader-level {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  text-align: center;
+}
+
+.leader-words {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px 7px;
+}
+
+.leader-classes {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.leader-classes button {
+  padding-inline: 8px;
+}
+
+.leader-classes button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.wall.leaders .wall-heading {
+  align-items: flex-start;
+}
+
+.leader-page {
+  margin-top: 10px;
+}
+
+/* The leader's card reaches the pane's edges. */
+.wall.leaders .page-head {
+  margin: -14px -14px 12px;
+}
+
+/* The portrait would cover a line drawn inside the tile. */
+.wall.leaders .wall-tile[aria-selected="true"] {
+  box-shadow: none;
+  outline: 1px solid var(--accent);
+}

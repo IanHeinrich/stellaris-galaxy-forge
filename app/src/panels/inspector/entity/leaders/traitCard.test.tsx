@@ -16,7 +16,8 @@ import { bindStores } from "../../../../store/bindStores";
 import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
+import { useLeadersStore } from "../../../../store/leaders/leadersStore";
+import { LeadersWindow } from "../../../leaders/LeadersWindow";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
@@ -88,6 +89,7 @@ const draw = () =>
     renderToStaticMarkup(
       <>
         <Inspector />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
@@ -182,7 +184,8 @@ describe("a trait's card", () => {
   it("goes by the empire a leader would join in the leader picker", async () => {
     mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [ADA], rolled: null });
     mockedIpc.getParagons.mockResolvedValue([]);
-    await open([HOME_PAGE, countryPartEntry(HOME.id, "leaders")], "regular", []);
+    useLeadersStore.getState().open(HOME.id);
+    await open([HOME_PAGE], "regular", []);
     drawnButton("+ Add leader…").onClick();
     await until(() => expect(useLeaderPickerStore.getState().choices.kind).toBe("ready"));
     draw();
@@ -208,7 +211,8 @@ describe("a trait's card", () => {
     };
     mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [], rolled: null });
     mockedIpc.getParagons.mockResolvedValue([serving]);
-    await open([HOME_PAGE, countryPartEntry(HOME.id, "leaders")], "regular", []);
+    useLeadersStore.getState().open(HOME.id);
+    await open([HOME_PAGE], "regular", []);
     usePageStore.getState().request("government", HIVE.id);
     await settled();
     expect(lastAnswer(usePageStore.getState().held, "government", HIVE.id)?.kind).toBe("hive_mind");

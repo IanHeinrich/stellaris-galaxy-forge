@@ -66,9 +66,11 @@ export function WallDialog<K extends string>({
   /** The arrows chose a tile, which takes the focus once it is drawn as chosen. */
   const moved = useRef(false);
   useEffect(() => {
+    const tile = wall.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    tile?.scrollIntoView({ block: "nearest" });
     if (!moved.current) return;
     moved.current = false;
-    wall.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    tile?.focus();
   }, [chosen]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

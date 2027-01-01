@@ -859,17 +859,9 @@
     "text": "Personnalités",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Personnalités · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "Impossible de lire les personnalités de cet empire : {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtrer par nom, classe ou rôle",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Aucune personnalité ne correspond",
@@ -890,10 +882,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank} × {n}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Émissaires",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Gouvernement",
@@ -2822,5 +2810,33 @@
   "entity.precursor.try_again": {
     "text": "Réessayer",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Personnalités : {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Rechercher par nom, classe ou rôle",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Classe",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Lecture des personnalités…",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "Ouvrir sa page",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "Ferme cette fenêtre et ouvre sa page dans l'Inspecteur, avec ce que la sauvegarde contient sur cette personnalité",
+    "from": "0b70d1ef"
   }
 }

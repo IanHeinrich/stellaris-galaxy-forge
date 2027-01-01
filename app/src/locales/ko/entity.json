@@ -853,17 +853,9 @@
     "text": "지도자",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "지도자 · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "이 제국의 지도자를 읽을 수 없습니다: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "이름, 등급 또는 역할로 필터",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "일치하는 지도자 없음",
@@ -884,10 +876,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank} {n}명",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "사절",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "정부",
@@ -2798,5 +2786,33 @@
   "entity.precursor.try_again": {
     "text": "다시 시도",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}의 지도자",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "이름, 등급 또는 역할로 검색",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "등급",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "지도자 읽는 중...",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "페이지 열기",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "이 창을 닫고 세이브에 있는 이 지도자의 정보를 인스펙터 페이지로 엽니다",
+    "from": "0b70d1ef"
   }
 }

@@ -19,7 +19,8 @@ import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
+import { useLeadersStore } from "../../../../store/leaders/leadersStore";
+import { LeadersWindow } from "../../../leaders/LeadersWindow";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
@@ -42,10 +43,8 @@ import { PickerWindows } from "../../../../test/pickerWindows";
 import { offeredRows, windowList } from "../../../../test/windowText";
 import { until } from "../../../../test/wait";
 import { TextField } from "../../../EditField";
-import { FilterField } from "../../../parts";
 import { HoverCard, HoverCardBody } from "../../HoverCard";
 import { Inspector } from "../../Inspector";
-import { DrillRow } from "../../parts";
 
 bindStores();
 
@@ -181,6 +180,7 @@ function draw(): string {
     renderToStaticMarkup(
       <>
         <Inspector />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
@@ -213,8 +213,8 @@ function pageOf(id: number): string {
 }
 
 function empirePage(): string {
-  const leaders = countryPartEntry(EMPIRE.id, "leaders");
-  useInspectorStore.setState({ stack: [COUNTRY_PAGE, leaders], tab: "overview" });
+  useInspectorStore.setState({ stack: [COUNTRY_PAGE], tab: "overview" });
+  useLeadersStore.getState().open(EMPIRE.id);
   return draw();
 }
 
@@ -228,7 +228,6 @@ const nameField = () => {
   if (props.kind !== "text") throw new Error("a text field");
   return props;
 };
-const block = (html: string) => shown(html.slice(html.indexOf("Leaders · ")));
 const top = () => useInspectorStore.getState().stack.at(-1)?.ref;
 
 beforeEach(async () => {
@@ -238,48 +237,6 @@ beforeEach(async () => {
   armSession();
   await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
   useGameDataStore.setState(GAME_DATA);
-});
-
-describe("an empire's Leaders block", () => {
-  it("lists them in the order read, each a link with their class, role, traits and level", async () => {
-    await reads(LEADERS);
-    const text = block(empirePage());
-
-    expect(text).toMatch(
-      /^Leaders · 3 Linntyla Official · Ruler Level 2 Haghonon Renowned Scientist · Head of Research/,
-    );
-    expect(text).toContain("Level 7");
-    expect(text).toContain("▸ Envoys 1");
-    expect(text).not.toContain("Monnobaki");
-
-    const row = lastDrawn((el) => el.type === DrillRow, "a leader's row") as { onOpen(): void };
-    row.onOpen();
-    expect(top()).toEqual({ kind: "leader", country: EMPIRE.id, id: COUNCILLOR.id });
-  });
-
-  it("shows 5 and a button for the rest, and a filter from 10", async () => {
-    const many = (n: number) =>
-      Array.from({ length: n }, (_, i) => leaderView({ id: 100 + i, level: 50 - i }));
-    await reads(many(9));
-    const html = empirePage();
-    expect(html.match(/class="ins-leader-level"/g)).toHaveLength(5);
-    expect(html).toContain("Show 4 more");
-    expect(() => lastDrawn((el) => el.type === FilterField, "the filter")).toThrow();
-
-    usePageStore.getState().clear();
-    await reads(many(10));
-    empirePage();
-    lastDrawn((el) => el.type === FilterField, "the filter");
-  });
-
-  it("is absent for an empire with none, where the save takes no new ones", async () => {
-    useFileSessionStore.setState({
-      capabilities: { ...SAVE_CAPABILITIES, leader_roster: false },
-    });
-    await reads([]);
-    useInspectorStore.setState({ stack: [COUNTRY_PAGE], tab: "overview" });
-    expect(draw()).not.toContain("Leaders");
-  });
 });
 
 describe("a leader's page", () => {
@@ -460,7 +417,7 @@ describe("a leader's page", () => {
       title: "Adding a trait needs the game data",
     });
     expect(text).not.toContain("Hired");
-    expect(block(empirePage())).toContain("Haghonon Scientist · Councilor research · Ship Level 7");
+    expect(shown(empirePage())).toContain("7 Haghonon Councilor research · Ship");
   });
 
   it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {
@@ -624,9 +581,13 @@ describe("the breadcrumb of a leader's page", () => {
       leaderView({ id: 11 + i, name: name(`HUM1_CHR_Leader${i}`), level }),
     );
     await reads([first, second, third, fourth]);
-    empirePage();
-    const row = lastDrawn((el) => el.type === DrillRow, "the last row") as { onOpen(): void };
-    row.onOpen();
+    useInspectorStore.setState({
+      stack: [
+        COUNTRY_PAGE,
+        { ...leaderEntry(EMPIRE.id, fourth.id, "as opened"), order: [11, 12, 13, 14] },
+      ],
+      tab: "overview",
+    });
     draw();
     drawnButton("Previous leader").onClick();
     draw();

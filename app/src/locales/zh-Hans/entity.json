@@ -853,17 +853,9 @@
     "text": "领袖",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "领袖 · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "无法读取此帝国的领袖：{error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "按名称、类别或职务筛选",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "没有匹配的领袖",
@@ -884,10 +876,6 @@
   "entity.leaders.of_rank": {
     "text": "{n}名{rank}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "特使",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "政府",
@@ -2798,5 +2786,33 @@
   "entity.precursor.try_again": {
     "text": "重试",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}的领袖",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "按名称、类别或职务搜索",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "类别",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "正在读取领袖……",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "打开页面",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "关闭此窗口，并在检查器中打开该领袖的页面，显示存档中的相关内容",
+    "from": "0b70d1ef"
   }
 }

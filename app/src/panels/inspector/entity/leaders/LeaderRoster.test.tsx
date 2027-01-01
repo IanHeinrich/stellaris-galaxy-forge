@@ -24,7 +24,8 @@ import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
+import { useLeadersStore } from "../../../../store/leaders/leadersStore";
+import { LeadersWindow } from "../../../leaders/LeadersWindow";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
@@ -56,7 +57,6 @@ const COUNTRIES = [
   country(4, "Tiyanki", "tiyanki"),
 ];
 const HOME_PAGE: Entry = { ref: { kind: "country", id: HOME.id }, label: "Home Empire" };
-const HOME_LEADERS = countryPartEntry(HOME.id, "leaders");
 
 const leaderClass = (key: string, label: string): LeaderClassView => ({
   key,
@@ -92,6 +92,7 @@ function draw(): string {
     renderToStaticMarkup(
       <>
         <Inspector />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
@@ -117,18 +118,17 @@ const has = (home: LeaderView[], away: LeaderView[]) => () =>
   ]));
 
 async function homePage(): Promise<string> {
-  useInspectorStore.setState({ stack: [HOME_PAGE, HOME_LEADERS], tab: "overview" });
+  useInspectorStore.setState({ stack: [HOME_PAGE], tab: "overview" });
+  useLeadersStore.getState().open(HOME.id);
   draw();
   usePageStore.getState().request("leaders", HOME.id);
   await settled();
   return draw();
 }
 
-async function pageOf(
-  leader: LeaderView,
-  under: Entry[] = [HOME_PAGE, HOME_LEADERS],
-): Promise<string> {
+async function pageOf(leader: LeaderView, under: Entry[] = [HOME_PAGE]): Promise<string> {
   await homePage();
+  useLeadersStore.getState().close();
   useInspectorStore.setState({ stack: [...under, leaderEntry(HOME.id, leader.id, "as opened")] });
   return draw();
 }
@@ -267,8 +267,8 @@ describe("the Add leader picker", () => {
     });
     usePageStore.getState().request("leaders", HOME.id);
     await settled();
-    expect(shown(draw())).toContain("Bea Scientist · No posting Level 1");
-    expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]);
+    expect(shown(draw())).toContain("1 Bea No posting");
+    expect(stack()).toEqual([HOME_PAGE]);
     expect(useLeaderPickerStore.getState().target).not.toBeNull();
   });
 
@@ -492,7 +492,7 @@ describe("the paragons in the Add leader picker", () => {
       country: HOME.id,
       paragon: paragon("Hox"),
     });
-    expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]);
+    expect(stack()).toEqual([HOME_PAGE]);
 
     await paragonsRead();
     expect(group()).toMatch(/^Hox Scientist · Level 7 · age 90 Already in this empire/);
@@ -571,8 +571,8 @@ describe("a leader's Empire field", () => {
     const back = edited(has([RULER, ADA], []), [HOMES, AWAYS, adas]);
     const on = (id: number) =>
       until(() => {
-        expect(stack()).toHaveLength(3);
-        expect(stack()[2].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
+        expect(stack()).toHaveLength(2);
+        expect(stack()[1].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
         expect(staleAsks("leaders")).toEqual([]);
       });
 
@@ -616,11 +616,11 @@ describe("Dismiss", () => {
     });
   }
 
-  it("asks, then ends on their empire's leaders", async () => {
+  it("asks, then ends on their empire's page", async () => {
     await dismissable(ADA);
     mockedIpc.applyOp.mockImplementationOnce(edited(has([RULER], []), [HOMES, adas]));
     drawnButton("Dismiss").onClick();
-    await until(() => expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]));
+    await until(() => expect(stack()).toEqual([HOME_PAGE]));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveLeader", leader: ADA.id });
     expect(askedTexts()[0]).toBe("Dismiss Ada from Home Empire?");
   });
@@ -642,7 +642,7 @@ describe("Dismiss", () => {
       "Dismiss Linntyla, the ruler of Home Empire? The heir takes over, or the game makes a new ruler.",
     );
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-    expect(stack()).toHaveLength(3);
+    expect(stack()).toHaveLength(2);
   });
 });
 

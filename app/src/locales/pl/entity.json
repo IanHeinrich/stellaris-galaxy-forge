@@ -862,17 +862,9 @@
     "text": "Przywódcy",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Przywódcy · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "Nie można odczytać przywódców tego imperium: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtruj według imienia, klasy lub roli",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Żaden przywódca nie pasuje",
@@ -893,10 +885,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank}: {n}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Posłowie",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Rząd",
@@ -2834,5 +2822,33 @@
   "entity.precursor.try_again": {
     "text": "Spróbuj ponownie",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Przywódcy imperium: {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Szukaj według imienia, klasy lub roli",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Klasa",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Wczytywanie przywódców…",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "Otwórz stronę",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "Zamyka to okno i otwiera w Inspektorze stronę przywódcy z tym, co zapis o nim zawiera",
+    "from": "0b70d1ef"
   }
 }

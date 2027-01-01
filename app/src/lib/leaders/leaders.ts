@@ -70,6 +70,21 @@ export function rankCounts(leaders: readonly LeaderView[], data: LeaderData): st
   return counts.length === 0 ? null : listed(counts, "and");
 }
 
+/** The classes `leaders` are of, in the order met and envoys last, each by name with how many it has. */
+export function classCounts(
+  leaders: readonly LeaderView[],
+  data: Pick<LeaderData, "classes">,
+): { key: string; name: string; n: number }[] {
+  const keys = [...new Set(leaders.map((leader) => leader.class))];
+  return [...keys.filter((key) => key !== ENVOY), ...keys.filter((key) => key === ENVOY)].map(
+    (key) => ({
+      key,
+      name: classWords(key, data.classes),
+      n: leaders.filter((leader) => leader.class === key).length,
+    }),
+  );
+}
+
 /** The office a leader holds, ruler before heir before a council seat; `null` for none. */
 export function leaderOffice(leader: LeaderView, { seats }: LeaderData): string | null {
   if (leader.ruler) return t("entity.leader.ruler");

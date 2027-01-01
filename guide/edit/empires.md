@@ -122,21 +122,29 @@ their pages don't have this card.
 
 ## Leaders
 
-Click Leaders on an empire's page to list its ruler, its council, its
-other leaders and its envoys. Renowned and legendary leaders have the same
-coloured stripe as in the game. Click a leader to open their page, then type
-a new name, level or age, or change their rarity, immortality or traits. The
-page also shows where they are posted and when they were hired.
+Click Leaders on an empire's page to open a window with its ruler, its
+council, its other leaders and its envoys. The number on a portrait is the
+leader's level. Renowned and legendary leaders have a line along the top, in the
+same colour as in the game. Under the name is the leader's role or where they
+are posted.
 
-With your Stellaris install loaded, the page shows the leader's portrait.
+Click a leader, then type a new name, level or age on the right, or change
+their rarity, immortality, empire or traits. Undo at the foot of the window
+takes back what you did since you opened it.
+
+To find a leader, search for a name, class or role, or click a class above
+the portraits to see only its leaders.
+
+With your Stellaris install loaded, the window shows the leaders' portraits.
 The ruler you designed and the paragons look as they do in the game. The save
-doesn't say which face any other leader has, so the page shows one their
-species can have. Point at the portrait to see whether it may differ.
+doesn't say which face any other leader has, so the window shows one their
+species can have. Point at the large portrait to see whether it may differ.
 
-![The page of the scientist Haghonon, with their portrait, post, name, rarity, level, age, a checkbox for immortality, empire and traits](../images/edit/leader-page.png)
+![The leaders window: portraits with their levels on the left, and the chosen leader's name, rarity, level, age, empire and traits on the right](../images/edit/leaders.png)
 
-To go through the list, use the arrows at the top of a leader's page. They
-open the previous or next leader.
+To see when a leader was hired, or what the save holds about them, click Open
+their page. The arrows at the top of that page open the previous or next
+leader.
 
 Raising a leader's level gives them a trait pick for each level gained,
 up to level 10. A note under the level says how many picks are waiting.
@@ -169,7 +177,7 @@ Tick Immortal, and the leader never dies of old age. They can still die in
 other ways, such as in battle. Some traits work differently for an immortal
 leader: in Stellaris 4.6, Resilient lowers their upkeep instead of adding
 years to their life. If a trait of the leader or their species already makes
-them immortal, the page names that trait and has no checkbox.
+them immortal, the app names that trait and has no checkbox.
 
 Untick it, and a very old leader can die within days. The councillors of a
 hive mind or machine empire are immortal from the start. In Stellaris 4.6,
@@ -208,10 +216,10 @@ Envoys have no traits. You need a save from Stellaris 4.0 or later.
 You need your Stellaris install loaded to hire or add a leader, and a save
 from Stellaris 4.0 or later for all four.
 
-On an empire's page, click Leaders, then Add leader under the list. New leader has a row
+On an empire's page, click Leaders, then Add leader. New leader has a row
 for each class. Click Add, and a level 1 leader of the empire's main species
 joins with a name, age and starting trait of their own. To change these,
-click the leader in the list.
+click the leader in the leaders window.
 
 Candidates lists the leaders the empire could hire in the game right now.
 Click Hire to take one on. Stellaris rolls new candidates every few years,
@@ -273,8 +281,8 @@ right, or point at one of the icons to see which trait it is and what it does.
 To list only paragons, pick All paragons, Legendary or Renowned on the left, or
 search for one of those words.
 
-To move a leader, pick another empire in the Empire field on their page.
-To dismiss one, click Dismiss at the foot of their page. Either way they
+To move a leader, pick another empire in the Empire field.
+To dismiss one, click Dismiss under their traits. Either way they
 leave their post and their council seat. If the leader was the ruler, the
 heir takes over, or Stellaris makes a new ruler.
 

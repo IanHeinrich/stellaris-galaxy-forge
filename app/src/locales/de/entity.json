@@ -856,17 +856,9 @@
     "text": "Anführer",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Anführer · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "Die Anführer dieses Reichs konnten nicht gelesen werden: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Nach Name, Klasse oder Rolle filtern",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Kein Anführer passt",
@@ -887,10 +879,6 @@
   "entity.leaders.of_rank": {
     "text": "{n} × {rank}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Gesandte",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Regierung",
@@ -2810,5 +2798,33 @@
   "entity.precursor.try_again": {
     "text": "Erneut versuchen",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Anführer von {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Name, Klasse oder Rolle suchen",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Klasse",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Anführer werden gelesen…",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "Seite öffnen",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "Schließt dieses Fenster und öffnet im Inspektor die Seite des Anführers mit allem, was der Spielstand darüber enthält",
+    "from": "0b70d1ef"
   }
 }

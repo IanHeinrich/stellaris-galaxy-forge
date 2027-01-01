@@ -859,17 +859,9 @@
     "text": "Líderes",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Líderes · {count}",
-    "from": "3b0b87ff"
-  },
   "entity.leaders.unreadable": {
     "text": "No se pudieron leer los líderes de este imperio: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtrar por nombre, clase o función",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Ningún líder coincide",
@@ -890,10 +882,6 @@
   "entity.leaders.of_rank": {
     "text": "{n} {rank}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Enviados",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Gobierno",
@@ -2822,5 +2810,33 @@
   "entity.precursor.try_again": {
     "text": "Reintentar",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Líderes de {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Buscar por nombre, clase o función",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Clase",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Leyendo los líderes…",
+    "from": "7ffad778"
+  },
+  "entity.leaders.open_page": {
+    "text": "Abrir su página",
+    "from": "96fb8db8"
+  },
+  "entity.leaders.open_page_title": {
+    "text": "Cierra esta ventana y abre su página en el Inspector, con lo que la partida guarda sobre este líder",
+    "from": "0b70d1ef"
   }
 }
