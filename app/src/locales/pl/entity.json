@@ -805,6 +805,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "Zbadać wszystkie obiekty?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "W grze znajduje je statek badawczy podczas badania.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "Aby zmienić tylko niektóre układy, zaznacz je na mapie.",
     "from": "e42931eb"

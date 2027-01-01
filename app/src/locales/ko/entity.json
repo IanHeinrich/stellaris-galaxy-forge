@@ -799,6 +799,14 @@
     },
     "from": "d1705a4e"
   },
+  "entity.knowledge.survey_title": {
+    "text": "모든 천체를 탐사 처리할까요?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "게임에서는 과학선이 탐사하면서 발견합니다.",
+    "from": "ebd90483"
+  },
   "entity.knowledge.some_systems": {
     "text": "일부 성계만 바꾸려면 지도에서 선택하세요.",
     "from": "e42931eb"

@@ -18,7 +18,9 @@ import { useInspectorStore, type Entry } from "../../../../../store/inspectorSto
 import { armSession, resetStores } from "../../../../../store/storeFixture";
 import { drawnBy, drawnButton } from "../../../../../test/drawn";
 import { escaped, shown } from "../../../../../test/elements";
+import { flush } from "../../../../../test/flush";
 import { mockedIpc } from "../../../../../test/ipc";
+import { askedButtons, askedTexts, goOn, questions } from "../../../../../test/questions";
 import { openWith } from "../../../../../test/session";
 import { until } from "../../../../../test/wait";
 import { CountryView } from "../CountryView";
@@ -111,11 +113,27 @@ describe("an empire's map knowledge", () => {
     expect(page()).not.toContain(line);
   });
 
-  it("says how many anomalies a survey of the rest leaves unfound, and nothing at none", async () => {
-    const line = (n: number) => escaped(t("entity.knowledge.anomalies_wait", { n }));
-    expect(await pageWith({ ...PART, anomalies_waiting: 3 })).toContain(line(3));
-    usePageStore.getState().clear();
-    expect(await pageWith(PART)).not.toContain(line(0));
+  it("asks before a survey that leaves anomalies unfound, and only then", async () => {
+    mockedIpc.surveyOp.mockResolvedValue({
+      type: "SetSurveyedBodies",
+      country: EMPIRE.id,
+      bodies: [1],
+      surveyed: true,
+    });
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    const line = t("entity.knowledge.anomalies_wait", { n: 3 });
+    expect(await pageWith({ ...PART, anomalies_waiting: 3 })).not.toContain(escaped(line));
+
+    questions.mockReturnValueOnce(null);
+    drawnButton(SURVEY_ALL).onClick();
+    await until(() => expect(askedTexts()).toEqual([expect.stringContaining(line)]));
+    await flush();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+
+    questions.mockImplementationOnce(goOn);
+    drawnButton(SURVEY_ALL).onClick();
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledOnce());
+    expect(askedButtons()).toEqual([[SURVEY_ALL], [SURVEY_ALL]]);
   });
 
   it("says why it could not be read, until an edit has it read again", async () => {
