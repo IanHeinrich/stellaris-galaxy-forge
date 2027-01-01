@@ -15,7 +15,6 @@ import { SAVE_CAPABILITIES } from "../../lib/capabilities";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { countryNode, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useInspectorStore } from "../../store/inspectorStore";
 import { useLeadersStore } from "../../store/leaders/leadersStore";
 import { holdPage, refusePage } from "../../store/pages/pageFixture";
 import { usePageStore } from "../../store/pages/pageStore";
@@ -160,16 +159,6 @@ describe("the leaders window", () => {
     holdPage("leaders", EMPIRE.id, [RULER, ENVOY, SCIENTIST, ADA]);
     draw();
     expect(wall()).toContain(`* ${ADA.level} Ada`);
-  });
-
-  it("opens the chosen leader's page, whose arrows go through the wall", () => {
-    draw();
-    drawnButton("Open their page").onClick();
-    expect(useLeadersStore.getState().country).toBeNull();
-    expect(useInspectorStore.getState().stack.slice(-2)).toMatchObject([
-      { ref: { kind: "country", id: EMPIRE.id } },
-      { ref: { kind: "leader", country: EMPIRE.id, id: RULER.id }, order: [1, 2, 3] },
-    ]);
   });
 
   it("has no Add leader where the save takes none", () => {

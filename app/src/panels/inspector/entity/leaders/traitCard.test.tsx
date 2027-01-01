@@ -18,7 +18,6 @@ import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useLeadersStore } from "../../../../store/leaders/leadersStore";
 import { LeadersWindow } from "../../../leaders/LeadersWindow";
-import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
@@ -31,7 +30,7 @@ import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { HoverCard, HoverCardBody, type CardItem } from "../../HoverCard";
-import { Inspector } from "../../Inspector";
+import { ChosenLeader } from "../../../leaders/detailFixture";
 import type { PickerPart } from "../picker/PickerMenu";
 import { ready } from "../../../../lib/read";
 
@@ -72,7 +71,6 @@ const HIVE = countryNode({
   name: name("Hive Empire"),
   name_key: "Hive Empire",
 });
-const HOME_PAGE: Entry = { ref: { kind: "country", id: HOME.id }, label: "Home Empire" };
 const ADA = leaderView({ id: 2, traits: [THRIFTY.key] });
 const EVERY_KIND = [
   { heading: "Council Effects · Except for gestalt empires", lines: ["+1 Trade"] },
@@ -84,11 +82,14 @@ const EVERY_KIND = [
 ];
 const REGULAR = [{ heading: "Council Effects", lines: ["+1 Trade"] }];
 
+/** The leader whose side of the window is drawn. */
+let chosen: number | null = null;
+
 const draw = () =>
   drawnBy(() =>
     renderToStaticMarkup(
       <>
-        <Inspector />
+        <ChosenLeader country={HOME.id} id={chosen} />
         <LeadersWindow />
         <PickerWindows />
       </>,
@@ -96,8 +97,8 @@ const draw = () =>
   );
 const settled = () => pagesSettled();
 
-/** Opens `stack` in an empire of `kind`, whose leaders are `leaders`. */
-async function open(stack: Entry[], kind: EmpireKind | null, leaders = [ADA]): Promise<void> {
+/** Draws leader `id` of an empire of `kind`, whose leaders are `leaders`. */
+async function open(id: number | null, kind: EmpireKind | null, leaders = [ADA]): Promise<void> {
   mockedIpc.getLeaders.mockResolvedValue(leaders);
   mockedIpc.getGovernment.mockImplementation(async (id) => ({
     ...governmentView(),
@@ -106,7 +107,7 @@ async function open(stack: Entry[], kind: EmpireKind | null, leaders = [ADA]): P
   usePageStore.getState().request("leaders", HOME.id);
   usePageStore.getState().request("government", HOME.id);
   await settled();
-  useInspectorStore.setState({ stack, tab: "overview" });
+  chosen = id;
   draw();
 }
 /** The card of the only trait icon in the open leader picker. */
@@ -122,7 +123,7 @@ const lastCard = () =>
 
 async function pageCard(kind: EmpireKind | null): Promise<CardItem> {
   hover.shown = true;
-  await open([HOME_PAGE, leaderEntry(HOME.id, ADA.id, "Ada")], kind);
+  await open(ADA.id, kind);
   return lastCard();
 }
 
@@ -172,8 +173,7 @@ describe("a trait's card", () => {
   });
 
   it("goes by the leader's empire in the trait picker", async () => {
-    const stack = [HOME_PAGE, leaderEntry(HOME.id, ADA.id, "Ada")];
-    await open(stack, "regular", [{ ...ADA, traits: [] }]);
+    await open(ADA.id, "regular", [{ ...ADA, traits: [] }]);
     drawnButton("+ Add trait…").onClick();
     await until(() => expect(useTraitPickerStore.getState().choices.kind).toBe("ready"));
     draw();
@@ -185,7 +185,7 @@ describe("a trait's card", () => {
     mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [ADA], rolled: null });
     mockedIpc.getParagons.mockResolvedValue([]);
     useLeadersStore.getState().open(HOME.id);
-    await open([HOME_PAGE], "regular", []);
+    await open(null, "regular", []);
     drawnButton("+ Add leader…").onClick();
     await until(() => expect(useLeaderPickerStore.getState().choices.kind).toBe("ready"));
     draw();
@@ -212,7 +212,7 @@ describe("a trait's card", () => {
     mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [], rolled: null });
     mockedIpc.getParagons.mockResolvedValue([serving]);
     useLeadersStore.getState().open(HOME.id);
-    await open([HOME_PAGE], "regular", []);
+    await open(null, "regular", []);
     usePageStore.getState().request("government", HIVE.id);
     await settled();
     expect(lastAnswer(usePageStore.getState().held, "government", HIVE.id)?.kind).toBe("hive_mind");

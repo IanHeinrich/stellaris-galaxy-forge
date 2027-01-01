@@ -20,14 +20,6 @@
     "text": "Галактика",
     "from": "9b81c035"
   },
-  "inspector.crumbs.previous_leader": {
-    "text": "Предыдущий лидер",
-    "from": "50533844"
-  },
-  "inspector.crumbs.next_leader": {
-    "text": "Следующий лидер",
-    "from": "ea02938e"
-  },
   "inspector.tabs.label": {
     "text": "Инспектор",
     "from": "da188e3b"

@@ -2854,13 +2854,5 @@
   "entity.leaders.reading": {
     "text": "Lecture des personnalités…",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "Ouvrir sa page",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "Ferme cette fenêtre et ouvre sa page dans l'Inspecteur, avec ce que la sauvegarde contient sur cette personnalité",
-    "from": "0b70d1ef"
   }
 }

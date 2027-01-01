@@ -2830,13 +2830,5 @@
   "entity.leaders.reading": {
     "text": "リーダーを読み込み中……",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "ページを開く",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "このウィンドウを閉じ、セーブデータにあるこのリーダーの情報をインスペクターのページで開きます",
-    "from": "0b70d1ef"
   }
 }

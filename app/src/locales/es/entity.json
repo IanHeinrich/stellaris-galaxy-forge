@@ -2854,13 +2854,5 @@
   "entity.leaders.reading": {
     "text": "Leyendo los líderes…",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "Abrir su página",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "Cierra esta ventana y abre su página en el Inspector, con lo que la partida guarda sobre este líder",
-    "from": "0b70d1ef"
   }
 }

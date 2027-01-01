@@ -736,7 +736,5 @@
   "entity.leaders.search": "Search name, class or role",
   "entity.leaders.classes": "Class",
   "entity.leaders.class_count": "{class} {count}",
-  "entity.leaders.reading": "Reading the leaders…",
-  "entity.leaders.open_page": "Open their page",
-  "entity.leaders.open_page_title": "Closes this window and opens their page in the Inspector, with what the save holds about them"
+  "entity.leaders.reading": "Reading the leaders…"
 }

@@ -2854,13 +2854,5 @@
   "entity.leaders.reading": {
     "text": "Lendo líderes…",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "Abrir página",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "Fecha esta janela e abre a página do líder no Inspetor, com o que o save guarda sobre ele",
-    "from": "0b70d1ef"
   }
 }

@@ -41,7 +41,7 @@ export function speciesTraitCard(view: SpeciesTraitView): CardItem {
 }
 
 /**
- * What a trait's card says on the leader's page and in the pickers, with what it does for a leader
+ * What a trait's card says beside the chosen leader and in the pickers, with what it does for a leader
  * of `leaderClass`, or for the first class that can have it where that one can't, in an `empire` of
  * that kind, or in every kind where it is `null`.
  */

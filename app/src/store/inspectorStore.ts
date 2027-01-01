@@ -43,13 +43,11 @@ export type EntityRef =
   | { kind: "starbase"; system: number; id: number }
   | { kind: "megastructure"; id: number }
   | { kind: "country"; id: number }
-  /** A part of a country's page, such as its leaders, opened from its card there. */
+  /** A part of a country's page, such as its species, opened from its card there. */
   | { kind: "country_part"; country: number; part: CountryPart }
   | { kind: "pop_group"; id: number }
   | { kind: "sector"; id: number }
   | { kind: "deposit"; id: number }
-  /** A leader, read from the list of the country that owns them. */
-  | { kind: "leader"; country: number; id: number }
   | { kind: "species"; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
@@ -71,8 +69,6 @@ export interface Entry {
   message?: MessageRef;
   /** The dock tab the page was opened from, which Back returns to. */
   from?: DockTab;
-  /** The ids of the list the page was opened from, in the order it had then, which its steps keep. */
-  order?: readonly number[];
 }
 
 // The crumbs leave the galaxy out, so nothing shows this label.
@@ -88,7 +84,6 @@ export interface GonePages {
   megastructures?: readonly number[];
   colonies?: readonly number[];
   ambientObjects?: readonly number[];
-  leaders?: readonly number[];
   fleets?: readonly number[];
   countries?: readonly number[];
 }
@@ -126,7 +121,7 @@ interface Closing<R extends EntityRef> {
   gone(ref: R, gone: GonePages): boolean;
   /**
    * The read whose refusal closes it. Null for a page that goes only with its system or the
-   * selection, and for one `bindStores` closes from another answer: an empire's leaders, the
+   * selection, and for one `bindStores` closes from another answer: the
    * galaxy's countries, or a system's details. A wormhole's Overview reads those details in place
    * of its view, so either closes it.
    */
@@ -259,11 +254,6 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   pop_group: entity(unnamed),
   sector: entity(unnamed),
   deposit: entity(unnamed),
-  leader: {
-    ...entity<RefOf<"leader">>(unnamed),
-    tabs: "leaf",
-    closes: { gone: namedIn("leaders"), read: nothing },
-  },
   species: {
     ...entity<RefOf<"species">>(unnamed),
     closes: {
@@ -359,8 +349,8 @@ function planetSystem(id: number): number | null {
 
 /**
  * What a drill onto `addr` opens. A station or a wormhole carries the system it stands in, so a
- * link with no system to give it stays where it is. A planet goes through `openPlanet`, and a
- * leader's page needs the country that owns them, which an address doesn't carry.
+ * link with no system to give it stays where it is. A planet goes through `openPlanet`,
+ * and a leader has no page.
  */
 export function refFor(addr: EntityAddr, system: number | null): EntityRef | null {
   if (addr.kind === "planet" || addr.kind === "leader") return null;
@@ -495,8 +485,6 @@ export interface InspectorState {
   renumber(pairs: Renumbering): void;
   /** Drills into a child of the entity on top of the stack. */
   open(entry: Entry): void;
-  /** Shows `entry` in place of the page on top, whose list it steps through and Back still leads where it did. */
-  step(entry: Entry): void;
   /**
    * Opens an entity's page from outside the inspector: on its Overview, straight above the map's
    * root, with the dock turned to the inspector.
@@ -513,8 +501,6 @@ export interface InspectorState {
   dropClassPicks(systems?: readonly number[]): void;
   /** Moves every page on one of `bodies` to `system`, where a move has taken them. */
   moveBodies(bodies: readonly number[], system: number): void;
-  /** Moves every page on leader `id` to `country`, where a move has taken them. */
-  moveLeader(id: number, country: number): void;
   /**
    * Closes every page on something `gone` names, with everything opened from it. A stack rooted
    * on one of them restarts on `root`.
@@ -590,11 +576,6 @@ export function ambientObjectEntry(system: number, id: number, label: string): E
 /** The page starbase `id` of `system` opens. */
 export function starbaseEntry(system: number, id: number, label: string): Entry {
   return { ref: { kind: "starbase", system, id }, label };
-}
-
-/** The page leader `id` of `country` opens. */
-export function leaderEntry(country: number, id: number, label: string): Entry {
-  return { ref: { kind: "leader", country, id }, label };
 }
 
 /** The page a wormhole in system `system` opens, named as its plate is. */
@@ -698,12 +679,6 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     set({ ...goTo([...stack, entry], tab), ...leaving(get()) });
   },
 
-  step(entry) {
-    const { stack, tab } = get();
-    const top = stack[stack.length - 1];
-    set({ stack: [...stack.slice(0, -1), { ...top, ...entry }], tab: tabFor(entry.ref, tab) });
-  },
-
   openPage(entry) {
     const root = get().stack[0];
     const from = useLayoutStore.getState().tab;
@@ -745,17 +720,6 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       stack: stack.map((entry) =>
         entry.ref.kind === "body" && moved(entry.ref)
           ? { ...entry, ref: { ...entry.ref, system } }
-          : entry,
-      ),
-    });
-  },
-
-  moveLeader(id, country) {
-    // The order the page was opened in is the empire's they left.
-    set({
-      stack: get().stack.map((entry) =>
-        entry.ref.kind === "leader" && entry.ref.id === id
-          ? { ...entry, ref: { ...entry.ref, country }, order: undefined }
           : entry,
       ),
     });

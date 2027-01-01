@@ -104,10 +104,6 @@
   align-items: flex-start;
 }
 
-.leader-page {
-  margin-top: 10px;
-}
-
 /* The leader's card reaches the pane's edges. */
 .wall.leaders .page-head {
   margin: -14px -14px 12px;

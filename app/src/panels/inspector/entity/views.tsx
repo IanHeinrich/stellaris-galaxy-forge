@@ -9,7 +9,6 @@ import { CountryView } from "./empires/CountryView";
 import { EntityView } from "./EntityView";
 import { FleetView } from "./megastructures/FleetView";
 import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
-import { LeaderView } from "./leaders/LeaderView";
 import { MegastructureView } from "./megastructures/MegastructureView";
 import { PlanetView } from "./bodies/PlanetView";
 import { StarbaseView } from "./megastructures/StarbaseView";
@@ -52,7 +51,6 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
-  leader: entity("leader", LeaderView),
   species: entity("species", SpeciesView),
   wormhole: entity("wormhole", WormholeView),
   body: { component: PlanetView },

@@ -2866,13 +2866,5 @@
   "entity.leaders.reading": {
     "text": "Wczytywanie przywódców…",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "Otwórz stronę",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "Zamyka to okno i otwiera w Inspektorze stronę przywódcy z tym, co zapis o nim zawiera",
-    "from": "0b70d1ef"
   }
 }

@@ -2866,13 +2866,5 @@
   "entity.leaders.reading": {
     "text": "Чтение лидеров…",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "Открыть страницу",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "Закрывает это окно и открывает в Инспекторе страницу лидера со всем, что о нем есть в сохранении",
-    "from": "0b70d1ef"
   }
 }

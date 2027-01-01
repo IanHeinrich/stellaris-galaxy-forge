@@ -61,11 +61,11 @@ describe("the breadcrumb", () => {
     expect(html).toContain("Sol");
   });
 
-  it("says each name in full on hover, and the whole path where arrows keep it to a line", () => {
+  it("says each name in full on hover", () => {
     const stack: Entry[] = [
       { ref: { kind: "system", id: 1 }, label: "Alpha Centauri" },
       {
-        ref: { kind: "leader", country: 9, id: 4 },
+        ref: { kind: "species", id: 4 },
         label: "Archduchess Ilvanna of the Long Night",
       },
     ];
@@ -74,13 +74,6 @@ describe("the breadcrumb", () => {
     expect(html).toMatch(/title="Alpha Centauri"><span class="sep">›<\/span><button/);
     expect(html).toContain('title="Archduchess Ilvanna of the Long Night"');
     expect(html).toContain('<span class="ins-path">');
-
-    const none = { label: "Next", entry: undefined };
-    expect(
-      renderToStaticMarkup(<Breadcrumb siblings={{ previous: none, next: none }} />),
-    ).toContain(
-      'class="ins-path" title="Galaxy › Alpha Centauri › Archduchess Ilvanna of the Long Night"',
-    );
   });
 
   it("keeps the label a page opened with for a country the galaxy does not list", async () => {

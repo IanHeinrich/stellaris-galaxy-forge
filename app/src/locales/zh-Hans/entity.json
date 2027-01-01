@@ -2830,13 +2830,5 @@
   "entity.leaders.reading": {
     "text": "正在读取领袖……",
     "from": "7ffad778"
-  },
-  "entity.leaders.open_page": {
-    "text": "打开页面",
-    "from": "96fb8db8"
-  },
-  "entity.leaders.open_page_title": {
-    "text": "关闭此窗口，并在检查器中打开该领袖的页面，显示存档中的相关内容",
-    "from": "0b70d1ef"
   }
 }

@@ -209,15 +209,7 @@ function Shown({ country }: { country: number }) {
         )
       }
       detail={
-        chosen && (
-          <LeaderDetail
-            key={chosen.id}
-            leader={chosen}
-            country={country}
-            empire={name}
-            order={shown.map(({ id }) => id)}
-          />
-        )
+        chosen && <LeaderDetail key={chosen.id} leader={chosen} country={country} empire={name} />
       }
       foot={<EditFoot onDone={close} />}
     />
