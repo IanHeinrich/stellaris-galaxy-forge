@@ -89,7 +89,7 @@ describe("the technologies window", () => {
 
   it("says that one only comes from a special unlock, beside what it needs", () => {
     const text = opened("tech_gift");
-    expect(text).toContain("The game never gives this as a research option.");
+    expect(text).toContain("This never becomes a research option by chance.");
     expect(text).not.toContain("Why it isn't an option");
   });
 

@@ -13,6 +13,9 @@ const WORDS: Record<Exclude<TechnologyChance["kind"], "about" | "between">, Mess
 
 export function chanceText(chance: TechnologyChance): string {
   if (chance.kind === "about") return t("technologies.chance.about", { percent: chance.percent });
+  if (chance.kind === "between" && chance.least === 0) {
+    return t("technologies.chance.up_to", { most: chance.most });
+  }
   if (chance.kind === "between") {
     return t("technologies.chance.between", { least: chance.least, most: chance.most });
   }
