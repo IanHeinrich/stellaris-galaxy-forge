@@ -111,6 +111,8 @@ describe("the relics window", () => {
     draw();
     drawnButton("+ Add relic…").onClick();
     const text = draw();
+    expect(text).toContain("Add a relic to Test Empire");
+    expect(text).not.toContain("Relics of");
     expect(text).toContain("Celestial Tear This empire already has it");
     expect(text).toContain("Ether Drake Trophy Empire 11");
     expect(text).toContain("Plasmic Core 2 empires");
@@ -125,7 +127,7 @@ describe("the relics window", () => {
     expect(draw()).toContain("Held by Empire 11");
     drawnButton("Add a new one").onClick();
     await sent({ type: "AddRelic", country: EMPIRE.id, relic: "r_trophy" });
-    drawnButton("Move it here").onClick();
+    drawnButton("Move to Test Empire").onClick();
     await sent({
       type: "MoveRelic",
       relic: "r_trophy",
@@ -141,7 +143,7 @@ describe("the relics window", () => {
     choose("Plasmic Core");
     const text = draw();
     expect(text).toContain("Held by 2 empires");
-    expect(text).not.toContain("Move it here Move");
+    expect(text).not.toContain("Move to Test Empire Move");
     const pick = lastDrawn(({ type }) => type === EmpireCombo, "the empires");
     (pick.onPick as (id: number) => void)(12);
     await sent({

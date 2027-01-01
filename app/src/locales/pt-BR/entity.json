@@ -1419,6 +1419,10 @@
     "text": "Não foi possível ler as relíquias deste império: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Adicionar uma relíquia: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Adicionar uma relíquia",
     "from": "5097f04b"
@@ -1448,12 +1452,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "Mover para cá",
-    "from": "48a30c58"
+    "text": "Mover para {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "Mover para cá de",
-    "from": "f54570e6"
+    "text": "Mover para {empire} de",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Este império já tem",

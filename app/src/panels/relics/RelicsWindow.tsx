@@ -76,7 +76,7 @@ function Shown({ country }: { country: number }) {
     );
   return (
     <WallDialog
-      title={t("entity.relics.window", { empire: name })}
+      title={t(adding ? "entity.relic_picker.window" : "entity.relics.window", { empire: name })}
       className="relics"
       onClose={close}
       onEscape={adding ? () => show(false) : undefined}

@@ -1405,6 +1405,10 @@
     "text": "이 제국의 유물을 읽을 수 없습니다: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "유물 추가: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "유물 추가",
     "from": "5097f04b"
@@ -1432,12 +1436,12 @@
     "from": "94f3525f"
   },
   "entity.relic_picker.move_it": {
-    "text": "여기로 이동",
-    "from": "48a30c58"
+    "text": "이동: {empire}",
+    "from": "cd2512e6"
   },
   "entity.relic_picker.move_from": {
-    "text": "여기로 가져올 제국",
-    "from": "f54570e6"
+    "text": "{empire}(으)로 가져올 제국",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "이 제국에 이미 있음",
