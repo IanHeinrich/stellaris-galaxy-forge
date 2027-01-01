@@ -17,7 +17,8 @@ import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
+import { useLeadersStore } from "../../../../store/leaders/leadersStore";
+import { LeadersWindow } from "../../../leaders/LeadersWindow";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
@@ -69,19 +70,19 @@ const draw = () =>
     renderToStaticMarkup(
       <>
         <Inspector />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
   );
-/** Empire `country`'s leaders, over its page. */
-const pagesOf = (country: number) => [pageOf(country), countryPartEntry(country, "leaders")];
 const row = () => windowList(draw()).split("Paragons ")[1];
 
 /** Opens the picker on empire `country`, with the save's Gray as `at` says. */
 async function openOn(country: number, at: ParagonState = ABSENT): Promise<void> {
   state = at;
   useLeaderPickerStore.getState().reset();
-  useInspectorStore.setState({ stack: pagesOf(country), tab: "overview" });
+  useInspectorStore.setState({ stack: [pageOf(country)], tab: "overview" });
+  useLeadersStore.getState().open(country);
   draw();
   usePageStore.getState().request("leaders", country);
   await pagesSettled();
@@ -166,7 +167,7 @@ it("stays open once Gray is added, with them on the way until undone", async () 
   await until(() => expect(row()).toContain("Already added: arrives a day into play"));
   expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "AddGray", country: PLAYER });
   expect(shown(draw())).toContain("✓ Gray is on the way");
-  expect(useInspectorStore.getState().stack).toEqual(pagesOf(PLAYER));
+  expect(useInspectorStore.getState().stack).toEqual([pageOf(PLAYER)]);
   expect(() => drawnButton("Add Gray")).toThrow();
 
   mockedIpc.undo.mockImplementationOnce(async () => {

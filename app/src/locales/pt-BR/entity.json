@@ -871,17 +871,17 @@
     "text": "Líderes",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Líderes · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "Conselho",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Outros líderes",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "Não foi possível ler os líderes deste império: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtrar por nome, classe ou função",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Nenhum líder corresponde",
@@ -902,10 +902,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank}: {n}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Emissários",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Governo",
@@ -1118,6 +1114,10 @@
   "entity.leader.traits": {
     "text": "Características",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "Total das características",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "Nenhuma característica",
@@ -2838,5 +2838,25 @@
   "entity.precursor.try_again": {
     "text": "Tentar de novo",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Líderes de {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Buscar por nome, classe ou função",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Classe",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Lendo líderes…",
+    "from": "7ffad778"
   }
 }

@@ -1,7 +1,17 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { columnsOf, gridStep } from "../gridKeys";
+import { columnsOf, groupedGridStep } from "../gridKeys";
 import { WindowFrame } from "./WindowFrame";
 import "./wall.css";
+
+/** The keys that move over the wall. */
+const MOVES: ReadonlySet<string> = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+]);
 
 const NO_KEYS = {
   kind: "list",
@@ -28,6 +38,8 @@ export interface WallDialogProps<K extends string> {
   /** Names the wall to a screen reader. */
   label: string;
   keys: readonly K[];
+  /** Parts the wall is split into under a heading each, which hold every one of `keys` in order. */
+  sections?: readonly { label: string; keys: readonly K[] }[];
   /** What a tile shows: its picture, then its name and a line or two. */
   tile: (key: K) => ReactNode;
   chosen: K | null;
@@ -55,6 +67,7 @@ export function WallDialog<K extends string>({
   heading,
   label,
   keys,
+  sections,
   tile,
   chosen,
   onChoose,
@@ -62,24 +75,44 @@ export function WallDialog<K extends string>({
   detail,
   foot,
 }: WallDialogProps<K>) {
+  const groups = (sections ?? [{ keys }]).map((part) => ({
+    items: part.keys.map((key) => ({ key })),
+  }));
   const wall = useRef<HTMLDivElement>(null);
   /** The arrows chose a tile, which takes the focus once it is drawn as chosen. */
   const moved = useRef(false);
   useEffect(() => {
+    const tile = wall.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    tile?.scrollIntoView({ block: "nearest" });
     if (!moved.current) return;
     moved.current = false;
-    wall.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    tile?.focus();
   }, [chosen]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = chosen === null ? 0 : Math.max(0, keys.indexOf(chosen));
-    const to = gridStep(at, e.key, keys.length, columnsOf(e.currentTarget));
-    if (to === null) return;
+    if (!MOVES.has(e.key)) return;
     e.preventDefault();
-    if (to === "above" || to === at) return;
+    const tiles = e.currentTarget.querySelector<HTMLElement>(".wall-tiles") ?? e.currentTarget;
+    const to = groupedGridStep(groups, chosen ?? keys[0], e.key, columnsOf(tiles));
+    if (to === null || to === chosen) return;
     moved.current = true;
-    onChoose(keys[to]);
+    onChoose(to as K);
   };
+
+  const tiles = (shown: readonly K[]) =>
+    shown.map((key) => (
+      <button
+        key={key}
+        type="button"
+        role="option"
+        className="wall-tile"
+        aria-selected={key === chosen}
+        tabIndex={key === (chosen ?? keys[0]) ? 0 : -1}
+        onClick={() => onChoose(key)}
+      >
+        {tile(key)}
+      </button>
+    ));
 
   return (
     <WindowFrame
@@ -98,26 +131,17 @@ export function WallDialog<K extends string>({
           {keys.length === 0 ? (
             <div className="muted">{none}</div>
           ) : (
-            <div
-              ref={wall}
-              className="wall-tiles"
-              role="listbox"
-              aria-label={label}
-              onKeyDown={onKeyDown}
-            >
-              {keys.map((key, i) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="option"
-                  className="wall-tile"
-                  aria-selected={key === chosen}
-                  tabIndex={key === chosen || (chosen === null && i === 0) ? 0 : -1}
-                  onClick={() => onChoose(key)}
-                >
-                  {tile(key)}
-                </button>
-              ))}
+            <div ref={wall} role="listbox" aria-label={label} onKeyDown={onKeyDown}>
+              {sections === undefined ? (
+                <div className="wall-tiles">{tiles(keys)}</div>
+              ) : (
+                sections.map((part) => (
+                  <div key={part.label} className="wall-part" role="group" aria-label={part.label}>
+                    <h3>{part.label}</h3>
+                    <div className="wall-tiles">{tiles(part.keys)}</div>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>

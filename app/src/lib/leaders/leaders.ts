@@ -70,6 +70,21 @@ export function rankCounts(leaders: readonly LeaderView[], data: LeaderData): st
   return counts.length === 0 ? null : listed(counts, "and");
 }
 
+/** The classes `leaders` are of, in the order met and envoys last, each by name with how many it has. */
+export function classCounts(
+  leaders: readonly LeaderView[],
+  data: Pick<LeaderData, "classes">,
+): { key: string; name: string; n: number }[] {
+  const keys = [...new Set(leaders.map((leader) => leader.class))];
+  return [...keys.filter((key) => key !== ENVOY), ...keys.filter((key) => key === ENVOY)].map(
+    (key) => ({
+      key,
+      name: classWords(key, data.classes),
+      n: leaders.filter((leader) => leader.class === key).length,
+    }),
+  );
+}
+
 /** The office a leader holds, ruler before heir before a council seat; `null` for none. */
 export function leaderOffice(leader: LeaderView, { seats }: LeaderData): string | null {
   if (leader.ruler) return t("entity.leader.ruler");
@@ -92,6 +107,26 @@ const POSTINGS: ReadonlyMap<string, MessageKey> = new Map([
   ["tech", "entity.leader.posting.research"],
 ]);
 
+/** The game's icon for each kind of posting. */
+const POSTING_ICONS: ReadonlyMap<string, string> = new Map([
+  ["ship", "sprite:GFX_text_fleet_size"],
+  ["planet", "sprite:GFX_text_planet"],
+  ["army", "sprite:GFX_text_army_power"],
+  ["empire", "sprite:GFX_text_empire"],
+  ["federation", "sprite:GFX_text_federation"],
+  ["galactic_community", "sprite:GFX_text_diplo_weight"],
+  ["first_contact_system", "sprite:GFX_text_firstcontact"],
+  ["spy_network", "sprite:GFX_text_intel_encryption"],
+  ["sector", "sprite:GFX_text_sector"],
+  ["tech", "sprite:GFX_text_research"],
+  ["ideology", "sprite:GFX_text_faction_supporters"],
+]);
+
+/** The game's icon for the kind of posting a leader has; `null` for none, or without game data. */
+export function postingIcon({ posting }: LeaderView, { ready }: LeaderData): string | null {
+  return posting === null || !ready ? null : (POSTING_ICONS.get(posting.kind) ?? null);
+}
+
 function postingName({ kind, name }: LeaderPosting, ready: boolean): string {
   const named = ready && name !== null ? displayTemplate(name) : "";
   if (named !== "") return named;
@@ -104,6 +139,28 @@ export function leaderPosting(leader: LeaderView, { ready }: LeaderData): string
   return leader.posting === null
     ? t("entity.leader.no_posting")
     : postingName(leader.posting, ready);
+}
+
+/** The game's icon for a ruler's seat, which every government shares. */
+const RULER_ICON = "sprite:GFX_icon_councilor_ruler";
+
+/**
+ * The seat a leader holds on the council with the game's icon for it; `null` for none. A save
+ * names no seat for the ruler.
+ */
+export function councilSeat(
+  leader: LeaderView,
+  data: LeaderData,
+): { name: string; icon: string } | null {
+  const held = leader.council_seat === null ? undefined : data.seats.get(leader.council_seat);
+  const icon = held?.icon ?? (leader.ruler && data.seats.size > 0 ? RULER_ICON : null);
+  const name = leaderOffice(leader, data);
+  return icon === null || name === null ? null : { name, icon };
+}
+
+/** Whether a leader sits on the empire's council, as its ruler does. */
+export function onCouncil(leader: LeaderView): boolean {
+  return leader.ruler || leader.council_seat !== null;
 }
 
 /** A leader's row under their name: their office and their posting, whichever they have. */

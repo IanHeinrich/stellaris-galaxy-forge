@@ -1,0 +1,155 @@
+/* The leaders window: portraits on a wall, and the chosen leader's fields. */
+.wall.leaders .wall-tile {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.wall.leaders .wall-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+/* The colour of the leader's rarity. */
+.leader-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 1;
+}
+
+.leader-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in srgb, var(--fg-muted) 22%, var(--bg-elevated)),
+    var(--bg-elevated)
+  );
+}
+
+.leader-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.leader-level {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  text-align: center;
+}
+
+.leader-seat {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  display: flex;
+}
+
+.leader-post {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  display: flex;
+}
+
+/* A shadow sets an icon off from a light portrait. */
+.leader-seat img,
+.leader-art .leader-post img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 2px var(--bg));
+}
+
+.leader-art .leader-post img {
+  width: 22px;
+  height: 22px;
+}
+
+.leader-words {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 6px;
+}
+
+.leader-classes {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.leader-classes button {
+  padding-inline: 8px;
+}
+
+.leader-classes button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.wall.leaders .wall-heading {
+  align-items: flex-start;
+}
+
+/* Two fields share a line, split at the same place on each, and take one each where a language
+   needs the room. */
+.leader-fields {
+  --edit-label-width: 44px;
+}
+
+.leader-fields .edit-cell {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.leader-fields .edit-cell > * {
+  /* From one width for all, as a field counts its own padding and border. */
+  flex: 54 1 14px;
+  min-width: max-content;
+}
+
+.leader-fields .edit-cell > :first-child {
+  flex-grow: 46;
+}
+
+.leader-fields .edit-cell > :only-child {
+  min-width: 0;
+}
+
+.leader-fields .edit-cell > .edit-text {
+  min-width: 48px;
+}
+
+.leader-fields .edit-block-tail {
+  float: right;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.leader-rarity {
+  display: flex;
+}
+
+/* The leader's card reaches the pane's edges. */
+.wall.leaders .page-head {
+  margin: -14px -14px 12px;
+}
+
+/* The portrait would cover a line drawn inside the tile. */
+.wall.leaders .wall-tile[aria-selected="true"] {
+  box-shadow: none;
+  outline: 1px solid var(--accent);
+}

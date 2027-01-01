@@ -874,17 +874,17 @@
     "text": "Лидеры",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Лидеры · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "Совет",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Другие лидеры",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "Не удалось прочитать лидеров этого государства: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Фильтр по имени, классу или должности",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Нет подходящих лидеров",
@@ -905,10 +905,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank}: {n}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Послы",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Правительство",
@@ -1124,6 +1120,10 @@
   "entity.leader.traits": {
     "text": "Черты",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "Сумма черт",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "Нет черт",
@@ -2850,5 +2850,25 @@
   "entity.precursor.try_again": {
     "text": "Повторить",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Лидеры государства: {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Поиск по имени, классу или должности",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Класс",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Чтение лидеров…",
+    "from": "7ffad778"
   }
 }

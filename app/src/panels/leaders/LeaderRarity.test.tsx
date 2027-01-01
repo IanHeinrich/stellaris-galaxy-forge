@@ -1,30 +1,29 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countryNode, OPEN_RESULT } from "../../../../store/fixture";
+import { countryNode, OPEN_RESULT } from "../../store/fixture";
 
-vi.mock("../../../useTextureUrl", () => ({
+vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: string[]) => keys[0],
   useTextureFailed: () => false,
 }));
-vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import type { LeaderView } from "../../../../generated/LeaderView";
-import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
-import { bindStores } from "../../../../store/bindStores";
-import { useFileSessionStore } from "../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
-import { leaderEntry, useInspectorStore } from "../../../../store/inspectorStore";
-import { pagesSettled } from "../../../../store/pages/pageFixture";
-import { usePageStore } from "../../../../store/pages/pageStore";
-import { armSession, resetStores } from "../../../../store/storeFixture";
-import { leaderTierView, leaderTraitView, leaderView } from "../../../../test/builders/leaders";
-import { drawnBy, drawnField } from "../../../../test/drawn";
-import { shown } from "../../../../test/elements";
-import { mockedIpc } from "../../../../test/ipc";
-import { openWith } from "../../../../test/session";
-import { until } from "../../../../test/wait";
-import { PickerField, ToggleField } from "../../../EditField";
-import { Inspector } from "../../Inspector";
+import type { LeaderView } from "../../generated/LeaderView";
+import { SAVE_CAPABILITIES } from "../../lib/capabilities";
+import { bindStores } from "../../store/bindStores";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { pagesSettled } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
+import { armSession, resetStores } from "../../store/storeFixture";
+import { leaderTierView, leaderTraitView, leaderView } from "../../test/builders/leaders";
+import { drawnBy, drawnField } from "../../test/drawn";
+import { shown } from "../../test/elements";
+import { mockedIpc } from "../../test/ipc";
+import { openWith } from "../../test/session";
+import { until } from "../../test/wait";
+import { PickerField, ToggleField } from "../EditField";
+import { ChosenLeader } from "./detailFixture";
 
 bindStores();
 
@@ -40,11 +39,7 @@ async function reads(leaders: LeaderView[]): Promise<void> {
 }
 
 function pageOf(id: number): string {
-  useInspectorStore.setState({
-    stack: [leaderEntry(EMPIRE.id, id, "as opened")],
-    tab: "overview",
-  });
-  return drawnBy(() => renderToStaticMarkup(<Inspector />));
+  return drawnBy(() => renderToStaticMarkup(<ChosenLeader country={EMPIRE.id} id={id} />));
 }
 
 beforeEach(async () => {
@@ -95,11 +90,11 @@ describe("a leader's rarity and immortality", () => {
 
   it("has neither where the save takes no such edit, and no rarity for an envoy", async () => {
     await reads([COUNCILLOR, leaderView({ id: 9, class: "envoy" })]);
-    expect(shown(pageOf(9))).not.toContain("Rarity");
+    expect(pageOf(9)).not.toContain("Rarity");
     useFileSessionStore.setState({
       capabilities: { ...SAVE_CAPABILITIES, leader_traits: false },
     });
-    const text = shown(pageOf(COUNCILLOR.id));
+    const text = pageOf(COUNCILLOR.id);
     expect(text).not.toContain("Rarity");
     expect(text).not.toContain("Immortal");
   });
@@ -109,7 +104,7 @@ describe("a leader's rarity and immortality", () => {
     pageOf(5);
     expect(drawnField(PickerField, "Rarity").items).toHaveLength(4);
     useGameDataStore.setState({ leaderTiers: [] });
-    const text = shown(pageOf(5));
+    const text = pageOf(5);
     expect(text).not.toContain("Rarity");
     expect(text).toContain("Immortal");
   });

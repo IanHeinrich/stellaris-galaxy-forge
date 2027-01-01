@@ -1,56 +1,52 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
+import { countryNode, editResult, OPEN_RESULT } from "../../store/fixture";
 
 const art = vi.hoisted(() => ({ missing: "" }));
-vi.mock("../../../useTextureUrl", () => ({
+vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: string[]) => keys[0],
   useTextureFailed: (key: string) => key === art.missing && key !== "",
 }));
-vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-vi.mock("../../useHoverCard", () => import("../../../../test/hoverCard"));
+vi.mock("../inspector/useHoverCard", () => import("../../test/hoverCard"));
 
-import type { LeaderClassView } from "../../../../generated/LeaderClassView";
-import type { LeaderView } from "../../../../generated/LeaderView";
-import { bindStores } from "../../../../store/bindStores";
-import { useEditorStore } from "../../../../store/editorStore";
-import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
-import { usePageStore } from "../../../../store/pages/pageStore";
-import { useFileSessionStore } from "../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
-import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { armSession, resetStores } from "../../../../store/storeFixture";
-import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
-import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
+import type { LeaderClassView } from "../../generated/LeaderClassView";
+import type { LeaderView } from "../../generated/LeaderView";
+import { bindStores } from "../../store/bindStores";
+import { pagesSettled, staleAsks } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { useLeadersStore } from "../../store/leaders/leadersStore";
+import { LeadersWindow } from "./LeadersWindow";
+import { armSession, resetStores } from "../../store/storeFixture";
+import { useTraitPickerStore } from "../../store/leaders/traitPickerStore";
+import { SAVE_CAPABILITIES } from "../../lib/capabilities";
 import {
   gameDataSummary,
   leaderTierView,
   leaderTraitView as trait,
   leaderView,
   name,
-} from "../../../../test/builders";
-import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../../test/drawn";
-import { shown } from "../../../../test/elements";
-import { hover } from "../../../../test/hoverCard";
-import { mockedIpc } from "../../../../test/ipc";
-import { openWith } from "../../../../test/session";
-import { flush } from "../../../../test/flush";
-import { RadioButtons } from "../../../chrome/tools/RadioButtons";
-import { PickerWindows } from "../../../../test/pickerWindows";
-import { offeredRows, windowList } from "../../../../test/windowText";
-import { until } from "../../../../test/wait";
-import { TextField } from "../../../EditField";
-import { FilterField } from "../../../parts";
-import { HoverCard, HoverCardBody } from "../../HoverCard";
-import { Inspector } from "../../Inspector";
-import { DrillRow } from "../../parts";
+} from "../../test/builders";
+import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../test/drawn";
+import { shown } from "../../test/elements";
+import { hover } from "../../test/hoverCard";
+import { mockedIpc } from "../../test/ipc";
+import { openWith } from "../../test/session";
+import { flush } from "../../test/flush";
+import { RadioButtons } from "../chrome/tools/RadioButtons";
+import { PickerWindows } from "../../test/pickerWindows";
+import { offeredRows, windowList } from "../../test/windowText";
+import { until } from "../../test/wait";
+import { TextField } from "../EditField";
+import { HoverCard, HoverCardBody } from "../inspector/HoverCard";
+import { ChosenLeader } from "./detailFixture";
 
 bindStores();
 
 const EMPIRE = countryNode({ name: { key: "Test Empire", literal: true, variables: [] } });
-const COUNTRY_PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const leaderClass = (key: string, label: string): LeaderClassView => ({
   key,
@@ -175,19 +171,23 @@ const ENVOY = leaderView({
 });
 const LEADERS = [RULER, COUNCILLOR, ENVOY];
 
-/** The Inspector with `stack` open on its Overview. */
+/** The leader whose side of the window is drawn. */
+let chosen: number | null = null;
+
+/** That side, and the window itself while it is open. */
 function draw(): string {
   return drawnBy(() =>
     renderToStaticMarkup(
       <>
-        <Inspector />
+        <ChosenLeader country={EMPIRE.id} id={chosen} />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
   );
 }
 
-/** Lands `leaders` as the empire's fresh read, with its page open. */
+/** Lands `leaders` as the empire's fresh read, with the window closed. */
 async function reads(leaders: LeaderView[]): Promise<void> {
   mockedIpc.getLeaders.mockResolvedValueOnce(leaders);
   usePageStore.getState().request("leaders", EMPIRE.id);
@@ -200,21 +200,20 @@ async function rereads(leaders: LeaderView[]): Promise<void> {
   usePageStore
     .getState()
     .noteEdit(editResult({ touched_entities: [{ kind: "country", id: EMPIRE.id }] }));
+  usePageStore.getState().request("leaders", EMPIRE.id);
   await until(() => expect(staleAsks("leaders")).toEqual([]));
 }
 
-/** The page of leader `id`, opened from the empire's. */
+/** The side of the window with leader `id` chosen. */
 function pageOf(id: number): string {
-  useInspectorStore.setState({
-    stack: [COUNTRY_PAGE, leaderEntry(EMPIRE.id, id, "as opened")],
-    tab: "overview",
-  });
+  chosen = id;
   return draw();
 }
 
-function empirePage(): string {
-  const leaders = countryPartEntry(EMPIRE.id, "leaders");
-  useInspectorStore.setState({ stack: [COUNTRY_PAGE, leaders], tab: "overview" });
+/** The window on the whole empire. */
+function wall(): string {
+  chosen = null;
+  useLeadersStore.getState().open(EMPIRE.id);
   return draw();
 }
 
@@ -228,10 +227,9 @@ const nameField = () => {
   if (props.kind !== "text") throw new Error("a text field");
   return props;
 };
-const block = (html: string) => shown(html.slice(html.indexOf("Leaders · ")));
-const top = () => useInspectorStore.getState().stack.at(-1)?.ref;
 
 beforeEach(async () => {
+  chosen = null;
   hover.shown = false;
   art.missing = "";
   resetStores();
@@ -240,59 +238,16 @@ beforeEach(async () => {
   useGameDataStore.setState(GAME_DATA);
 });
 
-describe("an empire's Leaders block", () => {
-  it("lists them in the order read, each a link with their class, role, traits and level", async () => {
-    await reads(LEADERS);
-    const text = block(empirePage());
-
-    expect(text).toMatch(
-      /^Leaders · 3 Linntyla Official · Ruler Level 2 Haghonon Renowned Scientist · Head of Research/,
-    );
-    expect(text).toContain("Level 7");
-    expect(text).toContain("▸ Envoys 1");
-    expect(text).not.toContain("Monnobaki");
-
-    const row = lastDrawn((el) => el.type === DrillRow, "a leader's row") as { onOpen(): void };
-    row.onOpen();
-    expect(top()).toEqual({ kind: "leader", country: EMPIRE.id, id: COUNCILLOR.id });
-  });
-
-  it("shows 5 and a button for the rest, and a filter from 10", async () => {
-    const many = (n: number) =>
-      Array.from({ length: n }, (_, i) => leaderView({ id: 100 + i, level: 50 - i }));
-    await reads(many(9));
-    const html = empirePage();
-    expect(html.match(/class="ins-leader-level"/g)).toHaveLength(5);
-    expect(html).toContain("Show 4 more");
-    expect(() => lastDrawn((el) => el.type === FilterField, "the filter")).toThrow();
-
-    usePageStore.getState().clear();
-    await reads(many(10));
-    empirePage();
-    lastDrawn((el) => el.type === FilterField, "the filter");
-  });
-
-  it("is absent for an empire with none, where the save takes no new ones", async () => {
-    useFileSessionStore.setState({
-      capabilities: { ...SAVE_CAPABILITIES, leader_roster: false },
-    });
-    await reads([]);
-    useInspectorStore.setState({ stack: [COUNTRY_PAGE], tab: "overview" });
-    expect(draw()).not.toContain("Leaders");
-  });
-});
-
-describe("a leader's page", () => {
-  it("heads with a card, then the fields, the traits and what they are", async () => {
+describe("the chosen leader", () => {
+  it("heads with a card, then the fields and the traits", async () => {
     await reads(LEADERS);
     const html = pageOf(COUNCILLOR.id);
 
     const text = shown(html);
-    expect(text).toContain("Haghonon #2 Renowned Scientist Head of Research");
+    expect(text).toMatch(/Haghonon #2 Renowned Scientist Head of Research Ship/);
     expect(text).toMatch(
-      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship.* Hired 2200\.01\.01/,
+      /Leader Hired 2200\.01\.01 Name .*Level .*Renowned .*Age .*Immortal Empire .*Traits Resilient This Leader .*\+20 Leader Lifespan .*✕ From a mod ✕ \+ Add trait…/,
     );
-    expect(text).not.toContain("Empire Test Empire ›");
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
     expect(html).toContain('class="rank-mark" style="--rank:#a382ff"');
     expect(html).toContain('src="sprite:rank#2"');
@@ -407,6 +362,7 @@ describe("a leader's page", () => {
     const face = { key: "portrait:human", exact: true };
     mockedIpc.getLeaders.mockResolvedValueOnce([{ ...RULER, face }]);
     useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    usePageStore.getState().request("leaders", EMPIRE.id);
     await until(() => expect(staleAsks("leaders")).toEqual([]));
     expect(draw()).toContain('src="portrait:human"');
   });
@@ -433,13 +389,13 @@ describe("a leader's page", () => {
     expect(shown(pageOf(9))).toContain("The highest level in Stellaris is 15.");
   });
 
-  it("gives an envoy a name and an age to edit, and their level and empire as text", async () => {
+  it("gives an envoy a name and an age to edit", async () => {
     await reads(LEADERS);
     const text = shown(pageOf(ENVOY.id));
     expect(nameField().value).toBe("Monnobaki");
     expect(numberField("Age").value).toBe(44);
     expect(() => numberField("Level")).toThrow();
-    expect(text).toContain("Class Envoy Level 1 Posting Galactic Community Empire Test Empire ›");
+    expect(text).toContain("Monnobaki #3 Envoy Galactic Community");
     expect(() => drawnButton("Dismiss")).toThrow();
     expect(text).not.toContain("Traits");
     expect(text).not.toContain("Add trait");
@@ -453,14 +409,14 @@ describe("a leader's page", () => {
     expect(html).not.toContain("<img");
     const text = shown(html);
     expect(text).toContain("Haghonon #2 Scientist Councilor research");
-    expect(text).toMatch(/Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist/);
+    expect(text).toMatch(/Traits Resilient ✕ From a mod ✕ \+ Add trait…/);
     expect(drawnButton("Remove Resilient").disabled).toBeUndefined();
     expect(drawnButton("+ Add trait…")).toMatchObject({
       disabled: true,
       title: "Adding a trait needs the game data",
     });
     expect(text).not.toContain("Hired");
-    expect(block(empirePage())).toContain("Haghonon Scientist · Councilor research · Ship Level 7");
+    expect(shown(wall())).toContain("7 Haghonon Councilor research");
   });
 
   it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {
@@ -594,97 +550,8 @@ describe("a leader's traits", () => {
     });
     await reads(LEADERS);
     const html = pageOf(COUNCILLOR.id);
-    expect(shown(html)).toMatch(/Traits Resilient From a mod About/);
+    expect(shown(html)).toMatch(/Traits Resilient This Leader .*From a mod/);
     expect(html).not.toContain("Remove Resilient");
     expect(html).not.toContain("Add trait");
-  });
-});
-
-describe("the breadcrumb of a leader's page", () => {
-  it("names them as they now stand and steps through the list, envoys last", async () => {
-    await reads(LEADERS);
-    expect(pageOf(RULER.id)).toContain('<span class="here">Linntyla</span>');
-    expect(drawnButton("Previous leader")).toMatchObject({ "aria-disabled": true });
-
-    drawnButton("Next leader").onClick();
-    draw();
-    drawnButton("Next leader").onClick();
-    draw();
-    drawnButton("Next leader").onClick();
-    expect(draw()).toContain('<span class="here">Monnobaki</span>');
-    expect(drawnButton("Next leader")).toMatchObject({ "aria-disabled": true });
-    expect(drawnButton("Next leader").disabled).toBeUndefined();
-    expect(useInspectorStore.getState().stack).toHaveLength(2);
-
-    expect(empirePage()).not.toContain("Next leader");
-  });
-
-  it("keeps the order the page was opened in when an edit moves them, without those gone since", async () => {
-    const [first, second, third, fourth] = [9, 8, 7, 6].map((level, i) =>
-      leaderView({ id: 11 + i, name: name(`HUM1_CHR_Leader${i}`), level }),
-    );
-    await reads([first, second, third, fourth]);
-    empirePage();
-    const row = lastDrawn((el) => el.type === DrillRow, "the last row") as { onOpen(): void };
-    row.onOpen();
-    draw();
-    drawnButton("Previous leader").onClick();
-    draw();
-    drawnButton("Previous leader").onClick();
-    expect(top()).toMatchObject({ id: second.id });
-
-    await rereads([first, fourth, { ...second, level: 1 }]);
-    draw();
-    drawnButton("Next leader").onClick();
-    expect(top()).toMatchObject({ id: fourth.id });
-  });
-});
-
-describe("a leader's page under another", () => {
-  it("is named as an undo leaves it, though only the page on top is drawn", async () => {
-    await reads(LEADERS);
-    useInspectorStore.setState({
-      stack: [
-        COUNTRY_PAGE,
-        leaderEntry(EMPIRE.id, 2, "Ada"),
-        {
-          ref: { kind: "nodelist", parent: { kind: "leader", id: 2 }, path: ["name"], of: null },
-          label: "Name block",
-        },
-      ],
-      tab: "data",
-    });
-    await rereads([{ ...COUNCILLOR, name: { key: "Undone", literal: true, variables: [] } }]);
-    expect(draw()).toContain(">Undone</button>");
-  });
-});
-
-describe("a leader who is gone", () => {
-  it("closes their page once an undo's fresh read comes without them", async () => {
-    await reads(LEADERS);
-    pageOf(COUNCILLOR.id);
-    mockedIpc.undo.mockResolvedValue(
-      editResult({ touched_entities: [{ kind: "country", id: EMPIRE.id }] }),
-    );
-    mockedIpc.getLeaders.mockResolvedValueOnce([RULER]);
-    await useEditorStore.getState().undo();
-    await until(() => expect(staleAsks("leaders")).toEqual([]));
-    expect(useInspectorStore.getState().stack).toEqual([COUNTRY_PAGE]);
-  });
-
-  it("closes it for another document's empire without them, and stays for one with them", async () => {
-    await reads(LEADERS);
-    pageOf(COUNCILLOR.id);
-    await openWith(OPEN_RESULT, { path: "other.sav", galaxy: { countries: [EMPIRE] } });
-    useInspectorStore.setState({
-      stack: [COUNTRY_PAGE, leaderEntry(EMPIRE.id, COUNCILLOR.id, "Haghonon")],
-    });
-    expect(shown(draw())).toContain("Reading the leader…");
-    await reads([RULER, COUNCILLOR]);
-    expect(top()?.kind).toBe("leader");
-
-    usePageStore.getState().clear();
-    await reads([RULER]);
-    expect(useInspectorStore.getState().stack).toEqual([COUNTRY_PAGE]);
   });
 });
