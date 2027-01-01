@@ -12,6 +12,8 @@
   words such as "big ships". Technologies from your mods are listed too.
 - See what each technology gives: how much each bonus is, and a picture and
   description of what it unlocks. Ship parts link to the Stellaris wiki.
+- See what can give a technology that is a special unlock, such as an
+  ascension perk, a relic or an event.
 - Add a technology to an empire's research options, so it is there each time
   the game gives new ones.
 - Set what an empire is researching, how far along it is and its stored

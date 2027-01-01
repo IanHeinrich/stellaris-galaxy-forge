@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::empires::technology_givers;
 use crate::initializers::Initializer;
 use crate::install::layers::Layout;
 use crate::install::scenarios::SCENARIO_DIR;
@@ -200,6 +201,8 @@ impl RegistryKind {
             }
             if technology_unlocks::DIRS.iter().any(|(dir, _)| under(dir))
                 || under(technology_unlocks::PART_SETS)
+                || technology_givers::DIRS.iter().any(|(dir, _)| under(dir))
+                || under(technology_givers::PROJECTS_DIR)
             {
                 return Some(Self::Definitions);
             }
@@ -333,6 +336,7 @@ impl GameData {
         }
         if replaced.contains(&RegistryKind::Scripts) {
             out.leaders.paragons = Arc::default();
+            out.empires.technology_givers = Arc::default();
         }
         if replaced.contains(&RegistryKind::Scripts)
             || replaced.contains(&RegistryKind::Initializers)

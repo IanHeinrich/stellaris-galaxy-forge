@@ -144,6 +144,7 @@ mod system_modifier_choices;
 mod system_names;
 mod system_radii;
 mod technologies;
+mod technology_givers;
 mod terraform_links;
 mod textures;
 mod trait_effects;

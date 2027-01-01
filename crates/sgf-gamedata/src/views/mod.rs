@@ -15,6 +15,7 @@ mod species_traits;
 mod summary;
 mod technologies;
 mod technology_gifts;
+mod technology_givers;
 mod trait_effects;
 
 pub use bodies::{
@@ -41,6 +42,7 @@ pub use technologies::{
     ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView, TierView,
 };
 pub use technology_gifts::{EffectView, UnlockView};
+pub use technology_givers::GiverView;
 pub use trait_effects::{TraitAudience, TraitEffectsView, TraitEmpireEffects};
 
 fn hex(rgb: [u8; 3]) -> String {

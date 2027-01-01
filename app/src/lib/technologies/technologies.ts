@@ -4,6 +4,7 @@
  */
 import type { ResearchArea } from "../../generated/ResearchArea";
 import type { ResearchView } from "../../generated/ResearchView";
+import type { GiverKind } from "../../generated/GiverKind";
 import type { ShownAs } from "../../generated/ShownAs";
 import type { TechnologyBar } from "../../generated/TechnologyBar";
 import type { TechnologyStanding } from "../../generated/TechnologyStanding";
@@ -48,6 +49,31 @@ export const UNLOCK_NAMES: Record<UnlockKind, MessageKey> = {
   job: "technologies.unlock.job",
   relic: "technologies.unlock.relic",
   trait: "technologies.unlock.trait",
+};
+
+export const GIVER_NAMES: Record<GiverKind, MessageKey> = {
+  ascension_perk: "technologies.unlock.ascension_perk",
+  tradition: "technologies.giver.tradition",
+  origin: "technologies.giver.origin",
+  civic: "technologies.giver.civic",
+  relic: "technologies.unlock.relic",
+  patron: "technologies.giver.patron",
+  crisis_level: "technologies.giver.crisis_level",
+  crisis_perk: "technologies.giver.crisis_perk",
+  decision: "technologies.unlock.decision",
+  edict: "technologies.unlock.edict",
+  policy: "technologies.unlock.policy",
+  building: "technologies.unlock.building",
+  megastructure: "technologies.unlock.megastructure",
+  artifact_action: "technologies.giver.artifact_action",
+  astral_action: "technologies.giver.astral_action",
+  archaeological_site: "technologies.giver.archaeological_site",
+  astral_rift: "technologies.giver.astral_rift",
+  anomaly: "technologies.giver.anomaly",
+  situation: "technologies.giver.situation",
+  operation: "technologies.giver.operation",
+  special_project: "technologies.giver.special_project",
+  event: "technologies.giver.event",
 };
 
 /** One technology as the window lists it. */

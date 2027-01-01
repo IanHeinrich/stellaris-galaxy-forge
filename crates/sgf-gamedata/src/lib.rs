@@ -588,6 +588,7 @@ impl GameData {
                 technology_tiers: Arc::new(technology_tiers),
                 technology_categories: Arc::new(technology_categories),
                 technology_unlocks: Arc::default(),
+                technology_givers: Arc::default(),
             },
             leaders: Leaders {
                 leader_classes: Arc::new(leader_classes),

@@ -11,12 +11,14 @@ use sgf_core::views::technologies::EmpireTechnologies;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::empires::technology_givers;
 use crate::empires::technology_offers::{Barred, Researcher, Web, finished, researched};
 use crate::generate::layouts::SaveFacts;
 use crate::loc::localisation::Localisation;
 use crate::registries::technologies::{Repeats, TechnologyDef, TechnologySwap};
 use crate::registries::technology_unlocks;
 use crate::views::technology_gifts::{EffectView, UnlockView};
+use crate::views::technology_givers::GiverView;
 
 const ICONS: &str = "gfx/interface/icons/technologies";
 /// The ends of the keys the game names a technology by for some empires.
@@ -52,6 +54,11 @@ pub struct TechnologyView {
     pub requires: Vec<Vec<String>>,
     pub unlocks: Vec<UnlockView>,
     pub effects: Vec<EffectView>,
+    /// What can give it, the most first, for one the game never deals; empty where Forge finds
+    /// nothing that does.
+    pub givers: Vec<GiverView>,
+    /// How many more can than `givers` names.
+    pub more_givers: u32,
     /// The mod whose file defines it; `None` for the base game.
     pub source: Option<String>,
 }
@@ -178,6 +185,8 @@ impl GameData {
     pub fn technology_views(&self) -> Vec<TechnologyView> {
         let unlocks = (self.empires.technology_unlocks)
             .get_or_init(|| technology_unlocks::load(&self.layout));
+        let givers = (self.empires.technology_givers)
+            .get_or_init(|| technology_givers::load(&self.layout, &self.scripts, &self.variables));
         let view = |def: &TechnologyDef| {
             let name = self.loc.name_or_readable(&def.key);
             let (repeatable, most) = match def.repeats {
@@ -196,6 +205,7 @@ impl GameData {
                 let other = self.loc.name(&key).filter(|other| *other != name);
                 other_names.extend(other.filter(|other| !other_names.contains(other)));
             }
+            let (given_by, more_givers) = self.giver_views(def, givers);
             TechnologyView {
                 other_names,
                 description: self.loc.description(&format!("{}_desc", def.key)),
@@ -212,6 +222,8 @@ impl GameData {
                 requires: def.requires.clone(),
                 unlocks: self.unlock_views(def, unlocks.get(&def.key).map_or(&[], Vec::as_slice)),
                 effects: self.effect_views(def),
+                givers: given_by,
+                more_givers,
                 source: self.layout.mod_of(&def.source),
                 key: def.key.clone(),
                 name,
