@@ -192,7 +192,7 @@
     "from": "5f7c0bcd"
   },
   "technologies.status.needs_others": {
-    "text": "Нет обязательных условий",
+    "text": "Не выполнены условия",
     "from": "218ef9cf"
   },
   "technologies.status.tier_locked": {
