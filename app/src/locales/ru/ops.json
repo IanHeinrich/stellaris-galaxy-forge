@@ -737,6 +737,26 @@
     "text": "{edit}; изменено: класс (→ {class}), размер (→ {size})",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "Добавлено: бессмертие ({leader})",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Изменено: {leader}, теперь легендарный парагон",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Убрано: бессмертие ({leader})",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Изменено: {leader}, теперь обычный лидер",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Изменено: {leader}, теперь знаменитый парагон",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "Назначено: {body}, спутник ({parent})",
     "from": "eb35be82"
@@ -1257,6 +1277,10 @@
   "ops.set_leader_age": {
     "text": "Изменено: {leader}, возраст ({old} → {new})",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Изменено: редкость ({leader})",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Изменено: исход L-врат (→ {outcome})",

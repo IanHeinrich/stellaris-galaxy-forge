@@ -723,6 +723,26 @@
     "text": "{edit}, con cambio de clase a {class} y de tamaño a {size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "Inmortalidad concedida a {leader}",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Cambio de {leader} a paragón de leyenda",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Inmortalidad retirada a {leader}",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Cambio de {leader} a líder corriente",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Cambio de {leader} a paragón de renombre",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "Conversión de {body} en luna de {parent}",
     "from": "eb35be82"
@@ -1234,6 +1254,10 @@
   "ops.set_leader_age": {
     "text": "Cambio de la edad de {leader}: {old} → {new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Cambio de rareza de {leader}",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Cambio del resultado del Portal-L a {outcome}",

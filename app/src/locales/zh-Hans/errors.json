@@ -2177,6 +2177,18 @@
     "text": "{leader}的年龄已是{age}。",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader}已是不朽。",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader}本就不是不朽。",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader}已是所选的稀有度。",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "无需移动{leader}，此人已效力于{empire}。",
     "from": "90e99a82"

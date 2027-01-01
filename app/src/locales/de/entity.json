@@ -1054,6 +1054,30 @@
     "text": "Alter",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Unsterblich",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Unsterblich durch die Eigenschaft {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Unsterbliche Anführer sterben nie an Altersschwäche.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Gewöhnlich",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "zählt nicht zur Anführerkapazität",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Seltenheit",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Eigenschaften",
     "from": "e0ab4adb"

@@ -695,6 +695,26 @@
     "text": "{edit}, 유형 변경: {class}, 크기 변경: {size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "{leader}에게 불멸 부여",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "{leader}의 희귀도를 전설적 파라곤으로 변경",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "{leader}의 불멸 해제",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "{leader}의 희귀도를 일반으로 변경",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "{leader}의 희귀도를 저명한 파라곤으로 변경",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "{body} 변경: {parent}의 위성",
     "from": "eb35be82"
@@ -1188,6 +1208,10 @@
   "ops.set_leader_age": {
     "text": "{leader}의 나이 변경: {old} → {new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "{leader}의 희귀도 변경",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "L-게이트 결과 설정: {outcome}",

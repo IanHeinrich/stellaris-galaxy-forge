@@ -1059,6 +1059,30 @@
     "text": "Edad",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "Inmortal",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Inmortal por el rasgo {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Los líderes inmortales nunca mueren de viejos.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Corriente",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "no cuenta para la capacidad de líderes",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Rareza",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "Rasgos",
     "from": "e0ab4adb"

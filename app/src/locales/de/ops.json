@@ -709,6 +709,26 @@
     "text": "{edit}, Klasse auf {class} und Größe auf {size} geändert",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "{leader} unsterblich gemacht",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "{leader} zu einem legendären Vorbild gemacht",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "{leader} sterblich gemacht",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "{leader} zu einem gewöhnlichen Anführer gemacht",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "{leader} zu einem berühmten Vorbild gemacht",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "{body} zum Mond von {parent} gemacht",
     "from": "eb35be82"
@@ -1211,6 +1231,10 @@
   "ops.set_leader_age": {
     "text": "Alter von {leader} geändert: {old} → {new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Seltenheit von {leader} geändert",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Ergebnis des L-Tors auf {outcome} gesetzt",

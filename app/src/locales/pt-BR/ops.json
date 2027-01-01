@@ -723,6 +723,26 @@
     "text": "{edit} e alteração da classe para {class} e do tamanho para {size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "Imortalidade concedida a {leader}",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Mudança de {leader} para paragon lendário",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Imortalidade retirada de {leader}",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Mudança de {leader} para líder comum",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Mudança de {leader} para paragon renomado",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "Conversão de {body} em lua de {parent}",
     "from": "eb35be82"
@@ -1234,6 +1254,10 @@
   "ops.set_leader_age": {
     "text": "Alteração da idade de {leader}: {old} → {new}",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Mudança da raridade de {leader}",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Alteração do resultado do Portão-L para {outcome}",

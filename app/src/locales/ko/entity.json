@@ -1049,6 +1049,30 @@
     "text": "나이",
     "from": "39b7370f"
   },
+  "entity.leader.immortal": {
+    "text": "불멸",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "{trait} 특성 때문에 불멸입니다.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "불멸인 지도자는 노화로 사망하지 않습니다.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "일반",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "지도자 수용력에 포함되지 않음",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "희귀도",
+    "from": "feddcf30"
+  },
   "entity.leader.traits": {
     "text": "특성",
     "from": "e0ab4adb"

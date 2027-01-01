@@ -737,6 +737,26 @@
     "text": "{edit}; zmieniono klasę i rozmiar: {class}, {size}",
     "from": "14b8baf6"
   },
+  "ops.made_leader_immortal": {
+    "text": "Dodano nieśmiertelność: {leader}",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Zmieniono na legendarnego przywódcę: {leader}",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Usunięto nieśmiertelność: {leader}",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Zmieniono na zwykłego przywódcę: {leader}",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Zmieniono na sławnego przywódcę: {leader}",
+    "from": "293919da"
+  },
   "ops.made_moon_of": {
     "text": "Wyznaczono księżyc: {body} (wokół: {parent})",
     "from": "eb35be82"
@@ -1257,6 +1277,10 @@
   "ops.set_leader_age": {
     "text": "Zmieniono wiek: {leader} ({old} → {new})",
     "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Zmieniono rzadkość: {leader}",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Zmieniono wynik bramy L: {outcome}",

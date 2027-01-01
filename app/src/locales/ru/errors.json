@@ -2216,6 +2216,18 @@
     "text": "Возраст лидера уже {age}: {leader}.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "Этот лидер уже бессмертен: {leader}.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "Этот лидер уже смертен: {leader}.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "У этого лидера уже выбранная редкость: {leader}.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "Перемещать не нужно, этот лидер уже на службе у государства: {leader} ({empire}).",
     "from": "90e99a82"

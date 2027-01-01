@@ -2203,6 +2203,18 @@
     "text": "La edad de {leader} ya es {age}.",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader} ya es inmortal.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader} ya es mortal.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "La rareza de {leader} ya es la elegida.",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "No hace falta mover a {leader}, porque ya sirve a {empire}.",
     "from": "90e99a82"

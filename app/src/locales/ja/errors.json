@@ -2177,6 +2177,18 @@
     "text": "{leader}の年齢はすでに{age}です。",
     "from": "e5a0b118"
   },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader}はすでに不死です。",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader}はもともと不死ではありません。",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader}のレア度はすでに選択したものです。",
+    "from": "0737b92c"
+  },
   "errors.unchanged.leader_empire": {
     "text": "{leader}はすでに{empire}に所属しているため、移動の必要はありません。",
     "from": "90e99a82"
