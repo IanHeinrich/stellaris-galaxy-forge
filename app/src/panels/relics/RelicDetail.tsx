@@ -85,7 +85,7 @@ function AddActions({ country, relic }: { country: number; relic: RelicTile }) {
           {t("entity.relic_picker.add_new")}
         </button>
         {holders.length === 1 && (
-          <button type="button" onClick={() => move(holders[0].country)}>
+          <button type="button" className="wall-gold" onClick={() => move(holders[0].country)}>
             {t("entity.relic_picker.move_it")}
           </button>
         )}

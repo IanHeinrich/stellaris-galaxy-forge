@@ -1,28 +1,27 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
-vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
+vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
-import type { MapKnowledge } from "../../../../generated/MapKnowledge";
-import type { Op } from "../../../../generated/Op";
-import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
-import { t } from "../../../../lib/i18n";
-import { bindStores } from "../../../../store/bindStores";
-import { pagesSettled } from "../../../../store/pages/pageFixture";
-import { usePageStore } from "../../../../store/pages/pageStore";
-import { useFileSessionStore } from "../../../../store/fileSessionStore";
-import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
-import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { armSession, resetStores } from "../../../../store/storeFixture";
-import { drawnBy, drawnButton } from "../../../../test/drawn";
-import { escaped, shown } from "../../../../test/elements";
-import { mockedIpc } from "../../../../test/ipc";
-import { openWith } from "../../../../test/session";
-import { until } from "../../../../test/wait";
-import { CountryView } from "./CountryView";
-import { drawPart } from "./partFixture";
+import type { MapKnowledge } from "../../../../../generated/MapKnowledge";
+import type { Op } from "../../../../../generated/Op";
+import { SAVE_CAPABILITIES } from "../../../../../lib/capabilities";
+import { t } from "../../../../../lib/i18n";
+import { bindStores } from "../../../../../store/bindStores";
+import { pagesSettled } from "../../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../../store/pages/pageStore";
+import { useFileSessionStore } from "../../../../../store/fileSessionStore";
+import { countryNode, editResult, OPEN_RESULT } from "../../../../../store/fixture";
+import { useGalaxyStore } from "../../../../../store/galaxyStore";
+import { useInspectorStore, type Entry } from "../../../../../store/inspectorStore";
+import { armSession, resetStores } from "../../../../../store/storeFixture";
+import { drawnBy, drawnButton } from "../../../../../test/drawn";
+import { escaped, shown } from "../../../../../test/elements";
+import { mockedIpc } from "../../../../../test/ipc";
+import { openWith } from "../../../../../test/session";
+import { until } from "../../../../../test/wait";
+import { CountryView } from "../CountryView";
 
 bindStores();
 
@@ -31,11 +30,9 @@ const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empi
 const SURVEY_ALL = t("entity.knowledge.survey_all");
 const REVEAL_ALL = t("entity.knowledge.reveal_all");
 
-const counted = (label: string, count: number) =>
-  t("fields.bulk.counted", { label, count: String(count) });
-
 function page(): string {
-  return drawPart(EMPIRE.id, "knowledge");
+  useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
+  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
 }
 
 /** Lands `known` as the read the page asks for when it opens, and draws the page. */
@@ -63,14 +60,10 @@ beforeEach(async () => {
 });
 
 describe("an empire's map knowledge", () => {
-  it("counts what it knows, on its page and on the empire's between the flags and About", async () => {
-    const html = await pageWith(PART);
-    expect(shown(html)).toContain(
-      "Map knowledge Systems 20 of 593 known Bodies 45 of 6,141 surveyed",
+  it("counts what it knows on a card of the empire's page, above the flags", async () => {
+    expect(shown(await pageWith(PART))).toContain(
+      `Map knowledge Systems 20 of 593 known ${REVEAL_ALL} Bodies 45 of 6,141 surveyed ${SURVEY_ALL} Script flags`,
     );
-    useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-    const page = shown(renderToStaticMarkup(<CountryView entry={PAGE} />));
-    expect(page).toContain("Script flags None › Map knowledge 20 of 593 known › About");
   });
 
   it("surveys and reveals the whole galaxy in one edit each", async () => {
@@ -85,11 +78,11 @@ describe("an empire's map knowledge", () => {
     mockedIpc.surveyOp.mockResolvedValue(op);
     mockedIpc.applyOp.mockResolvedValue(editResult());
 
-    drawnButton(counted(SURVEY_ALL, 6096)).onClick();
+    drawnButton(SURVEY_ALL).onClick();
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(op));
     expect(mockedIpc.surveyOp).toHaveBeenCalledExactlyOnceWith(EMPIRE.id, systems, true);
 
-    drawnButton(counted(REVEAL_ALL, 573)).onClick();
+    drawnButton(REVEAL_ALL).onClick();
     await until(() =>
       expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
         type: "AddVisitedSystems",
@@ -99,10 +92,12 @@ describe("an empire's map knowledge", () => {
     );
   });
 
-  it("has nothing left to press once it knows everything", async () => {
-    await pageWith({ ...PART, systems_visited: 593, bodies_surveyed: 6141 });
-    expect(drawnButton(counted(SURVEY_ALL, 0)).disabled).toBe(true);
-    expect(drawnButton(counted(REVEAL_ALL, 0)).disabled).toBe(true);
+  it("offers no button for what it knows all of", async () => {
+    const html = await pageWith({ ...PART, systems_visited: 593 });
+    expect(html).not.toContain(REVEAL_ALL);
+    expect(html).toContain(SURVEY_ALL);
+    usePageStore.getState().clear();
+    expect(await pageWith({ ...PART, bodies_surveyed: 6141 })).not.toContain(SURVEY_ALL);
   });
 
   it("says how many anomalies a survey of the rest leaves unfound, and nothing at none", async () => {
@@ -117,9 +112,7 @@ describe("an empire's map knowledge", () => {
     usePageStore.getState().request("knowledge", { country: EMPIRE.id, systems: null });
     await pagesSettled();
     const said = escaped(t("entity.knowledge.unreadable", { error: "the country is damaged" }));
-    useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-    const page = drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
-    expect(page).toContain(said);
+    expect(page()).toContain(said);
     mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("still damaged"));
     drawnButton("Try again").onClick();
     await pagesSettled();

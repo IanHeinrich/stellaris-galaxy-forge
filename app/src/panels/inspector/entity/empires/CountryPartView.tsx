@@ -9,7 +9,6 @@ import { LeadersBlock } from "../leaders/LeadersBlock";
 import { SpeciesBlock } from "../leaders/SpeciesBlock";
 import { AboutBlock } from "./AboutBlock";
 import { GovernmentBlock } from "./GovernmentBlock";
-import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
@@ -33,7 +32,6 @@ const PARTS: Record<CountryPart, ComponentType<{ country: CountryNode }>> = {
   species: ({ country }) => <SpeciesBlock country={country.id} />,
   precursors: PrecursorBlock,
   flags: Flags,
-  knowledge: ({ country }) => <MapKnowledgeBlock country={country.id} />,
   about: AboutBlock,
 };
 
