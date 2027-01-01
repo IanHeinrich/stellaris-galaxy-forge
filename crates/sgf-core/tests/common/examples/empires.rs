@@ -6,6 +6,7 @@ use sgf_core::session::Session;
 
 use super::Example;
 use super::precursors::{add_vultaum, remove_vultaum};
+use crate::common::damage::{rewrite, section};
 
 pub(super) fn examples() -> Vec<Example> {
     vec![
@@ -99,6 +100,14 @@ pub(super) fn examples() -> Vec<Example> {
             from: 0,
             to: 1,
         }),
+        Example::bound(Op::RemoveTruce {
+            country: 51,
+            other: 52,
+        }),
+        Example::bound(Op::SetOverlord {
+            subject: 51,
+            overlord: Some(52),
+        }),
         Example::save(Op::SetEmpireEthics {
             country: 0,
             ethics: crate::common::names(&["ethic_fanatic_pacifist", "ethic_xenophile"]),
@@ -115,6 +124,62 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_6(add_vultaum()),
         Example::added_precursor(remove_vultaum()),
     ]
+}
+
+/// The 4.4 sample, in which no empire has a truce or a subject, with country 51 the subject of
+/// 16777223 and in a truce with 52. The lines are as 4.6.2 writes them.
+pub fn save_with_subject() -> Session {
+    crate::common::open_edited_sample(crate::common::SAMPLE, |gamestate, _| {
+        let mut hold = |country: u32, other: u32, line: &str| {
+            let owner = format!("\t\t\t\towner={country}\n\t\t\t\tcountry={other}\n");
+            let (before, after) = match line {
+                "truce=7" => (format!("\t\t\t\t{line}\n"), String::new()),
+                _ => (String::new(), format!("\t\t\t\t{line}\n")),
+            };
+            let met = "\t\t\t\tcontact=yes\n\t\t\t\talliance=yes\n";
+            let with = format!("{owner}{before}{met}{after}");
+            rewrite(
+                gamestate,
+                "country",
+                country,
+                &format!("{owner}{met}"),
+                &with,
+            );
+        };
+        hold(51, 52, "truce=7");
+        hold(52, 51, "truce=7");
+        hold(51, 16_777_223, "subject=yes");
+        hold(16_777_223, 51, "subject=yes");
+        let leaders = "\t\towned_leaders=";
+        let bound = "\t\toverlord=16777223\n\t\tsubject_date=\t\t\"2203.01.01\"\n\t\tloyalty=40\n";
+        rewrite(
+            gamestate,
+            "country",
+            51,
+            leaders,
+            &format!("{bound}{leaders}"),
+        );
+        let start = "\t\tstarting_system=";
+        let subjects = "\t\tsubjects=\n\t\t{\n\t\t\t51 \n\t\t}\n";
+        rewrite(
+            gamestate,
+            "country",
+            16_777_223,
+            start,
+            &format!("{subjects}{start}"),
+        );
+        let truces = section(gamestate, "truce");
+        let row = "\t7=\n\t{\n\t\tstart_date=\"2205.01.01\"\n\t\ttruce_type=war\n\t}\n";
+        gamestate.replace_range(truces, &format!("truce=\n{{\n{row}}}"));
+        let agreements = section(gamestate, "agreements");
+        let row = "\t\t0=\n\t\t{\n\t\t\towner=16777223\n\t\t\ttarget=51\n\t\t\tactive_status=active\n\t\t\t\
+                   date_added=\"2203.01.01\"\n\t\t\tterm_data=\n\t\t\t{\n\t\t\t\t\
+                   agreement_preset=\"preset_vassal\"\n\t\t\t}\n\t\t}\n";
+        gamestate.replace_range(
+            agreements,
+            &format!("agreements=\n{{\n\tagreements=\n\t{{\n{row}\t}}\n}}"),
+        );
+    })
 }
 
 /// The player's first relic.

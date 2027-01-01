@@ -1,7 +1,7 @@
 use std::sync::{Arc, OnceLock};
 
 use crate::empires::technology_givers::Givers;
-use crate::registries::defines::TechnologyDeal;
+use crate::registries::defines::{DiplomacyDefines, TechnologyDeal};
 use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,
@@ -17,6 +17,8 @@ pub struct Empires {
     pub ethics: Arc<Ethics>,
     /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
     pub ethic_points: u32,
+    /// How long a truce lasts, and where the words for relations begin.
+    pub diplomacy: DiplomacyDefines,
     /// `common/governments/authorities`, in definition order.
     pub authorities: Arc<Authorities>,
     /// `common/governments`: the government types, in definition order.

@@ -7,7 +7,8 @@ use sgf_core::document::Document;
 use sgf_core::entity::get_diplomacy;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::views::diplomacy::{
-    Bloc, BlocHead, Diplomacy, Federation, Pact, Relation, Subject, Truce, War, WarMember, WarSide,
+    Bloc, BlocHead, Diplomacy, EmpireStanding, EmpireStandingKind, Federation, OpinionReason, Pact,
+    Relation, Subject, Truce, War, WarMember, WarSide,
 };
 
 use crate::common;
@@ -198,7 +199,7 @@ fn a_bloc_is_a_federation_or_an_overlord_outside_one_with_its_subjects() {
 fn relations_hold_what_each_country_has_of_the_others_it_has_met() {
     let found = of(SAMPLE_4_5_LATE);
     assert_eq!(found.relations.len(), 2318);
-    assert_eq!(count(&found, |each| each.opinion.is_some()), 970);
+    assert_eq!(count(&found, |each| each.level.is_some()), 970);
     assert_eq!(count(&found, |each| each.closed_borders), 305);
     assert_eq!(count(&found, |each| each.favours > 0), 18);
     assert_eq!(holding(&found, Pact::Alliance), 44);
@@ -210,7 +211,8 @@ fn relations_hold_what_each_country_has_of_the_others_it_has_met() {
     let one = Relation {
         country: 16_777_219,
         other: 1,
-        opinion: Some(759.0),
+        level: Some(759.0),
+        reasons: held(&found, 16_777_219, 1).reasons,
         trust: 100.0,
         favours: 0,
         pacts: vec![Pact::Alliance, Pact::Embassy],
@@ -226,7 +228,13 @@ fn relations_hold_what_each_country_has_of_the_others_it_has_met() {
     assert_eq!(found.relations.len(), 1742);
     assert_eq!(count(&found, |each| each.truce.is_some()), 114);
     let one = held(&found, 16_777_217, 6);
-    assert_eq!((one.opinion, one.trust), (Some(351.0), 49.3));
+    assert_eq!((one.level, one.trust), (Some(351.0), 49.3));
+    let contracts = OpinionReason {
+        modifier: "opinion_completed_contract_small".to_owned(),
+        value: 985.75,
+    };
+    let of_overlord = held(&found, 16_777_217, 16_777_219);
+    assert_eq!(of_overlord.reasons[0], contracts);
     let war = Truce {
         since: day("2298.05.04"),
         kind: "war".to_owned(),
@@ -248,13 +256,30 @@ fn an_early_or_old_save_has_relations_and_no_wars() {
 
     let found = get_diplomacy(&load_3_4());
     assert_eq!(found.relations.len(), 392);
-    assert_eq!(count(&found, |each| each.opinion.is_some()), 29);
+    assert_eq!(count(&found, |each| each.level.is_some()), 29);
     assert_eq!(count(&found, |each| each.closed_borders), 3);
+    assert!(!found.empires.is_empty());
     let rest = Diplomacy {
+        empires: vec![],
         relations: vec![],
         ..found
     };
     assert_eq!(rest, Diplomacy::default());
+}
+
+#[test]
+fn only_what_deals_as_an_empire_is_one() {
+    let found = of(SAMPLE_4_5_LATE);
+    let of_kind = |kind| {
+        let empires = found.empires.iter();
+        let ids: Vec<u32> = (empires.filter(|each| each.kind == kind))
+            .map(|each: &EmpireStanding| each.country)
+            .collect();
+        ids.len()
+    };
+    assert_eq!(of_kind(EmpireStandingKind::Empire), 11);
+    assert_eq!(of_kind(EmpireStandingKind::Fallen), 1);
+    assert_eq!(of_kind(EmpireStandingKind::Awakened), 1);
 }
 
 #[test]

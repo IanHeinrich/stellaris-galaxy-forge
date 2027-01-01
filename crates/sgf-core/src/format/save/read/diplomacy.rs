@@ -14,7 +14,8 @@ use crate::projections::galaxy::Skipped;
 use crate::projections::read;
 use crate::validate::links::Table;
 use crate::views::diplomacy::{
-    Bloc, BlocHead, Diplomacy, Federation, Pact, Relation, Subject, Truce, War, WarMember, WarSide,
+    Bloc, BlocHead, Diplomacy, EmpireStanding, EmpireStandingKind, Federation, OpinionReason, Pact,
+    Relation, Subject, Truce, War, WarMember, WarSide,
 };
 
 /// The key a relation names each pact by, in the order of [`Pact`].
@@ -29,8 +30,10 @@ const PACTS: [(Pact, &str); 8] = [
     (Pact::Embassy, keys::EMBASSY),
 ];
 
+const FALLEN_EMPIRE: &str = "fallen_empire";
+const AWAKENED_FALLEN_EMPIRE: &str = "awakened_fallen_empire";
 /// The `active_status` of an agreement in force.
-const ACTIVE: &str = "active";
+pub(crate) const ACTIVE: &str = "active";
 /// The `call_type` of the country that leads its side of a war.
 const PRIMARY: &str = "primary";
 
@@ -53,8 +56,10 @@ pub(crate) fn of_save(doc: &Document) -> Diplomacy {
     each_row(doc, Table::Agreement, &mut skipped, |row, _| {
         subjects.extend(subject(row.id, &row.node, row.src));
     });
+    let mut empires = Vec::new();
     let mut relations = Vec::new();
     each_row(doc, Table::Country, &mut skipped, |row, _| {
+        empires.extend(standing(row.id, &row.node, row.src));
         let manager = block(&row.node, keys::RELATIONS_MANAGER, row.src);
         for held in manager
             .into_iter()
@@ -63,8 +68,10 @@ pub(crate) fn of_save(doc: &Document) -> Diplomacy {
             relations.extend(relation(row.id, held, row.src, &truces));
         }
     });
+    empires.sort_by_key(|empire: &EmpireStanding| empire.country);
     relations.sort_by_key(|relation: &Relation| (relation.country, relation.other));
     Diplomacy {
+        empires,
         blocs: blocs(&federations, &subjects),
         relations,
         wars,
@@ -72,6 +79,24 @@ pub(crate) fn of_save(doc: &Document) -> Diplomacy {
         subjects,
         unread: u32::try_from(skipped.len()).unwrap_or(u32::MAX),
     }
+}
+
+/// Whether the country `row` makes pacts. The game gives the module for it to the empires a player
+/// or the computer runs, and to no other.
+pub(crate) fn makes_pacts(row: &Node, src: &[u8]) -> bool {
+    block(row, keys::MODULES, src)
+        .is_some_and(|modules| modules.find(keys::STANDARD_DIPLOMACY_MODULE, src).is_some())
+}
+
+/// How `country` deals with others; `None` for one that is no empire.
+fn standing(country: u32, row: &Node, src: &[u8]) -> Option<EmpireStanding> {
+    let kind = match read::scalar(row, keys::TYPE, src) {
+        Some(FALLEN_EMPIRE) => EmpireStandingKind::Fallen,
+        Some(AWAKENED_FALLEN_EMPIRE) => EmpireStandingKind::Awakened,
+        _ if makes_pacts(row, src) => EmpireStandingKind::Empire,
+        _ => return None,
+    };
+    Some(EmpireStanding { country, kind })
 }
 
 /// What `country` holds of the country `held` names; `None` when the two have not met.
@@ -87,7 +112,15 @@ fn relation(
     Some(Relation {
         country,
         other: some_id(held, keys::COUNTRY, src)?,
-        opinion: read::scalar_f64(held, keys::RELATION_CURRENT, src),
+        level: read::scalar_f64(held, keys::RELATION_CURRENT, src),
+        reasons: (held.find_all(keys::MODIFIER, src))
+            .filter_map(|reason| {
+                Some(OpinionReason {
+                    modifier: read::scalar(reason, keys::MODIFIER, src)?.to_owned(),
+                    value: number(reason, keys::VALUE, src),
+                })
+            })
+            .collect(),
         trust: number(held, keys::TRUST, src),
         favours: read::scalar_u32(held, keys::NUM_FAVORS, src).unwrap_or_default(),
         pacts: (PACTS.into_iter())

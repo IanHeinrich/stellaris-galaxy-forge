@@ -109,6 +109,7 @@ mod ops_delete_system_refusals;
 mod ops_deposit_slots;
 mod ops_deposits;
 mod ops_dig_site;
+mod ops_diplomacy;
 mod ops_empire_name;
 mod ops_event_target;
 mod ops_file_shapes;

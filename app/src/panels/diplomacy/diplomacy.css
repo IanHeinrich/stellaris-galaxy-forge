@@ -1,0 +1,318 @@
+/* An empire's diplomacy: the window, and the lines and symbols its card shares with it. */
+.dip,
+.dip-symbols {
+  --edge: var(--border);
+}
+
+.dip-band-excellent {
+  --edge: #3f96e8;
+}
+
+.dip-band-positive {
+  --edge: #2a63b0;
+}
+
+.dip-band-neutral {
+  --edge: #717c90;
+}
+
+.dip-band-tense {
+  --edge: #d98a34;
+}
+
+.dip-band-terrible {
+  --edge: #d6402f;
+}
+
+.dip-symbol {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+}
+
+.dip-symbol img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dip-named {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dip-at-war {
+  color: var(--warn);
+}
+
+.dip-war-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: var(--text-note);
+}
+
+.dip-lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 10px;
+  font-size: var(--text-control);
+}
+
+.dip-lines > :nth-child(even) {
+  overflow-wrap: anywhere;
+}
+
+.dip-symbols {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.dip-symbols > .dip-flag {
+  display: grid;
+  place-items: center;
+  flex: 0 1 31px;
+  height: 34px;
+  border-bottom: 3px solid var(--edge);
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--fg-muted) 18%, var(--bg-panel));
+}
+
+.dip-symbols .dip-symbol {
+  width: 22px;
+  height: 22px;
+}
+
+.dip .browse-cols {
+  --detail: min(340px, 38%);
+}
+
+.dip-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.dip-strip {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dip-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  overflow-wrap: anywhere;
+}
+
+.dip-box > .muted {
+  font-size: var(--text-note);
+}
+
+.dip-filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dip-filters > [aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.dip-grid {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dip-grid:focus-visible {
+  outline: 1px solid var(--accent-dim);
+  outline-offset: 3px;
+}
+
+.dip-group-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: var(--text-control);
+  font-weight: 600;
+}
+
+.dip-group-name::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
+.dip-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+}
+
+.dip-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--edge);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  font-size: var(--text-control);
+  cursor: pointer;
+}
+
+.dip-tile:hover,
+.dip-tile.active {
+  border-color: var(--accent);
+  border-left-color: var(--edge);
+}
+
+.dip-tile .dip-symbol {
+  width: 24px;
+  height: 24px;
+}
+
+.dip-tile-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dip-tile-tie {
+  font-size: var(--text-note);
+}
+
+.dip-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.dip-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dip-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--fg-muted) 18%, var(--bg-panel));
+}
+
+.dip-plate .dip-symbol {
+  width: 44px;
+  height: 44px;
+}
+
+.dip-part {
+  align-self: stretch;
+}
+
+.dip-part h2 {
+  margin: 0 0 4px;
+  font-size: var(--text-control);
+  font-weight: 600;
+}
+
+.dip-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.dip-fact > :last-child {
+  flex: none;
+}
+
+.dip-part > button {
+  margin-top: 6px;
+}
+
+.dip-level {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--edge);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dip-note {
+  font-size: var(--text-note);
+}
+
+/* The list is wider than its box, for the names and their numbers. */
+.dip-box .combo-pop {
+  right: auto;
+  width: 300px;
+}
+
+.dip-against {
+  color: var(--warn);
+}
+
+.dip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dip-tags > span {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  font-size: var(--text-control);
+}
+
+.dip-opinion {
+  gap: 1px;
+  margin-bottom: 8px;
+}
+
+.dip-opinion-name {
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.dip-opinion > button {
+  align-self: flex-start;
+  padding-left: 0;
+}

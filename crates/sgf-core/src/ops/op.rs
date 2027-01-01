@@ -914,6 +914,20 @@ pub enum Op {
         from: u32,
         to: u32,
     },
+    /// The truce of two countries, ended in what each holds of the other. The borders a truce keeps
+    /// open can be closed again. Two without a truce that lasts are refused. Save documents only.
+    RemoveTruce {
+        country: u32,
+        other: u32,
+    },
+    /// A subject given to another overlord under the terms it has, or freed for `None`. Its
+    /// federation and its wars stay as they are. Refused are a country that is no subject, its
+    /// overlord of now, and an overlord that is a subject itself, has not met it or makes no pacts,
+    /// as a fallen empire. Save documents only.
+    SetOverlord {
+        subject: u32,
+        overlord: Option<u32>,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a

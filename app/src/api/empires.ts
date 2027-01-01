@@ -3,6 +3,7 @@
  * Command and argument names match `app/src-tauri/src/commands/empires.rs`.
  */
 import { invoke } from "./invoke";
+import type { DiplomacyView } from "../generated/DiplomacyView";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
@@ -113,4 +114,12 @@ export function removePrecursorOp(country: number, precursor: string): Promise<O
  */
 export function getRelics(id: number): Promise<RelicsView | null> {
   return invoke<RelicsView | null>("get_relics", { id });
+}
+
+/**
+ * How save country `id` stands with the empires it has met, in the game's words when game data is
+ * loaded; `null` for a country that is no empire. See `get_diplomacy`.
+ */
+export function getDiplomacy(id: number): Promise<DiplomacyView | null> {
+  return invoke<DiplomacyView | null>("get_diplomacy", { id });
 }

@@ -284,6 +284,8 @@ impl OpKind {
             | Self::SetNebulaRadius
             | Self::SetNebulaTurbulent
             | Self::AddSystemFromSpec => Relies::NOTHING,
+            Self::RemoveTruce => Relies::on(&[Table::Truce]),
+            Self::SetOverlord => Relies::on(&[Table::Agreement]),
             Self::RemoveLane
             | Self::RemoveLanes
             | Self::RemoveLanePairs

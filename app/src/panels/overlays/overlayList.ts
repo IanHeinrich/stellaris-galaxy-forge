@@ -20,6 +20,7 @@ import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { useLeadersStore } from "../../store/leaders/leadersStore";
 import { useRelicsStore } from "../../store/empires/relicsStore";
+import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
 import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
 import { useUpdateStore } from "../../store/app/updateStore";
 import { AddSystemWindow } from "../addSystem/AddSystemWindow";
@@ -36,6 +37,7 @@ import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { LeadersWindow } from "../leaders/LeadersWindow";
 import { RelicsWindow } from "../relics/RelicsWindow";
+import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
 import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
 import { AddBodyWindow } from "./add/AddBodyWindow";
 import { EmpireLookWindow } from "./builders/EmpireLookWindow";
@@ -188,6 +190,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: LeadersWindow,
     useOpen: () => useLeadersStore((s) => s.country),
     close: () => useLeadersStore.getState().close(),
+  },
+  {
+    Shown: DiplomacyWindow,
+    useOpen: () => useDiplomacyStore((s) => s.country),
+    close: () => useDiplomacyStore.getState().close(),
   },
   {
     Shown: AddSystemWindow,

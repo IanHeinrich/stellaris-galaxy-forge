@@ -117,6 +117,8 @@ SetTechnologyOnOffer Save 6216fabb0f2814ed
 AddRelic Save 843448caa30c2349
 RemoveRelic Save d98530fbc62bbb0c
 MoveRelic Save f94eacd0092a714d
+RemoveTruce Save 9cbc7ed423b54ab8
+SetOverlord Save e5fb94ce9fa42eca
 SetEmpireEthics Save 5017e84777231ec0
 AddCivic Save 762c933725321df6
 RemoveCivic Save a56b962e6e5c7422

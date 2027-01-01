@@ -147,6 +147,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   AddRelic: null,
   RemoveRelic: null,
   MoveRelic: null,
+  RemoveTruce: null,
+  SetOverlord: null,
   SetLeaderLevel: null,
   SetLeaderAge: null,
   SetLeaderTier: null,

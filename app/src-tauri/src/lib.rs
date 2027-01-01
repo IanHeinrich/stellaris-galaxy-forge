@@ -208,6 +208,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_strategic_resources,
             commands::get_relic_defs,
             commands::get_relics,
+            commands::get_diplomacy,
             commands::get_leader_classes,
             commands::get_leader_traits,
             commands::get_species_traits,

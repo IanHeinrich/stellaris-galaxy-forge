@@ -15,7 +15,7 @@ use super::fixture::PAINTED;
 use super::open;
 
 pub mod bodies;
-mod empires;
+pub mod empires;
 mod galaxy;
 mod leaders;
 mod megastructures;
@@ -87,6 +87,16 @@ impl Example {
             scenario: None,
             open_save: precursors::save_4_6_with_added_precursor,
             first: Some(precursors::add_vultaum),
+        }
+    }
+
+    /// A save example on [`empires::save_with_subject`].
+    fn bound(op: Op) -> Self {
+        Self {
+            save: Some(op),
+            scenario: None,
+            open_save: empires::save_with_subject,
+            first: None,
         }
     }
 

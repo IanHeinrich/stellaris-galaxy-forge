@@ -178,6 +178,12 @@ pub(crate) mod country {
         after: &[keys::SEEN_BYPASSES],
         before: &[keys::USABLE_BYPASSES],
     });
+    /// The countries it is the overlord of.
+    pub(crate) const SUBJECTS: List = List::goes(Place {
+        key: keys::SUBJECTS,
+        after: &[],
+        before: &[keys::STARTING_SYSTEM, keys::OWNED_LEADERS],
+    });
     pub(crate) const OWNED_LEADERS: List = List::stays(Place::last(keys::OWNED_LEADERS));
     pub(crate) const PSIONIC_AURAS: List = List::stays(Place::last(keys::PSIONIC_AURAS));
     pub(crate) const FLEET_TEMPLATE: List =

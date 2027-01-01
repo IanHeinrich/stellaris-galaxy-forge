@@ -9,7 +9,7 @@ use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::empires::precursor_intros::IntroError;
 use sgf_gamedata::generate::layouts::SaveFacts;
-use sgf_gamedata::views::{GovernmentView, RelicsView, ResearchView};
+use sgf_gamedata::views::{DiplomacyView, GovernmentView, RelicsView, ResearchView};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_session};
@@ -226,6 +226,23 @@ pub async fn get_relics<R: Runtime>(
         Ok(match gd {
             Some(gd) => gd.relics_view(session, id)?,
             None => RelicsView::without_game_data(session, id)?,
+        })
+    })
+    .await
+}
+
+/// How save country `id` stands with the empires it has met, in the game's words when game data is
+/// loaded. `None` for a country that is no empire, such as an enclave; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_diplomacy<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<DiplomacyView>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(match gd {
+            Some(gd) => gd.diplomacy_view(session, id)?,
+            None => DiplomacyView::without_game_data(session, id)?,
         })
     })
     .await

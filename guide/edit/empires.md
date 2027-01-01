@@ -1,6 +1,6 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, relics, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+description: Rename an empire, change its stored resources, leaders, relics, diplomacy, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
 aliases:
   [
     empire name,
@@ -320,6 +320,27 @@ Most relics don't need it. One that does has a note saying it may not all
 work.
 
 Creatures and other countries that research nothing don't have this card.
+
+## See and change diplomacy
+
+The Diplomacy card on an empire's page shows its overlord, federation, wars
+and truces, with the flags of the empires it has met. Click it to open the
+Diplomacy window.
+
+The window lists every empire it has met, under headings such as Ties, At war,
+Truces and Fallen empires. Click Truces, Pacts or Hostile to list only those,
+or search by name. Click an empire to see what is between the two on the right:
+a truce and when it ends, how good their relations are in the game's own words,
+their pacts, and the main reasons for each one's opinion of the other.
+
+To end a truce, click End truce. The two can then declare war on each other
+again.
+
+To free a subject, open its own window and pick Nobody in the Overlord field.
+To give it to another empire, pick that empire there. It stays a subject of
+the same kind, with the same terms. A fallen empire can't be an overlord here,
+and neither can an empire that is a subject itself. A freed subject stays in
+its federation, if it is in one.
 
 ## Species traits
 

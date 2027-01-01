@@ -24,6 +24,7 @@ mod details_spawn_install;
 mod details_stars;
 mod details_structures;
 mod dig_site_choices;
+mod diplomacy;
 mod disc_scales;
 mod first_wins;
 mod flag_catalogue;

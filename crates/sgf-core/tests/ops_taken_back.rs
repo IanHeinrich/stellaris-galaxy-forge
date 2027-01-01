@@ -367,6 +367,8 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::AddRelic { .. }
         | Op::RemoveRelic { .. }
         | Op::MoveRelic { .. }
+        | Op::RemoveTruce { .. }
+        | Op::SetOverlord { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
         | Op::SetLeaderTier { .. }

@@ -59,8 +59,8 @@ use crate::format::save::write::bodies::{
     star_class,
 };
 use crate::format::save::write::empires::{
-    delete_pre_ftl, empire_flag, empire_name, government, map_colors, pre_ftl_age, precursor,
-    relics, stored_resources, surveys, technologies, visited,
+    delete_pre_ftl, diplomacy, empire_flag, empire_name, government, map_colors, pre_ftl_age,
+    precursor, relics, stored_resources, surveys, technologies, visited,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -498,6 +498,12 @@ impl Format for Save {
             Op::AddRelic { country, relic } => relics::plan_add(plan, s, *country, relic),
             Op::RemoveRelic { country, relic } => relics::plan_remove(plan, s, *country, relic),
             Op::MoveRelic { relic, from, to } => relics::plan_move(plan, s, relic, *from, *to),
+            Op::RemoveTruce { country, other } => {
+                diplomacy::plan_remove_truce(plan, s, *country, *other)
+            }
+            Op::SetOverlord { subject, overlord } => {
+                diplomacy::plan_set_overlord(plan, s, *subject, *overlord)
+            }
             Op::SetEmpireEthics { country, ethics } => {
                 government::plan_ethics(plan, s, *country, ethics)
             }

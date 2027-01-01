@@ -1,7 +1,7 @@
 //! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
 use sgf_core::entity::{
-    get_empire_species, get_government, get_leader_candidates, get_leaders,
+    get_diplomacy, get_empire_species, get_government, get_leader_candidates, get_leaders,
     get_new_leader_defaults, get_relics, get_species, get_technologies,
 };
 use sgf_core::ops::{
@@ -9,6 +9,7 @@ use sgf_core::ops::{
     TombWorld,
 };
 use sgf_core::session::Session;
+use sgf_core::views::diplomacy::Relation;
 use sgf_core::views::leader_roster::PendingEvent;
 
 use crate::common::{jariden, new_leader};
@@ -142,6 +143,23 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 to: *pick(&empires(), b / 16)?,
             }
         }
+        Kind::RemoveTruce => {
+            let found = get_diplomacy(session.doc());
+            let truces: Vec<&Relation> = (found.relations.iter())
+                .filter(|each| each.truce.is_some())
+                .collect();
+            let truce = pick(&truces, a)?;
+            Op::RemoveTruce {
+                country: truce.country,
+                other: truce.other,
+            }
+        }
+        Kind::SetOverlord => Op::SetOverlord {
+            subject: pick(&get_diplomacy(session.doc()).subjects, a)?.subject,
+            overlord: (b % 2 == 0)
+                .then(|| pick(&empires(), b / 2).copied())
+                .flatten(),
+        },
         Kind::SetTechnologyOnOffer => {
             let country = *pick(&empires(), a)?;
             let kept = get_technologies(session.doc(), country)

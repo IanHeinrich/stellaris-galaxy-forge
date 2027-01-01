@@ -10,6 +10,9 @@ use crate::projections::name::NameTemplate;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Diplomacy {
+    /// The countries that deal with others as empires do, by id: no enclave, marauder, space
+    /// creature or pre-FTL civilisation.
+    pub empires: Vec<EmpireStanding>,
     /// Each country with each other it has met, by country and then by the other. Two that are in
     /// neither direction here have not met.
     pub relations: Vec<Relation>,
@@ -23,17 +26,38 @@ pub struct Diplomacy {
     pub unread: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EmpireStanding {
+    pub country: u32,
+    pub kind: EmpireStandingKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum EmpireStandingKind {
+    /// It makes pacts, and can be an overlord or a subject.
+    Empire,
+    Fallen,
+    Awakened,
+}
+
 /// What one country holds of another.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Relation {
     pub country: u32,
     pub other: u32,
-    /// What `country` thinks of `other`, as the game last worked it out; `None` where the save
-    /// gives no opinion, as for a player's own empire.
+    /// How good the relations of the two are, as last month left them; `None` where the save
+    /// says nothing. The game moves the one level by what each thinks of the other, and writes it
+    /// in both relations, a few points apart at most.
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub opinion: Option<f64>,
+    pub level: Option<f64>,
+    /// What `country` holds for or against `other`, in file order. The save lists only some of it:
+    /// the game works out the rest, such as how alike the two are.
+    pub reasons: Vec<OpinionReason>,
     pub trust: f64,
     /// The favours `country` may call in.
     pub favours: u32,
@@ -48,6 +72,14 @@ pub struct Relation {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub truce: Option<Truce>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct OpinionReason {
+    /// Its key in `common/opinion_modifiers`.
+    pub modifier: String,
+    pub value: f64,
 }
 
 /// An agreement between two countries that a relation names.

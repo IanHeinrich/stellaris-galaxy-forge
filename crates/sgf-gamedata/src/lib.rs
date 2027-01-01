@@ -73,7 +73,9 @@ pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::council_positions::CouncilPositions;
 pub use registries::country_types::CountryTypes;
-pub use registries::defines::{DepositDefines, GraphicsDefines, LeaderPicks, SettingRange};
+pub use registries::defines::{
+    DepositDefines, DiplomacyDefines, GraphicsDefines, LeaderPicks, SettingRange,
+};
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
@@ -436,6 +438,7 @@ impl GameData {
         let setting_ranges = registries::defines::setting_ranges(&defines);
         let ethic_points = registries::defines::ethic_points(&defines);
         let technology_deal = registries::defines::technology_deal(&defines);
+        let diplomacy = DiplomacyDefines::load(&defines);
         let leader_picks = LeaderPicks::load(&defines);
         let leader_ages = registries::defines::leader_ages(&defines);
         let dig_site_days = registries::defines::dig_site_days(&defines);
@@ -576,6 +579,7 @@ impl GameData {
                 country_types: Arc::new(country_types),
                 ethics: Arc::new(ethics),
                 ethic_points,
+                diplomacy,
                 authorities: Arc::new(authorities),
                 governments: Arc::new(governments),
                 civics: Arc::new(civics),

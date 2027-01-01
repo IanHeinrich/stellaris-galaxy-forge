@@ -23,6 +23,7 @@ const GOVERNMENT: &str = "Ethics, civics, government and factions";
 const EMPIRES: &str = "Empire names, flags and colours";
 const TECHNOLOGY: &str = "Technology and research";
 const RELICS: &str = "Relics";
+const DIPLOMACY: &str = "Diplomacy";
 const RESOURCES: &str = "Resources, trade and deposits";
 const COLONIES: &str = "Pops, jobs, colonies, districts and zones";
 const PLANETS: &str = "Planets, moons and terraforming";
@@ -252,6 +253,8 @@ pub const ROWS: &[Row] = &[
     tried("AddRelic", RELICS, empires::add_relic),
     tried("RemoveRelic", RELICS, empires::remove_relic),
     tried("MoveRelic", RELICS, empires::move_relic),
+    tried("RemoveTruce", DIPLOMACY, empires::end_truce),
+    tried("SetOverlord", DIPLOMACY, empires::set_overlord),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),

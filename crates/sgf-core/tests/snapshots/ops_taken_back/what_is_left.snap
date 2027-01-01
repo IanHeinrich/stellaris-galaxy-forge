@@ -2113,6 +2113,8 @@ the ambient object of system 623
  		adjective=
  		{
 
+## RemoveTruce (Save): undone only, since no edit makes a truce
+
 ## SetLeaderLevel (Save): a leader sent down a level drops its experience, which a raise leaves
 
 --- before

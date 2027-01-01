@@ -3,6 +3,7 @@
 
 mod bodies;
 mod countries;
+mod diplomacy;
 mod empire_kind;
 mod galaxy;
 mod governments;
@@ -25,6 +26,10 @@ pub use bodies::{
     TerraformCandidateView,
 };
 pub use countries::{CountryTypeView, FlagParts, MapColor, ShipSizeView, StarbaseLevelView};
+pub use diplomacy::{
+    DiplomacyView, EmpireWar, FederationOfEmpire, OpinionPart, OpinionView, OtherEmpire,
+    RelationsBand, Subjection, Tie, TruceView,
+};
 pub use empire_kind::EmpireKind;
 pub use galaxy::{GalaxyShapeView, GalaxySizeView, PrecursorView};
 pub use governments::{
