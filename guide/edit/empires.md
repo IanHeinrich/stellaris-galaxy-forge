@@ -125,7 +125,7 @@ The ruler you designed and the paragons look as they do in the game. The save
 doesn't say which face any other leader has, so the page shows one their
 species can have. Point at the portrait to see whether it may differ.
 
-![The page of the scientist Haghonon, with their portrait, post, name, level, age, empire and traits](../images/edit/leader-page.png)
+![The page of the scientist Haghonon, with their portrait, post, name, rarity, level, age, a checkbox for immortality, empire and traits](../images/edit/leader-page.png)
 
 To go through the list, use the arrows at the top of a leader's page. They
 open the previous or next leader.

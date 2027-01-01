@@ -29,7 +29,7 @@
   width: 5px;
   height: 16px;
   border-radius: 1px;
-  background: var(--border);
+  background: var(--fg-muted);
 }
 
 .rank-mark img,
