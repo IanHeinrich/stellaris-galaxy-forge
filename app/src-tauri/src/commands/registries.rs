@@ -10,9 +10,9 @@ use sgf_gamedata::scripts::LGateModTouch;
 use sgf_gamedata::views::{
     AuthorityView, CivicView, CouncilPositionView, CountryTypeView, DepositView, EthicView,
     FlagParts, GalaxyShapeView, InitializerDefinition, InitializerView, LeaderClassView,
-    LeaderTierView, LeaderTraitView, MapColor, PlanetClassView, PrecursorView, ResourceIcon,
-    ShipSizeView, SpeciesTraitView, StarClassView, StarbaseLevelView, StrategicResourceView,
-    TechnologyView, TerraformCandidateView,
+    LeaderTierView, LeaderTraitView, MapColor, PlanetClassView, PrecursorView, RelicView,
+    ResourceIcon, ShipSizeView, SpeciesTraitView, StarClassView, StarbaseLevelView,
+    StrategicResourceView, TechnologyView, TerraformCandidateView,
 };
 use tauri::State;
 
@@ -191,6 +191,12 @@ pub fn get_pre_ftl_ages(game_data: State<'_, GameDataState>) -> Vec<String> {
 #[tauri::command(async)]
 pub fn get_strategic_resources(game_data: State<'_, GameDataState>) -> Vec<StrategicResourceView> {
     listed(&game_data, |gd| gd.strategic_resource_views())
+}
+
+/// Every relic, in definition order.
+#[tauri::command(async)]
+pub fn get_relic_defs(game_data: State<'_, GameDataState>) -> Vec<RelicView> {
+    listed(&game_data, |gd| gd.relic_views())
 }
 
 /// Every leader class, in definition order.

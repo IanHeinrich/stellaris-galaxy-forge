@@ -1,0 +1,19 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added r_dragon_trophy to Red Giant Empire #0
+
+--- gamestate
++++ gamestate
+@@ -393796,6 +393796,10 @@
+ 		waystation_networks_manager=
+ 		{
+ 		}
++		relics=
++		{
++			"r_dragon_trophy"
++		}
+ 	}
+ 	1=
+ 	{

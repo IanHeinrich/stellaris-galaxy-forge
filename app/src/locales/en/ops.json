@@ -32,6 +32,7 @@
   "ops.added_planet_round": "Added {planet} round {body} in {system}",
   "ops.added_precursor": "Added {precursor} to {empire}",
   "ops.added_precursor_on": "Added {precursor} to {empire}, on {planet}",
+  "ops.added_relic": "Added {relic} to {empire}",
   "ops.added_ring_to": "Added a ring to {bodies}",
   "ops.added_ring_world": "Added a ring world round {system}",
   "ops.added_ring_world_frame": "Added a ring world frame round {system}",
@@ -248,6 +249,7 @@
     "one": "Moved {n} planet to {system}",
     "other": "Moved {n} planets to {system}"
   },
+  "ops.moved_relic": "Moved {relic} from {from} to {to}",
   "ops.moved_ruin": "Moved megastructure {kind} in {system} from {from} to {to}",
   "ops.moved_system": "Moved {system} from ({from_x}, {from_y}) to ({x}, {y})",
   "ops.placed_system": "Moved {system} to ({x}, {y})",
@@ -297,6 +299,7 @@
   "ops.removed_pre_ftl.tomb_world": "Removed {empire} and left a tomb world",
   "ops.removed_precursor": "Removed {precursor} from {empire}",
   "ops.removed_precursor_on": "Removed {precursor} from {empire}, on {planet}",
+  "ops.removed_relic": "Removed {relic} from {empire}",
   "ops.removed_ring_from": "Removed the ring from {bodies}",
   "ops.removed_ruin": "Removed megastructure {kind} from {system}",
   "ops.removed_scenario_lane": "Removed lane {a} <-> {b} ({statements})",

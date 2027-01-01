@@ -204,6 +204,7 @@ function armGameDataCommands(): void {
     },
   ]);
   mockedIpc.getStrategicResources.mockResolvedValue([]);
+  mockedIpc.getRelicDefs.mockResolvedValue([]);
   mockedIpc.getLeaderClasses.mockResolvedValue([]);
   mockedIpc.getLeaderTraits.mockResolvedValue([]);
   mockedIpc.getSpeciesTraits.mockResolvedValue([]);

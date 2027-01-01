@@ -260,7 +260,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/registries/",
-        60,
+        70,
         "One file for each of the game's registries, and the few that resolve them.",
     ),
     (

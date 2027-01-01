@@ -172,6 +172,12 @@ pub(crate) mod country {
     .inside(&[keys::GOVERNMENT]);
     pub(crate) const PICKED_COUNCIL_TYPES: List =
         List::goes(Place::last(keys::PICKED_COUNCIL_TYPES)).inside(&[keys::GOVERNMENT]);
+    /// After what it has seen and before what it can use.
+    pub(crate) const RELICS: List = List::goes(Place {
+        key: keys::RELICS,
+        after: &[keys::SEEN_BYPASSES],
+        before: &[keys::USABLE_BYPASSES],
+    });
     pub(crate) const OWNED_LEADERS: List = List::stays(Place::last(keys::OWNED_LEADERS));
     pub(crate) const PSIONIC_AURAS: List = List::stays(Place::last(keys::PSIONIC_AURAS));
     pub(crate) const FLEET_TEMPLATE: List =

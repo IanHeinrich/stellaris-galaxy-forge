@@ -1,6 +1,6 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+description: Rename an empire, change its stored resources, leaders, relics, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
 aliases:
   [
     empire name,
@@ -40,6 +40,8 @@ aliases:
     ethic,
     civics,
     civic,
+    relics,
+    relic,
     reform,
     flag,
     emblem,
@@ -272,6 +274,29 @@ heir takes over, or Stellaris makes a new ruler.
 
 You can't add, dismiss or move an envoy. Stellaris gives each empire a set
 number of them, and puts the number right within a day of loading the save.
+
+## Add, move or remove a relic
+
+The Relics section of an empire's page lists the relics it has. Point at one
+to see what it does.
+
+To add a relic, click Add relic. From another empire comes first, with the
+relics other empires have. Click Move here to take one from its empire. New
+relic lists every relic in the game and your mods. Click Add, and the empire
+gets one of its own.
+
+![The Add relic window, with the relics other empires have first](../images/edit/add-relic.png)
+
+To give a relic away, click Move to another empire under its name and pick
+the empire. To remove one, click the ✕ beside it.
+
+Only the relic itself is added or moved. In the game, some relics come from an
+event that does more, such as putting a bonus on every planet or starting a
+story. That part isn't added, and it stays with the empire it happened to.
+Most relics don't need it. One that does has a note saying it may not all
+work.
+
+Creatures and other countries that research nothing don't have this section.
 
 ## Species traits
 

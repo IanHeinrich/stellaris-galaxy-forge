@@ -9,6 +9,7 @@ mod governments;
 mod initializers;
 mod leaders;
 mod playset;
+mod relics;
 mod resources;
 mod roll;
 mod species_traits;
@@ -33,6 +34,7 @@ pub use leaders::{
     CouncilPositionView, LeaderClassView, LeaderFlagBackground, LeaderTierView, LeaderTraitView,
 };
 pub use playset::{ModView, PaintModView, WorkshopLinks};
+pub use relics::{RelicEffects, RelicView, RelicsView};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use species_traits::{ClimateTrait, SpeciesTraitKind, SpeciesTraitView};

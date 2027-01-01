@@ -43,6 +43,7 @@ pub mod portraits;
 pub mod pre_ftl_ages;
 pub mod precursors;
 pub mod registry;
+pub mod relics;
 pub mod resources;
 pub mod scripted_triggers;
 pub mod section_templates;

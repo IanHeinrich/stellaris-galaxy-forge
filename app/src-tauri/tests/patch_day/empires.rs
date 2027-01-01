@@ -12,8 +12,8 @@ use sgf_core::views::details::ResourceAmount;
 use sgf_gamedata::empires::empire_precursor::{HeldPrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::flag_catalogue::view::FlagRow;
 use sgf_gamedata::views::{
-    CivicFit, CivicSeat, EthicView, FlagParts, GovernmentView, MapColor, ResearchView,
-    StrategicResourceView, TechnologyStatus, TechnologyView,
+    CivicFit, CivicSeat, EthicView, FlagParts, GovernmentView, MapColor, RelicView, RelicsView,
+    ResearchView, StrategicResourceView, TechnologyStatus, TechnologyView,
 };
 
 use super::run::{Edit, Miss, Run, TRIES, Target, Tried, no_target, op};
@@ -96,6 +96,61 @@ pub fn set_stored_resource(run: &mut Run) -> Tried {
         }
     }
     run.first("no empire with a stockpile", picks)
+}
+
+/// The first relic of the install no empire of the save has.
+fn spare_relic(run: &Run) -> Result<Option<String>, Miss> {
+    let defs: Vec<RelicView> = run.call("get_relic_defs", json!({}))?;
+    let mut held = Vec::new();
+    for country in run.empires() {
+        let view: Option<RelicsView> = run.call("get_relics", json!({ "id": country }))?;
+        held.extend(view.into_iter().flat_map(|view| view.held));
+    }
+    Ok((defs.into_iter().map(|def| def.key)).find(|key| !held.contains(key)))
+}
+
+pub fn add_relic(run: &mut Run) -> Tried {
+    let relic = spare_relic(run)?;
+    let picks = (run.empires().into_iter().zip(relic))
+        .map(|(country, relic)| {
+            let edit = json!({ "type": "AddRelic", "country": country, "relic": relic });
+            of_country(country, op(edit))
+        })
+        .collect();
+    run.first("no empire or no relic to add", picks)
+}
+
+/// A relic an empire has: one of the save's, or the one `AddRelic` gave.
+fn held_relic(run: &mut Run) -> Result<Option<(u32, String)>, Miss> {
+    for country in run.empires() {
+        let view: Option<RelicsView> = run.call("get_relics", json!({ "id": country }))?;
+        if let Some(relic) = view.and_then(|view| view.held.into_iter().next()) {
+            return Ok(Some((country, relic)));
+        }
+    }
+    Ok(None)
+}
+
+pub fn remove_relic(run: &mut Run) -> Tried {
+    let picks = (held_relic(run)?.into_iter())
+        .map(|(country, relic)| {
+            let edit = json!({ "type": "RemoveRelic", "country": country, "relic": relic });
+            of_country(country, op(edit))
+        })
+        .collect();
+    run.first("no empire with a relic", picks)
+}
+
+pub fn move_relic(run: &mut Run) -> Tried {
+    let held = held_relic(run)?;
+    let mut picks = Vec::new();
+    if let Some((from, relic)) = held {
+        for to in run.empires().into_iter().filter(|&to| to != from) {
+            let edit = json!({ "type": "MoveRelic", "relic": relic, "from": from, "to": to });
+            picks.push(of_country(from, op(edit)));
+        }
+    }
+    run.first("no empire with a relic another lacks", picks)
 }
 
 /// Empires by id, each with its research.

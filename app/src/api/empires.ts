@@ -8,6 +8,7 @@ import type { GovernmentView } from "../generated/GovernmentView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { Op } from "../generated/Op";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
+import type { RelicsView } from "../generated/RelicsView";
 import type { ResearchView } from "../generated/ResearchView";
 import type { ResourceAmount } from "../generated/ResourceAmount";
 
@@ -104,4 +105,12 @@ export function addPrecursorOp(
  */
 export function removePrecursorOp(country: number, precursor: string): Promise<Op> {
   return invoke<Op>("remove_precursor_op", { country, precursor });
+}
+
+/**
+ * The relics of save country `id` and of the other empires, with what each does for it when game
+ * data is loaded; `null` for a country that can have none. See `get_relics`.
+ */
+export function getRelics(id: number): Promise<RelicsView | null> {
+  return invoke<RelicsView | null>("get_relics", { id });
 }

@@ -31,6 +31,7 @@ import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StarClassView } from "../generated/StarClassView";
+import type { RelicView } from "../generated/RelicView";
 import type { StrategicResourceView } from "../generated/StrategicResourceView";
 import type { TechnologyView } from "../generated/TechnologyView";
 import type { TerraformCandidateView } from "../generated/TerraformCandidateView";
@@ -200,4 +201,9 @@ export function getResourceIcons(): Promise<ResourceIcon[]> {
 /** Every loaded mod file that could change the L-Cluster outcome; empty without game data. */
 export function getLgateOutcomeMods(): Promise<LGateModTouch[]> {
   return invoke<LGateModTouch[]>("get_lgate_outcome_mods");
+}
+
+/** Every relic, in definition order. See `get_relic_defs`. */
+export function getRelicDefs(): Promise<RelicView[]> {
+  return invoke<RelicView[]>("get_relic_defs");
 }

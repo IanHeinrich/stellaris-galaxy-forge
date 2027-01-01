@@ -299,6 +299,7 @@ key_paths! {
     "country/#/restricted_systems" => rare("only once a country has restricted a system"),
     "country/#/ruler" => always(),
     "country/#/save_on_death" => rare("only on some countries, which the 4.6 sample has none of").from(4, 0),
+    "country/#/relics" => rare("only once an empire has a relic"),
     "country/#/sectors" => sampled(),
     "country/#/sectors/owned" => sampled(),
     "country/#/sensor_range_fleets" => always(),
