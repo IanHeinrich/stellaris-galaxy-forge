@@ -5,6 +5,7 @@
 use sgf_core::ops::{Op, ResearchArea, TechnologyLevel};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
+use sgf_gamedata::empires::technology_offers::Founders;
 use sgf_gamedata::registries::technology_unlocks::{ShipPartSort, UnlockKind};
 use sgf_gamedata::views::{
     EffectView, ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView,
@@ -274,6 +275,78 @@ fn each_technology_says_how_it_stands_and_why() {
     let second = second.expect("a second tier");
     // The one it can repeat does not count towards opening a tier.
     assert_eq!((second.has, second.needs), (1, 2));
+}
+
+#[test]
+fn what_an_empire_is_barred_by_reads_in_words_where_forge_reads_it() {
+    let asks = [
+        ("tech_fire", "is_infernal_empire = yes"),
+        ("tech_late", "years_passed > 1000"),
+        ("tech_early", "NOT = { years_passed > -1 }"),
+        ("tech_wide", "num_owned_planets > 1000"),
+    ];
+    let text = asks.map(|(key, ask)| {
+        format!("{key} = {{ area = physics tier = 0 weight = 1 potential = {{ {ask} }} }}\n")
+    });
+    let (_dir, gd) = common::hand_written(&[
+        ("localisation/english/t_l_english.yml", LOC),
+        ("common/technology/a.txt", &text.concat()),
+    ]);
+    let session = holding(&[]);
+    let barred = asks.map(|(key, _)| standing(&gd, &session, key).0.barred);
+    let founders = Founders::Infernals;
+    assert_eq!(
+        barred,
+        [
+            [TechnologyBar::FoundedBy { founders }],
+            [TechnologyBar::NotYet],
+            [TechnologyBar::TooLate],
+            [TechnologyBar::Planets],
+        ]
+    );
+}
+
+/// The archetype of the class of species that founded an empire settles both, each way round.
+#[test]
+fn what_founded_an_empire_reads_in_words_as_what_bars_it() {
+    let session = holding(&[]);
+    let government = sgf_core::entity::get_government(session.doc(), 0).expect("the player");
+    let founder = government.and_then(|government| government.founder);
+    let class = founder.expect("a founding species").class;
+    let asks = [
+        ("tech_machines", "is_individual_machine = yes"),
+        ("tech_no_machines", "is_individual_machine = no"),
+        ("tech_lithoids", "is_lithoid_empire = yes"),
+        ("tech_no_lithoids", "is_lithoid_empire = no"),
+    ];
+    let text = asks.map(|(key, ask)| {
+        format!("{key} = {{ area = physics tier = 0 weight = 1 potential = {{ {ask} }} }}\n")
+    });
+    let barred = |archetype: &str| {
+        let classes = format!("{class} = {{ archetype = {archetype} }}");
+        let (_dir, gd) = common::hand_written(&[
+            ("localisation/english/t_l_english.yml", LOC),
+            ("common/species_classes/a.txt", &classes),
+            ("common/technology/a.txt", &text.concat()),
+        ]);
+        asks.map(|(key, _)| standing(&gd, &session, key).0.barred)
+    };
+    let machines = Founders::IndividualMachines;
+    let lithoids = Founders::Lithoids;
+    let only = |founders| vec![TechnologyBar::FoundedBy { founders }];
+    let not = |founders| vec![TechnologyBar::NotFoundedBy { founders }];
+    assert_eq!(
+        barred("MACHINE"),
+        [vec![], not(machines), only(lithoids), vec![]]
+    );
+    assert_eq!(
+        barred("LITHOID"),
+        [only(machines), vec![], vec![], not(lithoids)]
+    );
+    assert_eq!(
+        barred("BIOLOGICAL"),
+        [only(machines), vec![], only(lithoids), vec![]]
+    );
 }
 
 #[test]

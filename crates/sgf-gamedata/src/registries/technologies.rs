@@ -83,6 +83,22 @@ pub enum Repeats {
 pub struct TierDef {
     /// How many technologies of the tier below, in the same area, open it.
     pub needs: u32,
+    pub weight: TierWeight,
+}
+
+/// What the weight of each technology of a tier is times.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TierWeight {
+    pub base: f64,
+    /// What each technology of a kind the empire has researched adds.
+    pub each: Vec<(Counted, f64)>,
+}
+
+/// The technologies a [`TierWeight`] counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Counted {
+    OfTier(u32),
+    Repeatable,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,6 +124,36 @@ impl FromDef for TierDef {
         let needs = def.number("previously_unlocked").unwrap_or(0.0);
         Self {
             needs: script::whole(needs),
+            weight: TierWeight::read(def),
+        }
+    }
+}
+
+impl TierWeight {
+    /// The `weight_modifier` of the tier `def`. What it adds by anything but a count of
+    /// technologies is left out.
+    fn read(def: &Def) -> Self {
+        let src = &def.src;
+        let block = def.node.find("weight_modifier", src);
+        let each = |rule: &Node| {
+            let scalar = |key| rule.find(key, src)?.scalar_str(src);
+            let counted = match scalar("trigger")? {
+                "num_researched_techs_of_tier" => {
+                    let tier = def.number_in(rule.find("parameters", src)?, "tier")?;
+                    Counted::OfTier(script::whole(tier))
+                }
+                "num_repeatable_techs" => Counted::Repeatable,
+                _ => return None,
+            };
+            let times = def.number_in(rule, "mult").unwrap_or(1.0);
+            (scalar("mode") == Some("add")).then_some((counted, times))
+        };
+        Self {
+            base: (block.and_then(|block| def.number_in(block, "base"))).unwrap_or(1.0),
+            each: (block.iter())
+                .flat_map(|block| block.find_all("complex_trigger_modifier", src))
+                .filter_map(each)
+                .collect(),
         }
     }
 }

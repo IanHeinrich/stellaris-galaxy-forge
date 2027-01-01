@@ -4,65 +4,31 @@ import { UNLOCK_NAMES, type TechnologyRow } from "../../lib/technologies/technol
 import { wikiPage } from "../../lib/technologies/wiki";
 import { useT } from "../../store/app/languageStore";
 import { reportFailure } from "../../store/fileSessionStore";
-import { HoverCard } from "../inspector/HoverCard";
-import { HoverRow } from "../inspector/HoverRow";
 import { GiftIcon } from "./GiftIcon";
+import { GiftRow } from "./GiftRow";
 
 /** How much of what a technology gives is named before the rest is counted. */
 const NAMED = 8;
 
-/** Something a technology unlocks: its card has its picture and what the game says of it. */
+/** Something a technology unlocks, a ship part with a link to its page on the wiki. */
 function Unlock({ unlock }: { unlock: UnlockView }) {
   const t = useT();
-  const { name, icon, description, part } = unlock;
-  const kind = unlock.kind === null ? undefined : t(UNLOCK_NAMES[unlock.kind]);
-  const told = icon !== null || description !== null;
+  const { name, kind, part } = unlock;
   const look = t("technologies.detail.wiki_label", { name });
   return (
-    <HoverRow
-      className="tech-fact tech-given"
-      label={told ? name : undefined}
-      focusable={told && part === null}
-      card={
-        told
-          ? (cardId, rowId) => (
-              <HoverCard
-                id={cardId}
-                rowId={rowId}
-                beside=".browse-detail"
-                lead={<GiftIcon icon={icon} large />}
-                item={{
-                  label: name,
-                  category: kind,
-                  effects: [],
-                  ...(description !== null && { description }),
-                }}
-              />
-            )
-          : null
-      }
-    >
-      {() => (
-        <>
-          <GiftIcon icon={icon} />
-          <span>{name}</span>
-          <span className="muted">
-            {kind}
-            {part !== null && (
-              <button
-                type="button"
-                className="link in-text tech-wiki"
-                aria-label={look}
-                title={look}
-                onClick={() => reportFailure(ipc.openUrl(wikiPage(part, name)))}
-              >
-                {t("technologies.detail.wiki")}
-              </button>
-            )}
-          </span>
-        </>
+    <GiftRow item={unlock} kind={kind === null ? undefined : t(UNLOCK_NAMES[kind])}>
+      {part === null ? undefined : (
+        <button
+          type="button"
+          className="link in-text tech-wiki"
+          aria-label={look}
+          title={look}
+          onClick={() => reportFailure(ipc.openUrl(wikiPage(part, name)))}
+        >
+          {t("technologies.detail.wiki")}
+        </button>
       )}
-    </HoverRow>
+    </GiftRow>
   );
 }
 
