@@ -795,9 +795,21 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "天体{n}個にアノマリーがあります。ここで調査済みにすると、帝国はそれを発見できません。"
+      "other": "すべて調査済みにしても、隠れたアノマリー{n}件は見つかりません。"
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "すべての天体を調査済みにしますか？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "ゲーム内では、調査船が調査中に見つけます。",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "一部の星系だけを変えるには、地図で選択します。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
@@ -853,17 +865,17 @@
     "text": "リーダー",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "リーダー · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "評議会",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "その他のリーダー",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "この帝国のリーダーを読み取れませんでした：{error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "名前、クラス、役職で絞り込み",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "該当するリーダーはいません",
@@ -884,10 +896,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank}{n}人",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "使節",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "政府",
@@ -1094,6 +1102,10 @@
   "entity.leader.traits": {
     "text": "特性",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "特性の合計",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "特性なし",
@@ -2802,5 +2814,25 @@
   "entity.precursor.try_again": {
     "text": "再試行",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}のリーダー",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "名前、クラス、役職で検索",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "クラス",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "リーダーを読み込み中……",
+    "from": "7ffad778"
   }
 }

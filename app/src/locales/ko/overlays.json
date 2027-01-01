@@ -557,6 +557,26 @@
     "text": "선택 항목과의 항로 허용({count})",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "제국 열기",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "기술...",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "지도자...",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "유물...",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "이름, 깃발, 색상 편집...",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "이니셜라이저 설정...",
     "from": "6d0802b5"

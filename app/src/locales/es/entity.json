@@ -797,11 +797,23 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} cuerpo tiene una anomalía que el imperio no encontrará si lo sondeas aquí.",
-      "many": "{n} de cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí.",
-      "other": "{n} cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí."
+      "one": "Sondearlo todo no revelará {n} anomalía oculta.",
+      "many": "Sondearlo todo no revelará {n} anomalías ocultas.",
+      "other": "Sondearlo todo no revelará {n} anomalías ocultas."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "¿Sondear todos los cuerpos?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "En el juego, una nave científica las encuentra al sondear.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "Para cambiar solo algunos sistemas, selecciónalos en el mapa.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "No se pudo leer lo que este imperio conoce del mapa: {error}",
@@ -859,17 +871,17 @@
     "text": "Líderes",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Líderes · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "Consejo",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Otros líderes",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "No se pudieron leer los líderes de este imperio: {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtrar por nombre, clase o función",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Ningún líder coincide",
@@ -890,10 +902,6 @@
   "entity.leaders.of_rank": {
     "text": "{n} {rank}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Enviados",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Gobierno",
@@ -1106,6 +1114,10 @@
   "entity.leader.traits": {
     "text": "Rasgos",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "Total de los rasgos",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "Sin rasgos",
@@ -2826,5 +2838,25 @@
   "entity.precursor.try_again": {
     "text": "Reintentar",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Líderes de {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Buscar por nombre, clase o función",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Clase",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Leyendo los líderes…",
+    "from": "7ffad778"
   }
 }

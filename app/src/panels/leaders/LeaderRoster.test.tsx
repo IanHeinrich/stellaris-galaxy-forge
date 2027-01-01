@@ -1,47 +1,48 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
+import { countryNode, editResult, OPEN_RESULT } from "../../store/fixture";
 
-vi.mock("../../../useTextureUrl", () => ({
+vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: string[]) => keys[0],
   useTextureFailed: () => false,
 }));
-vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import type { EntityAddr } from "../../../../generated/EntityAddr";
-import type { LeaderCandidates } from "../../../../generated/LeaderCandidates";
-import type { LeaderClassView } from "../../../../generated/LeaderClassView";
-import type { LeaderView } from "../../../../generated/LeaderView";
-import type { NewLeader } from "../../../../generated/NewLeader";
-import type { NewParagon } from "../../../../generated/NewParagon";
-import type { ParagonChoice } from "../../../../generated/ParagonChoice";
-import type { ParagonState } from "../../../../generated/ParagonState";
-import type { ParagonVersion } from "../../../../generated/ParagonVersion";
-import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
-import { bindStores } from "../../../../store/bindStores";
-import { useEditorStore } from "../../../../store/editorStore";
-import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
-import { usePageStore } from "../../../../store/pages/pageStore";
-import { useFileSessionStore } from "../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
-import { countryPartEntry } from "../../../../store/empires/countryParts";
-import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
-import { useOpCheckStore } from "../../../../store/app/opCheckStore";
-import { armSession, resetStores } from "../../../../store/storeFixture";
-import { PickerWindows } from "../../../../test/pickerWindows";
-import { windowList } from "../../../../test/windowText";
-import { detail, leaderView, name } from "../../../../test/builders";
-import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
-import { shown } from "../../../../test/elements";
-import { flush } from "../../../../test/flush";
-import { mockedIpc } from "../../../../test/ipc";
-import { openWith } from "../../../../test/session";
-import { until } from "../../../../test/wait";
-import { ComboField } from "../../../ComboField";
-import { Inspector } from "../../Inspector";
-import { failed, ready } from "../../../../lib/read";
-import { askedTexts, questions } from "../../../../test/questions";
+import type { EntityAddr } from "../../generated/EntityAddr";
+import type { LeaderCandidates } from "../../generated/LeaderCandidates";
+import type { LeaderClassView } from "../../generated/LeaderClassView";
+import type { LeaderView } from "../../generated/LeaderView";
+import type { NewLeader } from "../../generated/NewLeader";
+import type { NewParagon } from "../../generated/NewParagon";
+import type { ParagonChoice } from "../../generated/ParagonChoice";
+import type { ParagonState } from "../../generated/ParagonState";
+import type { ParagonVersion } from "../../generated/ParagonVersion";
+import { SAVE_CAPABILITIES } from "../../lib/capabilities";
+import { bindStores } from "../../store/bindStores";
+import { useEditorStore } from "../../store/editorStore";
+import { pagesSettled, staleAsks } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { useLeadersStore } from "../../store/leaders/leadersStore";
+import { LeadersWindow } from "./LeadersWindow";
+import { useInspectorStore, type Entry } from "../../store/inspectorStore";
+import { useLeaderPickerStore } from "../../store/leaders/leaderPickerStore";
+import { useOpCheckStore } from "../../store/app/opCheckStore";
+import { armSession, resetStores } from "../../store/storeFixture";
+import { PickerWindows } from "../../test/pickerWindows";
+import { windowList } from "../../test/windowText";
+import { detail, leaderView, name } from "../../test/builders";
+import { drawnBy, drawnButton, drawnField } from "../../test/drawn";
+import { shown } from "../../test/elements";
+import { flush } from "../../test/flush";
+import { mockedIpc } from "../../test/ipc";
+import { openWith } from "../../test/session";
+import { until } from "../../test/wait";
+import { ComboField } from "../ComboField";
+import { ChosenLeader } from "./detailFixture";
+import { failed, ready } from "../../lib/read";
+import { askedTexts, questions } from "../../test/questions";
 
 bindStores();
 
@@ -56,7 +57,6 @@ const COUNTRIES = [
   country(4, "Tiyanki", "tiyanki"),
 ];
 const HOME_PAGE: Entry = { ref: { kind: "country", id: HOME.id }, label: "Home Empire" };
-const HOME_LEADERS = countryPartEntry(HOME.id, "leaders");
 
 const leaderClass = (key: string, label: string): LeaderClassView => ({
   key,
@@ -87,11 +87,15 @@ const CANDIDATE = leaderView({
 /** The leaders each country has in the save, the candidates of the home empire, and the paragons. */
 let save: { leaders: Map<number, LeaderView[]>; pool: LeaderView[]; paragons: ParagonChoice[] };
 
+/** The leader whose side of the window is drawn. */
+let chosen: number | null = null;
+
 function draw(): string {
   return drawnBy(() =>
     renderToStaticMarkup(
       <>
-        <Inspector />
+        <ChosenLeader country={HOME.id} id={chosen} />
+        <LeadersWindow />
         <PickerWindows />
       </>,
     ),
@@ -117,19 +121,19 @@ const has = (home: LeaderView[], away: LeaderView[]) => () =>
   ]));
 
 async function homePage(): Promise<string> {
-  useInspectorStore.setState({ stack: [HOME_PAGE, HOME_LEADERS], tab: "overview" });
+  useInspectorStore.setState({ stack: [HOME_PAGE], tab: "overview" });
+  useLeadersStore.getState().open(HOME.id);
   draw();
   usePageStore.getState().request("leaders", HOME.id);
   await settled();
   return draw();
 }
 
-async function pageOf(
-  leader: LeaderView,
-  under: Entry[] = [HOME_PAGE, HOME_LEADERS],
-): Promise<string> {
+/** The side of the window with `leader` chosen. */
+async function pageOf(leader: LeaderView): Promise<string> {
   await homePage();
-  useInspectorStore.setState({ stack: [...under, leaderEntry(HOME.id, leader.id, "as opened")] });
+  useLeadersStore.getState().close();
+  chosen = leader.id;
   return draw();
 }
 
@@ -141,6 +145,7 @@ async function openPicker(): Promise<string> {
 }
 
 beforeEach(async () => {
+  chosen = null;
   resetStores();
   armSession();
   save = { leaders: new Map([[HOME.id, [RULER, ADA]]]), pool: [CANDIDATE], paragons: [] };
@@ -267,8 +272,8 @@ describe("the Add leader picker", () => {
     });
     usePageStore.getState().request("leaders", HOME.id);
     await settled();
-    expect(shown(draw())).toContain("Bea Scientist · No posting Level 1");
-    expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]);
+    expect(shown(draw())).toContain("1 Bea");
+    expect(stack()).toEqual([HOME_PAGE]);
     expect(useLeaderPickerStore.getState().target).not.toBeNull();
   });
 
@@ -492,7 +497,7 @@ describe("the paragons in the Add leader picker", () => {
       country: HOME.id,
       paragon: paragon("Hox"),
     });
-    expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]);
+    expect(stack()).toEqual([HOME_PAGE]);
 
     await paragonsRead();
     expect(group()).toMatch(/^Hox Scientist · Level 7 · age 90 Already in this empire/);
@@ -565,34 +570,19 @@ describe("a leader's Empire field", () => {
     expect(field().items.map((item) => item.label)).toEqual(["Away Empire", "Cave Painters"]);
   });
 
-  it("moves them, and their page follows through undo and redo", async () => {
+  it("moves them to the empire picked", async () => {
     await pageOf(ADA);
-    const moved = edited(has([RULER], [ADA]), [HOMES, AWAYS, adas]);
-    const back = edited(has([RULER, ADA], []), [HOMES, AWAYS, adas]);
-    const on = (id: number) =>
-      until(() => {
-        expect(stack()).toHaveLength(3);
-        expect(stack()[2].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
-        expect(staleAsks("leaders")).toEqual([]);
-      });
-
-    mockedIpc.applyOp.mockImplementationOnce(moved);
+    mockedIpc.applyOp.mockImplementationOnce(
+      edited(has([RULER], [ADA]), [HOMES, AWAYS, { kind: "leader", id: ADA.id }]),
+    );
     field().onPick(String(AWAY.id));
-    await on(AWAY.id);
+    await until(() => expect(staleAsks("leaders")).toEqual([]));
+    await settled();
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetLeaderEmpire",
       leader: ADA.id,
       country: AWAY.id,
     });
-    draw();
-    expect(field().value).toBe("Away Empire");
-
-    mockedIpc.undo.mockImplementationOnce(back);
-    await useEditorStore.getState().undo();
-    await on(HOME.id);
-    mockedIpc.redo.mockImplementationOnce(moved);
-    await useEditorStore.getState().redo();
-    await on(AWAY.id);
   });
 
   it("is disabled with the core's reason", async () => {
@@ -607,30 +597,24 @@ describe("a leader's Empire field", () => {
 });
 
 describe("Dismiss", () => {
-  /** The page of `leader`, once the core has said they can go. */
-  async function dismissable(leader: LeaderView, under?: Entry[]): Promise<void> {
-    await pageOf(leader, under);
+  /** `leader` chosen, once the core has said they can go. */
+  async function dismissable(leader: LeaderView): Promise<void> {
+    await pageOf(leader);
     await until(() => {
       draw();
       expect(drawnButton("Dismiss").disabled).toBe(false);
     });
   }
 
-  it("asks, then ends on their empire's leaders", async () => {
+  it("asks, then takes them out", async () => {
     await dismissable(ADA);
     mockedIpc.applyOp.mockImplementationOnce(edited(has([RULER], []), [HOMES, adas]));
     drawnButton("Dismiss").onClick();
-    await until(() => expect(stack()).toEqual([HOME_PAGE, HOME_LEADERS]));
-    expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveLeader", leader: ADA.id });
+    await until(() =>
+      expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveLeader", leader: ADA.id }),
+    );
+    expect(stack()).toEqual([HOME_PAGE]);
     expect(askedTexts()[0]).toBe("Dismiss Ada from Home Empire?");
-  });
-
-  it("opens the empire's page when they were reached from another", async () => {
-    const other: Entry = { ref: { kind: "country", id: AWAY.id }, label: "Away Empire" };
-    await dismissable(ADA, [other]);
-    mockedIpc.applyOp.mockImplementationOnce(edited(has([RULER], []), [HOMES, adas]));
-    drawnButton("Dismiss").onClick();
-    await until(() => expect(stack()).toEqual([other, HOME_PAGE]));
   });
 
   it("says who follows a ruler, and does nothing when declined", async () => {
@@ -642,7 +626,6 @@ describe("Dismiss", () => {
       "Dismiss Linntyla, the ruler of Home Empire? The heir takes over, or the game makes a new ruler.",
     );
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-    expect(stack()).toHaveLength(3);
   });
 });
 

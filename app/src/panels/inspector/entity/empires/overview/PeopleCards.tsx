@@ -8,6 +8,7 @@ import { countryPartEntry } from "../../../../../store/empires/countryParts";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useInspectorStore } from "../../../../../store/inspectorStore";
+import { useLeadersStore } from "../../../../../store/leaders/leadersStore";
 import { Icon } from "../../../../parts";
 import { LeaderArt } from "../../leaders/LeaderArt";
 import { PageBlock } from "../../PageBlock";
@@ -18,7 +19,7 @@ const PORTRAITS = 5;
 
 function Leaders({ country, leaders }: { country: number; leaders: readonly LeaderView[] }) {
   const t = useT();
-  const open = useInspectorStore((s) => s.open);
+  const open = useLeadersStore((s) => s.open);
   useGameDataStore((s) => s.names);
   const envoysLast = [...leaders.filter((each) => !isEnvoy(each)), ...leaders.filter(isEnvoy)];
   const shown = envoysLast.slice(0, PORTRAITS);
@@ -26,7 +27,8 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
     <EmpireCard
       title={t("entity.leaders.heading")}
       count={String(leaders.length)}
-      onOpen={() => open(countryPartEntry(country, "leaders"))}
+      window
+      onOpen={() => open(country)}
     >
       {leaders.length === 0 ? (
         <NoneHeld />
@@ -43,7 +45,7 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
   );
 }
 
-/** An empire's leaders by portrait; nothing for an empire with none that can't be given any. */
+/** An empire's leaders by portrait, which opens their window; nothing for an empire with none that can't be given any. */
 export function LeadersCard({ country }: { country: number }) {
   const t = useT();
   const editable = useCanEdit("leader_roster");

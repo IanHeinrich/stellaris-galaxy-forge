@@ -25,7 +25,6 @@ import { msg } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import {
   detailOf,
-  leaderView,
   OPEN_RESULT,
   planetPage,
   SCENARIO_RESULT,
@@ -54,7 +53,6 @@ import { details, planet, SYSTEM } from "./inspectorFixture";
 
 bindStores();
 
-const EMPIRE = 1;
 const WORLD = 141;
 
 beforeEach(() => {
@@ -102,14 +100,6 @@ const PLANET: EntityRef = { kind: "body", system: SYSTEM, id: WORLD };
 const FLEET: EntityRef = { kind: "fleet", id: 5 };
 
 const PAGES: [page: string, open: () => void, names: string[]][] = [
-  [
-    "a leader's page",
-    () => {
-      holdPage("leaders", EMPIRE, [leaderView({ id: 9 })]);
-      openPage({ kind: "leader", country: EMPIRE, id: 9 }, labelled("Haghonon"));
-    },
-    ["Sol", "Haghonon"],
-  ],
   [
     "a planet's page",
     () => {
@@ -159,7 +149,6 @@ describe("while game data is read again", () => {
       { ref: { kind: "megastructure", id: MEGASTRUCTURE }, label: "Dyson Swarm (stage 1)" },
     ],
     ["planet", { ref: PLANET, label: "Planet" }],
-    ["leader", { ref: { kind: "leader", country: EMPIRE, id: 9 }, label: "Haghonon" }],
   ])("a %s's page keeps every name it shows until the new ones are here", async (_, page) => {
     const { name } = RIHINAR;
     mockedIpc.getNames.mockImplementation(async (keys) =>
@@ -176,11 +165,8 @@ describe("while game data is read again", () => {
       }),
     );
     mockedIpc.getSystemDetails.mockResolvedValue([...useDetailsStore.getState().details.values()]);
-    const leaders = [leaderView({ id: 9, name })];
     mockedIpc.getPlanetPage.mockResolvedValue(world);
-    mockedIpc.getLeaders.mockResolvedValue(leaders);
     holdPage("planet", WORLD, world);
-    holdPage("leaders", EMPIRE, leaders);
     openPage(page.ref, labelled(page.label));
     const drawn = () => renderToStaticMarkup(<Inspector />);
     drawn();

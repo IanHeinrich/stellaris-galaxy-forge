@@ -277,6 +277,16 @@ describe("a scenario's territories", () => {
     expect(fillColors(layer)).toHaveLength(2);
   });
 
+  it("says whose territory a point is in, for the territories it shows", () => {
+    const layer = new OwnersLayer();
+    layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
+    const inside = { x: OWNED.x, y: OWNED.y };
+    expect(layer.ownerAt(inside)).toBe(COUNTRY.id);
+    expect(layer.ownerAt({ x: OWNED.x + 400, y: OWNED.y })).toBeNull();
+    layer.setVisible(false);
+    expect(layer.ownerAt(inside)).toBeNull();
+  });
+
   it("grows the clan with a delta that lanes a base to its home, without a full recompute", () => {
     const loose = { ...BASE_E, lanes: [] };
     const homeAlone = { ...HOME, lanes: HOME.lanes.filter((l) => l.to !== BASE_E.id) };

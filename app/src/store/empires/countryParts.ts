@@ -5,24 +5,14 @@
 import { msg, type MessageKey } from "../../lib/i18n";
 import { labelled, useInspectorStore, type Entry } from "../inspectorStore";
 
-export type CountryPart =
-  | "resources"
-  | "leaders"
-  | "government"
-  | "species"
-  | "precursors"
-  | "flags"
-  | "knowledge"
-  | "about";
+export type CountryPart = "resources" | "government" | "species" | "precursors" | "flags" | "about";
 
 export const COUNTRY_PARTS: Record<CountryPart, MessageKey> = {
   resources: "entity.stored.title",
-  leaders: "entity.leaders.heading",
   government: "entity.government.title",
   species: "entity.species.heading",
   precursors: "entity.precursor.title",
   flags: "flags.block.script_title",
-  knowledge: "entity.knowledge.title",
   about: "entity.common.about",
 };
 

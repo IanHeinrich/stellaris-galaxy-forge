@@ -1,3 +1,5 @@
+import { Container } from "pixi.js";
+import type { MapLayer } from "../layers/MapLayer";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../store/editor/brushEdits", { spy: true });
@@ -280,6 +282,24 @@ describe("a prevented pair's dash", () => {
     surface.fire("pointerup", mid.x, mid.y);
     expect(useEditorStore.getState().selectedLane).toBeNull();
     expect(useMapChromeStore.getState().contextMenu).toBeNull();
+  });
+});
+
+describe("a right-click on empty space", () => {
+  it("names the country whose territory a layer shows there", () => {
+    const owners = {
+      container: new Container(),
+      ownerAt: ({ x }: { x: number }) => (x < 0 ? 4 : null),
+    } as unknown as MapLayer;
+    const { cam, surface } = mapOver([], [owners]);
+    const at = (x: number) => {
+      const p = cam.worldToScreen(x, 0);
+      surface.fire("pointerdown", p.x, p.y, { button: 2 });
+      surface.fire("pointerup", p.x, p.y, { button: 2 });
+      return useMapChromeStore.getState().contextMenu?.target;
+    };
+    expect(at(-50)).toMatchObject({ kind: "space", country: 4 });
+    expect(at(50)).toEqual({ kind: "space", x: 50, y: 0 });
   });
 });
 

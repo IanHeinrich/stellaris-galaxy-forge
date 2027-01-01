@@ -190,16 +190,22 @@ export function ToggleField({
 /** The editable fields a page opens with, under a small title, each row a label and its field. */
 export function EditBlock({
   title,
+  tail,
   className,
   children,
 }: {
   title: string;
+  /** At the far end of the title's line. */
+  tail?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div className={classes("edit-block", className)} role="group" aria-label={title}>
-      <div className="edit-block-title">{title}</div>
+      <div className="edit-block-title">
+        {title}
+        {tail !== undefined && <span className="edit-block-tail">{tail}</span>}
+      </div>
       <div className="edit-grid">{children}</div>
     </div>
   );

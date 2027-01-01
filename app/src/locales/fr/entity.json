@@ -797,11 +797,23 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corps a une anomalie que l'empire ne trouvera pas si vous le marquez comme reconnu ici.",
-      "many": "{n} de corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici.",
-      "other": "{n} corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici."
+      "one": "Tout reconnaître ne révélera pas {n} anomalie cachée.",
+      "many": "Tout reconnaître ne révélera pas {n} anomalies cachées.",
+      "other": "Tout reconnaître ne révélera pas {n} anomalies cachées."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Marquer tous les corps comme reconnus ?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "Dans le jeu, un vaisseau scientifique les trouve lors de ses reconnaissances.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "Impossible de lire ce que cet empire connaît de la carte : {error}",
@@ -859,17 +871,17 @@
     "text": "Personnalités",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "Personnalités · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "Conseil",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Autres personnalités",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "Impossible de lire les personnalités de cet empire : {error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "Filtrer par nom, classe ou rôle",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "Aucune personnalité ne correspond",
@@ -890,10 +902,6 @@
   "entity.leaders.of_rank": {
     "text": "{rank} × {n}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "Émissaires",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "Gouvernement",
@@ -1106,6 +1114,10 @@
   "entity.leader.traits": {
     "text": "Traits",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "Total des traits",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "Aucun trait",
@@ -2826,5 +2838,25 @@
   "entity.precursor.try_again": {
     "text": "Réessayer",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Personnalités : {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Rechercher par nom, classe ou rôle",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Classe",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Lecture des personnalités…",
+    "from": "7ffad778"
   }
 }

@@ -51,27 +51,12 @@
   display: contents;
 }
 
-/* With arrows at its end the path keeps to one line, so the arrows stay put from page to page. */
-.ins-crumbs.stepped {
-  flex-wrap: nowrap;
-}
-
-.ins-crumbs.stepped .ins-path {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ins-crumbs .ins-back {
   flex: none;
   margin-right: 4px;
 }
 
-.ins-crumbs .ins-back,
-.ins-crumbs .ins-step {
+.ins-crumbs .ins-back {
   padding: 0 6px;
   font: inherit;
   font-size: 13px;
@@ -83,18 +68,8 @@
   cursor: pointer;
 }
 
-.ins-crumbs .ins-back:hover,
-.ins-crumbs .ins-step:hover {
+.ins-crumbs .ins-back:hover {
   background: var(--bg-elevated);
-}
-
-.ins-crumbs .ins-step[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ins-crumbs .ins-step[aria-disabled="true"]:hover {
-  background: none;
 }
 
 .ins-crumbs .sep {
@@ -108,13 +83,6 @@
 .ins-crumbs button.link {
   padding: 0 2px;
   font-size: var(--text-small);
-}
-
-.ins-steps {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-  margin-left: 6px;
 }
 
 .ins-head {
@@ -155,10 +123,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Solid under its tint, as it stands on an empire's map colour. */
 .ins-head-edit {
   margin-top: 6px;
   padding: 2px 10px;
   font-size: var(--text-control);
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent-dim);
+}
+
+.ins-head-edit:hover:not(:disabled) {
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent);
 }
 
 /* The card that heads a page, out to the pane's edges. Its art fills it, dimmed towards the foot so

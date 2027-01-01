@@ -7,10 +7,9 @@ import {
   countryPartEntry,
   type CountryPart,
 } from "../../../../../store/empires/countryParts";
-import { useCanEdit, useFileSessionStore } from "../../../../../store/fileSessionStore";
+import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useInspectorStore } from "../../../../../store/inspectorStore";
-import { PageBlock } from "../../PageBlock";
 import { EmpireRow } from "./EmpireCard";
 
 function PartRow({
@@ -41,8 +40,6 @@ export function PartRows({ country }: { country: CountryNode }) {
   const t = useT();
   const { id, flags, capital_system: capital } = country;
   const editable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "country"));
-  const surveys = useCanEdit("surveys");
-  const reveals = useCanEdit("reveal_systems");
   const systemName = useGalaxyStore((s) => s.systemName);
   return (
     <div className="empire-rows">
@@ -53,22 +50,6 @@ export function PartRows({ country }: { country: CountryNode }) {
           edits={editable}
           tail={flags.length === 0 ? t("flags.block.none_held") : String(flags.length)}
         />
-      )}
-      {(surveys || reveals) && (
-        <PageBlock
-          kind="knowledge"
-          ask={{ country: id, systems: null }}
-          title={t("entity.knowledge.title")}
-          failed={(error) => t("entity.knowledge.unreadable", { error })}
-        >
-          {({ systems_visited: known, systems: total }) => (
-            <PartRow
-              country={id}
-              part="knowledge"
-              tail={t("entity.knowledge.systems_known", { known, total })}
-            />
-          )}
-        </PageBlock>
       )}
       <PartRow
         country={id}

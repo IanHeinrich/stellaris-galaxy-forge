@@ -107,6 +107,7 @@
   "browser.pins.pin": "Pin",
   "browser.pins.pinned": "Pinned",
   "browser.search.unclaimed": "unclaimed",
+  "browser.search.part_technologies": "Technologies",
   "browser.search.recent": "Recent",
   "browser.search.placeholder_save": "Search systems, empires, planets, fleets…",
   "browser.search.placeholder_scenario": "Search systems and nebulae…",

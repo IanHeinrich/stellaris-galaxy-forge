@@ -16,13 +16,10 @@ import { entityAddr, pageRead, refHome, useInspectorStore, type Entry } from "..
 import { sceneSystem, useSceneStore, type BodySelection } from "../sceneStore";
 import {
   freshAnswer,
-  heldPage,
   lastAnswer,
   pageKeyOf,
-  pagesOf,
   requestPage,
   usePageStore,
-  type HeldPage,
   type PageAsk,
 } from "../pages/pageStore";
 
@@ -125,50 +122,6 @@ function moveMapTo(system: number): void {
   else useSceneStore.getState().enterSystem(system);
 }
 
-// An edit, undo or redo can move a leader to another empire or take them out of the save, and
-// another document may not hold them. Once a fresh read of their empire's leaders comes without
-// them, a page on one follows them to the empire that has them, or closes when none does. The
-// crumbs name leaders whose page is not drawn, so a stale list is read again for any in the stack.
-export function followLeaderPages(): void {
-  usePageStore.subscribe((state, previous) => {
-    if (state.held === previous.held) return;
-    const leaders = pagesOn("leader").filter((ref) => {
-      const list = heldPage(state.held, "leaders", ref.country);
-      if (list?.at.kind === "stale") state.request("leaders", ref.country);
-      if (list === undefined || !settled(list)) return false;
-      if (list.at.kind === "fresh" && lists(list, ref.id)) return false;
-      const country = empireOfLeader(ref.id);
-      if (typeof country === "number") useInspectorStore.getState().moveLeader(ref.id, country);
-      return country === null;
-    });
-    closePages(leaders);
-  });
-}
-
-/** Whether `page` says how the document stands: an answer to date, or that it holds no such thing. */
-function settled({ at }: HeldPage): boolean {
-  return at.kind === "fresh" || (at.kind === "refused" && at.gone);
-}
-
-/** Whether leader `id` is among the last read `leaders`. */
-function lists({ answer }: HeldPage<"leaders">, id: number): boolean {
-  return answer?.value.some((leader) => leader.id === id) === true;
-}
-
-/**
- * The country whose leaders, as last read, have leader `id`: null for none, and undefined while a
- * stale list is read again.
- */
-function empireOfLeader(id: number): number | null | undefined {
-  const { held, request } = usePageStore.getState();
-  const leaders = pagesOf(held, "leaders");
-  const found = leaders.find((list) => list.at.kind === "fresh" && lists(list, id));
-  if (found !== undefined) return found.ask;
-  const unread = leaders.filter(({ at }) => at.kind === "stale" || at.kind === "reading");
-  for (const { ask } of unread) request("leaders", ask);
-  return unread.length > 0 ? undefined : null;
-}
-
 /** What the tabs of a page on `ref` read, the read it stands on first; none where no read closes it. */
 function readsOf(ref: Entry["ref"]): PageAsk[] {
   const from = pageRead(ref);
@@ -180,8 +133,8 @@ function readsOf(ref: Entry["ref"]): PageAsk[] {
 
 // An edit, undo or redo can take what a page shows out of the save, so a page whose entity has been
 // read while it was up closes once a fresh read finds none. One whose first read since it opened
-// finds none stays, to say so, and so does one that couldn't be read for another reason. As with
-// leaders, one under the page on top is read again too, but for a species.
+// finds none stays, to say so, and so does one that couldn't be read for another reason. One
+// under the page on top is read again too, but for a species.
 export function followReadPages(): void {
   /** What each page in the stack stands on, by key, and which of those were answered while it was up. */
   let up = new Set<string>();

@@ -795,9 +795,21 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "{n}个天体有异常现象，如果在这里将其设为已调查，帝国就不会发现这些异常现象。"
+      "other": "全部调查也不会揭示 {n} 个隐藏的异常现象。"
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "调查所有天体？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "在游戏中，科研船会在调查时发现它们。",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "如果只想更改部分恒星系，请在地图上选中它们。",
+    "from": "e42931eb"
   },
   "entity.knowledge.unreadable": {
     "text": "无法读取此帝国的已知地图：{error}",
@@ -853,17 +865,17 @@
     "text": "领袖",
     "from": "1fb13407"
   },
-  "entity.leaders.title": {
-    "text": "领袖 · {count}",
-    "from": "3b0b87ff"
+  "entity.leaders.council": {
+    "text": "内阁",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "其他领袖",
+    "from": "c1d81d6e"
   },
   "entity.leaders.unreadable": {
     "text": "无法读取此帝国的领袖：{error}",
     "from": "89061afb"
-  },
-  "entity.leaders.filter": {
-    "text": "按名称、类别或职务筛选",
-    "from": "1fcd9f3d"
   },
   "entity.leaders.none_match": {
     "text": "没有匹配的领袖",
@@ -884,10 +896,6 @@
   "entity.leaders.of_rank": {
     "text": "{n}名{rank}",
     "from": "423f6682"
-  },
-  "entity.leaders.envoys": {
-    "text": "特使",
-    "from": "bd8a22f3"
   },
   "entity.government.title": {
     "text": "政府",
@@ -1094,6 +1102,10 @@
   "entity.leader.traits": {
     "text": "特质",
     "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "特质合计",
+    "from": "1d3233aa"
   },
   "entity.leader.no_traits": {
     "text": "无特质",
@@ -2802,5 +2814,25 @@
   "entity.precursor.try_again": {
     "text": "重试",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}的领袖",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "按名称、类别或职务搜索",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "类别",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "正在读取领袖……",
+    "from": "7ffad778"
   }
 }

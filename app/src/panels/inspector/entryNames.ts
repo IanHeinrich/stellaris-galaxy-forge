@@ -4,7 +4,7 @@ import { messageText, t } from "../../lib/i18n";
 import { ambientObjectName } from "../../lib/megastructures/ambientObjectAdd";
 import { placedAmbientObject } from "../../lib/megastructures/ambientObjects";
 import { megastructureName } from "../../lib/megastructures/megastructureLabels";
-import { leaderName, speciesName, templateName, kindAndId } from "../../lib/names";
+import { speciesName, templateName, kindAndId } from "../../lib/names";
 import { valueOf } from "../../lib/read";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -57,11 +57,6 @@ export function useEntryName(): (entry: Entry) => string {
           lastAnswer(held, "planet", ref.id) ??
           details.get(ref.system)?.planets.find(({ id }) => id === ref.id);
         return body && (templateName(body, opened) || bodyName(body, names));
-      }
-      case "leader": {
-        const leaders = lastAnswer(held, "leaders", ref.country);
-        const leader = leaders?.find(({ id }) => id === ref.id);
-        return leader && leaderName(leader);
       }
       case "species": {
         const species = lastAnswer(held, "species", ref.id);

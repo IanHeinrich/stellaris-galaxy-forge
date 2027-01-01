@@ -1,5 +1,6 @@
 import { type Container, Graphics } from "pixi.js";
-import type { Region } from "../../lib/geometry/polygon";
+import { inRegion, type Region } from "../../lib/geometry/polygon";
+import type { Pt } from "../../lib/geometry/pt";
 import type { Banding, Shape } from "../../lib/geometry/territories";
 import type { OwnerColors } from "../../lib/visual/ownerColors";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
@@ -117,6 +118,11 @@ export class Territory implements Stroked {
     });
     for (const ring of outline.flat()) emphasis.poly(ring, true);
     emphasis.stroke({ color: EMPHASIS_COLOR, width: EMPHASIS_PX * look.unit, join: "round" });
+  }
+
+  /** Whether the territory is painted and world point `at` is inside it. */
+  paintedAt(at: Pt): boolean {
+    return this.fill.visible && inRegion(at, this.outline);
   }
 
   setShown(painted: boolean, emphasised: boolean): void {

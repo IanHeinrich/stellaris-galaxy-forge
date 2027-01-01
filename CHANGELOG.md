@@ -65,7 +65,8 @@ a release is made.
     pick their form in Contacts (F10).
   - Sero and Seralune start their story when you add them. Keides, Zadigal and
     Captain Ness can be added, but their story won't start.
-  - See a leader's portrait, and what each trait does in their kind of empire.
+  - See a leader's portrait, where they are posted, and what each trait does in
+    their kind of empire. Bonuses that several traits give are added up.
 - **Fleets**
   - The system view shows each fleet where it is, in its owner's colour, with a
     line towards where it is heading. Where many would overlap, one icon shows
@@ -179,11 +180,19 @@ a release is made.
   - The Empires tab shows each empire's flag, full name, capital, number of
     systems, ethics and ruler, in its map colour. Your own empire comes first,
     and you can search a long list.
-  - An empire's page shows each part as a card with the game's own icons, and
-    fits on one screen in most windows. Click a card to open that part, or
-    change the main resources right on theirs. Gold marks what you can edit.
-  - Leaders are listed with their portrait and traits, and a species shares a
-    row with its subspecies.
+  - An empire's page shows each part as a card with the game's own icons. Click
+    a card to open that part, or change the main resources right on theirs. Gold
+    marks what you can edit.
+  - An empire's leaders open in a large window, as portraits with their level,
+    with the council first. Show one class, search, and edit the leader you
+    choose beside them. This replaces a leader's page in the Inspector.
+  - A species shares a row with its subspecies. Open it to see the traits each
+    one gained or lost. You can also filter species by trait.
+  - Right-click inside an empire's borders on the galaxy map to open its page,
+    or to go straight to its technologies, leaders, relics, or name, flag and
+    colours.
+  - Search "relics", "leaders" or "technologies" to open them for your empire.
+    Add another empire's name to open that one's.
   - A planet's deposits and blockers are one list.
   - Long lists show the first few rows with a button for the rest, and a filter
     from 10 rows. What you open stays open while you edit.

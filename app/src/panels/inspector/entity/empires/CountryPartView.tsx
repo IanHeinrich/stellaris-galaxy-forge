@@ -5,11 +5,9 @@ import type { CountryPart } from "../../../../store/empires/countryParts";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import type { Entry } from "../../../../store/inspectorStore";
 import { FlagsBlock } from "../../flags/FlagsBlock";
-import { LeadersBlock } from "../leaders/LeadersBlock";
 import { SpeciesBlock } from "../leaders/SpeciesBlock";
 import { AboutBlock } from "./AboutBlock";
 import { GovernmentBlock } from "./GovernmentBlock";
-import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
@@ -28,12 +26,10 @@ function Flags({ country }: { country: CountryNode }) {
 
 const PARTS: Record<CountryPart, ComponentType<{ country: CountryNode }>> = {
   resources: ({ country }) => <StoredResourcesBlock country={country.id} />,
-  leaders: ({ country }) => <LeadersBlock country={country.id} />,
   government: ({ country }) => <GovernmentBlock country={country.id} />,
   species: ({ country }) => <SpeciesBlock country={country.id} />,
   precursors: PrecursorBlock,
   flags: Flags,
-  knowledge: ({ country }) => <MapKnowledgeBlock country={country.id} />,
   about: AboutBlock,
 };
 

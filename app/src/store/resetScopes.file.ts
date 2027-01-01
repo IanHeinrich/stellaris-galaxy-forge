@@ -23,6 +23,7 @@ import { useEmpireLookStore } from "./pickers/empireLookStore";
 import { useTechnologiesStore } from "./pickers/technologiesStore";
 import { usePlanetLookStore } from "./pickers/planetLookStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
+import { useLeadersStore } from "./leaders/leadersStore";
 import { useRelicsStore } from "./empires/relicsStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
@@ -86,6 +87,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useEmpireLookStore.getState().close(),
   () => useTechnologiesStore.getState().close(),
   () => useRelicsStore.getState().close(),
+  () => useLeadersStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useSaveSystemStore.getState().cancel(),
   () => useInitializerBrowserStore.getState().close(),

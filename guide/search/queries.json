@@ -659,6 +659,8 @@
   {"q": "close without saving", "expect": "safety/saving"},
   {"q": "save changes before closing", "expect": "safety/saving"},
   {"q": "tech tree", "expect": "edit/technologies"},
+  {"q": "right-click empire", "expect": "edit/empires"},
+  {"q": "search relics", "expect": "map/search#open-an-empire-s-relics-leaders-or-technologies"},
   {"q": "add technology", "expect": "edit/technologies#add-or-remove-a-technology"},
   {"q": "finish research", "expect": "edit/technologies"},
   {"q": "research option", "expect": "edit/technologies"},

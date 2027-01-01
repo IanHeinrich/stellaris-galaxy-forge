@@ -128,7 +128,7 @@ Every page is made of the same parts, so a page holds only what is its own:
 - `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
   badges, an action such as closing the page, and the line below. `HeadClose` is the ×. An empire's
   has a `picture`, with its button under the name.
-- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
+- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (species,
   wormhole): its head stands while the rest is read, and says why when it can't be.
 - `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
   block keeps its title, says why and has "Try again", and the rest of the page stays.
@@ -136,7 +136,7 @@ Every page is made of the same parts, so a page holds only what is its own:
   part of its system's contents. A read that fails after an edit says so as a first one does,
   though the older answer is still held.
 - `browseDialog/WallDialog.tsx` is a large window whose things are a wall of pictures, with a pane on
-  the chosen one. `relics/RelicsWindow.tsx` is one. `browseDialog/EditFoot.tsx` is the foot of a
+  the chosen one. `relics/RelicsWindow.tsx` and `leaders/LeadersWindow.tsx` are two. `browseDialog/EditFoot.tsx` is the foot of a
   window whose edits are made at once.
 - `inspector/PartPage.tsx` is the frame of one part of an empire's page. The empire's page is cards
   (`entity/empires/overview/`), and each opens its part as a page above it, a `country_part` entry
@@ -170,8 +170,9 @@ own, and names the few that aren't rows: tables of fields, chips and names in a 
 
 ## Leader and species rows
 
-`entity/leaders/LeaderRow.tsx` draws a leader, and `LeaderRank.tsx` the game's mark and colour for a
-renowned or legendary one, on the row and on their own page.
+`leaders/LeadersWindow.tsx` shows an empire's leaders, and edits the chosen one with
+`entity/leaders/LeaderFields.tsx` and `LeaderTraits.tsx`. `LeaderRank.tsx` draws the
+game's mark and colour for a renowned or legendary one.
 
 `lib/leaders/speciesFamilies.ts` puts a species and its subspecies in one family, and those of one
 name and one difference in traits in one row. `SpeciesVersions.tsx` draws the rows, for the empire's

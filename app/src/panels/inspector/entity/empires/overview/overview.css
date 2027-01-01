@@ -240,6 +240,42 @@
   gap: 6px;
 }
 
+.empire-known {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.empire-known + .empire-known {
+  margin-top: 7px;
+}
+
+.empire-known-icon,
+.empire-known-icon img {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.empire-known-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 110px;
+  font-size: var(--text-control);
+}
+
+.empire-known .edit-field {
+  cursor: pointer;
+}
+
+.empire-card > .edit-note {
+  margin: 7px 0 0;
+}
+
 .empire-row {
   display: flex;
   justify-content: space-between;

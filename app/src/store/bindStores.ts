@@ -26,7 +26,6 @@ import {
   followBodySelectionPage,
   followCountryPages,
   followFleetPages,
-  followLeaderPages,
   followListedPages,
   followPlacedRows,
   followReadPages,
@@ -74,7 +73,6 @@ export function bindStores(): void {
   followBodySelectionPage();
   followBodyPages();
   followFleetPages();
-  followLeaderPages();
   followReadPages();
   followStaleDetails();
   followListedPages();
