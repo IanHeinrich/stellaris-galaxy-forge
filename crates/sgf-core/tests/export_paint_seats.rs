@@ -326,7 +326,7 @@ static_galaxy_scenario = {{
     );
 
     let reopened = from_scenario_text(text);
-    let missing = left_out(save.graph(), reopened.graph());
+    let missing = left_out(save.graph(), reopened.graph(), &report);
     assert!(!missing.contains(&neighbour));
     let review: BTreeSet<u32> = report.home_initializers.iter().map(|h| h.system).collect();
     for (i, id) in capitals.iter().enumerate() {

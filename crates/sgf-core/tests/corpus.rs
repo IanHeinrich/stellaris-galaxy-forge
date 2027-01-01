@@ -237,7 +237,8 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
         return None;
     }
     let id = session.next_system_ids(1).expect("an id")[0];
-    let home = &session.graph().systems[&0];
+    let systems = session.graph().systems.values();
+    let home = systems.min_by_key(|s| s.id).expect("a system");
     let (x0, y0) = (home.x, home.y);
     let spots = (1..=8).flat_map(|ring| {
         (0..12).map(move |turn| {
@@ -336,7 +337,7 @@ fn corpus_paint_exports_read_back_and_hold_together() {
         let doc = Document::from_scenario_bytes(text).expect("the export reads back");
         let reopened = Session::from_document(None, doc).expect("project the export");
         let typed = assert_paint_export_holds_together(save.graph(), &reopened, &report);
-        let missing = left_out(save.graph(), reopened.graph());
+        let missing = left_out(save.graph(), reopened.graph(), &report);
 
         let fallen: Vec<&sgf_core::projections::galaxy::CountryNode> = save
             .graph()
