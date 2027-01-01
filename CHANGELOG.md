@@ -43,6 +43,10 @@ a release is made.
     the game gives new ones.
   - Set what an empire is researching, how far along it is and its stored
     research points.
+- **Relics**
+  - Add a relic to any empire, remove one, or move one from another empire. You
+    can see what each one does first.
+  - The app marks relics that may not all work without the event that gives them.
 - **Leaders**
   - Change the name, level, age and traits of any empire's leaders. Raising a
     level gives trait picks, which you make in Stellaris.
