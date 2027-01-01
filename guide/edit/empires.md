@@ -163,6 +163,11 @@ leader: in Stellaris 4.6, Resilient lowers their upkeep instead of adding
 years to their life. If a trait of the leader or their species already makes
 them immortal, the page names that trait and has no checkbox.
 
+Untick it, and a very old leader can die within days. The councillors of a
+hive mind or machine empire are immortal from the start. In Stellaris 4.6,
+when a hive mind's councillor died of old age, a new one at level 1 took
+their seat the same day.
+
 Both need a save from Stellaris 4.0 or later.
 
 ### Leader traits
