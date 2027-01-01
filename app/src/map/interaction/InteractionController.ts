@@ -45,6 +45,7 @@ import { MarkClick } from "./markClick";
 import { MarkStrokes } from "./markStrokes";
 import { PointerBridge } from "./pointerBridge";
 import { territoryAt } from "../picking/territoryAt";
+import { PICKS } from "../picking/toolPicks";
 import { PointerTips } from "./PointerTips";
 import { SelectEdits } from "./selectEdits";
 import { ShapeDrags } from "./shapeDrags";
@@ -81,26 +82,6 @@ function models(
     territory: new TerritoryModel(marks),
   };
 }
-
-/**
- * What each tool reads under the pointer: Select everything the map shows, the Shape tool the
- * pending shape, the Territory tool the system, and a brush nothing, since it reads only where the
- * pointer is.
- */
-type Picks = "map" | "shape" | "system" | "nothing";
-
-const PICKS: Record<Tool, Picks> = {
-  select: "map",
-  paint: "nothing",
-  erase: "nothing",
-  connect: "nothing",
-  cut: "nothing",
-  height: "nothing",
-  spread: "nothing",
-  flag: "nothing",
-  shape: "shape",
-  territory: "system",
-};
 
 /**
  * Ticks from a change to when the pointer looks again at what it is over: the first draws the
