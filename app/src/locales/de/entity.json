@@ -801,6 +801,14 @@
     },
     "from": "53b82087"
   },
+  "entity.knowledge.some_systems": {
+    "text": "Um nur einige Systeme zu erkunden oder aufzudecken, wähle sie auf der Karte aus und unter „{block}“ das Reich {empire}. Dort kannst du Erkundungen auch zurücknehmen.",
+    "from": "43f9b23c"
+  },
+  "entity.knowledge.reveal_some": {
+    "text": "Um nur einige Systeme aufzudecken, wähle sie auf der Karte aus und unter „{block}“ das Reich {empire}.",
+    "from": "aacbf316"
+  },
   "entity.knowledge.unreadable": {
     "text": "Was dieses Reich von der Karte kennt, konnte nicht gelesen werden: {error}",
     "from": "b362ae29"
