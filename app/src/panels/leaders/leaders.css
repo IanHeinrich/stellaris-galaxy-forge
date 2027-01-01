@@ -104,25 +104,37 @@
   align-items: flex-start;
 }
 
-/* A number of two digits leaves room beside it for what goes with it. */
+/* Two fields share a line, split at the same place on each, and take one each where a language
+   needs the room. */
 .leader-fields {
-  --edit-label-width: 52px;
+  --edit-label-width: 44px;
 }
 
 .leader-fields .edit-cell {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
+  gap: 4px 8px;
 }
 
-.leader-fields .edit-text:has(input[type="number"]) {
-  flex: none;
-  width: 62px;
+.leader-fields .edit-cell > * {
+  /* From one width for all, as a field counts its own padding and border. */
+  flex: 54 1 14px;
+  min-width: max-content;
 }
 
-.leader-fields .edit-text:has(input[type="number"]) ~ * {
-  flex: none;
+.leader-fields .edit-cell > :first-child {
+  flex-grow: 46;
+}
+
+.leader-fields .edit-cell > :only-child {
+  min-width: 0;
+}
+
+.leader-fields .edit-cell > .edit-text {
+  min-width: 48px;
+}
+
+.leader-rarity {
+  display: flex;
 }
 
 /* The leader's card reaches the pane's edges. */
