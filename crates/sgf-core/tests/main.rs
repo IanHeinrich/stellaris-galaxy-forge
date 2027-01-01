@@ -24,6 +24,7 @@ mod details_geometry;
 mod details_layout;
 mod details_structures;
 mod details_systems;
+mod diplomacy;
 mod edits_near_unread;
 mod emit;
 mod entity;

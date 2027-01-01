@@ -7,6 +7,7 @@ pub(crate) mod body_specs;
 pub(crate) mod colony;
 pub(crate) mod colony_loss;
 pub(crate) mod dates;
+pub(crate) mod diplomacy;
 pub(crate) mod flags;
 pub(crate) mod government;
 pub(crate) mod holders;

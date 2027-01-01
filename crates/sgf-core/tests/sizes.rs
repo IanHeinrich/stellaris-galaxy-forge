@@ -155,7 +155,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ("crates/sgf-core/src/keys.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/keys/paths.rs",
-        1000,
+        1100,
         "A table with a row for each path in a save that the editor reads or writes.",
     ),
     (

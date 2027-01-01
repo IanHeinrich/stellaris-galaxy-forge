@@ -18,7 +18,7 @@ use crate::entity::node::Baseline;
 use crate::format;
 use crate::format::save::added::rows_where;
 use crate::format::save::read::government::listed;
-use crate::format::save::read::{stored_resources, technologies};
+use crate::format::save::read::{diplomacy, stored_resources, technologies};
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
@@ -27,6 +27,7 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
+use crate::views::diplomacy::Diplomacy;
 use crate::views::government::EmpireGovernment;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
@@ -210,6 +211,12 @@ pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
         .collect();
     found.sort_by_key(|empire| empire.country);
     Ok(found)
+}
+
+/// How the empires of a save stand with each other. What can't be read is counted in
+/// [`Diplomacy::unread`]. A scenario holds no countries, so there it is empty.
+pub fn get_diplomacy(doc: &Document) -> Diplomacy {
+    diplomacy::of_save(doc)
 }
 
 /// What of the past of save country `id` its technologies ask for. A scenario holds no countries,
