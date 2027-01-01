@@ -1,14 +1,84 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, gray, nanite, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, species, species traits, subspecies, founder species, climate preference, habitability, pops, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases:
+  [
+    empire name,
+    rename empire,
+    stockpile,
+    leaders,
+    leader traits,
+    leader portrait,
+    leader face,
+    paragon,
+    legendary leader,
+    renowned leader,
+    gray,
+    nanite,
+    hire leader,
+    recruit,
+    candidate,
+    dismiss leader,
+    fire leader,
+    scientist,
+    commander,
+    official,
+    envoy,
+    ruler,
+    councillor,
+    species,
+    species traits,
+    subspecies,
+    founder species,
+    climate preference,
+    habitability,
+    pops,
+    government,
+    ethics,
+    ethic,
+    civics,
+    civic,
+    reform,
+    flag,
+    emblem,
+    colour,
+    color,
+    map color,
+    map colour,
+    border colour,
+    independent map color,
+    territory,
+    territory tool,
+    peace deal,
+    system owner,
+    change owner,
+    give system,
+    transfer system,
+    unowned system,
+    remove owner,
+    unclaim system,
+    claim system,
+    pre-ftl,
+    pre-ftl age,
+    primitive,
+    primitives,
+    stone age,
+    early space age,
+    tomb world,
+    remove civilisation,
+    l-gate,
+    lgate,
+    gray tempest,
+    l-cluster outcome,
+  ]
 ---
+
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
-Open an empire's page from the Empires tab, or click the owner's name at
-the top of one of its systems.
+Click an empire in the Empires tab to open its page, or click the owner's
+name at the top of one of its systems. Your own empire is first in the tab.
 
-![The Empires tab, listing empires, fallen empires, marauders and caravaneers with their capitals and system counts](../images/edit/empires-tab.png)
+![The Empires tab, with your own empire first and each empire's flag, name, capital, number of systems, ethics and ruler](../images/edit/empires-tab.png)
 
 ## Rename an empire
 

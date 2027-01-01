@@ -1,152 +1,22 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ScenarioOwners } from "../../generated/ScenarioOwners";
-import type { Territory } from "../../generated/Territory";
 import { t } from "../../lib/i18n";
 import { empireGroups, specialSystemOfCountry } from "../../lib/browserRows";
-import { empireFlagKey } from "../../lib/details/fleets";
-import { ASSUMED_CLAIM_TITLE, systemsOf, type Ownership } from "../../lib/empires/ownership";
-import { toCss } from "../../lib/visual/color";
-import { ownerColor } from "../../lib/visual/ownerColors";
+import { searchText } from "../../lib/text";
 import { rowLookups, type EmpireRow } from "../../store/browserRows";
-import { useEditorStore } from "../../store/editorStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useInspectorStore } from "../../store/inspectorStore";
 import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useOwnership } from "../../store/empires/ownership";
-import { Emblem } from "../Emblem";
-import { Chip, SourceChip } from "../parts";
 import { useCollapse } from "./collapse";
-import { Action, Eye, Group, NoAction, Row } from "./rows";
-
-function EmpireLine({
-  row,
-  station,
-  territory,
-  ownership,
-  editable,
-}: {
-  row: EmpireRow;
-  station: number | null;
-  territory: Territory | undefined;
-  ownership: Ownership;
-  /** Whether the row opens the empire's page to edit it: a save's empire. */
-  editable: boolean;
-}) {
-  const t = useT();
-  const hidden = useGalaxyStore((s) => s.hiddenCountries.has(row.id));
-  const toggleCountryHidden = useGalaxyStore((s) => s.toggleCountryHidden);
-  const systems = useGalaxyStore((s) => s.systems);
-  const systemName = useGalaxyStore((s) => s.systemName);
-  const mapColors = useGameDataStore((s) => s.mapColors);
-  const setSelection = useEditorStore((s) => s.setSelection);
-  const fitSelection = useEditorStore((s) => s.fitSelection);
-  const panTo = useEditorStore((s) => s.panTo);
-  const openPage = useInspectorStore((s) => s.openPage);
-  const color = toCss(
-    ownership.table.get(row.id)?.colors.outline ??
-      ownerColor(row.country ?? undefined, row.index, mapColors),
-  );
-  const target = row.capital ?? station;
-  const openEmpirePage = (id: number) => {
-    const node = target === null ? undefined : systems.get(target);
-    if (node) panTo(node.x, node.y);
-    openPage({ ref: { kind: "country", id }, label: row.name });
-  };
-  const title =
-    target === null
-      ? t("browser.empires.holds_none", { name: row.name })
-      : row.capital === null
-        ? t("browser.empires.at_system", { system: systemName(target) })
-        : row.country === null
-          ? t("browser.empires.go_clan_home")
-          : row.country.capital_system === null
-            ? t("browser.empires.no_capital")
-            : t("browser.empires.go_capital");
-  const country = editable ? row.country : null;
-  return (
-    <Row
-      lead={
-        <>
-          <Eye
-            on={!hidden}
-            label={t(hidden ? "browser.empires.show" : "browser.empires.hide", { name: row.name })}
-            onToggle={() => toggleCountryHidden(row.id)}
-          />
-          <Emblem flagKey={empireFlagKey(row.country ?? undefined)} color={color} />
-          {territory?.tier === "day_one" && (
-            <Chip src title={t("browser.empires.day_one_title")}>
-              {t("browser.empires.day_one")}
-            </Chip>
-          )}
-          {territory?.assumed && (
-            <Chip warn title={t(ASSUMED_CLAIM_TITLE)}>
-              {t("browser.empires.assumed")}
-            </Chip>
-          )}
-          {territory && (
-            <SourceChip
-              source={territory.tier === "day_one" ? "scripts" : "initializers"}
-              title={t(
-                territory.tier === "day_one"
-                  ? "browser.empires.source_day_one"
-                  : "browser.empires.source_initializers",
-              )}
-            />
-          )}
-        </>
-      }
-      name={row.name}
-      title={country === null ? title : t("browser.empires.open_page", { name: row.name })}
-      subline={row.subline}
-      count={row.systemCount}
-      onName={
-        country !== null
-          ? () => openEmpirePage(country.id)
-          : target === null
-            ? null
-            : () => {
-                const node = systems.get(target);
-                if (node) panTo(node.x, node.y);
-              }
-      }
-      actions={
-        <>
-          {country !== null && (
-            <Action
-              glyph="✎"
-              label={t("browser.empires.open_page", { name: row.name })}
-              onClick={() => openEmpirePage(country.id)}
-              persistent
-            />
-          )}
-          {row.systemCount === 0 ? (
-            <NoAction />
-          ) : (
-            <Action
-              glyph="⊙"
-              label={t("browser.empires.select_fit", {
-                n: row.systemCount,
-                name: row.name,
-              })}
-              onClick={() =>
-                void setSelection(systemsOf(ownership.owners, row.id), "replace").then(() =>
-                  fitSelection(),
-                )
-              }
-            />
-          )}
-        </>
-      }
-    />
-  );
-}
+import { FILTER_MIN, FilterField } from "../parts";
+import { EmpireBanner } from "./EmpireBanner";
+import { Group } from "./rows";
 
 /**
- * Every country in the save but the enclaves, grouped by type. A row goes to its capital, or
- * to the middle of its territory; one that holds no systems goes to the special system its
- * station or fleet stands in. A scenario lists the territories its scripts hand out instead.
+ * Every country in the save but the enclaves, the player's own first and the rest grouped by
+ * type. A scenario lists the territories its scripts hand out instead.
  */
 export function Empires() {
   const t = useT();
@@ -170,32 +40,55 @@ export function Empires() {
     () => new Map(scenarioOwners?.territories.map((t) => [t.country.id, t]) ?? []),
     [scenarioOwners],
   );
+  const player = useGalaxyStore((s) => s.galaxy?.player_country ?? null);
+  const [query, setQuery] = useState("");
   const summary = scenarioOwners ? territorySummary(scenarioOwners) : null;
 
   if (groups.length === 0) return <div className="muted">{emptyText(scripted, ready)}</div>;
+  const all = groups.flatMap((group) => group.rows);
+  const own = all.find((row) => row.id === player);
+  const needle = searchText(query.trim());
+  const listed = (row: EmpireRow) =>
+    searchText(`${row.name}\n${row.subline}`).includes(needle) && (needle !== "" || row !== own);
+  const banner = (row: EmpireRow) => (
+    <EmpireBanner
+      key={row.id}
+      row={row}
+      station={stations.get(row.id) ?? null}
+      territory={territories.get(row.id)}
+      ownership={ownership}
+      editable={mapColors}
+    />
+  );
+  const shown = groups
+    .map((group) => ({ ...group, rows: group.rows.filter(listed) }))
+    .filter((group) => group.rows.length > 0);
   return (
     <div className="browser">
       {scripted && <div className="browser-note src">{t("browser.empires.territory_note")}</div>}
-      {groups.map((group) => (
+      {all.length >= FILTER_MIN && (
+        <FilterField label={t("browser.empires.filter")} value={query} onChange={setQuery} />
+      )}
+      {own !== undefined && needle === "" && (
+        <div className="browser-group">
+          <div className="empire-own">{t("browser.empires.own")}</div>
+          {banner(own)}
+        </div>
+      )}
+      {shown.map((group) => (
         <Group
           key={group.key}
           label={group.label}
           count={group.rows.length}
-          open={!collapse.collapsed(group.key, group.key === "other")}
+          open={needle !== "" || !collapse.collapsed(group.key, group.key === "other")}
           onToggle={() => collapse.toggle(group.key)}
         >
-          {group.rows.map((row) => (
-            <EmpireLine
-              key={row.id}
-              row={row}
-              station={stations.get(row.id) ?? null}
-              territory={territories.get(row.id)}
-              ownership={ownership}
-              editable={mapColors}
-            />
-          ))}
+          {group.rows.map(banner)}
         </Group>
       ))}
+      {needle !== "" && shown.length === 0 && (
+        <div className="muted">{t("browser.dialog.no_matches")}</div>
+      )}
       {scripted && summary !== null && <div className="browser-note">{summary}</div>}
     </div>
   );

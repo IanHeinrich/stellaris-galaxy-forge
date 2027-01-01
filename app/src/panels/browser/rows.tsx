@@ -140,8 +140,3 @@ export function Action({
     </button>
   );
 }
-
-/** The room of an action a row leaves out, so the actions after it line up with other rows'. */
-export function NoAction() {
-  return <span className="browser-no-action" aria-hidden="true" />;
-}
