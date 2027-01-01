@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} cuerpo tiene una anomalía que el imperio no encontrará si lo sondeas aquí.",
-      "many": "{n} de cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí.",
-      "other": "{n} cuerpos tienen una anomalía que el imperio no encontrará si los sondeas aquí."
+      "one": "Sondearlo todo no revelará {n} anomalía oculta.",
+      "many": "Sondearlo todo no revelará {n} anomalías ocultas.",
+      "other": "Sondearlo todo no revelará {n} anomalías ocultas."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Para cambiar solo algunos sistemas, selecciónalos en el mapa.",

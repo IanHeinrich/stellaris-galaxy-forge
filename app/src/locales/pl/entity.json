@@ -798,12 +798,12 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "Na {n} ciele niebieskim jest anomalia, której imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "few": "Na {n} ciałach niebieskich są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "many": "Na {n} ciałach niebieskich są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj.",
-      "other": "Na {n} ciała niebieskiego są anomalie, których imperium nie znajdzie, jeśli zbadasz je tutaj."
+      "one": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii.",
+      "few": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "many": "Zbadanie wszystkiego nie ujawni {n} ukrytych anomalii.",
+      "other": "Zbadanie wszystkiego nie ujawni {n} ukrytej anomalii."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Aby zmienić tylko niektóre układy, zaznacz je na mapie.",

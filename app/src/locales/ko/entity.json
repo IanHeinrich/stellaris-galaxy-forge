@@ -795,9 +795,9 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "other": "천체 {n}개에 이상 현상이 있으며, 여기에서 탐사 처리하면 제국이 이를 발견하지 못합니다."
+      "other": "모두 탐사 처리해도 숨겨진 이상 현상 {n}개는 드러나지 않습니다."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "일부 성계만 바꾸려면 지도에서 선택하세요.",

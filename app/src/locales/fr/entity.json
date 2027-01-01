@@ -797,11 +797,11 @@
   },
   "entity.knowledge.anomalies_wait": {
     "text": {
-      "one": "{n} corps a une anomalie que l'empire ne trouvera pas si vous le marquez comme reconnu ici.",
-      "many": "{n} de corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici.",
-      "other": "{n} corps ont une anomalie que l'empire ne trouvera pas si vous les marquez comme reconnus ici."
+      "one": "Tout reconnaître ne révélera pas {n} anomalie cachée.",
+      "many": "Tout reconnaître ne révélera pas {n} anomalies cachées.",
+      "other": "Tout reconnaître ne révélera pas {n} anomalies cachées."
     },
-    "from": "53b82087"
+    "from": "d1705a4e"
   },
   "entity.knowledge.some_systems": {
     "text": "Pour ne modifier que certains systèmes, sélectionnez-les sur la carte.",
