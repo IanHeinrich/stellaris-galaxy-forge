@@ -10,7 +10,7 @@ use sgf_core::views::diplomacy::{
 use ts_rs::TS;
 
 use super::diplomacy::{named, written};
-use crate::GameData;
+use crate::{GameData, Localisation};
 
 /// What there is to open of a save's diplomacy.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
@@ -244,7 +244,8 @@ fn side(
 fn goal(key: &str, gd: Option<&GameData>) -> WarGoalView {
     let rules = gd.and_then(|gd| gd.empires.war_goals.get(key));
     WarGoalView {
-        name: named(gd, key, "wg_"),
+        name: (gd.and_then(|gd| gd.loc.get(&format!("war_goal_{key}"))))
+            .unwrap_or_else(|| Localisation::readable(key.strip_prefix("wg_").unwrap_or(key))),
         rules: rules.map(|goal| WarGoalRules {
             total_war: goal.total_war,
             no_peace: goal.without_peace(),

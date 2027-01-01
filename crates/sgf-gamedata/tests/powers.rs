@@ -58,7 +58,9 @@ fn the_install_names_a_war_goal_and_says_what_peace_it_allows() {
         war.name,
         "League of Star Nations - Stellar League Great War"
     );
-    let rules = (war.attackers.goal.and_then(|goal| goal.rules)).expect("the install has it");
+    let goal = war.attackers.goal.expect("a goal");
+    assert_eq!(goal.name, "Vassalize");
+    let rules = goal.rules.expect("the install has it");
     assert!(!rules.total_war && !rules.no_peace && rules.runs_at_end);
 
     let goals = &gd.empires.war_goals;
