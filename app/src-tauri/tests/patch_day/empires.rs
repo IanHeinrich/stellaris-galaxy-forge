@@ -120,19 +120,27 @@ pub fn add_relic(run: &mut Run) -> Tried {
     run.first("no empire or no relic to add", picks)
 }
 
-/// A relic an empire has: one of the save's, or the one `AddRelic` gave.
-fn held_relic(run: &mut Run) -> Result<Option<(u32, String)>, Miss> {
-    for country in run.empires() {
-        let view: Option<RelicsView> = run.call("get_relics", json!({ "id": country }))?;
-        if let Some(relic) = view.and_then(|view| view.held.into_iter().next()) {
-            return Ok(Some((country, relic)));
+/// The relics of each empire, or those of the two given one first where no empire has any.
+fn held_relics(run: &mut Run) -> Result<Vec<(u32, String)>, Miss> {
+    let read = |run: &Run| {
+        let mut held = Vec::new();
+        for country in run.empires() {
+            let view: Option<RelicsView> = run.call("get_relics", json!({ "id": country }))?;
+            let relics = view.into_iter().flat_map(|view| view.held);
+            held.extend(relics.map(|relic| (country, relic)));
         }
+        Ok(held)
+    };
+    let held: Vec<_> = read(run)?;
+    if !held.is_empty() {
+        return Ok(held);
     }
-    Ok(None)
+    run.make_two(add_relic)?;
+    read(run)
 }
 
 pub fn remove_relic(run: &mut Run) -> Tried {
-    let picks = (held_relic(run)?.into_iter())
+    let picks = (held_relics(run)?.into_iter())
         .map(|(country, relic)| {
             let edit = json!({ "type": "RemoveRelic", "country": country, "relic": relic });
             of_country(country, op(edit))
@@ -142,12 +150,14 @@ pub fn remove_relic(run: &mut Run) -> Tried {
 }
 
 pub fn move_relic(run: &mut Run) -> Tried {
-    let held = held_relic(run)?;
+    let held = held_relics(run)?;
     let mut picks = Vec::new();
-    if let Some((from, relic)) = held {
-        for to in run.empires().into_iter().filter(|&to| to != from) {
+    for (from, relic) in &held {
+        let lacks = |to: &u32| !held.contains(&(*to, relic.clone()));
+        for to in run.empires().into_iter().filter(lacks) {
             let edit = json!({ "type": "MoveRelic", "relic": relic, "from": from, "to": to });
-            picks.push(of_country(from, op(edit)));
+            let targets = vec![Target::Country(*from), Target::Country(to)];
+            picks.push((targets, op(edit)));
         }
     }
     run.first("no empire with a relic another lacks", picks)

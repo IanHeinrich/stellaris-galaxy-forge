@@ -302,6 +302,7 @@ key_paths! {
     "country/#/relics" => rare("only once an empire has a relic"),
     "country/#/sectors" => sampled(),
     "country/#/sectors/owned" => sampled(),
+    "country/#/seen_bypasses" => rare("only once an empire has seen one"),
     "country/#/sensor_range_fleets" => always(),
     "country/#/ship_design_collection" => sampled(),
     "country/#/ship_design_collection/ship_design" => always(),
