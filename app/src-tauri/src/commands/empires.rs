@@ -9,7 +9,7 @@ use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::empires::precursor_intros::IntroError;
 use sgf_gamedata::generate::layouts::SaveFacts;
-use sgf_gamedata::views::GovernmentView;
+use sgf_gamedata::views::{GovernmentView, ResearchView};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_session};
@@ -49,6 +49,26 @@ pub async fn get_government<R: Runtime>(
             Some(gd) => gd.government_view(held, &save),
             None => GovernmentView::without_game_data(held),
         }))
+    })
+    .await
+}
+
+/// What save country `id` has researched and how each technology stands for it when game data is
+/// loaded. `None` for a country that researches nothing, such as a space creature; `not_found` on
+/// a scenario.
+#[tauri::command]
+pub async fn get_research<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<ResearchView>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(match gd {
+            Some(gd) => gd.research_view(session, id)?,
+            None => {
+                entity::get_technologies(session.doc(), id)?.map(ResearchView::without_game_data)
+            }
+        })
     })
     .await
 }

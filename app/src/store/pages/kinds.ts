@@ -19,6 +19,7 @@ import type { LeaderView } from "../../generated/LeaderView";
 import type { MapKnowledge } from "../../generated/MapKnowledge";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { ResourceAmount } from "../../generated/ResourceAmount";
+import type { ResearchView } from "../../generated/ResearchView";
 import type { SpeciesView } from "../../generated/SpeciesView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemScripts } from "../../generated/SystemScripts";
@@ -68,6 +69,8 @@ export interface PageKinds {
   leaders: { ask: number; value: LeaderView[] };
   /** A save country's government; `null` for one without any. */
   government: { ask: number; value: GovernmentView | null };
+  /** What a save country has researched; `null` for one that researches nothing. */
+  research: { ask: number; value: ResearchView | null };
   species: { ask: number; value: SpeciesRead };
   /** The species of a save country's pops, its founder species first. */
   empireSpecies: { ask: number; value: EmpireSpecies[] };
@@ -237,6 +240,13 @@ export const PAGE_KINDS: { [K in PageKind]: PageRow<AskOf<K>, ValueOf<K>> } = {
     read: (country) => ipc.getGovernment(country),
     key: String,
     // Its founder species' traits say which civics an empire can use.
+    edited: (edit, country) => edit.wrote("country", country) || edit.written("species").length > 0,
+    gameData: true,
+  },
+  research: {
+    read: (country) => ipc.getResearch(country),
+    key: String,
+    // Its founder species' traits decide some of what it can be offered.
     edited: (edit, country) => edit.wrote("country", country) || edit.written("species").length > 0,
     gameData: true,
   },

@@ -102,6 +102,7 @@ civics                      | 61           | 56           | 54           | 34   
 council seats               | 0            | 64           | 49           | 12          | 68          | 68
 countries with a store      | 13           | 20           | 14           | 5           | 15          | 19
 resources stored            | 115          | 219          | 160          | 27          | 249         | 315
+technologies researched     | 2703         | 4000         | 3366         | 3025        | 9837        | 5373
 leaders                     | 257          | 358          | 296          | 79          | 447         | 401
 leader traits               | 202          | 533          | 288          | 182         | 1037        | 846
 leaders with a design       | 1            | 3            | 2            | 1           | 1           | 1

@@ -67,6 +67,10 @@ impl OpKind {
             | Self::SetPreFtlAge
             | Self::RenameEmpire
             | Self::SetStoredResource
+            | Self::SetTechnologies
+            | Self::SetCurrentResearch
+            | Self::SetStoredResearch
+            | Self::SetTechnologyOnOffer
             | Self::SetEmpireEthics
             | Self::AddCivic
             | Self::RemoveCivic

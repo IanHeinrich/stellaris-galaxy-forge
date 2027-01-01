@@ -92,6 +92,7 @@ The Issues, Changes and added-system shots show those edits.
 | `edit/emblem-picker.png` | `edit/empires.md` | The window for an empire's name, flag and colours | On Test Empire's page, click Edit name, flag and colours. Wait for the emblems, the flag and both borders to show, then crop the window. |
 | `edit/leader-page.png` | `edit/empires.md` | A leader's page | On Test Empire's page, click the scientist Haghonon under Leaders. |
 | `edit/add-leader.png` | `edit/empires.md` | The Add a leader window | Click Add leader and choose Legendary. Crop to the window. |
+| `edit/technologies.png` | `edit/technologies.md` | The technologies window | Open `4.6-late.sav`, open the technologies of the first empire and search for "big ships". Crop to the window. |
 
 ## Inside a system
 

@@ -1,0 +1,16 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Kept tech_lasers_3 as a research option of Red Giant Empire #0
+
+--- gamestate
++++ gamestate
+@@ -392196,6 +392196,7 @@
+ 			auto_researching_physics=no
+ 			auto_researching_society=no
+ 			auto_researching_engineering=no
++			always_available_tech="tech_lasers_3"
+ 		}
+ 		timeline_events=
+ 		{

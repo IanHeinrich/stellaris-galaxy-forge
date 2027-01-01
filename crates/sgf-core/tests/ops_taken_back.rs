@@ -360,6 +360,10 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::SetEmpireFlag { .. }
         | Op::RenameEmpire { .. }
         | Op::SetStoredResource { .. }
+        | Op::SetTechnologies { .. }
+        | Op::SetCurrentResearch { .. }
+        | Op::SetStoredResearch { .. }
+        | Op::SetTechnologyOnOffer { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
         | Op::RenameLeader { .. }

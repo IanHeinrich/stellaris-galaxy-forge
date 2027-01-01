@@ -55,6 +55,8 @@ pub mod star_names;
 pub mod starbase_levels;
 pub mod static_modifiers;
 pub mod strategic_resources;
+pub mod technologies;
+pub mod technology_unlocks;
 pub mod terraform_links;
 pub mod trait_effects;
 pub mod traits;

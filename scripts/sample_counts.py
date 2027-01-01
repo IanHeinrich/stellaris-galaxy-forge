@@ -352,6 +352,10 @@ def count_empires(out, save, countries):
     out["countries with a store"] = len(stores)
     out["resources stored"] = total(items(each.get("resources")) for each in stores)
 
+    statuses = [c.get("tech_status") for c in countries]
+    statuses = [each for each in statuses if isinstance(each, Block)]
+    out["technologies researched"] = total(each.all("technology") for each in statuses)
+
     table = rows(save.get("leaders"))
 
     def living(id_list):

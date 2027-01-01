@@ -10,6 +10,7 @@ import { byLabel, searchText, type PickerSection, type PickRow } from "../detail
 import { resourceLabel } from "../details/resources";
 import { t } from "../i18n";
 import { compareResources } from "../resources";
+import { AREA_RESOURCES } from "../technologies/technologies";
 
 /** The resources every empire's page shows, held or not, where the install defines them. */
 const ALWAYS_SHOWN = [
@@ -22,6 +23,9 @@ const ALWAYS_SHOWN = [
   "unity",
   "trade",
 ];
+
+/** Resources that an empire's Research section shows, by the points saved up in each area. */
+const IN_RESEARCH: readonly string[] = Object.values(AREA_RESOURCES);
 
 /** A row of the Stored resources block. */
 export interface StoredRow extends ResourceAmountView {
@@ -49,7 +53,8 @@ export function storedRows(
     ...held.map((each) => each.resource),
     ...picked,
   ]);
-  return [...keys].sort(compareResources).map((resource) => {
+  const listed = [...keys].filter((key) => !IN_RESEARCH.includes(key));
+  return listed.sort(compareResources).map((resource) => {
     const def = defined.get(resource);
     return {
       resource,
@@ -119,13 +124,13 @@ export interface ResourcePickRow extends PickRow, ResourceAmountView {
   source: string | null;
 }
 
-/** The picker's rows, by name: every resource the page does not show yet. */
+/** The picker's rows, by name: every resource the page does not show yet, research apart. */
 export function resourcePickRows(
   defs: readonly StrategicResourceView[],
   shown: readonly string[],
 ): ResourcePickRow[] {
   const rows = defs
-    .filter((def) => !shown.includes(def.key))
+    .filter((def) => !shown.includes(def.key) && !IN_RESEARCH.includes(def.key))
     .map((def): ResourcePickRow => ({
       resource: def.key,
       amount: 0,

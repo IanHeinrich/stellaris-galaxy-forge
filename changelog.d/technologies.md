@@ -1,0 +1,14 @@
+### Added
+
+- Change the technologies of any empire in a save. Add one alone or with
+  everything it needs, remove one alone or with everything that needs it, and
+  set the level of repeatable ones.
+- See how every technology stands for an empire: researched, a research
+  option, still locked, or only from events. When one can't be a research
+  option, the window says why.
+- Search technologies by name, by what they unlock or improve, or in everyday
+  words such as "big ships". Technologies from your mods are listed too.
+- Keep a technology as a research option, so it is there each time the game
+  gives new ones.
+- Set what an empire is researching, how far along it is and its stored
+  research points.

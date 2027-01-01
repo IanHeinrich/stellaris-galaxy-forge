@@ -9,7 +9,7 @@ use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
 use sgf_gamedata::empires::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
-use sgf_gamedata::views::{CivicFit, GovernmentView};
+use sgf_gamedata::views::{CivicFit, GovernmentView, ResearchView};
 
 use crate::common;
 use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview, with_game_data};
@@ -134,6 +134,29 @@ fn stored_resources_read_as_an_edit_left_them() {
     );
     assert_eq!(energy(read(0).expect("the player")), 5.0);
     assert!(read(34).expect("a pre-FTL civilisation").is_none());
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// What an empire has researched follows an edit, and without game data nothing is said of how the
+/// other technologies stand; a scenario holds no empires.
+#[test]
+fn research_reads_as_an_edit_left_it() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| invoke::<Option<ResearchView>>(&w, "get_research", json!({ "id": id }));
+    let held = |key: &str| {
+        let view = read(0).expect("the player").expect("one that researches");
+        assert!(view.standings.is_empty());
+        (view.held.technologies.iter()).any(|each| each.technology == key)
+    };
+    assert!(!held("tech_battleships"));
+    let op = json!({
+        "type": "SetTechnologies", "country": 0,
+        "technologies": [{ "technology": "tech_battleships", "level": 1 }],
+    });
+    let _: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("set");
+    assert!(held("tech_battleships"));
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);

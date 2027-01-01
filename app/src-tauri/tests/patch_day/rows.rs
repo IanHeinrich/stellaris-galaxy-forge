@@ -21,6 +21,7 @@ pub enum How {
 const LEADERS: &str = "Leaders, traits and the council";
 const GOVERNMENT: &str = "Ethics, civics, government and factions";
 const EMPIRES: &str = "Empire names, flags and colours";
+const TECHNOLOGY: &str = "Technology and research";
 const RESOURCES: &str = "Resources, trade and deposits";
 const COLONIES: &str = "Pops, jobs, colonies, districts and zones";
 const PLANETS: &str = "Planets, moons and terraforming";
@@ -231,6 +232,22 @@ pub const ROWS: &[Row] = &[
     ),
     tried("RenameEmpire", EMPIRES, empires::rename_empire),
     tried("SetStoredResource", RESOURCES, empires::set_stored_resource),
+    tried("SetTechnologies", TECHNOLOGY, empires::set_technologies),
+    tried(
+        "SetCurrentResearch",
+        TECHNOLOGY,
+        empires::set_current_research,
+    ),
+    tried(
+        "SetStoredResearch",
+        TECHNOLOGY,
+        empires::set_stored_research,
+    ),
+    tried(
+        "SetTechnologyOnOffer",
+        TECHNOLOGY,
+        empires::set_technology_on_offer,
+    ),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),

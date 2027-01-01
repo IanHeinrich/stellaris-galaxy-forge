@@ -626,5 +626,5 @@ fn no_edit_writes_into_a_country_that_went() {
         }
         session = before;
     }
-    assert_eq!(tried, 21);
+    assert_eq!(tried, 25);
 }

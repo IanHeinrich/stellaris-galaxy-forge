@@ -1,7 +1,7 @@
 //! What takes back the edits of bodies, empires and leaders, for `ops_taken_back`.
 
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::{EmpireFlag, Op, Parent, StarBody};
+use sgf_core::ops::{CurrentResearch, EmpireFlag, Op, Parent, StarBody};
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::OrbitPlacement;
 
@@ -107,6 +107,38 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             resource,
             amount: 6934.42371,
             after: Vec::new(),
+        }]),
+        Op::SetTechnologies {
+            country,
+            mut technologies,
+        } => {
+            technologies.iter_mut().for_each(|each| each.level = 0);
+            Exactly(vec![Op::SetTechnologies {
+                country,
+                technologies,
+            }])
+        }
+        Op::SetCurrentResearch { country, area, .. } => Exactly(vec![Op::SetCurrentResearch {
+            country,
+            area,
+            research: Some(CurrentResearch {
+                technology: "tech_fusion_power".to_owned(),
+                progress: 80.04474,
+            }),
+        }]),
+        Op::SetStoredResearch { country, area, .. } => Exactly(vec![Op::SetStoredResearch {
+            country,
+            area,
+            points: 1.5393,
+        }]),
+        Op::SetTechnologyOnOffer {
+            country,
+            technology,
+            ..
+        } => Exactly(vec![Op::SetTechnologyOnOffer {
+            country,
+            technology,
+            keep: false,
         }]),
         Op::SetLeaderLevel { leader, .. } => But(
             "a leader sent down a level drops its experience, which a raise leaves",

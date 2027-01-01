@@ -1,8 +1,10 @@
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
+use crate::registries::technology_unlocks::Unlocks;
 use crate::{
     Authorities, Civics, Colors, CountryTypes, Ethics, Flags, Governments, PortraitSets, Portraits,
-    PreFtlAges, SpeciesArchetypes, SpeciesClasses, SpeciesTraits, StrategicResources,
+    PreFtlAges, SpeciesArchetypes, SpeciesClasses, SpeciesTraits, StrategicResources, Technologies,
+    TechnologyTiers,
 };
 
 /// What an empire and its species are made of.
@@ -36,4 +38,10 @@ pub struct Empires {
     pub strategic_resources: Arc<StrategicResources>,
     /// `common/technology_ages/preftl`: the ages of a pre-FTL civilisation, first to last.
     pub pre_ftl_ages: Arc<PreFtlAges>,
+    /// `common/technology`, in definition order.
+    pub technologies: Arc<Technologies>,
+    /// `common/technology/tier`: what opens each tier of technologies.
+    pub technology_tiers: Arc<TechnologyTiers>,
+    /// What each technology unlocks, read the first time the technologies are asked for.
+    pub(crate) technology_unlocks: Arc<OnceLock<Unlocks>>,
 }

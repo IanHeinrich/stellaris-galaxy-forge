@@ -16,7 +16,7 @@ use crate::cst::{CstError, Node};
 use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
-use crate::format::save::read::stored_resources;
+use crate::format::save::read::{stored_resources, technologies};
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
@@ -30,6 +30,7 @@ use crate::views::leader_roster::{
 };
 use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::species::{EmpireSpecies, SpeciesLook, SpeciesView};
+use crate::views::technologies::{EmpirePast, EmpireTechnologies};
 use crate::views::{ErrorKind, SgfError};
 
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
@@ -179,6 +180,22 @@ pub fn get_stored_resources(
     id: u32,
 ) -> Result<Option<Vec<ResourceAmount>>, EntityError> {
     read_country(doc, id, stored_resources::read)
+}
+
+/// What save country `id` has researched, is researching and may pick, read from its current bytes;
+/// `None` for a country that researches nothing. A scenario holds no countries, so there every id
+/// is [`EntityError::NotFound`].
+pub fn get_technologies(
+    doc: &Document,
+    id: u32,
+) -> Result<Option<EmpireTechnologies>, EntityError> {
+    read_country(doc, id, technologies::read)
+}
+
+/// What of the past of save country `id` its technologies ask for. A scenario holds no countries,
+/// so there every id is [`EntityError::NotFound`].
+pub fn get_empire_past(doc: &Document, id: u32) -> Result<EmpirePast, EntityError> {
+    read_country(doc, id, technologies::past)
 }
 
 /// The living leaders save country `id` owns, read from their current bytes: the ruler, the

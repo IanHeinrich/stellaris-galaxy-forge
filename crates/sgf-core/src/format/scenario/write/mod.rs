@@ -204,6 +204,10 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::DeletePreFtl { .. }
         | Op::RenameEmpire { .. }
         | Op::SetStoredResource { .. }
+        | Op::SetTechnologies { .. }
+        | Op::SetCurrentResearch { .. }
+        | Op::SetStoredResearch { .. }
+        | Op::SetTechnologyOnOffer { .. }
         | Op::SetEmpireEthics { .. }
         | Op::AddCivic { .. }
         | Op::RemoveCivic { .. }

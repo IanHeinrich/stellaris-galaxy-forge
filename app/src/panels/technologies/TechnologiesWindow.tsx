@@ -1,0 +1,208 @@
+import { useMemo, useState } from "react";
+import type { ResearchView } from "../../generated/ResearchView";
+import type { TechnologyView } from "../../generated/TechnologyView";
+import type { UnlockKind } from "../../generated/UnlockKind";
+import { entityName } from "../../lib/names";
+import { bothRead, valueOf } from "../../lib/read";
+import { searchIndex } from "../../lib/technologies/search";
+import {
+  filteredRows,
+  inGroup,
+  NO_FILTER,
+  rowHeading,
+  technologyGroups,
+  technologyRows,
+  UNLOCK_NAMES,
+  type TechnologyFilter,
+} from "../../lib/technologies/technologies";
+import { useT, useTextMemo } from "../../store/app/languageStore";
+import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
+import { useGalaxyStore } from "../../store/galaxyStore";
+import { retryPage, usePage } from "../../store/pages/usePage";
+import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
+import { BrowseDialog } from "../browseDialog/BrowseDialog";
+import { HelpLink } from "../HelpLink";
+import { ReadLine } from "../ReadLine";
+import { Select, type SelectChoice } from "../Select";
+import { CurrentResearch } from "./CurrentResearch";
+import { EditFoot } from "./EditFoot";
+import { TechnologyDetail } from "./TechnologyDetail";
+import { Row } from "./Row";
+import "./technologies.css";
+
+const NO_TECHNOLOGIES: readonly TechnologyView[] = [];
+const ANY = "any";
+
+/** What narrows the list beside the search: what a technology unlocks, and the mod it is from. */
+function Filters({
+  catalogue,
+  filter,
+  onFilter,
+}: {
+  catalogue: readonly TechnologyView[];
+  filter: TechnologyFilter;
+  onFilter: (part: Partial<TechnologyFilter>) => void;
+}) {
+  const t = useT();
+  const kinds = useTextMemo((): SelectChoice<string>[] => {
+    const held = new Set(catalogue.flatMap((each) => each.unlocks.map(({ kind }) => kind)));
+    return (Object.keys(UNLOCK_NAMES) as UnlockKind[])
+      .filter((kind) => held.has(kind))
+      .map((kind) => ({ value: kind, label: UNLOCK_NAMES[kind] }));
+  }, [catalogue]);
+  const mods = useMemo(
+    () => [...new Set(catalogue.flatMap(({ source }) => source ?? []))].sort(),
+    [catalogue],
+  );
+  return (
+    <span className="tech-filters">
+      <Select
+        label={t("technologies.filter.unlocks")}
+        value={filter.unlocks ?? ANY}
+        choices={[{ value: ANY, label: "technologies.filter.any" }, ...kinds]}
+        onChange={(kind) => onFilter({ unlocks: kind === ANY ? null : (kind as UnlockKind) })}
+      />
+      {mods.length > 0 && (
+        <Select
+          label={t("technologies.filter.source")}
+          value={filter.source === null ? ANY : `=${filter.source}`}
+          choices={[
+            { value: ANY, label: "technologies.filter.all_sources" },
+            { value: "=", label: "technologies.filter.base_game" },
+            ...mods.map((mod) => ({ value: `=${mod}`, text: mod })),
+          ]}
+          onChange={(mod) => onFilter({ source: mod === ANY ? null : mod.slice(1) })}
+        />
+      )}
+      <HelpLink place="technologies" topic={t("technologies.title_unnamed")} />
+    </span>
+  );
+}
+
+/** The window on what `country` has researched, which opens on the technology `first`. */
+function Shown({ country, first }: { country: number; first: string | null }) {
+  const t = useT();
+  const close = useTechnologiesStore((s) => s.close);
+  const node = useGalaxyStore((s) => s.countries.get(country));
+  const technologies = useRegistry("technologies");
+  const page = usePage("research", country);
+  const read = bothRead(technologies, page);
+  const catalogue = valueOf(technologies) ?? NO_TECHNOLOGIES;
+  const research: ResearchView | null = valueOf(page) ?? null;
+
+  const [filter, setFilter] = useState(NO_FILTER);
+  const [group, setGroup] = useState<string | null>(null);
+  const [chosen, setChosen] = useState(first);
+
+  const index = useMemo(() => searchIndex(catalogue), [catalogue]);
+  const rows = useMemo(() => technologyRows(catalogue, research), [catalogue, research]);
+  const byKey = useMemo(() => new Map(rows.map((row) => [row.def.key, row])), [rows]);
+  const kept = useMemo(() => filteredRows(rows, index, filter), [rows, index, filter]);
+  const groups = useTextMemo(() => technologyGroups(rows, kept), [rows, kept]);
+  const listed = useMemo(() => kept.filter((row) => inGroup(row, group)), [kept, group]);
+  const shown = useMemo(() => new Map(listed.map((row) => [row.def.key, row])), [listed]);
+  const keys = useMemo(() => [...shown.keys()], [shown]);
+
+  const ready = read.kind === "ready";
+  const searching = filter.query.trim() !== "";
+  const narrowed = group !== null || filter.unlocks !== null || filter.source !== null;
+  const row = chosen === null ? undefined : byKey.get(chosen);
+  const name = node === undefined ? "" : entityName("country", node);
+  const clear = () => {
+    setGroup(null);
+    setFilter(({ query }) => ({ ...NO_FILTER, query }));
+  };
+  const retry = () => {
+    if (technologies.kind === "failed") requestRegistry("technologies");
+    if (page.kind === "failed") retryPage("research", country)();
+  };
+
+  return (
+    <BrowseDialog
+      title={
+        name === "" ? t("technologies.title_unnamed") : t("technologies.title", { empire: name })
+      }
+      className="tech"
+      onClose={close}
+      searchLabel={t("technologies.search")}
+      searchPlaceholder={t("technologies.search_hint")}
+      query={filter.query}
+      onQuery={(query) => setFilter((held) => ({ ...held, query }))}
+      hint={
+        <Filters
+          catalogue={catalogue}
+          filter={filter}
+          onFilter={(part) => setFilter((held) => ({ ...held, ...part }))}
+        />
+      }
+      tree={{
+        label: t("technologies.list.groups"),
+        groups,
+        total: kept.length,
+        selected: group,
+        onSelect: setGroup,
+        under:
+          research === null ? undefined : (
+            <CurrentResearch areas={research.held.areas} byKey={byKey} onShow={setChosen} />
+          ),
+      }}
+      keys={keys}
+      found={searching ? keys.slice(0, 1) : keys}
+      rows={{
+        label: t("technologies.list.label"),
+        idPrefix: "tech-row-",
+        rowClassName: "tech-row",
+        heading: (key) => {
+          const listedRow = shown.get(key);
+          return listedRow === undefined ? "" : rowHeading(listedRow);
+        },
+        none: t(narrowed ? "technologies.list.none_filtered" : "technologies.list.none"),
+        after: keys.length === 0 && narrowed && (
+          <button type="button" className="tech-clear" onClick={clear}>
+            {t("technologies.list.clear")}
+          </button>
+        ),
+        renderRow: (key) => {
+          const listedRow = shown.get(key);
+          return listedRow === undefined ? null : <Row row={listedRow} />;
+        },
+      }}
+      unread={
+        ready ? (
+          research === null && t("technologies.none_held")
+        ) : (
+          <ReadLine
+            read={read}
+            waiting={t("technologies.reading")}
+            failed={(error) => t("technologies.unreadable", { error })}
+            onRetry={retry}
+          />
+        )
+      }
+      highlighted={chosen !== null && shown.has(chosen) ? chosen : null}
+      onHighlight={setChosen}
+      onChoose={() => undefined}
+      detail={
+        ready && research !== null && row !== undefined ? (
+          <TechnologyDetail
+            key={row.def.key}
+            country={country}
+            row={row}
+            rows={rows}
+            byKey={byKey}
+            research={research}
+            onShow={setChosen}
+          />
+        ) : undefined
+      }
+      foot={<EditFoot onDone={close} />}
+    />
+  );
+}
+
+/** An empire's technologies, over the map. */
+export function TechnologiesWindow() {
+  const country = useTechnologiesStore((s) => s.country);
+  const technology = useTechnologiesStore((s) => s.technology);
+  return country === null ? null : <Shown key={country} country={country} first={technology} />;
+}

@@ -88,6 +88,7 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ("get_ethics", json!({})),
         ("get_authorities", json!({})),
         ("get_civics", json!({})),
+        ("get_technologies", json!({})),
         ("get_resource_icons", json!({})),
     ]
 }

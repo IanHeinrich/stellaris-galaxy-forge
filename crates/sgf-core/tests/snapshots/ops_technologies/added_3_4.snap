@@ -1,0 +1,26 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added tech_lasers_2 and tech_lasers_3 to empire #0
+
+--- gamestate
++++ gamestate
+@@ -593786,13 +593786,16 @@
+ 			level=1
+ 			technology="tech_cultural_heritage"
+ 			level=1
++			technology="tech_lasers_2"
++			level=1
++			technology="tech_lasers_3"
++			level=1
+ 			stored_techpoints={
+ 				88.38912 88.38912 110.49472 
+ 			}
+ 			alternatives={
+ 				physics={
+ 					"tech_physics_1"
+-					"tech_lasers_2"
+ 					"tech_administrative_ai"
+ 				}
+ 				society={

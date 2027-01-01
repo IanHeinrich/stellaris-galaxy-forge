@@ -43,7 +43,8 @@ use crate::registries::trait_effects::ScriptValueDef;
 use crate::registries::{
     ambient_objects, background_weights, colony_needs, colors, council_positions, flags,
     galaxy_shapes, gfx, leader_classes, name_lists, portraits, precursors, registry,
-    section_templates, star_names, starbase_levels, terraform_links, traits,
+    section_templates, star_names, starbase_levels, technologies, technology_unlocks,
+    terraform_links, traits,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -152,6 +153,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (AuthorityDef::DIR, RegistryKind::Definitions),
     (SpeciesArchetypeDef::DIR, RegistryKind::Definitions),
     (SpeciesClassDef::DIR, RegistryKind::Definitions),
+    (technologies::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
     (localisation::SCRIPTED_DIR, RegistryKind::Localisation),
@@ -195,6 +197,9 @@ impl RegistryKind {
             }
             if index::CLASS_USE_DIRS.iter().any(|dir| under(dir)) {
                 return Some(Self::Scripts);
+            }
+            if technology_unlocks::DIRS.iter().any(|(dir, _)| under(dir)) {
+                return Some(Self::Definitions);
             }
         }
         if let Some(under) = rel.strip_prefix("flags/") {
@@ -509,7 +514,7 @@ mod tests {
 
     #[test]
     fn a_script_no_registry_reads_rebuilds_nothing() {
-        for rel in ["common/technology/x.txt", "common/x.txt", "map/x.txt"] {
+        for rel in ["common/menu_background/x.txt", "common/x.txt", "map/x.txt"] {
             assert_eq!(RegistryKind::of_relative(rel), None, "{rel}");
         }
     }

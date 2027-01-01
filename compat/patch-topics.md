@@ -43,6 +43,17 @@ Dangerous: changes to the empire creator, flags or map colours.
 - Flag: `SetEmpireFlag`
 - Map colours: `SetEmpireMapColors`
 
+## Technology and research
+
+Dangerous: technologies removed or renamed, research areas changed, or a new
+way to deal, queue or finish research.
+
+- Technologies researched and the levels of repeatable ones:
+  `SetTechnologies`
+- What an empire is researching, its progress and its stored points:
+  `SetCurrentResearch`, `SetStoredResearch`
+- Keeping a technology as a research option: `SetTechnologyOnOffer`
+
 ## Resources, trade and deposits
 
 Dangerous: a resource removed or replaced, or stockpiles or planet deposits

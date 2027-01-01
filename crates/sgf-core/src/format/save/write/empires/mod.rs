@@ -17,4 +17,5 @@ pub(crate) mod sectors;
 pub(crate) mod special_projects;
 pub(crate) mod stored_resources;
 pub(crate) mod surveys;
+pub(crate) mod technologies;
 pub(crate) mod visited;

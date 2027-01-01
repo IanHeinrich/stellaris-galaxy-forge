@@ -2,9 +2,12 @@
 
 use sgf_core::entity::{
     get_empire_species, get_government, get_leader_candidates, get_leaders,
-    get_new_leader_defaults, get_species,
+    get_new_leader_defaults, get_species, get_technologies,
 };
-use sgf_core::ops::{NewParagon, Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
+use sgf_core::ops::{
+    CurrentResearch, NewParagon, Op, PreFtlAgeStart, PreFtlRemains, ResearchArea, TechnologyLevel,
+    TombWorld,
+};
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::PendingEvent;
 
@@ -13,6 +16,12 @@ use crate::op_sequences::{Kind, Step, pick};
 
 /// In the order the install defines them.
 const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
+const TECHNOLOGIES: [&str; 4] = [
+    "tech_lasers_2",
+    "tech_destroyers",
+    "tech_planetary_unification",
+    "tech_sgf_fuzz",
+];
 const ETHICS: [&str; 4] = [
     "ethic_fanatic_egalitarian",
     "ethic_xenophile",
@@ -69,6 +78,59 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                     _ => f64::from(b % 1_000_000) / 1000.0,
                 },
                 after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
+            }
+        }
+        Kind::SetTechnologies => {
+            let country = *pick(&empires(), a)?;
+            let held = get_technologies(session.doc(), country).ok()??.technologies;
+            // Two of the list and one it has, each given, raised or taken out.
+            let mut technologies = vec![TechnologyLevel {
+                technology: pick(&held, b / 16)?.technology.clone(),
+                level: b / 4 % 3,
+            }];
+            for at in [b, b + 1] {
+                let technology = TECHNOLOGIES[at as usize % TECHNOLOGIES.len()].to_owned();
+                if technologies[0].technology != technology {
+                    technologies.push(TechnologyLevel {
+                        technology,
+                        level: at / 4 % 3,
+                    });
+                }
+            }
+            Op::SetTechnologies {
+                country,
+                technologies,
+            }
+        }
+        Kind::SetCurrentResearch => Op::SetCurrentResearch {
+            country: *pick(&empires(), a)?,
+            area: *pick(&ResearchArea::ALL, b)?,
+            research: (b / 3 % 4 != 0).then(|| CurrentResearch {
+                technology: TECHNOLOGIES[b as usize / 12 % TECHNOLOGIES.len()].to_owned(),
+                progress: f64::from(b % 100_000) / 100.0,
+            }),
+        },
+        Kind::SetStoredResearch => Op::SetStoredResearch {
+            country: *pick(&empires(), a)?,
+            area: *pick(&ResearchArea::ALL, b)?,
+            points: f64::from(b % 1_000_000) / 1000.0,
+        },
+        Kind::SetTechnologyOnOffer => {
+            let country = *pick(&empires(), a)?;
+            let kept = get_technologies(session.doc(), country)
+                .ok()??
+                .kept_on_offer;
+            match pick(&kept, b / 2).filter(|_| b % 2 == 0) {
+                Some(technology) => Op::SetTechnologyOnOffer {
+                    country,
+                    technology: technology.clone(),
+                    keep: false,
+                },
+                None => Op::SetTechnologyOnOffer {
+                    country,
+                    technology: pick(&TECHNOLOGIES, b / 2).map(|&key| key.to_owned())?,
+                    keep: true,
+                },
             }
         }
         Kind::SetLeaderLevel => Op::SetLeaderLevel {

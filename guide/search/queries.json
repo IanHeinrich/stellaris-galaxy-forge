@@ -1,658 +1,1889 @@
 [
-  {"q": "how do I open it again", "expect": "reference/faq#how-do-i-open-it-again"},
-  {"q": "open latest save", "expect": "start/open"},
-  {"q": "most recent save", "expect": "start/open"},
-  {"q": "windows defender", "expect": "start/install-and-update"},
-  {"q": "smartscreen", "expect": "start/install-and-update"},
-  {"q": "linux", "expect": "start/install-and-update"},
-  {"q": "update", "expect": "start/install-and-update#update-the-app"},
-  {"q": "release notes for versions I skipped", "expect": "start/install-and-update#update-the-app"},
-  {"q": "ironman", "expect": "safety/back-to-campaign#ironman"},
-  {"q": "achievements", "expect": "reference/faq#does-it-break-ironman-or-achievements"},
-  {"q": "paint a galaxy", "expect": "scenario/paint-a-galaxy"},
-  {"q": "why do I need paint a galaxy", "expect": "reference/faq#why-do-i-need-the-paint-a-galaxy-mod"},
-  {"q": "custom origin", "expect": "scenario/spawn-points"},
-  {"q": "initializer", "expect": "scenario/initializers"},
-  {"q": "initialiser", "expect": "scenario/initializers"},
-  {"q": "set initializer", "expect": "scenario/initializers#choose-a-system-s-initializer"},
-  {"q": "initializer browser", "expect": "scenario/initializers#choose-a-system-s-initializer"},
-  {"q": "default initializer", "expect": "scenario/initializers#choose-a-system-s-initializer"},
-  {"q": "search initializers by planet", "expect": "scenario/initializers#filter-the-list"},
-  {"q": "add system to scenario", "expect": "edit/add-systems#add-a-system-to-a-scenario"},
-  {"q": "open in editor", "expect": "scenario/initializers#open-a-script-in-your-editor"},
-  {"q": "vs code", "expect": "scenario/initializers#open-a-script-in-your-editor"},
-  {"q": "notepad++", "expect": "scenario/initializers#open-a-script-in-your-editor"},
-  {"q": "edit script file", "expect": "scenario/initializers#open-a-script-in-your-editor"},
-  {"q": "custom spawn system", "expect": "reference/faq#what-is-an-initializer-can-i-make-a-custom-spawn-system"},
-  {"q": "wormhole", "expect": "edit/wormholes"},
-  {"q": "fleets in a system", "expect": "system/system-view#fleets-and-guardians"},
-  {"q": "fleet position", "expect": "system/system-view#fleets-and-guardians"},
-  {"q": "number of fleets on icon", "expect": "system/system-view#fleets-and-guardians"},
-  {"q": "guardian name plate", "expect": "system/system-view#fleets-and-guardians"},
-  {"q": "move fleet", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "move a fleet to another system", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "teleport fleet", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "delete fleet", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "remove enemy fleet", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "delete guardian", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "move guardian", "expect": "system/system-view#move-or-delete-a-fleet"},
-  {"q": "find guardians", "expect": "map/search"},
-  {"q": "place wormhole", "expect": "reference/faq#how-do-i-place-wormholes-myself"},
-  {"q": "post-apocalyptic", "expect": "reference/faq#my-post-apocalyptic-seat-isn-t-a-tomb-world"},
-  {"q": "edit look", "expect": "system/planet-pages#change-a-planet-s-look"},
-  {"q": "planet landscape", "expect": "system/planet-pages#change-a-planet-s-landscape"},
-  {"q": "change planet background", "expect": "system/planet-pages#change-a-planet-s-landscape"},
-  {"q": "junkheap", "expect": "system/planet-pages#change-a-planet-s-landscape"},
-  {"q": "change planet to tomb world", "expect": "system/planet-pages#change-a-planet-s-class"},
-  {"q": "shrouded world", "expect": "system/planet-pages#change-a-planet-s-class"},
-  {"q": "repair shattered ring segment", "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"},
-  {"q": "change habitat to synaptic lathe", "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"},
-  {"q": "star class", "expect": "edit/stars"},
-  {"q": "star look", "expect": "edit/stars#change-a-star-s-look"},
-  {"q": "star model", "expect": "edit/stars#change-a-star-s-look"},
-  {"q": "infernal star", "expect": "edit/stars#change-a-star-s-look"},
-  {"q": "add planet", "expect": "system/arrange-planets#add-planets-and-moons"},
-  {"q": "choose the size of a new planet", "expect": "system/arrange-planets#add-planets-and-moons"},
-  {"q": "add an asteroid", "expect": "system/arrange-planets#add-planets-and-moons"},
-  {"q": "move orbital ring", "expect": "system/arrange-planets#move-planets-and-moons"},
-  {"q": "mining station moves with planet", "expect": "system/arrange-planets#move-planets-and-moons"},
-  {"q": "move planet to another system", "expect": "system/copy-and-move-planets#move-planets-to-another-system"},
-  {"q": "move occupied planet", "expect": "system/copy-and-move-planets#move-planets-to-another-system"},
-  {"q": "move megastructure to another system", "expect": "system/copy-and-move-planets#move-planets-to-another-system"},
-  {"q": "copy planet", "expect": "system/copy-and-move-planets#copy-planets"},
-  {"q": "edit several planets", "expect": "system/edit-several-planets"},
-  {"q": "shift click", "expect": "system/edit-several-planets"},
-  {"q": "terraforming candidate", "expect": "system/deposits-and-modifiers#make-a-planet-a-terraforming-candidate"},
-  {"q": "asteroid industrial site candidate", "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"},
-  {"q": "asteroid industry candidate", "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"},
-  {"q": "gigastructures asteroid industry", "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"},
-  {"q": "gigastructural engineering asteroid candidate", "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"},
-  {"q": "z coordinate", "expect": "edit/heights"},
-  {"q": "height", "expect": "edit/heights"},
-  {"q": "brush", "expect": "edit/brushes"},
-  {"q": "symmetry", "expect": "edit/brushes#use-symmetry"},
-  {"q": "symmetry in a save", "expect": "edit/brushes#use-symmetry"},
-  {"q": "mirror both sides", "expect": "edit/brushes#use-symmetry"},
-  {"q": "symmetry only changed one system", "expect": "edit/brushes#use-symmetry"},
-  {"q": "add the same system on every side", "expect": "edit/add-systems"},
-  {"q": "generate lanes like the game", "expect": "edit/shapes#lanes"},
-  {"q": "hyperlanes in clusters like the game", "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"},
-  {"q": "make chokepoints between groups of systems", "expect": "edit/shapes#lanes"},
-  {"q": "spread systems out", "expect": "edit/brushes#spread-and-gather-systems"},
-  {"q": "even out spacing between systems", "expect": "edit/brushes#spread-and-gather-systems"},
-  {"q": "systems too close together", "expect": "edit/brushes#spread-and-gather-systems"},
-  {"q": "gather systems", "expect": "edit/brushes#spread-and-gather-systems"},
-  {"q": "steam cloud", "expect": "safety/steam-cloud"},
-  {"q": "game running", "expect": "safety/saving#save-while-stellaris-is-running"},
-  {"q": "stellaris open while saving", "expect": "safety/saving#save-while-stellaris-is-running"},
-  {"q": "save found a broken link", "expect": "safety/saving#when-save-finds-a-broken-link"},
-  {"q": "broken link in the save", "expect": "safety/saving#when-save-finds-a-broken-link"},
-  {"q": "links in the save disagree", "expect": "safety/issues#links-in-the-save-disagree"},
-  {"q": "save as a copy", "expect": "safety/saving#when-save-finds-a-broken-link"},
-  {"q": "backup", "expect": "safety/saving#find-the-backups"},
-  {"q": "file changed on disk", "expect": "safety/saving#when-the-file-changes-on-disk"},
-  {"q": "another program saved the file", "expect": "safety/saving#when-the-file-changes-on-disk"},
-  {"q": "keep my changes", "expect": "safety/saving#when-the-file-changes-on-disk"},
-  {"q": "restore original save", "expect": "safety/saving#restore-the-original"},
-  {"q": "restore a backup", "expect": "safety/saving#restore-a-backup"},
-  {"q": "edits not recorded", "expect": "safety/saving#restore-a-backup"},
-  {"q": "open a copy", "expect": "safety/saving#open-a-copy-first"},
-  {"q": "look at a backup before restoring", "expect": "safety/saving#open-a-copy-first"},
-  {"q": "restore this version", "expect": "safety/saving#open-a-copy-first"},
-  {"q": "never delete", "expect": "safety/saving#keep-one-from-being-deleted"},
-  {"q": "protect a backup", "expect": "safety/saving#keep-one-from-being-deleted"},
-  {"q": "keep a backup", "expect": "safety/saving#keep-one-from-being-deleted"},
-  {"q": "stop a backup being deleted", "expect": "safety/saving#keep-one-from-being-deleted"},
-  {"q": "go back to an earlier version", "expect": "safety/saving"},
-  {"q": "undo", "expect": "safety/undo"},
-  {"q": "3.14", "expect": "reference/versions"},
-  {"q": "colour", "expect": "edit/empires#change-an-empire-s-map-colours"},
-  {"q": "color", "expect": "edit/empires#change-an-empire-s-map-colours"},
-  {"q": "map color", "expect": "edit/empires#change-an-empire-s-map-colours"},
-  {"q": "flag", "expect": "edit/empires#change-an-empire-s-flag"},
-  {"q": "change system owner", "expect": "edit/empires#give-a-system-to-another-empire"},
-  {"q": "give system to another empire", "expect": "edit/empires#give-a-system-to-another-empire"},
-  {"q": "give away a system", "expect": "edit/empires#give-a-system-to-another-empire"},
-  {"q": "give unowned system to empire", "expect": "edit/empires#give-a-system-to-another-empire"},
-  {"q": "give several systems to an empire", "expect": "edit/empires#give-several-systems-at-once"},
-  {"q": "territory tool", "expect": "edit/empires#give-several-systems-at-once"},
-  {"q": "redraw borders", "expect": "edit/empires#give-several-systems-at-once"},
-  {"q": "peace deal", "expect": "edit/empires#give-several-systems-at-once"},
-  {"q": "make a system unowned", "expect": "edit/empires#make-a-system-unowned"},
-  {"q": "remove system owner", "expect": "edit/empires#make-a-system-unowned"},
-  {"q": "unowned system", "expect": "edit/empires#make-a-system-unowned"},
-  {"q": "survey", "expect": "edit/surveys"},
-  {"q": "survey a planet", "expect": "edit/surveys#survey-a-planet"},
-  {"q": "surveyed by", "expect": "edit/surveys#survey-a-planet"},
-  {"q": "unsurvey", "expect": "edit/surveys#survey-one-or-more-systems"},
-  {"q": "survey a system", "expect": "edit/surveys#survey-one-or-more-systems"},
-  {"q": "survey every planet", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
-  {"q": "survey every body", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
-  {"q": "survey whole galaxy", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
-  {"q": "fog of war", "expect": "edit/surveys"},
-  {"q": "terra incognita", "expect": "edit/surveys"},
-  {"q": "reveal map", "expect": "edit/surveys"},
-  {"q": "reveal systems", "expect": "edit/surveys#reveal-systems-and-clear-the-fog-of-war"},
-  {"q": "reveal the galaxy", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
-  {"q": "rename empire", "expect": "edit/empires#rename-an-empire"},
-  {"q": "stored resources", "expect": "edit/empires#change-stored-resources"},
-  {"q": "add resources", "expect": "edit/empires#change-stored-resources"},
-  {"q": "change alloys", "expect": "edit/empires#change-stored-resources"},
-  {"q": "influence", "expect": "edit/empires#change-stored-resources"},
-  {"q": "storage limit", "expect": "edit/empires#change-stored-resources"},
-  {"q": "leader", "expect": "edit/empires#leaders"},
-  {"q": "leader level", "expect": "edit/empires#leaders"},
-  {"q": "leader age", "expect": "edit/empires#leaders"},
-  {"q": "rename leader", "expect": "edit/empires#leaders"},
-  {"q": "trait picks", "expect": "edit/empires#leaders"},
-  {"q": "envoy", "expect": "edit/empires#leaders"},
-  {"q": "leader traits", "expect": "edit/empires#leader-traits"},
-  {"q": "what does a leader trait do", "expect": "edit/empires#leader-traits"},
-  {"q": "add trait", "expect": "edit/empires#leader-traits"},
-  {"q": "remove trait", "expect": "edit/empires#leader-traits"},
-  {"q": "negative trait", "expect": "edit/empires#leader-traits"},
-  {"q": "ethics", "expect": "edit/empires#government-ethics-and-civics"},
-  {"q": "civics", "expect": "edit/empires#government-ethics-and-civics"},
-  {"q": "government", "expect": "edit/empires#government-ethics-and-civics"},
-  {"q": "inactive civic", "expect": "edit/empires#government-ethics-and-civics"},
-  {"q": "reform", "expect": "edit/empires#government-ethics-and-civics"},
-  {"q": "renowned leader", "expect": "edit/empires#leaders"},
-  {"q": "subspecies traits", "expect": "edit/empires#species-traits"},
-  {"q": "leader portrait", "expect": "edit/empires#leaders"},
-  {"q": "add leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "hire leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "dismiss leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "move leader to another empire", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "leader candidates", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "add paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "legendary leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "renowned paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "add gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "seralune", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "sero", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "paragon story", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "orun veyth", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "unit solace", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "th'aal", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "trophy hall", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
-  {"q": "species", "expect": "edit/empires#species-traits"},
-  {"q": "species traits", "expect": "edit/empires#species-traits"},
-  {"q": "change species traits", "expect": "edit/empires#species-traits"},
-  {"q": "add trait to species", "expect": "edit/empires#species-traits"},
-  {"q": "remove species trait", "expect": "edit/empires#species-traits"},
-  {"q": "founder species", "expect": "edit/empires#species-traits"},
-  {"q": "subspecies", "expect": "edit/empires#species-traits"},
-  {"q": "climate preference", "expect": "edit/empires#species-traits"},
-  {"q": "habitability", "expect": "edit/empires#species-traits"},
-  {"q": "hive mind trait", "expect": "edit/empires#species-traits"},
-  {"q": "rename system", "expect": "edit/add-systems#rename-a-system"},
-  {"q": "nebula", "expect": "edit/nebulae"},
-  {"q": "turbulent nebula", "expect": "edit/nebulae#make-a-nebula-turbulent-or-calm"},
-  {"q": "hyperlane", "expect": "edit/hyperlanes"},
-  {"q": "draw lane", "expect": "edit/hyperlanes#draw-a-hyperlane"},
-  {"q": "cut lane", "expect": "edit/hyperlanes#cut-a-hyperlane"},
-  {"q": "link every pair", "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"},
-  {"q": "connect nearby systems", "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"},
-  {"q": "add lanes between selected systems", "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"},
-  {"q": "move system", "expect": "edit/select-and-move#move-a-system"},
-  {"q": "rotate systems", "expect": "edit/select-and-move#rotate-a-selection"},
-  {"q": "turn a group of systems", "expect": "edit/select-and-move#rotate-a-selection"},
-  {"q": "rotate spiral arm", "expect": "edit/select-and-move#rotate-a-selection"},
-  {"q": "rotate selection around a point", "expect": "edit/select-and-move#rotate-a-selection"},
-  {"q": "place a system outside the galaxy", "expect": "edit/add-systems#systems-outside-the-galaxy-edge"},
-  {"q": "past the galaxy edge", "expect": "edit/add-systems#systems-outside-the-galaxy-edge"},
-  {"q": "add system", "expect": "edit/add-systems"},
-  {"q": "gigastructures o star", "expect": "edit/add-systems#stars-from-mods"},
-  {"q": "modded star missing from add system", "expect": "edit/add-systems#stars-from-mods"},
-  {"q": "special system anomalies", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system dig sites", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "why does the special system have no empire", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "sol comes without an empire", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system missing planets", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "comes without", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add sol", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add a system window", "expect": "edit/add-systems#preview-a-new-system"},
-  {"q": "preview a new system", "expect": "edit/add-systems#preview-a-new-system"},
-  {"q": "random trinary", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "unique systems", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "search special systems", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add special system without anomalies", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system without dig sites", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add a ruined dyson sphere system", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system with a ruined ring world", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add special system without its megastructure", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system in a scenario", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system event chain", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add the junk ratlings", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add a binary system", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "trinary star system", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "choose the stars in a binary system", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "binary system made of black holes", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "binary system with no planets", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "close pair of stars", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "preview a multi-star system", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "large picture of a star", "expect": "edit/stars#change-a-star-s-type-and-size"},
-  {"q": "change the stars of an added binary", "expect": "edit/add-systems#reroll-an-added-system"},
-  {"q": "add alpha centauri", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "add sol and its neighbours", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "shuffle special cluster", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "special system has no hyperlanes", "expect": "edit/add-systems#add-a-special-system"},
-  {"q": "delete system", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete a system from a save", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete existing system", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete system with colony", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete system with starbase", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete system with fleet", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete owned system", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete system with wormhole", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete system with l-gate", "expect": "edit/add-systems#delete-systems"},
-  {"q": "delete quantum catapult", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "change megastructure to a later stage", "expect": "system/megastructures#change-the-stage"},
-  {"q": "change megastructure stage", "expect": "system/megastructures#change-the-stage"},
-  {"q": "change megastructure type", "expect": "system/megastructures#change-the-stage"},
-  {"q": "delete empire capital system", "expect": "edit/add-systems#delete-systems"},
-  {"q": "why can't I delete a system", "expect": "edit/add-systems#delete-systems"},
-  {"q": "spawn point", "expect": "scenario/spawn-points"},
-  {"q": "fallen empire", "expect": "scenario/fallen-empires-marauders-lgates#add-a-fallen-empire-zone"},
-  {"q": "fallen empire territory", "expect": "scenario/fallen-empires-marauders-lgates#see-a-fallen-empire-s-territory"},
-  {"q": "fallen empire borders scenario", "expect": "scenario/fallen-empires-marauders-lgates#see-a-fallen-empire-s-territory"},
-  {"q": "marauder", "expect": "scenario/fallen-empires-marauders-lgates#add-a-marauder-clan"},
-  {"q": "l-gate", "expect": "edit/empires#change-the-l-gate-outcome"},
-  {"q": "deposit", "expect": "system/deposits-and-modifiers#add-or-remove-a-deposit"},
-  {"q": "anomaly", "expect": "system/deposits-and-modifiers#add-or-remove-an-anomaly"},
-  {"q": "dig site", "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"},
-  {"q": "archaeological site", "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"},
-  {"q": "asteroid belt", "expect": "system/belts"},
-  {"q": "add belt", "expect": "system/belts#add-a-belt"},
-  {"q": "add icy asteroid belt", "expect": "system/belts#add-a-belt"},
-  {"q": "colony", "expect": "system/colonies"},
-  {"q": "delete planet", "expect": "system/colonies#delete-a-planet-or-moon"},
-  {"q": "system view", "expect": "system/system-view"},
-  {"q": "real space system scale", "expect": "system/system-view"},
-  {"q": "make a scenario", "expect": "scenario/make-a-scenario"},
-  {"q": "save or scenario", "expect": "scenario/what-is-a-scenario"},
-  {"q": "scenario quick start", "expect": "scenario/what-is-a-scenario"},
-  {"q": "reserved spawn trait", "expect": "scenario/spawn-points"},
-  {"q": "export", "expect": "scenario/play"},
-  {"q": "prepare", "expect": "scenario/prepare"},
-  {"q": "issues", "expect": "safety/issues"},
-  {"q": "game crashes loading my save", "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"},
-  {"q": "crash after adding a wormhole", "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"},
-  {"q": "crash after adding a gateway", "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"},
-  {"q": "renumber wormhole", "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"},
-  {"q": "keyboard shortcuts", "expect": "reference/keys"},
-  {"q": "command line", "expect": "reference/command-line"},
-  {"q": "search", "expect": "map/search"},
-  {"q": "find pulsars", "expect": "map/search#find-a-system-empire-or-planet"},
-  {"q": "find star type", "expect": "map/search#find-a-system-empire-or-planet"},
-  {"q": "select all black holes", "expect": "map/search#find-a-system-empire-or-planet"},
-  {"q": "clear search rings", "expect": "map/search#find-a-system-empire-or-planet"},
-  {"q": "layers", "expect": "map/layers"},
-  {"q": "precursor", "expect": "edit/precursors"},
-  {"q": "see precursor regions on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "where are precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "overlapping precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "highlight a precursor region", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "precursor region outline and fill", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "hide precursor rings", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "give systems to empire", "expect": "reference/faq#can-i-give-systems-to-an-empire"},
-  {"q": "website", "expect": "reference/faq#could-it-be-a-website"},
-  {"q": "star into planet", "expect": "reference/faq#can-i-turn-a-star-into-a-planet"},
-  {"q": "mac", "expect": "start/install-and-update#install-on-a-mac"},
-  {"q": "defender", "expect": "start/install-and-update"},
-  {"q": "is it a mod", "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"},
-  {"q": "subscribe", "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"},
-  {"q": "older version", "expect": "reference/versions"},
-  {"q": "colonies not shown", "expect": "reference/versions#edit-a-save-from-before-4-0"},
-  {"q": "part of the save is damaged", "expect": "safety/issues#part-of-the-save-is-damaged"},
-  {"q": "damaged system", "expect": "safety/issues#part-of-the-save-is-damaged"},
-  {"q": "damaged empire", "expect": "safety/issues#part-of-the-save-is-damaged"},
-  {"q": "wormhole place", "expect": "reference/faq#how-do-i-place-wormholes-myself"},
-  {"q": "custom origins", "expect": "reference/faq#does-it-work-with-custom-origins"},
-  {"q": "tomb world seat", "expect": "reference/faq#my-post-apocalyptic-seat-isn-t-a-tomb-world"},
-  {"q": "faq", "expect": "reference/faq"},
-  {"q": "glossary", "expect": "reference/glossary"},
-  {"q": "static galaxy", "expect": "reference/glossary#static-galaxy"},
-  {"q": "bypass", "expect": "reference/glossary#bypass"},
-  {"q": "gateway", "expect": "reference/glossary#gateway"},
-  {"q": "core radius", "expect": "reference/glossary#galaxy-core"},
-  {"q": "blocker", "expect": "reference/glossary#blocker"},
-  {"q": "seat", "expect": "scenario/spawn-points"},
-  {"q": "troubleshooting", "expect": "reference/troubleshooting"},
-  {"q": "edit turned off", "expect": "reference/versions#an-edit-is-turned-off"},
-  {"q": "turned off for stellaris", "expect": "reference/versions#an-edit-is-turned-off"},
-  {"q": "edit may not work properly", "expect": "reference/versions#an-edit-is-turned-off"},
-  {"q": "hasn't been checked with stellaris", "expect": "reference/versions#an-edit-is-turned-off"},
-  {"q": "save won't open", "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"},
-  {"q": "couldn't open", "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"},
-  {"q": "damaged save", "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"},
-  {"q": "corrupt save", "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"},
-  {"q": "show backups", "expect": "safety/saving#restore-a-backup"},
-  {"q": "save failed", "expect": "reference/troubleshooting#the-last-save-failed"},
-  {"q": "the last save failed", "expect": "reference/troubleshooting#the-last-save-failed"},
-  {"q": "file changed on disk", "expect": "reference/troubleshooting#save-says-the-file-changed-on-disk"},
-  {"q": "access is denied", "expect": "reference/troubleshooting#save-says-access-is-denied"},
-  {"q": "file is read-only", "expect": "reference/troubleshooting#save-says-access-is-denied"},
-  {"q": "another program is using it", "expect": "reference/troubleshooting#save-says-access-is-denied"},
-  {"q": "disk is full", "expect": "reference/troubleshooting#save-says-access-is-denied"},
-  {"q": "paint a galaxy not enabled", "expect": "reference/troubleshooting#open-warns-that-paint-a-galaxy-isn-t-enabled"},
-  {"q": "plain scenario warning", "expect": "reference/troubleshooting#open-warns-that-a-scenario-isn-t-for-paint-a-galaxy"},
-  {"q": "edits gone", "expect": "reference/troubleshooting#my-edits-are-gone-when-i-load-the-save"},
-  {"q": "report bug", "expect": "reference/report-a-bug"},
-  {"q": "report a problem", "expect": "reference/report-a-bug"},
-  {"q": "send a bug report", "expect": "reference/report-a-bug"},
-  {"q": "report number", "expect": "reference/report-a-bug"},
-  {"q": "report button does nothing", "expect": "reference/report-a-bug"},
-  {"q": "log folder", "expect": "reference/report-a-bug#post-the-report-yourself"},
-  {"q": "who sees my report", "expect": "reference/report-a-bug#who-sees-your-report"},
-  {"q": "delete my report", "expect": "reference/report-a-bug#who-sees-your-report"},
-  {"q": "what does the report contain", "expect": "reference/report-a-bug#what-the-report-contains"},
-  {"q": "stopped working", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
-  {"q": "galaxy forge hit a problem", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
-  {"q": "plain stars", "expect": "reference/troubleshooting#stars-look-plain-and-names-look-wrong"},
-  {"q": "couldn't read this list", "expect": "reference/troubleshooting#a-list-couldn-t-be-read"},
-  {"q": "overrides", "expect": "start/game-data#check-what-it-loaded"},
-  {"q": "game data", "expect": "start/game-data"},
-  {"q": "locate stellaris", "expect": "start/game-data#point-it-at-stellaris"},
-  {"q": "mods not found", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "moved mod folder", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "documents folder moved", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "no mods in game data", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "user folder", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "saves not showing", "expect": "start/game-data#find-your-mods-and-saves"},
-  {"q": "auto-reload", "expect": "start/game-data#keep-up-with-mod-updates"},
-  {"q": "mods", "expect": "start/game-data"},
-  {"q": "status bar", "expect": "start/the-window"},
-  {"q": "tool rail", "expect": "start/the-window"},
-  {"q": "file menu", "expect": "start/the-window#use-the-file-menu"},
-  {"q": "tilt", "expect": "start/the-window"},
-  {"q": "supported versions", "expect": "reference/versions"},
-  {"q": "open it again", "expect": "start/install-and-update#open-it-again"},
-  {"q": "pan faster", "expect": "map/navigate#pan-and-zoom"},
-  {"q": "pan while dragging a system", "expect": "map/navigate#pan-and-zoom"},
-  {"q": "show more rows", "expect": "map/navigate#use-the-dock"},
-  {"q": "filter a list in the inspector", "expect": "map/navigate#use-the-dock"},
-  {"q": "may not spawn", "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"},
-  {"q": "random planets count", "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"},
-  {"q": "open initializer file", "expect": "system/system-view#a-scenario-system-s-initializer-section"},
-  {"q": "script text colours", "expect": "system/system-view#a-scenario-system-s-initializer-section"},
-  {"q": "rolled when a new game starts", "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"},
-  {"q": "scenario planet page", "expect": "system/planet-pages#a-scenario-body-s-page"},
-  {"q": "never placed", "expect": "system/planet-pages#a-scenario-body-s-page"},
-  {"q": "can also roll", "expect": "system/deposits-and-modifiers#what-a-scenario-planet-can-roll"},
-  {"q": "scenario belt radius", "expect": "system/belts#belts-in-a-scenario"},
-  {"q": "what does the dial next to angle step mean", "expect": "system/system-view#see-how-a-scenario-system-rolls"},
-  {"q": "why is my planet's model rolled", "expect": "system/planet-pages#a-scenario-body-s-page"},
-  {"q": "what does suits its class mean on a scenario planet", "expect": "system/planet-pages#a-scenario-body-s-page"},
-  {"q": "initializer script at game start", "expect": "system/system-view#a-scenario-system-s-initializer-section"},
-  {"q": "see the whole initializer of a system", "expect": "system/system-view#a-scenario-system-s-initializer-section"},
-  {"q": "which block in the initializer places this planet", "expect": "system/system-view#a-scenario-system-s-initializer-section"},
-  {"q": "what it can roll", "expect": "system/deposits-and-modifiers#what-a-scenario-planet-can-roll"},
-  {"q": "dotted underline", "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"},
-  {"q": "see deposits for one planet class", "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"},
-  {"q": "what if it rolls gas giant", "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"},
-  {"q": "class picker", "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"},
-  {"q": "megastructure", "expect": "system/megastructures"},
-  {"q": "dyson sphere", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "starbase model", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "hide starbases", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "megastructure name plate", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "dyson sphere energy output", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "habitat model", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "ring world sections face the star", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "select planet under megastructure", "expect": "system/system-view#megastructures-and-starbases"},
-  {"q": "scenario megastructures", "expect": "system/system-view#in-a-scenario"},
-  {"q": "where a scenario megastructure comes from", "expect": "system/system-view#in-a-scenario"},
-  {"q": "scenario effect block ruins", "expect": "system/system-view#in-a-scenario"},
-  {"q": "fallen empire ring world in scenario", "expect": "system/system-view#in-a-scenario"},
-  {"q": "ruined gateway placed at random", "expect": "system/system-view#in-a-scenario"},
-  {"q": "scenario starbase", "expect": "system/system-view#in-a-scenario"},
-  {"q": "add megastructure", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "two megastructures on one planet", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "orbital beside dyson swarm", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "several megastructures on a planet", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "add ruin to scenario", "expect": "system/megastructures"},
-  {"q": "scenario ruined dyson sphere", "expect": "system/megastructures"},
-  {"q": "where a ruin goes in a scenario", "expect": "system/megastructures#where-a-ruin-goes"},
-  {"q": "move a ruin", "expect": "system/megastructures#move-or-delete-a-ruin"},
-  {"q": "delete ruin from scenario", "expect": "system/megastructures#move-or-delete-a-ruin"},
-  {"q": "ambient object", "expect": "system/ambient-objects"},
-  {"q": "add derelict ship to scenario", "expect": "system/ambient-objects"},
-  {"q": "add debris field", "expect": "system/ambient-objects"},
-  {"q": "wrecked station", "expect": "system/ambient-objects"},
-  {"q": "move ambient object", "expect": "system/ambient-objects#move-or-delete-an-ambient-object"},
-  {"q": "delete ambient object", "expect": "system/ambient-objects#move-or-delete-an-ambient-object"},
-  {"q": "ambient object binary star", "expect": "system/ambient-objects#objects-in-a-binary-or-trinary-system"},
-  {"q": "system modifier", "expect": "system/system-modifiers"},
-  {"q": "add modifier to a system", "expect": "system/system-modifiers#add-a-system-modifier"},
-  {"q": "storm modifier", "expect": "system/system-modifiers"},
-  {"q": "remove system modifier", "expect": "system/system-modifiers#remove-a-system-modifier"},
-  {"q": "add ring world", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "ring world quadrants", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "ruined ring world", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "clear system for ring world", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "ring world and dyson sphere in the same system", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "titanic ring world", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "gargantuan ringworld gigastructural", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "two ring worlds in one system", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "added megastructure modifiers", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "equatorial shipyard", "expect": "system/megastructures#add-an-equatorial-shipyard"},
-  {"q": "processing ring", "expect": "system/megastructures"},
-  {"q": "shipyard keep moons", "expect": "system/megastructures#add-an-equatorial-shipyard"},
-  {"q": "add dyson sphere", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "add hyper relay", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "megastructure changes planet class", "expect": "system/megastructures#megastructures-that-change-their-planet"},
-  {"q": "keep planet class strip mine", "expect": "system/megastructures#megastructures-that-change-their-planet"},
-  {"q": "add gateway", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "treasure hunters gateway", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "megastructure left behind", "expect": "safety/issues#megastructure-in-another-system-than-its-planet"},
-  {"q": "megastructure owner", "expect": "system/megastructures#its-effects-and-owner"},
-  {"q": "megastructure description", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "megastructure stages", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "where can i add a dyson sphere", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "megastructure on a moon", "expect": "system/megastructures#where-each-one-goes"},
-  {"q": "dyson sphere freeze planets", "expect": "system/megastructures#its-effects-and-owner"},
-  {"q": "planetary computer greyed out", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "ring world stages finished frame ruined damaged", "expect": "system/megastructures#add-a-ring-world"},
-  {"q": "megastructure variants", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "move megastructure", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "move hyper relay", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "move arc furnace", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "snap science nexus", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "type a megastructure distance", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "type where a hyper relay stands", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "no megastructures in system", "expect": "system/megastructures"},
-  {"q": "move dyson sphere to another star", "expect": "system/megastructures#move-within-a-system"},
-  {"q": "megastructure ruins", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "dyson sphere star class", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "greyed out megastructure", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "megastructure not in list", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "why is the arkship not in the megastructure list", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "dyson sphere star class gigastructures", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "what does adding a megastructure change", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "wrecked battleship", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "add habitat", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "habitat central complex", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "habitat round a star", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "habitat owner", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "delete habitat", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "restored habitat central complex", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "habitat major orbital", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "add orbital", "expect": "system/megastructures#add-an-orbital"},
-  {"q": "minor orbital", "expect": "system/megastructures#add-an-orbital"},
-  {"q": "orbital without a habitat", "expect": "system/megastructures#add-an-orbital"},
-  {"q": "second habitat", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "more than one habitat", "expect": "system/megastructures#add-a-habitat"},
-  {"q": "galactic crucible not in megastructure list", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "galactic hall not in megastructure list", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "behemoth egg megastructure", "expect": "system/megastructures#megastructures-you-can-t-add"},
-  {"q": "matrioshka brain star class", "expect": "system/megastructures#add-a-megastructure"},
-  {"q": "delete megastructure", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "remove dyson sphere", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "delete hyper relay", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "delete ruined orbital ring", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "delete gateway", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "delete megastructure keeps colony", "expect": "system/megastructures#delete-a-megastructure"},
-  {"q": "arc furnace mining bonus", "expect": "system/megastructures#its-effects-and-owner"},
-  {"q": "delete ring world", "expect": "system/megastructures#delete-a-ring-world"},
-  {"q": "remove ring world", "expect": "system/megastructures#delete-a-ring-world"},
-  {"q": "delete ring world segment", "expect": "system/megastructures#delete-a-ring-world"},
-  {"q": "delete shattered ring", "expect": "system/megastructures#delete-a-ring-world"},
-  {"q": "move ring world section", "expect": "system/copy-and-move-planets#move-planets-to-another-system"},
-  {"q": "shapes", "expect": "edit/shapes"},
-  {"q": "shape tool", "expect": "edit/shapes"},
-  {"q": "how do I make a perfect circle of systems", "expect": "edit/shapes"},
-  {"q": "perfect circle", "expect": "edit/shapes"},
-  {"q": "systems in a circle", "expect": "edit/shapes"},
-  {"q": "ring of systems", "expect": "edit/shapes"},
-  {"q": "draw a star shape", "expect": "edit/shapes"},
-  {"q": "draw a line of systems", "expect": "edit/shapes"},
-  {"q": "ellipse", "expect": "edit/shapes#the-shapes"},
-  {"q": "arc of systems", "expect": "edit/shapes"},
-  {"q": "rectangle of systems", "expect": "edit/shapes#the-shapes"},
-  {"q": "polygon", "expect": "edit/shapes#the-shapes"},
-  {"q": "grid of systems", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "hex grid", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "grid with a border of systems", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "system density of a scattered fill", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "shape spacing between systems", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "fill a shape with systems", "expect": "edit/shapes"},
-  {"q": "rotate a shape", "expect": "edit/shapes#move-resize-and-turn-a-shape"},
-  {"q": "resize a shape", "expect": "edit/shapes#move-resize-and-turn-a-shape"},
-  {"q": "snap to galaxy centre", "expect": "edit/shapes#move-resize-and-turn-a-shape"},
-  {"q": "lanes along a shape", "expect": "edit/shapes#lanes"},
-  {"q": "too close to existing systems", "expect": "edit/shapes#keep-clear-of-existing-systems"},
-  {"q": "symmetry with a shape", "expect": "edit/shapes#use-symmetry-with-a-shape"},
-  {"q": "paint fewer lanes", "expect": "edit/brushes#paint-and-erase-systems"},
-  {"q": "lane density", "expect": "edit/brushes"},
-  {"q": "add many systems to a save", "expect": "edit/add-systems#add-a-system-to-a-save"},
-  {"q": "make a cluster of black holes", "expect": "edit/shapes#stars"},
-  {"q": "shape in a save", "expect": "edit/shapes#in-a-save"},
-  {"q": "choose the star class of shape systems", "expect": "edit/shapes#stars"},
-  {"q": "shape binary stars", "expect": "edit/shapes#stars"},
-  {"q": "random quaternary", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "four star system", "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"},
-  {"q": "stars from mods", "expect": "edit/add-systems#stars-from-mods"},
-  {"q": "more stars", "expect": "edit/shapes#stars"},
-  {"q": "how many systems can a shape add to a save", "expect": "edit/shapes#in-a-save"},
-  {"q": "arrange systems in a circle", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "move selected systems into a ring", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "tidy my systems into a shape", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "keep lanes when arranging", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "remove lanes to other systems when arranging", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "keep linked systems together", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "keep empires together when arranging", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "swap lanes that would cross", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "lanes tangled after arranging", "expect": "edit/shapes#arrange-a-selection"},
-  {"q": "erase systems inside a circle", "expect": "edit/shapes#erase-with-a-shape"},
-  {"q": "spiral arm of systems", "expect": "edit/shapes#the-shapes"},
-  {"q": "swirl shape arms", "expect": "edit/shapes#the-shapes"},
-  {"q": "make a spiral galaxy inside my galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "barred spiral galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "spoked galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "ring galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "starburst galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "cartwheel galaxy", "expect": "edit/shapes#lay-out-a-galaxy"},
-  {"q": "donut of systems", "expect": "edit/shapes"},
-  {"q": "hollow centre", "expect": "edit/shapes#outline-scattered-or-grid"},
-  {"q": "concentric rings", "expect": "edit/shapes#bands-rings-gaps-and-wobble"},
-  {"q": "rings of systems inside each other", "expect": "edit/shapes#bands-rings-gaps-and-wobble"},
-  {"q": "chokepoints in a ring", "expect": "edit/shapes#bands-rings-gaps-and-wobble"},
-  {"q": "thick ring of systems", "expect": "edit/shapes#bands-rings-gaps-and-wobble"},
-  {"q": "make a shape less exact", "expect": "edit/shapes#bands-rings-gaps-and-wobble"},
-  {"q": "system in the centre with spokes", "expect": "edit/shapes#a-system-at-the-centre"},
-  {"q": "why is my shape copied several times", "expect": "edit/shapes#use-symmetry-with-a-shape"},
-  {"q": "swap two systems", "expect": "edit/select-and-move#swap-two-systems"},
-  {"q": "switch places of two stars", "expect": "edit/select-and-move#swap-two-systems"},
-  {"q": "swap my home system with another system", "expect": "edit/select-and-move#swap-two-systems"},
-  {"q": "two systems trade places", "expect": "edit/select-and-move#swap-two-systems"},
-  {"q": "mod author", "expect": "scenario/for-mod-authors"},
-  {"q": "total conversion", "expect": "scenario/for-mod-authors"},
-  {"q": "keep my comments", "expect": "scenario/for-mod-authors#your-comments-and-formatting-stay"},
-  {"q": "plain scenario without paint a galaxy", "expect": "scenario/for-mod-authors#edit-a-plain-scenario-without-paint-a-galaxy"},
-  {"q": "git", "expect": "scenario/for-mod-authors"},
-  {"q": "coordinate_transform", "expect": "scenario/for-mod-authors#limits"},
-  {"q": "variable position scenario", "expect": "safety/issues"},
-  {"q": "scripted_variables", "expect": "scenario/for-mod-authors#limits"},
-  {"q": "roadmap", "expect": "reference/roadmap"},
-  {"q": "what is planned for scenarios", "expect": "reference/roadmap"},
-  {"q": "when is version 1.0", "expect": "reference/roadmap#version-1-0"},
-  {"q": "what is in version 2.0", "expect": "reference/roadmap#version-2-0"},
-  {"q": "edit event flags", "expect": "edit/flags#edit-flags"},
-  {"q": "add flag", "expect": "edit/flags#edit-flags"},
-  {"q": "remove flag", "expect": "edit/flags#edit-flags"},
-  {"q": "global flag", "expect": "edit/flags"},
-  {"q": "precursor region system", "expect": "edit/flags#move-a-precursor-region"},
-  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"},
-  {"q": "add a flag to several systems", "expect": "edit/flags#several-systems-or-planets"},
-  {"q": "select systems with flag", "expect": "edit/flags#systems-with-a-flag"},
-  {"q": "select precursor region", "expect": "edit/flags#systems-with-a-flag"},
-  {"q": "flag brush", "expect": "edit/brushes#paint-flags-onto-systems"},
-  {"q": "paint precursor region", "expect": "edit/brushes#paint-flags-onto-systems"},
-  {"q": "paint flags on systems", "expect": "edit/brushes#paint-flags-onto-systems"},
-  {"q": "change precursor", "expect": "edit/precursors#choose-your-empire-s-precursor"},
-  {"q": "choose precursor", "expect": "edit/precursors#choose-your-empire-s-precursor"},
-  {"q": "more than one precursor", "expect": "edit/precursors#more-than-one-precursor"},
-  {"q": "get Cybrex", "expect": "edit/precursors"},
-  {"q": "precursor chain", "expect": "edit/precursors"},
-  {"q": "get Zroni", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "choose a planet for the precursor", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "baol dig site planet", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "precursor planet greyed out", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "another empire has zroni", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "precursor reserved by lost makers", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "jinxon anomaly planet", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "precursor dig site field", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
-  {"q": "orbit ring disappeared after stellar ignition", "expect": "system/planet-pages#show-an-orbit-line"},
-  {"q": "habitat has no orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
-  {"q": "remove orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
-  {"q": "language", "expect": "start/game-data#language"},
-  {"q": "chinese", "expect": "start/game-data"},
-  {"q": "translation", "expect": "start/game-data"},
-  {"q": "change language", "expect": "start/game-data#language"},
-  {"q": "change difficulty", "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"},
-  {"q": "difficulty mid game", "expect": "edit/game-setup"},
-  {"q": "scaling difficulty", "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"},
-  {"q": "change crisis", "expect": "edit/game-setup#crisis-type-and-strength"},
-  {"q": "crisis strength", "expect": "edit/game-setup#crisis-type-and-strength"},
-  {"q": "crisis type", "expect": "edit/game-setup#crisis-type-and-strength"},
-  {"q": "victory year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
-  {"q": "end game year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
-  {"q": "change mid-game start year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
-  {"q": "game settings", "expect": "edit/game-setup"},
-  {"q": "change date", "expect": "edit/game-setup#change-the-date-or-year"},
-  {"q": "change the year", "expect": "edit/game-setup#change-the-date-or-year"},
-  {"q": "set game date", "expect": "edit/game-setup#change-the-date-or-year"},
-  {"q": "cosmic storms", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
-  {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
-  {"q": "check a save", "expect": "reference/command-line#check-a-save"},
-  {"q": "sgf apply", "expect": "reference/command-line#edit-files"},
-  {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
-  {"q": "save a system to a file", "expect": "edit/my-systems#share-a-system-as-a-file"},
-  {"q": "my systems", "expect": "edit/my-systems"},
-  {"q": "save a system", "expect": "edit/my-systems"},
-  {"q": "save a system with a ring world", "expect": "edit/my-systems"},
-  {"q": "reuse a system in another save", "expect": "edit/my-systems"},
-  {"q": "copy a system to another save", "expect": "edit/my-systems"},
-  {"q": "export a system", "expect": "edit/my-systems#share-a-system-as-a-file"},
-  {"q": "import a system", "expect": "edit/my-systems#share-a-system-as-a-file"},
-  {"q": "system template", "expect": "edit/my-systems"},
-  {"q": "missing mod", "expect": "edit/my-systems#a-system-that-needs-a-mod"},
-  {"q": "where are my saved systems kept", "expect": "edit/my-systems#where-the-list-is-stored"},
-  {"q": "sgf save-system", "expect": "reference/command-line#save-system-and-add-system-file"},
-  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"},
-  {"q": "change pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
-  {"q": "pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
-  {"q": "set primitives to early space age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
-  {"q": "stone age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
-  {"q": "remove pre-ftl civilisation", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
-  {"q": "primitives", "expect": "edit/empires"},
-  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
-  {"q": "doesn't recognise parts of this save", "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"},
-  {"q": "save not recognised after game update", "expect": "reference/versions"},
-  {"q": "close without saving", "expect": "safety/saving"},
-  {"q": "save changes before closing", "expect": "safety/saving"}
+  {
+    "q": "how do I open it again",
+    "expect": "reference/faq#how-do-i-open-it-again"
+  },
+  { "q": "open latest save", "expect": "start/open" },
+  { "q": "most recent save", "expect": "start/open" },
+  { "q": "windows defender", "expect": "start/install-and-update" },
+  { "q": "smartscreen", "expect": "start/install-and-update" },
+  { "q": "linux", "expect": "start/install-and-update" },
+  { "q": "update", "expect": "start/install-and-update#update-the-app" },
+  {
+    "q": "release notes for versions I skipped",
+    "expect": "start/install-and-update#update-the-app"
+  },
+  { "q": "ironman", "expect": "safety/back-to-campaign#ironman" },
+  {
+    "q": "achievements",
+    "expect": "reference/faq#does-it-break-ironman-or-achievements"
+  },
+  { "q": "paint a galaxy", "expect": "scenario/paint-a-galaxy" },
+  {
+    "q": "why do I need paint a galaxy",
+    "expect": "reference/faq#why-do-i-need-the-paint-a-galaxy-mod"
+  },
+  { "q": "custom origin", "expect": "scenario/spawn-points" },
+  { "q": "initializer", "expect": "scenario/initializers" },
+  { "q": "initialiser", "expect": "scenario/initializers" },
+  {
+    "q": "set initializer",
+    "expect": "scenario/initializers#choose-a-system-s-initializer"
+  },
+  {
+    "q": "initializer browser",
+    "expect": "scenario/initializers#choose-a-system-s-initializer"
+  },
+  {
+    "q": "default initializer",
+    "expect": "scenario/initializers#choose-a-system-s-initializer"
+  },
+  {
+    "q": "search initializers by planet",
+    "expect": "scenario/initializers#filter-the-list"
+  },
+  {
+    "q": "add system to scenario",
+    "expect": "edit/add-systems#add-a-system-to-a-scenario"
+  },
+  {
+    "q": "open in editor",
+    "expect": "scenario/initializers#open-a-script-in-your-editor"
+  },
+  {
+    "q": "vs code",
+    "expect": "scenario/initializers#open-a-script-in-your-editor"
+  },
+  {
+    "q": "notepad++",
+    "expect": "scenario/initializers#open-a-script-in-your-editor"
+  },
+  {
+    "q": "edit script file",
+    "expect": "scenario/initializers#open-a-script-in-your-editor"
+  },
+  {
+    "q": "custom spawn system",
+    "expect": "reference/faq#what-is-an-initializer-can-i-make-a-custom-spawn-system"
+  },
+  { "q": "wormhole", "expect": "edit/wormholes" },
+  {
+    "q": "fleets in a system",
+    "expect": "system/system-view#fleets-and-guardians"
+  },
+  {
+    "q": "fleet position",
+    "expect": "system/system-view#fleets-and-guardians"
+  },
+  {
+    "q": "number of fleets on icon",
+    "expect": "system/system-view#fleets-and-guardians"
+  },
+  {
+    "q": "guardian name plate",
+    "expect": "system/system-view#fleets-and-guardians"
+  },
+  { "q": "move fleet", "expect": "system/system-view#move-or-delete-a-fleet" },
+  {
+    "q": "move a fleet to another system",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  {
+    "q": "teleport fleet",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  {
+    "q": "delete fleet",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  {
+    "q": "remove enemy fleet",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  {
+    "q": "delete guardian",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  {
+    "q": "move guardian",
+    "expect": "system/system-view#move-or-delete-a-fleet"
+  },
+  { "q": "find guardians", "expect": "map/search" },
+  {
+    "q": "place wormhole",
+    "expect": "reference/faq#how-do-i-place-wormholes-myself"
+  },
+  {
+    "q": "post-apocalyptic",
+    "expect": "reference/faq#my-post-apocalyptic-seat-isn-t-a-tomb-world"
+  },
+  { "q": "edit look", "expect": "system/planet-pages#change-a-planet-s-look" },
+  {
+    "q": "planet landscape",
+    "expect": "system/planet-pages#change-a-planet-s-landscape"
+  },
+  {
+    "q": "change planet background",
+    "expect": "system/planet-pages#change-a-planet-s-landscape"
+  },
+  {
+    "q": "junkheap",
+    "expect": "system/planet-pages#change-a-planet-s-landscape"
+  },
+  {
+    "q": "change planet to tomb world",
+    "expect": "system/planet-pages#change-a-planet-s-class"
+  },
+  {
+    "q": "shrouded world",
+    "expect": "system/planet-pages#change-a-planet-s-class"
+  },
+  {
+    "q": "repair shattered ring segment",
+    "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"
+  },
+  {
+    "q": "change habitat to synaptic lathe",
+    "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"
+  },
+  { "q": "star class", "expect": "edit/stars" },
+  { "q": "star look", "expect": "edit/stars#change-a-star-s-look" },
+  { "q": "star model", "expect": "edit/stars#change-a-star-s-look" },
+  { "q": "infernal star", "expect": "edit/stars#change-a-star-s-look" },
+  {
+    "q": "add planet",
+    "expect": "system/arrange-planets#add-planets-and-moons"
+  },
+  {
+    "q": "choose the size of a new planet",
+    "expect": "system/arrange-planets#add-planets-and-moons"
+  },
+  {
+    "q": "add an asteroid",
+    "expect": "system/arrange-planets#add-planets-and-moons"
+  },
+  {
+    "q": "move orbital ring",
+    "expect": "system/arrange-planets#move-planets-and-moons"
+  },
+  {
+    "q": "mining station moves with planet",
+    "expect": "system/arrange-planets#move-planets-and-moons"
+  },
+  {
+    "q": "move planet to another system",
+    "expect": "system/copy-and-move-planets#move-planets-to-another-system"
+  },
+  {
+    "q": "move occupied planet",
+    "expect": "system/copy-and-move-planets#move-planets-to-another-system"
+  },
+  {
+    "q": "move megastructure to another system",
+    "expect": "system/copy-and-move-planets#move-planets-to-another-system"
+  },
+  { "q": "copy planet", "expect": "system/copy-and-move-planets#copy-planets" },
+  { "q": "edit several planets", "expect": "system/edit-several-planets" },
+  { "q": "shift click", "expect": "system/edit-several-planets" },
+  {
+    "q": "terraforming candidate",
+    "expect": "system/deposits-and-modifiers#make-a-planet-a-terraforming-candidate"
+  },
+  {
+    "q": "asteroid industrial site candidate",
+    "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"
+  },
+  {
+    "q": "asteroid industry candidate",
+    "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"
+  },
+  {
+    "q": "gigastructures asteroid industry",
+    "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"
+  },
+  {
+    "q": "gigastructural engineering asteroid candidate",
+    "expect": "system/deposits-and-modifiers#add-or-remove-a-modifier"
+  },
+  { "q": "z coordinate", "expect": "edit/heights" },
+  { "q": "height", "expect": "edit/heights" },
+  { "q": "brush", "expect": "edit/brushes" },
+  { "q": "symmetry", "expect": "edit/brushes#use-symmetry" },
+  { "q": "symmetry in a save", "expect": "edit/brushes#use-symmetry" },
+  { "q": "mirror both sides", "expect": "edit/brushes#use-symmetry" },
+  {
+    "q": "symmetry only changed one system",
+    "expect": "edit/brushes#use-symmetry"
+  },
+  { "q": "add the same system on every side", "expect": "edit/add-systems" },
+  { "q": "generate lanes like the game", "expect": "edit/shapes#lanes" },
+  {
+    "q": "hyperlanes in clusters like the game",
+    "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"
+  },
+  {
+    "q": "make chokepoints between groups of systems",
+    "expect": "edit/shapes#lanes"
+  },
+  {
+    "q": "spread systems out",
+    "expect": "edit/brushes#spread-and-gather-systems"
+  },
+  {
+    "q": "even out spacing between systems",
+    "expect": "edit/brushes#spread-and-gather-systems"
+  },
+  {
+    "q": "systems too close together",
+    "expect": "edit/brushes#spread-and-gather-systems"
+  },
+  { "q": "gather systems", "expect": "edit/brushes#spread-and-gather-systems" },
+  { "q": "steam cloud", "expect": "safety/steam-cloud" },
+  {
+    "q": "game running",
+    "expect": "safety/saving#save-while-stellaris-is-running"
+  },
+  {
+    "q": "stellaris open while saving",
+    "expect": "safety/saving#save-while-stellaris-is-running"
+  },
+  {
+    "q": "save found a broken link",
+    "expect": "safety/saving#when-save-finds-a-broken-link"
+  },
+  {
+    "q": "broken link in the save",
+    "expect": "safety/saving#when-save-finds-a-broken-link"
+  },
+  {
+    "q": "links in the save disagree",
+    "expect": "safety/issues#links-in-the-save-disagree"
+  },
+  {
+    "q": "save as a copy",
+    "expect": "safety/saving#when-save-finds-a-broken-link"
+  },
+  { "q": "backup", "expect": "safety/saving#find-the-backups" },
+  {
+    "q": "file changed on disk",
+    "expect": "safety/saving#when-the-file-changes-on-disk"
+  },
+  {
+    "q": "another program saved the file",
+    "expect": "safety/saving#when-the-file-changes-on-disk"
+  },
+  {
+    "q": "keep my changes",
+    "expect": "safety/saving#when-the-file-changes-on-disk"
+  },
+  {
+    "q": "restore original save",
+    "expect": "safety/saving#restore-the-original"
+  },
+  { "q": "restore a backup", "expect": "safety/saving#restore-a-backup" },
+  { "q": "edits not recorded", "expect": "safety/saving#restore-a-backup" },
+  { "q": "open a copy", "expect": "safety/saving#open-a-copy-first" },
+  {
+    "q": "look at a backup before restoring",
+    "expect": "safety/saving#open-a-copy-first"
+  },
+  { "q": "restore this version", "expect": "safety/saving#open-a-copy-first" },
+  {
+    "q": "never delete",
+    "expect": "safety/saving#keep-one-from-being-deleted"
+  },
+  {
+    "q": "protect a backup",
+    "expect": "safety/saving#keep-one-from-being-deleted"
+  },
+  {
+    "q": "keep a backup",
+    "expect": "safety/saving#keep-one-from-being-deleted"
+  },
+  {
+    "q": "stop a backup being deleted",
+    "expect": "safety/saving#keep-one-from-being-deleted"
+  },
+  { "q": "go back to an earlier version", "expect": "safety/saving" },
+  { "q": "undo", "expect": "safety/undo" },
+  { "q": "3.14", "expect": "reference/versions" },
+  { "q": "colour", "expect": "edit/empires#change-an-empire-s-map-colours" },
+  { "q": "color", "expect": "edit/empires#change-an-empire-s-map-colours" },
+  { "q": "map color", "expect": "edit/empires#change-an-empire-s-map-colours" },
+  { "q": "flag", "expect": "edit/empires#change-an-empire-s-flag" },
+  {
+    "q": "change system owner",
+    "expect": "edit/empires#give-a-system-to-another-empire"
+  },
+  {
+    "q": "give system to another empire",
+    "expect": "edit/empires#give-a-system-to-another-empire"
+  },
+  {
+    "q": "give away a system",
+    "expect": "edit/empires#give-a-system-to-another-empire"
+  },
+  {
+    "q": "give unowned system to empire",
+    "expect": "edit/empires#give-a-system-to-another-empire"
+  },
+  {
+    "q": "give several systems to an empire",
+    "expect": "edit/empires#give-several-systems-at-once"
+  },
+  {
+    "q": "territory tool",
+    "expect": "edit/empires#give-several-systems-at-once"
+  },
+  {
+    "q": "redraw borders",
+    "expect": "edit/empires#give-several-systems-at-once"
+  },
+  { "q": "peace deal", "expect": "edit/empires#give-several-systems-at-once" },
+  {
+    "q": "make a system unowned",
+    "expect": "edit/empires#make-a-system-unowned"
+  },
+  {
+    "q": "remove system owner",
+    "expect": "edit/empires#make-a-system-unowned"
+  },
+  { "q": "unowned system", "expect": "edit/empires#make-a-system-unowned" },
+  { "q": "survey", "expect": "edit/surveys" },
+  { "q": "survey a planet", "expect": "edit/surveys#survey-a-planet" },
+  { "q": "surveyed by", "expect": "edit/surveys#survey-a-planet" },
+  { "q": "unsurvey", "expect": "edit/surveys#survey-one-or-more-systems" },
+  {
+    "q": "survey a system",
+    "expect": "edit/surveys#survey-one-or-more-systems"
+  },
+  {
+    "q": "survey every planet",
+    "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"
+  },
+  {
+    "q": "survey every body",
+    "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"
+  },
+  {
+    "q": "survey whole galaxy",
+    "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"
+  },
+  { "q": "fog of war", "expect": "edit/surveys" },
+  { "q": "terra incognita", "expect": "edit/surveys" },
+  { "q": "reveal map", "expect": "edit/surveys" },
+  {
+    "q": "reveal systems",
+    "expect": "edit/surveys#reveal-systems-and-clear-the-fog-of-war"
+  },
+  {
+    "q": "reveal the galaxy",
+    "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"
+  },
+  { "q": "rename empire", "expect": "edit/empires#rename-an-empire" },
+  { "q": "stored resources", "expect": "edit/empires#change-stored-resources" },
+  { "q": "add resources", "expect": "edit/empires#change-stored-resources" },
+  { "q": "change alloys", "expect": "edit/empires#change-stored-resources" },
+  { "q": "influence", "expect": "edit/empires#change-stored-resources" },
+  { "q": "storage limit", "expect": "edit/empires#change-stored-resources" },
+  { "q": "leader", "expect": "edit/empires#leaders" },
+  { "q": "leader level", "expect": "edit/empires#leaders" },
+  { "q": "leader age", "expect": "edit/empires#leaders" },
+  { "q": "rename leader", "expect": "edit/empires#leaders" },
+  { "q": "trait picks", "expect": "edit/empires#leaders" },
+  { "q": "envoy", "expect": "edit/empires#leaders" },
+  { "q": "leader traits", "expect": "edit/empires#leader-traits" },
+  {
+    "q": "what does a leader trait do",
+    "expect": "edit/empires#leader-traits"
+  },
+  { "q": "add trait", "expect": "edit/empires#leader-traits" },
+  { "q": "remove trait", "expect": "edit/empires#leader-traits" },
+  { "q": "negative trait", "expect": "edit/empires#leader-traits" },
+  { "q": "ethics", "expect": "edit/empires#government-ethics-and-civics" },
+  { "q": "civics", "expect": "edit/empires#government-ethics-and-civics" },
+  { "q": "government", "expect": "edit/empires#government-ethics-and-civics" },
+  {
+    "q": "inactive civic",
+    "expect": "edit/empires#government-ethics-and-civics"
+  },
+  { "q": "reform", "expect": "edit/empires#government-ethics-and-civics" },
+  { "q": "renowned leader", "expect": "edit/empires#leaders" },
+  { "q": "subspecies traits", "expect": "edit/empires#species-traits" },
+  { "q": "leader portrait", "expect": "edit/empires#leaders" },
+  {
+    "q": "add leader",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "hire leader",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "dismiss leader",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "move leader to another empire",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "leader candidates",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "paragon",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "add paragon",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "legendary leader",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "renowned paragon",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  { "q": "gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader" },
+  {
+    "q": "add gray",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "seralune",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  { "q": "sero", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader" },
+  {
+    "q": "paragon story",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "orun veyth",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  {
+    "q": "unit solace",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  { "q": "th'aal", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader" },
+  {
+    "q": "trophy hall",
+    "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"
+  },
+  { "q": "species", "expect": "edit/empires#species-traits" },
+  { "q": "species traits", "expect": "edit/empires#species-traits" },
+  { "q": "change species traits", "expect": "edit/empires#species-traits" },
+  { "q": "add trait to species", "expect": "edit/empires#species-traits" },
+  { "q": "remove species trait", "expect": "edit/empires#species-traits" },
+  { "q": "founder species", "expect": "edit/empires#species-traits" },
+  { "q": "subspecies", "expect": "edit/empires#species-traits" },
+  { "q": "climate preference", "expect": "edit/empires#species-traits" },
+  { "q": "habitability", "expect": "edit/empires#species-traits" },
+  { "q": "hive mind trait", "expect": "edit/empires#species-traits" },
+  { "q": "rename system", "expect": "edit/add-systems#rename-a-system" },
+  { "q": "nebula", "expect": "edit/nebulae" },
+  {
+    "q": "turbulent nebula",
+    "expect": "edit/nebulae#make-a-nebula-turbulent-or-calm"
+  },
+  { "q": "hyperlane", "expect": "edit/hyperlanes" },
+  { "q": "draw lane", "expect": "edit/hyperlanes#draw-a-hyperlane" },
+  { "q": "cut lane", "expect": "edit/hyperlanes#cut-a-hyperlane" },
+  {
+    "q": "link every pair",
+    "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"
+  },
+  {
+    "q": "connect nearby systems",
+    "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"
+  },
+  {
+    "q": "add lanes between selected systems",
+    "expect": "edit/hyperlanes#link-or-cut-several-systems-at-once"
+  },
+  { "q": "move system", "expect": "edit/select-and-move#move-a-system" },
+  {
+    "q": "rotate systems",
+    "expect": "edit/select-and-move#rotate-a-selection"
+  },
+  {
+    "q": "turn a group of systems",
+    "expect": "edit/select-and-move#rotate-a-selection"
+  },
+  {
+    "q": "rotate spiral arm",
+    "expect": "edit/select-and-move#rotate-a-selection"
+  },
+  {
+    "q": "rotate selection around a point",
+    "expect": "edit/select-and-move#rotate-a-selection"
+  },
+  {
+    "q": "place a system outside the galaxy",
+    "expect": "edit/add-systems#systems-outside-the-galaxy-edge"
+  },
+  {
+    "q": "past the galaxy edge",
+    "expect": "edit/add-systems#systems-outside-the-galaxy-edge"
+  },
+  { "q": "add system", "expect": "edit/add-systems" },
+  {
+    "q": "gigastructures o star",
+    "expect": "edit/add-systems#stars-from-mods"
+  },
+  {
+    "q": "modded star missing from add system",
+    "expect": "edit/add-systems#stars-from-mods"
+  },
+  {
+    "q": "special system anomalies",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system dig sites",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "why does the special system have no empire",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "sol comes without an empire",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system missing planets",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  { "q": "comes without", "expect": "edit/add-systems#add-a-special-system" },
+  { "q": "add sol", "expect": "edit/add-systems#add-a-special-system" },
+  {
+    "q": "add a system window",
+    "expect": "edit/add-systems#preview-a-new-system"
+  },
+  {
+    "q": "preview a new system",
+    "expect": "edit/add-systems#preview-a-new-system"
+  },
+  {
+    "q": "random trinary",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  { "q": "unique systems", "expect": "edit/add-systems#add-a-special-system" },
+  {
+    "q": "search special systems",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add special system without anomalies",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system without dig sites",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add a ruined dyson sphere system",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system with a ruined ring world",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add special system without its megastructure",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system in a scenario",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system event chain",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add the junk ratlings",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add a binary system",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "trinary star system",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "choose the stars in a binary system",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "binary system made of black holes",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "binary system with no planets",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "close pair of stars",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "preview a multi-star system",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "large picture of a star",
+    "expect": "edit/stars#change-a-star-s-type-and-size"
+  },
+  {
+    "q": "change the stars of an added binary",
+    "expect": "edit/add-systems#reroll-an-added-system"
+  },
+  {
+    "q": "add alpha centauri",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "add sol and its neighbours",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "shuffle special cluster",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  {
+    "q": "special system has no hyperlanes",
+    "expect": "edit/add-systems#add-a-special-system"
+  },
+  { "q": "delete system", "expect": "edit/add-systems#delete-systems" },
+  {
+    "q": "delete a system from a save",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete existing system",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete system with colony",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete system with starbase",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete system with fleet",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  { "q": "delete owned system", "expect": "edit/add-systems#delete-systems" },
+  {
+    "q": "delete system with wormhole",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete system with l-gate",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "delete quantum catapult",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "change megastructure to a later stage",
+    "expect": "system/megastructures#change-the-stage"
+  },
+  {
+    "q": "change megastructure stage",
+    "expect": "system/megastructures#change-the-stage"
+  },
+  {
+    "q": "change megastructure type",
+    "expect": "system/megastructures#change-the-stage"
+  },
+  {
+    "q": "delete empire capital system",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  {
+    "q": "why can't I delete a system",
+    "expect": "edit/add-systems#delete-systems"
+  },
+  { "q": "spawn point", "expect": "scenario/spawn-points" },
+  {
+    "q": "fallen empire",
+    "expect": "scenario/fallen-empires-marauders-lgates#add-a-fallen-empire-zone"
+  },
+  {
+    "q": "fallen empire territory",
+    "expect": "scenario/fallen-empires-marauders-lgates#see-a-fallen-empire-s-territory"
+  },
+  {
+    "q": "fallen empire borders scenario",
+    "expect": "scenario/fallen-empires-marauders-lgates#see-a-fallen-empire-s-territory"
+  },
+  {
+    "q": "marauder",
+    "expect": "scenario/fallen-empires-marauders-lgates#add-a-marauder-clan"
+  },
+  { "q": "l-gate", "expect": "edit/empires#change-the-l-gate-outcome" },
+  {
+    "q": "deposit",
+    "expect": "system/deposits-and-modifiers#add-or-remove-a-deposit"
+  },
+  {
+    "q": "anomaly",
+    "expect": "system/deposits-and-modifiers#add-or-remove-an-anomaly"
+  },
+  {
+    "q": "dig site",
+    "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"
+  },
+  {
+    "q": "archaeological site",
+    "expect": "system/deposits-and-modifiers#add-or-remove-an-archaeological-site"
+  },
+  { "q": "asteroid belt", "expect": "system/belts" },
+  { "q": "add belt", "expect": "system/belts#add-a-belt" },
+  { "q": "add icy asteroid belt", "expect": "system/belts#add-a-belt" },
+  { "q": "colony", "expect": "system/colonies" },
+  { "q": "delete planet", "expect": "system/colonies#delete-a-planet-or-moon" },
+  { "q": "system view", "expect": "system/system-view" },
+  { "q": "real space system scale", "expect": "system/system-view" },
+  { "q": "make a scenario", "expect": "scenario/make-a-scenario" },
+  { "q": "save or scenario", "expect": "scenario/what-is-a-scenario" },
+  { "q": "scenario quick start", "expect": "scenario/what-is-a-scenario" },
+  { "q": "reserved spawn trait", "expect": "scenario/spawn-points" },
+  { "q": "export", "expect": "scenario/play" },
+  { "q": "prepare", "expect": "scenario/prepare" },
+  { "q": "issues", "expect": "safety/issues" },
+  {
+    "q": "game crashes loading my save",
+    "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"
+  },
+  {
+    "q": "crash after adding a wormhole",
+    "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"
+  },
+  {
+    "q": "crash after adding a gateway",
+    "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"
+  },
+  {
+    "q": "renumber wormhole",
+    "expect": "safety/issues#wormhole-or-gateway-the-game-cannot-load"
+  },
+  { "q": "keyboard shortcuts", "expect": "reference/keys" },
+  { "q": "command line", "expect": "reference/command-line" },
+  { "q": "search", "expect": "map/search" },
+  {
+    "q": "find pulsars",
+    "expect": "map/search#find-a-system-empire-or-planet"
+  },
+  {
+    "q": "find star type",
+    "expect": "map/search#find-a-system-empire-or-planet"
+  },
+  {
+    "q": "select all black holes",
+    "expect": "map/search#find-a-system-empire-or-planet"
+  },
+  {
+    "q": "clear search rings",
+    "expect": "map/search#find-a-system-empire-or-planet"
+  },
+  { "q": "layers", "expect": "map/layers" },
+  { "q": "precursor", "expect": "edit/precursors" },
+  {
+    "q": "see precursor regions on the map",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "where are precursors",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "overlapping precursors",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "highlight a precursor region",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "precursor region outline and fill",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "hide precursor rings",
+    "expect": "map/layers#see-where-precursors-can-turn-up"
+  },
+  {
+    "q": "give systems to empire",
+    "expect": "reference/faq#can-i-give-systems-to-an-empire"
+  },
+  { "q": "website", "expect": "reference/faq#could-it-be-a-website" },
+  {
+    "q": "star into planet",
+    "expect": "reference/faq#can-i-turn-a-star-into-a-planet"
+  },
+  { "q": "mac", "expect": "start/install-and-update#install-on-a-mac" },
+  { "q": "defender", "expect": "start/install-and-update" },
+  {
+    "q": "is it a mod",
+    "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"
+  },
+  {
+    "q": "subscribe",
+    "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"
+  },
+  { "q": "older version", "expect": "reference/versions" },
+  {
+    "q": "colonies not shown",
+    "expect": "reference/versions#edit-a-save-from-before-4-0"
+  },
+  {
+    "q": "part of the save is damaged",
+    "expect": "safety/issues#part-of-the-save-is-damaged"
+  },
+  {
+    "q": "damaged system",
+    "expect": "safety/issues#part-of-the-save-is-damaged"
+  },
+  {
+    "q": "damaged empire",
+    "expect": "safety/issues#part-of-the-save-is-damaged"
+  },
+  {
+    "q": "wormhole place",
+    "expect": "reference/faq#how-do-i-place-wormholes-myself"
+  },
+  {
+    "q": "custom origins",
+    "expect": "reference/faq#does-it-work-with-custom-origins"
+  },
+  {
+    "q": "tomb world seat",
+    "expect": "reference/faq#my-post-apocalyptic-seat-isn-t-a-tomb-world"
+  },
+  { "q": "faq", "expect": "reference/faq" },
+  { "q": "glossary", "expect": "reference/glossary" },
+  { "q": "static galaxy", "expect": "reference/glossary#static-galaxy" },
+  { "q": "bypass", "expect": "reference/glossary#bypass" },
+  { "q": "gateway", "expect": "reference/glossary#gateway" },
+  { "q": "core radius", "expect": "reference/glossary#galaxy-core" },
+  { "q": "blocker", "expect": "reference/glossary#blocker" },
+  { "q": "seat", "expect": "scenario/spawn-points" },
+  { "q": "troubleshooting", "expect": "reference/troubleshooting" },
+  {
+    "q": "edit turned off",
+    "expect": "reference/versions#an-edit-is-turned-off"
+  },
+  {
+    "q": "turned off for stellaris",
+    "expect": "reference/versions#an-edit-is-turned-off"
+  },
+  {
+    "q": "edit may not work properly",
+    "expect": "reference/versions#an-edit-is-turned-off"
+  },
+  {
+    "q": "hasn't been checked with stellaris",
+    "expect": "reference/versions#an-edit-is-turned-off"
+  },
+  {
+    "q": "save won't open",
+    "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"
+  },
+  {
+    "q": "couldn't open",
+    "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"
+  },
+  {
+    "q": "damaged save",
+    "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"
+  },
+  {
+    "q": "corrupt save",
+    "expect": "reference/troubleshooting#a-save-or-scenario-won-t-open"
+  },
+  { "q": "show backups", "expect": "safety/saving#restore-a-backup" },
+  {
+    "q": "save failed",
+    "expect": "reference/troubleshooting#the-last-save-failed"
+  },
+  {
+    "q": "the last save failed",
+    "expect": "reference/troubleshooting#the-last-save-failed"
+  },
+  {
+    "q": "file changed on disk",
+    "expect": "reference/troubleshooting#save-says-the-file-changed-on-disk"
+  },
+  {
+    "q": "access is denied",
+    "expect": "reference/troubleshooting#save-says-access-is-denied"
+  },
+  {
+    "q": "file is read-only",
+    "expect": "reference/troubleshooting#save-says-access-is-denied"
+  },
+  {
+    "q": "another program is using it",
+    "expect": "reference/troubleshooting#save-says-access-is-denied"
+  },
+  {
+    "q": "disk is full",
+    "expect": "reference/troubleshooting#save-says-access-is-denied"
+  },
+  {
+    "q": "paint a galaxy not enabled",
+    "expect": "reference/troubleshooting#open-warns-that-paint-a-galaxy-isn-t-enabled"
+  },
+  {
+    "q": "plain scenario warning",
+    "expect": "reference/troubleshooting#open-warns-that-a-scenario-isn-t-for-paint-a-galaxy"
+  },
+  {
+    "q": "edits gone",
+    "expect": "reference/troubleshooting#my-edits-are-gone-when-i-load-the-save"
+  },
+  { "q": "report bug", "expect": "reference/report-a-bug" },
+  { "q": "report a problem", "expect": "reference/report-a-bug" },
+  { "q": "send a bug report", "expect": "reference/report-a-bug" },
+  { "q": "report number", "expect": "reference/report-a-bug" },
+  { "q": "report button does nothing", "expect": "reference/report-a-bug" },
+  {
+    "q": "log folder",
+    "expect": "reference/report-a-bug#post-the-report-yourself"
+  },
+  {
+    "q": "who sees my report",
+    "expect": "reference/report-a-bug#who-sees-your-report"
+  },
+  {
+    "q": "delete my report",
+    "expect": "reference/report-a-bug#who-sees-your-report"
+  },
+  {
+    "q": "what does the report contain",
+    "expect": "reference/report-a-bug#what-the-report-contains"
+  },
+  {
+    "q": "stopped working",
+    "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"
+  },
+  {
+    "q": "galaxy forge hit a problem",
+    "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"
+  },
+  {
+    "q": "plain stars",
+    "expect": "reference/troubleshooting#stars-look-plain-and-names-look-wrong"
+  },
+  {
+    "q": "couldn't read this list",
+    "expect": "reference/troubleshooting#a-list-couldn-t-be-read"
+  },
+  { "q": "overrides", "expect": "start/game-data#check-what-it-loaded" },
+  { "q": "game data", "expect": "start/game-data" },
+  {
+    "q": "locate stellaris",
+    "expect": "start/game-data#point-it-at-stellaris"
+  },
+  {
+    "q": "mods not found",
+    "expect": "start/game-data#find-your-mods-and-saves"
+  },
+  {
+    "q": "moved mod folder",
+    "expect": "start/game-data#find-your-mods-and-saves"
+  },
+  {
+    "q": "documents folder moved",
+    "expect": "start/game-data#find-your-mods-and-saves"
+  },
+  {
+    "q": "no mods in game data",
+    "expect": "start/game-data#find-your-mods-and-saves"
+  },
+  { "q": "user folder", "expect": "start/game-data#find-your-mods-and-saves" },
+  {
+    "q": "saves not showing",
+    "expect": "start/game-data#find-your-mods-and-saves"
+  },
+  { "q": "auto-reload", "expect": "start/game-data#keep-up-with-mod-updates" },
+  { "q": "mods", "expect": "start/game-data" },
+  { "q": "status bar", "expect": "start/the-window" },
+  { "q": "tool rail", "expect": "start/the-window" },
+  { "q": "file menu", "expect": "start/the-window#use-the-file-menu" },
+  { "q": "tilt", "expect": "start/the-window" },
+  { "q": "supported versions", "expect": "reference/versions" },
+  { "q": "open it again", "expect": "start/install-and-update#open-it-again" },
+  { "q": "pan faster", "expect": "map/navigate#pan-and-zoom" },
+  { "q": "pan while dragging a system", "expect": "map/navigate#pan-and-zoom" },
+  { "q": "show more rows", "expect": "map/navigate#use-the-dock" },
+  {
+    "q": "filter a list in the inspector",
+    "expect": "map/navigate#use-the-dock"
+  },
+  {
+    "q": "may not spawn",
+    "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"
+  },
+  {
+    "q": "random planets count",
+    "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"
+  },
+  {
+    "q": "open initializer file",
+    "expect": "system/system-view#a-scenario-system-s-initializer-section"
+  },
+  {
+    "q": "script text colours",
+    "expect": "system/system-view#a-scenario-system-s-initializer-section"
+  },
+  {
+    "q": "rolled when a new game starts",
+    "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"
+  },
+  {
+    "q": "scenario planet page",
+    "expect": "system/planet-pages#a-scenario-body-s-page"
+  },
+  {
+    "q": "never placed",
+    "expect": "system/planet-pages#a-scenario-body-s-page"
+  },
+  {
+    "q": "can also roll",
+    "expect": "system/deposits-and-modifiers#what-a-scenario-planet-can-roll"
+  },
+  { "q": "scenario belt radius", "expect": "system/belts#belts-in-a-scenario" },
+  {
+    "q": "what does the dial next to angle step mean",
+    "expect": "system/system-view#see-how-a-scenario-system-rolls"
+  },
+  {
+    "q": "why is my planet's model rolled",
+    "expect": "system/planet-pages#a-scenario-body-s-page"
+  },
+  {
+    "q": "what does suits its class mean on a scenario planet",
+    "expect": "system/planet-pages#a-scenario-body-s-page"
+  },
+  {
+    "q": "initializer script at game start",
+    "expect": "system/system-view#a-scenario-system-s-initializer-section"
+  },
+  {
+    "q": "see the whole initializer of a system",
+    "expect": "system/system-view#a-scenario-system-s-initializer-section"
+  },
+  {
+    "q": "which block in the initializer places this planet",
+    "expect": "system/system-view#a-scenario-system-s-initializer-section"
+  },
+  {
+    "q": "what it can roll",
+    "expect": "system/deposits-and-modifiers#what-a-scenario-planet-can-roll"
+  },
+  {
+    "q": "dotted underline",
+    "expect": "system/system-view#rolled-values-and-how-many-planets-spawn"
+  },
+  {
+    "q": "see deposits for one planet class",
+    "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"
+  },
+  {
+    "q": "what if it rolls gas giant",
+    "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"
+  },
+  {
+    "q": "class picker",
+    "expect": "system/deposits-and-modifiers#see-what-one-class-rolls"
+  },
+  { "q": "megastructure", "expect": "system/megastructures" },
+  {
+    "q": "dyson sphere",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "starbase model",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "hide starbases",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "megastructure name plate",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "dyson sphere energy output",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "habitat model",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "ring world sections face the star",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "select planet under megastructure",
+    "expect": "system/system-view#megastructures-and-starbases"
+  },
+  {
+    "q": "scenario megastructures",
+    "expect": "system/system-view#in-a-scenario"
+  },
+  {
+    "q": "where a scenario megastructure comes from",
+    "expect": "system/system-view#in-a-scenario"
+  },
+  {
+    "q": "scenario effect block ruins",
+    "expect": "system/system-view#in-a-scenario"
+  },
+  {
+    "q": "fallen empire ring world in scenario",
+    "expect": "system/system-view#in-a-scenario"
+  },
+  {
+    "q": "ruined gateway placed at random",
+    "expect": "system/system-view#in-a-scenario"
+  },
+  { "q": "scenario starbase", "expect": "system/system-view#in-a-scenario" },
+  {
+    "q": "add megastructure",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "two megastructures on one planet",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  {
+    "q": "orbital beside dyson swarm",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  {
+    "q": "several megastructures on a planet",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  { "q": "add ruin to scenario", "expect": "system/megastructures" },
+  { "q": "scenario ruined dyson sphere", "expect": "system/megastructures" },
+  {
+    "q": "where a ruin goes in a scenario",
+    "expect": "system/megastructures#where-a-ruin-goes"
+  },
+  {
+    "q": "move a ruin",
+    "expect": "system/megastructures#move-or-delete-a-ruin"
+  },
+  {
+    "q": "delete ruin from scenario",
+    "expect": "system/megastructures#move-or-delete-a-ruin"
+  },
+  { "q": "ambient object", "expect": "system/ambient-objects" },
+  { "q": "add derelict ship to scenario", "expect": "system/ambient-objects" },
+  { "q": "add debris field", "expect": "system/ambient-objects" },
+  { "q": "wrecked station", "expect": "system/ambient-objects" },
+  {
+    "q": "move ambient object",
+    "expect": "system/ambient-objects#move-or-delete-an-ambient-object"
+  },
+  {
+    "q": "delete ambient object",
+    "expect": "system/ambient-objects#move-or-delete-an-ambient-object"
+  },
+  {
+    "q": "ambient object binary star",
+    "expect": "system/ambient-objects#objects-in-a-binary-or-trinary-system"
+  },
+  { "q": "system modifier", "expect": "system/system-modifiers" },
+  {
+    "q": "add modifier to a system",
+    "expect": "system/system-modifiers#add-a-system-modifier"
+  },
+  { "q": "storm modifier", "expect": "system/system-modifiers" },
+  {
+    "q": "remove system modifier",
+    "expect": "system/system-modifiers#remove-a-system-modifier"
+  },
+  { "q": "add ring world", "expect": "system/megastructures#add-a-ring-world" },
+  {
+    "q": "ring world quadrants",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "ruined ring world",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "clear system for ring world",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "ring world and dyson sphere in the same system",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "titanic ring world",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "gargantuan ringworld gigastructural",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "two ring worlds in one system",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "added megastructure modifiers",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "equatorial shipyard",
+    "expect": "system/megastructures#add-an-equatorial-shipyard"
+  },
+  { "q": "processing ring", "expect": "system/megastructures" },
+  {
+    "q": "shipyard keep moons",
+    "expect": "system/megastructures#add-an-equatorial-shipyard"
+  },
+  {
+    "q": "add dyson sphere",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "add hyper relay",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "megastructure changes planet class",
+    "expect": "system/megastructures#megastructures-that-change-their-planet"
+  },
+  {
+    "q": "keep planet class strip mine",
+    "expect": "system/megastructures#megastructures-that-change-their-planet"
+  },
+  { "q": "add gateway", "expect": "system/megastructures#add-a-megastructure" },
+  {
+    "q": "treasure hunters gateway",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  {
+    "q": "megastructure left behind",
+    "expect": "safety/issues#megastructure-in-another-system-than-its-planet"
+  },
+  {
+    "q": "megastructure owner",
+    "expect": "system/megastructures#its-effects-and-owner"
+  },
+  {
+    "q": "megastructure description",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "megastructure stages",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "where can i add a dyson sphere",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  {
+    "q": "megastructure on a moon",
+    "expect": "system/megastructures#where-each-one-goes"
+  },
+  {
+    "q": "dyson sphere freeze planets",
+    "expect": "system/megastructures#its-effects-and-owner"
+  },
+  {
+    "q": "planetary computer greyed out",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "ring world stages finished frame ruined damaged",
+    "expect": "system/megastructures#add-a-ring-world"
+  },
+  {
+    "q": "megastructure variants",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "move megastructure",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "move hyper relay",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "move arc furnace",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "snap science nexus",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "type a megastructure distance",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "type where a hyper relay stands",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  { "q": "no megastructures in system", "expect": "system/megastructures" },
+  {
+    "q": "move dyson sphere to another star",
+    "expect": "system/megastructures#move-within-a-system"
+  },
+  {
+    "q": "megastructure ruins",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "dyson sphere star class",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "greyed out megastructure",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "megastructure not in list",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "why is the arkship not in the megastructure list",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "dyson sphere star class gigastructures",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "what does adding a megastructure change",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "wrecked battleship",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  { "q": "add habitat", "expect": "system/megastructures#add-a-habitat" },
+  {
+    "q": "habitat central complex",
+    "expect": "system/megastructures#add-a-habitat"
+  },
+  {
+    "q": "habitat round a star",
+    "expect": "system/megastructures#add-a-habitat"
+  },
+  { "q": "habitat owner", "expect": "system/megastructures#add-a-habitat" },
+  { "q": "delete habitat", "expect": "system/megastructures#add-a-habitat" },
+  {
+    "q": "restored habitat central complex",
+    "expect": "system/megastructures#add-a-habitat"
+  },
+  {
+    "q": "habitat major orbital",
+    "expect": "system/megastructures#add-a-habitat"
+  },
+  { "q": "add orbital", "expect": "system/megastructures#add-an-orbital" },
+  { "q": "minor orbital", "expect": "system/megastructures#add-an-orbital" },
+  {
+    "q": "orbital without a habitat",
+    "expect": "system/megastructures#add-an-orbital"
+  },
+  { "q": "second habitat", "expect": "system/megastructures#add-a-habitat" },
+  {
+    "q": "more than one habitat",
+    "expect": "system/megastructures#add-a-habitat"
+  },
+  {
+    "q": "galactic crucible not in megastructure list",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "galactic hall not in megastructure list",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "behemoth egg megastructure",
+    "expect": "system/megastructures#megastructures-you-can-t-add"
+  },
+  {
+    "q": "matrioshka brain star class",
+    "expect": "system/megastructures#add-a-megastructure"
+  },
+  {
+    "q": "delete megastructure",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "remove dyson sphere",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "delete hyper relay",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "delete ruined orbital ring",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "delete gateway",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "delete megastructure keeps colony",
+    "expect": "system/megastructures#delete-a-megastructure"
+  },
+  {
+    "q": "arc furnace mining bonus",
+    "expect": "system/megastructures#its-effects-and-owner"
+  },
+  {
+    "q": "delete ring world",
+    "expect": "system/megastructures#delete-a-ring-world"
+  },
+  {
+    "q": "remove ring world",
+    "expect": "system/megastructures#delete-a-ring-world"
+  },
+  {
+    "q": "delete ring world segment",
+    "expect": "system/megastructures#delete-a-ring-world"
+  },
+  {
+    "q": "delete shattered ring",
+    "expect": "system/megastructures#delete-a-ring-world"
+  },
+  {
+    "q": "move ring world section",
+    "expect": "system/copy-and-move-planets#move-planets-to-another-system"
+  },
+  { "q": "shapes", "expect": "edit/shapes" },
+  { "q": "shape tool", "expect": "edit/shapes" },
+  { "q": "how do I make a perfect circle of systems", "expect": "edit/shapes" },
+  { "q": "perfect circle", "expect": "edit/shapes" },
+  { "q": "systems in a circle", "expect": "edit/shapes" },
+  { "q": "ring of systems", "expect": "edit/shapes" },
+  { "q": "draw a star shape", "expect": "edit/shapes" },
+  { "q": "draw a line of systems", "expect": "edit/shapes" },
+  { "q": "ellipse", "expect": "edit/shapes#the-shapes" },
+  { "q": "arc of systems", "expect": "edit/shapes" },
+  { "q": "rectangle of systems", "expect": "edit/shapes#the-shapes" },
+  { "q": "polygon", "expect": "edit/shapes#the-shapes" },
+  { "q": "grid of systems", "expect": "edit/shapes#outline-scattered-or-grid" },
+  { "q": "hex grid", "expect": "edit/shapes#outline-scattered-or-grid" },
+  {
+    "q": "grid with a border of systems",
+    "expect": "edit/shapes#outline-scattered-or-grid"
+  },
+  {
+    "q": "system density of a scattered fill",
+    "expect": "edit/shapes#outline-scattered-or-grid"
+  },
+  {
+    "q": "shape spacing between systems",
+    "expect": "edit/shapes#outline-scattered-or-grid"
+  },
+  { "q": "fill a shape with systems", "expect": "edit/shapes" },
+  {
+    "q": "rotate a shape",
+    "expect": "edit/shapes#move-resize-and-turn-a-shape"
+  },
+  {
+    "q": "resize a shape",
+    "expect": "edit/shapes#move-resize-and-turn-a-shape"
+  },
+  {
+    "q": "snap to galaxy centre",
+    "expect": "edit/shapes#move-resize-and-turn-a-shape"
+  },
+  { "q": "lanes along a shape", "expect": "edit/shapes#lanes" },
+  {
+    "q": "too close to existing systems",
+    "expect": "edit/shapes#keep-clear-of-existing-systems"
+  },
+  {
+    "q": "symmetry with a shape",
+    "expect": "edit/shapes#use-symmetry-with-a-shape"
+  },
+  {
+    "q": "paint fewer lanes",
+    "expect": "edit/brushes#paint-and-erase-systems"
+  },
+  { "q": "lane density", "expect": "edit/brushes" },
+  {
+    "q": "add many systems to a save",
+    "expect": "edit/add-systems#add-a-system-to-a-save"
+  },
+  { "q": "make a cluster of black holes", "expect": "edit/shapes#stars" },
+  { "q": "shape in a save", "expect": "edit/shapes#in-a-save" },
+  {
+    "q": "choose the star class of shape systems",
+    "expect": "edit/shapes#stars"
+  },
+  { "q": "shape binary stars", "expect": "edit/shapes#stars" },
+  {
+    "q": "random quaternary",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  {
+    "q": "four star system",
+    "expect": "edit/add-systems#add-a-binary-trinary-or-four-star-system"
+  },
+  { "q": "stars from mods", "expect": "edit/add-systems#stars-from-mods" },
+  { "q": "more stars", "expect": "edit/shapes#stars" },
+  {
+    "q": "how many systems can a shape add to a save",
+    "expect": "edit/shapes#in-a-save"
+  },
+  {
+    "q": "arrange systems in a circle",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "move selected systems into a ring",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "tidy my systems into a shape",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "keep lanes when arranging",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "remove lanes to other systems when arranging",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "keep linked systems together",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "keep empires together when arranging",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "swap lanes that would cross",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "lanes tangled after arranging",
+    "expect": "edit/shapes#arrange-a-selection"
+  },
+  {
+    "q": "erase systems inside a circle",
+    "expect": "edit/shapes#erase-with-a-shape"
+  },
+  { "q": "spiral arm of systems", "expect": "edit/shapes#the-shapes" },
+  { "q": "swirl shape arms", "expect": "edit/shapes#the-shapes" },
+  {
+    "q": "make a spiral galaxy inside my galaxy",
+    "expect": "edit/shapes#lay-out-a-galaxy"
+  },
+  { "q": "barred spiral galaxy", "expect": "edit/shapes#lay-out-a-galaxy" },
+  { "q": "spoked galaxy", "expect": "edit/shapes#lay-out-a-galaxy" },
+  { "q": "ring galaxy", "expect": "edit/shapes#lay-out-a-galaxy" },
+  { "q": "starburst galaxy", "expect": "edit/shapes#lay-out-a-galaxy" },
+  { "q": "cartwheel galaxy", "expect": "edit/shapes#lay-out-a-galaxy" },
+  { "q": "donut of systems", "expect": "edit/shapes" },
+  { "q": "hollow centre", "expect": "edit/shapes#outline-scattered-or-grid" },
+  {
+    "q": "concentric rings",
+    "expect": "edit/shapes#bands-rings-gaps-and-wobble"
+  },
+  {
+    "q": "rings of systems inside each other",
+    "expect": "edit/shapes#bands-rings-gaps-and-wobble"
+  },
+  {
+    "q": "chokepoints in a ring",
+    "expect": "edit/shapes#bands-rings-gaps-and-wobble"
+  },
+  {
+    "q": "thick ring of systems",
+    "expect": "edit/shapes#bands-rings-gaps-and-wobble"
+  },
+  {
+    "q": "make a shape less exact",
+    "expect": "edit/shapes#bands-rings-gaps-and-wobble"
+  },
+  {
+    "q": "system in the centre with spokes",
+    "expect": "edit/shapes#a-system-at-the-centre"
+  },
+  {
+    "q": "why is my shape copied several times",
+    "expect": "edit/shapes#use-symmetry-with-a-shape"
+  },
+  {
+    "q": "swap two systems",
+    "expect": "edit/select-and-move#swap-two-systems"
+  },
+  {
+    "q": "switch places of two stars",
+    "expect": "edit/select-and-move#swap-two-systems"
+  },
+  {
+    "q": "swap my home system with another system",
+    "expect": "edit/select-and-move#swap-two-systems"
+  },
+  {
+    "q": "two systems trade places",
+    "expect": "edit/select-and-move#swap-two-systems"
+  },
+  { "q": "mod author", "expect": "scenario/for-mod-authors" },
+  { "q": "total conversion", "expect": "scenario/for-mod-authors" },
+  {
+    "q": "keep my comments",
+    "expect": "scenario/for-mod-authors#your-comments-and-formatting-stay"
+  },
+  {
+    "q": "plain scenario without paint a galaxy",
+    "expect": "scenario/for-mod-authors#edit-a-plain-scenario-without-paint-a-galaxy"
+  },
+  { "q": "git", "expect": "scenario/for-mod-authors" },
+  { "q": "coordinate_transform", "expect": "scenario/for-mod-authors#limits" },
+  { "q": "variable position scenario", "expect": "safety/issues" },
+  { "q": "scripted_variables", "expect": "scenario/for-mod-authors#limits" },
+  { "q": "roadmap", "expect": "reference/roadmap" },
+  { "q": "what is planned for scenarios", "expect": "reference/roadmap" },
+  { "q": "when is version 1.0", "expect": "reference/roadmap#version-1-0" },
+  { "q": "what is in version 2.0", "expect": "reference/roadmap#version-2-0" },
+  { "q": "edit event flags", "expect": "edit/flags#edit-flags" },
+  { "q": "add flag", "expect": "edit/flags#edit-flags" },
+  { "q": "remove flag", "expect": "edit/flags#edit-flags" },
+  { "q": "global flag", "expect": "edit/flags" },
+  {
+    "q": "precursor region system",
+    "expect": "edit/flags#move-a-precursor-region"
+  },
+  {
+    "q": "move precursor region",
+    "expect": "edit/flags#move-a-precursor-region"
+  },
+  {
+    "q": "add a flag to several systems",
+    "expect": "edit/flags#several-systems-or-planets"
+  },
+  {
+    "q": "select systems with flag",
+    "expect": "edit/flags#systems-with-a-flag"
+  },
+  {
+    "q": "select precursor region",
+    "expect": "edit/flags#systems-with-a-flag"
+  },
+  { "q": "flag brush", "expect": "edit/brushes#paint-flags-onto-systems" },
+  {
+    "q": "paint precursor region",
+    "expect": "edit/brushes#paint-flags-onto-systems"
+  },
+  {
+    "q": "paint flags on systems",
+    "expect": "edit/brushes#paint-flags-onto-systems"
+  },
+  {
+    "q": "change precursor",
+    "expect": "edit/precursors#choose-your-empire-s-precursor"
+  },
+  {
+    "q": "choose precursor",
+    "expect": "edit/precursors#choose-your-empire-s-precursor"
+  },
+  {
+    "q": "more than one precursor",
+    "expect": "edit/precursors#more-than-one-precursor"
+  },
+  { "q": "get Cybrex", "expect": "edit/precursors" },
+  { "q": "precursor chain", "expect": "edit/precursors" },
+  {
+    "q": "get Zroni",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "choose a planet for the precursor",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "baol dig site planet",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "precursor planet greyed out",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "another empire has zroni",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "precursor reserved by lost makers",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "jinxon anomaly planet",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  {
+    "q": "precursor dig site field",
+    "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"
+  },
+  { "q": "orbit line", "expect": "system/planet-pages#show-an-orbit-line" },
+  {
+    "q": "orbit ring disappeared after stellar ignition",
+    "expect": "system/planet-pages#show-an-orbit-line"
+  },
+  {
+    "q": "habitat has no orbit line",
+    "expect": "system/planet-pages#show-an-orbit-line"
+  },
+  {
+    "q": "remove orbit line",
+    "expect": "system/planet-pages#show-an-orbit-line"
+  },
+  { "q": "language", "expect": "start/game-data#language" },
+  { "q": "chinese", "expect": "start/game-data" },
+  { "q": "translation", "expect": "start/game-data" },
+  { "q": "change language", "expect": "start/game-data#language" },
+  {
+    "q": "change difficulty",
+    "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"
+  },
+  { "q": "difficulty mid game", "expect": "edit/game-setup" },
+  {
+    "q": "scaling difficulty",
+    "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"
+  },
+  {
+    "q": "change crisis",
+    "expect": "edit/game-setup#crisis-type-and-strength"
+  },
+  {
+    "q": "crisis strength",
+    "expect": "edit/game-setup#crisis-type-and-strength"
+  },
+  { "q": "crisis type", "expect": "edit/game-setup#crisis-type-and-strength" },
+  {
+    "q": "victory year",
+    "expect": "edit/game-setup#mid-game-end-game-and-victory-years"
+  },
+  {
+    "q": "end game year",
+    "expect": "edit/game-setup#mid-game-end-game-and-victory-years"
+  },
+  {
+    "q": "change mid-game start year",
+    "expect": "edit/game-setup#mid-game-end-game-and-victory-years"
+  },
+  { "q": "game settings", "expect": "edit/game-setup" },
+  { "q": "change date", "expect": "edit/game-setup#change-the-date-or-year" },
+  {
+    "q": "change the year",
+    "expect": "edit/game-setup#change-the-date-or-year"
+  },
+  { "q": "set game date", "expect": "edit/game-setup#change-the-date-or-year" },
+  {
+    "q": "cosmic storms",
+    "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"
+  },
+  {
+    "q": "technology cost",
+    "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"
+  },
+  { "q": "check a save", "expect": "reference/command-line#check-a-save" },
+  { "q": "sgf apply", "expect": "reference/command-line#edit-files" },
+  { "q": "sgf check", "expect": "reference/command-line#check-a-save" },
+  {
+    "q": "save a system to a file",
+    "expect": "edit/my-systems#share-a-system-as-a-file"
+  },
+  { "q": "my systems", "expect": "edit/my-systems" },
+  { "q": "save a system", "expect": "edit/my-systems" },
+  { "q": "save a system with a ring world", "expect": "edit/my-systems" },
+  { "q": "reuse a system in another save", "expect": "edit/my-systems" },
+  { "q": "copy a system to another save", "expect": "edit/my-systems" },
+  {
+    "q": "export a system",
+    "expect": "edit/my-systems#share-a-system-as-a-file"
+  },
+  {
+    "q": "import a system",
+    "expect": "edit/my-systems#share-a-system-as-a-file"
+  },
+  { "q": "system template", "expect": "edit/my-systems" },
+  { "q": "missing mod", "expect": "edit/my-systems#a-system-that-needs-a-mod" },
+  {
+    "q": "where are my saved systems kept",
+    "expect": "edit/my-systems#where-the-list-is-stored"
+  },
+  {
+    "q": "sgf save-system",
+    "expect": "reference/command-line#save-system-and-add-system-file"
+  },
+  { "q": "sgf restore", "expect": "reference/command-line#restore-a-backup" },
+  {
+    "q": "change pre-ftl age",
+    "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"
+  },
+  {
+    "q": "pre-ftl age",
+    "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"
+  },
+  {
+    "q": "set primitives to early space age",
+    "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"
+  },
+  {
+    "q": "stone age",
+    "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"
+  },
+  {
+    "q": "remove pre-ftl civilisation",
+    "expect": "edit/empires#remove-a-pre-ftl-civilisation"
+  },
+  { "q": "primitives", "expect": "edit/empires" },
+  {
+    "q": "turn a pre-ftl planet into a tomb world",
+    "expect": "edit/empires#remove-a-pre-ftl-civilisation"
+  },
+  {
+    "q": "doesn't recognise parts of this save",
+    "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"
+  },
+  {
+    "q": "save not recognised after game update",
+    "expect": "reference/versions"
+  },
+  { "q": "close without saving", "expect": "safety/saving" },
+  { "q": "save changes before closing", "expect": "safety/saving" },
+  { "q": "tech tree", "expect": "edit/technologies" },
+  {
+    "q": "add technology",
+    "expect": "edit/technologies#add-or-remove-a-technology"
+  },
+  { "q": "finish research", "expect": "edit/technologies" },
+  { "q": "research option", "expect": "edit/technologies" }
 ]

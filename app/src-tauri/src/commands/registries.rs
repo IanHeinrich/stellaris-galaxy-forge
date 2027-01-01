@@ -12,7 +12,7 @@ use sgf_gamedata::views::{
     FlagParts, GalaxyShapeView, InitializerDefinition, InitializerView, LeaderClassView,
     LeaderTierView, LeaderTraitView, MapColor, PlanetClassView, PrecursorView, ResourceIcon,
     ShipSizeView, SpeciesTraitView, StarClassView, StarbaseLevelView, StrategicResourceView,
-    TerraformCandidateView,
+    TechnologyView, TerraformCandidateView,
 };
 use tauri::State;
 
@@ -239,6 +239,12 @@ pub fn get_authorities(game_data: State<'_, GameDataState>) -> Vec<AuthorityView
 #[tauri::command(async)]
 pub fn get_civics(game_data: State<'_, GameDataState>) -> Vec<CivicView> {
     listed(&game_data, |gd| gd.civic_views())
+}
+
+/// Every technology, in definition order.
+#[tauri::command(async)]
+pub fn get_technologies(game_data: State<'_, GameDataState>) -> Vec<TechnologyView> {
+    listed(&game_data, |gd| gd.technology_views())
 }
 
 #[tauri::command(async)]

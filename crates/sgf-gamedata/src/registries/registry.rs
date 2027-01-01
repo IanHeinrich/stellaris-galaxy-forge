@@ -104,6 +104,11 @@ impl<T> InOrder<T> {
         self.entries.get(*self.places.get(key)?)
     }
 
+    /// The one at `place` in the order.
+    pub fn at(&self, place: usize) -> Option<&T> {
+        self.entries.get(place)
+    }
+
     pub fn len(&self) -> usize {
         self.entries.len()
     }

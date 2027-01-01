@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #0's stored engineering research from 34.188 to 5,000
+
+--- gamestate
++++ gamestate
+@@ -530929,7 +530929,7 @@
+ 			}
+ 			stored_techpoints=
+ 			{
+-				0 1.5393 34.18778 
++				0 1.5393 5000 
+ 			}
+ 			alternatives=
+ 			{
