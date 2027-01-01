@@ -1121,6 +1121,10 @@
     "text": "Черты",
     "from": "e0ab4adb"
   },
+  "entity.leader.trait_totals": {
+    "text": "Сумма черт",
+    "from": "1d3233aa"
+  },
   "entity.leader.no_traits": {
     "text": "Нет черт",
     "from": "61faca60"

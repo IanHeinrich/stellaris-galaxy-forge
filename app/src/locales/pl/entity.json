@@ -1121,6 +1121,10 @@
     "text": "Cechy",
     "from": "e0ab4adb"
   },
+  "entity.leader.trait_totals": {
+    "text": "Suma cech",
+    "from": "1d3233aa"
+  },
   "entity.leader.no_traits": {
     "text": "Brak cech",
     "from": "61faca60"

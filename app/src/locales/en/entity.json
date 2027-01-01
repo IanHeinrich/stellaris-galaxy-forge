@@ -290,6 +290,7 @@
   "entity.leader.outside_limit": "not in the leader limit",
   "entity.leader.rarity": "Rarity",
   "entity.leader.traits": "Traits",
+  "entity.leader.trait_totals": "Trait totals",
   "entity.leader.no_traits": "No traits",
   "entity.leader.trait_level": "{kind} · level {level}",
   "entity.leader.remove_trait": "Remove this trait",

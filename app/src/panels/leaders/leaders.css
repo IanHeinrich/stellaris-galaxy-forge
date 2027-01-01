@@ -133,6 +133,12 @@
   min-width: 48px;
 }
 
+.leader-fields .edit-block-tail {
+  float: right;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .leader-rarity {
   display: flex;
 }
