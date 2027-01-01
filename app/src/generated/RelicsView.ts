@@ -2,4 +2,20 @@
 import type { EmpireRelics } from "./EmpireRelics";
 import type { RelicEffects } from "./RelicEffects";
 
-export type RelicsView = { held: Array<string>, elsewhere: Array<EmpireRelics>, effects: Array<RelicEffects>, };
+/**
+ * The relics of an empire, and of the others.
+ */
+export type RelicsView = { 
+/**
+ * Each by the save's own key, in the order it got them.
+ */
+held: Array<string>, 
+/**
+ * The other empires that have any, by id.
+ */
+elsewhere: Array<EmpireRelics>, 
+/**
+ * What having each of the install's relics does for this empire, in definition order; empty
+ * without game data.
+ */
+effects: Array<RelicEffects>, };
