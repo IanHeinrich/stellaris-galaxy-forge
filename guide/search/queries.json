@@ -670,5 +670,7 @@
   {"q": "special unlock", "expect": "edit/technologies"},
   {"q": "end a truce", "expect": "edit/empires#see-and-change-diplomacy"},
   {"q": "free a vassal", "expect": "edit/empires#see-and-change-diplomacy"},
-  {"q": "change overlord", "expect": "edit/empires#see-and-change-diplomacy"}
+  {"q": "change overlord", "expect": "edit/empires#see-and-change-diplomacy"},
+  {"q": "diplomacy map", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"},
+  {"q": "compare empires", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"}
 ]

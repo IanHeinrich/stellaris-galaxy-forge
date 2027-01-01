@@ -1,0 +1,157 @@
+/* The map's own card: what its colours mean. */
+.dip-map {
+  display: grid;
+  gap: 6px;
+  width: 250px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: var(--text-control);
+  pointer-events: auto;
+}
+
+.dip-map-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dip-key {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.dip-key-swatch {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: 3px;
+}
+
+/* The grid of every empire against every other. */
+.dip-grid-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.dip-grid-legend {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 14px;
+  font-size: var(--text-control);
+}
+
+.dip-grid-key {
+  padding-left: 7px;
+  border-left: 10px solid var(--edge);
+}
+
+.dip-grid-numbers {
+  margin-left: auto;
+}
+
+.dip-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dip-grid-said {
+  flex: none;
+  padding: 6px 14px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-control);
+}
+
+/* Separate borders, as joined ones scroll away from under a sticky head. */
+.dip-squares {
+  border-spacing: 2px;
+  font-size: var(--text-note);
+}
+
+.dip-squares:focus-visible {
+  outline: none;
+}
+
+.dip-squares thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+}
+
+.dip-squares thead > tr > .dip-grid-corner {
+  left: 0;
+  z-index: 2;
+}
+
+.dip-grid-row {
+  position: sticky;
+  left: 0;
+  width: 190px;
+  min-width: 190px;
+  padding-right: 8px;
+  background: var(--bg-panel);
+  text-align: left;
+  font-weight: 400;
+}
+
+.dip-grid-column {
+  padding: 4px 0;
+}
+
+.dip-grid-group {
+  padding: 8px 0 2px;
+  text-align: left;
+  font-size: var(--text-control);
+}
+
+.dip-grid-group > span {
+  position: sticky;
+  left: 4px;
+}
+
+.dip-square {
+  min-width: 52px;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dip-square:hover,
+.dip-squares:focus-visible .dip-square.active {
+  border-color: var(--accent);
+}
+
+.dip-square-self {
+  background: none;
+  cursor: default;
+}
+
+.dip-square-level {
+  background: color-mix(in srgb, var(--edge) 45%, var(--bg-panel));
+}
+
+.dip-square-war {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.dip-square-ally,
+.dip-square-overlord,
+.dip-square-subject {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-panel));
+}

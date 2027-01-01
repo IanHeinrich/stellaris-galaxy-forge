@@ -9,6 +9,7 @@ import {
 import { valueOf } from "../../lib/read";
 import { useT } from "../../store/app/languageStore";
 import { countryNameIn, useCountryName } from "../../store/browserRows";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { retryPage, usePage } from "../../store/pages/usePage";
@@ -84,6 +85,11 @@ function Shown({ country, first }: { country: number; first: number | null }) {
     }));
     return groupedGridStep(runs, key, arrow, tiles ? columnsOf(tiles) : 1);
   };
+  const showOnMap = () => {
+    useDiplomacyMapStore.getState().closeGrid();
+    useDiplomacyMapStore.getState().show(country);
+    close();
+  };
   const highlight = (key: string) => {
     setPicked(Number(key));
     document.getElementById(tileId(key))?.scrollIntoView({ block: "nearest" });
@@ -120,7 +126,12 @@ function Shown({ country, first }: { country: number; first: number | null }) {
         <div className="browse-cols no-tree">
           <div className="dip-side">
             <TiesStrip country={country} view={view} />
-            <Filters empires={empires} filter={filter} onFilter={setFilter} />
+            <div className="dip-side-head">
+              <Filters empires={empires} filter={filter} onFilter={setFilter} />
+              <button type="button" onClick={showOnMap}>
+                {t("diplomacy.map.show")}
+              </button>
+            </div>
             {shown.length === 0 && (
               <div className="muted">
                 {t(empires.length === 0 ? "diplomacy.list.nobody" : "diplomacy.list.none")}

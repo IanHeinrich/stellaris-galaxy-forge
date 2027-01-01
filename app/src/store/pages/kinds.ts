@@ -27,6 +27,7 @@ import type { ResearchView } from "../../generated/ResearchView";
 import type { SpeciesView } from "../../generated/SpeciesView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemScripts } from "../../generated/SystemScripts";
+import type { Standings } from "../../generated/Standings";
 import type { WarView } from "../../generated/WarView";
 import { renumbering } from "../../lib/renumber";
 
@@ -82,6 +83,8 @@ export interface PageKinds {
   diplomacy: { ask: number; value: DiplomacyView | null };
   /** The wars, federations and fallen empires of a save. */
   powers: { ask: null; value: Powers };
+  /** Every empire of a save, in blocs and two by two. */
+  standings: { ask: null; value: Standings };
   war: { ask: number; value: WarView };
   federation: { ask: number; value: FederationView };
   species: { ask: number; value: SpeciesRead };
@@ -279,6 +282,12 @@ export const PAGE_KINDS: { [K in PageKind]: PageRow<AskOf<K>, ValueOf<K>> } = {
   },
   powers: {
     read: () => ipc.getPowers(),
+    key: () => "",
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: true,
+  },
+  standings: {
+    read: () => ipc.getStandings(),
     key: () => "",
     edited: (edit) => edit.written("country").length > 0,
     gameData: true,

@@ -8,7 +8,7 @@ use sgf_core::entity::{self, EntityError};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
 use sgf_core::views::diplomacy::{
-    Diplomacy, EmpireStandingKind, OpinionReason, Pact, Relation, War,
+    Diplomacy, EmpireStanding, EmpireStandingKind, OpinionReason, Pact, Relation, War,
 };
 use ts_rs::TS;
 
@@ -216,11 +216,11 @@ impl GameData {
     }
 }
 
-struct Reader<'a> {
-    id: u32,
-    save: &'a Diplomacy,
-    gd: Option<&'a GameData>,
-    defines: DiplomacyDefines,
+pub(super) struct Reader<'a> {
+    pub(super) id: u32,
+    pub(super) save: &'a Diplomacy,
+    pub(super) gd: Option<&'a GameData>,
+    pub(super) defines: DiplomacyDefines,
 }
 
 impl Reader<'_> {
@@ -228,21 +228,11 @@ impl Reader<'_> {
         let kind = (self.save.empires.iter())
             .find(|empire| empire.country == self.id)?
             .kind;
-        let wars: Vec<EmpireWar> = (self.save.wars.iter())
-            .filter_map(|war| self.war(war))
-            .collect();
-        let enemies: BTreeSet<u32> = (wars.iter())
-            .flat_map(|war| war.enemies.iter().copied())
-            .collect();
+        let wars = self.wars();
+        let enemies = enemies_in(&wars);
         let mut empires: Vec<OtherEmpire> = (self.save.empires.iter())
             .filter(|empire| empire.country != self.id)
-            .filter_map(|empire| {
-                let ours = self.relation(self.id, empire.country);
-                let theirs = self.relation(empire.country, self.id);
-                let at_war = enemies.contains(&empire.country);
-                (ours.is_some() || theirs.is_some())
-                    .then(|| self.other(empire.country, empire.kind, ours, theirs, at_war))
-            })
+            .filter_map(|empire| self.met(empire, &enemies))
             .collect();
         empires.sort_by(|a, b| {
             let level = |empire: &OtherEmpire| empire.level.unwrap_or(f64::NEG_INFINITY);
@@ -268,6 +258,30 @@ impl Reader<'_> {
             federation: self.federation(),
             wars,
         })
+    }
+
+    fn wars(&self) -> Vec<EmpireWar> {
+        (self.save.wars.iter())
+            .filter_map(|war| self.war(war))
+            .collect()
+    }
+
+    /// The countries on the other side of its wars.
+    pub(super) fn enemies(&self) -> BTreeSet<u32> {
+        enemies_in(&self.wars())
+    }
+
+    /// `empire` as this one sees it; `None` for one it hasn't met.
+    pub(super) fn met(
+        &self,
+        empire: &EmpireStanding,
+        enemies: &BTreeSet<u32>,
+    ) -> Option<OtherEmpire> {
+        let ours = self.relation(self.id, empire.country);
+        let theirs = self.relation(empire.country, self.id);
+        let at_war = enemies.contains(&empire.country);
+        (ours.is_some() || theirs.is_some())
+            .then(|| self.other(empire.country, empire.kind, ours, theirs, at_war))
     }
 
     fn relation(&self, country: u32, other: u32) -> Option<&Relation> {
@@ -436,6 +450,12 @@ pub(super) fn written(gd: Option<&GameData>, name: &NameTemplate) -> String {
         Some(gd) => gd.loc.resolve_template(name),
         None => name.stand_in(),
     }
+}
+
+fn enemies_in(wars: &[EmpireWar]) -> BTreeSet<u32> {
+    (wars.iter())
+        .flat_map(|war| war.enemies.iter().copied())
+        .collect()
 }
 
 /// Where an empire comes in the list: those bound to this one, then its enemies, those with a

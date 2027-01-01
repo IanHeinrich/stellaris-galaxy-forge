@@ -30,6 +30,7 @@ const ASKED: { [K in PageKind]: [command: unknown, ask: AskOf<K>] } = {
   relics: [mockedIpc.getRelics, 1],
   diplomacy: [mockedIpc.getDiplomacy, 1],
   powers: [mockedIpc.getPowers, null],
+  standings: [mockedIpc.getStandings, null],
   war: [mockedIpc.getWar, 1],
   federation: [mockedIpc.getFederation, 1],
   species: [mockedIpc.getSpecies, 5],

@@ -11,8 +11,8 @@ use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetCh
 use sgf_gamedata::empires::precursor_intros::IntroError;
 use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::views::{
-    DiplomacyView, FederationView, GovernmentView, Powers, RelicsView, ResearchView, WarView,
-    federation_view, powers, war_view,
+    DiplomacyView, FederationView, GovernmentView, Powers, RelicsView, ResearchView, Standings,
+    WarView, federation_view, powers, standings, war_view,
 };
 use tauri::{AppHandle, Manager, Runtime};
 
@@ -258,6 +258,13 @@ pub async fn get_diplomacy<R: Runtime>(
 pub async fn get_powers<R: Runtime>(app: AppHandle<R>) -> Result<Powers, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| Ok(powers(session, gd.as_deref()))).await
+}
+
+/// How the empires of the open save stand with each other, in blocs and two by two.
+#[tauri::command]
+pub async fn get_standings<R: Runtime>(app: AppHandle<R>) -> Result<Standings, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| Ok(standings(session, gd.as_deref()))).await
 }
 
 /// War `id` of the open save; `not_found` for one that is not there, as after an edit ended it.

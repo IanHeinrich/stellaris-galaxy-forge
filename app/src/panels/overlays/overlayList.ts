@@ -37,6 +37,8 @@ import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { LeadersWindow } from "../leaders/LeadersWindow";
 import { RelicsWindow } from "../relics/RelicsWindow";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
+import { DiplomacyGrid } from "../diplomacyMap/DiplomacyGrid";
 import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
 import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
 import { AddBodyWindow } from "./add/AddBodyWindow";
@@ -190,6 +192,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: LeadersWindow,
     useOpen: () => useLeadersStore((s) => s.country),
     close: () => useLeadersStore.getState().close(),
+  },
+  {
+    Shown: DiplomacyGrid,
+    useOpen: () => useDiplomacyMapStore((s) => s.grid),
+    close: () => useDiplomacyMapStore.getState().closeGrid(),
   },
   {
     Shown: DiplomacyWindow,
