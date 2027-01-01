@@ -173,6 +173,16 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "为{empire}添加科技{technologies}",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "other": "为{empire}添加科技{technology}和另外{n}项科技"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "为{holders}添加{what}",
     "from": "42c10151"
@@ -256,6 +266,12 @@
   "ops.changed_owners": {
     "text": "更改{systems}的所有者",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "other": "更改{empire}的{n}项科技"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "将{bodies}改为{to}",
@@ -639,6 +655,10 @@
     "text": "保留{bodies}轨道上的线",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "已将{technology}添加到{empire}的研究选项",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes}，从{from}到{to}",
     "from": "a3de5d9e"
@@ -995,6 +1015,16 @@
     "text": "移除{what}（{lanes}）",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "从{empire}移除科技{technologies}",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "other": "从{empire}移除科技{technology}和另外{n}项科技"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "从{holders}移除{what}",
     "from": "68170c69"
@@ -1171,6 +1201,30 @@
     "text": "将{nebula}的半径设为{radius}（原为{before}）",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "将{empire}的研究项目设为{technology}",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "将{empire}的{technology}研究进度从{old}改为{new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "将{empire}的库存工程学研究点数从{old}改为{new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "将{empire}的库存物理学研究点数从{old}改为{new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "将{empire}的库存社会学研究点数从{old}改为{new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "将{empire}的{technology}设为等级{level}",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "将{nebula}的半径设为{radius}",
     "from": "e032afcc"
@@ -1245,6 +1299,10 @@
     "text": "{edit}，位于{at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "停止{empire}对{technology}的研究",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}（连同其轨道线）",
     "from": "57c270c2"
@@ -1256,6 +1314,10 @@
   "ops.swapped_systems": {
     "text": "交换{system}和{with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "将{empire}的研究从{old}改为{technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems}（{ids}）",
@@ -1280,6 +1342,10 @@
   "ops.took_system": {
     "text": "从{from}收走{system}，并删除{what}",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "已将{technology}从{empire}的研究选项中移除",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "取消{system}的帝国母星系标记",

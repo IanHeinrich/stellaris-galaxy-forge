@@ -1041,6 +1041,10 @@
     "text": "Не может иметь спутников: {what}.",
     "from": "6cbccde6"
   },
+  "errors.op.negative_research": {
+    "text": "Очки исследований не могут быть меньше 0.",
+    "from": "e03f997a"
+  },
   "errors.op.nested_batch": {
     "text": "Пакет не может содержать другой пакет.",
     "from": "348311d3"
@@ -1124,6 +1128,10 @@
   "errors.op.no_such_lane": {
     "text": "Гиперкоридора {a} ↔ {b} нет.",
     "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "Нельзя изменить технологии, потому что эта страна ничего не исследует: {country}.",
+    "from": "8d0b94c4"
   },
   "errors.op.not_a_body": {
     "text": "Планета #{body} не входит в систему #{system}.",
@@ -1345,6 +1353,14 @@
   "errors.op.same_point_together": {
     "text": "Две новые системы находятся в одной точке.",
     "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology}: уже всегда среди вариантов исследования ({country}).",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology}: не добавлено в варианты исследования ({country}), поэтому убрать оттуда нельзя.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
@@ -2328,6 +2344,10 @@
     "text": "Нельзя убрать предтеч {precursor}: у этого государства их нет ({empire}).",
     "from": "748c86e3"
   },
+  "errors.unchanged.research": {
+    "text": "Исследования уже именно такие: {country}.",
+    "from": "f544a3c3"
+  },
   "errors.unchanged.rotation": {
     "text": {
       "one": "Поворот на {degrees}° вокруг ({x}; {y}) оставляет на месте {n} систему.",
@@ -2356,6 +2376,10 @@
   "errors.unchanged.star_class": {
     "text": "Тип звезды уже {class}, с теми же телами звезд: {system}.",
     "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "Накопленные исследования уже именно такие: {country}.",
+    "from": "9f918e9f"
   },
   "errors.unchanged.stored_resource": {
     "text": "У государства уже столько этого ресурса: {resource} ({country}).",
@@ -2388,6 +2412,10 @@
   "errors.unchanged.system_unowned": {
     "text": "Убирать владельца не нужно, у системы его нет: {system}.",
     "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "Эти технологии менять не нужно, они уже такие: {country}.",
+    "from": "28eee7e8"
   },
   "errors.unchanged.visited": {
     "text": "Открывать систему не нужно, это государство там уже было: {system} ({empire}).",
@@ -2644,6 +2672,10 @@
   "errors.what.system_inner_radius": {
     "text": "внутренний радиус системы",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "технология",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "звезда",

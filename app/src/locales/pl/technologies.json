@@ -1,0 +1,623 @@
+{
+  "technologies.title": {
+    "text": "Technologie imperium: {empire}",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "Technologie",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "Szukaj technologii",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "Szukaj po nazwie albo po tym, co odblokowuje lub robi",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "Wczytywanie technologii…",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "Nie można odczytać technologii: {error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "To imperium nie bada technologii.",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "Technologie",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "Grupy technologii",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "Brak pasujących technologii.",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "Przy tych filtrach nie pasuje żadna technologia.",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "Wyczyść filtry",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · Poziom {tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "Poziom {tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "Co odblokowuje",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "Odblokowuje cokolwiek",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "Skąd pochodzi",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "Gra i mody",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "Gra podstawowa",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "Fizyka",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "Socjologia",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "Technika",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "Obecne opcje",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "Możliwe następne",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "Poziom zablokowany",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "Nie są opcją",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "Specjalne odblokowania",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "Powtarzalna",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "Zbadana",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "Poziom {level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "Badana",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "Obecna opcja badań",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "Zawsze jako opcja",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "Możliwa następna opcja",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "Brakuje wymogów",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "Poziom {tier} zablokowany",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "Nie jest opcją",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "Może być opcją",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "Na razie bez szans",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "Specjalne odblokowanie",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "Specjalne lub szczątki",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "Wymaga wyłączonego moda",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "Pasujące",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "Czy chodziło o",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "Powiązane",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "Wymienione w opisie",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "Najbliższe wpisanemu tekstowi",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "Inna nazwa: {text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "Odblokowuje: {text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "Ulepsza: {text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "W plikach: {text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "Statek",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "Część statku",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "Sekcja statku",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "Budynek",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "Dzielnica",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "Specjalizacja dzielnicy",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "Superkonstrukcja",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "Baza gwiezdna",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "Armia",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "Edykt",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "Decyzja",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "Polityka",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "Korzyść z rozwoju",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "Zasób",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "Bombardowanie",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "Miejsce pracy",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "Relikt",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "Cecha",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "Brak: {name}",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "Imperium, które mieszka na arkach",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "Imperium, które nie mieszka na arkach",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "Statki biologiczne",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "Brak statków biologicznych",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "Statki rodzaju {category}",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "Brak statków rodzaju {category}",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "Inny rodzaj imperium, np. upadłe imperium",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "Coś, co jeszcze się nie wydarzyło w tej grze",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "Wyklucza ją coś, co wydarzyło się w tej grze",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "Warunek z plików gry: {condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "Gra nigdy nie daje jej jako opcji badań. Musi ją dać coś specjalnego, na przykład korzyść z rozwoju lub wydarzenie.",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "Gra nigdy nie daje jej jako opcji badań. Musi ją dać coś specjalnego, na przykład korzyść z rozwoju, wydarzenie lub zbadanie szczątków statków, które jej używają.",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "To mogłaby być opcja badań, ale przy obecnym stanie imperium jej szansa wynosi zero.",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "Wymaga technologii, której nie dodaje żaden aktywny mod.",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Ma warunek, którego Galaxy Forge nie potrafi odczytać z zapisu.",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "Stan",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "Poziom",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "Rzadka",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "Niebezpieczna",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "Koszt podstawowy",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "Źródło",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "Inne nazwy",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "Daje",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "Premia",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "Więcej: {count}",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "Wymaga",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "Powstała na bazie",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "Dlaczego to nie jest opcja",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "lub",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "Technologie poziomu {tier} ({area})",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has} z {needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "Szansa większa od zera",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Warunek, którego Galaxy Forge nie potrafi odczytać: {condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "Spełnione",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "Niespełnione",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "Nieznane",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "one": "Prowadzi do {n} technologii",
+      "few": "Prowadzi do {n} technologii",
+      "many": "Prowadzi do {n} technologii",
+      "other": "Prowadzi do {n} technologii"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}, czego nie dodaje żaden aktywny mod",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "Edytuj ten zapis",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "one": "Dodaj z {n} wymogiem",
+      "few": "Dodaj z {n} wymogami",
+      "many": "Dodaj z {n} wymogami",
+      "other": "Dodaj z {n} wymogu"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "Dodaj tylko tę",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "Usuń",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "one": "Usuń z {n} zależną",
+      "few": "Usuń z {n} zależnymi",
+      "many": "Usuń z {n} zależnymi",
+      "other": "Usuń z {n} zależnej"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "Usuń tylko tę",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "Dodaj do opcji badań",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "Za każdym razem, gdy gra wybiera imperium nowe opcje badań, ta jest jedną z nich, aż zostanie zbadana",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "Usuń z opcji badań",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "Dołączy do opcji badań, gdy gra wybierze następne, i będzie wśród nich za każdym razem, aż imperium ją zbada.",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "Gra nigdy nie daje temu imperium tej technologii jako opcji badań, więc nie można jej dodać. Powód podano wyżej.",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "Ustaw jako badaną",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "Bada ją teraz, od początku, zamiast obecnych badań ({area})",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "To imperium zaczyna z tą technologią, więc gra ją przywraca po wczytaniu zapisu.",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "Poziom",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "Gra kończy się na {most}.",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "Cofnięto „{edit}”",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "Cofnij",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "Gotowe",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "Aktualne badania",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "Nic",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "one": "{count} punkt",
+      "few": "{count} punkty",
+      "many": "{count} punktów",
+      "other": "{count} punktu"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "Badania",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "one": "{n} technologia",
+      "few": "{n} technologie",
+      "many": "{n} technologii",
+      "other": "{n} technologii"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "Nie można odczytać badań tego imperium: {error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "Otwórz technologie…",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "Wczytaj dane gry, aby zobaczyć i zmienić technologie.",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}: {label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "Badana",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "Postęp",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "Włożone w nią dotąd punkty badań",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "Zakończ",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "„Zakończ” wypełnia postęp, a gra kończy technologię pierwszego dnia rozgrywki.",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "Zgromadzone",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "Odłożone punkty, które przyspieszają następne badania",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "Pokaż: {technology}",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "Punkty z tej dziedziny najpierw bierze projekt specjalny.",
+    "from": "70e2d7d7"
+  }
+}

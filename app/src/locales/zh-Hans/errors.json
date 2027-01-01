@@ -1023,6 +1023,10 @@
     "text": "{what}不能有卫星。",
     "from": "6cbccde6"
   },
+  "errors.op.negative_research": {
+    "text": "研究点数不能小于0。",
+    "from": "e03f997a"
+  },
   "errors.op.nested_batch": {
     "text": "批量操作中不能再包含批量操作。",
     "from": "348311d3"
@@ -1106,6 +1110,10 @@
   "errors.op.no_such_lane": {
     "text": "{a}和{b}之间没有航道。",
     "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "无法更改{country}的科技，因为它不进行任何研究。",
+    "from": "8d0b94c4"
   },
   "errors.op.not_a_body": {
     "text": "行星 #{body}不在恒星系 #{system}中。",
@@ -1324,6 +1332,14 @@
   "errors.op.same_point_together": {
     "text": "有两个新恒星系位于同一位置。",
     "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology}已经始终是{country}的研究选项。",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology}未被添加到{country}的研究选项，因此无法从中移除。",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
@@ -2289,6 +2305,10 @@
     "text": "无法移除{precursor}，因为{empire}没有它。",
     "from": "748c86e3"
   },
+  "errors.unchanged.research": {
+    "text": "{country}的研究已是该状态。",
+    "from": "f544a3c3"
+  },
   "errors.unchanged.rotation": {
     "text": {
       "other": "绕({x}, {y})旋转{degrees}°后，{n}个恒星系的位置保持不变。"
@@ -2314,6 +2334,10 @@
   "errors.unchanged.star_class": {
     "text": "{system}的恒星类型已是{class}，恒星天体也相同。",
     "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "{country}的库存研究点数已是该数值。",
+    "from": "9f918e9f"
   },
   "errors.unchanged.stored_resource": {
     "text": "{country}的{resource}数量已是该值。",
@@ -2346,6 +2370,10 @@
   "errors.unchanged.system_unowned": {
     "text": "无需将{system}设为无主，因为它没有所有者。",
     "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "无需更改这些科技，因为{country}的情况已是如此。",
+    "from": "28eee7e8"
   },
   "errors.unchanged.visited": {
     "text": "无需揭示{system}，因为{empire}已到过那里。",
@@ -2602,6 +2630,10 @@
   "errors.what.system_inner_radius": {
     "text": "恒星系的内半径",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "科技",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "恒星",

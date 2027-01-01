@@ -175,6 +175,18 @@
     },
     "from": "e4e20a2b"
   },
+  "ops.added_technologies": {
+    "text": "Ajout : {technologies} à {empire}",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Ajout : {technology} et {n} autre technologie à {empire}",
+      "many": "Ajout : {technology} et {n} d'autres technologies à {empire}",
+      "other": "Ajout : {technology} et {n} autres technologies à {empire}"
+    },
+    "from": "33cba05e"
+  },
   "ops.added_what_to": {
     "text": "Ajout : {what} à {holders}",
     "from": "42c10151"
@@ -262,6 +274,14 @@
   "ops.changed_owners": {
     "text": "Changement de propriétaire : {systems}",
     "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Modification : {n} technologie, {empire}",
+      "many": "Modification : {n} de technologies, {empire}",
+      "other": "Modification : {n} technologies, {empire}"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Modification : {bodies} → {to}",
@@ -663,6 +683,10 @@
     "text": "Conservation d'une ligne d'orbite : {bodies}",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{technology} ajoutée aux options de recherche de {empire}",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} : {from} → {to}",
     "from": "a3de5d9e"
@@ -1027,6 +1051,18 @@
     "text": "Retrait : {what} ({lanes})",
     "from": "eb4a9d05"
   },
+  "ops.removed_technologies": {
+    "text": "Retrait : {technologies}, {empire}",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Retrait : {technology} et {n} autre technologie, {empire}",
+      "many": "Retrait : {technology} et {n} d'autres technologies, {empire}",
+      "other": "Retrait : {technology} et {n} autres technologies, {empire}"
+    },
+    "from": "9ad6349d"
+  },
   "ops.removed_what_from": {
     "text": "Retrait : {what}, {holders}",
     "from": "68170c69"
@@ -1211,6 +1247,30 @@
     "text": "Rayon : {nebula} → {radius} (avant : {before})",
     "from": "1e8426ad"
   },
+  "ops.set_research": {
+    "text": "Recherche : {empire}, {technology}",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Avancement : {technology}, {empire}, {old} → {new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Recherche en réserve (ingénierie) : {empire}, {old} → {new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Recherche en réserve (sciences physiques) : {empire}, {old} → {new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Recherche en réserve (sciences sociales) : {empire}, {old} → {new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Niveau : {technology}, {empire}, {level}",
+    "from": "2a749409"
+  },
   "ops.set_unread_nebula_radius": {
     "text": "Rayon : {nebula}, {radius}",
     "from": "e032afcc"
@@ -1295,6 +1355,10 @@
     "text": "{edit}, à {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Arrêt de la recherche : {technology}, {empire}",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, avec sa ligne d'orbite",
     "from": "57c270c2"
@@ -1306,6 +1370,10 @@
   "ops.swapped_systems": {
     "text": "Échange : {system} et {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Recherche : {empire}, {old} → {technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1330,6 +1398,10 @@
   "ops.took_system": {
     "text": "Retrait du propriétaire : {system}, {from}, avec suppression : {what}",
     "from": "939e6fc0"
+  },
+  "ops.unkept_technology": {
+    "text": "{technology} retirée des options de recherche de {empire}",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Marquage retiré : {system}, système natal d'un empire",

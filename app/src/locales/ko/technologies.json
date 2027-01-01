@@ -1,0 +1,608 @@
+{
+  "technologies.title": {
+    "text": "{empire}의 기술",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "기술",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "기술 검색",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "이름, 잠금 해제 항목, 효과로 검색",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "기술 읽는 중...",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "기술을 읽지 못했습니다: {error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "이 제국은 기술을 연구하지 않습니다.",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "기술",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "기술 그룹",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "일치하는 기술이 없습니다.",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "현재 필터에서 일치하는 기술이 없습니다.",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "필터 지우기",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · {tier}등급",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "{tier}등급",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "잠금 해제 항목",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "모든 잠금 해제 항목",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "출처",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "게임 및 모드",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "기본 게임",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "물리학",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "사회학",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "공학",
+    "from": "729bb48d"
+  },
+  "technologies.group.now": {
+    "text": "현재 선택지",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "다음에 가능",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "등급 잠김",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "선택지 불가",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "특수 해금",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "반복 가능",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "연구 완료",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "레벨 {level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "연구 중",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "현재 연구 선택지",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "항상 선택지",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "다음 선택지 후보",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "선행 조건 부족",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "{tier}등급 잠김",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "선택지 불가",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "선택지일 수 있음",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "현재 확률 0",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "특수 해금",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "특수 또는 잔해",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "꺼진 모드 필요",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "일치",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "혹시 이것입니까",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "관련",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "설명에 언급됨",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "입력과 가장 비슷함",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "다른 이름: {text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "잠금 해제: {text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "강화: {text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "파일상 이름: {text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "함선",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "함선 부품",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "함선 구획",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "건물",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "지구",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "지구 특성화",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "거대 구조물",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "항성 기지",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "지상군",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "시행령",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "결정",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "정책",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "승격 특전",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "자원",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "폭격",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "직업",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "유물",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "특성",
+    "from": "28e3e479"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "{name} 없음",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "방주선에서 생활하는 제국",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "방주선에서 생활하지 않는 제국",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "생체 함선",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "생체 함선 없음",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "{category} 유형의 함선",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "{category} 유형의 함선 없음",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.other_countries": {
+    "text": "몰락한 제국 등 다른 종류의 제국",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "이번 게임에서 아직 일어나지 않은 일",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "이번 게임에서 일어난 일 때문에 불가",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "게임 파일의 조건: {condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "게임이 연구 선택지로 제공하는 일이 없습니다. 승격 특전이나 이벤트처럼 특별한 방법으로 얻어야 합니다.",
+    "from": "b01ec558"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "게임이 연구 선택지로 제공하는 일이 없습니다. 승격 특전, 이벤트 또는 이 기술을 쓰는 함선의 잔해 연구처럼 특별한 방법으로 얻어야 합니다.",
+    "from": "e2bb501a"
+  },
+  "technologies.note.no_chance": {
+    "text": "연구 선택지가 될 수 있지만, 제국의 현재 상태에서는 확률이 0입니다.",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "활성화된 어떤 모드도 추가하지 않는 기술이 필요합니다.",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Forge가 저장 게임에서 읽을 수 없는 조건이 있습니다.",
+    "from": "38fd9417"
+  },
+  "technologies.detail.status": {
+    "text": "상태",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "등급",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "희귀",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "위험",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "기본 비용",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "출처",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "다른 이름",
+    "from": "194383ab"
+  },
+  "technologies.detail.gives": {
+    "text": "제공",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.bonus": {
+    "text": "보너스",
+    "from": "d587622d"
+  },
+  "technologies.detail.more": {
+    "text": "{count}개 더",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "필요 조건",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "바탕이 된 조건",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "선택지가 아닌 이유",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "또는",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "{tier}등급 {area} 기술",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has}/{needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "0보다 큰 출현 확률",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Forge가 읽을 수 없는 조건: {condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "충족",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "미충족",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "알 수 없음",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "other": "이어지는 기술 {n}개"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}(활성화된 모드에 없음)",
+    "from": "90c0b66e"
+  },
+  "technologies.edit.title": {
+    "text": "이 저장 게임 편집",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "other": "선행 조건 {n}개도 추가"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "이것만 추가",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "제거",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "other": "파생 기술 {n}개도 제거"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "이것만 제거",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "연구 선택지에 추가",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "게임이 이 제국의 새 연구 선택지를 고를 때마다 연구가 끝날 때까지 항상 포함됩니다",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "연구 선택지에서 제거",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "다음에 게임이 새 연구 선택지를 고를 때 추가되며, 그 후에도 제국이 연구할 때까지 매번 포함됩니다.",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "게임이 이 제국에 이 기술을 연구 선택지로 제공하는 일이 없어 추가할 수 없습니다. 이유는 위를 보세요.",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "현재 연구로 설정",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "현재 {area} 연구 대신 지금 처음부터 연구합니다",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "이 제국은 이 기술을 가지고 시작하므로, 저장 게임을 불러오면 게임이 다시 줍니다.",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "레벨",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "게임의 상한은 {most}입니다.",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "실행 취소함: {edit}",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "실행 취소",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "완료",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "현재 연구 중",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "없음",
+    "from": "67e1bca0"
+  },
+  "technologies.now.points": {
+    "text": {
+      "other": "{count}포인트"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "연구",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "other": "기술 {n}개"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "이 제국의 연구를 읽지 못했습니다: {error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.open": {
+    "text": "기술 열기...",
+    "from": "b0e0575d"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "기술을 보고 변경하려면 게임 데이터를 불러오십시오.",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}: {label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.researching": {
+    "text": "연구 중",
+    "from": "dc01b072"
+  },
+  "technologies.block.progress": {
+    "text": "진행도",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "지금까지 투입한 연구 포인트",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "완료",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "'완료'는 진행도를 채우며, 플레이 첫날에 게임이 기술을 완료합니다.",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "비축",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "쌓아 둔 포인트로, 다음 연구를 가속합니다",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.show": {
+    "text": "{technology} 표시",
+    "from": "6a1aff7d"
+  },
+  "technologies.block.special_project": {
+    "text": "이 분야의 연구 포인트는 특별 프로젝트에 먼저 쓰입니다.",
+    "from": "70e2d7d7"
+  }
+}

@@ -1041,6 +1041,10 @@
     "text": "Księżyce są tu niedozwolone ({what}).",
     "from": "6cbccde6"
   },
+  "errors.op.negative_research": {
+    "text": "Punkty badań nie mogą spaść poniżej 0.",
+    "from": "e03f997a"
+  },
   "errors.op.nested_batch": {
     "text": "Operacja zbiorcza nie może zawierać innej operacji zbiorczej.",
     "from": "348311d3"
@@ -1124,6 +1128,10 @@
   "errors.op.no_such_lane": {
     "text": "Nie ma hiperlinii {a} ↔ {b}.",
     "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "Nie można zmienić technologii, bo to państwo niczego nie bada: {country}.",
+    "from": "8d0b94c4"
   },
   "errors.op.not_a_body": {
     "text": "Planety #{body} nie ma w układzie #{system}.",
@@ -1345,6 +1353,14 @@
   "errors.op.same_point_together": {
     "text": "Dwa z nowych układów leżą w tym samym punkcie.",
     "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology} – to już stała opcja badań ({country}).",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology} – tej technologii nie dodano do opcji badań ({country}), więc nie można jej z nich usunąć.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
@@ -2328,6 +2344,10 @@
     "text": "Nie można usunąć prekursorów {precursor}, bo {empire} ich nie ma.",
     "from": "748c86e3"
   },
+  "errors.unchanged.research": {
+    "text": "Badania są już właśnie takie: {country}.",
+    "from": "f544a3c3"
+  },
   "errors.unchanged.rotation": {
     "text": {
       "one": "Obrót o {degrees}° wokół ({x}, {y}) zostawia {n} układ na miejscu.",
@@ -2356,6 +2376,10 @@
   "errors.unchanged.star_class": {
     "text": "Typ gwiazdy to już {class}, z tymi samymi ciałami gwiazd ({system}).",
     "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "Zgromadzone badania są już właśnie takie: {country}.",
+    "from": "9f918e9f"
   },
   "errors.unchanged.stored_resource": {
     "text": "{country} ma już taką ilość tego zasobu: {resource}.",
@@ -2388,6 +2412,10 @@
   "errors.unchanged.system_unowned": {
     "text": "Nie trzeba odbierać układowi właściciela ({system}), bo nikt go nie posiada.",
     "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "Nie trzeba zmieniać tych technologii, bo są już właśnie takie: {country}.",
+    "from": "28eee7e8"
   },
   "errors.unchanged.visited": {
     "text": "Nie trzeba odkrywać układu ({system}), bo {empire} już go zna.",
@@ -2644,6 +2672,10 @@
   "errors.what.system_inner_radius": {
     "text": "promień wewnętrzny układu",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "technologia",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "gwiazda",
