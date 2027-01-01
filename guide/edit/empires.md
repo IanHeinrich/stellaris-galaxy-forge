@@ -158,7 +158,7 @@ When your empire ascends, Stellaris may not give renowned and legendary
 leaders the psionic, synthetic or cyborg trait. Add it with Add trait.
 
 Tick Immortal, and the leader never dies of old age. They can still die in
-other ways, such as in battle. Some traits do more or less for an immortal
+other ways, such as in battle. Some traits work differently for an immortal
 leader: in Stellaris 4.6, Resilient lowers their upkeep instead of adding
 years to their life. If a trait of the leader or their species already makes
 them immortal, the page names that trait and has no checkbox.
