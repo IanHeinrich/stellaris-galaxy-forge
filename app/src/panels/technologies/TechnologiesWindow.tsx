@@ -42,14 +42,19 @@ function Filters({
   catalogue,
   filter,
   onFilter,
+  onClear,
 }: {
   catalogue: readonly TechnologyView[];
   filter: TechnologyFilter;
   onFilter: (part: Partial<TechnologyFilter>) => void;
+  /** Clears a group that narrows the tree out of sight; left out where none does. */
+  onClear?: () => void;
 }) {
   const t = useT();
   const asTree = useTechnologiesStore((s) => s.asTree);
   const showAs = useTechnologiesStore((s) => s.showAs);
+  const hidden = useTechnologiesStore((s) => s.filtersHidden);
+  const hide = useTechnologiesStore((s) => s.hideFilters);
   const kinds = useTextMemo((): SelectChoice<string>[] => {
     const held = new Set(catalogue.flatMap((each) => each.unlocks.map(({ kind }) => kind)));
     return (Object.keys(UNLOCK_NAMES) as UnlockKind[])
@@ -70,6 +75,16 @@ function Filters({
           {t("technologies.view.tree")}
         </button>
       </span>
+      {asTree && (
+        <button type="button" onClick={() => hide(!hidden)}>
+          {t(hidden ? "technologies.view.show_filters" : "technologies.view.hide_filters")}
+        </button>
+      )}
+      {onClear && (
+        <button type="button" onClick={onClear}>
+          {t("technologies.list.clear")}
+        </button>
+      )}
       <Select
         label={t("technologies.filter.unlocks")}
         value={filter.unlocks ?? ANY}
@@ -98,6 +113,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
   const t = useT();
   const close = useTechnologiesStore((s) => s.close);
   const asTree = useTechnologiesStore((s) => s.asTree);
+  const filtersHidden = useTechnologiesStore((s) => s.asTree && s.filtersHidden);
   const node = useGalaxyStore((s) => s.countries.get(country));
   const technologies = useRegistry("technologies");
   const hasData = useGameDataStore(hasGameData);
@@ -108,7 +124,10 @@ function Shown({ country, first }: { country: number; first: string | null }) {
 
   const [filter, setFilter] = useState(NO_FILTER);
   const [group, setGroup] = useState<string | null>(null);
-  const [chosen, setChosen] = useState(first);
+  const [picked, setChosen] = useState(first);
+  // The list always has a row lit. The tree opens whole, so there only the player or a search picks.
+  const [firstListed, setFirstListed] = useState<string | null>(null);
+  const chosen = picked ?? (asTree ? null : firstListed);
 
   const index = useMemo(() => searchIndex(catalogue), [catalogue]);
   const rows = useMemo(() => technologyRows(catalogue, research), [catalogue, research]);
@@ -130,6 +149,11 @@ function Shown({ country, first }: { country: number; first: string | null }) {
     setGroup(null);
     setFilter(({ query }) => ({ ...NO_FILTER, query }));
   };
+  const light = (key: string | null) => {
+    setFirstListed(key);
+    if (searching) setChosen(key);
+    else if (!asTree) setChosen(null);
+  };
   const retry = () => {
     if (technologies.kind === "failed") requestRegistry("technologies");
     if (page.kind === "failed") retryPage("research", country)();
@@ -140,7 +164,9 @@ function Shown({ country, first }: { country: number; first: string | null }) {
       title={
         name === "" ? t("technologies.title_unnamed") : t("technologies.title", { empire: name })
       }
-      className={asTree ? "tech as-tree" : "tech"}
+      className={["tech", asTree && "as-tree", filtersHidden && "no-filters"]
+        .filter(Boolean)
+        .join(" ")}
       onClose={close}
       searchLabel={t("technologies.search")}
       searchPlaceholder={t("technologies.search_hint")}
@@ -151,6 +177,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
           catalogue={catalogue}
           filter={filter}
           onFilter={(part) => setFilter((held) => ({ ...held, ...part }))}
+          onClear={filtersHidden && group !== null ? clear : undefined}
         />
       }
       tree={{
@@ -221,6 +248,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
       }
       highlighted={chosen !== null && shown.has(chosen) ? chosen : null}
       onHighlight={setChosen}
+      onFound={light}
       onChoose={() => undefined}
       detail={
         ready && research !== null && row !== undefined ? (
@@ -232,6 +260,7 @@ function Shown({ country, first }: { country: number; first: string | null }) {
             byKey={byKey}
             research={research}
             onShow={setChosen}
+            onClose={asTree ? () => setChosen(null) : undefined}
           />
         ) : undefined
       }

@@ -103,6 +103,14 @@
     "text": "Дерево",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "Скрыть фильтры",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Показать фильтры",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "Технологии ({area})",
     "from": "149fb523"
@@ -478,6 +486,10 @@
   "technologies.note.may_be_offered": {
     "text": "Есть условие, которое Galaxy Forge не может прочитать из сохранения.",
     "from": "38fd9417"
+  },
+  "technologies.detail.close": {
+    "text": "Закрыть сведения",
+    "from": "edc82d69"
   },
   "technologies.detail.status": {
     "text": "Статус",

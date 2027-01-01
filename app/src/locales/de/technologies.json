@@ -103,6 +103,14 @@
     "text": "Baum",
     "from": "b85f5fab"
   },
+  "technologies.view.hide_filters": {
+    "text": "Filter ausblenden",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Filter einblenden",
+    "from": "4594a3b5"
+  },
   "technologies.tree.label": {
     "text": "Technologien ({area})",
     "from": "149fb523"
@@ -478,6 +486,10 @@
   "technologies.note.may_be_offered": {
     "text": "Sie hat eine Bedingung, die Forge nicht aus dem Spielstand lesen kann.",
     "from": "38fd9417"
+  },
+  "technologies.detail.close": {
+    "text": "Details schließen",
+    "from": "edc82d69"
   },
   "technologies.detail.status": {
     "text": "Status",
