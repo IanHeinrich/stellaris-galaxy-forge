@@ -150,6 +150,14 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             }],
         ),
         Op::SetLeaderAge { leader, .. } => Exactly(vec![Op::SetLeaderAge { leader, age: 37 }]),
+        Op::SetLeaderTier { leader, .. } => Exactly(vec![Op::SetLeaderTier {
+            leader,
+            tier: "leader_tier_default".to_owned(),
+        }]),
+        Op::SetLeaderImmortal { leader, .. } => Exactly(vec![Op::SetLeaderImmortal {
+            leader,
+            immortal: false,
+        }]),
         Op::RenameLeader { leader, .. } => But(
             A_TYPED_NAME,
             vec![Op::RenameLeader {

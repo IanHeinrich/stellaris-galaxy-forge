@@ -398,6 +398,8 @@ fn a_rank_that_agrees_with_its_leader_reads_in_its_plain_form() {
     let tiers = gd.leader_tier_views();
     let ranks: Vec<&str> = tiers.iter().map(|tier| tier.rank.as_str()).collect();
     assert_eq!(ranks, ["Знаменитый", "Легендарный", "réputé", "Held"]);
+    let outside: Vec<bool> = tiers.iter().map(|tier| tier.outside_limit).collect();
+    assert_eq!(outside, [false, true, false, false]);
 }
 
 #[test]
@@ -410,6 +412,7 @@ fn tiers_and_council_seats_carry_the_art_the_install_has() {
         color: None,
         tier,
         mark: Some(format!("sprite:GFX_leader_rarity_horizontal#{tier}")),
+        outside_limit: false,
     };
     assert_eq!(
         gd.leader_tier_views(),

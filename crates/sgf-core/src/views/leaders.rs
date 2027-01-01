@@ -26,6 +26,14 @@ pub struct LeaderView {
     pub experience: f64,
     /// The age on the save's date, not the `age` the save stores.
     pub age: u32,
+    /// Whether the leader by themselves never dies of old age, which
+    /// [`Op::SetLeaderImmortal`](crate::ops::Op::SetLeaderImmortal) sets.
+    pub immortal: bool,
+    /// The trait of the leader or their species that makes them immortal whatever `immortal` says,
+    /// which sgf-gamedata resolves from the install; `None` without game data.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub immortal_trait: Option<String>,
     /// `None` in a 3.4 save, which keeps no `recruitment_date`.
     pub hired: Option<GameDate>,
     /// In file order; in a 3.x save that keeps them by role, those of the leader's class.
@@ -62,7 +70,8 @@ pub struct LeaderFace {
     pub exact: bool,
 }
 
-/// What an empire's leaders dress by beside what each [`LeaderView`] says.
+/// What the install needs to tell an empire's leaders' looks and immortality, beside what each
+/// [`LeaderView`] says.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LeaderEmpire {
     /// `government.type`, such as `gov_star_empire`.
@@ -70,6 +79,8 @@ pub struct LeaderEmpire {
     pub authority: Option<String>,
     /// The `class` of each species its leaders are of, by the species' id.
     pub species_classes: BTreeMap<u32, String>,
+    /// The traits of each of those species, in file order.
+    pub species_traits: BTreeMap<u32, Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

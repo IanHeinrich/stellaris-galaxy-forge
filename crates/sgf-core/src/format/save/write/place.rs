@@ -250,6 +250,12 @@ pub(crate) mod country {
 pub(crate) mod leader {
     use super::{Place, keys};
 
+    pub(crate) const LEADER_FLAGS: Place = Place {
+        key: keys::LEADER_FLAGS,
+        after: &[],
+        before: &[keys::DATE_ADDED, keys::DATE],
+    };
+
     /// How many picks wait behind the offer, straight before it.
     pub(crate) const AVAILABLE_TRAIT_SELECTIONS: Place = Place {
         key: keys::AVAILABLE_TRAIT_SELECTIONS,

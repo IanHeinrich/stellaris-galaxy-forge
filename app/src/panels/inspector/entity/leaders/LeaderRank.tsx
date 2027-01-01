@@ -14,6 +14,13 @@ export function RankMark({ rank }: { rank: LeaderTierView }) {
   );
 }
 
+/** A bar in the colour of a rank, beside its name in a list; plain for `null`. */
+export function RankSwatch({ color }: { color: string | null }) {
+  return (
+    <span className="rank-swatch" style={color === null ? undefined : { background: color }} />
+  );
+}
+
 /** Words in the colour of `rank`, whose full name they say on hover. */
 export function RankWords({
   rank,

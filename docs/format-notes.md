@@ -1837,6 +1837,17 @@ for planets or deposits.
   no such line. Other leaders have the line too: in the 4.4 sample 25 have
   450, 451, 835 or 1472. In 4.6.2 a paragon born in 1476 without the line
   died within a month, and one with `leader_flags=454` lived.
+- In 4.6.2 `set_immortal = yes` on a leader without the line wrote
+  `leader_flags=450`, and `set_immortal = no` took the line out again. Aged
+  200, leaders with the 2 lived through a month and those without it died,
+  legendary ones too. An immortal leader's Resilient gave 10% less upkeep in
+  place of its 20 years.
+- `tier` is a leader's rarity, a key of `common/leader_tiers`. In 4.6.2 one
+  written by hand stayed over a month and a save and reload. Legendary leaders
+  didn't count towards the leader limit and renowned ones did, which no
+  definition says. A tier the game doesn't know went back to
+  `leader_tier_default` as the save loaded, with a line in `error.log`. The
+  ascension effects give their traits mostly to leaders of the default tier.
 - Each paragon has a `species_db` row of their own, named `UNKNOWN`, with
   their portrait and the null id for its `home_planet`. In 4.6.2 a row
   written one past the highest index loaded with `last_created_species_ref`

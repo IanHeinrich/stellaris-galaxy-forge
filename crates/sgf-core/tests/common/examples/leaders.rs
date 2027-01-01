@@ -15,6 +15,14 @@ pub(super) fn examples() -> Vec<Example> {
             leader: 687_865_873,
             age: 50,
         }),
+        Example::save(Op::SetLeaderTier {
+            leader: 687_865_873,
+            tier: "leader_tier_legendary".to_owned(),
+        }),
+        Example::save(Op::SetLeaderImmortal {
+            leader: 687_865_873,
+            immortal: true,
+        }),
         Example::save(Op::RenameLeader {
             leader: 687_865_873,
             name: "Ada Lovelace".to_owned(),

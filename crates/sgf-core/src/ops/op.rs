@@ -988,6 +988,23 @@ pub enum Op {
         leader: u32,
         age: u32,
     },
+    /// A living leader's `tier`, the rarity the game frames them by, such as
+    /// `leader_tier_legendary`. Their flags, traits and level stay. The game makes a tier it does
+    /// not know the default one as it loads, and only an install can tell, so any identifier is
+    /// taken. The tier it has already, a key that is not an identifier and a leader the save does
+    /// not hold or keeps as dead are refused. Stellaris 4.x save documents only.
+    SetLeaderTier {
+        leader: u32,
+        tier: String,
+    },
+    /// Whether a living leader never dies of old age, by themselves: the bit of it in
+    /// `leader_flags`, whose others stay. A trait, a species or an empire can make a leader
+    /// immortal without it. What the leader is already and a leader the save does not hold or
+    /// keeps as dead are refused. Stellaris 4.x save documents only.
+    SetLeaderImmortal {
+        leader: u32,
+        immortal: bool,
+    },
     /// A living leader's name as typed: the `full_names` of its `name`, and of the copy the
     /// `design` of a leader made in the empire creator has. Its `regnal_number` and
     /// `use_full_regnal_name` stay. A leader the save does not hold or keeps as dead, an empty

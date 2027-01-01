@@ -543,6 +543,10 @@ impl Format for Save {
                 top_level,
             } => leader_edits::plan_level(plan, s, *leader, *level, offer, *top_level),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
+            Op::SetLeaderTier { leader, tier } => leader_edits::plan_tier(plan, s, *leader, tier),
+            Op::SetLeaderImmortal { leader, immortal } => {
+                leader_edits::plan_immortal(plan, s, *leader, *immortal)
+            }
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddLeaderTrait {
                 leader,

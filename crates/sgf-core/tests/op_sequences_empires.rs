@@ -29,6 +29,11 @@ const ETHICS: [&str; 4] = [
     "ethic_materialist",
 ];
 const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
+const TIERS: [&str; 3] = [
+    "leader_tier_default",
+    "leader_tier_renowned",
+    "leader_tier_legendary",
+];
 /// Each trait after the one it is a higher tier of.
 const TRAITS: [&str; 4] = [
     "leader_trait_resilient",
@@ -145,6 +150,14 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::SetLeaderAge => Op::SetLeaderAge {
             leader: leader()?.id,
             age: b % 90,
+        },
+        Kind::SetLeaderTier => Op::SetLeaderTier {
+            leader: leader()?.id,
+            tier: (*pick(&TIERS, b)?).to_owned(),
+        },
+        Kind::SetLeaderImmortal => Op::SetLeaderImmortal {
+            leader: leader()?.id,
+            immortal: b.is_multiple_of(2),
         },
         Kind::RenameLeader => Op::RenameLeader {
             leader: leader()?.id,

@@ -1,10 +1,13 @@
-//! `SetLeaderLevel`, `SetLeaderAge`, `RenameLeader`, `AddLeaderTrait` and `RemoveLeaderTrait`:
-//! the lines of one living leader.
+//! `SetLeaderLevel`, `SetLeaderAge`, `SetLeaderTier`, `SetLeaderImmortal`, `RenameLeader`,
+//! `AddLeaderTrait` and `RemoveLeaderTrait`: the lines of one living leader.
 
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
+use crate::emit::leader::DEFAULT_TIER;
 use crate::emit::quoted;
-use crate::entity::facts::leader::{ENVOY, died, full_names, leader_name, years_aged};
+use crate::entity::facts::leader::{
+    DEFAULT_FLAGS, ENVOY, IMMORTAL, died, full_names, leader_name, years_aged,
+};
 use crate::format::save::check_version;
 use crate::format::save::read::dates::today;
 use crate::format::save::read::government::Held;
@@ -75,6 +78,62 @@ pub(crate) fn plan_age(
         .arg("leader", named)
         .arg("old", old as f64)
         .arg("new", age))
+}
+
+pub(crate) fn plan_tier(
+    plan: &mut Plan,
+    s: &Session,
+    leader: u32,
+    tier: &str,
+) -> Result<Message, OpError> {
+    check_text("errors.what.leader_tier", tier, Form::Bare)?;
+    let (edit, named) = open(plan, s, leader)?;
+    if read::text(edit.entity()?, keys::TIER, &edit.buf) == tier {
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.leader_tier").arg("leader", named),
+        ));
+    }
+    edit.set_scalar(&[keys::TIER], quoted(tier))?;
+    let key = match tier {
+        DEFAULT_TIER => "ops.made_leader_ordinary",
+        "leader_tier_renowned" => "ops.made_leader_renowned",
+        "leader_tier_legendary" => "ops.made_leader_legendary",
+        _ => "ops.set_leader_tier",
+    };
+    Ok(Message::new(key).arg("leader", named))
+}
+
+/// The game writes no `leader_flags` for the default ones, so a leader without the line has those,
+/// and one left with them loses it.
+pub(crate) fn plan_immortal(
+    plan: &mut Plan,
+    s: &Session,
+    leader: u32,
+    immortal: bool,
+) -> Result<Message, OpError> {
+    let (edit, named) = open(plan, s, leader)?;
+    let old = match edit.entity()?.find(keys::LEADER_FLAGS, &edit.buf) {
+        Some(_) => scalar(edit, keys::LEADER_FLAGS)?,
+        None => DEFAULT_FLAGS,
+    };
+    let new = match immortal {
+        true => old | IMMORTAL,
+        false => old & !IMMORTAL,
+    };
+    if new == old {
+        let key = match immortal {
+            true => "errors.unchanged.leader_immortal",
+            false => "errors.unchanged.leader_mortal",
+        };
+        return Err(OpError::unchanged(Message::new(key).arg("leader", named)));
+    }
+    let text = (new != DEFAULT_FLAGS).then(|| new.to_string());
+    write_key(edit, &[], &place::leader::LEADER_FLAGS, text.as_deref())?;
+    let key = match immortal {
+        true => "ops.made_leader_immortal",
+        false => "ops.made_leader_mortal",
+    };
+    Ok(Message::new(key).arg("leader", named))
 }
 
 pub(crate) fn plan_rename(

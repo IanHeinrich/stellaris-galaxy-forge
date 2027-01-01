@@ -46,6 +46,7 @@ mod inline_script_reload;
 mod install;
 mod layering;
 mod leader_faces;
+mod leader_immortality;
 mod leader_offer;
 mod leader_roll;
 mod leader_trait_families;

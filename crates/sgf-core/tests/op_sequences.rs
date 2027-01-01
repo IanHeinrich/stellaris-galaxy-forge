@@ -137,6 +137,8 @@ pub enum Kind {
     DeletePreFtl,
     SetLeaderLevel,
     SetLeaderAge,
+    SetLeaderTier,
+    SetLeaderImmortal,
     RenameLeader,
     AddLeaderTrait,
     RemoveLeaderTrait,
@@ -557,6 +559,8 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         | Kind::SetTechnologyOnOffer
         | Kind::SetLeaderLevel
         | Kind::SetLeaderAge
+        | Kind::SetLeaderTier
+        | Kind::SetLeaderImmortal
         | Kind::RenameLeader
         | Kind::SetEmpireEthics
         | Kind::AddCivic
