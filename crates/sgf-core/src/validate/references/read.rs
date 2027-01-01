@@ -145,6 +145,8 @@ pub(super) struct Colony {
 pub(super) struct Megastructure {
     pub origin: Option<u32>,
     pub bypass: Option<u32>,
+    /// `killed=yes`: 4.6 keeps the row of one that is gone, which its system no longer lists.
+    pub killed: bool,
 }
 
 /// What owns a bypass.
@@ -259,6 +261,7 @@ impl Save {
                 Ok(Megastructure {
                     origin: f.origin()?,
                     bypass: f.id(keys::BYPASS),
+                    killed: f.has(keys::KILLED),
                 })
             }),
             bypasses: table(src, top(keys::BYPASSES), keys::BYPASSES, bypass),

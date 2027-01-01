@@ -203,18 +203,20 @@ pub(super) fn place_fallen_empires(
                 typed.insert(id, zone);
                 Some((id, true))
             }
-            None => fallback_zone(draft, &empire, &typed, &centres).map(|(id, zone)| {
-                let index = draft
-                    .systems
-                    .iter()
-                    .position(|system| system.id == id)
-                    .expect("the fallback anchor is in the draft");
-                let anchor = &mut draft.systems[index];
-                centres.push(fe_zone::centre((anchor.x, anchor.y), &zone));
-                add_flags(anchor, fe_zone::flags(&zone));
-                typed.insert(id, zone);
-                (id, false)
-            }),
+            None => {
+                fallback_zone(draft, &empire, &clustered, &typed, &centres).map(|(id, zone)| {
+                    let index = draft
+                        .systems
+                        .iter()
+                        .position(|system| system.id == id)
+                        .expect("the fallback anchor is in the draft");
+                    let anchor = &mut draft.systems[index];
+                    centres.push(fe_zone::centre((anchor.x, anchor.y), &zone));
+                    add_flags(anchor, fe_zone::flags(&zone));
+                    typed.insert(id, zone);
+                    (id, false)
+                })
+            }
         };
         let links = match placed {
             Some((anchor, _)) if !neighbours.is_empty() && next_link < MOST_IDS => {
@@ -409,10 +411,12 @@ fn anchor_position(
 }
 
 /// The zone nearest the old capital over the existing systems within
-/// [`FALLBACK_REACH`] of it, when its own spot is not clear.
+/// [`FALLBACK_REACH`] of it, when its own spot is not clear. A system of any cluster anchors
+/// none, because it is left out of the file, if not yet then with a later empire.
 fn fallback_zone(
     draft: &Draft,
     empire: &FallenEmpire,
+    clustered: &HashSet<u32>,
     typed: &BTreeMap<u32, FeZone>,
     placed: &[(f64, f64)],
 ) -> Option<(u32, FeZone)> {
@@ -429,6 +433,7 @@ fn fallback_zone(
         .collect();
     let anchors: Vec<Site<'_>> = sites
         .iter()
+        .filter(|site| !clustered.contains(&site.id))
         .filter(|site| fe_zone::distance((site.x, site.y), empire.capital) <= FALLBACK_REACH)
         .copied()
         .collect();
