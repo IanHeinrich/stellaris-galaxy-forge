@@ -80,7 +80,9 @@ export function Dialog({
       return;
     }
     // A field gives up the focus as Enter sets its value, and the next key is the dialog's again.
-    if (e.key === ENTER && document.activeElement === document.body) ref.current?.focus();
+    if (e.key === ENTER && ref.current && document.activeElement === document.body) {
+      ref.current.focus();
+    }
     if (ownKeys !== undefined && e.key !== "Tab") {
       ownKeys(e);
       return;
