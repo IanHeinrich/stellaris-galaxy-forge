@@ -1359,17 +1359,9 @@
     "text": "Relíquias",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Nenhuma relíquia",
-    "from": "d1a16237"
-  },
   "entity.relics.move": {
     "text": "Mover para outro império",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Mover {name} para outro império",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Mover para",
@@ -1379,17 +1371,9 @@
     "text": "Escolher um império",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Remover esta relíquia",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Parte do que ela faz depende do evento que a concede no jogo, então talvez nem tudo funcione.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Talvez nem tudo funcione sem o evento dela",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "Não foi possível ler as relíquias deste império: {error}",
@@ -1399,10 +1383,6 @@
     "text": "Adicionar uma relíquia",
     "from": "5097f04b"
   },
-  "entity.relic_picker.title": {
-    "text": "Adicionar uma relíquia a {name}",
-    "from": "7dd3debf"
-  },
   "entity.relic_picker.search_name": {
     "text": "Pesquisar relíquias",
     "from": "c933906f"
@@ -1411,33 +1391,9 @@
     "text": "Pesquisar nome ou império",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "De outro império",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nova relíquia",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "Pertence a {empire}",
     "from": "045f57f7"
-  },
-  "entity.relic_picker.move_here": {
-    "text": "Mover para cá",
-    "from": "56f12477"
-  },
-  "entity.relic_picker.move_named": {
-    "text": "Mover {name} para cá",
-    "from": "c95eaf81"
-  },
-  "entity.relic_picker.added": {
-    "text": "Adicionado: {name}",
-    "from": "ec0b1e3c"
-  },
-  "entity.relic_picker.moved": {
-    "text": "Movido para cá: {name}",
-    "from": "ecf45fa6"
   },
   "entity.relic_picker.has_it": {
     "text": "Este império já tem",

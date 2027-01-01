@@ -1349,17 +1349,9 @@
     "text": "유물",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "유물 없음",
-    "from": "d1a16237"
-  },
   "entity.relics.move": {
     "text": "다른 제국으로 이동",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "{name}: 다른 제국으로 이동",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "이동할 제국",
@@ -1369,17 +1361,9 @@
     "text": "제국 선택",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "이 유물 제거",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "효과 일부는 게임에서 이 유물을 주는 이벤트에 달려 있으므로 일부는 작동하지 않을 수 있습니다.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "해당 이벤트가 없으면 일부가 작동하지 않을 수 있음",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "이 제국의 유물을 읽을 수 없습니다: {error}",
@@ -1389,10 +1373,6 @@
     "text": "유물 추가",
     "from": "5097f04b"
   },
-  "entity.relic_picker.title": {
-    "text": "유물 추가: {name}",
-    "from": "7dd3debf"
-  },
   "entity.relic_picker.search_name": {
     "text": "유물 검색",
     "from": "c933906f"
@@ -1401,33 +1381,9 @@
     "text": "이름 또는 제국 검색",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "다른 제국에서",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "새 유물",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "보유: {empire}",
     "from": "045f57f7"
-  },
-  "entity.relic_picker.move_here": {
-    "text": "여기로 이동",
-    "from": "56f12477"
-  },
-  "entity.relic_picker.move_named": {
-    "text": "{name}: 여기로 이동",
-    "from": "c95eaf81"
-  },
-  "entity.relic_picker.added": {
-    "text": "{name} 추가됨",
-    "from": "ec0b1e3c"
-  },
-  "entity.relic_picker.moved": {
-    "text": "{name}: 여기로 이동함",
-    "from": "ecf45fa6"
   },
   "entity.relic_picker.has_it": {
     "text": "이 제국에 이미 있음",

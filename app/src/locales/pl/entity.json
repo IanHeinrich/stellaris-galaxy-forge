@@ -1364,17 +1364,9 @@
     "text": "Relikty",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Brak reliktów",
-    "from": "d1a16237"
-  },
   "entity.relics.move": {
     "text": "Przenieś do innego imperium",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Przenieś do innego imperium: {name}",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Przenieś do",
@@ -1384,17 +1376,9 @@
     "text": "Wybierz imperium",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Usuń ten relikt",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Część jego działania zależy od wydarzenia, które daje go w grze, więc nie wszystko może działać.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Bez swojego wydarzenia może nie działać w pełni",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "Nie można odczytać reliktów tego imperium: {error}",
@@ -1404,10 +1388,6 @@
     "text": "Dodaj relikt",
     "from": "5097f04b"
   },
-  "entity.relic_picker.title": {
-    "text": "Dodaj relikt: {name}",
-    "from": "7dd3debf"
-  },
   "entity.relic_picker.search_name": {
     "text": "Szukaj reliktów",
     "from": "c933906f"
@@ -1416,33 +1396,9 @@
     "text": "Szukaj nazwy lub imperium",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "Z innego imperium",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nowy relikt",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "Posiadacz: {empire}",
     "from": "045f57f7"
-  },
-  "entity.relic_picker.move_here": {
-    "text": "Przenieś tutaj",
-    "from": "56f12477"
-  },
-  "entity.relic_picker.move_named": {
-    "text": "Przenieś tutaj: {name}",
-    "from": "c95eaf81"
-  },
-  "entity.relic_picker.added": {
-    "text": "Dodano: {name}",
-    "from": "ec0b1e3c"
-  },
-  "entity.relic_picker.moved": {
-    "text": "Przeniesiono tutaj: {name}",
-    "from": "ecf45fa6"
   },
   "entity.relic_picker.has_it": {
     "text": "To imperium już go ma",

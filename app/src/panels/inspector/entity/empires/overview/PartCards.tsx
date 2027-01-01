@@ -10,6 +10,7 @@ import {
   useEmpirePrecursors,
   useEmpirePrecursorStore,
 } from "../../../../../store/empires/empirePrecursorStore";
+import { useRelicsStore } from "../../../../../store/empires/relicsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useInspectorStore } from "../../../../../store/inspectorStore";
 import { useOpenedPrecursors } from "../../../../../store/precursors";
@@ -35,12 +36,14 @@ function Held({ name, icon }: { name: string; icon: string | null | undefined })
 
 function Relics({ country, view: { held } }: { country: number; view: RelicsView }) {
   const t = useT();
+  const open = useRelicsStore((s) => s.open);
   const defs = useGameDataStore((s) => s.relics);
   return (
     <EmpireCard
       title={t("entity.relics.title")}
       count={String(held.length)}
-      onOpen={useOpenPart(country, "relics")}
+      window
+      onOpen={() => open(country)}
     >
       {held.length === 0 ? (
         <NoneHeld />
@@ -56,7 +59,7 @@ function Relics({ country, view: { held } }: { country: number; view: RelicsView
   );
 }
 
-/** An empire's relics; nothing for a country that can have none. */
+/** An empire's relics, which opens their window; nothing for a country that can have none. */
 export function RelicsCard({ country }: { country: number }) {
   const t = useT();
   return (

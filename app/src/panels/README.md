@@ -135,6 +135,9 @@ Every page is made of the same parts, so a page holds only what is its own:
   `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
   part of its system's contents. A read that fails after an edit says so as a first one does,
   though the older answer is still held.
+- `browseDialog/WallDialog.tsx` is a large window whose things are a wall of pictures, with a pane on
+  the chosen one. `relics/RelicsWindow.tsx` is one. `browseDialog/EditFoot.tsx` is the foot of a
+  window whose edits are made at once.
 - `inspector/PartPage.tsx` is the frame of one part of an empire's page. The empire's page is cards
   (`entity/empires/overview/`), and each opens its part as a page above it, a `country_part` entry
   from `store/empires/countryParts.ts`, so Back, Esc and the breadcrumb lead back to the empire.

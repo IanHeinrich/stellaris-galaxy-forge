@@ -23,7 +23,7 @@ import { useEmpireLookStore } from "./pickers/empireLookStore";
 import { useTechnologiesStore } from "./pickers/technologiesStore";
 import { usePlanetLookStore } from "./pickers/planetLookStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
-import { useRelicPickerStore } from "./empires/relicPickerStore";
+import { useRelicsStore } from "./empires/relicsStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
@@ -57,7 +57,6 @@ export const pickers = (): readonly {
   useFlagPickerStore,
   useLeaderPickerStore,
   useModifierPickerStore,
-  useRelicPickerStore,
   useResourcePickerStore,
   useSpeciesTraitPickerStore,
   useSystemModifierPickerStore,
@@ -86,6 +85,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => void useMapPlacementStore.getState().drop(),
   () => useEmpireLookStore.getState().close(),
   () => useTechnologiesStore.getState().close(),
+  () => useRelicsStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useSaveSystemStore.getState().cancel(),
   () => useInitializerBrowserStore.getState().close(),

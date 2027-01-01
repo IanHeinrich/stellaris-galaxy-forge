@@ -11,7 +11,6 @@ import { AboutBlock } from "./AboutBlock";
 import { GovernmentBlock } from "./GovernmentBlock";
 import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
-import { RelicsBlock } from "./RelicsBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
 
@@ -30,7 +29,6 @@ function Flags({ country }: { country: CountryNode }) {
 const PARTS: Record<CountryPart, ComponentType<{ country: CountryNode }>> = {
   resources: ({ country }) => <StoredResourcesBlock country={country.id} />,
   leaders: ({ country }) => <LeadersBlock country={country.id} />,
-  relics: ({ country }) => <RelicsBlock country={country.id} />,
   government: ({ country }) => <GovernmentBlock country={country.id} />,
   species: ({ country }) => <SpeciesBlock country={country.id} />,
   precursors: PrecursorBlock,
