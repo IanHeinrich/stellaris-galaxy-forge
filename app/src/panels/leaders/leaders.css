@@ -104,6 +104,27 @@
   align-items: flex-start;
 }
 
+/* A number of two digits leaves room beside it for what goes with it. */
+.leader-fields {
+  --edit-label-width: 52px;
+}
+
+.leader-fields .edit-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.leader-fields .edit-text:has(input[type="number"]) {
+  flex: none;
+  width: 62px;
+}
+
+.leader-fields .edit-text:has(input[type="number"]) ~ * {
+  flex: none;
+}
+
 /* The leader's card reaches the pane's edges. */
 .wall.leaders .page-head {
   margin: -14px -14px 12px;
