@@ -11,4 +11,5 @@ pub mod pre_ftl;
 pub mod precursor_intros;
 pub mod requirements;
 pub mod technology_chances;
+pub mod technology_givers;
 pub mod technology_offers;

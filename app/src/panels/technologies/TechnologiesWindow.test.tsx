@@ -103,6 +103,20 @@ describe("the technologies window", () => {
     expect(opened("tech_gift")).not.toContain("Estimated chance");
   });
 
+  it("names what can give a special unlock, by how much of it that gives", () => {
+    const text = opened("tech_gift");
+    expect(text).toMatch(/Can be given by\s*Dragon Hunt\s*Ascension perk/);
+    expect(text).toMatch(/Can gain progress from\s*Sky Dragon Vanquished\s*Event\s*3 more/);
+    expect(text).not.toContain("Can become a research option through");
+    expect(text).not.toContain("couldn't find what gives it");
+  });
+
+  it("says so when it doesn't know what gives a special unlock", () => {
+    const standings = CATALOGUE.map(() => standing({ status: "from_events" }));
+    const text = opened("tech_battleships", research({ standings }));
+    expect(text).toContain("Forge couldn't find what gives it in the game's files.");
+  });
+
   it("says what rules an empire out, and keeps it as no option that it does", () => {
     const standings = CATALOGUE.map(() =>
       standing({ status: "cant_be_offered", barred: [{ kind: "nomads_only" }] }),

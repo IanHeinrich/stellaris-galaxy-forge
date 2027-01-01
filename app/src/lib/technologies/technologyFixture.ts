@@ -23,6 +23,8 @@ export function technology(key: string, over: Partial<TechnologyView> = {}): Tec
     requires: [],
     unlocks: [],
     effects: [],
+    givers: [],
+    more_givers: 0,
     source: null,
     ...over,
   };
@@ -76,6 +78,23 @@ export const CATALOGUE: readonly TechnologyView[] = [
     description: "Plating as strong as a battleship, from a dragon.",
     source: "A Mod",
     other_names: ["Uniform Scales"],
+    givers: [
+      {
+        name: "Dragon Hunt",
+        kind: "ascension_perk",
+        gives: "researched",
+        icon: null,
+        description: "Slay one.",
+      },
+      {
+        name: "Sky Dragon Vanquished",
+        kind: "event",
+        gives: "progress",
+        icon: null,
+        description: null,
+      },
+    ],
+    more_givers: 3,
   }),
   technology("tech_anti_gravity", {
     name: "Anti-Gravity Engineering",

@@ -16,6 +16,7 @@ import { useT } from "../../store/app/languageStore";
 import { GameText } from "../GameText";
 import { CategoryIcon } from "./CategoryIcon";
 import { Chance } from "./Chance";
+import { GivenBy } from "./GivenBy";
 import { Gives } from "./Gives";
 import { TechnologyEdits } from "./TechnologyEdits";
 import { TechnologyIcon } from "./Row";
@@ -233,6 +234,13 @@ export function TechnologyDetail({
         )}
         {def.source !== null && <Fact label={t("technologies.detail.source")}>{def.source}</Fact>}
         {note !== null && <p className="edit-note warn">{note}</p>}
+        <GivenBy def={def} />
+        {row.standing !== null &&
+          row.level === 0 &&
+          NEVER_DEALT.includes(row.standing.status) &&
+          def.givers.length === 0 && (
+            <p className="muted">{t("technologies.detail.giver_unknown")}</p>
+          )}
         <Needs row={row} byKey={byKey} research={research} onShow={onShow} />
         <Gives def={def} />
         {leads.length > 0 && (
