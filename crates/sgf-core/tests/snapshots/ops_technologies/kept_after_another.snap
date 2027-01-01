@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Kept tech_lasers_3 as a research option of Test Empire #0
+Added tech_lasers_3 to the research options of Test Empire #0
 
 --- gamestate
 +++ gamestate

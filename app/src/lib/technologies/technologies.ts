@@ -178,8 +178,8 @@ const WITH: Partial<Record<StandingGroup, readonly TechnologyStatus[]>> = {
 
 const GROUP_NAMES: Record<StandingGroup, MessageKey> = {
   researched: "technologies.status.researched",
-  on_offer: "technologies.status.on_offer",
-  can: "technologies.status.can_be_offered",
+  on_offer: "technologies.group.now",
+  can: "technologies.group.next",
   needs_others: "technologies.group.locked",
   not_offered: "technologies.group.not_offered",
   events: "technologies.group.events",
@@ -208,6 +208,8 @@ export interface ShownGroup {
   id: TechnologyGroup;
   label: string;
   count: number;
+  /** Which way of standing it gathers, for one that gathers by that. */
+  standing?: StandingGroup;
   apart?: boolean;
   part?: boolean;
 }
@@ -225,7 +227,7 @@ export function technologyGroups(
     ...more,
   });
   const standing = (Object.keys(GROUP_NAMES) as StandingGroup[]).map((id) =>
-    group(id, t(GROUP_NAMES[id])),
+    group(id, t(GROUP_NAMES[id]), { standing: id }),
   );
   const areas = AREAS.flatMap((area) => {
     const categories = new Set(

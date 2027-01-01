@@ -18,7 +18,7 @@
 
 .tech-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto minmax(0, 84px);
+  grid-template-columns: 32px minmax(0, 1fr) auto 32px;
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -61,8 +61,25 @@
 }
 
 .tech-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   color: var(--fg-soft);
-  text-align: right;
+}
+
+.tech-mark {
+  flex: none;
+}
+
+.tech-stands {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech .browse-group .tech-status {
+  align-self: center;
 }
 
 .tech-status.researched,
@@ -85,14 +102,17 @@
   color: var(--fg-muted);
 }
 
+.tech-slots.physics,
 .tech-area.physics {
   color: var(--physics);
 }
 
+.tech-slots.society,
 .tech-area.society {
   color: var(--society);
 }
 
+.tech-slots.engineering,
 .tech-area.engineering {
   color: var(--engineering);
 }
@@ -197,4 +217,30 @@
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.tech-check > :last-child {
+  flex: 1;
+}
+
+.tech-gate {
+  display: block;
+}
+
+.tech-slots {
+  display: flex;
+  gap: 3px;
+  margin: 3px 0;
+}
+
+.tech-slots > span {
+  flex: 0 1 26px;
+  height: 7px;
+  border: 1px solid var(--fg-muted);
+  border-radius: 2px;
+}
+
+.tech-slots > .filled {
+  background: currentColor;
+  border-color: currentColor;
 }

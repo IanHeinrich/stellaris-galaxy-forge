@@ -52,8 +52,8 @@ describe("the technologies of an empire", () => {
     const groups = technologyGroups(ROWS, ROWS).map(({ label, count }) => `${label} ${count}`);
     expect(groups).toEqual([
       "Researched 3",
-      "Research option now 0",
-      "Possible next option 0",
+      "Options now 0",
+      "Possible next 0",
       "Locked 2",
       "Not an option 0",
       "From events 1",

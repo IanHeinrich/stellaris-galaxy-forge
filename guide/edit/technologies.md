@@ -1,7 +1,7 @@
 ---
 title: Technologies and research
-description: See every technology an empire has, can get or can't, find one by name or by what it unlocks, add or remove technologies, change repeatable levels, set the current research and its progress, and keep a technology as a research option.
-aliases: [technology, technologies, tech, techs, tech tree, research, research points, research progress, finish research, current research, stored research, add technology, remove technology, unlock technology, give tech, repeatable technology, repeatables, tier, research options, research alternatives, research choices, keep as an option, why is a tech not an option, rare technology, prerequisites]
+description: See every technology an empire has, can get or can't, find one by name or by what it unlocks, add or remove technologies, change repeatable levels, set the current research and its progress, and add a technology to the research options.
+aliases: [technology, technologies, tech, techs, tech tree, research, research points, research progress, finish research, current research, stored research, add technology, remove technology, unlock technology, give tech, repeatable technology, repeatables, tier, research options, research alternatives, research choices, add to research options, why is a tech not an option, rare technology, prerequisites]
 ---
 # Technologies and research <Badge type="tip" text="Save" />
 
@@ -24,11 +24,14 @@ as Voidcraft. Locked lists those with missing prerequisites or a locked tier.
 Above the list, pick what they unlock. With mods loaded, you can also pick
 one mod.
 
+In the list, an icon shows how each technology stands. Rest the pointer on it
+to read it. The filters on the left have the same icons.
+
 | Status | What it means |
 | --- | --- |
 | Researched | The empire has it. |
 | Research option now | It is one of the options in the game's research window. |
-| Kept as an option | It is one of the options every time the game gives new ones, until it is researched. |
+| Always an option | It is one of the options every time the game gives new ones, until it is researched. |
 | Possible next option | The game can pick it the next time it gives new options. |
 | Missing prerequisites | The empire lacks a technology it is built on. |
 | Tier 3 is locked | The empire needs more technologies of the tier below, in the same area. |
@@ -77,10 +80,10 @@ the points saved up in that area, which speed up later research.
 The window shows a technology's base cost. What an empire pays also depends on
 its size and the galaxy's technology cost, so the two differ.
 
-## Keep a technology as an option
+## Add a technology to the research options
 
-Keep as an option makes a technology one of the research options each time
-the game gives new ones, which it does when the empire finishes a technology
-in that area. It isn't added to the options there now, and the empire still
-has to research it. The button is off when the game rules the empire out,
+Click Add to research options to make a technology one of the options each
+time the game gives new ones, which it does when the empire finishes a
+technology in that area. It doesn't join the options there now, and the empire
+still has to research it. Remove from research options undoes this. The button is off when the game rules the empire out,
 because the game wouldn't show it.

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ResearchView } from "../../generated/ResearchView";
 import type { TechnologyStatus } from "../../generated/TechnologyStatus";
+import type { TierView } from "../../generated/TierView";
 import {
   AREA_NAMES,
   barText,
@@ -16,6 +17,7 @@ import { useT } from "../../store/app/languageStore";
 import { GameText } from "../GameText";
 import { TechnologyEdits } from "./TechnologyEdits";
 import { TechnologyIcon } from "./Row";
+import { StandingMark } from "./StandingMark";
 
 /** How many of a long list the pane names before it counts the rest. */
 const NAMED = 8;
@@ -101,6 +103,27 @@ function Gives({ def }: Pick<TechnologyRow, "def">) {
   );
 }
 
+/** How many technologies of the tier below open a tier: a slot for each, filled as it has them. */
+function TierGate({ gate: { area, tier, needs, has } }: { gate: TierView }) {
+  const t = useT();
+  const filled = Math.min(has, needs);
+  return (
+    <span className="tech-gate">
+      <span className="tech-fact">
+        <span>
+          {t("technologies.detail.tier_gate", { tier: tier - 1, area: t(AREA_NAMES[area]) })}
+        </span>
+        <span>{t("technologies.detail.tier_count", { has: filled, needs })}</span>
+      </span>
+      <span className={`tech-slots ${area}`} aria-hidden="true">
+        {Array.from({ length: needs }, (_, i) => (
+          <span key={i} className={i < filled ? "filled" : undefined} />
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** What a technology needs, each ticked or crossed, with why the game leaves the empire out. */
 function Needs({
   row: { def, standing, level },
@@ -136,12 +159,7 @@ function Needs({
     ...(gated
       ? [
           <Check key="tier" met={gate.has >= gate.needs}>
-            {t("technologies.detail.tier_gate", {
-              needs: gate.needs,
-              tier: def.tier - 1,
-              area: t(AREA_NAMES[def.area]),
-              has: gate.has,
-            })}
+            <TierGate gate={gate} />
           </Check>,
         ]
       : []),
@@ -224,7 +242,10 @@ export function TechnologyDetail({
           </p>
         )}
         <Fact label={t("technologies.detail.status")}>
-          <b>{statusText(row)}</b>
+          <b className="tech-stands">
+            <StandingMark row={row} />
+            {statusText(row)}
+          </b>
         </Fact>
         <Fact label={t("technologies.detail.tier")}>
           {[
@@ -252,7 +273,7 @@ export function TechnologyDetail({
             {leads.map((each) => (
               <div key={each.def.key} className="tech-fact">
                 <Link row={each.def} onShow={onShow} />
-                <span className="muted">{statusText(each)}</span>
+                <StandingMark row={each} said />
               </div>
             ))}
           </>

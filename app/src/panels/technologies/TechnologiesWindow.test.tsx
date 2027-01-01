@@ -40,8 +40,16 @@ describe("the technologies window", () => {
   it("says why a technology isn't on offer, and what it takes to research it", () => {
     const text = opened("tech_battleships");
     expect(text).toContain("Why it isn't an option");
-    expect(text).toContain("6 Tier 2 Engineering technologies, and it has 2");
+    expect(text).toMatch(/Tier 2 Engineering technologies\s*2 of 6/);
     expect(text).toContain("Set as current research");
+  });
+
+  it("shows how each stands by a sign in the list, which says so when hovered", () => {
+    holdPage("research", EMPIRE.id, research());
+    useTechnologiesStore.getState().open(EMPIRE.id, "tech_hulls");
+    const html = renderToStaticMarkup(<TechnologiesWindow />);
+    expect(html).toContain('role="img" aria-label="Tier 3 is locked" title="Tier 3 is locked"');
+    expect(html).toContain('title="Level 2"');
   });
 
   it("offers to remove what relies on a technology with it", () => {
@@ -66,7 +74,7 @@ describe("the technologies window", () => {
     );
     const text = opened("tech_battleships", research({ standings }));
     expect(text).toContain("An empire that lives on arkships");
-    expect(text).toContain("so it can't be kept as one");
+    expect(text).toContain("so it can't be added");
   });
 });
 

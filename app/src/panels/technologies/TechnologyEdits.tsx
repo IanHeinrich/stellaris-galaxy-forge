@@ -67,6 +67,7 @@ function Unresearched({ country, row }: { country: number; row: TechnologyRow })
             <button
               type="button"
               disabled={barred && !kept}
+              title={kept ? undefined : t("technologies.edit.keep_hint")}
               onClick={() => void setOnOffer(country, def.key, !kept)}
             >
               {t(kept ? "technologies.edit.stop_keeping" : "technologies.edit.keep")}

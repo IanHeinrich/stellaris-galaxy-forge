@@ -28,6 +28,7 @@ import { CurrentResearch } from "./CurrentResearch";
 import { EditFoot } from "./EditFoot";
 import { TechnologyDetail } from "./TechnologyDetail";
 import { Row } from "./Row";
+import { GroupMark } from "./StandingMark";
 import "./technologies.css";
 
 const NO_TECHNOLOGIES: readonly TechnologyView[] = [];
@@ -137,7 +138,10 @@ function Shown({ country, first }: { country: number; first: string | null }) {
       }
       tree={{
         label: t("technologies.list.groups"),
-        groups,
+        groups: groups.map(({ standing, ...group }) => ({
+          ...group,
+          icon: standing && <GroupMark group={standing} />,
+        })),
         total: kept.length,
         selected: group,
         onSelect: setGroup,

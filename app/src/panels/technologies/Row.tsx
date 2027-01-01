@@ -1,12 +1,12 @@
 import { memo } from "react";
 import {
   rowLine,
-  statusText,
   type ListedTechnology,
   type TechnologyRow,
 } from "../../lib/technologies/technologies";
 import { useT } from "../../store/app/languageStore";
 import { Icon } from "../parts";
+import { StandingMark } from "./StandingMark";
 
 /** A technology's icon, in the size of `className`. */
 export function TechnologyIcon({
@@ -19,10 +19,10 @@ export function TechnologyIcon({
   return <Icon className={className} keys={def.icon === null ? [] : [def.icon]} lazy />;
 }
 
-/** One technology in the list: its name over why it is listed, its tier, and how it stands. */
+/** One technology in the list: its name over why it is listed, its tier, and the sign of how it stands. */
 export const Row = memo(function Row({ row }: { row: ListedTechnology }) {
   const t = useT();
-  const { def, standing } = row;
+  const { def } = row;
   return (
     <>
       <TechnologyIcon def={def} />
@@ -31,7 +31,7 @@ export const Row = memo(function Row({ row }: { row: ListedTechnology }) {
         <span className="muted tech-line">{rowLine(row)}</span>
       </span>
       <span className="muted tech-tier">{t("technologies.list.tier", { tier: def.tier })}</span>
-      <span className={`tech-status ${standing?.status ?? ""}`}>{statusText(row)}</span>
+      <StandingMark row={row} said />
     </>
   );
 });

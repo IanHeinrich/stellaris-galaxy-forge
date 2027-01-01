@@ -52,7 +52,7 @@ way to deal, queue or finish research.
   `SetTechnologies`
 - What an empire is researching, its progress and its stored points:
   `SetCurrentResearch`, `SetStoredResearch`
-- Keeping a technology as a research option: `SetTechnologyOnOffer`
+- Adding a technology to the research options: `SetTechnologyOnOffer`
 
 ## Resources, trade and deposits
 

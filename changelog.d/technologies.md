@@ -8,7 +8,7 @@
   option, the window says why.
 - Search technologies by name, by what they unlock or improve, or in everyday
   words such as "big ships". Technologies from your mods are listed too.
-- Keep a technology as a research option, so it is there each time the game
-  gives new ones.
+- Add a technology to an empire's research options, so it is there each time
+  the game gives new ones.
 - Set what an empire is researching, how far along it is and its stored
   research points.
