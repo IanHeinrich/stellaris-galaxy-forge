@@ -130,8 +130,9 @@ their pages don't have this card.
 Click Leaders on an empire's page to open a window with its leaders. The ruler
 and the rest of the council come first, each with the icon of their council
 seat. Point at the icon to see which seat it is. The number on a portrait is
-the leader's level. Renowned and legendary leaders have a line along the top, in the
-same colour as in the game. Under the name is where the leader is posted.
+the leader's level. Renowned and legendary leaders have a line along the top,
+in the same colour as in the game. Under the name is where the leader is
+posted, with an icon for a planet, an army, a ship or another kind of post.
 
 Click a leader, then type a new name, level or age on the right, or change
 their rarity, immortality, empire or traits. Undo at the foot of the window

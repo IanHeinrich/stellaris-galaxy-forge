@@ -70,6 +70,13 @@
   padding: 4px 6px 6px;
 }
 
+/* A long name runs on under the icon, so a word of it keeps the whole width. */
+.leader-post .gi {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
 .leader-classes {
   display: flex;
   flex: 1;
