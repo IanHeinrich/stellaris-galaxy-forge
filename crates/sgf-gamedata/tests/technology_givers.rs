@@ -45,6 +45,7 @@ country_event = { id = quiet.1 hide_window = yes title = stray.1.name
 	immediate = {
 		if = { limit = { has_origin = origin_smiths } give_technology = { tech = tech_forge } }
 		if = { limit = { NOT = { has_origin = origin_smiths } } add_research_option = tech_gate }
+		every_playable_country = { limit = { has_origin = origin_smiths } add_research_option = tech_anvil }
 	} }
 country_event = { id = quiet.2 hide_window = yes immediate = { inline_script = { script = give WHAT = tech_cup } } }
 country_event = { id = stray.1 title = stray.1.name option = { country_event = { id = quiet.2 days = 3 } } }
@@ -55,6 +56,7 @@ const TECHNOLOGIES: &str = "
 tech_scales = { area = physics tier = 1 weight = 0 }
 tech_gate = { area = physics tier = 1 weight = 0 }
 tech_forge = { area = physics tier = 1 weight = 0 }
+tech_anvil = { area = physics tier = 1 weight = 0 }
 tech_cup = { area = physics tier = 1 weight = 0 }
 tech_ruin = { area = physics tier = 1 weight = 0 }
 tech_dealt = { area = physics tier = 1 weight = 5 }
@@ -157,6 +159,10 @@ fn a_special_unlock_names_what_gives_it_as_a_player_knows_it() {
     assert_eq!(
         named(of(&all, "tech_forge")),
         [("Smiths", GiverKind::Origin, Researched)]
+    );
+    assert_eq!(
+        named(of(&all, "tech_anvil")),
+        [("Smiths", GiverKind::Origin, Option)]
     );
 }
 

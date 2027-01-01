@@ -2,4 +2,19 @@
 import type { GiftSort } from "./GiftSort";
 import type { GiverKind } from "./GiverKind";
 
-export type GiverView = { name: string, kind: GiverKind, gives: GiftSort, icon: string | null, description: string | null, };
+/**
+ * Something that can give a technology.
+ */
+export type GiverView = { name: string, kind: GiverKind, 
+/**
+ * The most of the technology it can give.
+ */
+gives: GiftSort, 
+/**
+ * An `icon:` or `sprite:` texture key.
+ */
+icon: string | null, 
+/**
+ * What the game says of it, with its icon and colour markup.
+ */
+description: string | null, };

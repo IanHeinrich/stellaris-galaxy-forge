@@ -140,7 +140,10 @@ impl GameData {
         if place.kind.is_some_and(GiverKind::is_step) {
             let callers = givers.callers(place);
             ways.other = callers.is_empty();
-            for caller in callers.iter().filter(|caller| !way.contains(caller)) {
+            for caller in callers.iter() {
+                if way.contains(&caller) {
+                    continue;
+                }
                 let hidden = (way.iter().skip(1)).filter(|step| step.is_event()).count();
                 let too_far = way.len() >= LONGEST_WAY
                     || (caller.is_event() && hidden >= HIDDEN_EVENTS)

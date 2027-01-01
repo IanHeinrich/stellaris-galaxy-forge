@@ -43,7 +43,16 @@ most: number | null, rare: boolean, dangerous: boolean,
 /**
  * What it needs: of each group, any one.
  */
-requires: Array<Array<string>>, unlocks: Array<UnlockView>, effects: Array<EffectView>, givers: Array<GiverView>, more_givers: number, 
+requires: Array<Array<string>>, unlocks: Array<UnlockView>, effects: Array<EffectView>, 
+/**
+ * What can give it, the most first, for one the game never deals; empty where Forge finds
+ * nothing that does.
+ */
+givers: Array<GiverView>, 
+/**
+ * How many more can than `givers` names.
+ */
+more_givers: number, 
 /**
  * The mod whose file defines it; `None` for the base game.
  */

@@ -429,7 +429,9 @@ impl Visitor for Reader<'_> {
             return Flow::Go;
         }
         if fires_event(key) {
-            if let Some(id) = script.field(node, "id") {
+            // The stage of a dig site names its event bare: `event = ruin.1`.
+            let id = value.map(str::to_owned);
+            if let Some(id) = id.or_else(|| script.field(node, "id")) {
                 self.fire(at, &id);
             }
             return Flow::Go;
@@ -451,6 +453,10 @@ impl Visitor for Reader<'_> {
             None if node.scalar_span().is_none() => {
                 let mut at = at.clone();
                 at.of_new_country |= self.is_new_country(key);
+                // `every_playable_country = { limit = { has_origin = … } … }`
+                if let Some(limit) = node.find("limit", script.src()) {
+                    founded_with(script, limit, &mut at.founded_with);
+                }
                 block(self, script, &at, node)
             }
             None => Flow::Go,
