@@ -807,9 +807,29 @@
     "text": "No se pudo leer lo que este imperio conoce del mapa: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Todo ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "y {n} más",
+      "many": "y {n} más",
+      "other": "y {n} más"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Nada",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Recursos almacenados",
-    "from": "21bacba0"
+    "text": "Recursos",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Lo que el imperio tiene almacenado. Si pones un recurso en 0, el imperio se queda sin él.",
@@ -1359,17 +1379,29 @@
     "text": "Reliquias",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Sin reliquias",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "Reliquias: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} reliquia",
+      "many": "{n} de reliquias",
+      "other": "{n} reliquias"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Qué hace",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Ningún efecto permanente que Galaxy Forge pueda leer",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "Mover a otro imperio",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Mover {name} a otro imperio",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Mover a",
@@ -1379,29 +1411,21 @@
     "text": "Elegir un imperio",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Quitar esta reliquia",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Parte de lo que hace depende del evento que la otorga en el juego, así que puede que no funcione todo.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Puede que no funcione todo sin su evento",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "No se pudieron leer las reliquias de este imperio: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Añadir una reliquia: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Añadir una reliquia",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "Añadir una reliquia a {name}",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "Buscar reliquias",
@@ -1411,33 +1435,29 @@
     "text": "Buscar nombre o imperio",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "De otro imperio",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nueva reliquia",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "En posesión de {empire}",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "Mover aquí",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "En poder de {n} imperio",
+      "many": "En poder de {n} de imperios",
+      "other": "En poder de {n} imperios"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "Mover {name} aquí",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "Añadir una nueva",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "Se añadió {name}",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "Mover a {empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "Se movió {name} aquí",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "Mover a {empire} desde",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Este imperio ya la tiene",

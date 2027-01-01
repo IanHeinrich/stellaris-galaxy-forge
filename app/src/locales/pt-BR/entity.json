@@ -807,9 +807,29 @@
     "text": "Não foi possível ler o que este império conhece do mapa: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Tudo ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "e mais {n}",
+      "many": "e mais {n}",
+      "other": "e mais {n}"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Nada",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Recursos armazenados",
-    "from": "21bacba0"
+    "text": "Recursos",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "O que o império tem armazenado. Se você definir 0, o império fica sem nada desse recurso.",
@@ -1359,17 +1379,29 @@
     "text": "Relíquias",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Nenhuma relíquia",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "Relíquias: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relíquia",
+      "many": "{n} de relíquias",
+      "other": "{n} relíquias"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "O que ela faz",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Nenhum efeito permanente que o Galaxy Forge consiga ler",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "Mover para outro império",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Mover {name} para outro império",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Mover para",
@@ -1379,29 +1411,21 @@
     "text": "Escolher um império",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Remover esta relíquia",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Parte do que ela faz depende do evento que a concede no jogo, então talvez nem tudo funcione.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Talvez nem tudo funcione sem o evento dela",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "Não foi possível ler as relíquias deste império: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Adicionar uma relíquia: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Adicionar uma relíquia",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "Adicionar uma relíquia a {name}",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "Pesquisar relíquias",
@@ -1411,33 +1435,29 @@
     "text": "Pesquisar nome ou império",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "De outro império",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nova relíquia",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "Pertence a {empire}",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "Mover para cá",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Em posse de {n} império",
+      "many": "Em posse de {n} de impérios",
+      "other": "Em posse de {n} impérios"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "Mover {name} para cá",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "Adicionar uma nova",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "Adicionado: {name}",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "Mover para {empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "Movido para cá: {name}",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "Mover para {empire} de",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Este império já tem",

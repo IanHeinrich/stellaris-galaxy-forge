@@ -809,9 +809,30 @@
     "text": "Nie można odczytać, co to imperium wie o mapie: {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Wszystkie ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "i jeszcze {n}",
+      "few": "i jeszcze {n}",
+      "many": "i jeszcze {n}",
+      "other": "i jeszcze {n}"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Brak",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Zgromadzone zasoby",
-    "from": "21bacba0"
+    "text": "Zasoby",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "To, co imperium ma w zapasie. Ustawienie 0 zostawia imperium bez tego zasobu.",
@@ -1364,17 +1385,30 @@
     "text": "Relikty",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Brak reliktów",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "Relikty: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relikt",
+      "few": "{n} relikty",
+      "many": "{n} reliktów",
+      "other": "{n} reliktu"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Działanie",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Brak trwałego efektu, który Galaxy Forge potrafi odczytać",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "Przenieś do innego imperium",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Przenieś do innego imperium: {name}",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Przenieś do",
@@ -1384,29 +1418,21 @@
     "text": "Wybierz imperium",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Usuń ten relikt",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Część jego działania zależy od wydarzenia, które daje go w grze, więc nie wszystko może działać.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Bez swojego wydarzenia może nie działać w pełni",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "Nie można odczytać reliktów tego imperium: {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Dodaj relikt: {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Dodaj relikt",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "Dodaj relikt: {name}",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "Szukaj reliktów",
@@ -1416,33 +1442,30 @@
     "text": "Szukaj nazwy lub imperium",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "Z innego imperium",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nowy relikt",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "Posiadacz: {empire}",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "Przenieś tutaj",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Ma go {n} imperium",
+      "few": "Mają go {n} imperia",
+      "many": "Ma go {n} imperiów",
+      "other": "Ma go {n} imperium"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "Przenieś tutaj: {name}",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "Dodaj nowy",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "Dodano: {name}",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "Przenieś do: {empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "Przeniesiono tutaj: {name}",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "Przenieś do {empire} z",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "To imperium już go ma",

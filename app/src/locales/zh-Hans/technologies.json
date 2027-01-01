@@ -745,6 +745,10 @@
     "text": "无",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points}点。基础花费为{cost}。",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "other": "{count}点"

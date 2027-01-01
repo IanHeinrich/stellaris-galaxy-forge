@@ -26,7 +26,7 @@ import { HelpLink } from "../HelpLink";
 import { ReadLine } from "../ReadLine";
 import { Select, type SelectChoice } from "../Select";
 import { CurrentResearch } from "./CurrentResearch";
-import { EditFoot } from "./EditFoot";
+import { EditFoot } from "../browseDialog/EditFoot";
 import { TechnologyDetail } from "./TechnologyDetail";
 import { Row } from "./Row";
 import { CategoryIcon } from "./CategoryIcon";

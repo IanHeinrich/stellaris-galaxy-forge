@@ -254,11 +254,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "GameData, its errors and its load; the load can move out.",
     ),
     (
-        "crates/sgf-gamedata/src/loc/localisation.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
         "crates/sgf-gamedata/src/registries/",
         70,
         "One file for each of the game's registries, and the few that resolve them.",

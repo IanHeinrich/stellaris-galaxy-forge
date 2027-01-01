@@ -26,7 +26,6 @@ import { useDigSitePickerStore } from "../bodies/digSitePickerStore";
 import { useModifierPickerStore } from "../bodies/modifierPickerStore";
 import { useCivicPickerStore } from "../empires/civicPickerStore";
 import { useEthicPickerStore } from "../empires/ethicPickerStore";
-import { useRelicPickerStore } from "../empires/relicPickerStore";
 import { useResourcePickerStore } from "../empires/resourcePickerStore";
 import { modifierChoice } from "../fixtures/planet";
 import { listeners, loadGameData } from "../gameDataFixture";
@@ -125,26 +124,6 @@ const CASES: Case[] = [
     store: useCivicPickerStore,
     ...on(useCivicPickerStore, EMPIRE, named),
     offer: (row) => mockedIpc.getCivics.mockResolvedValue([civic(row)]),
-  },
-  {
-    picker: "relic",
-    store: useRelicPickerStore,
-    ...on(
-      useRelicPickerStore,
-      { key: "relics:0", country: 0, view: { held: [], elsewhere: [], effects: [] } },
-      named,
-    ),
-    offer: (row) =>
-      mockedIpc.getRelicDefs.mockResolvedValue([
-        {
-          key: "relic",
-          name: row,
-          description: null,
-          icon: null,
-          event_bound: false,
-          source: null,
-        },
-      ]),
   },
   {
     picker: "deposit",

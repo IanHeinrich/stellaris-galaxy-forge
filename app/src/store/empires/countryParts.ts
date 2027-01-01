@@ -8,7 +8,6 @@ import { labelled, useInspectorStore, type Entry } from "../inspectorStore";
 export type CountryPart =
   | "resources"
   | "leaders"
-  | "relics"
   | "government"
   | "species"
   | "precursors"
@@ -19,7 +18,6 @@ export type CountryPart =
 export const COUNTRY_PARTS: Record<CountryPart, MessageKey> = {
   resources: "entity.stored.title",
   leaders: "entity.leaders.heading",
-  relics: "entity.relics.title",
   government: "entity.government.title",
   species: "entity.species.heading",
   precursors: "entity.precursor.title",

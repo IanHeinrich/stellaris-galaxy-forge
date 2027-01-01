@@ -807,9 +807,29 @@
     "text": "Impossible de lire ce que cet empire connaît de la carte : {error}",
     "from": "b362ae29"
   },
+  "entity.overview.all": {
+    "text": "Tout ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "et {n} autre",
+      "many": "et {n} d'autres",
+      "other": "et {n} autres"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Rien",
+    "from": "dc937b59"
+  },
   "entity.stored.title": {
-    "text": "Ressources en réserve",
-    "from": "21bacba0"
+    "text": "Ressources",
+    "from": "e89b30aa"
   },
   "entity.stored.hint": {
     "text": "Ce que l'empire a en réserve. Une valeur de 0 ne lui laisse rien.",
@@ -1359,17 +1379,29 @@
     "text": "Reliques",
     "from": "41c382b7"
   },
-  "entity.relics.none": {
-    "text": "Aucune relique",
-    "from": "d1a16237"
+  "entity.relics.window": {
+    "text": "Reliques : {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relique",
+      "many": "{n} de reliques",
+      "other": "{n} reliques"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "Ce qu'elle fait",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Aucun effet permanent que Galaxy Forge puisse lire",
+    "from": "3632ee61"
   },
   "entity.relics.move": {
     "text": "Déplacer vers un autre empire",
     "from": "9b7823fa"
-  },
-  "entity.relics.move_named": {
-    "text": "Déplacer {name} vers un autre empire",
-    "from": "b650022b"
   },
   "entity.relics.move_to": {
     "text": "Déplacer vers",
@@ -1379,29 +1411,21 @@
     "text": "Choisir un empire",
     "from": "8b1abf2f"
   },
-  "entity.relics.remove": {
-    "text": "Retirer cette relique",
-    "from": "20a35172"
-  },
   "entity.relics.event_bound": {
     "text": "Une partie de ses effets dépend de l'événement qui la donne dans le jeu : tout ne fonctionnera peut-être pas.",
     "from": "878b552a"
-  },
-  "entity.relics.event_bound_short": {
-    "text": "Peut ne pas fonctionner entièrement sans son événement",
-    "from": "974fd020"
   },
   "entity.relics.unreadable": {
     "text": "Impossible de lire les reliques de cet empire : {error}",
     "from": "d85ca140"
   },
+  "entity.relic_picker.window": {
+    "text": "Ajouter une relique : {empire}",
+    "from": "40ba2d26"
+  },
   "entity.relic_picker.name": {
     "text": "Ajouter une relique",
     "from": "5097f04b"
-  },
-  "entity.relic_picker.title": {
-    "text": "Ajouter une relique à {name}",
-    "from": "7dd3debf"
   },
   "entity.relic_picker.search_name": {
     "text": "Rechercher des reliques",
@@ -1411,33 +1435,29 @@
     "text": "Rechercher un nom ou un empire",
     "from": "5cbdd0b2"
   },
-  "entity.relic_picker.elsewhere": {
-    "text": "D'un autre empire",
-    "from": "cfd7f586"
-  },
-  "entity.relic_picker.new": {
-    "text": "Nouvelle relique",
-    "from": "e51dad4e"
-  },
   "entity.relic_picker.from": {
     "text": "Détenue par {empire}",
     "from": "045f57f7"
   },
-  "entity.relic_picker.move_here": {
-    "text": "Déplacer ici",
-    "from": "56f12477"
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Détenue par {n} empire",
+      "many": "Détenue par {n} d'empires",
+      "other": "Détenue par {n} empires"
+    },
+    "from": "1855e0ca"
   },
-  "entity.relic_picker.move_named": {
-    "text": "Déplacer {name} ici",
-    "from": "c95eaf81"
+  "entity.relic_picker.add_new": {
+    "text": "En ajouter une nouvelle",
+    "from": "94f3525f"
   },
-  "entity.relic_picker.added": {
-    "text": "Ajout : {name}",
-    "from": "ec0b1e3c"
+  "entity.relic_picker.move_it": {
+    "text": "Déplacer vers {empire}",
+    "from": "cd2512e6"
   },
-  "entity.relic_picker.moved": {
-    "text": "Déplacement ici : {name}",
-    "from": "ecf45fa6"
+  "entity.relic_picker.move_from": {
+    "text": "Déplacer vers {empire} depuis",
+    "from": "8ace10f1"
   },
   "entity.relic_picker.has_it": {
     "text": "Cet empire l'a déjà",

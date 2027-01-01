@@ -754,6 +754,10 @@
     "text": "Ничего",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "Очки: {points}. Базовая стоимость: {cost}.",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "one": "{count} очко",

@@ -283,18 +283,23 @@ number of them, and puts the number right within a day of loading the save.
 
 ## Add, move or remove a relic
 
-Click Relics on an empire's page to list the relics it has. Point at one to
-see what it does.
+Click Relics on an empire's page to open a window with the relics it has. Click
+one to see what it does for this empire.
 
-To add a relic, click Add relic. From another empire comes first, with the
-relics other empires have. Click Move here to take one from its empire. New
-relic lists every relic in the game and your mods. Click Add, and the empire
-gets one of its own.
+- To give the relic away, click Move to another empire and pick the empire.
+- To take it away, click Remove.
 
-![The Add relic window, with the relics other empires have first](../images/edit/add-relic.png)
+To add one, click Add relic. Every relic in the game and your mods is there
+once, with the name of the empire that has it, if one does. Click a relic,
+then Add a new one, and the empire gets one of its own. To take the other
+empire's instead, click the Move to button with your empire's name on it. When
+several empires have one, pick which to move it from.
 
-To give a relic away, click Move to another empire under its name and pick
-the empire. To remove one, click the ✕ beside it.
+![Adding a relic: every relic as a picture, with the chosen one's effects and buttons on the right](../images/edit/add-relic.png)
+
+Undo at the foot of the window takes back what you did since you opened it.
+The window lists what a relic does while the empire has it, not what it does
+when you activate it in the game.
 
 Only the relic itself is added or moved. In the game, some relics come from an
 event that does more, such as putting a bonus on every planet or starting a

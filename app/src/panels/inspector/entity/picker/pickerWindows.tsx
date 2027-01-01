@@ -8,7 +8,6 @@ import { MODIFIER_PICKER, SYSTEM_MODIFIER_PICKER } from "../bodies/modifiers/Mod
 import { ANOMALY_PICKER } from "../bodies/sites/AnomalyPicker";
 import { DIG_SITE_PICKER } from "../bodies/sites/DigSitePicker";
 import { CIVIC_PICKER } from "../empires/CivicPicker";
-import { RELIC_PICKER } from "../empires/RelicPicker";
 import { LEADER_PICKER } from "../leaders/LeaderPicker";
 import { SPECIES_TRAIT_PICKER } from "../leaders/SpeciesTraitPicker";
 import { TRAIT_PICKER } from "../leaders/TraitPicker";
@@ -53,7 +52,6 @@ export const PICKER_WINDOWS: readonly PickerWindow[] = [
   pickerWindow(ANOMALY_PICKER),
   pickerWindow(DIG_SITE_PICKER),
   pickerWindow(CIVIC_PICKER),
-  pickerWindow(RELIC_PICKER),
   pickerWindow(LEADER_PICKER),
   pickerWindow(TRAIT_PICKER),
   pickerWindow(SPECIES_TRAIT_PICKER),

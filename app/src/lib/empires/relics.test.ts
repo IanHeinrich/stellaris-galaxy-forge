@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RelicsView } from "../../generated/RelicsView";
 import type { RelicView } from "../../generated/RelicView";
-import { relicLabel, relicPickRows, relicPickSections } from "./relics";
+import { everyRelic, heldRelics, matchingRelics, relicEffects, relicLabel } from "./relics";
 
 const relic = (key: string, name: string): RelicView => ({
   key,
@@ -15,45 +15,48 @@ const DEFS = new Map(
   [relic("r_tear", "Celestial Tear"), relic("r_core", "Plasmic Core")].map((def) => [def.key, def]),
 );
 const VIEW: RelicsView = {
-  held: ["r_core"],
+  held: ["r_core", "r_of_a_mod_gone"],
   elsewhere: [
     { country: 3, relics: ["r_core", "r_tear"] },
     { country: 5, relics: ["r_tear", "r_of_a_mod_gone"] },
   ],
-  effects: [{ relic: "r_tear", lines: ["+1 wonder"] }],
+  effects: [{ relic: "r_tear", lines: ["+10% Monthly Unity", "Seal Range: +1", "Opens a door"] }],
 };
-const rows = relicPickRows(VIEW, DEFS, (country) => `Empire ${country}`);
+const empire = (country: number) => `Empire ${country}`;
 
-const shown = (query: string) =>
-  relicPickSections(rows, query).map(({ title, rows }) => [
-    title,
-    rows.map(({ label, from, held }) => [label, from?.country ?? null, held]),
-  ]);
-
-describe("the relics an empire can be given", () => {
-  it("lists those it lacks under each empire that has one, then every relic", () => {
-    expect(shown("")).toEqual([
-      [
-        "From another empire",
-        [
-          ["Celestial Tear", 3, false],
-          ["Celestial Tear", 5, false],
-        ],
-      ],
-      [
-        "New relic",
-        [
-          ["Celestial Tear", null, false],
-          ["Plasmic Core", null, true],
-        ],
-      ],
+describe("the relics of an empire", () => {
+  it("lists those it has in the order it got them, one the game data lacks by its key", () => {
+    expect(heldRelics(VIEW, DEFS, empire).map(({ label }) => label)).toEqual([
+      "Plasmic Core",
+      "Of A Mod Gone",
     ]);
-    expect(rows[0].effects).toEqual(["+1 wonder"]);
   });
 
-  it("finds a relic by the empire that has it", () => {
-    expect(shown("empire 5")).toEqual([["From another empire", [["Celestial Tear", 5, false]]]]);
-    expect(shown("nothing")).toEqual([]);
+  it("lists every relic once to add, with each empire that has it", () => {
+    const every = everyRelic(VIEW, DEFS, empire);
+    expect(
+      every.map(({ label, held, holders }) => [label, held, holders.map(({ name }) => name)]),
+    ).toEqual([
+      ["Celestial Tear", false, ["Empire 3", "Empire 5"]],
+      ["Plasmic Core", true, ["Empire 3"]],
+    ]);
+  });
+
+  it("finds a relic to add by an empire that has it", () => {
+    const found = (query: string) =>
+      matchingRelics(everyRelic(VIEW, DEFS, empire), query).map(({ key }) => key);
+    expect(found("empire 5")).toEqual(["r_tear"]);
+    expect(found("core")).toEqual(["r_core"]);
+    expect(found("nothing")).toEqual([]);
+  });
+
+  it("parts the amount from what it changes, and keeps a sentence whole", () => {
+    expect(relicEffects(VIEW, "r_tear")).toEqual([
+      { name: "Monthly Unity", amount: "+10%" },
+      { name: "Seal Range", amount: "+1" },
+      { name: "Opens a door", amount: null },
+    ]);
+    expect(relicEffects(VIEW, "r_core")).toEqual([]);
   });
 
   it("makes the key of a relic the game data lacks readable", () => {

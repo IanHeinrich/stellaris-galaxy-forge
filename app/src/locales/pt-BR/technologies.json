@@ -751,6 +751,10 @@
     "text": "Nada",
     "from": "67e1bca0"
   },
+  "technologies.now.of_base": {
+    "text": "{points} pontos. O custo base é {cost}.",
+    "from": "7adb6ca8"
+  },
   "technologies.now.points": {
     "text": {
       "one": "{count} ponto",
