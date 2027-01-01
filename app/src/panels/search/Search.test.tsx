@@ -12,13 +12,17 @@ import type { SearchHit } from "../../generated/SearchHit";
 import { WATCH_COLOURS } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
 import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
-import { OPEN_RESULT } from "../../store/fixture";
+import { countryNode, OPEN_RESULT } from "../../store/fixture";
 import { resetSession, session } from "../../store/sessionFixture";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { PinnedRows } from "./Pins";
+import { usePartRows } from "./partRows";
+import { parseQuery } from "./query";
 import { Search } from "./Search";
+import { useLeadersStore } from "../../store/leaders/leadersStore";
+import { name } from "../../test/builders";
 
 /** The component `element` is of, run as React runs it. */
 const run = (element: ReactElement) =>
@@ -90,4 +94,29 @@ it("names the highlighted row in the field, a pinned search or a hit below it", 
   press("ArrowDown");
   expect(field()["aria-activedescendant"]).toBe("search-palette-row-1");
   expect(highlightedId()).toBe("search-palette-row-1");
+});
+
+it("opens a part of an empire by what it is called, the player's empire first", async () => {
+  const countries = [
+    countryNode({ id: 21, name: name("Yondar Hive"), name_key: "Yondar Hive", system_count: 90 }),
+    countryNode({
+      id: 22,
+      name: name("Steccashian League"),
+      name_key: "Steccashian League",
+      system_count: 3,
+    }),
+  ];
+  const galaxy = { ...OPEN_RESULT.galaxy, countries, player_country: 22 };
+  mockedIpc.openDocument.mockResolvedValue({ ...OPEN_RESULT, galaxy });
+  await session().openSave(OPEN_RESULT.path);
+
+  const useRows = (query: string) =>
+    usePartRows(parseQuery(query)).map((row) => [row.name(), row.subline]);
+  expect(useRows("relics")).toEqual([
+    ["Relics", "Your empire"],
+    ["Relics", "Yondar Hive"],
+  ]);
+  usePartRows(parseQuery("e:leaders yondar"))[0].activate(false);
+  expect(useLeadersStore.getState().country).toBe(21);
+  expect(useRows("p:relics")).toEqual([]);
 });

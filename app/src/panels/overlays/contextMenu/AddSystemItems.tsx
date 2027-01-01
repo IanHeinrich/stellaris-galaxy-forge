@@ -103,7 +103,16 @@ function Rolls({
  * refuse keeps the entry, disabled, with the reason under it; the map draws the spawn buffer
  * around the spot while the menu is open.
  */
-export function AddSystemItems({ x, y }: { x: number; y: number }) {
+export function AddSystemItems({
+  x,
+  y,
+  separated = false,
+}: {
+  x: number;
+  y: number;
+  /** Ruled off from the entries above it. */
+  separated?: boolean;
+}) {
   const t = useT();
   const data = useGeneratorData(true);
   const refusal = useAddSystemPreview(x, y);
@@ -111,6 +120,7 @@ export function AddSystemItems({ x, y }: { x: number; y: number }) {
   return (
     <Submenu
       label={t("overlays.menu.add_system")}
+      className={separated ? "context-menu-separated" : undefined}
       hint={refusal?.reason}
       disabled={refusal !== null}
       title={refusal?.reason}

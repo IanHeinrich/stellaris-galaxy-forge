@@ -558,6 +558,26 @@
     "text": "Routen zu Ausgewählten freigeben ({count})",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "Reich öffnen",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "Technologien…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "Anführer…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "Relikte…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "Name, Flagge und Farben bearbeiten…",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "Initialisierer festlegen…",
     "from": "6d0802b5"

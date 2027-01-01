@@ -557,6 +557,26 @@
     "text": "允许与所选之间的航道（{count}）",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "打开帝国",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "科技…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "领袖…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "遗珍…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "编辑名称、旗帜和颜色…",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "设置初始化器…",
     "from": "6d0802b5"

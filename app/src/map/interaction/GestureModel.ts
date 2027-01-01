@@ -160,7 +160,9 @@ export class GestureModel implements MapModel {
       } else if (input.nebula) {
         intent.contextMenu({ kind: "nebula", index: input.nebula.index }, input.sx, input.sy);
       } else {
-        intent.contextMenu({ kind: "space", x: input.wx, y: input.wy }, input.sx, input.sy);
+        const { wx: x, wy: y } = input;
+        const country = input.territory ?? undefined;
+        intent.contextMenu({ kind: "space", x, y, country }, input.sx, input.sy);
       }
     } else if (input.button === 0) {
       this.press = pressFrom(input);

@@ -141,6 +141,11 @@
   "overlays.menu.cut_to_selected": "Cut hyperlanes to selected ({count})",
   "overlays.menu.prevent_to_selected": "Prevent lanes to selected ({count})",
   "overlays.menu.allow_to_selected": "Allow lanes to selected ({count})",
+  "overlays.menu.open_empire": "Open empire",
+  "overlays.menu.technologies": "Technologies…",
+  "overlays.menu.leaders": "Leaders…",
+  "overlays.menu.relics": "Relics…",
+  "overlays.menu.empire_look": "Edit name, flag and colours…",
   "overlays.menu.set_initializer": "Set initializer…",
   "overlays.menu.set_initializer_many": {
     "one": "Set initializer… ({n} system)",

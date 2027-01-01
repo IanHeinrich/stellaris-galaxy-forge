@@ -12,10 +12,12 @@ import { useEmpirePrecursors } from "../../store/empires/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import type { MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
+import { Icon } from "../parts";
 import { useNamed } from "../useNamed";
 import { useOutsidePress } from "../useOutsidePress";
 import { RowIcon, StarTypeIcon } from "./icons";
 import { buildRows, precursorRow, type Hits, type Row } from "./searchRows";
+import { usePartRows } from "./partRows";
 import { PinnedRows, PinToggle } from "./Pins";
 import { nextPrefix, paletteRowId, parseQuery, prefixLabel, sublineKeys } from "./query";
 import "./search.css";
@@ -130,12 +132,13 @@ function SearchPanel() {
     (parsed.kind === null || parsed.kind === "country") &&
     searchesPrecursors(text, regions);
   const precursors = useEmpirePrecursors(searching);
-  const first =
+  const parts = usePartRows(parsed);
+  const held =
     searching && precursors !== null
       ? precursors.empires.map((empire) => precursorRow(empire, countries, precursorNames(regions)))
       : [];
   useNamed(sublineKeys([...hits.items, ...recent]));
-  const rows = buildRows(parsed, hits, recent, { systems, names }, first);
+  const rows = buildRows(parsed, hits, recent, { systems, names }, [...parts, ...held]);
   const failure = failed !== null && failed.text === text ? failed.message : null;
 
   const pins = text === "" ? entries : NO_PINS;
@@ -299,7 +302,9 @@ function SearchPanel() {
                     take(row, e.shiftKey);
                   }}
                 >
-                  {row.starClass === undefined ? (
+                  {row.picture !== undefined ? (
+                    <Icon className="palette-picture" keys={[row.picture]} />
+                  ) : row.starClass === undefined ? (
                     <RowIcon kind={row.icon} />
                   ) : (
                     <StarTypeIcon starClass={row.starClass} />

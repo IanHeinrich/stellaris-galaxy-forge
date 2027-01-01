@@ -557,6 +557,26 @@
     "text": "選択した星系へのレーンを許可 ({count})",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "帝国を開く",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "テクノロジー…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "リーダー…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "遺産…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "名前、国旗、色を編集…",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "イニシャライザーを設定…",
     "from": "6d0802b5"

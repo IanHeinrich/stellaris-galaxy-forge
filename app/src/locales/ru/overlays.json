@@ -560,6 +560,26 @@
     "text": "Разрешить гиперкоридоры к выделенным ({count})",
     "from": "b73e0741"
   },
+  "overlays.menu.open_empire": {
+    "text": "Открыть государство",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "Технологии…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "Лидеры…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "Реликвии…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "Изменить название, флаг и цвета…",
+    "from": "8e5ff4c3"
+  },
   "overlays.menu.set_initializer": {
     "text": "Задать инициализатор…",
     "from": "6d0802b5"

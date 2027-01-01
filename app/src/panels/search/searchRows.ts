@@ -18,6 +18,8 @@ export interface Row {
   icon: RowKind;
   /** A star type row's class, whose map icon the row shows. */
   starClass?: string;
+  /** The texture the row shows in place of its icon, once there is one. */
+  picture?: string;
   /** Resolved at render so a row picks up localisation as it arrives. */
   name(): string;
   subline: string;
