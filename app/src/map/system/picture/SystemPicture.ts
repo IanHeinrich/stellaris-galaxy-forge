@@ -21,7 +21,7 @@ import { NO_HIGHLIGHT, type SystemLayer } from "../layers/SystemLayer";
 import { bakeSceneTextures } from "../layers/textures";
 import { readSystemSources } from "../sources";
 import { bodyPlace } from "./bodyPlace";
-import { framed } from "./framing";
+import { framed, readable } from "./framing";
 
 /** A picture is of what stands in the system, whatever the map's own switches say. */
 const SHOWN: Readonly<Record<SceneLayerId, boolean>> = Object.freeze({
@@ -47,7 +47,7 @@ export type Pictured = PlacedSystem | PlacedBody;
 export function pictured(subject: Pictured): SystemContext {
   return "body" in subject
     ? bodyPlace(drawnSystem(subject.system, BODIES_ONLY), subject.body)
-    : drawnSystem(subject, SHOWN);
+    : readable(drawnSystem(subject, SHOWN));
 }
 
 /** `system` as the system view would show it, with no exits, handles or locks. */
