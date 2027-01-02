@@ -47,6 +47,18 @@
     "text": "ワームホール",
     "from": "e868c470"
   },
+  "entity.kind.leader": {
+    "text": "リーダー",
+    "from": "4d5b6609"
+  },
+  "entity.kind.species": {
+    "text": "種族",
+    "from": "1559d6aa"
+  },
+  "entity.damaged": {
+    "text": "{name} (損傷)",
+    "from": "09fd5a3e"
+  },
   "entity.common.about": {
     "text": "詳細",
     "from": "4efca0d1"
@@ -79,6 +91,18 @@
     "text": "{name}を追加",
     "from": "2cc06c85"
   },
+  "entity.picker.added": {
+    "text": "追加済み",
+    "from": "6b02e0d3"
+  },
+  "entity.picker.added_run": {
+    "text": "{count}件を追加しました：{names}",
+    "from": "6ec3510d"
+  },
+  "entity.picker.added_times": {
+    "text": "{name} ×{count}",
+    "from": "002c3a11"
+  },
   "entity.picker.search_name_placeholder": {
     "text": "名前で検索",
     "from": "121c9cb1"
@@ -86,6 +110,18 @@
   "entity.anomaly_picker.name": {
     "text": "アノマリーを追加",
     "from": "73463a15"
+  },
+  "entity.anomaly_picker.title": {
+    "text": "{name}にアノマリーを追加",
+    "from": "04788568"
+  },
+  "entity.anomaly_picker.act": {
+    "text": "アノマリーを追加",
+    "from": "2687cbd9"
+  },
+  "entity.anomaly_picker.placeholder": {
+    "text": "名前または説明で検索",
+    "from": "ad27aaae"
   },
   "entity.anomaly_picker.search_name": {
     "text": "アノマリーを検索",
@@ -119,6 +155,14 @@
     "text": "考古学調査地点を追加",
     "from": "cc0b19a3"
   },
+  "entity.dig_site_picker.title": {
+    "text": "{name}に考古学調査地点を追加",
+    "from": "235597b2"
+  },
+  "entity.dig_site_picker.act": {
+    "text": "調査地点を追加",
+    "from": "7187353f"
+  },
   "entity.dig_site_picker.search_name": {
     "text": "考古学調査地点を検索",
     "from": "ed01fb6b"
@@ -151,39 +195,31 @@
     "text": "{name}を追加 ({amount})",
     "from": "7a7b0ad2"
   },
+  "entity.deposit_picker.ask": {
+    "text": "{name}を追加しますか？",
+    "from": "6936756c"
+  },
   "entity.deposit_picker.add_anyway": {
     "text": "このまま追加",
     "from": "d0652ad3"
   },
-  "entity.deposit_picker.blockers_name": {
-    "text": "障害物を追加",
-    "from": "0fb62fdf"
+  "entity.deposit_picker.name": {
+    "text": "開発特性と障害物を追加",
+    "from": "567f40b4"
   },
-  "entity.deposit_picker.deposits_name": {
-    "text": "開発特性を追加",
-    "from": "4200f4df"
+  "entity.deposit_picker.title": {
+    "text": "{name}に開発特性と障害物を追加",
+    "from": "faf3dc81"
   },
-  "entity.deposit_picker.blockers_search_name": {
-    "text": "障害物を検索",
-    "from": "42606f07"
+  "entity.deposit_picker.search_name": {
+    "text": "開発特性と障害物を検索",
+    "from": "f475dad3"
   },
-  "entity.deposit_picker.deposits_search_name": {
-    "text": "開発特性を検索",
-    "from": "957fb49c"
-  },
-  "entity.deposit_picker.blockers_placeholder": {
+  "entity.deposit_picker.placeholder": {
     "text": "名前または効果で検索",
     "from": "5f631ffe"
   },
-  "entity.deposit_picker.deposits_placeholder": {
-    "text": "名前、資源、カテゴリーで検索",
-    "from": "df7a2d45"
-  },
-  "entity.deposit_picker.blockers_chips_name": {
-    "text": "障害物の絞り込み",
-    "from": "b81ddcbf"
-  },
-  "entity.deposit_picker.deposits_chips_name": {
+  "entity.deposit_picker.chips_name": {
     "text": "開発特性のカテゴリー",
     "from": "a9e0b0f5"
   },
@@ -195,21 +231,13 @@
     "text": "該当する開発特性はありません",
     "from": "9d6f9e32"
   },
-  "entity.deposit_picker.blockers_opener_label": {
-    "text": "+ 障害物を追加…",
-    "from": "c67aaa26"
+  "entity.deposit_picker.opener_label": {
+    "text": "+ 開発特性・障害物を追加…",
+    "from": "94ab5e69"
   },
-  "entity.deposit_picker.deposits_opener_label": {
-    "text": "+ 開発特性を追加…",
-    "from": "28c7f552"
-  },
-  "entity.deposit_picker.blockers_opener_title": {
-    "text": "どの種類の障害物でも追加できます。ゲームがこの惑星に置くものを先に表示します。",
-    "from": "1a313600"
-  },
-  "entity.deposit_picker.deposits_opener_title": {
-    "text": "どの種類の開発特性でも追加できます。ゲームがこの惑星に置くものを先に表示します。",
-    "from": "792a3d1a"
+  "entity.deposit_picker.opener_title": {
+    "text": "好きな種類の開発特性と障害物を追加します。ゲームがこの惑星に置くものが先に並びます。",
+    "from": "0c6ba8fc"
   },
   "entity.deposit_picker.opener_needs_game_data": {
     "text": "開発特性の追加にはゲームデータが必要です",
@@ -335,6 +363,14 @@
     "text": "このワームホールを読み取れませんでした：{error}",
     "from": "50708f68"
   },
+  "entity.data.unreadable.leader": {
+    "text": "このリーダーを読み取れませんでした：{error}",
+    "from": "4dcf961c"
+  },
+  "entity.data.unreadable.species": {
+    "text": "この種族を読み取れませんでした：{error}",
+    "from": "ca5781b2"
+  },
   "entity.data.reading.system": {
     "text": "星系を読み込み中……",
     "from": "9cbfc4c9"
@@ -382,6 +418,14 @@
   "entity.data.reading.wormhole": {
     "text": "ワームホールを読み込み中……",
     "from": "612b3e83"
+  },
+  "entity.data.reading.leader": {
+    "text": "リーダーを読み込み中……",
+    "from": "0210b30f"
+  },
+  "entity.data.reading.species": {
+    "text": "種族を読み込み中……",
+    "from": "0b3d8347"
   },
   "entity.data.empty": {
     "text": "ここには何も書かれていません。",
@@ -457,6 +501,14 @@
     "text": "ワームホール #{id}を開く",
     "from": "47f3ce1a"
   },
+  "entity.view.open_kind.leader": {
+    "text": "リーダー #{id}を開く",
+    "from": "453caa89"
+  },
+  "entity.view.open_kind.species": {
+    "text": "種族 #{id}を開く",
+    "from": "671da447"
+  },
   "entity.view.no_overview.system": {
     "text": "星系の概要はまだありません。セーブデータが書き込んだすべてのフィールドは「データ」タブに表示されます。",
     "from": "29a163f5"
@@ -504,6 +556,14 @@
   "entity.view.no_overview.wormhole": {
     "text": "ワームホールの概要はまだありません。セーブデータが書き込んだすべてのフィールドは「データ」タブに表示されます。",
     "from": "3d9dfd6e"
+  },
+  "entity.view.no_overview.leader": {
+    "text": "リーダーの概要はまだありません。セーブデータが書き込んだすべてのフィールドは「データ」タブに表示されます。",
+    "from": "cc4d8d73"
+  },
+  "entity.view.no_overview.species": {
+    "text": "種族の概要はまだありません。セーブデータが書き込んだすべてのフィールドは「データ」タブに表示されます。",
+    "from": "05f397fc"
   },
   "entity.view.lists_nothing.system": {
     "text": "この星系には、固有の項目がありません。",
@@ -553,6 +613,14 @@
     "text": "このワームホールには、固有の項目がありません。",
     "from": "2f9a3e38"
   },
+  "entity.view.lists_nothing.leader": {
+    "text": "このリーダーには、固有の一覧項目がありません。",
+    "from": "35068652"
+  },
+  "entity.view.lists_nothing.species": {
+    "text": "この種族には、固有の一覧項目がありません。",
+    "from": "38fe3506"
+  },
   "entity.view.nothing_to_show": {
     "text": "{name}に表示するものはありません。",
     "from": "31db7263"
@@ -564,6 +632,26 @@
   "entity.initializer_source.reading": {
     "text": "イニシャライザー{name}を読み込み中……",
     "from": "ed45d32b"
+  },
+  "entity.fleet.title": {
+    "text": "艦隊",
+    "from": "2bb4f92c"
+  },
+  "entity.fleet.find_hint": {
+    "text": "入力して、この艦隊の移動先の星系を検索",
+    "from": "71e5be10"
+  },
+  "entity.fleet.orders_go": {
+    "text": "移動すると、命令と哨戒は取り消されます。",
+    "from": "cd0b6d96"
+  },
+  "entity.fleet.orbits_hint": {
+    "text": "惑星、衛星、恒星の軌道に停泊させます",
+    "from": "dec803f1"
+  },
+  "entity.fleet.no_orbit": {
+    "text": "惑星・恒星なし",
+    "from": "95812b81"
   },
   "entity.position.title": {
     "text": "位置",
@@ -629,6 +717,10 @@
     "text": "軌道線",
     "from": "33863feb"
   },
+  "entity.orbit_line.what": {
+    "text": "星系ビューで軌道に沿って表示される薄い円です。ほとんどの惑星と衛星にあります。",
+    "from": "ebcabb8b"
+  },
   "entity.orbit_line.own_line": {
     "text": "独自の線",
     "from": "0110422e"
@@ -672,6 +764,1150 @@
   "entity.spread.remove_from": {
     "text": "{count}個から削除",
     "from": "1e7b882f"
+  },
+  "entity.knowledge.title": {
+    "text": "地図の情報",
+    "from": "dc07aa9d"
+  },
+  "entity.knowledge.systems": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "entity.knowledge.systems_known": {
+    "text": "{total}個中{known}個が既知",
+    "from": "c11a1ed0"
+  },
+  "entity.knowledge.bodies": {
+    "text": "天体",
+    "from": "f80ef175"
+  },
+  "entity.knowledge.bodies_surveyed": {
+    "text": "{total}個中{known}個を調査済み",
+    "from": "04e3789c"
+  },
+  "entity.knowledge.survey_all": {
+    "text": "すべての天体を調査済みにする",
+    "from": "76327e8b"
+  },
+  "entity.knowledge.reveal_all": {
+    "text": "銀河全体を開示",
+    "from": "409ac25f"
+  },
+  "entity.knowledge.anomalies_wait": {
+    "text": {
+      "other": "すべて調査済みにしても、隠れたアノマリー{n}件は見つかりません。"
+    },
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "すべての天体を調査済みにしますか？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "ゲーム内では、調査船が調査中に見つけます。",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "一部の星系だけを変えるには、地図で選択します。",
+    "from": "e42931eb"
+  },
+  "entity.knowledge.unreadable": {
+    "text": "この帝国が持つ地図の情報を読み取れませんでした：{error}",
+    "from": "b362ae29"
+  },
+  "entity.overview.all": {
+    "text": "すべて（{count}）",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "ほか{n}種"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
+  "entity.stored.title": {
+    "text": "資源",
+    "from": "e89b30aa"
+  },
+  "entity.stored.hint": {
+    "text": "帝国が備蓄している資源です。0にすると、備蓄がなくなります。",
+    "from": "69c64a30"
+  },
+  "entity.stored.over_limit": {
+    "text": "基本の上限を超えている資源があります。月末に、帝国が保管できない分はゲームによって売却されるか、失われます。",
+    "from": "d9cd6295"
+  },
+  "entity.stored.from_mods": {
+    "text": "MODによる追加",
+    "from": "4d476d56"
+  },
+  "entity.stored.unknown": {
+    "text": "ゲームデータにない資源",
+    "from": "5d8ab87a"
+  },
+  "entity.stored.filter": {
+    "text": "名前またはMODで絞り込み",
+    "from": "949cf08b"
+  },
+  "entity.stored.unreadable": {
+    "text": "この帝国の資源を読み取れませんでした：{error}",
+    "from": "25727e58"
+  },
+  "entity.leaders.heading": {
+    "text": "リーダー",
+    "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "評議会",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "その他のリーダー",
+    "from": "c1d81d6e"
+  },
+  "entity.leaders.unreadable": {
+    "text": "この帝国のリーダーを読み取れませんでした：{error}",
+    "from": "89061afb"
+  },
+  "entity.leaders.none_match": {
+    "text": "該当するリーダーはいません",
+    "from": "02cb6127"
+  },
+  "entity.leaders.level_and_age": {
+    "text": "レベル{level} · {age}歳",
+    "from": "50d88de2"
+  },
+  "entity.leaders.age": {
+    "text": "{age}歳",
+    "from": "1829d20b"
+  },
+  "entity.leaders.level": {
+    "text": "レベル{level}",
+    "from": "a811eec0"
+  },
+  "entity.leaders.of_rank": {
+    "text": "{rank}{n}人",
+    "from": "423f6682"
+  },
+  "entity.government.title": {
+    "text": "政府",
+    "from": "c71e90d2"
+  },
+  "entity.government.unreadable": {
+    "text": "この帝国の政府を読み取れませんでした：{error}",
+    "from": "326d7bdf"
+  },
+  "entity.government.authority": {
+    "text": "統治形態",
+    "from": "b80e403d"
+  },
+  "entity.government.added": {
+    "text": "{name}を追加しました",
+    "from": "ec0b1e3c"
+  },
+  "entity.ethics.title": {
+    "text": "志向",
+    "from": "1be437b9"
+  },
+  "entity.ethics.title_points": {
+    "text": "志向 · {used} / {points}ポイント",
+    "from": "bf6c34d1"
+  },
+  "entity.ethics.expects": {
+    "text": "Stellarisでは、志向は合計{points}ポイントの想定です。この帝国は{used}ポイントです。",
+    "from": "cfb7df25"
+  },
+  "entity.ethics.remove": {
+    "text": "この志向を削除",
+    "from": "18bb4e3d"
+  },
+  "entity.ethics.last": {
+    "text": "帝国には志向が少なくとも1つ必要です。別の志向か、これと置き換わる志向を追加してください。",
+    "from": "25548737"
+  },
+  "entity.ethics.cost": {
+    "text": {
+      "other": "{n}ポイント"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.ethics.cost_and_replaces": {
+    "text": {
+      "other": "{n}ポイント · {name}と置き換え"
+    },
+    "from": "50c54dd2"
+  },
+  "entity.ethics.over": {
+    "text": "追加すると{points}ポイント中{cost}ポイントになります。先に志向を削除してください。",
+    "from": "3172cebe"
+  },
+  "entity.civics.title": {
+    "text": "国是",
+    "from": "e2655fa2"
+  },
+  "entity.civics.none": {
+    "text": "国是なし",
+    "from": "2c946a23"
+  },
+  "entity.civics.remove": {
+    "text": "この国是を削除",
+    "from": "e8575704"
+  },
+  "entity.civics.remove_seat": {
+    "text": "この国是と、その評議会職を削除します。その職に就いているリーダーは帝国に残ります。",
+    "from": "66ee85e5"
+  },
+  "entity.civics.seat_unsure": {
+    "text": "この国是には独自の評議会職がある可能性があります。削除するには、ゲームデータと、この国是を追加したMODを読み込んでください。",
+    "from": "11cfa5c7"
+  },
+  "entity.civics.inactive": {
+    "text": "ゲーム内では無効です。次の改革の妨げになります。",
+    "from": "2cf380cf"
+  },
+  "entity.civics.needs": {
+    "text": "{name}が必要です",
+    "from": "5ba3be2c"
+  },
+  "entity.civics.needs_one_of": {
+    "text": "{names}のいずれかが必要です",
+    "from": "fb1ca95a"
+  },
+  "entity.civics.needs_one_of_count": {
+    "text": "{count}種類のうちいずれかが必要です",
+    "from": "14e543f8"
+  },
+  "entity.civics.excludes": {
+    "text": "{names}とは併用できません",
+    "from": "9cc336bd"
+  },
+  "entity.civics.nomads_only": {
+    "text": "放浪帝国専用です",
+    "from": "689bf575"
+  },
+  "entity.civics.no_nomads": {
+    "text": "放浪帝国には使えません",
+    "from": "f6498785"
+  },
+  "entity.civics.other_countries": {
+    "text": "この種類の帝国には使えません",
+    "from": "db6aabbb"
+  },
+  "entity.civics.start_effects": {
+    "text": "ゲーム開始時の効果は発生しません。",
+    "from": "8371d61a"
+  },
+  "entity.leader.title": {
+    "text": "リーダー",
+    "from": "3f53871b"
+  },
+  "entity.leader.dismiss": {
+    "text": "解雇",
+    "from": "48845bff"
+  },
+  "entity.leader.dismiss_question": {
+    "text": "{empire}の{name}を解雇しますか？",
+    "from": "165a0a94"
+  },
+  "entity.leader.ask_ruler": {
+    "text": "{empire}の統治者{name}を解雇しますか？",
+    "from": "4903f261"
+  },
+  "entity.leader.goes_posted": {
+    "text": "次の職は空席になります：{role}。",
+    "from": "858d7fa7"
+  },
+  "entity.leader.goes_ruler": {
+    "text": "後継者が跡を継ぐか、ゲームが新しい統治者を作成します。",
+    "from": "be7cfc27"
+  },
+  "entity.leader.unnamed": {
+    "text": "リーダー #{id}",
+    "from": "5a9749f1"
+  },
+  "entity.leader.ruler": {
+    "text": "統治者",
+    "from": "b2eb0fa2"
+  },
+  "entity.leader.heir": {
+    "text": "後継者",
+    "from": "65bb059e"
+  },
+  "entity.leader.ranked_class": {
+    "text": "{rank}{class}",
+    "from": "b497a9e4"
+  },
+  "entity.leader.office_and_posting": {
+    "text": "{office} · {posting}",
+    "from": "96e90980"
+  },
+  "entity.leader.face_varies": {
+    "text": "このリーダーの顔はStellarisが選ぶため、ゲーム内では異なって見えることがあります。",
+    "from": "ae7798a8"
+  },
+  "entity.leader.not_renamable": {
+    "text": "このバージョンのStellarisのセーブデータでは、リーダーの名前を変更できません。",
+    "from": "022cd026"
+  },
+  "entity.leader.trait_picks": {
+    "text": {
+      "other": "ゲーム内で選べる特性が{n}個あります。"
+    },
+    "from": "fabed3f1"
+  },
+  "entity.leader.no_trait_picks": {
+    "text": "今レベルを上げても、特性は選べるようになりません。",
+    "from": "68d0c462"
+  },
+  "entity.leader.over_top_level": {
+    "text": "Stellarisでの最高レベルは{level}です。",
+    "from": "313ca1d1"
+  },
+  "entity.leader.age": {
+    "text": "年齢",
+    "from": "39b7370f"
+  },
+  "entity.leader.immortal": {
+    "text": "不死",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "特性「{trait}」により不死です。",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "不死のリーダーは老齢で死ぬことがありません。",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "通常",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "リーダー上限数に含まれません",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "レア度",
+    "from": "feddcf30"
+  },
+  "entity.leader.traits": {
+    "text": "特性",
+    "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "特性の合計",
+    "from": "1d3233aa"
+  },
+  "entity.leader.no_traits": {
+    "text": "特性なし",
+    "from": "61faca60"
+  },
+  "entity.leader.trait_level": {
+    "text": "{kind} · レベル{level}",
+    "from": "3170c028"
+  },
+  "entity.leader.remove_trait": {
+    "text": "この特性を削除",
+    "from": "be795dce"
+  },
+  "entity.leader.trait.basic": {
+    "text": "特性",
+    "from": "28e3e479"
+  },
+  "entity.leader.trait.veteran": {
+    "text": "熟練特性",
+    "from": "280ab7a4"
+  },
+  "entity.leader.trait.subclass": {
+    "text": "熟練クラス",
+    "from": "7627a0af"
+  },
+  "entity.leader.trait.destiny": {
+    "text": "運命の特性",
+    "from": "ec908d4b"
+  },
+  "entity.leader.trait.negative": {
+    "text": "ネガティブ特性",
+    "from": "2cf18841"
+  },
+  "entity.leader.trait_when.ruler": {
+    "text": "統治者の場合",
+    "from": "34306cc4"
+  },
+  "entity.leader.trait_when.gestalt": {
+    "text": "ゲシュタルト帝国の場合",
+    "from": "63a16c29"
+  },
+  "entity.leader.trait_when.hive_mind": {
+    "text": "集合意識の場合",
+    "from": "b78be92a"
+  },
+  "entity.leader.trait_when.wilderness": {
+    "text": "ウィルダネス帝国の場合",
+    "from": "e1a58d57"
+  },
+  "entity.leader.trait_when.machine": {
+    "text": "機械帝国の場合",
+    "from": "7211fe90"
+  },
+  "entity.leader.trait_when.machine_intelligence": {
+    "text": "機械知性の場合",
+    "from": "bce32ba0"
+  },
+  "entity.leader.trait_when.individual_machine": {
+    "text": "個体的機械の帝国の場合",
+    "from": "112aa989"
+  },
+  "entity.leader.trait_when.nomadic": {
+    "text": "放浪帝国の場合",
+    "from": "b0a8d404"
+  },
+  "entity.leader.trait_except.ruler": {
+    "text": "統治者の場合を除く",
+    "from": "c21195e5"
+  },
+  "entity.leader.trait_except.gestalt": {
+    "text": "ゲシュタルト帝国を除く",
+    "from": "5548acf0"
+  },
+  "entity.leader.trait_except.hive_mind": {
+    "text": "集合意識を除く",
+    "from": "a2da4652"
+  },
+  "entity.leader.trait_except.wilderness": {
+    "text": "ウィルダネス帝国を除く",
+    "from": "b747cb0c"
+  },
+  "entity.leader.trait_except.machine": {
+    "text": "機械帝国を除く",
+    "from": "22130884"
+  },
+  "entity.leader.trait_except.machine_intelligence": {
+    "text": "機械知性を除く",
+    "from": "6b1be72d"
+  },
+  "entity.leader.trait_except.individual_machine": {
+    "text": "個体的機械の帝国を除く",
+    "from": "9eac30ec"
+  },
+  "entity.leader.trait_except.nomadic": {
+    "text": "放浪帝国を除く",
+    "from": "9692633a"
+  },
+  "entity.leader.trait_per_level": {
+    "text": "リーダーのレベルごと",
+    "from": "ae275c02"
+  },
+  "entity.leader.trait_unlisted": {
+    "text": "帝国やゲームの状況によって変わる効果がほかにもあります。",
+    "from": "23e48dc5"
+  },
+  "entity.leader.trait_other_empires": {
+    "text": "ほかの種類の帝国にのみ効果があります。",
+    "from": "29575063"
+  },
+  "entity.leader.trait_place_and_when": {
+    "text": "{place} · {when}",
+    "from": "7ef9c78a"
+  },
+  "entity.leader.posting": {
+    "text": "配属先",
+    "from": "c634dcb2"
+  },
+  "entity.leader.no_posting": {
+    "text": "配属なし",
+    "from": "fb58d164"
+  },
+  "entity.leader.posting.ship": {
+    "text": "艦船",
+    "from": "40970cf7"
+  },
+  "entity.leader.posting.planet": {
+    "text": "惑星",
+    "from": "b6e39578"
+  },
+  "entity.leader.posting.army": {
+    "text": "地上軍",
+    "from": "99b3c466"
+  },
+  "entity.leader.posting.empire": {
+    "text": "帝国",
+    "from": "bb577d43"
+  },
+  "entity.leader.posting.federation": {
+    "text": "連邦",
+    "from": "f8c6e801"
+  },
+  "entity.leader.posting.galactic_community": {
+    "text": "銀河共同体",
+    "from": "39571d81"
+  },
+  "entity.leader.posting.first_contact": {
+    "text": "ファーストコンタクト",
+    "from": "a1193de3"
+  },
+  "entity.leader.posting.spy_network": {
+    "text": "諜報網",
+    "from": "fdfb60df"
+  },
+  "entity.leader.posting.sector": {
+    "text": "セクター",
+    "from": "31a231c0"
+  },
+  "entity.leader.posting.research": {
+    "text": "研究",
+    "from": "979d6300"
+  },
+  "entity.leader.open_empire": {
+    "text": "帝国のページを開く",
+    "from": "22722f12"
+  },
+  "entity.leader.hired": {
+    "text": "雇用日",
+    "from": "3493e099"
+  },
+  "entity.ethic_picker.name": {
+    "text": "志向を追加",
+    "from": "40c1896b"
+  },
+  "entity.ethic_picker.search_name": {
+    "text": "志向を検索",
+    "from": "a84374bc"
+  },
+  "entity.ethic_picker.reading": {
+    "text": "志向を読み込み中……",
+    "from": "67aea1d3"
+  },
+  "entity.ethic_picker.none_match": {
+    "text": "該当する志向はありません",
+    "from": "8ec0a00b"
+  },
+  "entity.ethic_picker.opener_label": {
+    "text": "+ 志向を追加…",
+    "from": "9ede5980"
+  },
+  "entity.ethic_picker.opener_title": {
+    "text": "志向を追加します。帝国の今の志向と対立するものを選ぶと、その志向と置き換わります。",
+    "from": "40ee47e0"
+  },
+  "entity.ethic_picker.opener_needs_game_data": {
+    "text": "志向の追加にはゲームデータが必要です",
+    "from": "a0aa9418"
+  },
+  "entity.civic_picker.name": {
+    "text": "国是を追加",
+    "from": "df148518"
+  },
+  "entity.civic_picker.title": {
+    "text": "{name}に国是を追加",
+    "from": "58327920"
+  },
+  "entity.civic_picker.has_it": {
+    "text": "この帝国はすでに採用しています",
+    "from": "0034cbc2"
+  },
+  "entity.civic_picker.search_name": {
+    "text": "国是を検索",
+    "from": "6f189d20"
+  },
+  "entity.civic_picker.placeholder": {
+    "text": "名前または効果で検索",
+    "from": "5f631ffe"
+  },
+  "entity.civic_picker.chips_name": {
+    "text": "国是のフィルター",
+    "from": "5b16e4ac"
+  },
+  "entity.civic_picker.chip_fits": {
+    "text": "この帝国に適合",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.chip_corporate": {
+    "text": "企業",
+    "from": "a0347299"
+  },
+  "entity.civic_picker.chip_gestalt": {
+    "text": "ゲシュタルト",
+    "from": "b65ad7fe"
+  },
+  "entity.civic_picker.fits_title": {
+    "text": "この帝国に適合",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.unknown_title": {
+    "text": "適合しない可能性あり",
+    "from": "7e271131"
+  },
+  "entity.civic_picker.fails_title": {
+    "text": "この帝国に適合しない",
+    "from": "e80472bc"
+  },
+  "entity.civic_picker.locked": {
+    "text": "改革では追加できません",
+    "from": "40bf3ae2"
+  },
+  "entity.civic_picker.reading": {
+    "text": "国是を読み込み中……",
+    "from": "3166a959"
+  },
+  "entity.civic_picker.none_match": {
+    "text": "該当する国是はありません",
+    "from": "a2172bdf"
+  },
+  "entity.civic_picker.opener_label": {
+    "text": "+ 国是を追加…",
+    "from": "27949feb"
+  },
+  "entity.civic_picker.opener_title": {
+    "text": "好きな国是を追加します。この帝国に適合するものが先に並びます。",
+    "from": "7061126c"
+  },
+  "entity.civic_picker.opener_needs_game_data": {
+    "text": "国是の追加にはゲームデータが必要です",
+    "from": "2bf4a141"
+  },
+  "entity.relics.title": {
+    "text": "遺産",
+    "from": "41c382b7"
+  },
+  "entity.relics.window": {
+    "text": "遺産：{empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "遺産{n}個"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "効果",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Galaxy Forgeで読み取れる永続効果はありません",
+    "from": "3632ee61"
+  },
+  "entity.relics.move": {
+    "text": "別の帝国に移動",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_to": {
+    "text": "移動先",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "帝国を選択",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.event_bound": {
+    "text": "効果の一部は、ゲーム内でこの遺産を入手するイベントに左右されるため、すべては機能しない場合があります。",
+    "from": "878b552a"
+  },
+  "entity.relics.unreadable": {
+    "text": "この帝国の遺産を読み取れませんでした：{error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.window": {
+    "text": "遺産を追加：{empire}",
+    "from": "40ba2d26"
+  },
+  "entity.relic_picker.name": {
+    "text": "遺産を追加",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "遺産を検索",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "名前または帝国で検索",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.from": {
+    "text": "所有：{empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "{n}個の帝国が所有"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "新しく追加",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "{empire}に移動",
+    "from": "cd2512e6"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "{empire}への移動元",
+    "from": "8ace10f1"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "この帝国はすでに持っています",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "遺産を読み込み中……",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "該当する遺産はありません",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ 遺産を追加…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "新しい遺産を追加するか、別の帝国の遺産をここに移動します",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "遺産の追加にはゲームデータが必要です",
+    "from": "1c6d64e3"
+  },
+  "entity.resource_picker.name": {
+    "text": "資源を追加",
+    "from": "3b25ab8b"
+  },
+  "entity.resource_picker.search_name": {
+    "text": "資源を検索",
+    "from": "dd886aee"
+  },
+  "entity.resource_picker.reading": {
+    "text": "資源を読み込み中……",
+    "from": "eb343cb9"
+  },
+  "entity.resource_picker.none_match": {
+    "text": "該当する資源はありません",
+    "from": "25ff20eb"
+  },
+  "entity.resource_picker.opener_label": {
+    "text": "+ 資源を追加…",
+    "from": "351f2057"
+  },
+  "entity.resource_picker.opener_title": {
+    "text": "帝国が保有していない資源を追加します",
+    "from": "3ab19b3b"
+  },
+  "entity.resource_picker.opener_needs_game_data": {
+    "text": "資源の追加にはゲームデータが必要です",
+    "from": "a9deda9d"
+  },
+  "entity.resource_picker.base_game": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "entity.leader_picker.name": {
+    "text": "リーダーを追加",
+    "from": "916599f9"
+  },
+  "entity.leader_picker.title": {
+    "text": "{name}にリーダーを追加",
+    "from": "5ba4e07e"
+  },
+  "entity.leader_picker.search_name": {
+    "text": "リーダーを検索",
+    "from": "2b5baca3"
+  },
+  "entity.leader_picker.placeholder": {
+    "text": "名前、クラス、特性で検索",
+    "from": "7e334946"
+  },
+  "entity.leader_picker.chips_name": {
+    "text": "リーダーのクラス",
+    "from": "c05c9774"
+  },
+  "entity.leader_picker.reading_paragons": {
+    "text": "パラゴンを読み込み中……",
+    "from": "29ea1c43"
+  },
+  "entity.leader_picker.reading": {
+    "text": "候補者を読み込み中……",
+    "from": "dafdd651"
+  },
+  "entity.leader_picker.candidates": {
+    "text": "候補者",
+    "from": "fdc9c0f6"
+  },
+  "entity.leader_picker.new_leader": {
+    "text": "新しいリーダー",
+    "from": "9a213980"
+  },
+  "entity.leader_picker.paragons": {
+    "text": "パラゴン",
+    "from": "28c51e0d"
+  },
+  "entity.leader_picker.all_paragons": {
+    "text": "すべてのパラゴン",
+    "from": "a0880b8a"
+  },
+  "entity.leader_picker.no_candidates": {
+    "text": "この帝国には候補者がいません。",
+    "from": "cae912ea"
+  },
+  "entity.leader_picker.takes_none": {
+    "text": "この帝国はリーダーを受け入れません",
+    "from": "d9f42d30"
+  },
+  "entity.leader_picker.hire": {
+    "text": "雇用",
+    "from": "cba8bbf6"
+  },
+  "entity.leader_picker.hire_named": {
+    "text": "{name}を雇用",
+    "from": "8d5c8187"
+  },
+  "entity.leader_picker.hired": {
+    "text": "{name}を雇用しました",
+    "from": "c0eca3d1"
+  },
+  "entity.leader_picker.added": {
+    "text": "{name}を追加しました",
+    "from": "ec0b1e3c"
+  },
+  "entity.leader_picker.moved": {
+    "text": "{name}をここに移動しました",
+    "from": "ecf45fa6"
+  },
+  "entity.leader_picker.move_here": {
+    "text": "ここに移動",
+    "from": "56f12477"
+  },
+  "entity.leader_picker.move_named": {
+    "text": "{name}をここに移動",
+    "from": "c95eaf81"
+  },
+  "entity.leader_picker.serves": {
+    "text": "{empire}に所属",
+    "from": "5fb287e7"
+  },
+  "entity.leader_picker.already_here": {
+    "text": "すでにこの帝国にいます",
+    "from": "0dde01d6"
+  },
+  "entity.leader_picker.gone": {
+    "text": "死亡または離脱しましたが、再び追加できます",
+    "from": "d377749b"
+  },
+  "entity.leader_picker.story": {
+    "text": "このリーダーの物語は始まりません",
+    "from": "0aaa4e70"
+  },
+  "entity.leader_picker.story_sero": {
+    "text": "プレイ開始の1日後、首都に準知的生命体が出現します",
+    "from": "3e56d990"
+  },
+  "entity.leader_picker.story_seralune": {
+    "text": "彼女の物語は、プレイ開始から約2年後に始まります",
+    "from": "545957da"
+  },
+  "entity.leader_picker.story_seralune_stays": {
+    "text": "物語が終わるまで、ゲーム内では彼女を解雇できません",
+    "from": "7cd377e8"
+  },
+  "entity.leader_picker.minds_ethics": {
+    "text": "帝国の志向が変わると、意欲を失うか、去ることがあります",
+    "from": "aa2d9af9"
+  },
+  "entity.leader_picker.rolls_traits": {
+    "text": "ゲームがランダムに決定する特性は付かずに加わります",
+    "from": "2e965f82"
+  },
+  "entity.leader_picker.left_out": {
+    "text": "ゲーム内で雇用すると、ここで追加する場合にはない効果もあります",
+    "from": "0e46d12d"
+  },
+  "entity.leader_picker.gray_arrives": {
+    "text": "プレイ開始の1日後に到着します",
+    "from": "673a06af"
+  },
+  "entity.leader_picker.gray_form": {
+    "text": "その後、「交信」 (F10)で形態を選びます",
+    "from": "adc487fa"
+  },
+  "entity.leader_picker.gray_second": {
+    "text": "Lクラスターが空の場合、後でゲームが2人目のグレイを登場させることがあります",
+    "from": "461c20ce"
+  },
+  "entity.leader_picker.gray_player_only": {
+    "text": "追加できません：形態を選べるのはプレイヤーだけです",
+    "from": "7ea9fc24"
+  },
+  "entity.leader_picker.gray_added": {
+    "text": "{name}がまもなく加わります",
+    "from": "4e2a11f7"
+  },
+  "entity.leader_picker.gray_on_the_way": {
+    "text": "追加済み：プレイ開始の1日後に到着します",
+    "from": "673a6247"
+  },
+  "entity.leader_picker.gray_on_the_way_to": {
+    "text": "すでに{empire}に向かっています",
+    "from": "6e95c752"
+  },
+  "entity.leader_picker.gray_present": {
+    "text": "すでにこのセーブデータにいます",
+    "from": "fcc71cd9"
+  },
+  "entity.leader_picker.refused_changes_form": {
+    "text": "追加できません：艦船または地上軍に変わります",
+    "from": "cf6189f2"
+  },
+  "entity.leader_picker.refused_ship": {
+    "text": "追加できません：専用の艦船を伴います",
+    "from": "53d642c6"
+  },
+  "entity.leader_picker.refused_state": {
+    "text": "追加できません：雇用すると帝国も変化します",
+    "from": "cc309b9b"
+  },
+  "entity.leader_picker.refused_looks_vary": {
+    "text": "追加できません：外見がプレイごとに異なります",
+    "from": "57f4bd5e"
+  },
+  "entity.leader_picker.refused_unreadable": {
+    "text": "追加できません：ゲームのファイルに十分な情報がありません",
+    "from": "01679b67"
+  },
+  "entity.leader_picker.opener_label": {
+    "text": "+ リーダーを追加…",
+    "from": "bc35d7f0"
+  },
+  "entity.leader_picker.opener_title": {
+    "text": "候補者を雇用するか、新しいリーダーやパラゴンを追加します",
+    "from": "b65eb681"
+  },
+  "entity.leader_picker.opener_needs_game_data": {
+    "text": "リーダーの追加にはゲームデータが必要です",
+    "from": "a88a0826"
+  },
+  "entity.trait_picker.name": {
+    "text": "特性を追加",
+    "from": "576b15bf"
+  },
+  "entity.trait_picker.title": {
+    "text": "{name}に特性を追加",
+    "from": "d7d26e1d"
+  },
+  "entity.trait_picker.search_name": {
+    "text": "特性を検索",
+    "from": "1b6d6740"
+  },
+  "entity.trait_picker.placeholder": {
+    "text": "名前、クラス、効果で検索",
+    "from": "41c5cd2c"
+  },
+  "entity.trait_picker.has_it": {
+    "text": "このリーダーはすでに持っています",
+    "from": "af3696d2"
+  },
+  "entity.trait_picker.has_higher": {
+    "text": "このリーダーはすでに、より高いレベルを持っています",
+    "from": "c4613629"
+  },
+  "entity.trait_picker.levels": {
+    "text": "レベル1～{last}",
+    "from": "abd0485a"
+  },
+  "entity.trait_picker.level": {
+    "text": "レベル{level}",
+    "from": "a811eec0"
+  },
+  "entity.trait_picker.level_field": {
+    "text": "特性のレベル",
+    "from": "1cb70c61"
+  },
+  "entity.trait_picker.chips_name": {
+    "text": "特性の種類",
+    "from": "6973b5e5"
+  },
+  "entity.trait_picker.reading": {
+    "text": "特性を読み込み中……",
+    "from": "d7fa2925"
+  },
+  "entity.trait_picker.none_match": {
+    "text": "該当する特性はありません",
+    "from": "f12a75f7"
+  },
+  "entity.trait_picker.opener_label": {
+    "text": "+ 特性を追加…",
+    "from": "8f6ba25e"
+  },
+  "entity.trait_picker.opener_title": {
+    "text": "リーダーのクラスやレベルに関係なく、好きな特性を追加します",
+    "from": "89b04c55"
+  },
+  "entity.trait_picker.opener_needs_game_data": {
+    "text": "特性の追加にはゲームデータが必要です",
+    "from": "fc870b4d"
+  },
+  "entity.trait_picker.chip_basic": {
+    "text": "一般",
+    "from": "309955e0"
+  },
+  "entity.trait_picker.chip_veteran": {
+    "text": "熟練",
+    "from": "abcf0f13"
+  },
+  "entity.trait_picker.chip_subclass": {
+    "text": "熟練クラス",
+    "from": "671580f9"
+  },
+  "entity.trait_picker.chip_destiny": {
+    "text": "運命",
+    "from": "373d3683"
+  },
+  "entity.trait_picker.chip_negative": {
+    "text": "ネガティブ",
+    "from": "9f7bdabb"
+  },
+  "entity.trait_picker.class_title": {
+    "text": "{class}の特性",
+    "from": "de07383f"
+  },
+  "entity.trait_picker.other_classes": {
+    "text": "その他のクラス",
+    "from": "30cedacd"
+  },
+  "entity.trait_picker.replaces": {
+    "text": "{names}と置き換わります",
+    "from": "230779aa"
+  },
+  "entity.trait_picker.excludes": {
+    "text": "{names}とは併用できません",
+    "from": "177f0036"
+  },
+  "entity.trait_picker.needs_dlc": {
+    "text": "ゲームでは{dlc}がある場合にのみ選べます",
+    "from": "783fbffe"
+  },
+  "entity.trait_picker.gain_effect": {
+    "text": "ここで追加すると、リーダーがこの特性を得たときにゲームが行う処理は発生しません。",
+    "from": "372a0f84"
+  },
+  "entity.trait_picker.added": {
+    "text": "{name}を追加しました",
+    "from": "ec0b1e3c"
+  },
+  "entity.species.heading": {
+    "text": "種族",
+    "from": "56205e12"
+  },
+  "entity.species.block_title": {
+    "text": "種族 · {count}",
+    "from": "36beedbe"
+  },
+  "entity.species.list_unreadable": {
+    "text": "この帝国の種族を読み取れませんでした：{error}",
+    "from": "8ff47150"
+  },
+  "entity.species.with_subspecies": {
+    "text": "亜種を含めて{n}種類",
+    "from": "1afc7b98"
+  },
+  "entity.species.filter": {
+    "text": "名前または特性で絞り込み",
+    "from": "811dea0c"
+  },
+  "entity.species.none_match": {
+    "text": "該当する種族はありません",
+    "from": "f86f824c"
+  },
+  "entity.species.founder": {
+    "text": "創設種族",
+    "from": "1b814e5c"
+  },
+  "entity.species.base": {
+    "text": "基本種族",
+    "from": "3003d90c"
+  },
+  "entity.species.same_traits": {
+    "text": "基本種族と同じ特性",
+    "from": "468b6b79"
+  },
+  "entity.species.open": {
+    "text": "種族のページを開く",
+    "from": "3af93e50"
+  },
+  "entity.species.traits_title": {
+    "text": "特性 · {count}",
+    "from": "c716ec2d"
+  },
+  "entity.species.trait.positive": {
+    "text": "ポジティブ特性",
+    "from": "329168f7"
+  },
+  "entity.species.trait.climate": {
+    "text": "居住適性の特性",
+    "from": "90c39daf"
+  },
+  "entity.species.trait_unlisted": {
+    "text": "惑星や帝国によって変わる効果がほかにもある可能性があります。",
+    "from": "b6c713d4"
+  },
+  "entity.species.not_offered_with": {
+    "text": "ゲームでは{names}と同時に選べません",
+    "from": "79d45554"
+  },
+  "entity.species.one_climate": {
+    "text": "通常、種族の居住適性は1種類です",
+    "from": "01d487f7"
+  },
+  "entity.species.no_climate": {
+    "text": "居住適性の特性がないと、ほとんどの惑星で居住性が低くなります。",
+    "from": "b7446540"
+  },
+  "entity.species.every_empire": {
+    "text": "変更は、この種族がいる{count}ヵ国すべてに適用されます。",
+    "from": "5378719a"
+  },
+  "entity.species.pops_by_empire": {
+    "text": "帝国別のPOP",
+    "from": "6ccb3f9e"
+  },
+  "entity.species.other_versions": {
+    "text": "{name}の別バージョン",
+    "from": "dfb0c09b"
+  },
+  "entity.species_picker.opener_title": {
+    "text": "種族の分類に関係なく、好きな特性を追加します",
+    "from": "c4457736"
+  },
+  "entity.species_picker.has_it": {
+    "text": "この種族はすでに持っています",
+    "from": "64ee6cfe"
+  },
+  "entity.species_picker.points": {
+    "text": {
+      "other": "{n}ポイント"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.species_picker.chip_positive": {
+    "text": "ポジティブ",
+    "from": "14e9f4e3"
+  },
+  "entity.species_picker.chip_climate": {
+    "text": "居住適性",
+    "from": "b5690169"
+  },
+  "entity.species_picker.not_offered": {
+    "text": "ゲームではこの種族に付けられません",
+    "from": "e59d4b5b"
   },
   "entity.size.change": {
     "text": "天体の規模を変更",
@@ -737,6 +1973,14 @@
     "text": "このワームホールのテキストを読み取れませんでした：{error}",
     "from": "4a506822"
   },
+  "entity.source.unreadable.leader": {
+    "text": "このリーダーのテキストを読み取れませんでした：{error}",
+    "from": "dfa47a3c"
+  },
+  "entity.source.unreadable.species": {
+    "text": "この種族のテキストを読み取れませんでした：{error}",
+    "from": "84b82ad0"
+  },
   "entity.source.reading.system": {
     "text": "星系のテキストを読み込み中……",
     "from": "637e2f74"
@@ -785,6 +2029,14 @@
     "text": "ワームホールのテキストを読み込み中……",
     "from": "a357da62"
   },
+  "entity.source.reading.leader": {
+    "text": "リーダーのテキストを読み込み中……",
+    "from": "436bd63a"
+  },
+  "entity.source.reading.species": {
+    "text": "種族のテキストを読み込み中……",
+    "from": "33d3a283"
+  },
   "entity.source.truncated.system": {
     "text": "この星系の先頭1 MiBを表示しています。",
     "from": "c44f3c8c"
@@ -832,6 +2084,14 @@
   "entity.source.truncated.wormhole": {
     "text": "このワームホールの先頭1 MiBを表示しています。",
     "from": "2c8ab1cd"
+  },
+  "entity.source.truncated.leader": {
+    "text": "このリーダーの先頭1 MiBを表示しています。",
+    "from": "f138138d"
+  },
+  "entity.source.truncated.species": {
+    "text": "この種族の先頭1 MiBを表示しています。",
+    "from": "54bca213"
   },
   "entity.star.no_choice": {
     "text": "ゲームデータにほかの恒星タイプはありません",
@@ -901,13 +2161,9 @@
     "text": "帝国のページを開く",
     "from": "22722f12"
   },
-  "entity.colony.species_pops": {
-    "text": "{name} {pops}",
-    "from": "4916eba8"
-  },
   "entity.colony.species_fallback": {
     "text": "種族 #{id}",
-    "from": "57d96eb9"
+    "from": "8afba444"
   },
   "entity.colony.title": {
     "text": "植民地",
@@ -957,6 +2213,10 @@
     "text": "{cost}で除去 ({days})",
     "from": "6fd510cf"
   },
+  "entity.deposits.clears_in": {
+    "text": "除去に{days}",
+    "from": "bd5b6331"
+  },
   "entity.deposits.hides": {
     "text": "{name}を覆っています",
     "from": "5732281b"
@@ -973,13 +2233,17 @@
     "text": "この種類の開発特性を1つ削除",
     "from": "cdfc61bc"
   },
+  "entity.deposits.section": {
+    "text": "開発特性と障害物",
+    "from": "3a5c15af"
+  },
   "entity.deposits.title": {
     "text": "開発特性",
     "from": "1b34932b"
   },
-  "entity.deposits.blockers_heading": {
-    "text": "障害物 · {count}",
-    "from": "dc722d96"
+  "entity.deposits.blocker": {
+    "text": "障害物",
+    "from": "8cd6bbc7"
   },
   "entity.dig_site.remove_excavating": {
     "text": "この考古学調査地点を削除します。発掘中の艦船は、ゲーム初日に作業を止めます。",
@@ -993,9 +2257,93 @@
     "text": "考古学調査地点",
     "from": "e00ef15a"
   },
+  "entity.landscape.label": {
+    "text": "景観",
+    "from": "e658d3ae"
+  },
   "entity.model.label": {
     "text": "モデル",
     "from": "5e2c614c"
+  },
+  "entity.look.label": {
+    "text": "外観",
+    "from": "a0de5719"
+  },
+  "entity.look.edit": {
+    "text": "外観を編集",
+    "from": "725c402e"
+  },
+  "entity.look.class_own": {
+    "text": "種類の既定",
+    "from": "b66fea13"
+  },
+  "entity.look.set_model": {
+    "text": "{name}のモデル",
+    "from": "63da5b6e"
+  },
+  "entity.look.set_landscape": {
+    "text": "{name}の景観",
+    "from": "f5d453ac"
+  },
+  "entity.look.title": {
+    "text": "{name}の外観",
+    "from": "f95a6e98"
+  },
+  "entity.look.only_look": {
+    "text": "変わるのは外観だけです。種類は{className}のままで、居住性と区域も変わりません。",
+    "from": "528c2317"
+  },
+  "entity.look.only_look_star": {
+    "text": "変わるのは外観だけです。種類は{className}のままで、色と光もその種類で決まります。",
+    "from": "d662ef28"
+  },
+  "entity.look.chosen": {
+    "text": "{part} · {name}",
+    "from": "97c50837"
+  },
+  "entity.look.search_models": {
+    "text": "モデルを検索",
+    "from": "10421935"
+  },
+  "entity.look.search_landscapes": {
+    "text": "景観を検索",
+    "from": "a89ed1e1"
+  },
+  "entity.look.in_system_view": {
+    "text": "星系ビューでの外観",
+    "from": "9dac8e82"
+  },
+  "entity.look.rays_in_game": {
+    "text": "このモデルの光線は、ゲーム内でのみ見えます。",
+    "from": "e64c842a"
+  },
+  "entity.look.crystals_in_game": {
+    "text": "この恒星の結晶は、ゲーム内でのみ見えます。",
+    "from": "75436e30"
+  },
+  "entity.look.parts_in_game": {
+    "text": "このモデルには、ゲーム内でのみ見える部分がある可能性があります。",
+    "from": "d5be40b2"
+  },
+  "entity.look.on_planet_screen": {
+    "text": "惑星画面の景観",
+    "from": "40742630"
+  },
+  "entity.look.on_star_screen": {
+    "text": "恒星画面の景観",
+    "from": "f836becf"
+  },
+  "entity.look.no_picture": {
+    "text": "この項目の画像はありません",
+    "from": "7d129922"
+  },
+  "entity.look.save": {
+    "text": "変更を保存",
+    "from": "dd0ae7a5"
+  },
+  "entity.look.unchanged": {
+    "text": "まだ何も変更されていません",
+    "from": "4a6976d1"
   },
   "entity.modifiers.remove_feature": {
     "text": "この惑星の特徴を削除",
@@ -1009,9 +2357,27 @@
     "text": "補正",
     "from": "072da57f"
   },
+  "entity.moons.none": {
+    "text": "なし。",
+    "from": "903ea500"
+  },
   "entity.moons.title": {
     "text": "衛星",
     "from": "31bce7e1"
+  },
+  "entity.surveys.spread": {
+    "text": {
+      "other": "{n}ヵ国中{count}ヵ国"
+    },
+    "from": "dfdc5e28"
+  },
+  "entity.surveys.owned": {
+    "text": "{empire}がこの星系を所有しているため、ゲームはここの天体をすべてこの帝国の調査済みとして扱います。",
+    "from": "c237997a"
+  },
+  "entity.surveys.anomaly_waits": {
+    "text": "ここでチェックを入れた帝国は、アノマリーを発見しません。",
+    "from": "d878cbb1"
   },
   "entity.system_field.reading_targets": {
     "text": "この惑星の移動先を読み込み中……",
@@ -1036,6 +2402,22 @@
   "entity.system_field.empty": {
     "text": "該当する星系はありません",
     "from": "4f2da26e"
+  },
+  "entity.empire_field.unowned": {
+    "text": "未領有",
+    "from": "f53b1c2d"
+  },
+  "entity.empire_field.find_hint": {
+    "text": "名前で帝国を検索",
+    "from": "d7f728c8"
+  },
+  "entity.empire_field.more": {
+    "text": "続けて入力すると絞り込めます",
+    "from": "fd526156"
+  },
+  "entity.empire_field.empty": {
+    "text": "該当する帝国はありません",
+    "from": "19d0d30d"
   },
   "entity.modifier_picker.has_it": {
     "text": "追加済み",
@@ -1068,6 +2450,10 @@
   "entity.modifier_picker.name": {
     "text": "補正を追加",
     "from": "9a939257"
+  },
+  "entity.modifier_picker.title": {
+    "text": "{name}に補正を追加",
+    "from": "d83ba839"
   },
   "entity.modifier_picker.search_name": {
     "text": "補正を検索",
@@ -1127,6 +2513,14 @@
     "text": "日数",
     "from": "e08c0aa8"
   },
+  "entity.modifier_duration.wrong_days": {
+    "text": "日数を1以上の整数で入力してください",
+    "from": "35e3c4c1"
+  },
+  "entity.modifier_duration.too_many_days": {
+    "text": "{n}日以内で入力してください",
+    "from": "f0e8aaee"
+  },
   "entity.megastructure.title": {
     "text": "巨大構造物",
     "from": "576a40aa"
@@ -1146,10 +2540,6 @@
   "entity.wormhole.not_in_system": {
     "text": "このワームホールは星系にありません。",
     "from": "5110b88e"
-  },
-  "entity.wormhole.reading": {
-    "text": "星系を読み込み中……",
-    "from": "9cbfc4c9"
   },
   "entity.wormhole.leads_to": {
     "text": "接続先",
@@ -1195,10 +2585,6 @@
     "text": "なし",
     "from": "140bedbf"
   },
-  "entity.country.backgrounds": {
-    "text": "背景",
-    "from": "16a0b5fa"
-  },
   "entity.country.flag": {
     "text": "国旗",
     "from": "55212797"
@@ -1207,29 +2593,53 @@
     "text": "紋章",
     "from": "c80a99ef"
   },
-  "entity.country.emblem_hint": {
-    "text": "国旗の中央にある紋章",
-    "from": "dc6409a0"
+  "entity.country.search_emblems": {
+    "text": "紋章を検索",
+    "from": "6dee0f30"
+  },
+  "entity.country.emblem_category": {
+    "text": "紋章のカテゴリー",
+    "from": "bc013bc8"
+  },
+  "entity.country.all_emblems": {
+    "text": "すべて ({count})",
+    "from": "a58a7734"
   },
   "entity.country.background": {
     "text": "背景",
     "from": "ea2b8a87"
   },
-  "entity.country.background_hint": {
-    "text": "紋章の後ろの模様",
-    "from": "0df129e3"
+  "entity.country.search_backgrounds": {
+    "text": "背景を検索",
+    "from": "4ea00374"
   },
-  "entity.country.primary": {
-    "text": "メインカラー",
-    "from": "efe10c80"
+  "entity.country.colours": {
+    "text": "色",
+    "from": "88f20221"
+  },
+  "entity.country.colour_chosen": {
+    "text": "色 · {part}：{name}",
+    "from": "cd10a9df"
+  },
+  "entity.country.colour_is": {
+    "text": "{part}：{name}",
+    "from": "e6cb8d2c"
+  },
+  "entity.country.colour_of": {
+    "text": "変更する色",
+    "from": "0600efa9"
+  },
+  "entity.country.colour_primary": {
+    "text": "国旗のメイン",
+    "from": "ac5eac02"
   },
   "entity.country.primary_hint": {
     "text": "国旗のメインカラー",
     "from": "f3691a7c"
   },
-  "entity.country.secondary": {
-    "text": "サブカラー",
-    "from": "62f2ccff"
+  "entity.country.colour_secondary": {
+    "text": "国旗のサブ",
+    "from": "401da88c"
   },
   "entity.country.secondary_hint": {
     "text": "国旗のサブカラー",
@@ -1239,45 +2649,53 @@
     "text": "この国旗を表示するには、セーブデータに{mod}が必要です。",
     "from": "38901899"
   },
-  "entity.country.map_colours": {
-    "text": "地図の色",
-    "from": "0d95e36e"
-  },
   "entity.country.independent_hint": {
-    "text": "オン：国境と塗りつぶしに下の色を使います。オフ：国旗のメインカラーとサブカラーを使います。",
-    "from": "0a0156bb"
+    "text": "オン：国境と塗りつぶしに独自の色を使います。オフ：地図に国旗の色を使います。",
+    "from": "be8ba75f"
   },
-  "entity.country.border": {
+  "entity.country.colour_border": {
     "text": "国境の色",
-    "from": "3b4bdff3"
+    "from": "fdccf487"
   },
   "entity.country.border_hint": {
     "text": "地図に表示される帝国の国境の色",
     "from": "9c42a08c"
   },
-  "entity.country.fill": {
+  "entity.country.colour_fill": {
     "text": "塗りつぶし",
-    "from": "033955d4"
+    "from": "a67fbe8a"
   },
   "entity.country.fill_hint": {
     "text": "地図で帝国の領土を塗りつぶす色",
     "from": "99b93be0"
   },
-  "entity.country.flag_primary": {
-    "text": "国旗のメインカラー",
-    "from": "27a5c689"
-  },
-  "entity.country.flag_secondary": {
-    "text": "国旗のサブカラー",
-    "from": "f8123935"
-  },
   "entity.country.map_uses_flag": {
-    "text": "地図には国旗のメインカラーとサブカラーが使われます。",
-    "from": "6a20c610"
+    "text": "地図には国旗の色が使われます。",
+    "from": "b82226be"
   },
   "entity.country.empire": {
     "text": "帝国",
     "from": "bb577d43"
+  },
+  "entity.country.edit_look": {
+    "text": "名前、国旗、色を編集",
+    "from": "ca713c0c"
+  },
+  "entity.country.look_title": {
+    "text": "名前、国旗、色を編集 · {name}",
+    "from": "a6f4319a"
+  },
+  "entity.country.needs_name": {
+    "text": "帝国の名前を入力してください",
+    "from": "efbf48c3"
+  },
+  "entity.country.border_near": {
+    "text": "拡大した地図での帝国の国境",
+    "from": "7c519955"
+  },
+  "entity.country.border_far": {
+    "text": "縮小した地図での帝国の領土",
+    "from": "2c5f6888"
   },
   "entity.country.empire_name": {
     "text": "帝国名",
@@ -1291,17 +2709,13 @@
     "text": "時代",
     "from": "39b7370f"
   },
-  "entity.country.government": {
-    "text": "政府",
-    "from": "c71e90d2"
+  "entity.country.origin": {
+    "text": "起源",
+    "from": "d3e1c5f8"
   },
-  "entity.country.government_locked": {
-    "text": "このエディターでは、まだ帝国の政府を変更できません。",
-    "from": "9d62b450"
-  },
-  "entity.country.on_data_tab": {
-    "text": "「データ」タブで変更",
-    "from": "ed665751"
+  "entity.country.origin_unreadable": {
+    "text": "読み取れませんでした：{error}",
+    "from": "8988c290"
   },
   "entity.country.capital": {
     "text": "首都",
@@ -1314,6 +2728,32 @@
   "entity.country.systems": {
     "text": "星系",
     "from": "d9148b16"
+  },
+  "entity.pre_ftl.title": {
+    "text": "前FTL文明",
+    "from": "a68f576b"
+  },
+  "entity.pre_ftl.count": {
+    "text": {
+      "other": "前FTL文明{n}個"
+    },
+    "from": "4cf29bcd"
+  },
+  "entity.pre_ftl.age": {
+    "text": "時代",
+    "from": "39b7370f"
+  },
+  "entity.pre_ftl.set_age": {
+    "text": "前FTLの時代を設定",
+    "from": "de8d19dc"
+  },
+  "entity.pre_ftl.choose": {
+    "text": "選択…",
+    "from": "7ca41615"
+  },
+  "entity.pre_ftl.buildings_note": {
+    "text": "古い建造物は、文明が次の時代に進むまで残ります。",
+    "from": "f8d6f1de"
   },
   "entity.precursor.take_back": {
     "text": "この帝国から{name}を外す",
@@ -1374,5 +2814,25 @@
   "entity.precursor.try_again": {
     "text": "再試行",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}のリーダー",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "名前、クラス、役職で検索",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "クラス",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "リーダーを読み込み中……",
+    "from": "7ffad778"
   }
 }

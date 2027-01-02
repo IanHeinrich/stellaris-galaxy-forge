@@ -47,6 +47,18 @@
     "text": "웜홀",
     "from": "e868c470"
   },
+  "entity.kind.leader": {
+    "text": "지도자",
+    "from": "4d5b6609"
+  },
+  "entity.kind.species": {
+    "text": "종족",
+    "from": "1559d6aa"
+  },
+  "entity.damaged": {
+    "text": "{name}(손상됨)",
+    "from": "09fd5a3e"
+  },
   "entity.common.about": {
     "text": "정보",
     "from": "4efca0d1"
@@ -79,6 +91,18 @@
     "text": "{name} 추가",
     "from": "2cc06c85"
   },
+  "entity.picker.added": {
+    "text": "추가됨",
+    "from": "6b02e0d3"
+  },
+  "entity.picker.added_run": {
+    "text": "{count}개 추가됨: {names}",
+    "from": "6ec3510d"
+  },
+  "entity.picker.added_times": {
+    "text": "{name} ×{count}",
+    "from": "002c3a11"
+  },
   "entity.picker.search_name_placeholder": {
     "text": "이름 검색",
     "from": "121c9cb1"
@@ -86,6 +110,18 @@
   "entity.anomaly_picker.name": {
     "text": "이상 현상 추가",
     "from": "73463a15"
+  },
+  "entity.anomaly_picker.title": {
+    "text": "이상 현상 추가: {name}",
+    "from": "04788568"
+  },
+  "entity.anomaly_picker.act": {
+    "text": "이상 현상 추가",
+    "from": "2687cbd9"
+  },
+  "entity.anomaly_picker.placeholder": {
+    "text": "이름 또는 설명 검색",
+    "from": "ad27aaae"
   },
   "entity.anomaly_picker.search_name": {
     "text": "이상 현상 검색",
@@ -119,6 +155,14 @@
     "text": "고고학 현장 추가",
     "from": "cc0b19a3"
   },
+  "entity.dig_site_picker.title": {
+    "text": "고고학 현장 추가: {name}",
+    "from": "235597b2"
+  },
+  "entity.dig_site_picker.act": {
+    "text": "현장 추가",
+    "from": "7187353f"
+  },
   "entity.dig_site_picker.search_name": {
     "text": "고고학 현장 검색",
     "from": "ed01fb6b"
@@ -151,39 +195,31 @@
     "text": "{name} {amount} 추가",
     "from": "7a7b0ad2"
   },
+  "entity.deposit_picker.ask": {
+    "text": "{name}(을)를 추가하시겠습니까?",
+    "from": "6936756c"
+  },
   "entity.deposit_picker.add_anyway": {
     "text": "그래도 추가",
     "from": "d0652ad3"
   },
-  "entity.deposit_picker.blockers_name": {
-    "text": "차단물 추가",
-    "from": "0fb62fdf"
+  "entity.deposit_picker.name": {
+    "text": "매장지 및 차단물 추가",
+    "from": "567f40b4"
   },
-  "entity.deposit_picker.deposits_name": {
-    "text": "매장지 추가",
-    "from": "4200f4df"
+  "entity.deposit_picker.title": {
+    "text": "매장지 및 차단물 추가: {name}",
+    "from": "faf3dc81"
   },
-  "entity.deposit_picker.blockers_search_name": {
-    "text": "차단물 검색",
-    "from": "42606f07"
+  "entity.deposit_picker.search_name": {
+    "text": "매장지 및 차단물 검색",
+    "from": "f475dad3"
   },
-  "entity.deposit_picker.deposits_search_name": {
-    "text": "매장지 검색",
-    "from": "957fb49c"
-  },
-  "entity.deposit_picker.blockers_placeholder": {
+  "entity.deposit_picker.placeholder": {
     "text": "이름 또는 효과 검색",
     "from": "5f631ffe"
   },
-  "entity.deposit_picker.deposits_placeholder": {
-    "text": "이름, 자원 또는 분류 검색",
-    "from": "df7a2d45"
-  },
-  "entity.deposit_picker.blockers_chips_name": {
-    "text": "차단물 필터",
-    "from": "b81ddcbf"
-  },
-  "entity.deposit_picker.deposits_chips_name": {
+  "entity.deposit_picker.chips_name": {
     "text": "매장지 분류",
     "from": "a9e0b0f5"
   },
@@ -195,21 +231,13 @@
     "text": "일치하는 매장지 종류 없음",
     "from": "9d6f9e32"
   },
-  "entity.deposit_picker.blockers_opener_label": {
-    "text": "+ 차단물 추가...",
-    "from": "c67aaa26"
+  "entity.deposit_picker.opener_label": {
+    "text": "+ 매장지 또는 차단물 추가...",
+    "from": "94ab5e69"
   },
-  "entity.deposit_picker.deposits_opener_label": {
-    "text": "+ 매장지 추가...",
-    "from": "28c7f552"
-  },
-  "entity.deposit_picker.blockers_opener_title": {
-    "text": "종류에 상관없이 차단물을 추가합니다. 게임이 이 행성에 배치하는 차단물이 맨 앞에 표시됩니다.",
-    "from": "1a313600"
-  },
-  "entity.deposit_picker.deposits_opener_title": {
-    "text": "종류에 상관없이 매장지를 추가합니다. 게임이 이 행성에 배치하는 매장지가 맨 앞에 표시됩니다.",
-    "from": "792a3d1a"
+  "entity.deposit_picker.opener_title": {
+    "text": "모든 종류의 매장지와 차단물을 추가할 수 있습니다. 게임이 이 행성에 배치하는 것이 먼저 표시됩니다.",
+    "from": "0c6ba8fc"
   },
   "entity.deposit_picker.opener_needs_game_data": {
     "text": "매장지를 추가하려면 게임 데이터가 필요합니다",
@@ -335,6 +363,14 @@
     "text": "이 웜홀을 읽을 수 없습니다: {error}",
     "from": "50708f68"
   },
+  "entity.data.unreadable.leader": {
+    "text": "이 지도자를 읽을 수 없습니다: {error}",
+    "from": "4dcf961c"
+  },
+  "entity.data.unreadable.species": {
+    "text": "이 종족을 읽을 수 없습니다: {error}",
+    "from": "ca5781b2"
+  },
   "entity.data.reading.system": {
     "text": "성계를 읽는 중...",
     "from": "9cbfc4c9"
@@ -382,6 +418,14 @@
   "entity.data.reading.wormhole": {
     "text": "웜홀을 읽는 중...",
     "from": "612b3e83"
+  },
+  "entity.data.reading.leader": {
+    "text": "지도자를 읽는 중...",
+    "from": "0210b30f"
+  },
+  "entity.data.reading.species": {
+    "text": "종족을 읽는 중...",
+    "from": "0b3d8347"
   },
   "entity.data.empty": {
     "text": "기록된 내용이 없습니다.",
@@ -457,6 +501,14 @@
     "text": "웜홀 #{id} 열기",
     "from": "47f3ce1a"
   },
+  "entity.view.open_kind.leader": {
+    "text": "지도자 #{id} 열기",
+    "from": "453caa89"
+  },
+  "entity.view.open_kind.species": {
+    "text": "종족 #{id} 열기",
+    "from": "671da447"
+  },
   "entity.view.no_overview.system": {
     "text": "성계 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
     "from": "29a163f5"
@@ -504,6 +556,14 @@
   "entity.view.no_overview.wormhole": {
     "text": "웜홀 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
     "from": "3d9dfd6e"
+  },
+  "entity.view.no_overview.leader": {
+    "text": "지도자의 개요는 아직 준비되지 않았습니다. '데이터' 탭에 저장 게임이 기록한 모든 필드가 표시됩니다.",
+    "from": "cc4d8d73"
+  },
+  "entity.view.no_overview.species": {
+    "text": "종족의 개요는 아직 준비되지 않았습니다. '데이터' 탭에 저장 게임이 기록한 모든 필드가 표시됩니다.",
+    "from": "05f397fc"
   },
   "entity.view.lists_nothing.system": {
     "text": "이 성계에는 자체 목록이 없습니다.",
@@ -553,6 +613,14 @@
     "text": "이 웜홀에는 자체 목록이 없습니다.",
     "from": "2f9a3e38"
   },
+  "entity.view.lists_nothing.leader": {
+    "text": "이 지도자에는 자체 항목이 없습니다.",
+    "from": "35068652"
+  },
+  "entity.view.lists_nothing.species": {
+    "text": "이 종족에는 자체 항목이 없습니다.",
+    "from": "38fe3506"
+  },
   "entity.view.nothing_to_show": {
     "text": "{name}에 표시할 내용이 없습니다.",
     "from": "31db7263"
@@ -564,6 +632,26 @@
   "entity.initializer_source.reading": {
     "text": "이니셜라이저 {name} 읽는 중...",
     "from": "ed45d32b"
+  },
+  "entity.fleet.title": {
+    "text": "함대",
+    "from": "2bb4f92c"
+  },
+  "entity.fleet.find_hint": {
+    "text": "이 함대를 옮길 성계를 입력해 찾기",
+    "from": "71e5be10"
+  },
+  "entity.fleet.orders_go": {
+    "text": "이동하면 명령과 순찰이 취소됩니다.",
+    "from": "cd0b6d96"
+  },
+  "entity.fleet.orbits_hint": {
+    "text": "행성, 위성 또는 항성의 궤도에 둡니다",
+    "from": "dec803f1"
+  },
+  "entity.fleet.no_orbit": {
+    "text": "행성이나 항성 없음",
+    "from": "95812b81"
   },
   "entity.position.title": {
     "text": "위치",
@@ -629,6 +717,10 @@
     "text": "궤도선",
     "from": "33863feb"
   },
+  "entity.orbit_line.what": {
+    "text": "성계 지도에서 궤도를 따라 보이는 희미한 원입니다. 대부분의 행성과 위성에 있습니다.",
+    "from": "ebcabb8b"
+  },
   "entity.orbit_line.own_line": {
     "text": "고유 궤도선",
     "from": "0110422e"
@@ -672,6 +764,1150 @@
   "entity.spread.remove_from": {
     "text": "{count}개에서 제거",
     "from": "1e7b882f"
+  },
+  "entity.knowledge.title": {
+    "text": "지도 정보",
+    "from": "dc07aa9d"
+  },
+  "entity.knowledge.systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "entity.knowledge.systems_known": {
+    "text": "{total}개 중 {known}개 파악됨",
+    "from": "c11a1ed0"
+  },
+  "entity.knowledge.bodies": {
+    "text": "천체",
+    "from": "f80ef175"
+  },
+  "entity.knowledge.bodies_surveyed": {
+    "text": "{total}개 중 {known}개 탐사 완료",
+    "from": "04e3789c"
+  },
+  "entity.knowledge.survey_all": {
+    "text": "모든 천체 탐사 처리",
+    "from": "76327e8b"
+  },
+  "entity.knowledge.reveal_all": {
+    "text": "은하 전체 공개",
+    "from": "409ac25f"
+  },
+  "entity.knowledge.anomalies_wait": {
+    "text": {
+      "other": "모두 탐사 처리해도 숨겨진 이상 현상 {n}개는 드러나지 않습니다."
+    },
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "모든 천체를 탐사 처리할까요?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "게임에서는 과학선이 탐사하면서 발견합니다.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "일부 성계만 바꾸려면 지도에서 선택하세요.",
+    "from": "e42931eb"
+  },
+  "entity.knowledge.unreadable": {
+    "text": "이 제국이 지도에서 아는 내용을 읽을 수 없습니다: {error}",
+    "from": "b362ae29"
+  },
+  "entity.overview.all": {
+    "text": "전체 {count}",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "외 {n}종"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
+  "entity.stored.title": {
+    "text": "자원",
+    "from": "e89b30aa"
+  },
+  "entity.stored.hint": {
+    "text": "제국이 비축한 자원입니다. 0으로 설정하면 제국에 남는 것이 없습니다.",
+    "from": "69c64a30"
+  },
+  "entity.stored.over_limit": {
+    "text": "일부 자원의 양이 기본 한도를 넘습니다. 월말에 게임은 제국이 비축할 수 없는 자원을 팔거나 없앱니다.",
+    "from": "d9cd6295"
+  },
+  "entity.stored.from_mods": {
+    "text": "모드에서 추가됨",
+    "from": "4d476d56"
+  },
+  "entity.stored.unknown": {
+    "text": "게임 데이터에 없음",
+    "from": "5d8ab87a"
+  },
+  "entity.stored.filter": {
+    "text": "이름 또는 모드로 필터",
+    "from": "949cf08b"
+  },
+  "entity.stored.unreadable": {
+    "text": "이 제국의 자원을 읽을 수 없습니다: {error}",
+    "from": "25727e58"
+  },
+  "entity.leaders.heading": {
+    "text": "지도자",
+    "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "평의회",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "그 밖의 지도자",
+    "from": "c1d81d6e"
+  },
+  "entity.leaders.unreadable": {
+    "text": "이 제국의 지도자를 읽을 수 없습니다: {error}",
+    "from": "89061afb"
+  },
+  "entity.leaders.none_match": {
+    "text": "일치하는 지도자 없음",
+    "from": "02cb6127"
+  },
+  "entity.leaders.level_and_age": {
+    "text": "레벨 {level} · 나이 {age}",
+    "from": "50d88de2"
+  },
+  "entity.leaders.age": {
+    "text": "나이 {age}",
+    "from": "1829d20b"
+  },
+  "entity.leaders.level": {
+    "text": "레벨 {level}",
+    "from": "a811eec0"
+  },
+  "entity.leaders.of_rank": {
+    "text": "{rank} {n}명",
+    "from": "423f6682"
+  },
+  "entity.government.title": {
+    "text": "정부",
+    "from": "c71e90d2"
+  },
+  "entity.government.unreadable": {
+    "text": "이 제국의 정부를 읽을 수 없습니다: {error}",
+    "from": "326d7bdf"
+  },
+  "entity.government.authority": {
+    "text": "정부 체제",
+    "from": "b80e403d"
+  },
+  "entity.government.added": {
+    "text": "{name} 추가됨",
+    "from": "ec0b1e3c"
+  },
+  "entity.ethics.title": {
+    "text": "윤리관",
+    "from": "1be437b9"
+  },
+  "entity.ethics.title_points": {
+    "text": "윤리관 · {points}포인트 중 {used}",
+    "from": "bf6c34d1"
+  },
+  "entity.ethics.expects": {
+    "text": "Stellaris에서는 윤리관에 {points}포인트를 써야 합니다. 이 제국은 {used}포인트를 썼습니다.",
+    "from": "cfb7df25"
+  },
+  "entity.ethics.remove": {
+    "text": "이 윤리관 제거",
+    "from": "18bb4e3d"
+  },
+  "entity.ethics.last": {
+    "text": "제국에는 윤리관이 하나 이상 있어야 합니다. 다른 윤리관을 추가하거나 이 윤리관을 대체하는 것을 추가하십시오.",
+    "from": "25548737"
+  },
+  "entity.ethics.cost": {
+    "text": {
+      "other": "{n}포인트"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.ethics.cost_and_replaces": {
+    "text": {
+      "other": "{n}포인트 · 대체: {name}"
+    },
+    "from": "50c54dd2"
+  },
+  "entity.ethics.over": {
+    "text": "{points}포인트 중 {cost}포인트를 쓰게 됩니다. 먼저 윤리관을 제거하십시오.",
+    "from": "3172cebe"
+  },
+  "entity.civics.title": {
+    "text": "사회 제도",
+    "from": "e2655fa2"
+  },
+  "entity.civics.none": {
+    "text": "사회 제도 없음",
+    "from": "2c946a23"
+  },
+  "entity.civics.remove": {
+    "text": "이 사회 제도 제거",
+    "from": "e8575704"
+  },
+  "entity.civics.remove_seat": {
+    "text": "이 사회 제도와 평의회 의석을 제거합니다. 그 의석에 앉은 지도자는 제국에 남습니다.",
+    "from": "66ee85e5"
+  },
+  "entity.civics.seat_unsure": {
+    "text": "이 사회 제도에는 자체 평의회 의석이 있을 수 있습니다. 제거하려면 게임 데이터와 이 사회 제도가 포함된 모드를 불러오십시오.",
+    "from": "11cfa5c7"
+  },
+  "entity.civics.inactive": {
+    "text": "게임에서 비활성 상태입니다. 다음 개혁을 막습니다.",
+    "from": "2cf380cf"
+  },
+  "entity.civics.needs": {
+    "text": "필요: {name}",
+    "from": "5ba3be2c"
+  },
+  "entity.civics.needs_one_of": {
+    "text": "다음 중 하나 필요: {names}",
+    "from": "fb1ca95a"
+  },
+  "entity.civics.needs_one_of_count": {
+    "text": "{count}개 중 하나 필요",
+    "from": "14e543f8"
+  },
+  "entity.civics.excludes": {
+    "text": "함께 둘 수 없음: {names}",
+    "from": "9cc336bd"
+  },
+  "entity.civics.nomads_only": {
+    "text": "유랑 제국 전용",
+    "from": "689bf575"
+  },
+  "entity.civics.no_nomads": {
+    "text": "유랑 제국은 사용할 수 없음",
+    "from": "f6498785"
+  },
+  "entity.civics.other_countries": {
+    "text": "이런 종류의 제국은 사용할 수 없음",
+    "from": "db6aabbb"
+  },
+  "entity.civics.start_effects": {
+    "text": "게임 시작 시의 효과는 발생하지 않습니다.",
+    "from": "8371d61a"
+  },
+  "entity.leader.title": {
+    "text": "지도자",
+    "from": "3f53871b"
+  },
+  "entity.leader.dismiss": {
+    "text": "해임",
+    "from": "48845bff"
+  },
+  "entity.leader.dismiss_question": {
+    "text": "{empire}에서 {name}(을)를 해임하시겠습니까?",
+    "from": "165a0a94"
+  },
+  "entity.leader.ask_ruler": {
+    "text": "{empire}의 통치자 {name}(을)를 해임하시겠습니까?",
+    "from": "4903f261"
+  },
+  "entity.leader.goes_posted": {
+    "text": "맡은 자리가 비게 됩니다: {role}.",
+    "from": "858d7fa7"
+  },
+  "entity.leader.goes_ruler": {
+    "text": "후계자가 뒤를 잇거나 게임이 새 통치자를 만듭니다.",
+    "from": "be7cfc27"
+  },
+  "entity.leader.unnamed": {
+    "text": "지도자 #{id}",
+    "from": "5a9749f1"
+  },
+  "entity.leader.ruler": {
+    "text": "통치자",
+    "from": "b2eb0fa2"
+  },
+  "entity.leader.heir": {
+    "text": "후계자",
+    "from": "65bb059e"
+  },
+  "entity.leader.ranked_class": {
+    "text": "{rank} {class}",
+    "from": "b497a9e4"
+  },
+  "entity.leader.office_and_posting": {
+    "text": "{office} · {posting}",
+    "from": "96e90980"
+  },
+  "entity.leader.face_varies": {
+    "text": "이 지도자의 얼굴은 Stellaris가 고르므로 게임에서는 다르게 보일 수 있습니다.",
+    "from": "ae7798a8"
+  },
+  "entity.leader.not_renamable": {
+    "text": "이 버전의 Stellaris 저장 게임에서는 지도자의 이름을 바꿀 수 없습니다.",
+    "from": "022cd026"
+  },
+  "entity.leader.trait_picks": {
+    "text": {
+      "other": "게임에서 특성을 {n}회 고를 수 있습니다."
+    },
+    "from": "fabed3f1"
+  },
+  "entity.leader.no_trait_picks": {
+    "text": "지금 레벨을 올려도 특성을 고를 기회는 생기지 않습니다.",
+    "from": "68d0c462"
+  },
+  "entity.leader.over_top_level": {
+    "text": "Stellaris의 최고 레벨은 {level}입니다.",
+    "from": "313ca1d1"
+  },
+  "entity.leader.age": {
+    "text": "나이",
+    "from": "39b7370f"
+  },
+  "entity.leader.immortal": {
+    "text": "불멸",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "{trait} 특성 때문에 불멸입니다.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "불멸인 지도자는 노화로 사망하지 않습니다.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "일반",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "지도자 수용력에 포함되지 않음",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "희귀도",
+    "from": "feddcf30"
+  },
+  "entity.leader.traits": {
+    "text": "특성",
+    "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "특성 합계",
+    "from": "1d3233aa"
+  },
+  "entity.leader.no_traits": {
+    "text": "특성 없음",
+    "from": "61faca60"
+  },
+  "entity.leader.trait_level": {
+    "text": "{kind} · 레벨 {level}",
+    "from": "3170c028"
+  },
+  "entity.leader.remove_trait": {
+    "text": "이 특성 제거",
+    "from": "be795dce"
+  },
+  "entity.leader.trait.basic": {
+    "text": "특성",
+    "from": "28e3e479"
+  },
+  "entity.leader.trait.veteran": {
+    "text": "베테랑 특성",
+    "from": "280ab7a4"
+  },
+  "entity.leader.trait.subclass": {
+    "text": "베테랑 등급",
+    "from": "7627a0af"
+  },
+  "entity.leader.trait.destiny": {
+    "text": "운명 특성",
+    "from": "ec908d4b"
+  },
+  "entity.leader.trait.negative": {
+    "text": "부정적 특성",
+    "from": "2cf18841"
+  },
+  "entity.leader.trait_when.ruler": {
+    "text": "통치자일 때",
+    "from": "34306cc4"
+  },
+  "entity.leader.trait_when.gestalt": {
+    "text": "게슈탈트 제국",
+    "from": "63a16c29"
+  },
+  "entity.leader.trait_when.hive_mind": {
+    "text": "군체 의식",
+    "from": "b78be92a"
+  },
+  "entity.leader.trait_when.wilderness": {
+    "text": "광야 공생군 제국",
+    "from": "e1a58d57"
+  },
+  "entity.leader.trait_when.machine": {
+    "text": "기계 제국",
+    "from": "7211fe90"
+  },
+  "entity.leader.trait_when.machine_intelligence": {
+    "text": "기계 지능",
+    "from": "bce32ba0"
+  },
+  "entity.leader.trait_when.individual_machine": {
+    "text": "개인주의 기계 제국",
+    "from": "112aa989"
+  },
+  "entity.leader.trait_when.nomadic": {
+    "text": "유랑 제국",
+    "from": "b0a8d404"
+  },
+  "entity.leader.trait_except.ruler": {
+    "text": "통치자일 때 제외",
+    "from": "c21195e5"
+  },
+  "entity.leader.trait_except.gestalt": {
+    "text": "게슈탈트 제국 제외",
+    "from": "5548acf0"
+  },
+  "entity.leader.trait_except.hive_mind": {
+    "text": "군체 의식 제외",
+    "from": "a2da4652"
+  },
+  "entity.leader.trait_except.wilderness": {
+    "text": "광야 공생군 제국 제외",
+    "from": "b747cb0c"
+  },
+  "entity.leader.trait_except.machine": {
+    "text": "기계 제국 제외",
+    "from": "22130884"
+  },
+  "entity.leader.trait_except.machine_intelligence": {
+    "text": "기계 지능 제외",
+    "from": "6b1be72d"
+  },
+  "entity.leader.trait_except.individual_machine": {
+    "text": "개인주의 기계 제국 제외",
+    "from": "9eac30ec"
+  },
+  "entity.leader.trait_except.nomadic": {
+    "text": "유랑 제국 제외",
+    "from": "9692633a"
+  },
+  "entity.leader.trait_per_level": {
+    "text": "지도자 레벨당",
+    "from": "ae275c02"
+  },
+  "entity.leader.trait_unlisted": {
+    "text": "제국이나 게임에 따라 달라지는 다른 효과도 있습니다.",
+    "from": "23e48dc5"
+  },
+  "entity.leader.trait_other_empires": {
+    "text": "다른 종류의 제국에서만 효과가 있습니다.",
+    "from": "29575063"
+  },
+  "entity.leader.trait_place_and_when": {
+    "text": "{place} · {when}",
+    "from": "7ef9c78a"
+  },
+  "entity.leader.posting": {
+    "text": "배정",
+    "from": "c634dcb2"
+  },
+  "entity.leader.no_posting": {
+    "text": "배정되지 않음",
+    "from": "fb58d164"
+  },
+  "entity.leader.posting.ship": {
+    "text": "함선",
+    "from": "40970cf7"
+  },
+  "entity.leader.posting.planet": {
+    "text": "행성",
+    "from": "b6e39578"
+  },
+  "entity.leader.posting.army": {
+    "text": "지상군",
+    "from": "99b3c466"
+  },
+  "entity.leader.posting.empire": {
+    "text": "제국",
+    "from": "bb577d43"
+  },
+  "entity.leader.posting.federation": {
+    "text": "연방",
+    "from": "f8c6e801"
+  },
+  "entity.leader.posting.galactic_community": {
+    "text": "은하 공동체",
+    "from": "39571d81"
+  },
+  "entity.leader.posting.first_contact": {
+    "text": "첫 조우",
+    "from": "a1193de3"
+  },
+  "entity.leader.posting.spy_network": {
+    "text": "첩자망",
+    "from": "fdfb60df"
+  },
+  "entity.leader.posting.sector": {
+    "text": "구역",
+    "from": "31a231c0"
+  },
+  "entity.leader.posting.research": {
+    "text": "연구",
+    "from": "979d6300"
+  },
+  "entity.leader.open_empire": {
+    "text": "제국 페이지 열기",
+    "from": "22722f12"
+  },
+  "entity.leader.hired": {
+    "text": "고용일",
+    "from": "3493e099"
+  },
+  "entity.ethic_picker.name": {
+    "text": "윤리관 추가",
+    "from": "40c1896b"
+  },
+  "entity.ethic_picker.search_name": {
+    "text": "윤리관 검색",
+    "from": "a84374bc"
+  },
+  "entity.ethic_picker.reading": {
+    "text": "윤리관을 읽는 중...",
+    "from": "67aea1d3"
+  },
+  "entity.ethic_picker.none_match": {
+    "text": "일치하는 윤리관 없음",
+    "from": "8ec0a00b"
+  },
+  "entity.ethic_picker.opener_label": {
+    "text": "+ 윤리관 추가...",
+    "from": "9ede5980"
+  },
+  "entity.ethic_picker.opener_title": {
+    "text": "윤리관을 추가합니다. 제국에 반대되는 윤리관이 있으면 그것을 대체합니다.",
+    "from": "40ee47e0"
+  },
+  "entity.ethic_picker.opener_needs_game_data": {
+    "text": "윤리관을 추가하려면 게임 데이터가 필요합니다",
+    "from": "a0aa9418"
+  },
+  "entity.civic_picker.name": {
+    "text": "사회 제도 추가",
+    "from": "df148518"
+  },
+  "entity.civic_picker.title": {
+    "text": "사회 제도 추가: {name}",
+    "from": "58327920"
+  },
+  "entity.civic_picker.has_it": {
+    "text": "이 제국에 이미 있음",
+    "from": "0034cbc2"
+  },
+  "entity.civic_picker.search_name": {
+    "text": "사회 제도 검색",
+    "from": "6f189d20"
+  },
+  "entity.civic_picker.placeholder": {
+    "text": "이름 또는 효과 검색",
+    "from": "5f631ffe"
+  },
+  "entity.civic_picker.chips_name": {
+    "text": "사회 제도 필터",
+    "from": "5b16e4ac"
+  },
+  "entity.civic_picker.chip_fits": {
+    "text": "이 제국에 맞음",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.chip_corporate": {
+    "text": "기업",
+    "from": "a0347299"
+  },
+  "entity.civic_picker.chip_gestalt": {
+    "text": "게슈탈트",
+    "from": "b65ad7fe"
+  },
+  "entity.civic_picker.fits_title": {
+    "text": "이 제국에 맞음",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.unknown_title": {
+    "text": "맞지 않을 수 있음",
+    "from": "7e271131"
+  },
+  "entity.civic_picker.fails_title": {
+    "text": "이 제국에 맞지 않음",
+    "from": "e80472bc"
+  },
+  "entity.civic_picker.locked": {
+    "text": "개혁으로 추가할 수 없음",
+    "from": "40bf3ae2"
+  },
+  "entity.civic_picker.reading": {
+    "text": "사회 제도를 읽는 중...",
+    "from": "3166a959"
+  },
+  "entity.civic_picker.none_match": {
+    "text": "일치하는 사회 제도 없음",
+    "from": "a2172bdf"
+  },
+  "entity.civic_picker.opener_label": {
+    "text": "+ 사회 제도 추가...",
+    "from": "27949feb"
+  },
+  "entity.civic_picker.opener_title": {
+    "text": "사회 제도를 자유롭게 추가합니다. 이 제국에 맞는 것이 먼저 표시됩니다.",
+    "from": "7061126c"
+  },
+  "entity.civic_picker.opener_needs_game_data": {
+    "text": "사회 제도를 추가하려면 게임 데이터가 필요합니다",
+    "from": "2bf4a141"
+  },
+  "entity.relics.title": {
+    "text": "유물",
+    "from": "41c382b7"
+  },
+  "entity.relics.window": {
+    "text": "유물: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "유물 {n}개"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "효과",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Galaxy Forge가 읽을 수 있는 지속 효과 없음",
+    "from": "3632ee61"
+  },
+  "entity.relics.move": {
+    "text": "다른 제국으로 이동",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_to": {
+    "text": "이동할 제국",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "제국 선택",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.event_bound": {
+    "text": "효과 일부는 게임에서 이 유물을 주는 이벤트에 달려 있으므로 일부는 작동하지 않을 수 있습니다.",
+    "from": "878b552a"
+  },
+  "entity.relics.unreadable": {
+    "text": "이 제국의 유물을 읽을 수 없습니다: {error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.window": {
+    "text": "유물 추가: {empire}",
+    "from": "40ba2d26"
+  },
+  "entity.relic_picker.name": {
+    "text": "유물 추가",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "유물 검색",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "이름 또는 제국 검색",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.from": {
+    "text": "보유: {empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "제국 {n}곳이 보유"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "새로 추가",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "이동: {empire}",
+    "from": "cd2512e6"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "{empire}(으)로 가져올 제국",
+    "from": "8ace10f1"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "이 제국에 이미 있음",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "유물을 읽는 중...",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "일치하는 유물 없음",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ 유물 추가...",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "새 유물을 추가하거나 다른 제국의 유물을 여기로 옮깁니다",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "유물을 추가하려면 게임 데이터가 필요합니다",
+    "from": "1c6d64e3"
+  },
+  "entity.resource_picker.name": {
+    "text": "자원 추가",
+    "from": "3b25ab8b"
+  },
+  "entity.resource_picker.search_name": {
+    "text": "자원 검색",
+    "from": "dd886aee"
+  },
+  "entity.resource_picker.reading": {
+    "text": "자원을 읽는 중...",
+    "from": "eb343cb9"
+  },
+  "entity.resource_picker.none_match": {
+    "text": "일치하는 자원 없음",
+    "from": "25ff20eb"
+  },
+  "entity.resource_picker.opener_label": {
+    "text": "+ 자원 추가...",
+    "from": "351f2057"
+  },
+  "entity.resource_picker.opener_title": {
+    "text": "제국에 없는 자원을 추가합니다",
+    "from": "3ab19b3b"
+  },
+  "entity.resource_picker.opener_needs_game_data": {
+    "text": "자원을 추가하려면 게임 데이터가 필요합니다",
+    "from": "a9deda9d"
+  },
+  "entity.resource_picker.base_game": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "entity.leader_picker.name": {
+    "text": "지도자 추가",
+    "from": "916599f9"
+  },
+  "entity.leader_picker.title": {
+    "text": "지도자 추가: {name}",
+    "from": "5ba4e07e"
+  },
+  "entity.leader_picker.search_name": {
+    "text": "지도자 검색",
+    "from": "2b5baca3"
+  },
+  "entity.leader_picker.placeholder": {
+    "text": "이름, 등급 또는 특성 검색",
+    "from": "7e334946"
+  },
+  "entity.leader_picker.chips_name": {
+    "text": "지도자 등급",
+    "from": "c05c9774"
+  },
+  "entity.leader_picker.reading_paragons": {
+    "text": "파라곤을 읽는 중...",
+    "from": "29ea1c43"
+  },
+  "entity.leader_picker.reading": {
+    "text": "후보를 읽는 중...",
+    "from": "dafdd651"
+  },
+  "entity.leader_picker.candidates": {
+    "text": "후보",
+    "from": "fdc9c0f6"
+  },
+  "entity.leader_picker.new_leader": {
+    "text": "새 지도자",
+    "from": "9a213980"
+  },
+  "entity.leader_picker.paragons": {
+    "text": "파라곤",
+    "from": "28c51e0d"
+  },
+  "entity.leader_picker.all_paragons": {
+    "text": "모든 파라곤",
+    "from": "a0880b8a"
+  },
+  "entity.leader_picker.no_candidates": {
+    "text": "이 제국에는 후보가 없습니다.",
+    "from": "cae912ea"
+  },
+  "entity.leader_picker.takes_none": {
+    "text": "이 제국은 지도자를 받지 않음",
+    "from": "d9f42d30"
+  },
+  "entity.leader_picker.hire": {
+    "text": "고용",
+    "from": "cba8bbf6"
+  },
+  "entity.leader_picker.hire_named": {
+    "text": "{name} 고용",
+    "from": "8d5c8187"
+  },
+  "entity.leader_picker.hired": {
+    "text": "{name} 고용됨",
+    "from": "c0eca3d1"
+  },
+  "entity.leader_picker.added": {
+    "text": "{name} 추가됨",
+    "from": "ec0b1e3c"
+  },
+  "entity.leader_picker.moved": {
+    "text": "{name}: 여기로 이동함",
+    "from": "ecf45fa6"
+  },
+  "entity.leader_picker.move_here": {
+    "text": "여기로 이동",
+    "from": "56f12477"
+  },
+  "entity.leader_picker.move_named": {
+    "text": "{name}: 여기로 이동",
+    "from": "c95eaf81"
+  },
+  "entity.leader_picker.serves": {
+    "text": "소속: {empire}",
+    "from": "5fb287e7"
+  },
+  "entity.leader_picker.already_here": {
+    "text": "이미 이 제국에 있음",
+    "from": "0dde01d6"
+  },
+  "entity.leader_picker.gone": {
+    "text": "사망했거나 떠났으며, 다시 추가할 수 있음",
+    "from": "d377749b"
+  },
+  "entity.leader_picker.story": {
+    "text": "이 지도자의 이야기는 시작되지 않음",
+    "from": "0aaa4e70"
+  },
+  "entity.leader_picker.story_sero": {
+    "text": "플레이를 시작하고 하루 뒤에 수도에 준지성체가 나타남",
+    "from": "3e56d990"
+  },
+  "entity.leader_picker.story_seralune": {
+    "text": "이 지도자의 이야기는 플레이를 시작하고 약 2년 뒤에 시작됨",
+    "from": "545957da"
+  },
+  "entity.leader_picker.story_seralune_stays": {
+    "text": "이야기가 끝날 때까지 게임에서 해임할 수 없음",
+    "from": "7cd377e8"
+  },
+  "entity.leader_picker.minds_ethics": {
+    "text": "제국의 윤리관이 바뀌면 낙담하거나 떠날 수 있음",
+    "from": "aa2d9af9"
+  },
+  "entity.leader_picker.rolls_traits": {
+    "text": "게임이 무작위로 정해 줄 특성 없이 합류함",
+    "from": "2e965f82"
+  },
+  "entity.leader_picker.left_out": {
+    "text": "게임에서 고용하면 여기서 추가할 때보다 더 많은 효과가 있음",
+    "from": "0e46d12d"
+  },
+  "entity.leader_picker.gray_arrives": {
+    "text": "플레이를 시작하고 하루 뒤에 도착",
+    "from": "673a06af"
+  },
+  "entity.leader_picker.gray_form": {
+    "text": "도착하면 '조우' 화면(F10)에서 형태를 선택",
+    "from": "adc487fa"
+  },
+  "entity.leader_picker.gray_second": {
+    "text": "L-성단이 비어 있으면 나중에 게임에서 두 번째 그레이가 나올 수 있음",
+    "from": "461c20ce"
+  },
+  "entity.leader_picker.gray_player_only": {
+    "text": "추가할 수 없음: 플레이어만 형태를 고를 수 있음",
+    "from": "7ea9fc24"
+  },
+  "entity.leader_picker.gray_added": {
+    "text": "{name} 오는 중",
+    "from": "4e2a11f7"
+  },
+  "entity.leader_picker.gray_on_the_way": {
+    "text": "이미 추가함: 플레이를 시작하고 하루 뒤에 도착",
+    "from": "673a6247"
+  },
+  "entity.leader_picker.gray_on_the_way_to": {
+    "text": "이미 {empire}에게 오는 중",
+    "from": "6e95c752"
+  },
+  "entity.leader_picker.gray_present": {
+    "text": "이미 이 저장 게임에 있음",
+    "from": "fcc71cd9"
+  },
+  "entity.leader_picker.refused_changes_form": {
+    "text": "추가할 수 없음: 함선이나 지상군으로 변함",
+    "from": "cf6189f2"
+  },
+  "entity.leader_picker.refused_ship": {
+    "text": "추가할 수 없음: 자신의 함선과 함께 옴",
+    "from": "53d642c6"
+  },
+  "entity.leader_picker.refused_state": {
+    "text": "추가할 수 없음: 고용하면 제국도 변경됨",
+    "from": "cc309b9b"
+  },
+  "entity.leader_picker.refused_looks_vary": {
+    "text": "추가할 수 없음: 게임마다 모습이 다름",
+    "from": "57f4bd5e"
+  },
+  "entity.leader_picker.refused_unreadable": {
+    "text": "추가할 수 없음: 게임 파일에 정보가 부족함",
+    "from": "01679b67"
+  },
+  "entity.leader_picker.opener_label": {
+    "text": "+ 지도자 추가...",
+    "from": "bc35d7f0"
+  },
+  "entity.leader_picker.opener_title": {
+    "text": "후보를 고용하거나, 새 지도자 또는 파라곤을 추가합니다",
+    "from": "b65eb681"
+  },
+  "entity.leader_picker.opener_needs_game_data": {
+    "text": "지도자를 추가하려면 게임 데이터가 필요합니다",
+    "from": "a88a0826"
+  },
+  "entity.trait_picker.name": {
+    "text": "특성 추가",
+    "from": "576b15bf"
+  },
+  "entity.trait_picker.title": {
+    "text": "특성 추가: {name}",
+    "from": "d7d26e1d"
+  },
+  "entity.trait_picker.search_name": {
+    "text": "특성 검색",
+    "from": "1b6d6740"
+  },
+  "entity.trait_picker.placeholder": {
+    "text": "이름, 등급 또는 효과 검색",
+    "from": "41c5cd2c"
+  },
+  "entity.trait_picker.has_it": {
+    "text": "이 지도자에게 이미 있음",
+    "from": "af3696d2"
+  },
+  "entity.trait_picker.has_higher": {
+    "text": "이 지도자에게 더 높은 레벨이 이미 있음",
+    "from": "c4613629"
+  },
+  "entity.trait_picker.levels": {
+    "text": "레벨 1~{last}",
+    "from": "abd0485a"
+  },
+  "entity.trait_picker.level": {
+    "text": "레벨 {level}",
+    "from": "a811eec0"
+  },
+  "entity.trait_picker.level_field": {
+    "text": "특성의 레벨",
+    "from": "1cb70c61"
+  },
+  "entity.trait_picker.chips_name": {
+    "text": "특성 종류",
+    "from": "6973b5e5"
+  },
+  "entity.trait_picker.reading": {
+    "text": "특성을 읽는 중...",
+    "from": "d7fa2925"
+  },
+  "entity.trait_picker.none_match": {
+    "text": "일치하는 특성 없음",
+    "from": "f12a75f7"
+  },
+  "entity.trait_picker.opener_label": {
+    "text": "+ 특성 추가...",
+    "from": "8f6ba25e"
+  },
+  "entity.trait_picker.opener_title": {
+    "text": "지도자의 등급이나 레벨과 관계없이 모든 특성을 추가할 수 있습니다",
+    "from": "89b04c55"
+  },
+  "entity.trait_picker.opener_needs_game_data": {
+    "text": "특성을 추가하려면 게임 데이터가 필요합니다",
+    "from": "fc870b4d"
+  },
+  "entity.trait_picker.chip_basic": {
+    "text": "일반",
+    "from": "309955e0"
+  },
+  "entity.trait_picker.chip_veteran": {
+    "text": "베테랑",
+    "from": "abcf0f13"
+  },
+  "entity.trait_picker.chip_subclass": {
+    "text": "베테랑 등급",
+    "from": "671580f9"
+  },
+  "entity.trait_picker.chip_destiny": {
+    "text": "운명",
+    "from": "373d3683"
+  },
+  "entity.trait_picker.chip_negative": {
+    "text": "부정적",
+    "from": "9f7bdabb"
+  },
+  "entity.trait_picker.class_title": {
+    "text": "{class} 특성",
+    "from": "de07383f"
+  },
+  "entity.trait_picker.other_classes": {
+    "text": "다른 등급",
+    "from": "30cedacd"
+  },
+  "entity.trait_picker.replaces": {
+    "text": "대체: {names}",
+    "from": "230779aa"
+  },
+  "entity.trait_picker.excludes": {
+    "text": "함께 둘 수 없음: {names}",
+    "from": "177f0036"
+  },
+  "entity.trait_picker.needs_dlc": {
+    "text": "게임에서는 {dlc}(이)가 있어야만 고를 수 있음",
+    "from": "783fbffe"
+  },
+  "entity.trait_picker.gain_effect": {
+    "text": "여기서 추가하면 지도자가 이 특성을 얻을 때 게임이 하는 일은 일어나지 않습니다.",
+    "from": "372a0f84"
+  },
+  "entity.trait_picker.added": {
+    "text": "{name} 추가됨",
+    "from": "ec0b1e3c"
+  },
+  "entity.species.heading": {
+    "text": "종족",
+    "from": "56205e12"
+  },
+  "entity.species.block_title": {
+    "text": "종족 · {count}",
+    "from": "36beedbe"
+  },
+  "entity.species.list_unreadable": {
+    "text": "이 제국의 종족을 읽을 수 없습니다: {error}",
+    "from": "8ff47150"
+  },
+  "entity.species.with_subspecies": {
+    "text": "아종 포함 {n}개",
+    "from": "1afc7b98"
+  },
+  "entity.species.filter": {
+    "text": "이름 또는 특성으로 필터",
+    "from": "811dea0c"
+  },
+  "entity.species.none_match": {
+    "text": "일치하는 종족 없음",
+    "from": "f86f824c"
+  },
+  "entity.species.founder": {
+    "text": "창립 종족",
+    "from": "1b814e5c"
+  },
+  "entity.species.base": {
+    "text": "기본 종족",
+    "from": "3003d90c"
+  },
+  "entity.species.same_traits": {
+    "text": "기본 종족과 특성이 같음",
+    "from": "468b6b79"
+  },
+  "entity.species.open": {
+    "text": "종족 페이지 열기",
+    "from": "3af93e50"
+  },
+  "entity.species.traits_title": {
+    "text": "특성 · {count}",
+    "from": "c716ec2d"
+  },
+  "entity.species.trait.positive": {
+    "text": "긍정적 특성",
+    "from": "329168f7"
+  },
+  "entity.species.trait.climate": {
+    "text": "기후 특성",
+    "from": "90c39daf"
+  },
+  "entity.species.trait_unlisted": {
+    "text": "행성이나 제국에 따라 달라지는 다른 효과가 있을 수 있습니다.",
+    "from": "b6c713d4"
+  },
+  "entity.species.not_offered_with": {
+    "text": "게임에서는 다음과 함께 고를 수 없음: {names}",
+    "from": "79d45554"
+  },
+  "entity.species.one_climate": {
+    "text": "종족의 기후 선호도는 보통 하나입니다",
+    "from": "01d487f7"
+  },
+  "entity.species.no_climate": {
+    "text": "기후 선호도가 없으면 대부분의 행성에서 거주 적합도가 낮아집니다.",
+    "from": "b7446540"
+  },
+  "entity.species.every_empire": {
+    "text": "변경 사항은 이 종족이 있는 제국 {count}개 모두에 적용됩니다.",
+    "from": "5378719a"
+  },
+  "entity.species.pops_by_empire": {
+    "text": "제국별 팝",
+    "from": "6ccb3f9e"
+  },
+  "entity.species.other_versions": {
+    "text": "{name}의 다른 버전",
+    "from": "dfb0c09b"
+  },
+  "entity.species_picker.opener_title": {
+    "text": "종족의 분류와 관계없이 모든 특성을 추가할 수 있습니다",
+    "from": "c4457736"
+  },
+  "entity.species_picker.has_it": {
+    "text": "이 종족에 이미 있음",
+    "from": "64ee6cfe"
+  },
+  "entity.species_picker.points": {
+    "text": {
+      "other": "{n}포인트"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.species_picker.chip_positive": {
+    "text": "긍정적",
+    "from": "14e9f4e3"
+  },
+  "entity.species_picker.chip_climate": {
+    "text": "기후",
+    "from": "b5690169"
+  },
+  "entity.species_picker.not_offered": {
+    "text": "게임에서는 이 종족이 고를 수 없음",
+    "from": "e59d4b5b"
   },
   "entity.size.change": {
     "text": "천체 크기 변경",
@@ -737,6 +1973,14 @@
     "text": "이 웜홀의 텍스트를 읽을 수 없습니다: {error}",
     "from": "4a506822"
   },
+  "entity.source.unreadable.leader": {
+    "text": "이 지도자의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "dfa47a3c"
+  },
+  "entity.source.unreadable.species": {
+    "text": "이 종족의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "84b82ad0"
+  },
   "entity.source.reading.system": {
     "text": "성계의 텍스트를 읽는 중...",
     "from": "637e2f74"
@@ -785,6 +2029,14 @@
     "text": "웜홀의 텍스트를 읽는 중...",
     "from": "a357da62"
   },
+  "entity.source.reading.leader": {
+    "text": "지도자의 텍스트를 읽는 중...",
+    "from": "436bd63a"
+  },
+  "entity.source.reading.species": {
+    "text": "종족의 텍스트를 읽는 중...",
+    "from": "33d3a283"
+  },
   "entity.source.truncated.system": {
     "text": "이 성계의 처음 1MiB를 표시합니다.",
     "from": "c44f3c8c"
@@ -832,6 +2084,14 @@
   "entity.source.truncated.wormhole": {
     "text": "이 웜홀의 처음 1MiB를 표시합니다.",
     "from": "2c8ab1cd"
+  },
+  "entity.source.truncated.leader": {
+    "text": "이 지도자의 처음 1MiB를 표시합니다.",
+    "from": "f138138d"
+  },
+  "entity.source.truncated.species": {
+    "text": "이 종족의 처음 1MiB를 표시합니다.",
+    "from": "54bca213"
   },
   "entity.star.no_choice": {
     "text": "게임 데이터에 다른 항성 종류가 없습니다",
@@ -901,13 +2161,9 @@
     "text": "제국 페이지 열기",
     "from": "22722f12"
   },
-  "entity.colony.species_pops": {
-    "text": "{name} {pops}",
-    "from": "4916eba8"
-  },
   "entity.colony.species_fallback": {
     "text": "종족 #{id}",
-    "from": "57d96eb9"
+    "from": "8afba444"
   },
   "entity.colony.title": {
     "text": "식민지",
@@ -957,6 +2213,10 @@
     "text": "제거 비용 {cost}, 소요 {days}",
     "from": "6fd510cf"
   },
+  "entity.deposits.clears_in": {
+    "text": "제거 소요 {days}",
+    "from": "bd5b6331"
+  },
   "entity.deposits.hides": {
     "text": "{name} 가림",
     "from": "5732281b"
@@ -973,13 +2233,17 @@
     "text": "이 종류의 매장지 하나 제거",
     "from": "cdfc61bc"
   },
+  "entity.deposits.section": {
+    "text": "매장지 및 차단물",
+    "from": "3a5c15af"
+  },
   "entity.deposits.title": {
     "text": "매장지",
     "from": "1b34932b"
   },
-  "entity.deposits.blockers_heading": {
-    "text": "차단물 · {count}",
-    "from": "dc722d96"
+  "entity.deposits.blocker": {
+    "text": "차단물",
+    "from": "8cd6bbc7"
   },
   "entity.dig_site.remove_excavating": {
     "text": "이 고고학 현장을 제거합니다. 발굴 중인 함선은 게임 첫날에 작업을 멈춥니다.",
@@ -993,9 +2257,93 @@
     "text": "고고학 현장",
     "from": "e00ef15a"
   },
+  "entity.landscape.label": {
+    "text": "풍경",
+    "from": "e658d3ae"
+  },
   "entity.model.label": {
     "text": "모델",
     "from": "5e2c614c"
+  },
+  "entity.look.label": {
+    "text": "외형",
+    "from": "a0de5719"
+  },
+  "entity.look.edit": {
+    "text": "외형 편집",
+    "from": "725c402e"
+  },
+  "entity.look.class_own": {
+    "text": "유형 기본값",
+    "from": "b66fea13"
+  },
+  "entity.look.set_model": {
+    "text": "모델: {name}",
+    "from": "63da5b6e"
+  },
+  "entity.look.set_landscape": {
+    "text": "풍경: {name}",
+    "from": "f5d453ac"
+  },
+  "entity.look.title": {
+    "text": "{name}의 외형",
+    "from": "f95a6e98"
+  },
+  "entity.look.only_look": {
+    "text": "외형만 변경됩니다. 유형은 그대로 {className}이며, 거주 적합도와 행성 지구도 바뀌지 않습니다.",
+    "from": "528c2317"
+  },
+  "entity.look.only_look_star": {
+    "text": "외형만 변경됩니다. 종류는 그대로 {className}이며, 색상과 빛도 계속 이 종류를 따릅니다.",
+    "from": "d662ef28"
+  },
+  "entity.look.chosen": {
+    "text": "{part} · {name}",
+    "from": "97c50837"
+  },
+  "entity.look.search_models": {
+    "text": "모델 검색",
+    "from": "10421935"
+  },
+  "entity.look.search_landscapes": {
+    "text": "풍경 검색",
+    "from": "a89ed1e1"
+  },
+  "entity.look.in_system_view": {
+    "text": "성계 지도에서",
+    "from": "9dac8e82"
+  },
+  "entity.look.rays_in_game": {
+    "text": "이 모델의 광선은 게임에서만 보입니다.",
+    "from": "e64c842a"
+  },
+  "entity.look.crystals_in_game": {
+    "text": "이 항성의 크리스탈은 게임에서만 보입니다.",
+    "from": "75436e30"
+  },
+  "entity.look.parts_in_game": {
+    "text": "이 모델의 일부는 게임에서만 보일 수 있습니다.",
+    "from": "d5be40b2"
+  },
+  "entity.look.on_planet_screen": {
+    "text": "행성 화면의 풍경",
+    "from": "40742630"
+  },
+  "entity.look.on_star_screen": {
+    "text": "항성 화면의 풍경",
+    "from": "f836becf"
+  },
+  "entity.look.no_picture": {
+    "text": "그림 없음",
+    "from": "7d129922"
+  },
+  "entity.look.save": {
+    "text": "변경 사항 저장",
+    "from": "dd0ae7a5"
+  },
+  "entity.look.unchanged": {
+    "text": "아직 변경한 내용이 없습니다",
+    "from": "4a6976d1"
   },
   "entity.modifiers.remove_feature": {
     "text": "이 행성 특징 제거",
@@ -1009,9 +2357,27 @@
     "text": "보정치",
     "from": "072da57f"
   },
+  "entity.moons.none": {
+    "text": "없음.",
+    "from": "903ea500"
+  },
   "entity.moons.title": {
     "text": "위성",
     "from": "31bce7e1"
+  },
+  "entity.surveys.spread": {
+    "text": {
+      "other": "제국 {n}개 중 {count}개"
+    },
+    "from": "dfdc5e28"
+  },
+  "entity.surveys.owned": {
+    "text": "이 성계의 소유자는 {empire}이므로, 게임은 이곳의 모든 천체를 이 제국이 탐사한 것으로 봅니다.",
+    "from": "c237997a"
+  },
+  "entity.surveys.anomaly_waits": {
+    "text": "여기에서 체크한 제국은 이상 현상을 발견하지 못합니다.",
+    "from": "d878cbb1"
   },
   "entity.system_field.reading_targets": {
     "text": "이 행성이 이동할 수 있는 곳을 읽는 중...",
@@ -1036,6 +2402,22 @@
   "entity.system_field.empty": {
     "text": "일치하는 성계 없음",
     "from": "4f2da26e"
+  },
+  "entity.empire_field.unowned": {
+    "text": "소유자 없음",
+    "from": "f53b1c2d"
+  },
+  "entity.empire_field.find_hint": {
+    "text": "이름으로 제국 찾기",
+    "from": "d7f728c8"
+  },
+  "entity.empire_field.more": {
+    "text": "더 입력하면 목록이 좁혀집니다",
+    "from": "fd526156"
+  },
+  "entity.empire_field.empty": {
+    "text": "일치하는 제국 없음",
+    "from": "19d0d30d"
   },
   "entity.modifier_picker.has_it": {
     "text": "보유 중",
@@ -1068,6 +2450,10 @@
   "entity.modifier_picker.name": {
     "text": "보정치 추가",
     "from": "9a939257"
+  },
+  "entity.modifier_picker.title": {
+    "text": "보정치 추가: {name}",
+    "from": "d83ba839"
   },
   "entity.modifier_picker.search_name": {
     "text": "보정치 검색",
@@ -1127,6 +2513,14 @@
     "text": "일수",
     "from": "e08c0aa8"
   },
+  "entity.modifier_duration.wrong_days": {
+    "text": "1 이상의 일수를 정수로 입력하십시오",
+    "from": "35e3c4c1"
+  },
+  "entity.modifier_duration.too_many_days": {
+    "text": "{n}일 이하로 입력하십시오",
+    "from": "f0e8aaee"
+  },
   "entity.megastructure.title": {
     "text": "거대 구조물",
     "from": "576a40aa"
@@ -1146,10 +2540,6 @@
   "entity.wormhole.not_in_system": {
     "text": "이 웜홀은 성계에 없습니다.",
     "from": "5110b88e"
-  },
-  "entity.wormhole.reading": {
-    "text": "성계를 읽는 중...",
-    "from": "9cbfc4c9"
   },
   "entity.wormhole.leads_to": {
     "text": "연결 대상",
@@ -1195,10 +2585,6 @@
     "text": "없음",
     "from": "140bedbf"
   },
-  "entity.country.backgrounds": {
-    "text": "배경",
-    "from": "16a0b5fa"
-  },
   "entity.country.flag": {
     "text": "깃발",
     "from": "55212797"
@@ -1207,29 +2593,53 @@
     "text": "문양",
     "from": "c80a99ef"
   },
-  "entity.country.emblem_hint": {
-    "text": "깃발 가운데의 문양",
-    "from": "dc6409a0"
+  "entity.country.search_emblems": {
+    "text": "문양 검색",
+    "from": "6dee0f30"
+  },
+  "entity.country.emblem_category": {
+    "text": "문양 분류",
+    "from": "bc013bc8"
+  },
+  "entity.country.all_emblems": {
+    "text": "전체({count})",
+    "from": "a58a7734"
   },
   "entity.country.background": {
     "text": "배경",
     "from": "ea2b8a87"
   },
-  "entity.country.background_hint": {
-    "text": "문양 뒤의 무늬",
-    "from": "0df129e3"
+  "entity.country.search_backgrounds": {
+    "text": "배경 검색",
+    "from": "4ea00374"
   },
-  "entity.country.primary": {
-    "text": "1차 색상",
-    "from": "efe10c80"
+  "entity.country.colours": {
+    "text": "색상",
+    "from": "88f20221"
+  },
+  "entity.country.colour_chosen": {
+    "text": "색상 · {part}: {name}",
+    "from": "cd10a9df"
+  },
+  "entity.country.colour_is": {
+    "text": "{part}: {name}",
+    "from": "e6cb8d2c"
+  },
+  "entity.country.colour_of": {
+    "text": "변경할 색상",
+    "from": "0600efa9"
+  },
+  "entity.country.colour_primary": {
+    "text": "깃발 1차",
+    "from": "ac5eac02"
   },
   "entity.country.primary_hint": {
     "text": "깃발의 주 색상",
     "from": "f3691a7c"
   },
-  "entity.country.secondary": {
-    "text": "2차 색상",
-    "from": "62f2ccff"
+  "entity.country.colour_secondary": {
+    "text": "깃발 2차",
+    "from": "401da88c"
   },
   "entity.country.secondary_hint": {
     "text": "깃발의 두 번째 색상",
@@ -1239,45 +2649,53 @@
     "text": "이 깃발을 표시하려면 저장 게임에 다음이 필요합니다: {mod}",
     "from": "38901899"
   },
-  "entity.country.map_colours": {
-    "text": "지도 색상",
-    "from": "0d95e36e"
-  },
   "entity.country.independent_hint": {
-    "text": "켬: 테두리와 채우기가 아래 색상을 사용합니다. 끔: 깃발의 1차 색상과 2차 색상을 따릅니다.",
-    "from": "0a0156bb"
+    "text": "켬: 테두리와 채우기가 자체 색상을 사용합니다. 끔: 지도가 깃발의 색상을 사용합니다.",
+    "from": "be8ba75f"
   },
-  "entity.country.border": {
-    "text": "테두리",
-    "from": "3b4bdff3"
+  "entity.country.colour_border": {
+    "text": "지도 테두리",
+    "from": "fdccf487"
   },
   "entity.country.border_hint": {
     "text": "지도에 표시되는 제국 테두리의 색상",
     "from": "9c42a08c"
   },
-  "entity.country.fill": {
-    "text": "채우기",
-    "from": "033955d4"
+  "entity.country.colour_fill": {
+    "text": "지도 채우기",
+    "from": "a67fbe8a"
   },
   "entity.country.fill_hint": {
     "text": "지도에서 제국 영토를 채우는 색상",
     "from": "99b93be0"
   },
-  "entity.country.flag_primary": {
-    "text": "깃발 1차 색상",
-    "from": "27a5c689"
-  },
-  "entity.country.flag_secondary": {
-    "text": "깃발 2차 색상",
-    "from": "f8123935"
-  },
   "entity.country.map_uses_flag": {
-    "text": "지도는 깃발의 1차 색상과 2차 색상을 사용합니다.",
-    "from": "6a20c610"
+    "text": "지도는 깃발의 색상을 사용합니다.",
+    "from": "b82226be"
   },
   "entity.country.empire": {
     "text": "제국",
     "from": "bb577d43"
+  },
+  "entity.country.edit_look": {
+    "text": "이름, 깃발, 색상 편집",
+    "from": "ca713c0c"
+  },
+  "entity.country.look_title": {
+    "text": "이름, 깃발, 색상 편집 · {name}",
+    "from": "a6f4319a"
+  },
+  "entity.country.needs_name": {
+    "text": "제국의 이름을 입력하십시오",
+    "from": "efbf48c3"
+  },
+  "entity.country.border_near": {
+    "text": "지도를 확대했을 때의 제국 테두리",
+    "from": "7c519955"
+  },
+  "entity.country.border_far": {
+    "text": "지도를 축소했을 때의 제국 영토",
+    "from": "2c5f6888"
   },
   "entity.country.empire_name": {
     "text": "제국 이름",
@@ -1291,17 +2709,13 @@
     "text": "시대",
     "from": "39b7370f"
   },
-  "entity.country.government": {
-    "text": "정부",
-    "from": "c71e90d2"
+  "entity.country.origin": {
+    "text": "기원",
+    "from": "d3e1c5f8"
   },
-  "entity.country.government_locked": {
-    "text": "이 편집기는 아직 제국의 정부를 변경할 수 없습니다.",
-    "from": "9d62b450"
-  },
-  "entity.country.on_data_tab": {
-    "text": "데이터 탭에서",
-    "from": "ed665751"
+  "entity.country.origin_unreadable": {
+    "text": "읽을 수 없습니다: {error}",
+    "from": "8988c290"
   },
   "entity.country.capital": {
     "text": "수도",
@@ -1314,6 +2728,32 @@
   "entity.country.systems": {
     "text": "성계",
     "from": "d9148b16"
+  },
+  "entity.pre_ftl.title": {
+    "text": "초광속 이전 문명",
+    "from": "a68f576b"
+  },
+  "entity.pre_ftl.count": {
+    "text": {
+      "other": "초광속 이전 문명 {n}개"
+    },
+    "from": "4cf29bcd"
+  },
+  "entity.pre_ftl.age": {
+    "text": "시대",
+    "from": "39b7370f"
+  },
+  "entity.pre_ftl.set_age": {
+    "text": "초광속 이전 시대 설정",
+    "from": "de8d19dc"
+  },
+  "entity.pre_ftl.choose": {
+    "text": "선택...",
+    "from": "7ca41615"
+  },
+  "entity.pre_ftl.buildings_note": {
+    "text": "기존 건물은 문명이 다음 시대로 발전할 때까지 남습니다.",
+    "from": "f8d6f1de"
   },
   "entity.precursor.take_back": {
     "text": "이 제국에서 {name} 회수",
@@ -1374,5 +2814,25 @@
   "entity.precursor.try_again": {
     "text": "다시 시도",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}의 지도자",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "이름, 등급 또는 역할로 검색",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "등급",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "지도자 읽는 중...",
+    "from": "7ffad778"
   }
 }

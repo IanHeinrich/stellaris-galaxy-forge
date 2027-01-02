@@ -3,6 +3,7 @@
 
 use sgf_core::entity::EntityKind;
 use sgf_core::ops::Op;
+use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
 
 use crate::common;
@@ -35,7 +36,6 @@ fn change(planet: u32, on: bool, snapshot: &str) -> Session {
     session.warm_details().expect("build details");
     let step = common::field_step(&mut session, snapshot, set(planet, on), |s| ring(s, planet));
     assert_eq!((step.before, step.after), (!on, on), "{snapshot}");
-    assert_eq!(step.result.inverse, set(planet, !on));
     assert_eq!(step.result.details_stale, [1]);
     assert!(!step.result.reclassifies);
     session
@@ -68,11 +68,31 @@ fn a_ring_is_taken_off_and_the_statement_goes() {
 fn a_ring_is_refused_for_an_unknown_planet_a_moon_or_no_change() {
     let mut session = open_4_5();
     let refusals = [
-        (set(99_999, true), "planet 99999 does not exist"),
-        (set(589, true), "Xu Nur IV #589 already has a ring"),
-        (set(585, false), "Xu Nur I #585 has no ring"),
-        (set(8, true), "a moon cannot have a ring"),
-        (set(586, true), "a moon cannot have a ring"),
+        (set(99_999, true), "Planet #99999 doesn't exist."),
+        (
+            set(589, true),
+            "There's already a ring round Xu Nur IV #589.",
+        ),
+        (set(585, false), "There's no ring round Xu Nur I #585."),
+        (set(8, true), "Can't give a moon a ring."),
+        (set(586, true), "Can't give a moon a ring."),
     ];
     common::assert_refusals(&mut session, refusals);
+}
+
+#[test]
+fn a_ring_names_the_planet_as_the_install_does() {
+    let mut session = open_4_5();
+    let installed = LocalisedNames::new(|key| Some(key.to_owned()));
+    let mut described = |text: &'static str| {
+        session.set_names(installed.clone().with_format(move |_| text.to_owned()));
+        let op = set(585, true);
+        session.describe_op(&op).expect("a description").to_string()
+    };
+    assert_eq!(described("C'Knoor"), "Gave C'Knoor #585 a ring");
+    // One the install's text leaves unreadable goes by what the save holds.
+    assert_eq!(
+        described("HUMAN2_PLANET_CKnoor"),
+        "Gave Xu Nur I #585 a ring"
+    );
 }

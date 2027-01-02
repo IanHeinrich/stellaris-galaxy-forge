@@ -17,9 +17,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge не удалось проверить, находится ли этот файл в папке Steam Cloud. Steam может перезаписать файл в ней облачной копией.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge не удалось проверить, все ли ваши изменения внесены полностью. Чтобы оставить этот файл как есть, нажмите «Отмена» и сохраните копию через «Сохранить как…».",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge не удалось проверить, запущена ли игра. Запущенная игра может сохранить поверх этого файла и отменить ваши правки.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "Сохранить без этой проверки?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge не удалось проверить, нет ли среди ваших правок отключенных. Отключенная правка может повредить сохранение.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Сохранение в Steam Cloud",
-    "from": "4d7fc48b"
+    "text": "Сохранить в папку Steam Cloud?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}, заменено {when}",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}: {why}",
@@ -41,17 +69,29 @@
     "text": "Не удалось прочитать мир-кольцо ({name}), поэтому ничего не удалено",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "Сохранить изменения ({name})?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
+  "status.leave.text": {
+    "text": "Несохраненные изменения будут потеряны.",
+    "from": "4c2c4477"
+  },
+  "status.leave.save": {
+    "text": "Сохранить",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "Сохранить как…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
     "text": "Не сохранять",
-    "from": "eb1a70e3"
+    "from": "cd76b2de"
   },
-  "status.discard.question": {
-    "text": "Отказаться от несохраненных изменений?",
-    "from": "470e7ee2"
+  "status.leave.not_saved": {
+    "text": "Не сохранено: {name}",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "Файл {file} перемещен или удален. «Сохранить» запишет его снова.",
@@ -60,6 +100,18 @@
   "status.disk.reloaded": {
     "text": "Файл {file} перезагружен после изменения на диске.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "Одно из ваших изменений могло быть внесено не полностью: при его внесении в Galaxy Forge произошла ошибка. Чтобы оставить этот файл как есть, нажмите «Отмена» и сохраните копию через «Сохранить как…».",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "Сохранить поверх этого файла?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "Последнее изменение не внесено, потому что до этого открытый файл сменился другим.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "Сначала добавьте систему. Зона угасшей империи принадлежит одной из ваших систем.",
@@ -77,14 +129,88 @@
     "text": "Добавлено: {name} ({holders})",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "Запущенная игра может сохранить поверх этого файла и отменить ваши правки. Прежде чем играть в него, выйдите в главное меню или закройте игру.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "Сохранить, пока игра запущена?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "Вне этой системы у государства нет колоний ({system}; {empire}). Игра убирает государство, у которого нет колоний. Если вы играете за него, вам придется продолжить за другое.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "Передать систему ({system})?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "Передать эти системы?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "Передать",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "one": "Удалить туманность «{name}»? Из нее выйдет {n} система.",
-      "few": "Удалить туманность «{name}»? Из нее выйдут {n} системы.",
-      "many": "Удалить туманность «{name}»? Из нее выйдут {n} систем.",
-      "other": "Удалить туманность «{name}»? Из нее выйдут {n} системы."
+      "one": "После этого колоний не останется: {empires}. Игра убирает государство, у которого нет колоний. Если вы играете за такое государство, вам придется продолжить за другое.",
+      "few": "После этого колоний не останется: {empires}. Игра убирает государство, у которого нет колоний. Если вы играете за одно из этих государств, вам придется продолжить за другое.",
+      "many": "После этого колоний не останется: {empires}. Игра убирает государство, у которого нет колоний. Если вы играете за одно из этих государств, вам придется продолжить за другое.",
+      "other": "После этого колоний не останется: {empires}. Игра убирает государство, у которого нет колоний. Если вы играете за одно из этих государств, вам придется продолжить за другое."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "Не удалось прочитать «{name}», поэтому система не передана",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "Не удалось прочитать отмеченные системы, поэтому ничего не изменено",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "one": "И еще {n} на вкладке «Проблемы».",
+      "few": "И еще {n} на вкладке «Проблемы».",
+      "many": "И еще {n} на вкладке «Проблемы».",
+      "other": "И еще {n} на вкладке «Проблемы»."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "Копия сохранена: {path}. Открытое вами сохранение не изменилось, а ваши правки по-прежнему открыты.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "Сохранить как копию",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "Ничего не сохранено. После ваших правок осталась неверная связь, которая может вызвать сбой игры или нарушить червоточину:\n\n{findings}\n\nВаши правки по-прежнему открыты. Сообщите об этом как об ошибке и приложите копию вместе с сохранением, которое открывали.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "Сохранить измененную версию как копию?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "После ваших правок в этом сохранении остались связи, которые противоречат друг другу:\n\n{findings}\n\nИгра может загрузить сохранение и работать дальше, но что-то в нем может перестать работать. Сообщите об этом как об ошибке.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "Сохранить с противоречивыми связями?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "one": "Из нее выйдет {n} система.",
+      "few": "Из нее выйдут {n} системы.",
+      "many": "Из нее выйдут {n} систем.",
+      "other": "Из нее выйдет {n} системы."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "Все поддерживаемые",
@@ -97,6 +223,26 @@
   "status.paint_mod.saved_into": {
     "text": "Сохранено в мод Paint a Galaxy. В Stellaris начните новую игру и выберите размер {size}.",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "Сохранено в Мои системы: {name}.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Система Galaxy Forge",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "Удалить из раздела «Мои системы»: {name}?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "Это нельзя отменить. Системы, которые вы уже добавили из нее, останутся в своих сохранениях.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "Удалить",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "планета",
@@ -128,12 +274,149 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "Удаление добавленных систем",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge не удалось проверить, находится ли этот файл в папке Steam Cloud. Steam может перезаписать файл в ней.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "Удаление систем",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} Сохраните эту копию, если хотите ее оставить.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "Файл {file} возвращен к версии, замененной {when}.",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris запущена и может сохранить поверх этого файла. Прежде чем играть в него, выйдите в главное меню или закройте Stellaris.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge не удалось проверить, запущена ли Stellaris. Запущенная Stellaris может сохранить поверх этого файла.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "Этой резервной копии больше нет, поэтому ничего не изменено.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "Нынешний файл станет резервной копией, и его можно будет восстановить.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "Файл {file} уже совпадает с этой резервной копией.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge не удалось проверить, на месте ли еще файл. Если да, он станет резервной копией, и его можно будет восстановить.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "Восстановить",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "Файл {file} вернется к версии, замененной {when}.",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "Восстановить эту резервную копию?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "Последнее сохранение не удалось: {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "Все равно сохранить",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "В некоторых симметричных местах подходящих систем нет, поэтому там ничего не изменилось.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "one": "{n} из ваших правок может вызвать сбой игры с этим сохранением: {titles}.",
+      "few": "{n} из ваших правок могут вызвать сбой игры с этим сохранением: {titles}.",
+      "many": "{n} из ваших правок могут вызвать сбой игры с этим сохранением: {titles}.",
+      "other": "{n} из ваших правок могут вызвать сбой игры с этим сохранением: {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "one": "{n} из ваших правок может вызвать сбой Stellaris {version} с этим сохранением: {titles}.",
+      "few": "{n} из ваших правок могут вызвать сбой Stellaris {version} с этим сохранением: {titles}.",
+      "many": "{n} из ваших правок могут вызвать сбой Stellaris {version} с этим сохранением: {titles}.",
+      "other": "{n} из ваших правок могут вызвать сбой Stellaris {version} с этим сохранением: {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "one": "{n} из ваших правок может удалить лишнее: {titles}.",
+      "few": "{n} из ваших правок могут удалить лишнее: {titles}.",
+      "many": "{n} из ваших правок могут удалить лишнее: {titles}.",
+      "other": "{n} из ваших правок могут удалить лишнее: {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "one": "{n} из ваших правок может удалить лишнее в Stellaris {version}: {titles}.",
+      "few": "{n} из ваших правок могут удалить лишнее в Stellaris {version}: {titles}.",
+      "many": "{n} из ваших правок могут удалить лишнее в Stellaris {version}: {titles}.",
+      "other": "{n} из ваших правок могут удалить лишнее в Stellaris {version}: {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "one": "Сохранить с отключенными правками?",
+      "few": "Сохранить с отключенными правками?",
+      "many": "Сохранить с отключенными правками?",
+      "other": "Сохранить с отключенными правками?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "one": "{n} из ваших правок еще не проверена в игре: {titles}.",
+      "few": "{n} из ваших правок еще не проверены в игре: {titles}.",
+      "many": "{n} из ваших правок еще не проверены в игре: {titles}.",
+      "other": "{n} из ваших правок еще не проверены в игре: {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "one": "{n} из ваших правок еще не проверена в Stellaris {version}: {titles}.",
+      "few": "{n} из ваших правок еще не проверены в Stellaris {version}: {titles}.",
+      "many": "{n} из ваших правок еще не проверены в Stellaris {version}: {titles}.",
+      "other": "{n} из ваших правок еще не проверены в Stellaris {version}: {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "one": "{n} из ваших правок неправильно работает в игре: {titles}.",
+      "few": "{n} из ваших правок неправильно работают в игре: {titles}.",
+      "many": "{n} из ваших правок неправильно работают в игре: {titles}.",
+      "other": "{n} из ваших правок неправильно работают в игре: {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "one": "{n} из ваших правок неправильно работает в Stellaris {version}: {titles}.",
+      "few": "{n} из ваших правок неправильно работают в Stellaris {version}: {titles}.",
+      "many": "{n} из ваших правок неправильно работают в Stellaris {version}: {titles}.",
+      "other": "{n} из ваших правок неправильно работают в Stellaris {version}: {titles}."
+    },
+    "from": "2794a41a"
   }
 }

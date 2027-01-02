@@ -3,17 +3,22 @@ import type { ContentsRow } from "../../../generated/ContentsRow";
 import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityView as EntityViewData } from "../../../generated/EntityView";
 import type { Fact } from "../../../generated/Fact";
+import type { MessageRef } from "../../../generated/MessageRef";
 import { capabilityFor, iconKeys, kindWords } from "../../../lib/entities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { messageText } from "../../../lib/i18n";
-import { entityAddr, useInspectorStore, type Entry } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { valueOf } from "../../../lib/read";
+import { entityAddr, labelled, useInspectorStore, type Entry } from "../../../store/inspectorStore";
+import { useT } from "../../../store/app/languageStore";
+import { retryPage, usePage } from "../../../store/pages/usePage";
 import { DataTab } from "./DataTab";
 import { Icon } from "../../parts";
+import { ReadLine } from "../../ReadLine";
+import { PageHead } from "../PageHead";
 import { ChangedBadge, DrillLink, DrillRow, Empty, Properties, PropertyRow } from "../parts";
 import { SourceTab } from "./SourceTab";
 import "./entity.css";
-import { useEntityView, useOpenEntity } from "./useEntity";
+import { useOpenEntity } from "./useEntity";
 
 /** The root level of an entity; a drill asks for its own level instead of nesting. */
 const ROOT: readonly string[] = [];
@@ -31,51 +36,53 @@ function Head({
 }: {
   label: string;
   addr: EntityAddr;
-  view?: EntityViewData;
+  view: EntityViewData | null;
   chips?: ReactNode;
 }) {
   const t = useT();
   return (
-    <>
-      <div className="ins-head">
-        <span className="name">{label}</span>
-        <span className="muted mono">#{addr.id}</span>
-        {chips}
-        {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
-      </div>
-      <div className="ins-sub muted">{kindWords(addr.kind)}</div>
-    </>
+    <PageHead
+      name={label}
+      id={addr.id}
+      badges={
+        <>
+          {chips}
+          {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
+        </>
+      }
+      sub={kindWords(addr.kind)}
+    />
   );
 }
 
-/** What the save wrote for `fact`. */
-function factText(fact: Fact): string {
-  return messageText(fact.value);
-}
+/** How a page words an Overview fact: empty while a name is on its way, and null to leave its row out. */
+export type FactReader = (fact: Fact) => string | null;
 
 function FactRow({
   fact,
+  value,
+  label,
   changed,
-  read = factText,
 }: {
   fact: Fact;
+  value: string;
+  /** What the page its value opens is called until it is read. */
+  label: string | MessageRef;
   changed: boolean;
-  read?: (fact: Fact) => string;
 }) {
   const opener = useOpenEntity();
   const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
-  const value = read(fact);
   return (
     <PropertyRow label={messageText(fact.label)}>
       {fact.icon !== null && <Icon className="gi" keys={iconKeys(fact.icon)} glyph="" />}
-      {link === null ? (
+      {link === null || value === "" ? (
         value
       ) : (
         <DrillLink
           requires={capabilityFor(link.kind)}
           title={t(ENTITY_MESSAGES.open[link.kind], { id: String(link.id) })}
-          onOpen={() => opener.open(link, value)}
+          onOpen={() => opener.open(link, label)}
         >
           {value}
         </DrillLink>
@@ -93,28 +100,30 @@ function Overview({
 }: {
   view: EntityViewData;
   hidden?: readonly string[];
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const t = useT();
   const changed = changedPaths(view);
   const shown = view.overview.filter(
     (fact) => fact.path === null || !(hidden ?? []).includes(fact.path.join("/")),
   );
+  const row = (fact: Fact, i: number) => {
+    const value = read === undefined ? messageText(fact.value) : read(fact);
+    if (value === null) return null;
+    return (
+      <FactRow
+        key={`${fact.label.key}-${i}`}
+        fact={fact}
+        value={value}
+        label={read === undefined ? fact.value : value}
+        changed={fact.path !== null && changed.has(fact.path.join("/"))}
+      />
+    );
+  };
   if (view.overview.length === 0) {
     return <Empty>{t(ENTITY_MESSAGES.noOverview[view.addr.kind])}</Empty>;
   }
-  return (
-    <Properties>
-      {shown.map((fact, i) => (
-        <FactRow
-          key={`${fact.label.key}-${i}`}
-          fact={fact}
-          read={read}
-          changed={fact.path !== null && changed.has(fact.path.join("/"))}
-        />
-      ))}
-    </Properties>
-  );
+  return <Properties>{shown.map(row)}</Properties>;
 }
 
 function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) {
@@ -135,7 +144,7 @@ function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) 
       <DrillRow
         className="ins-drow"
         requires={capabilityFor(link.kind)}
-        onOpen={() => opener.open(link, label)}
+        onOpen={() => opener.open(link, row.label)}
       >
         {body}
       </DrillRow>
@@ -146,7 +155,12 @@ function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) 
       <DrillRow
         className="ins-drow"
         requires={row.of === null ? undefined : capabilityFor(row.of)}
-        onOpen={() => open({ ref: { kind: "nodelist", parent: addr, path, of: row.of }, label })}
+        onOpen={() =>
+          open({
+            ref: { kind: "nodelist", parent: addr, path, of: row.of },
+            ...labelled(row.label),
+          })
+        }
       >
         {body}
       </DrillRow>
@@ -184,10 +198,11 @@ function EntityBody({
   chips?: ReactNode;
   fields?: ReactNode;
   hidden?: readonly string[];
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const tab = useInspectorStore((s) => s.tab);
-  const { value: view, error } = useEntityView(addr, ROOT);
+  const page = usePage("view", { addr, path: ROOT });
+  const view = valueOf(page);
   const t = useT();
   if (tab === "data") {
     return (
@@ -209,10 +224,14 @@ function EntityBody({
     <>
       <Head label={label} addr={addr} view={view} chips={chips} />
       {fields}
-      {error !== undefined ? (
-        <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>
-      ) : view === undefined ? (
-        <Empty>{t(ENTITY_MESSAGES.reading[addr.kind])}</Empty>
+      {view === null ? (
+        <ReadLine
+          read={page}
+          waiting={t(ENTITY_MESSAGES.reading[addr.kind])}
+          failed={(error) => t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}
+          className="muted ins-empty"
+          onRetry={retryPage("view", { addr, path: ROOT })}
+        />
       ) : tab === "contents" ? (
         <Contents view={view} />
       ) : (
@@ -241,7 +260,7 @@ export function EntityView({
   /** The Overview facts the page's `fields` show themselves, by their path joined with `/`, left out. */
   hidden?: readonly string[];
   /** How an Overview fact's value reads; as the save has it by default. */
-  read?: (fact: Fact) => string;
+  read?: FactReader;
 }) {
   const t = useT();
   const ref = entry.ref;
@@ -251,12 +270,7 @@ export function EntityView({
   if (ref.kind === "nodelist") {
     return (
       <>
-        <div className="ins-head">
-          <span className="name">{entry.label}</span>
-          <span className="muted mono">
-            {addr.kind} #{addr.id}
-          </span>
-        </div>
+        <PageHead name={entry.label} id={`${addr.kind} #${addr.id}`} />
         <DataTab addr={addr} path={ref.path} listOf={ref.of} />
       </>
     );

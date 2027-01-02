@@ -275,6 +275,17 @@ describe("short star names", () => {
     expect(short("pc_unknown")).toBe("pc_unknown");
   });
 
+  it("keep a leading word only one star has, however few there are", () => {
+    const short = shortStarNames(
+      [
+        { key: "a", name: "G Star", usual: true, effects: false },
+        { key: "b", name: "O Star", usual: true, effects: false },
+      ],
+      true,
+    );
+    expect(["a", "b"].map(short)).toEqual(["G Star", "O Star"]);
+  });
+
   it("keep a name those words make up entirely", () => {
     const short = shortStarNames([
       { key: "a", name: "Star", usual: true, effects: false },

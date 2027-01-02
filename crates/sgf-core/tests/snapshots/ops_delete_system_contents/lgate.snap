@@ -3,15 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Iskanders Pride #321 and 2 lanes, with 1 megastructure
-inverse: RestoreEntities "Restored Iskanders Pride #321 and 2 lanes"
-  System 135 (774 bytes)
-  System 219 (680 bytes)
-  System 321 (669 bytes)
-  Planet 3516 (476 bytes)
-  Planet 3517 (580 bytes)
-  Megastructure 8 (240 bytes)
-  Bypass 5 (141 bytes)
-  Clusters 0 (5538 bytes)
 
 --- gamestate
 +++ gamestate

@@ -7,7 +7,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant, SystemTime};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::LINK_EVENT;
+use sgf_app_lib::events::LINK_EVENT;
 use sgf_app_lib::link::{self, Link, SCHEME, hand_over};
 use sgf_app_lib::shared_folder::SharedFolder;
 use tauri::test::{MockRuntime, mock_builder};

@@ -49,7 +49,8 @@ fn stars() -> (TempDir, GameData) {
 }
 
 fn marked(gd: &GameData, flag: impl Fn(&StarClass) -> bool) -> Vec<&str> {
-    gd.star_classes
+    gd.bodies
+        .star_classes
         .iter()
         .filter(|c| flag(c))
         .map(|c| c.key.as_str())
@@ -70,7 +71,7 @@ fn a_class_with_only_a_look_and_no_odds_is_a_placeholder() {
         "a layout fixing a placeholder adds no star class"
     );
 
-    let view = |key: &str| StarClassView::new(gd.star_classes.get(key).expect(key), &gd.loc);
+    let view = |key: &str| StarClassView::new(gd.bodies.star_classes.get(key).expect(key), &gd.loc);
     assert_eq!(view("sc_hollow").placeholder, Some(true));
     assert_eq!(view("sc_shell").alternatives, Some(true));
     assert_eq!(view("sc_starless").placeholder, None);
@@ -80,7 +81,10 @@ fn a_class_with_only_a_look_and_no_odds_is_a_placeholder() {
 #[test]
 fn a_base_game_class_never_rolled_has_one_entry_per_star_however_many_it_lists() {
     let (_dir, gd) = stars();
-    let quad = StarClassView::new(gd.star_classes.get("sc_quad").expect("sc_quad"), &gd.loc);
+    let quad = StarClassView::new(
+        gd.bodies.star_classes.get("sc_quad").expect("sc_quad"),
+        &gd.loc,
+    );
     assert_eq!(quad.alternatives, None);
     assert_eq!(quad.fileable, Some(true));
     assert_eq!(quad.planet_keys.len(), 4);
@@ -96,7 +100,10 @@ fn a_mod_rolling_a_class_of_many_stars_leaves_the_base_game_count_in_place() {
         &[("common/star_classes/50_cluster.txt", CLUSTER)],
     );
     let (_dir, gd) = common::hand_written_with_mods(&BASE, &[SHELLS, clusters]);
-    assert!(gd.star_classes.get("sc_cluster").is_some(), "the mod loads");
+    assert!(
+        gd.bodies.star_classes.get("sc_cluster").is_some(),
+        "the mod loads"
+    );
     assert_eq!(
         marked(&gd, |c| c.alternatives),
         ["sc_shell"],
@@ -109,7 +116,7 @@ fn a_mod_replacing_the_base_file_by_name_leaves_the_base_game_count_in_place() {
     let replaced: (&str, &[(&str, &str)]) =
         ("replaced", &[("common/star_classes/00_stars.txt", STARS)]);
     let (_dir, gd) = common::hand_written_with_mods(&BASE, &[replaced, SHELLS]);
-    let quad = gd.star_classes.get("sc_quad").expect("sc_quad");
+    let quad = gd.bodies.star_classes.get("sc_quad").expect("sc_quad");
     assert!(
         quad.source.to_string_lossy().contains("replaced"),
         "the mod's file wins: {}",
@@ -148,7 +155,7 @@ fn vanilla_has_no_placeholder_star_class_or_list_of_alternatives() {
     };
     let marked = marked(gd, |c| c.placeholder || c.alternatives);
     assert!(marked.is_empty(), "{marked:?}");
-    if let Some(quaternary) = gd.star_classes.get("sc_quaternary_1") {
+    if let Some(quaternary) = gd.bodies.star_classes.get("sc_quaternary_1") {
         assert_eq!(quaternary.planets.len(), 4, "Stewart's Resolve");
     }
 }

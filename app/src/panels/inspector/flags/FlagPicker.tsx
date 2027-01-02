@@ -1,19 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import type { FlagRow } from "../../../generated/FlagRow";
 import {
-  addableFlag,
   flagButton,
   flagChips,
   flagPickRows,
   flagSections,
-  flagsShownLine,
   type FlagChip,
   type FlagGroupKind,
   type FlagPickRow,
 } from "../../../lib/flagPicker";
-import { flagCard, heldByAll } from "../../../lib/gameFlags";
-import { t } from "../../../lib/i18n";
-import { regionIndex } from "../../../lib/precursors";
+import { flagReadCard, heldByAll, systemsPerFlag } from "../../../lib/gameFlags";
+import { msg, t, type MessageKey } from "../../../lib/i18n";
+import { valueOf } from "../../../lib/read";
+import { regionIndex } from "../../../lib/empires/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {
@@ -22,14 +21,18 @@ import {
   nameRefusal,
   useFlagPickerStore,
   type FlagPickTarget,
-} from "../../../store/flagPickerStore";
+} from "../../../store/pickers/flagPickerStore";
 import { flagKey, useFlagStore } from "../../../store/flagStore";
+import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
-import type { PickerItem } from "../entity/PickerMenu";
-import type { PickerKind } from "../entity/PlanetPicker";
-import { useTextMemo } from "../../../store/languageStore";
+import type { PickerItem } from "../entity/picker/PickerMenu";
+import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
+import { useT, useTextMemo } from "../../../store/app/languageStore";
+import { FlagMap } from "./FlagMap";
+import { useSettled } from "../../useSettled";
+import "./flags.css";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
 const CHECK_DELAY_MS = 150;
@@ -37,27 +40,11 @@ const CHECK_DELAY_MS = 150;
 const NO_GROUPS: ReadonlyMap<string, FlagGroupKind> = new Map();
 const NO_PROBES = { add: null, remove: null };
 
-/** `value`, once it has stayed the same for `ms`. */
-function useSettled(value: string, ms: number): string {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
-}
-
-/** The rows for what the catalogue sent, or the last rows while the next chip or search is read. */
-function useFlagRows(
-  choices: { list: FlagRow[] } | null,
-  target: FlagPickTarget,
-): FlagPickRow[] | null {
+/** The rows for what the catalogue sent, or the typed name alone until it has. */
+function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPickRow[] | null {
   const query = useFlagPickerStore((s) => s.query);
   const chip = useFlagPickerStore((s) => s.chip);
-  const shown = useFlagPickerStore((s) => s.shown);
   const grouped = useFlagPickerStore((s) => s.grouped);
-  // The chips are drawn from the groups, so the list is drawn again once they land.
-  useFlagPickerStore((s) => s.groups);
   const defs = useGameDataStore((s) => s.precursors);
   const name = query.trim();
   const settled = useSettled(name, CHECK_DELAY_MS);
@@ -68,27 +55,51 @@ function useFlagRows(
     useOpCheck(probes.add, system),
     useOpCheck(probes.remove, system),
   );
-  const list = choices?.list ?? shown;
   const regions = useMemo(() => regionIndex(defs), [defs]);
+  const systems = useGalaxyStore((s) => s.systems);
+  const counts = useMemo(
+    () => (target.level === "system" ? systemsPerFlag(systems.values()) : null),
+    [target.level, systems],
+  );
   const holders = choosesOnly(target) ? null : target.holders;
   const held = useMemo(() => new Set(holders === null ? [] : heldByAll(holders)), [holders]);
-  const groups = grouped?.level === target.level ? grouped.names : NO_GROUPS;
-  return useTextMemo(
-    () =>
-      list === null
-        ? null
-        : flagPickRows(target.level, list, { held, query, chip, regions, groups, freeRefusal }),
-    [list, target.level, held, query, chip, regions, groups, freeRefusal],
-  );
+  const groups = valueOf(grouped) ?? NO_GROUPS;
+  return useTextMemo(() => {
+    const at = { held, query, chip, regions, systems: counts, groups, freeRefusal };
+    const rows = flagPickRows(target.level, choices, at);
+    return choices === null && rows.length === 0 ? null : rows;
+  }, [choices, target.level, held, query, chip, regions, counts, groups, freeRefusal]);
 }
 
-/** The line over a list cut short. */
-function useShownLine() {
-  const count = useFlagPickerStore(
-    (s) => (s.choices?.list ?? s.shown)?.filter(addableFlag).length ?? 0,
-  );
-  const line = flagsShownLine(count);
-  return line === null ? null : <div className="flag-shown-line muted">{line}</div>;
+/** The chips, one to a group once the catalogue's are read. */
+function useFlagChips() {
+  const groups = useFlagPickerStore((s) => s.groups);
+  return useTextMemo(() => flagChips(valueOf(groups) ?? []), [groups]);
+}
+
+/** The groups the chips and the rows' own lines name, for the line saying they couldn't be read. */
+function useGroupReads(): PickerRead[] {
+  const groups = useFlagPickerStore((s) => s.groups);
+  const grouped = useFlagPickerStore((s) => s.grouped);
+  const retry = useFlagPickerStore((s) => s.readGroups);
+  const read = groups.kind === "failed" ? groups : grouped;
+  return [{ read, waiting: null, retry }];
+}
+
+/** `card` with how many systems have the flag of `row` before what it does, and where it is from after. */
+function withPlaces(card: CardItem, { systems, from }: FlagPickRow): CardItem {
+  const line = (what: MessageKey, names: string) =>
+    t("edits.flag_card.effect_line", { what: msg(what), names });
+  const on = () =>
+    systems === 0 ? t("edits.flag_card.on_none") : t("counts.system", { n: systems ?? 0 });
+  return {
+    ...card,
+    effects: [
+      ...(systems === null ? [] : [line("edits.flag_card.on", on())]),
+      ...card.effects,
+      ...(from === "" ? [] : [line("edits.flag_card.from", from)]),
+    ],
+  };
 }
 
 /** The card of the row described: what the catalogue read of its flag, once it has. */
@@ -105,9 +116,9 @@ function useFlagCard(row: FlagPickRow | undefined): CardItem | undefined {
   }, [requestView, level, name]);
   if (row === undefined) return undefined;
   if (asked === null || view === undefined) {
-    return { label: row.name, category: row.label ?? undefined, effects: [] };
+    return withPlaces({ label: row.name, category: row.label ?? undefined, effects: [] }, row);
   }
-  return flagCard(row.name, view);
+  return withPlaces(flagReadCard(row.name, view), row);
 }
 
 /** A row, its button saying Add or, where `paint`, Paint. */
@@ -119,6 +130,7 @@ function flagItem(row: FlagPickRow, paint = false): PickerItem {
       ? t(paint ? "flags.picker.paint_new" : "flags.picker.add_new", { name: row.name })
       : row.name,
     mono: !row.free,
+    tags: row.systems ? [t("counts.system", { n: row.systems })] : [],
     effects: [],
     description: null,
     line: <span className="muted">{row.line}</span>,
@@ -141,11 +153,17 @@ function flagItem(row: FlagPickRow, paint = false): PickerItem {
   };
 }
 
-type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, FlagPickTarget>;
+type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, FlagPickTarget>;
 
 /** The Add flag picker: search, the catalogue's groups as chips, and any name typed. */
 export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
+  window: "stay",
+  useTitle(target) {
+    const t = useT();
+    if (choosesOnly(target) || target.name === null) return null;
+    return t("flags.picker.title", { name: target.name });
+  },
   words: {
     name: "flags.picker.name",
     searchName: "flags.picker.search_name",
@@ -159,16 +177,21 @@ export const FLAG_PICKER: FlagPickerKind = {
       needsGameData: "flags.picker.opener_needs_game_data",
     },
   },
-  chips: () => flagChips(useFlagPickerStore.getState().groups?.list ?? []),
+  chips: useFlagChips,
   idPrefix: (target) => `flag-pick-${target.key}`,
-  useIsOpen: (target) => useFlagPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useFlagPickerStore.getState().open(target),
   useRows: useFlagRows,
   sections: (rows) => flagSections(rows),
   item: flagItem,
+  keyOf: (row) => row.key,
+  names: (row) => [row.name],
   onAdd: (row) => void useFlagPickerStore.getState().add(row),
-  useControls: () => useShownLine(),
+  useMore: useGroupReads,
   useCard: useFlagCard,
+  useRowControls: (row) => ({
+    underName: row !== undefined && row.systems !== null && (
+      <FlagMap name={row.name} count={row.systems} />
+    ),
+  }),
 };
 
 /**
@@ -177,9 +200,11 @@ export const FLAG_PICKER: FlagPickerKind = {
  */
 export const FLAG_CHOICE_PICKER: FlagPickerKind = {
   ...FLAG_PICKER,
+  window: "one",
   words: {
     ...FLAG_PICKER.words,
     name: "flags.picker.paint_name",
+    act: "flags.picker.use",
     opener: {
       label: "flags.picker.paint_opener_label",
       title: "flags.picker.paint_opener_title",

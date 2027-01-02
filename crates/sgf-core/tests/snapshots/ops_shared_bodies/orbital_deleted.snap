@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #17 (habitat_minor_orbital) in Vinh #174
-inverse: RestoreEntities "Restored megastructure #17 (habitat_minor_orbital)"
-  System 174 (1037 bytes)
-  Planet 517 (1020 bytes)
-  Megastructure 17 (207 bytes)
 
 --- gamestate
 +++ gamestate

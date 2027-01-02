@@ -1,0 +1,835 @@
+{
+  "technologies.title": {
+    "text": "Технологии государства: {empire}",
+    "from": "582cab07"
+  },
+  "technologies.title_unnamed": {
+    "text": "Технологии",
+    "from": "6b9fa95d"
+  },
+  "technologies.search": {
+    "text": "Поиск технологий",
+    "from": "81c40371"
+  },
+  "technologies.search_hint": {
+    "text": "Ищите по названию или по тому, что технология открывает или делает",
+    "from": "5e07f163"
+  },
+  "technologies.reading": {
+    "text": "Чтение технологий…",
+    "from": "f22d8768"
+  },
+  "technologies.unreadable": {
+    "text": "Не удалось прочитать технологии: {error}",
+    "from": "9a86affa"
+  },
+  "technologies.none_held": {
+    "text": "Это государство не исследует технологии.",
+    "from": "45d67f47"
+  },
+  "technologies.list.label": {
+    "text": "Технологии",
+    "from": "6b9fa95d"
+  },
+  "technologies.list.groups": {
+    "text": "Группы технологий",
+    "from": "7652e155"
+  },
+  "technologies.list.none": {
+    "text": "Подходящих технологий нет.",
+    "from": "4f6407ca"
+  },
+  "technologies.list.none_filtered": {
+    "text": "С этими фильтрами подходящих технологий нет.",
+    "from": "16f111a0"
+  },
+  "technologies.list.clear": {
+    "text": "Сбросить фильтры",
+    "from": "7179ea00"
+  },
+  "technologies.list.heading": {
+    "text": "{area} · Уровень {tier}",
+    "from": "b68d503e"
+  },
+  "technologies.list.place": {
+    "text": "{area} · {category}",
+    "from": "80fabb0f"
+  },
+  "technologies.list.tier": {
+    "text": "Уровень {tier}",
+    "from": "2fc65271"
+  },
+  "technologies.filter.unlocks": {
+    "text": "Что открывает",
+    "from": "92b4b2e6"
+  },
+  "technologies.filter.any": {
+    "text": "Открывает что угодно",
+    "from": "73cd3cdf"
+  },
+  "technologies.filter.source": {
+    "text": "Откуда",
+    "from": "c298b99c"
+  },
+  "technologies.filter.all_sources": {
+    "text": "Игра и моды",
+    "from": "7b2e7621"
+  },
+  "technologies.filter.base_game": {
+    "text": "Базовая игра",
+    "from": "84a278d8"
+  },
+  "technologies.area.physics": {
+    "text": "Физика",
+    "from": "34909691"
+  },
+  "technologies.area.society": {
+    "text": "Общество",
+    "from": "d5acfd83"
+  },
+  "technologies.area.engineering": {
+    "text": "Инженерия",
+    "from": "729bb48d"
+  },
+  "technologies.view.label": {
+    "text": "Вид",
+    "from": "e6565cb8"
+  },
+  "technologies.view.list": {
+    "text": "Список",
+    "from": "6f202f54"
+  },
+  "technologies.view.tree": {
+    "text": "Дерево",
+    "from": "b85f5fab"
+  },
+  "technologies.view.hide_filters": {
+    "text": "Скрыть фильтры",
+    "from": "9e6ea475"
+  },
+  "technologies.view.show_filters": {
+    "text": "Показать фильтры",
+    "from": "4594a3b5"
+  },
+  "technologies.tree.label": {
+    "text": "Технологии ({area})",
+    "from": "149fb523"
+  },
+  "technologies.tree.areas": {
+    "text": "Область исследований",
+    "from": "1b85a342"
+  },
+  "technologies.tree.zoom_in": {
+    "text": "Приблизить",
+    "from": "0e47f09a"
+  },
+  "technologies.tree.zoom_out": {
+    "text": "Отдалить",
+    "from": "bc7b631a"
+  },
+  "technologies.tree.fit": {
+    "text": "Вписать",
+    "from": "9f872ed4"
+  },
+  "technologies.tree.fit_hint": {
+    "text": "Показать все дерево",
+    "from": "c490ea77"
+  },
+  "technologies.tree.elsewhere": {
+    "text": "Также требуется: {name} ({category})",
+    "from": "ff4a16b6"
+  },
+  "technologies.tree.tier_locked": {
+    "text": "Нужно технологий уровня {tier}: {needs}. У этого государства: {has}.",
+    "from": "3e526445"
+  },
+  "technologies.group.now": {
+    "text": "Варианты сейчас",
+    "from": "3d8b9fe7"
+  },
+  "technologies.group.next": {
+    "text": "Возможны далее",
+    "from": "76decaff"
+  },
+  "technologies.group.tier": {
+    "text": "Уровень закрыт",
+    "from": "2a277297"
+  },
+  "technologies.group.not_offered": {
+    "text": "Не вариант",
+    "from": "49881672"
+  },
+  "technologies.group.events": {
+    "text": "Особое получение",
+    "from": "5cb1534e"
+  },
+  "technologies.group.repeatable": {
+    "text": "Повторяемая",
+    "from": "f961e9e5"
+  },
+  "technologies.status.researched": {
+    "text": "Исследована",
+    "from": "ca87622b"
+  },
+  "technologies.status.level": {
+    "text": "Уровень {level}",
+    "from": "a811eec0"
+  },
+  "technologies.status.researching": {
+    "text": "Исследуется",
+    "from": "dc01b072"
+  },
+  "technologies.status.on_offer": {
+    "text": "Сейчас в вариантах",
+    "from": "e7ef4499"
+  },
+  "technologies.status.kept_on_offer": {
+    "text": "Всегда в вариантах",
+    "from": "1c183be3"
+  },
+  "technologies.status.can_be_offered": {
+    "text": "Возможный вариант",
+    "from": "5f7c0bcd"
+  },
+  "technologies.status.needs_others": {
+    "text": "Не выполнены условия",
+    "from": "218ef9cf"
+  },
+  "technologies.status.tier_locked": {
+    "text": "Уровень {tier} закрыт",
+    "from": "d0218a35"
+  },
+  "technologies.status.cant_be_offered": {
+    "text": "Не вариант",
+    "from": "49881672"
+  },
+  "technologies.status.may_be_offered": {
+    "text": "Может быть вариантом",
+    "from": "9a6c2cc8"
+  },
+  "technologies.status.no_chance": {
+    "text": "Сейчас нет шансов",
+    "from": "bdecea01"
+  },
+  "technologies.status.from_events": {
+    "text": "Особое получение",
+    "from": "eb4f1c2d"
+  },
+  "technologies.status.from_events_or_debris": {
+    "text": "Особое или обломки",
+    "from": "e79814e6"
+  },
+  "technologies.status.needs_mod": {
+    "text": "Нужен отключенный мод",
+    "from": "8eafdf21"
+  },
+  "technologies.found.match": {
+    "text": "Совпадения",
+    "from": "98abff28"
+  },
+  "technologies.found.close": {
+    "text": "Возможно, вы имели в виду",
+    "from": "68fe7217"
+  },
+  "technologies.found.related": {
+    "text": "Связанные",
+    "from": "45ca56d1"
+  },
+  "technologies.found.described": {
+    "text": "Упоминается в описании",
+    "from": "83dbac63"
+  },
+  "technologies.found.nearest": {
+    "text": "Ближе всего к введенному",
+    "from": "619e88b1"
+  },
+  "technologies.by.other_name": {
+    "text": "Другое название: {text}",
+    "from": "59906f43"
+  },
+  "technologies.by.unlock": {
+    "text": "Открывает: {text}",
+    "from": "58e8dbd6"
+  },
+  "technologies.by.effect": {
+    "text": "Улучшает: {text}",
+    "from": "982a10f0"
+  },
+  "technologies.by.key": {
+    "text": "В файлах: {text}",
+    "from": "48cc187a"
+  },
+  "technologies.unlock.ship": {
+    "text": "Корабль",
+    "from": "40970cf7"
+  },
+  "technologies.unlock.ship_part": {
+    "text": "Компонент корабля",
+    "from": "80060c03"
+  },
+  "technologies.unlock.ship_section": {
+    "text": "Секция корабля",
+    "from": "5a9c0d3a"
+  },
+  "technologies.unlock.building": {
+    "text": "Сооружение",
+    "from": "87c5912f"
+  },
+  "technologies.unlock.district": {
+    "text": "Район",
+    "from": "50f1878d"
+  },
+  "technologies.unlock.zone": {
+    "text": "Специализация района",
+    "from": "4ef597ae"
+  },
+  "technologies.unlock.megastructure": {
+    "text": "Мегасооружение",
+    "from": "576a40aa"
+  },
+  "technologies.unlock.starbase": {
+    "text": "Космическая база",
+    "from": "53a0440d"
+  },
+  "technologies.unlock.army": {
+    "text": "Армия",
+    "from": "99b3c466"
+  },
+  "technologies.unlock.edict": {
+    "text": "Указ",
+    "from": "f9193378"
+  },
+  "technologies.unlock.decision": {
+    "text": "Решение",
+    "from": "640ae4ba"
+  },
+  "technologies.unlock.policy": {
+    "text": "Политика",
+    "from": "c611981f"
+  },
+  "technologies.unlock.ascension_perk": {
+    "text": "Бонус за стремление",
+    "from": "01ed5cbc"
+  },
+  "technologies.unlock.resource": {
+    "text": "Ресурс",
+    "from": "eb7a842f"
+  },
+  "technologies.unlock.bombardment": {
+    "text": "Бомбардировка",
+    "from": "88b37901"
+  },
+  "technologies.unlock.job": {
+    "text": "Должность",
+    "from": "ad617a0f"
+  },
+  "technologies.unlock.relic": {
+    "text": "Реликвия",
+    "from": "8de6d199"
+  },
+  "technologies.unlock.trait": {
+    "text": "Признак",
+    "from": "28e3e479"
+  },
+  "technologies.giver.tradition": {
+    "text": "Традиция",
+    "from": "6cc5a78d"
+  },
+  "technologies.giver.origin": {
+    "text": "Происхождение",
+    "from": "d3e1c5f8"
+  },
+  "technologies.giver.civic": {
+    "text": "Гражданская модель",
+    "from": "a6e75391"
+  },
+  "technologies.giver.patron": {
+    "text": "Благоволитель из Покрова",
+    "from": "e8bcaa63"
+  },
+  "technologies.giver.crisis_level": {
+    "text": "Уровень кризиса",
+    "from": "9f09b0f4"
+  },
+  "technologies.giver.crisis_perk": {
+    "text": "Бонус кризиса",
+    "from": "25e5c374"
+  },
+  "technologies.giver.artifact_action": {
+    "text": "Малые артефакты",
+    "from": "5289170f"
+  },
+  "technologies.giver.astral_action": {
+    "text": "Астральные нити",
+    "from": "932a01b7"
+  },
+  "technologies.giver.archaeological_site": {
+    "text": "Место археологических раскопок",
+    "from": "e00ef15a"
+  },
+  "technologies.giver.astral_rift": {
+    "text": "Астральный разлом",
+    "from": "56c99269"
+  },
+  "technologies.giver.anomaly": {
+    "text": "Аномалия",
+    "from": "79622828"
+  },
+  "technologies.giver.situation": {
+    "text": "Инцидент",
+    "from": "b3aeeb32"
+  },
+  "technologies.giver.operation": {
+    "text": "Шпионская операция",
+    "from": "5f86d85c"
+  },
+  "technologies.giver.special_project": {
+    "text": "Особый проект",
+    "from": "65556ca8"
+  },
+  "technologies.giver.event": {
+    "text": "Событие",
+    "from": "4e1f49a9"
+  },
+  "technologies.bar.needs": {
+    "text": "{names}",
+    "from": "6fa717d6"
+  },
+  "technologies.bar.excludes": {
+    "text": "Отсутствие: {name}",
+    "from": "311eb342"
+  },
+  "technologies.bar.nomads_only": {
+    "text": "Государство, которое живет на кораблях-ковчегах",
+    "from": "81b5f058"
+  },
+  "technologies.bar.no_nomads": {
+    "text": "Государство, которое не живет на кораблях-ковчегах",
+    "from": "19d1e354"
+  },
+  "technologies.bar.biological_ships": {
+    "text": "Биокорабли",
+    "from": "1ee0b690"
+  },
+  "technologies.bar.no_biological_ships": {
+    "text": "Без биокораблей",
+    "from": "8d2f11f6"
+  },
+  "technologies.bar.ships": {
+    "text": "Корабли вида {category}",
+    "from": "92245ed7"
+  },
+  "technologies.bar.no_ships": {
+    "text": "Без кораблей вида {category}",
+    "from": "6b65d7a5"
+  },
+  "technologies.bar.founded_by_machines": {
+    "text": "Государство, основанное машинами-индивидуалистами",
+    "from": "61fd7215"
+  },
+  "technologies.bar.not_founded_by_machines": {
+    "text": "Государство, основанное не машинами-индивидуалистами",
+    "from": "6d6bc5f4"
+  },
+  "technologies.bar.founded_by_lithoids": {
+    "text": "Государство, основанное литоидами",
+    "from": "dca36a9a"
+  },
+  "technologies.bar.not_founded_by_lithoids": {
+    "text": "Государство, основанное не литоидами",
+    "from": "ad918f74"
+  },
+  "technologies.bar.founded_by_infernals": {
+    "text": "Государство, основанное термофилами",
+    "from": "cbb44e36"
+  },
+  "technologies.bar.not_founded_by_infernals": {
+    "text": "Государство, основанное не термофилами",
+    "from": "e4ca0ee5"
+  },
+  "technologies.bar.planets": {
+    "text": "Больше или меньше планет, чем есть у государства",
+    "from": "af6bca02"
+  },
+  "technologies.bar.other_countries": {
+    "text": "Другой тип государства, например угасшая империя",
+    "from": "283eb0b2"
+  },
+  "technologies.bar.not_yet": {
+    "text": "То, что в этой игре еще не произошло",
+    "from": "2e7b9838"
+  },
+  "technologies.bar.too_late": {
+    "text": "Это исключено тем, что произошло в этой игре",
+    "from": "362633fc"
+  },
+  "technologies.bar.condition": {
+    "text": "Условие из файлов игры: {condition}",
+    "from": "5e31076c"
+  },
+  "technologies.note.from_events": {
+    "text": "Она никогда не становится вариантом исследования случайно. Ее должно открыть что-то особое, например бонус за стремление или событие.",
+    "from": "52af7d62"
+  },
+  "technologies.note.from_events_or_debris": {
+    "text": "Она никогда не становится вариантом исследования случайно. Ее должно открыть что-то особое, например бонус за стремление, событие или изучение обломков кораблей, где она применяется.",
+    "from": "a23d1722"
+  },
+  "technologies.note.no_chance": {
+    "text": "Это мог бы быть вариант исследования, но при нынешнем состоянии государства его вероятность равна нулю.",
+    "from": "d5cfd0a4"
+  },
+  "technologies.note.needs_mod": {
+    "text": "Требуется технология, которую не добавляет ни один активный мод.",
+    "from": "7af53f20"
+  },
+  "technologies.note.may_be_offered": {
+    "text": "Есть условие, которое Galaxy Forge не может прочитать из сохранения.",
+    "from": "38fd9417"
+  },
+  "technologies.detail.close": {
+    "text": "Закрыть сведения",
+    "from": "edc82d69"
+  },
+  "technologies.detail.status": {
+    "text": "Статус",
+    "from": "920e413c"
+  },
+  "technologies.detail.tier": {
+    "text": "Уровень",
+    "from": "cb9e8664"
+  },
+  "technologies.detail.rare": {
+    "text": "Редкая",
+    "from": "291d2a97"
+  },
+  "technologies.detail.dangerous": {
+    "text": "Опасная",
+    "from": "b8cafa41"
+  },
+  "technologies.detail.cost": {
+    "text": "Базовая стоимость",
+    "from": "a2ac8b30"
+  },
+  "technologies.detail.source": {
+    "text": "Источник",
+    "from": "21819769"
+  },
+  "technologies.detail.also_called": {
+    "text": "Другие названия",
+    "from": "194383ab"
+  },
+  "technologies.detail.given_by": {
+    "text": "Что может ее дать",
+    "from": "7647d04f"
+  },
+  "technologies.detail.option_from": {
+    "text": "Что может сделать ее вариантом исследования",
+    "from": "b9c9c542"
+  },
+  "technologies.detail.progress_from": {
+    "text": "Что может дать прогресс",
+    "from": "12c555b3"
+  },
+  "technologies.detail.giver_unknown": {
+    "text": "Galaxy Forge не нашел в файлах игры, что ее дает.",
+    "from": "65992f4a"
+  },
+  "technologies.detail.gives": {
+    "text": "Дает",
+    "from": "7e48c4d4"
+  },
+  "technologies.detail.wiki": {
+    "text": "Вики",
+    "from": "63ec69fd"
+  },
+  "technologies.detail.wiki_label": {
+    "text": "Найти в вики по Stellaris: {name}",
+    "from": "9f7b5996"
+  },
+  "technologies.detail.more": {
+    "text": "Еще {count}",
+    "from": "5f4f590a"
+  },
+  "technologies.detail.needs": {
+    "text": "Требуется",
+    "from": "5f9bbdd1"
+  },
+  "technologies.detail.built_on": {
+    "text": "Создана на основе",
+    "from": "95b93e07"
+  },
+  "technologies.detail.why_not": {
+    "text": "Почему это не вариант",
+    "from": "0cd372fd"
+  },
+  "technologies.detail.or": {
+    "text": "или",
+    "from": "7175517a"
+  },
+  "technologies.detail.tier_gate": {
+    "text": "Технологии уровня {tier} ({area})",
+    "from": "8f65959b"
+  },
+  "technologies.detail.tier_count": {
+    "text": "{has} из {needs}",
+    "from": "35895ae8"
+  },
+  "technologies.detail.chance": {
+    "text": "Вероятность выше нуля",
+    "from": "fcb06705"
+  },
+  "technologies.detail.unread": {
+    "text": "Условие, которое Galaxy Forge не может прочитать: {condition}",
+    "from": "c127688a"
+  },
+  "technologies.detail.met": {
+    "text": "Выполнено",
+    "from": "36a60559"
+  },
+  "technologies.detail.unmet": {
+    "text": "Не выполнено",
+    "from": "d210e81c"
+  },
+  "technologies.detail.unknown": {
+    "text": "Неизвестно",
+    "from": "117adf01"
+  },
+  "technologies.detail.leads": {
+    "text": {
+      "one": "Ведет к {n} технологии",
+      "few": "Ведет к {n} технологиям",
+      "many": "Ведет к {n} технологиям",
+      "other": "Ведет к {n} технологии"
+    },
+    "from": "8617c7ee"
+  },
+  "technologies.detail.missing": {
+    "text": "{key}: этого не добавляет ни один активный мод",
+    "from": "90c0b66e"
+  },
+  "technologies.chance.label": {
+    "text": "Примерный шанс",
+    "from": "861ce62e"
+  },
+  "technologies.chance.hint": {
+    "text": "Собственная оценка Galaxy Forge: насколько вероятно, что эта технология будет вариантом исследования, когда государство в следующий раз получит новые варианты в этой области. Она учитывает шансы из файлов игры и ваших модов и нынешнее состояние государства. Galaxy Forge может прочитать не все условия в этих файлах, поэтому настоящий шанс может отличаться.",
+    "from": "b07b9c12"
+  },
+  "technologies.chance.about": {
+    "text": "Около {percent}%",
+    "from": "7aac28d0"
+  },
+  "technologies.chance.between": {
+    "text": "От {least}% до {most}%",
+    "from": "80838766"
+  },
+  "technologies.chance.up_to": {
+    "text": "До {most}%",
+    "from": "7db171fa"
+  },
+  "technologies.chance.very_unlikely": {
+    "text": "Очень маловероятно",
+    "from": "4d06484a"
+  },
+  "technologies.chance.unlikely": {
+    "text": "Маловероятно",
+    "from": "25dbcf22"
+  },
+  "technologies.chance.some_chance": {
+    "text": "Возможно",
+    "from": "115a0054"
+  },
+  "technologies.chance.likely": {
+    "text": "Вероятно",
+    "from": "06f8af77"
+  },
+  "technologies.chance.unread": {
+    "text": "Неизвестно",
+    "from": "01e763bd"
+  },
+  "technologies.chance.more_with": {
+    "text": "Шанс выше, если есть: {name}",
+    "from": "d8d00baf"
+  },
+  "technologies.chance.more_without": {
+    "text": "Шанс выше, если нет: {name}",
+    "from": "ee3a9e79"
+  },
+  "technologies.chance.less_with": {
+    "text": "Шанс ниже, если есть: {name}",
+    "from": "90ef04e0"
+  },
+  "technologies.chance.less_without": {
+    "text": "Шанс ниже, если нет: {name}",
+    "from": "b1904dff"
+  },
+  "technologies.edit.title": {
+    "text": "Изменить это сохранение",
+    "from": "1f4b36bb"
+  },
+  "technologies.edit.research": {
+    "text": "Добавить",
+    "from": "9fd728c6"
+  },
+  "technologies.edit.research_with": {
+    "text": {
+      "one": "Добавить с условиями ({n})",
+      "few": "Добавить с условиями ({n})",
+      "many": "Добавить с условиями ({n})",
+      "other": "Добавить с условиями ({n})"
+    },
+    "from": "a655a43d"
+  },
+  "technologies.edit.research_one": {
+    "text": "Добавить только эту",
+    "from": "de40f86d"
+  },
+  "technologies.edit.remove": {
+    "text": "Убрать",
+    "from": "c3812fc4"
+  },
+  "technologies.edit.remove_with": {
+    "text": {
+      "one": "Убрать и {n} зависимую",
+      "few": "Убрать и {n} зависимые",
+      "many": "Убрать и {n} зависимых",
+      "other": "Убрать и {n} зависимой"
+    },
+    "from": "df211fbc"
+  },
+  "technologies.edit.remove_one": {
+    "text": "Убрать только эту",
+    "from": "4565218e"
+  },
+  "technologies.edit.keep": {
+    "text": "Добавить в варианты",
+    "from": "5c543808"
+  },
+  "technologies.edit.keep_hint": {
+    "text": "Каждый раз, когда игра выбирает империи новые варианты исследования, эта технология будет среди них, пока её не изучат",
+    "from": "d77f0157"
+  },
+  "technologies.edit.stop_keeping": {
+    "text": "Убрать из вариантов",
+    "from": "3bb5beca"
+  },
+  "technologies.edit.kept_note": {
+    "text": "Технология появится среди вариантов исследования, когда игра выберет новые, и будет там каждый раз, пока империя её не изучит.",
+    "from": "e56ffae1"
+  },
+  "technologies.edit.keep_refused": {
+    "text": "Игра никогда не предлагает этой империи эту технологию для исследования, поэтому добавить её нельзя. Причина указана выше.",
+    "from": "af561d34"
+  },
+  "technologies.edit.start": {
+    "text": "Сделать текущей",
+    "from": "4e072183"
+  },
+  "technologies.edit.start_hint": {
+    "text": "Исследовать ее сейчас, с начала, вместо текущего исследования ({area})",
+    "from": "c300657f"
+  },
+  "technologies.edit.starting": {
+    "text": "Это государство начинает игру с этой технологией, поэтому игра возвращает ее при загрузке сохранения.",
+    "from": "86de0458"
+  },
+  "technologies.edit.level": {
+    "text": "Уровень",
+    "from": "1709305c"
+  },
+  "technologies.edit.level_most": {
+    "text": "Предел игры: {most}.",
+    "from": "bb9724f6"
+  },
+  "technologies.edit.did": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "technologies.edit.undone": {
+    "text": "Отменено действие «{edit}»",
+    "from": "5ea581f8"
+  },
+  "technologies.edit.undo": {
+    "text": "Отменить",
+    "from": "a8283ade"
+  },
+  "technologies.edit.done": {
+    "text": "Готово",
+    "from": "11a6767d"
+  },
+  "technologies.now.title": {
+    "text": "Сейчас исследуется",
+    "from": "ece317d5"
+  },
+  "technologies.now.nothing": {
+    "text": "Ничего",
+    "from": "67e1bca0"
+  },
+  "technologies.now.of_base": {
+    "text": "Очки: {points}. Базовая стоимость: {cost}.",
+    "from": "7adb6ca8"
+  },
+  "technologies.now.points": {
+    "text": {
+      "one": "{count} очко",
+      "few": "{count} очка",
+      "many": "{count} очков",
+      "other": "{count} очка"
+    },
+    "from": "d29b4d92"
+  },
+  "technologies.block.title": {
+    "text": "Исследования",
+    "from": "979d6300"
+  },
+  "technologies.block.tail": {
+    "text": {
+      "one": "{n} технология",
+      "few": "{n} технологии",
+      "many": "{n} технологий",
+      "other": "{n} технологии"
+    },
+    "from": "204eb332"
+  },
+  "technologies.block.unreadable": {
+    "text": "Не удалось прочитать исследования этого государства: {error}",
+    "from": "0ac27447"
+  },
+  "technologies.block.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы видеть и менять технологии.",
+    "from": "eae02853"
+  },
+  "technologies.block.of_area": {
+    "text": "{area}: {label}",
+    "from": "e2b4bff8"
+  },
+  "technologies.block.progress": {
+    "text": "Прогресс",
+    "from": "4664827f"
+  },
+  "technologies.block.progress_hint": {
+    "text": "Очки исследований, уже вложенные в нее",
+    "from": "0976989c"
+  },
+  "technologies.block.finish": {
+    "text": "Завершить",
+    "from": "a6c7a84b"
+  },
+  "technologies.block.finish_note": {
+    "text": "«Завершить» заполняет прогресс, и игра завершает технологию в первый же день игры.",
+    "from": "4296373c"
+  },
+  "technologies.block.stored": {
+    "text": "Накоплено",
+    "from": "91da9626"
+  },
+  "technologies.block.stored_hint": {
+    "text": "Отложенные очки, ускоряющие следующее исследование",
+    "from": "cbfb98d4"
+  },
+  "technologies.block.special_project": {
+    "text": "Очки этой области сначала получает особый проект.",
+    "from": "70e2d7d7"
+  }
+}

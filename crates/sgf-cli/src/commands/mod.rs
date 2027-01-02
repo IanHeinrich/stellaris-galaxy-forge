@@ -11,10 +11,12 @@ pub mod details;
 pub mod export;
 pub mod gamedata;
 pub mod inspect;
+pub mod links;
 pub mod mutate;
 pub mod pre_ftl;
 pub mod prepare;
 pub mod roundtrip;
+pub mod saved_system;
 pub mod shape;
 pub mod special;
 pub mod special_layouts;
@@ -26,6 +28,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use sgf_core::document;
+use sgf_core::session::{Session, SessionError};
 use sgf_core::validate::{Issue, Severity};
 use sgf_gamedata::{GameData, LoadError, LoadOptions};
 
@@ -57,6 +60,29 @@ pub fn game_data(opts: &LoadOptions) -> Result<GameData, LoadError> {
     sgf_gamedata::load(opts, sgf_gamedata::Meter::silent())
 }
 
+/// [`game_data`], or `None` once a warning has said what is done `without` it.
+pub fn game_data_or_warn(opts: &LoadOptions, without: &str) -> Option<GameData> {
+    game_data(opts)
+        .inspect_err(|e| eprintln!("warning: {e}; {without}"))
+        .ok()
+}
+
+/// The install `--install` names, an error when it can't be read, else the one found, or `None`
+/// once a warning has said what is done `without` it.
+pub fn named_or_found(opts: &LoadOptions, without: &str) -> Result<Option<GameData>, LoadError> {
+    match &opts.install {
+        Some(_) => game_data(opts).map(Some),
+        None => Ok(game_data_or_warn(opts, without)),
+    }
+}
+
+/// The save or scenario at `path`, fitted to `gd` as the app fits the document it has open.
+pub fn open_fitted(path: &Path, gd: &GameData) -> Result<Session, SessionError> {
+    let mut session = Session::open(path)?;
+    GameData::fit(Some(gd), &mut session);
+    Ok(session)
+}
+
 /// A save-only command's refusal, printed and returned when `path` holds anything but a save.
 pub fn saves_only(command: &str, path: &Path) -> Option<Outcome> {
     (path.is_file() && !document::is_save_file(path)).then(|| {
@@ -78,7 +104,11 @@ pub fn print_issues(issues: &[Issue]) -> usize {
 }
 
 pub fn issue_line(issue: &Issue) -> String {
-    format!("{} {}: {}", issue.severity, issue.code, issue.message)
+    let detail = issue
+        .detail()
+        .map_or_else(String::new, |detail| format!(" ({detail})"));
+    let said = &issue.message;
+    format!("{} {}: {said}{detail}", issue.severity, issue.code)
 }
 
 pub fn errors(issues: &[Issue]) -> usize {

@@ -4,7 +4,6 @@ expression: value
 ---
 Added modifier pulsar_radiation to Ora #2
 touched: [2]
-inverse: RemoveSystemModifier { system: 2, modifier: "pulsar_radiation" }
 … and 5 other issues
 
 --- scenario

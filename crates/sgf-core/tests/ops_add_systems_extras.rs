@@ -52,6 +52,7 @@ fn with_extras() -> SystemAdd {
                 body: SpecBody::Planet { index: 2 },
                 site_type: "site_lost_moments".to_owned(),
                 difficulty: 1,
+                days: None,
             }],
             event_targets: vec![
                 target(
@@ -127,17 +128,16 @@ fn the_extras_name_the_ids_the_new_bodies_take() {
         Op::AddAnomaly {
             body: bodies[3],
             category: "SGF_MOON_CAT".to_owned(),
-            found_by: None,
         },
         Op::AddDigSite {
             body: bodies[5],
             site_type: "site_lost_moments".to_owned(),
             difficulty: 1,
+            days: None,
         },
         Op::AddAnomaly {
             body: seconds[0],
             category: "SGF_STAR_CAT".to_owned(),
-            found_by: None,
         },
         Op::AddEventTarget {
             name: "sgf_planet".to_owned(),
@@ -257,7 +257,7 @@ fn an_extra_on_a_missing_body_is_refused() {
         .expect_err("refused");
     assert_eq!(
         error.to_string(),
-        "Extras #601 has no moon 6 of planet 1 for what its layout plants there"
+        "There's no moon 6 of planet 1 in Extras #601 for what its layout puts there."
     );
     assert!(!session.doc().is_dirty());
 }
@@ -302,17 +302,12 @@ fn a_system_with_only_targets_is_described_as_its_add() {
     );
 }
 
-/// Removing the system an add wrote with its extras undoes byte for byte, and the removal's
-/// inverse carries the planet flags the add wrote.
+/// Removing the system an add wrote with its extras undoes byte for byte.
 #[test]
 fn a_system_added_with_extras_is_removed_and_put_back() {
     let mut session = open_4_5();
     let op = built(&session, vec![with_extras()], true);
     session.apply(op).expect("the add");
     let id = SAMPLE_4_5.id;
-    let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
-    let Op::AddSystemFromSpec { spec } = &result.inverse else {
-        panic!("a spec, not {}", result.inverse.name());
-    };
-    assert_eq!(spec.planets[1].flags, ["sgf_flag"]);
+    consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
 }

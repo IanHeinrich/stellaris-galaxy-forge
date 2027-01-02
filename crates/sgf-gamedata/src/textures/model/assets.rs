@@ -304,6 +304,16 @@ impl Assets {
         cultures.find(|culture| self.entities.contains_key(&cultured(culture, entity)))
     }
 
+    /// Whether an `.asset` file defines the entity `name`.
+    pub(crate) fn defines(&self, name: &str) -> bool {
+        self.entities.contains_key(name)
+    }
+
+    /// Whether the entity `name` attaches others.
+    pub(crate) fn attaches(&self, name: &str) -> bool {
+        self.defined(name).is_some_and(|e| !e.attach.is_empty())
+    }
+
     /// `name` as the last `.asset` file to define it writes it.
     pub(in crate::textures) fn defined(&self, name: &str) -> Option<&Entity> {
         self.entities.get(name)

@@ -5,6 +5,7 @@ import type { StarClassView } from "../../generated/StarClassView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { t, type MessageKey } from "../i18n";
 import type { GroupedRow } from "./picker";
+import { listing } from "./listing";
 
 export interface FoundPlanet {
   system: number;
@@ -16,11 +17,8 @@ export function findPlanet(
   details: ReadonlyMap<number, SystemDetails>,
   id: number,
 ): FoundPlanet | null {
-  for (const read of details.values()) {
-    const planet = read.planets.find((p) => p.id === id);
-    if (planet) return { system: read.id, planet };
-  }
-  return null;
+  const found = listing(details, "planets", id);
+  return found === null ? null : { system: found.system, planet: found.entry };
 }
 
 /** The class an initializer writes for the body standing in for the system's own star. */

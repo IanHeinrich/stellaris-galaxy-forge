@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #0 (lgate_base) in Gaping Maw #4, and its bypass #0
-inverse: RestoreEntities "Restored megastructure #0 (lgate_base)"
-  System 4 (731 bytes)
-  Megastructure 0 (221 bytes)
-  Bypass 0 (141 bytes)
 
 --- gamestate
 +++ gamestate

@@ -216,6 +216,7 @@ fn save_and_save_as() {
     let cloud: bool =
         invoke(&w, "is_cloud_save", json!({ "path": second_path })).expect("is_cloud_save");
     assert!(!cloud, "a temp dir is not Steam Cloud");
+    invoke::<Option<u32>>(&w, "stellaris_pid", json!({})).expect("stellaris_pid");
 }
 
 /// Several systems cross as one op each way; the refusals cross with their kinds.

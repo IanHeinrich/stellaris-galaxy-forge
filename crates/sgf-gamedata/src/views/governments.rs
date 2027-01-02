@@ -4,11 +4,11 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::condition::Condition;
-use crate::layouts::{Dlc, SaveFacts};
+use crate::empires::requirements::{Empire, Fit, Holding, Keys, Reason, judge};
+use crate::generate::layouts::{Dlc, SaveFacts};
 use crate::registries::civics::CivicDef;
 use crate::registries::defines::VANILLA_ETHIC_POINTS;
 use crate::registries::ethics::EthicDef;
-use crate::requirements::{Empire, Fit, Holding, Keys, Reason, judge};
 use crate::views::empire_kind::EmpireKind;
 
 const ETHIC_ICONS: &str = "gfx/interface/icons/ethics";
@@ -212,12 +212,13 @@ impl GameData {
             gestalt: def.gestalt,
             source: self.layout.mod_of(&def.source),
         };
-        self.ethics.iter().map(view).collect()
+        self.empires.ethics.iter().map(view).collect()
     }
 
     /// Every authority, in definition order.
     pub fn authority_views(&self) -> Vec<AuthorityView> {
-        self.authorities
+        self.empires
+            .authorities
             .iter()
             .map(|def| AuthorityView {
                 key: def.key.clone(),
@@ -247,14 +248,14 @@ impl GameData {
                 source: self.layout.mod_of(&def.source),
             }
         };
-        self.civics.iter().map(view).collect()
+        self.empires.civics.iter().map(view).collect()
     }
 
     /// `held` with whether the empire meets what each civic asks, and for those it lacks whether
     /// `save` has their DLC. What the game makes of a civic an empire has without its DLC is not
     /// known, so none is judged by it.
     pub fn government_view(&self, held: EmpireGovernment, save: &SaveFacts) -> GovernmentView {
-        let empire = Empire::new(&held, &self.species_classes);
+        let empire = Empire::new(&held, &self.empires.species_classes);
         let view = |def: &CivicDef| {
             let (fit, mut reasons) = match judge(&def.requirements, &empire) {
                 Fit::Fits => (CivicFit::Fits, Vec::new()),
@@ -280,9 +281,10 @@ impl GameData {
         let unheard = held
             .civics
             .iter()
-            .filter(|civic| self.civics.get(civic).is_none());
-        let defined = |seat: &str| self.council_positions.get(seat).is_some();
+            .filter(|civic| self.empires.civics.get(civic).is_none());
+        let defined = |seat: &str| self.leaders.council_positions.get(seat).is_some();
         let civics = self
+            .empires
             .civics
             .iter()
             .filter(|def| !def.is_origin)
@@ -291,7 +293,7 @@ impl GameData {
             .collect();
         GovernmentView {
             kind: EmpireKind::of(&empire),
-            ethic_points: self.ethic_points,
+            ethic_points: self.empires.ethic_points,
             civics,
             held,
         }
@@ -326,7 +328,8 @@ impl GameData {
 
     /// The council seat the civic `civic` brings.
     fn seat_of(&self, civic: &str) -> Option<String> {
-        self.council_positions
+        self.leaders
+            .council_positions
             .iter()
             .find(|seat| seat.civic.as_deref() == Some(civic))
             .map(|seat| seat.key.clone())
@@ -384,7 +387,8 @@ impl GameData {
             .keys
             .iter()
             .filter(|key| {
-                self.ethics
+                self.empires
+                    .ethics
                     .get(key)
                     .is_none_or(|def| !listed(&def.regular) && !def.is_absolute())
             })

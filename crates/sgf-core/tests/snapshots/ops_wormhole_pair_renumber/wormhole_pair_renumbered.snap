@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Renumbered the wormhole between Xu Nur #1 and Tharbarite system #140
-inverse: Batch { description: "Renumbered the wormhole between Xu Nur #1 and Tharbarite system #140", ops: [RemoveWormholePair { a: 1, b: 140 }, AddWormholePair { a: 1, b: 140, at: Some(PairPoints { a: (-187.71, 0.0), b: (0.0, 191.0) }) }] }
 
 --- gamestate
 +++ gamestate

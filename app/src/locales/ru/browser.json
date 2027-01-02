@@ -15,9 +15,29 @@
     "text": "Ничего не найдено.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "Еще {count} — уточните поиск.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter — добавить выбранное в списке.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "Готово",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "Разместить на карте",
+    "from": "8a12958c"
+  },
+  "browser.empires.filter": {
+    "text": "Поиск государств",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Ваше государство",
+    "from": "27b80cff"
   },
   "browser.empires.holds_none": {
     "text": "{name}: систем нет",
@@ -382,6 +402,10 @@
   "browser.search.unclaimed": {
     "text": "без владельца",
     "from": "555e8980"
+  },
+  "browser.search.part_technologies": {
+    "text": "Технологии",
+    "from": "6b9fa95d"
   },
   "browser.search.recent": {
     "text": "Недавние",

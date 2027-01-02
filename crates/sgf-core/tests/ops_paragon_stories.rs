@@ -2,9 +2,9 @@
 //! hire sets beside it, and what becomes of both when the leader is moved or dismissed.
 
 use sgf_core::entity::{EntityKind, event_story, get_leaders, story_can_start};
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewParagon, Op};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonStory, PendingEvent};
+use sgf_core::views::leader_roster::{ParagonStory, PendingEvent};
 
 use crate::common;
 use crate::ops_paragon::{ADDED, add, step};
@@ -348,19 +348,15 @@ fn a_story_stays_while_another_leader_shares_it() {
     }
 }
 
-/// The inverse of adding one with her flag leaves her story as it was, and one that outlived her.
+/// Undoing the add of one with her flag leaves her story as it was, and one that outlived her.
 #[test]
 fn a_leader_with_her_flag_is_undone_without_her_story() {
     let without_her = |gamestate: &mut String| {
         *gamestate = gamestate.replace("\t\t\tnomadic_princess=62808000", "\t\t\tsgf_no=62808000");
     };
-    for mut session in [served(seralune(), |_| {}), served(seralune(), without_her)] {
+    for session in [served(seralune(), |_| {}), served(seralune(), without_her)] {
         assert_eq!(waiting(&session, PLAYER, "nomads.1585"), [(720, PLAYER)]);
-        round_trip(session.clone(), second_princess());
-        let before = current(&session);
-        let inverse = session.apply(second_princess()).expect("another").inverse;
-        session.apply_inverse(inverse).expect("the inverse");
-        assert!(holds(&session, &before));
+        round_trip(session, second_princess());
     }
 }
 
@@ -415,14 +411,17 @@ fn an_event_the_save_cannot_take_is_refused() {
     assert_refusals(
         &mut open_4_6(),
         [
-            (add(PLAYER, with("", 1)), "empty text for: an event"),
+            (
+                add(PLAYER, with("", 1)),
+                "Nothing was entered for an event.",
+            ),
             (
                 add(PLAYER, with("a\"b", 1)),
-                "\"a\\\"b\" cannot be written as an event",
+                "Can't use \"a\\\"b\" as an event. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 add(PLAYER, with("nomads.1585", u32::MAX)),
-                "\"4294967295\" cannot be written as the days an event waits",
+                "Can't use 4294967295 as the days an event waits, because the game can't hold a number above 2147483647.",
             ),
         ],
     );

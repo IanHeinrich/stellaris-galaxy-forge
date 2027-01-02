@@ -15,7 +15,7 @@ import { doneIn } from "../systemsBatch";
 import { msg, t, type MessageKey, type MessageRef } from "../i18n";
 import { listed } from "../text";
 import { holdsModifier } from "./modifierPicker";
-import { CLASS_FIXED, classFieldReason, COLONY_CLASS_FIXED } from "./planetClass";
+import { builtWorlds, CLASS_FIXED, classFieldReason, COLONY_CLASS_FIXED } from "./planetClass";
 import { depositGroups, type DepositGroup, type ModifierRow } from "./planetPage";
 import { hasRingCheckbox } from "./ring";
 import { distinctOps } from "./orbitLines";
@@ -101,7 +101,9 @@ export interface BodyFacts {
 function classSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): SkipKind | undefined {
   if (star) return "star";
   const reason = classFieldReason(summary.class, summary.colonised, facts.planetClasses);
-  if (reason === CLASS_FIXED) return "fixedClass";
+  if (reason === CLASS_FIXED || builtWorlds(facts.planetClasses.get(summary.class)) !== null) {
+    return "fixedClass";
+  }
   if (reason === COLONY_CLASS_FIXED) {
     return "colonyClass";
   }

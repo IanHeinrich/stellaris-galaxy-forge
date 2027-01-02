@@ -1,0 +1,446 @@
+//! Limits on the lines of a source file and the files of a folder. What is over one is listed
+//! here with its size and why, and the listed size can only fall.
+
+use std::collections::BTreeMap;
+
+use crate::guards::{files, read};
+
+const PRODUCTION_LINES: usize = 500;
+const TEST_LINES: usize = 700;
+/// Production files directly in one folder.
+const FOLDER_FILES: usize = 30;
+/// A recorded size is rounded up to the next step, so a small edit leaves the list alone.
+const LINE_STEP: usize = 100;
+const FILE_STEP: usize = 10;
+
+/// Only for a file recorded at [`FIRST_DAY_LINES`] or less: growth since then needs its own reason.
+const FIRST_DAY: &str = "Already over the limit when the limit was set.";
+const FIRST_DAY_LINES: usize = 700;
+const WHY: &str = "why it is one subject";
+
+/// Each file or folder over its limit: its path, a folder's ending in `/`, its recorded size in
+/// lines or files, and why it is that long.
+const OVERSIZED: &[(&str, usize, &str)] = &[
+    ("app/src-tauri/src/bug_report/mod.rs", 600, FIRST_DAY),
+    ("app/src-tauri/src/commands/session.rs", 600, FIRST_DAY),
+    ("app/src-tauri/src/watch/mod.rs", 600, FIRST_DAY),
+    ("app/src/App.css", 700, FIRST_DAY),
+    (
+        "app/src/lib/",
+        60,
+        "What several subjects share, and subjects with too few modules for a folder of their own.",
+    ),
+    (
+        "app/src/lib/details/",
+        50,
+        "One system's and one body's details, with the modules behind each field of their pages.",
+    ),
+    ("app/src/lib/details/bodiesEdit.ts", 600, FIRST_DAY),
+    (
+        "app/src/lib/details/spawnFacts.ts",
+        1000,
+        "Words what a scenario leaves to chance; the star class odds and the deposit pools can each move out.",
+    ),
+    ("app/src/lib/openRows.ts", 700, FIRST_DAY),
+    (
+        "app/src/lib/shapes/placement.ts",
+        900,
+        "Places a shape's systems and lays its lanes; the lanes can move to a file of their own.",
+    ),
+    (
+        "app/src/lib/shapes/specs.ts",
+        1000,
+        "One entry for each kind of shape with all that differs between them; each entry can move to a file of its own.",
+    ),
+    (
+        "app/src/map/layers/",
+        40,
+        "The layers of the galaxy map, one file each, and the drawing helpers they share.",
+    ),
+    (
+        "app/src/panels/",
+        60,
+        "The components and hooks that several panels share; the form fields are to move to a folder of their own.",
+    ),
+    (
+        "app/src/panels/chrome/",
+        40,
+        "To be split by subject: the tools, the layers and the notices each move to a folder of their own.",
+    ),
+    (
+        "app/src/panels/chrome/chrome.css",
+        900,
+        "To be split: the styles of the layers and the notices each move to a sheet of their own.",
+    ),
+    ("app/src/panels/file/OpenDetails.tsx", 600, FIRST_DAY),
+    (
+        "app/src/panels/file/open.css",
+        900,
+        "The styles of opening a file, from the launch screen to the choices made on the way; the export report's can move out.",
+    ),
+    (
+        "app/src/panels/inspector/galaxy/PrepareSection.tsx",
+        600,
+        FIRST_DAY,
+    ),
+    (
+        "app/src/panels/inspector/inspector.css",
+        1200,
+        "What the pages share; the card and hover card styles can move out.",
+    ),
+    (
+        "app/src/panels/inspector/selection/BodySelectionFields.tsx",
+        600,
+        FIRST_DAY,
+    ),
+    (
+        "app/src/panels/overlays/overlays.css",
+        600,
+        "The styles of the small windows and menus over the map; the menus' can move out.",
+    ),
+    (
+        "app/src/panels/panels.css",
+        1100,
+        "To be split: the script colours, the game's text colours and the field styles move out.",
+    ),
+    (
+        "app/src/store/editor/toolStore.shape.ts",
+        900,
+        "To be split: reading the remembered settings can move to lib/shapes, leaving the tool's slice.",
+    ),
+    (
+        "app/src/store/fileSessionStore.ts",
+        900,
+        "One subject: the open document, from opening it through the questions a save asks.",
+    ),
+    ("app/src/store/galaxyStore.ts", 600, FIRST_DAY),
+    (
+        "app/src/store/inspectorStore.ts",
+        900,
+        "The page stack and a table of what each kind of page does; the table can move out.",
+    ),
+    ("app/src/store/mapChromeStore.ts", 600, FIRST_DAY),
+    (
+        "crates/sgf-cli/src/cli.rs",
+        600,
+        "The command line's arguments: every command, what it takes and how each value is read.",
+    ),
+    ("crates/sgf-core/src/document.rs", 700, FIRST_DAY),
+    ("crates/sgf-core/src/format/save/alloc.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-core/src/format/save/details/extract.rs",
+        700,
+        "Reads what the save's tables say about one system; split it by table if it grows.",
+    ),
+    (
+        "crates/sgf-core/src/format/save/mod.rs",
+        1000,
+        "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
+    ),
+    (
+        "crates/sgf-core/src/format/save/write/bodies/move_planet.rs",
+        600,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-core/src/format/save/write/map/add_system.rs",
+        700,
+        "Writes one new system; naming and placing its bodies can move out.",
+    ),
+    (
+        "crates/sgf-core/src/format/save/write/map/system_owner.rs",
+        700,
+        "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
+    ),
+    (
+        "crates/sgf-core/src/keys.rs",
+        700,
+        "A line for each word of a save that the editor names.",
+    ),
+    (
+        "crates/sgf-core/src/keys/paths.rs",
+        1100,
+        "A table with a row for each path in a save that the editor reads or writes.",
+    ),
+    (
+        "crates/sgf-core/src/ops/edit.rs",
+        700,
+        "Edits the text of one entry, with its unit tests; what tells a statement's lines apart can move out.",
+    ),
+    (
+        "crates/sgf-core/src/ops/op.rs",
+        1400,
+        "One enum with a variant for each op and its docs.",
+    ),
+    ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-core/src/validate/references/read.rs",
+        700,
+        "Reads what the reference rules need, table by table.",
+    ),
+    (
+        "crates/sgf-core/src/validate/references/rules.rs",
+        900,
+        "One function for each reference rule.",
+    ),
+    (
+        "crates/sgf-gamedata/src/construction.rs",
+        1100,
+        "One subject: what a type's construction does, as types, the reader of its scripts and the summaries of what it found.",
+    ),
+    ("crates/sgf-gamedata/src/empires/pre_ftl.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/empires/precursor_intros.rs",
+        900,
+        "What a precursor's intro leaves on an empire; the reader of its effects can move out.",
+    ),
+    ("crates/sgf-gamedata/src/flag_catalogue.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/generate/body_effects.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/generate/layouts.rs",
+        1000,
+        "The rules on which layouts can be built; the clusters and what a save says about DLC can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/generate/megastructure.rs",
+        800,
+        "The ops that add a structure, with the checks and the wording of refusals they share.",
+    ),
+    (
+        "crates/sgf-gamedata/src/generate/save.rs",
+        600,
+        "Rolls for a save; the types that say what to roll can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/generate/summary.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers.rs",
+        1100,
+        "Reads the system initializers; the handling of inline scripts can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/details.rs",
+        1200,
+        "A scenario system's details; the example roll and the counts can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/spawn_rolls.rs",
+        1000,
+        "One subject: what the game can roll for each body of a scenario system.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/stated.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/structures.rs",
+        600,
+        FIRST_DAY,
+    ),
+    ("crates/sgf-gamedata/src/install/layers.rs", 600, FIRST_DAY),
+    ("crates/sgf-gamedata/src/install/mods.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/install/script.rs",
+        900,
+        "Reads folders of definitions; the script maths can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/lib.rs",
+        700,
+        "GameData, its errors and its load; the load can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/registries/",
+        70,
+        "One file for each of the game's registries, and the few that resolve them.",
+    ),
+    (
+        "crates/sgf-gamedata/src/registries/megastructure_families.rs",
+        800,
+        "One subject: how the megastructure types link once every one is read.",
+    ),
+    (
+        "crates/sgf-gamedata/src/registries/megastructures.rs",
+        800,
+        "One registry: the megastructure definitions and how each is read.",
+    ),
+    ("crates/sgf-gamedata/src/reload.rs", 600, FIRST_DAY),
+    ("crates/sgf-gamedata/src/report.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/scripts/claims.rs",
+        700,
+        "One walk of the events of a new game, and what it finds them giving away.",
+    ),
+    (
+        "crates/sgf-gamedata/src/scripts/index.rs",
+        800,
+        "The index of what each script names; the reading of created countries can move out.",
+    ),
+    ("crates/sgf-gamedata/src/scripts/scan.rs", 700, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/textures/mod.rs",
+        800,
+        "Plans and bakes the textures.",
+    ),
+    (
+        "crates/sgf-gamedata/src/textures/model/assets.rs",
+        600,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/textures/model/mod.rs",
+        800,
+        "One kind of texture: a model, from its key to its picture.",
+    ),
+    (
+        "crates/sgf-gamedata/src/textures/model/raster.rs",
+        600,
+        FIRST_DAY,
+    ),
+    ("server/reports/src/state.rs", 700, FIRST_DAY),
+    ("workshop/uploader/src/changelog.rs", 600, FIRST_DAY),
+    ("workshop/uploader/src/commands.rs", 700, FIRST_DAY),
+];
+
+fn is_test_file(file: &str) -> bool {
+    let name = file.rsplit('/').next().unwrap_or(file);
+    if file.ends_with(".rs") {
+        return file.contains("/tests/") || name == "tests.rs";
+    }
+    file.starts_with("app/src/test/")
+        || file.contains("/__mocks__/")
+        || file.contains("/fixtures/")
+        || name.contains(".test.")
+        || name.to_lowercase().contains("fixture")
+}
+
+struct Measured {
+    size: usize,
+    limit: usize,
+    step: usize,
+    unit: &'static str,
+}
+
+impl Measured {
+    fn rounded(&self) -> usize {
+        self.size.div_ceil(self.step) * self.step
+    }
+}
+
+/// Every source file by its lines, and every folder by the production files directly in it.
+fn measure() -> BTreeMap<String, Measured> {
+    let mut measured = BTreeMap::new();
+    let mut folders: BTreeMap<String, usize> = BTreeMap::new();
+    for dir in ["crates", "app/src", "app/src-tauri", "workshop", "server"] {
+        for file in files(dir, &[".rs", ".ts", ".tsx", ".css"]) {
+            if file.contains("/locales/") || file.contains("/snapshots/") {
+                continue;
+            }
+            let test = is_test_file(&file);
+            if !test {
+                let (folder, _) = file.rsplit_once('/').expect("under a source folder");
+                *folders.entry(format!("{folder}/")).or_default() += 1;
+            }
+            let lines = Measured {
+                size: read(&file).lines().count(),
+                limit: if test { TEST_LINES } else { PRODUCTION_LINES },
+                step: LINE_STEP,
+                unit: "lines",
+            };
+            measured.insert(file, lines);
+        }
+    }
+    for (folder, size) in folders {
+        let count = Measured {
+            size,
+            limit: FOLDER_FILES,
+            step: FILE_STEP,
+            unit: "production files",
+        };
+        measured.insert(folder, count);
+    }
+    measured
+}
+
+/// A line of [`OVERSIZED`], as it is pasted.
+fn entry(path: &str, size: usize, why: &str) -> String {
+    let why = if why == FIRST_DAY {
+        "FIRST_DAY".to_owned()
+    } else {
+        format!("{why:?}")
+    };
+    format!("    ({path:?}, {size}, {why}),")
+}
+
+fn unlisted(path: &str, m: &Measured) -> String {
+    let Measured {
+        size, limit, unit, ..
+    } = m;
+    if is_test_file(path) {
+        return format!(
+            "`{path}` has {size} {unit} and the limit for a test file is {limit}. Split it by what \
+             it tests."
+        );
+    }
+    let advice = if path.ends_with('/') {
+        "If it holds two subjects, move one into a folder of its own."
+    } else {
+        "If it holds two subjects, move one out under its own name, as `paragons/looks.rs` was \
+         taken out of `paragons.rs`."
+    };
+    format!(
+        "`{path}` has {size} {unit} and the limit is {limit}. {advice} If it holds one, add a \
+         line to the list with a reason of one sentence. Don't cut it to get under the number: \
+         two files that are always read together are worse than one long one.\n{}",
+        entry(path, m.rounded(), WHY)
+    )
+}
+
+#[test]
+fn files_and_folders_stay_within_their_limits() {
+    let measured = measure();
+    let mut problems = Vec::new();
+    for (path, m) in &measured {
+        if m.size > m.limit && !OVERSIZED.iter().any(|(listed, ..)| listed == path) {
+            problems.push(unlisted(path, m));
+        }
+    }
+    for &(path, recorded, why) in OVERSIZED {
+        match measured.get(path) {
+            Some(m) if m.size > recorded => problems.push(format!(
+                "`{path}` has {} {} and its line records {recorded}. Move something out under \
+                 its own name, or raise the number and say why in the reason.\n{}",
+                m.size,
+                m.unit,
+                entry(path, m.rounded(), if why == FIRST_DAY { WHY } else { why })
+            )),
+            Some(_) if why == FIRST_DAY && recorded > FIRST_DAY_LINES => problems.push(format!(
+                "`{path}` records {recorded}, and FIRST_DAY is only for {FIRST_DAY_LINES} lines or \
+                 less. Give it a reason of its own."
+            )),
+            Some(m) if m.size > m.limit && m.rounded() < recorded => problems.push(format!(
+                "`{path}` is down to {} {}. Lower its line to:\n{}",
+                m.size,
+                m.unit,
+                entry(path, m.rounded(), why)
+            )),
+            Some(m) if m.size > m.limit => {}
+            _ => problems.push(format!(
+                "`{path}` is within its limit or gone. Delete its line."
+            )),
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "crates/sgf-core/tests/sizes.rs, OVERSIZED:\n\n{}",
+        problems.join("\n\n")
+    );
+}

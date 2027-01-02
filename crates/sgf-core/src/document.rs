@@ -12,18 +12,19 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use crate::Span;
-use crate::archive::{self, RawSave};
+use crate::archive::{self, DiskStamp, Place, RawSave, Written};
 use crate::backup::{self, BackupCause};
-use crate::entity::inner_sections;
 use crate::format;
 use crate::format::save::added::Added;
+use crate::format::save::loaded::Loaded;
 use crate::format::save::planet_extras::PlanetExtras;
 use crate::format::scenario::index::{self as scenario, Changes, ScenarioIndex};
 use crate::keys;
 use crate::message::Message;
-use crate::overlay::{Anchor, Overlay, OverlayError};
+use crate::overlay::{Anchor, Content, Overlay, OverlayError};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index, ScanError, Value, key_name};
+use crate::validate::links::Table;
 use crate::validate::{Issue, Severity};
 use crate::views::DocumentKind;
 
@@ -158,26 +159,22 @@ pub struct SaveOutcome {
     /// What a session's save changed since the session was opened or last saved, in the order
     /// it was done; none for a write no session made.
     pub changes: Vec<Message>,
+    /// The file as this write left it.
+    pub(crate) stamp: Option<DiskStamp>,
 }
 
 impl SaveOutcome {
-    /// What `write` did to `path`: it writes the file under the backup rule and returns the
-    /// backup it displaced.
-    pub(crate) fn of<E>(
-        path: &Path,
-        cause: BackupCause,
-        write: impl FnOnce() -> Result<Option<PathBuf>, E>,
-    ) -> Result<Self, E> {
-        let stood = path.exists();
-        let backup = write()?;
-        Ok(Self {
+    /// What `written` did to `path`.
+    pub(crate) fn of(path: &Path, cause: BackupCause, written: Written) -> Self {
+        Self {
             path: path.to_path_buf(),
-            written: backup.is_some() || !stood,
-            backup,
+            backup: written.backup,
+            written: written.written,
             findings: Vec::new(),
             cause,
             changes: Vec::new(),
-        })
+            stamp: written.stamp,
+        }
     }
 }
 
@@ -242,6 +239,15 @@ pub(crate) fn check_file_bytes(bytes: &[u8], path: &Path, save: bool) -> Result<
     Ok(())
 }
 
+/// Whether `bytes`, which open with nothing a save does, are those of a damaged save: the file
+/// at `path` or the one it is a backup of is named as a save, and nothing in them is a scenario.
+fn was_a_save(bytes: &[u8], path: &Path) -> bool {
+    let name = backup::name_of(path).to_ascii_lowercase();
+    let named = name.ends_with(".sav") || name.contains(".sav.bak-");
+    let block = keys::scenario::STATIC_GALAXY_SCENARIO.as_bytes();
+    named && memchr::memmem::find(bytes, block).is_none()
+}
+
 /// What each kind keeps about its bytes beyond the index, read again by its format's
 /// refresh after every edit, undo and redo.
 #[derive(Clone, Debug)]
@@ -251,7 +257,7 @@ enum Body {
         /// among them.
         nebulae: Vec<Anchor>,
         /// The systems, planets and deposits an op wrote.
-        added: Added,
+        added: Box<Added>,
         /// See [`Self::anomaly_finders`] and [`Self::clearing_cost`].
         extras: Box<PlanetExtras>,
     },
@@ -273,27 +279,16 @@ pub struct Document {
     /// See [`Self::inner_index`]; one cell per section, so a damaged one is nobody
     /// else's business.
     inner: HashMap<&'static str, OnceLock<Option<Index>>>,
+    /// Shared by the copies of the document, which were opened with the same bytes.
+    loaded: Arc<Loaded>,
 }
 
-/// An empty cell for each section [`Document::inner_index`] answers for: those an entity
-/// address is reached through, `archaeological_sites`, which only a projection reads, the
-/// tables a system's deletion takes rows out of or a leader's names the leader in, and the
-/// queues and items of `construction`.
+/// An empty cell for each block of rows that stands inside another section, which is what
+/// [`Document::inner_index`] answers for.
 fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
-    inner_sections()
-        .chain([
-            keys::ARCHAEOLOGICAL_SITES,
-            keys::COUNCIL_POSITIONS,
-            keys::SITUATIONS,
-            keys::STORMS,
-            keys::PSIONIC_AURAS,
-            keys::ASTRAL_RIFTS,
-            keys::FIRST_CONTACTS,
-            keys::IDEOLOGIES,
-            keys::QUEUE_MGR,
-            keys::ITEM_MGR,
-        ])
-        .map(|name| (name, OnceLock::new()))
+    Table::all()
+        .filter_map(Table::inner)
+        .map(|(name, _)| (name, OnceLock::new()))
         .collect()
 }
 
@@ -327,16 +322,13 @@ impl Document {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
         let path = path.as_ref();
         match sniff(path) {
-            DocumentKind::Save => {
-                let RawSave { gamestate, meta } = archive::read_sav(path)?;
-                Self::from_bytes(gamestate, meta)
-            }
+            DocumentKind::Save => Self::from_save(archive::read_sav(path)?, path),
             DocumentKind::Scenario => {
                 let text = std::fs::read(path).map_err(|source| Error::Io {
                     path: path.to_path_buf(),
                     source,
                 })?;
-                Self::from_scenario_bytes(text)
+                Self::from_text(text, path)
             }
         }
     }
@@ -344,10 +336,30 @@ impl Document {
     /// [`Self::load`] on the bytes of the file at `path`, already read.
     pub(crate) fn from_file_bytes(bytes: &[u8], path: &Path) -> Result<Self, Error> {
         if bytes.starts_with(&ZIP_MAGIC) {
-            let RawSave { gamestate, meta } = archive::read_sav_bytes(bytes, path)?;
-            return Self::from_bytes(gamestate, meta);
+            return Self::from_save(archive::read_sav_bytes(bytes, path)?, path);
         }
-        Self::from_scenario_bytes(bytes.to_vec())
+        Self::from_text(bytes.to_vec(), path)
+    }
+
+    /// The save at `path`, inflated. A member that cannot be indexed, or a gamestate that holds
+    /// nothing, is no whole save's.
+    fn from_save(raw: RawSave, path: &Path) -> Result<Self, Error> {
+        scan::check(&raw.meta)
+            .map_err(|e| archive::damaged(path, archive::Error::from(e).message()))?;
+        let doc = Self::from_bytes(raw.gamestate, raw.meta)
+            .map_err(|e| archive::damaged(path, e.message()))?;
+        if doc.index.sections().is_empty() {
+            return Err(archive::damaged(path, Message::new("errors.archive.empty")).into());
+        }
+        Ok(doc)
+    }
+
+    fn from_text(text: Vec<u8>, path: &Path) -> Result<Self, Error> {
+        let was_a_save = was_a_save(&text, path);
+        Self::from_scenario_bytes(text).map_err(|e| match was_a_save {
+            true => archive::damaged(path, e.message()).into(),
+            false => e,
+        })
     }
 
     pub fn from_bytes(gamestate: Vec<u8>, meta: Vec<u8>) -> Result<Self, Error> {
@@ -362,10 +374,11 @@ impl Document {
             overlay,
             body: Body::Save {
                 nebulae,
-                added: Added::new(),
+                added: Box::new(Added::new()),
                 extras: Box::default(),
             },
             inner: inner_cells(),
+            loaded: Arc::default(),
         })
     }
 
@@ -380,6 +393,7 @@ impl Document {
             overlay: Overlay::new(),
             body: Body::Scenario(Box::new(scenario)),
             inner: inner_cells(),
+            loaded: Arc::default(),
         })
     }
 
@@ -566,6 +580,15 @@ impl Document {
         }
     }
 
+    /// [`Self::inner_index`] of `section` where something has asked for it.
+    pub(crate) fn scanned_inner(&self, section: &str) -> Option<&Index> {
+        self.inner.get(section)?.get()?.as_ref()
+    }
+
+    pub(crate) fn loaded(&self) -> &Arc<Loaded> {
+        &self.loaded
+    }
+
     pub fn overlay(&self) -> &Overlay {
         &self.overlay
     }
@@ -587,8 +610,8 @@ impl Document {
     pub fn replace(
         &mut self,
         anchor: impl Into<Anchor>,
-        bytes: Vec<u8>,
-    ) -> Result<Option<Vec<u8>>, OverlayError> {
+        bytes: impl Into<Content>,
+    ) -> Result<Option<Content>, OverlayError> {
         let anchor = anchor.into();
         self.in_bounds(anchor)?;
         self.forget(anchor);
@@ -596,13 +619,13 @@ impl Document {
     }
 
     /// Insert `bytes` at original offset `at`. See [`Overlay::insert`].
-    pub fn insert(&mut self, at: usize, bytes: Vec<u8>) -> Result<Anchor, OverlayError> {
+    pub fn insert(&mut self, at: usize, bytes: impl Into<Content>) -> Result<Anchor, OverlayError> {
         self.in_bounds(Span::new(at, at).into())?;
         self.overlay.insert(at, bytes)
     }
 
     /// Undo helper: put back `prev` or remove the slot when `None`. See [`Overlay::restore`].
-    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Vec<u8>>) {
+    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Content>) {
         let anchor = anchor.into();
         self.forget(anchor);
         self.overlay.restore(anchor, prev);
@@ -634,23 +657,20 @@ impl Document {
         path: impl AsRef<Path>,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
-        self.save_reviewed(path, None, None, progress)
+        self.save_reviewed(&Place::new(path.as_ref())?, None, progress)
     }
 
-    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote. Making
-    /// room for the new backup leaves the one at `spare`.
+    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote.
     pub(crate) fn save_reviewed(
         &self,
-        path: impl AsRef<Path>,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
-        let path = path.as_ref();
-        backup::check_name(path)?;
-        SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
-            format::of(self.kind()).save(self, path, spare, review, &mut progress)
-        })
+        backup::check_name(place.path())?;
+        let written = format::of(self.kind()).save(self, place, review, &mut progress)?;
+        let cause = BackupCause::SaveAs { from: None };
+        Ok(SaveOutcome::of(place.path(), cause, written))
     }
 
     /// Bytes per top-level key (duplicates summed), largest first.

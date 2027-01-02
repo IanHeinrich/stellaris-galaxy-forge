@@ -7,7 +7,7 @@ import type { NameTemplate } from "../generated/NameTemplate";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../generated/constants";
 import { appIssue, countryNode, detail, systemNode } from "../test/builders";
-import { composeOwnership } from "./ownership";
+import { composeOwnership } from "./empires/ownership";
 import {
   empireGroups,
   issueGroups,
@@ -42,6 +42,7 @@ function countryType(name: string, extra: Partial<CountryTypeView> = {}): Countr
     generate_borders: true,
     is_enclave: false,
     fallen_empire: false,
+    awakened: false,
     playable: true,
     leviathan: false,
     ...extra,
@@ -52,7 +53,11 @@ const TYPES = new Map(
   [
     countryType("default"),
     countryType("fallen_empire", { fallen_empire: true, playable: false }),
-    countryType("awakened_fallen_empire", { fallen_empire: true, playable: false }),
+    countryType("awakened_fallen_empire", {
+      fallen_empire: true,
+      awakened: true,
+      playable: false,
+    }),
     countryType("enclave_trader", { is_enclave: true, generate_borders: false, playable: false }),
     countryType("amoeba", { is_space_critter: true, generate_borders: false, playable: false }),
     countryType("caravaneer_home", { generate_borders: false, playable: false }),
@@ -80,6 +85,7 @@ const COUNTRIES = new Map(
     country(4, "Traders", "enclave_trader"),
     country(5, "Amoebas", "amoeba"),
     country(6, "Caravans", "caravaneer_home"),
+    country(7, "Stone Age", "primitive"),
   ].map((c) => [c.id, c]),
 );
 
@@ -127,7 +133,13 @@ describe("the Empires tab", () => {
   const byKey = new Map(groups.map((g) => [g.key, g]));
 
   it("groups by type, drops the fauna and the enclaves, and sorts the biggest first", () => {
-    expect(groups.map((g) => g.key)).toEqual(["empire", "fallen", "awakened", "caravaneer"]);
+    expect(groups.map((g) => g.key)).toEqual([
+      "empire",
+      "fallen",
+      "awakened",
+      "caravaneer",
+      "pre_ftl",
+    ]);
     expect(byKey.get("empire")?.rows.map((r) => r.name)).toEqual(["Blorg", "Humans"]);
     expect(byKey.get("fallen")?.rows.map((r) => r.name)).toEqual(["Keepers"]);
     expect(byKey.get("awakened")?.rows.map((r) => r.name)).toEqual(["Awoken"]);

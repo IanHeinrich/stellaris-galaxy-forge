@@ -3,6 +3,10 @@
     "text": "adicionar um habitat",
     "from": "0133fd0a"
   },
+  "errors.action.add_leader": {
+    "text": "adicionar um líder",
+    "from": "4ab2569b"
+  },
   "errors.action.add_megastructure": {
     "text": "adicionar uma megaestrutura",
     "from": "dd32de6b"
@@ -31,6 +35,10 @@
     "text": "dar um precursor a um império",
     "from": "92f3c282"
   },
+  "errors.action.leave_tomb_world": {
+    "text": "deixar um mundo-tumba",
+    "from": "3429f6a4"
+  },
   "errors.action.list_precursor_planets": {
     "text": "listar os planetas em que um precursor pode ficar",
     "from": "8af79e91"
@@ -42,6 +50,10 @@
   "errors.action.prepare": {
     "text": "preparar um cenário para um novo jogo",
     "from": "5c69929a"
+  },
+  "errors.action.set_pre_ftl_age": {
+    "text": "alterar a idade de uma civilização pré-MRQL",
+    "from": "b8a519e0"
   },
   "errors.action.show_art": {
     "text": "mostrar a arte do jogo",
@@ -59,105 +71,133 @@
     "text": "retirar um precursor de um império",
     "from": "b9367624"
   },
+  "errors.app.crashed": {
+    "text": "Algo deu errado dentro do Galaxy Forge.",
+    "from": "3b67fa45"
+  },
   "errors.app.no_added": {
-    "text": "este documento não tem sistemas adicionados nesta sessão",
-    "from": "1f96b40f"
+    "text": "Este documento não tem sistemas adicionados desde que você o abriu.",
+    "from": "4ee5c275"
   },
   "errors.app.no_added_bodies": {
-    "text": "este documento não aceita planetas adicionados",
-    "from": "9fe84003"
+    "text": "Não é possível adicionar planetas a este documento.",
+    "from": "cd6bc223"
   },
   "errors.app.no_ambient_objects": {
-    "text": "este documento não aceita objetos ambientes adicionados",
-    "from": "e96dad17"
+    "text": "Não é possível adicionar objetos ambientes a este documento.",
+    "from": "ff4bcc5f"
   },
   "errors.app.no_built": {
-    "text": "este documento não aceita sistemas binários ou ternários montados",
-    "from": "71a23cab"
+    "text": "Não é possível montar sistemas binários e ternários neste documento.",
+    "from": "5d6469e6"
   },
   "errors.app.no_bulk_add": {
-    "text": "este documento não aceita sistemas adicionados em conjunto",
-    "from": "2cd9f7d2"
+    "text": "Não é possível adicionar vários sistemas de uma vez a este documento.",
+    "from": "7fe71d9d"
   },
   "errors.app.no_counts": {
-    "text": "só um cenário tem contagens de impérios",
-    "from": "5d9f554b"
+    "text": "Só um cenário tem contagens de impérios.",
+    "from": "bddf12bb"
   },
   "errors.app.no_export": {
-    "text": "este documento não pode ser exportado como cenário",
-    "from": "503f1bb0"
+    "text": "Não é possível exportar este documento como cenário.",
+    "from": "3d7b9b64"
   },
   "errors.app.no_file": {
-    "text": "o documento não tem arquivo para ler de novo",
-    "from": "1dbd7bf3"
+    "text": "O documento não tem arquivo para ler de novo.",
+    "from": "5d9309ca"
   },
   "errors.app.no_habitats": {
-    "text": "este documento não aceita habitats adicionados",
-    "from": "94841335"
+    "text": "Não é possível adicionar habitats a este documento.",
+    "from": "5b0077c3"
   },
   "errors.app.no_initializer": {
-    "text": "Os dados do jogo não têm um inicializador chamado {name}",
-    "from": "556c6118"
+    "text": "Os dados do jogo não têm um inicializador chamado {name}.",
+    "from": "c703dddc"
   },
   "errors.app.no_megastructures": {
-    "text": "este documento não aceita megaestruturas adicionadas",
-    "from": "cd987976"
+    "text": "Não é possível adicionar megaestruturas a este documento.",
+    "from": "f05fe302"
   },
   "errors.app.no_program_picked": {
-    "text": "Escolha primeiro um programa para Outro…",
-    "from": "6d2b49c8"
+    "text": "Escolha um programa para Outro… primeiro.",
+    "from": "949e5445"
   },
   "errors.app.no_ring_worlds": {
-    "text": "este documento não aceita mundos-anel adicionados",
-    "from": "1e641167"
+    "text": "Não é possível adicionar mundos-anel a este documento.",
+    "from": "78850fcb"
   },
   "errors.app.no_rolls": {
-    "text": "este documento não aceita sistemas sorteados",
-    "from": "5b3f9d02"
+    "text": "Não é possível sortear sistemas para este documento.",
+    "from": "48d9c9fd"
+  },
+  "errors.app.no_saved_systems": {
+    "text": "Não é possível adicionar sistemas salvos a este documento.",
+    "from": "0145febb"
   },
   "errors.app.no_settings_folder": {
-    "text": "O editor não tem pasta de configurações",
-    "from": "206ceb9e"
+    "text": "O editor não tem pasta de configurações.",
+    "from": "1bc4d9a4"
   },
   "errors.app.no_special": {
-    "text": "este documento não aceita sistemas especiais",
-    "from": "8a32a54f"
+    "text": "Não é possível adicionar sistemas especiais a este documento.",
+    "from": "eeca18a6"
+  },
+  "errors.app.no_federation": {
+    "text": "Essa federação não está mais no jogo salvo.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Essa guerra já terminou.",
+    "from": "fc9732fd"
   },
   "errors.app.no_update": {
-    "text": "nenhuma atualização foi verificada ainda",
-    "from": "4c056ab2"
+    "text": "Verifique primeiro se há atualizações.",
+    "from": "8d2f30c4"
   },
   "errors.app.no_zones": {
-    "text": "só um cenário tem zonas de império caído",
-    "from": "6a3c88a6"
+    "text": "Só um cenário tem zonas de império caído.",
+    "from": "984138a4"
   },
   "errors.app.none_added": {
-    "text": "nenhum destes sistemas foi adicionado nesta sessão",
-    "from": "4104e335"
+    "text": "Nenhum destes sistemas foi adicionado desde que você abriu o jogo salvo.",
+    "from": "90a05e56"
   },
   "errors.app.not_a_game_file": {
-    "text": "{path} não é um arquivo dos dados do jogo carregados nem do cenário aberto",
-    "from": "3b860bcc"
+    "text": "Não é possível abrir {path}, porque não é um arquivo dos dados do jogo carregados nem do cenário aberto.",
+    "from": "aac4548e"
   },
   "errors.app.not_a_script": {
-    "text": "{path} não é um arquivo de script",
-    "from": "2b5e9113"
+    "text": "Não é possível abrir {path}, porque não é um arquivo de script.",
+    "from": "f9865961"
   },
   "errors.app.not_our_link": {
-    "text": "{url} não é um link que o editor abre",
-    "from": "d9a8d08b"
+    "text": "Não é possível abrir {url}, porque não é um link que o editor abre.",
+    "from": "649a7f7a"
   },
   "errors.app.not_prepared": {
-    "text": "este documento não está preparado para um novo jogo",
-    "from": "dc2c7bdd"
+    "text": "Este documento não está preparado para um novo jogo.",
+    "from": "39f338ca"
   },
   "errors.app.not_rolled": {
-    "text": "os corpos deste documento não são sorteados",
-    "from": "745e3219"
+    "text": "Os corpos deste documento não são sorteados.",
+    "from": "515ec36c"
   },
   "errors.app.unsaved_changes": {
-    "text": "o documento tem alterações não salvas",
-    "from": "573f2274"
+    "text": "O documento tem alterações não salvas.",
+    "from": "f7ab818b"
+  },
+  "errors.app.update_no_answer": {
+    "text": "O servidor de atualizações parou de responder. Verifique sua conexão com a internet e tente de novo.",
+    "from": "953a4523"
+  },
+  "errors.archive.damaged": {
+    "text": "O arquivo {path} está danificado ou incompleto.",
+    "from": "26c110ab"
+  },
+  "errors.archive.empty": {
+    "text": "o gamestate está vazio",
+    "from": "ca2d996d"
   },
   "errors.archive.galaxy": {
     "text": "{path}: o bloco `galaxy`: {error}",
@@ -166,6 +206,22 @@
   "errors.archive.io": {
     "text": "{path}: {detail}",
     "from": "b48bb6dc"
+  },
+  "errors.archive.left.edits": {
+    "text": "Suas alterações continuam abertas.",
+    "from": "a05172cc"
+  },
+  "errors.archive.left.file": {
+    "text": "Seu arquivo está como antes.",
+    "from": "3a024cdf"
+  },
+  "errors.archive.left.file_and_edits": {
+    "text": "Seu arquivo está como antes, e suas alterações continuam abertas.",
+    "from": "f0cfb23c"
+  },
+  "errors.archive.left.nothing": {
+    "text": "Nada foi escrito nele.",
+    "from": "1dbf7f40"
   },
   "errors.archive.meta": {
     "text": "meta: {error}",
@@ -179,45 +235,85 @@
     "text": "{path}: o arquivo compactado não tem o membro `{member}`",
     "from": "0af98e13"
   },
-  "errors.archive.stranded": {
-    "text": "{path}: não foi possível gravar o novo jogo salvo ({detail}); o original está em {backup}",
-    "from": "b7820a39"
+  "errors.archive.not_saved.changed": {
+    "text": "O arquivo {path} não foi salvo porque outro programa o alterou ao mesmo tempo. {left}",
+    "from": "1f9faee4"
   },
-  "errors.archive.zip": {
-    "text": "{path}: {detail}",
-    "from": "b48bb6dc"
+  "errors.archive.not_saved.folder_missing": {
+    "text": "O arquivo {path} não foi salvo porque a pasta dele não existe mais. {left}",
+    "from": "db880151"
+  },
+  "errors.archive.not_saved.in_use": {
+    "text": "O arquivo {path} não foi salvo porque outro programa o está usando. {left}",
+    "from": "8bd092a8"
+  },
+  "errors.archive.not_saved.new_file_in_use": {
+    "text": "O arquivo {path} não foi salvo porque outro programa, como um antivírus, está usando o arquivo novo. {left}",
+    "from": "3a31030e"
+  },
+  "errors.archive.not_saved.no_room": {
+    "text": "O arquivo {path} não foi salvo porque o disco está cheio. {left}",
+    "from": "e8756ebd"
+  },
+  "errors.archive.not_saved.other": {
+    "text": "O arquivo {path} não foi salvo ({detail}). {left}",
+    "from": "d480c26b"
+  },
+  "errors.archive.not_saved.read_only": {
+    "text": "O arquivo {path} não foi salvo porque é somente leitura. {left}",
+    "from": "77b58c55"
+  },
+  "errors.archive.read_back": {
+    "text": "ao ser lido de novo, estava diferente do que foi escrito",
+    "from": "8a94a2f4"
+  },
+  "errors.archive.too_large": {
+    "text": "O arquivo {path}, descompactado, tem muito mais dados do que um jogo salvo do Stellaris contém, então pode estar danificado ou ter sido feito para travar o editor.",
+    "from": "aa44c7bd"
+  },
+  "errors.archive.unverified": {
+    "text": "O arquivo {path} não foi salvo porque o arquivo novo não passou na verificação ({detail}). Nada foi alterado ali. Relate este erro.",
+    "from": "308840f5"
   },
   "errors.at.flags": {
     "text": "flags globais",
-    "from": "3fc31b69"
+    "from": "5b0c2ed4"
   },
   "errors.at.header": {
     "text": "cabeçalho do cenário",
-    "from": "7450529a"
+    "from": "70dd4005"
   },
   "errors.at.meta": {
-    "text": "meta do jogo salvo",
-    "from": "227bab08"
+    "text": "arquivo meta do jogo salvo",
+    "from": "d8dd2e96"
   },
   "errors.at.nebula": {
     "text": "nebulosa {id}",
     "from": "3fd3ad88"
   },
   "errors.at.record": {
-    "text": "instrução do jogo salvo",
-    "from": "5b6bd703"
+    "text": "parte do jogo salvo",
+    "from": "93bae90b"
+  },
+  "errors.at.settings": {
+    "text": "configurações da galáxia",
+    "from": "b2cd7989"
   },
   "errors.at_byte": {
     "text": "{reason} no byte {offset}",
     "from": "bd4578da"
   },
+  "errors.batch_one_at_a_time": {
+    "text": "Faça estas alterações uma de cada vez. Uma alteração que usa valores dos dados do jogo precisa ser a primeira do lote.",
+    "from": "ec42a2ea"
+  },
   "errors.check.batch": {
-    "text": "não é possível verificar um lote: verifique cada operação dele",
-    "from": "7ebdfa49"
+    "text": "Não é possível verificar um lote. Verifique cada operação dele.",
+    "from": "72006059"
   },
   "errors.check.follow_up": {
-    "text": "não é possível verificar {op}: a segunda etapa exige que a primeira esteja aplicada",
-    "from": "fbe95b1e"
+    "text": "Não é possível verificar {op}, porque a segunda etapa exige que a primeira esteja aplicada.",
+    "from": "e36441d6"
   },
   "errors.class_rolls.no_body": {
     "text": "o corpo {body} não existe",
@@ -235,13 +331,45 @@
     "text": "o que o corpo {body} pode ser não dá para saber antes de o jogo começar",
     "from": "1fcdfaf6"
   },
+  "errors.document.backup_name": {
+    "text": "{path} é o nome de um backup. Escolha um nome que não seja de backup.",
+    "from": "a0a8f3b8"
+  },
+  "errors.document.backup_name_taken": {
+    "text": "Já existe um backup chamado {name}, então nada foi alterado.",
+    "from": "2602bc74"
+  },
+  "errors.document.backup_unreadable": {
+    "text": "Não foi possível ler o backup {backup}, então nada foi alterado. {detail}",
+    "from": "9068a180"
+  },
   "errors.document.changed_on_disk": {
     "text": "{path} foi alterado no disco depois de ser aberto ou salvo pela última vez",
     "from": "71718ced"
   },
+  "errors.document.copy_over_original": {
+    "text": "{path} é o arquivo que você tem aberto, então uma cópia não pode substituí-lo. Escolha outro nome.",
+    "from": "5574cbd8"
+  },
+  "errors.document.links_broken": {
+    "text": "O arquivo {path} não foi salvo porque as alterações deixaram um vínculo quebrado que pode travar o Stellaris ou quebrar um buraco de minhoca. Nada foi alterado ali. Relate este erro.",
+    "from": "d7e1c885"
+  },
+  "errors.document.links_disagree": {
+    "text": "O arquivo {path} não foi salvo porque as alterações deixaram vínculos que divergem. Nada foi alterado ali. Relate este erro.",
+    "from": "96008db3"
+  },
+  "errors.document.no_backup": {
+    "text": "{path} não é um backup, então nada foi alterado.",
+    "from": "562f2ac4"
+  },
   "errors.document.no_path": {
     "text": "o documento nunca foi salvo, então não tem caminho para salvar",
     "from": "e4bdc036"
+  },
+  "errors.document.not_a_backup": {
+    "text": "{backup} não é um backup de {path}. Nada foi alterado.",
+    "from": "4d56cf9a"
   },
   "errors.document.scan": {
     "text": "gamestate: {error}",
@@ -275,6 +403,10 @@
     "text": "alteração do tipo de uma megaestrutura",
     "from": "da09ebbc"
   },
+  "errors.doing.change_pre_ftl": {
+    "text": "alteração de civilização pré-MRQL",
+    "from": "cec858f5"
+  },
   "errors.doing.clear_for_ring_world": {
     "text": "esvaziamento de um sistema para um mundo-anel",
     "from": "81a2f329"
@@ -282,6 +414,10 @@
   "errors.doing.copy_planets": {
     "text": "cópia de planetas",
     "from": "d5936b59"
+  },
+  "errors.doing.keep_system": {
+    "text": "salvamento de sistema",
+    "from": "3a6c9705"
   },
   "errors.doing.list_megastructure_types": {
     "text": "listagem dos tipos em que uma megaestrutura pode se transformar",
@@ -328,96 +464,96 @@
     "from": "7963e612"
   },
   "errors.for_save.no_names": {
-    "text": "o jogo salvo e a instalação não têm mais nomes de estrela livres",
-    "from": "2a5bb5a4"
+    "text": "O jogo salvo e a instalação não têm mais nomes de estrela livres.",
+    "from": "72038eaa"
   },
   "errors.for_save.same_for_new": {
-    "text": "um sistema novo não pode ser sorteado como está; só um sistema adicionado e sorteado de novo pode",
-    "from": "7de2b043"
+    "text": "Não é possível sortear um sistema novo como está. Só um sistema adicionado pode ser sorteado de novo.",
+    "from": "5dc52fc2"
   },
   "errors.for_save.unknown_cluster": {
-    "text": "o menu Especial não oferece o aglomerado {cluster}",
-    "from": "e66b90bf"
+    "text": "O menu Sistemas especiais não tem o aglomerado {cluster}.",
+    "from": "f7abb10a"
   },
   "errors.generate.no_arrangement": {
     "text": {
-      "one": "nenhum inicializador {usage} comum da instalação posiciona {n} estrela",
-      "many": "nenhum inicializador {usage} comum da instalação posiciona {n} de estrelas",
-      "other": "nenhum inicializador {usage} comum da instalação posiciona {n} estrelas"
+      "one": "Nenhum inicializador {usage} comum da instalação posiciona {n} estrela.",
+      "many": "Nenhum inicializador {usage} comum da instalação posiciona {n} de estrelas.",
+      "other": "Nenhum inicializador {usage} comum da instalação posiciona {n} estrelas."
     },
-    "from": "27050bfe"
+    "from": "1b9263f4"
   },
   "errors.generate.no_class_for": {
     "text": {
-      "one": "a instalação não tem classe estelar de {n} estrela para classificar o sistema",
-      "many": "a instalação não tem classe estelar de {n} de estrelas para classificar o sistema",
-      "other": "a instalação não tem classe estelar de {n} estrelas para classificar o sistema"
+      "one": "A instalação não tem classe estelar para um sistema de {n} estrela.",
+      "many": "A instalação não tem classe estelar para um sistema de {n} de estrelas.",
+      "other": "A instalação não tem classe estelar para um sistema de {n} estrelas."
     },
-    "from": "0ff4659b"
+    "from": "3ce53bcf"
   },
   "errors.generate.no_initializer": {
-    "text": "a instalação não tem inicializador {usage} comum para sortear um sistema",
-    "from": "c7a73b4a"
+    "text": "A instalação não tem inicializador {usage} comum para sortear um sistema.",
+    "from": "2709acba"
   },
   "errors.generate.no_layout_for": {
-    "text": "nenhum inicializador {usage} da instalação consegue fazer um sistema de classe estelar {class}",
-    "from": "d01e5090"
+    "text": "Nenhum inicializador {usage} da instalação consegue fazer um sistema de classe estelar {class}.",
+    "from": "389a0c02"
   },
   "errors.generate.no_planet_class": {
-    "text": "nenhuma classe planetária surge na órbita {orbit}",
-    "from": "1bf18d7a"
+    "text": "Nenhuma classe planetária surge na órbita {orbit}.",
+    "from": "9eeaa412"
   },
   "errors.generate.no_size": {
-    "text": "{class} não tem tamanho para sortear",
-    "from": "b4221914"
+    "text": "Não é possível sortear um corpo de classe {class}, porque a classe não tem tamanho para sortear.",
+    "from": "cb698879"
   },
   "errors.generate.no_star": {
-    "text": "nenhuma classe estelar em {list} pode surgir",
-    "from": "45a7d16a"
+    "text": "Nenhuma classe estelar em {list} pode surgir.",
+    "from": "c0980756"
   },
   "errors.generate.no_star_body": {
-    "text": "{class} não indica classe planetária para a estrela",
-    "from": "553f15e0"
+    "text": "Não é possível criar um sistema de classe estelar {class}, porque ela não indica classe planetária para a estrela.",
+    "from": "4c08b137"
   },
   "errors.generate.no_stars": {
-    "text": "nenhuma estrela foi escolhida",
-    "from": "a2c2e173"
+    "text": "Escolha uma estrela primeiro.",
+    "from": "46d014f2"
   },
   "errors.generate.not_a_star": {
-    "text": "{class} não é uma estrela",
-    "from": "6c3bb926"
+    "text": "Não é possível usar {class} como estrela, porque não é uma.",
+    "from": "ee061c90"
   },
   "errors.generate.not_fileable": {
-    "text": "{class} não é uma classe estelar em que um sistema possa ser classificado",
-    "from": "89d62968"
+    "text": "Não é possível criar um sistema de classe estelar {class}.",
+    "from": "5454deb2"
   },
   "errors.generate.not_plain": {
-    "text": "{layout} não é um layout comum em que o construtor organiza estrelas",
-    "from": "dab68ec2"
+    "text": "Não é possível organizar estrelas no layout {layout}, porque ele não é um layout comum.",
+    "from": "7a3047f5"
   },
   "errors.generate.star_count": {
     "text": {
-      "one": "{layout} posiciona {n} estrela, não {stars}",
-      "many": "{layout} posiciona {n} de estrelas, não {stars}",
-      "other": "{layout} posiciona {n} estrelas, não {stars}"
+      "one": "O layout {layout} posiciona {n} estrela, não {stars}.",
+      "many": "O layout {layout} posiciona {n} de estrelas, não {stars}.",
+      "other": "O layout {layout} posiciona {n} estrelas, não {stars}."
     },
-    "from": "349b4281"
+    "from": "ab2f90a2"
   },
   "errors.generate.unknown_layout": {
-    "text": "{layout} não é um inicializador de sistema solar da instalação",
-    "from": "df8229d3"
+    "text": "A instalação não tem o inicializador de sistema {layout}.",
+    "from": "47871baa"
   },
   "errors.generate.unknown_planet_class": {
-    "text": "{class} não é uma classe planetária",
-    "from": "57becf94"
+    "text": "A instalação não tem a classe planetária {class}.",
+    "from": "9d326a29"
   },
   "errors.generate.unknown_star": {
-    "text": "{star} não é nem uma lista de estrelas nem uma classe estelar",
-    "from": "e75be747"
+    "text": "A instalação não tem classe estelar nem lista de estrelas {star}.",
+    "from": "73e03dc3"
   },
   "errors.generate.unsupported": {
-    "text": "não é possível gerar {layout}: {why}",
-    "from": "d1f40a0c"
+    "text": "Não é possível criar um sistema a partir de {layout}: {why}.",
+    "from": "a66bfbc6"
   },
   "errors.intro.many": {
     "text": {
@@ -611,593 +747,833 @@
     "text": "O Galaxy Forge ainda não consegue adicionar isto, porque a construção também cria outros planetas ou seções.",
     "from": "e7d269d4"
   },
+  "errors.nested_too_deeply": {
+    "text": "os blocos estão aninhados muito mais fundo do que o jogo os escreve, então o arquivo pode estar danificado ou ter sido feito para travar o editor",
+    "from": "acedc9af"
+  },
   "errors.no_game_data": {
-    "text": "carregue os dados do jogo para {action}",
-    "from": "69ce8e95"
+    "text": "Carregue os dados do jogo para {action}.",
+    "from": "952c790f"
   },
   "errors.no_install": {
     "text": "nenhuma instalação do Stellaris encontrada; procurado em {searched}",
     "from": "ce14a816"
   },
+  "errors.no_install_no_steam": {
+    "text": "nenhuma instalação do Stellaris encontrada, nem pasta do Steam onde procurar",
+    "from": "c654b813"
+  },
   "errors.no_planet_class": {
-    "text": "a instalação não tem a classe planetária {class}",
-    "from": "1bda3f2b"
+    "text": "A instalação não tem a classe planetária {class}.",
+    "from": "9d326a29"
   },
   "errors.no_session": {
-    "text": "nenhum jogo salvo está aberto",
-    "from": "dbe8cee2"
+    "text": "Nenhum jogo salvo está aberto.",
+    "from": "20eb8df7"
+  },
+  "errors.not_a_date": {
+    "text": "{text} não é uma data escrita como 2200.01.01",
+    "from": "92a0afb7"
   },
   "errors.not_found": {
-    "text": "Não encontrado: {what}",
-    "from": "693a222a"
+    "text": "Não encontrado: {what}.",
+    "from": "9874d320"
   },
   "errors.op.already_in_system": {
-    "text": "o planeta {body} já é um corpo do sistema {system}",
-    "from": "40e81bc3"
+    "text": "Não é possível mover {body} para {system}, porque já está lá.",
+    "from": "813611c3"
   },
   "errors.op.already_normal": {
-    "text": "todas as hiperestradas já têm o comprimento que o jogo escreve",
-    "from": "c636641b"
-  },
-  "errors.op.ambient_slot_taken": {
-    "text": "o objeto ambiente {object} não pode ser gravado de volta: o espaço dele está ocupado",
-    "from": "dd554e47"
+    "text": "Todas as hiperestradas já têm o comprimento que o jogo escreve.",
+    "from": "e8b6fe86"
   },
   "errors.op.anomaly_absent": {
-    "text": "o planeta {body} não tem anomalia",
-    "from": "d5163e14"
+    "text": "Não há anomalia em {body}.",
+    "from": "b89f12bc"
   },
   "errors.op.anomaly_present": {
-    "text": "o planeta {body} já tem a anomalia {anomaly}",
-    "from": "4f7fc7f1"
+    "text": "Já existe uma anomalia em {body} ({anomaly}). Remova-a para adicionar outra.",
+    "from": "6badbe4d"
   },
   "errors.op.asteroid_not_allowed": {
-    "text": "não pode ser asteroide: {what}",
-    "from": "884249c2"
+    "text": "Um asteroide não pode ser {what}.",
+    "from": "e43b9eb6"
   },
   "errors.op.at_centre": {
-    "text": "o planeta {body} está no centro do sistema",
-    "from": "6a8388e2"
+    "text": "Não é possível mover {body}, porque fica no centro do sistema.",
+    "from": "7aa80a00"
   },
   "errors.op.body_has_moons": {
-    "text": "o planeta {body} tem luas: remova-as primeiro",
-    "from": "6208669e"
+    "text": "Ainda não é possível excluir {body}, porque há luas em órbita. Exclua as luas primeiro.",
+    "from": "4ec08d4f"
+  },
+  "errors.op.cannot_be_overlord": {
+    "text": "O império {country} não pode ser lorde supremo.",
+    "from": "9362041c"
   },
   "errors.op.capped_mismatch.capped": {
-    "text": "o sistema {system}, adicionado depois que o arquivo foi aberto, tem o layout {initializer} com capped definido como true: um sistema do mesmo layout precisa ter o mesmo valor",
-    "from": "fd08a2d4"
+    "text": "Um sistema com o layout {initializer} precisa ser capped, porque {system} é.",
+    "from": "0505afc0"
   },
   "errors.op.capped_mismatch.uncapped": {
-    "text": "o sistema {system}, adicionado depois que o arquivo foi aberto, tem o layout {initializer} com capped definido como false: um sistema do mesmo layout precisa ter o mesmo valor",
-    "from": "c86ad3d7"
+    "text": "Um sistema com o layout {initializer} não pode ser capped, porque {system} não é.",
+    "from": "d735cb27"
+  },
+  "errors.op.civic_absent": {
+    "text": "Não é possível remover o componente cívico {civic}, porque {country} não o tem.",
+    "from": "05a6f916"
+  },
+  "errors.op.civic_present": {
+    "text": "Não é possível adicionar o componente cívico {civic}, porque {country} já o tem.",
+    "from": "6dc9ac91"
   },
   "errors.op.colony_kept": {
-    "text": "não é possível remover a colônia do planeta {body}: {reason}",
-    "from": "cf10065f"
+    "text": "Não é possível remover a colônia em {body}: {reason}.",
+    "from": "b9ab62ad"
   },
   "errors.op.colony_planet_class": {
-    "text": "o planeta {body} é uma colônia, e uma colônia não pode mudar de ou para {class}",
-    "from": "ea17c2a4"
+    "text": "Não é possível mudar {body} de ou para {class} enquanto houver uma colônia lá.",
+    "from": "2f1a9e47"
+  },
+  "errors.op.date_refused": {
+    "text": "Não é possível mudar a data para {date}: {reason}.",
+    "from": "7c7d1ea3"
   },
   "errors.op.deposit_not_on_planet": {
-    "text": "o depósito {deposit} não pertence a um planeta",
-    "from": "e6338753"
+    "text": "O depósito #{deposit} não está em um planeta.",
+    "from": "a7067b4b"
   },
   "errors.op.dig_site_not_on_planet": {
-    "text": "o sítio arqueológico {site} não está em um planeta",
-    "from": "ff99a1b9"
+    "text": "O sítio arqueológico #{site} não está em um planeta.",
+    "from": "96f91da4"
   },
   "errors.op.dig_site_present": {
-    "text": "o planeta {body} já tem o sítio arqueológico {site}",
-    "from": "6356c634"
+    "text": "Já existe um sítio arqueológico em {body} ({site}). Remova-o para adicionar outro.",
+    "from": "ac839b97"
   },
   "errors.op.duplicate_lane": {
-    "text": "a hiperestrada {a} <-> {b} aparece mais de uma vez",
-    "from": "9b38011e"
+    "text": "A hiperestrada entre os sistemas #{a} e #{b} aparece mais de uma vez.",
+    "from": "3dab83fb"
   },
   "errors.op.duplicate_planet": {
-    "text": "o planeta {body} aparece mais de uma vez",
-    "from": "8079aeaf"
+    "text": "O planeta #{body} aparece mais de uma vez.",
+    "from": "4cf30c59"
   },
   "errors.op.duplicate_system": {
-    "text": "o sistema {system} aparece mais de uma vez",
-    "from": "63a1b950"
+    "text": "O sistema #{system} aparece mais de uma vez.",
+    "from": "8b24abfd"
   },
   "errors.op.empty_batch": {
-    "text": "um lote sem nada dentro",
-    "from": "946b0fa9"
+    "text": "Não há nada nesta alteração para aplicar.",
+    "from": "75dd9277"
   },
   "errors.op.empty_text": {
-    "text": "texto vazio para: {what}",
-    "from": "06457400"
+    "text": "Nada foi digitado para: {what}.",
+    "from": "91539bd1"
   },
   "errors.op.enabled_seat_player": {
-    "text": "uma vaga habilitada não tem marcador que a torne a do jogador; escolha uma vaga do 1º Jogador, de Sol ou reservada",
-    "from": "4917a335"
-  },
-  "errors.op.entity_mismatch": {
-    "text": "o texto de {entity} não é uma única entidade com esse id",
-    "from": "1bf87639"
+    "text": "Uma vaga habilitada não pode ser a do jogador. Escolha uma vaga do 1º Jogador, de Sol ou reservada.",
+    "from": "9fa24b22"
   },
   "errors.op.fe_link_id_out_of_range": {
-    "text": "o id de conexão de império caído {id} passa de {most}, o máximo que o mod lê",
-    "from": "ec826714"
+    "text": "O id de conexão de império caído {id} é alto demais. O mod lê ids abaixo de {most}.",
+    "from": "7bdf2e01"
   },
   "errors.op.fe_link_ids_exhausted": {
-    "text": "todos os ids de conexão de império caído estão em uso",
-    "from": "6b5187d5"
+    "text": "Todos os ids de conexão de império caído estão em uso. Remova uma conexão para criar outra.",
+    "from": "3be78f0a"
   },
   "errors.op.fe_link_no_zone": {
-    "text": "o sistema {system} não é âncora de nenhuma zona de império caído",
-    "from": "62ea0761"
+    "text": "Não há zona de império caído em {system} para vincular.",
+    "from": "c473b674"
   },
   "errors.op.fe_link_self": {
-    "text": "o sistema {system} não pode se vincular à própria zona de império caído",
-    "from": "1ec9b5e3"
+    "text": "A zona de império caído em {system} não pode ser vinculada ao próprio sistema.",
+    "from": "3f135c10"
   },
   "errors.op.fe_zone_blocked": {
-    "text": "A zona de império caído de {anchor} está obstruída por {blocker}: o mod precisa do anel vazio",
-    "from": "d1ab4439"
+    "text": "A zona de império caído de {anchor} está obstruída por {blocker}. O mod precisa do anel vazio.",
+    "from": "6201a86f"
   },
   "errors.op.fe_zone_off_map": {
-    "text": "A zona de império caído de {anchor} está fora do mapa",
-    "from": "6f4577f1"
+    "text": "A zona de império caído de {anchor} está fora do mapa.",
+    "from": "1138d308"
   },
   "errors.op.fixed_name_not_allowed": {
-    "text": "não pode ter nome fixo: {what}",
-    "from": "d914907f"
+    "text": "Não pode ter nome fixo: {what}.",
+    "from": "04925cd2"
   },
   "errors.op.fixed_name_not_allowed.star": {
-    "text": "o corpo da estrela usa o nome da estrela, então não pode ter nome fixo",
-    "from": "0ae5cef0"
+    "text": "O corpo da estrela usa o nome da estrela, então não pode ter nome fixo.",
+    "from": "696a041b"
   },
   "errors.op.fixed_planet_class": {
-    "text": "nenhum planeta pode mudar de ou para a classe {class}",
-    "from": "259775b3"
+    "text": "Nenhum planeta pode mudar de ou para {class}.",
+    "from": "ab50fe07"
+  },
+  "errors.op.fleet_kept": {
+    "text": "Não é possível excluir {fleet}: {reason}.",
+    "from": "12ee815b"
   },
   "errors.op.has_moons": {
-    "text": "o planeta {body} tem luas, então não pode virar lua",
-    "from": "9b212d69"
+    "text": "Não é possível transformar {body} em lua, porque tem luas próprias.",
+    "from": "53f756f8"
   },
   "errors.op.has_natural_wormhole": {
-    "text": "o sistema {system} já tem um buraco de minhoca natural do tipo de desvio “{kind}”, e um sistema só pode ter um",
-    "from": "264d0380"
+    "text": "Já existe um buraco de minhoca natural ou um túnel do Véu em {system}, e um sistema só pode ter um.",
+    "from": "1d620c07"
   },
   "errors.op.holds_body": {
-    "text": "o sistema {system} contém o planeta {body} do jogo salvo; mova-o para fora primeiro",
-    "from": "068c7db2"
+    "text": "Mova {body} para fora de {system} primeiro. Já estava no jogo salvo quando você o abriu, e um sistema adicionado só pode ser removido ou sorteado de novo quando não houver nada do jogo salvo nele.",
+    "from": "84b7950c"
+  },
+  "errors.op.holds_fleet": {
+    "text": "Mova {fleet} para fora de {system} primeiro, ou exclua a frota.",
+    "from": "625c665a"
+  },
+  "errors.op.holds_outpost": {
+    "text": "Deixe {system} sem dono primeiro, porque há um entreposto de um império lá.",
+    "from": "f1b3c95e"
   },
   "errors.op.holds_wormhole": {
-    "text": "o sistema {system} tem um buraco de minhoca: remova primeiro o par de buracos de minhoca",
-    "from": "f3d04e8f"
+    "text": "Remova primeiro o par de buracos de minhoca de {system}.",
+    "from": "b4782ff4"
   },
   "errors.op.inner_radius_too_small": {
-    "text": "o raio interno não pode ficar abaixo de {least}, que os corpos e cinturões do sistema alcançam",
-    "from": "f055a3da"
-  },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} não é um tipo de nuvem de nebulosa",
-    "from": "1caef6b6"
-  },
-  "errors.op.invalid_length": {
-    "text": "o comprimento {length} é inválido: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "o raio {radius} é inválido: {reason}",
-    "from": "23080570"
+    "text": "O raio interno não pode ficar abaixo de {least}, porque os planetas e cinturões do sistema chegam até ali.",
+    "from": "30c94aa9"
   },
   "errors.op.invalid_seat_name": {
-    "text": "uma vaga reservada tem como nome uma letra de a a z ou uma letra grega de alpha a omega, não {name}",
-    "from": "e97d632e"
+    "text": "Uma vaga reservada tem como nome uma letra de a a z ou uma letra grega de alpha a omega, não {name}.",
+    "from": "5b6045d0"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} não pode ser escrito como {what}",
-    "from": "f5b8908d"
+  "errors.op.invalid_text.bare": {
+    "text": "Não é possível usar {text} como {what}. Tire espaços, aspas, chaves, barras invertidas, sinais de = e #, e tudo o que não for uma letra sem acento, um algarismo ou um símbolo simples.",
+    "from": "df9dc29c"
   },
-  "errors.op.invalid_weight": {
-    "text": "o peso de surgimento {weight} é inválido: {reason}",
-    "from": "e836f1a4"
+  "errors.op.invalid_text.number": {
+    "text": "Não é possível usar {text} como {what}, porque o jogo não comporta um número acima de {most}.",
+    "from": "2257bdc8"
   },
-  "errors.op.inverse_only": {
-    "text": "{op} existe apenas como inversa: ao desfazer, o editor grava a operação de volta",
-    "from": "f32a98fc"
+  "errors.op.invalid_text.quoted": {
+    "text": "Não é possível usar {text} como {what}. Tire aspas, barras invertidas e quebras de linha.",
+    "from": "8d2a860a"
+  },
+  "errors.op.is_overlord": {
+    "text": "O império {country} já é o lorde supremo de {other}.",
+    "from": "e727fe63"
+  },
+  "errors.op.keep_no_bodies": {
+    "text": "Não é possível salvar {system}, porque não tem estrela nem planetas.",
+    "from": "dd003539"
+  },
+  "errors.op.keep_primary": {
+    "text": "Não é possível salvar o sistema, porque {body}, no centro dele, veio de uma megaestrutura.",
+    "from": "8d02b16f"
+  },
+  "errors.op.keep_too_large": {
+    "text": "Não é possível salvar {system}, porque o arquivo seria grande demais.",
+    "from": "37d13d53"
   },
   "errors.op.l_gate_opened": {
-    "text": "um portão foi aberto: o resultado já surgiu",
-    "from": "a3060761"
+    "text": "Não é possível alterar o resultado do Portão-L, porque um portão foi aberto e o resultado já surgiu.",
+    "from": "b160ac40"
   },
   "errors.op.lane_ends_disagree": {
-    "text": "a hiperestrada {a} <-> {b} tem um comprimento diferente em cada extremidade",
-    "from": "94f0de28"
+    "text": "A hiperestrada entre {a} e {b} tem um comprimento diferente em cada extremidade.",
+    "from": "16ac0458"
   },
   "errors.op.lane_exists": {
-    "text": "os sistemas {a} e {b} já estão conectados",
-    "from": "8fb2c748"
+    "text": "Já existe uma hiperestrada entre {a} e {b}.",
+    "from": "26af828a"
+  },
+  "errors.op.leader_kept": {
+    "text": "Não é possível alterar {leader}: {reason}.",
+    "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "Não é possível retirar {country} da guerra entre {attacker} e {defender}, porque esse império lidera o próprio lado.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
-    "text": "{text} aparece duas vezes como {what}",
-    "from": "50ed3b50"
+    "text": "Não é possível usar {text} duas vezes como {what}.",
+    "from": "68d48777"
   },
   "errors.op.megastructure_class": {
-    "text": "o planeta {body} tem uma megaestrutura, então a classe dele não muda",
-    "from": "a4b331b6"
+    "text": "Não é possível alterar a classe de {body} enquanto houver uma megaestrutura lá.",
+    "from": "13274131"
   },
   "errors.op.megastructure_kept.delete": {
-    "text": "não é possível excluir a megaestrutura {megastructure}: {reason}",
-    "from": "14b22e67"
+    "text": "Não é possível excluir {megastructure}: {reason}.",
+    "from": "b3f0cfe3"
   },
   "errors.op.megastructure_kept.move": {
-    "text": "não é possível mover a megaestrutura {megastructure}: {reason}",
-    "from": "1bc5bea0"
+    "text": "Não é possível mover {megastructure}: {reason}.",
+    "from": "58255c68"
   },
   "errors.op.megastructure_kept.set_type": {
-    "text": "não é possível alterar a megaestrutura {megastructure}: {reason}",
-    "from": "1232b6d6"
+    "text": "Não é possível alterar {megastructure}: {reason}.",
+    "from": "b234b708"
   },
   "errors.op.megastructure_planet": {
-    "text": "o planeta {body} tem uma megaestrutura, então não pode ser movido nem copiado",
-    "from": "af1a700f"
+    "text": "Não é possível copiar {body}, porque há uma megaestrutura lá.",
+    "from": "7fe26309"
   },
   "errors.op.megastructure_refused.habitat": {
-    "text": "não é possível adicionar um habitat aí: {reason}",
-    "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "não é possível adicionar um planeta aí: {reason}",
-    "from": "bb2c630c"
+    "text": "Não é possível adicionar um habitat aí: {reason}.",
+    "from": "eb72af58"
   },
   "errors.op.megastructure_refused.ring_world": {
-    "text": "não é possível adicionar um mundo-anel aí: {reason}",
-    "from": "b43346e0"
+    "text": "Não é possível adicionar um mundo-anel aí: {reason}.",
+    "from": "034596be"
   },
   "errors.op.megastructure_refused.type": {
-    "text": "não é possível adicionar {kind} aí: {reason}",
-    "from": "c6d30fb4"
+    "text": "Não é possível adicionar {kind} aí: {reason}.",
+    "from": "3558278b"
   },
   "errors.op.missing_key": {
-    "text": "o jogo salvo não tem `{key}`",
-    "from": "4edc51c1"
+    "text": "Não é possível fazer esta alteração, porque o jogo salvo não tem `{key}`.",
+    "from": "5bb6d6fa"
   },
   "errors.op.modifier_absent": {
-    "text": "o planeta {body} não tem o modificador {modifier}",
-    "from": "ccadd663"
+    "text": "Não há modificador {modifier} em {body}.",
+    "from": "200b9c2e"
   },
   "errors.op.modifier_copies": {
-    "text": {
-      "one": "{n} cópia de um modificador: uma operação adiciona ou restaura de 1 a {max}",
-      "many": "{n} de cópias de um modificador: uma operação adiciona ou restaura de 1 a {max}",
-      "other": "{n} cópias de um modificador: uma operação adiciona ou restaura de 1 a {max}"
-    },
-    "from": "a6ce4305"
+    "text": "Uma alteração aceita de 1 a {max} cópias de um modificador, não {n}.",
+    "from": "41de9c96"
   },
   "errors.op.modifier_days": {
-    "text": "um modificador não pode durar 0 dia nem mais do que um jogo salvo comporta: -1 o mantém para sempre",
-    "from": "1de72db4"
+    "text": "Um modificador não pode durar 0 dia nem mais do que um jogo salvo comporta. Use -1 para um que nunca termina.",
+    "from": "ac0f8394"
+  },
+  "errors.op.modifier_multiplier": {
+    "text": "O multiplicador de um modificador precisa ficar entre -{max} e {max}.",
+    "from": "f03b6cce"
   },
   "errors.op.modifier_present": {
-    "text": "o planeta {body} já tem o modificador {modifier}",
-    "from": "8b63bdfa"
+    "text": "O modificador {modifier} já está em {body}.",
+    "from": "eb146282"
   },
   "errors.op.moons_not_allowed": {
-    "text": "não pode ter luas: {what}",
-    "from": "89bcff84"
+    "text": "Não pode ter luas: {what}.",
+    "from": "6cbccde6"
+  },
+  "errors.op.negative_research": {
+    "text": "Os pontos de pesquisa não podem ficar abaixo de 0.",
+    "from": "e03f997a"
   },
   "errors.op.nested_batch": {
-    "text": "um lote não pode conter outro lote",
-    "from": "a1e2d694"
+    "text": "Um lote não pode conter outro lote.",
+    "from": "348311d3"
   },
   "errors.op.no_bodies": {
-    "text": "o sistema {system} não lista nenhum corpo, então um planeta não pode entrar nele",
-    "from": "faa9cb8d"
+    "text": "Não é possível colocar um planeta em {system}, porque o jogo salvo não lista nada lá.",
+    "from": "b4510a0a"
   },
   "errors.op.no_colony": {
-    "text": "o planeta {body} não tem colônia",
-    "from": "5261217d"
+    "text": "Não há colônia em {body}.",
+    "from": "19c2affa"
   },
   "errors.op.no_entries": {
-    "text": "nenhuma entrada informada",
-    "from": "d3a45c87"
+    "text": "Nada foi escolhido para alterar.",
+    "from": "59d7c7da"
+  },
+  "errors.op.no_ethics": {
+    "text": "Um império precisa manter pelo menos uma ética.",
+    "from": "641c3b35"
+  },
+  "errors.op.no_ethos": {
+    "text": "Não é possível alterar as éticas de {country}, porque não há nenhuma.",
+    "from": "900b37d9"
+  },
+  "errors.op.no_event_module": {
+    "text": "Não é possível deixar um evento à espera de {country}, porque esse país não tem eventos próprios.",
+    "from": "7ff7b1c9"
   },
   "errors.op.no_flags": {
-    "text": "o documento não tem flags globais",
-    "from": "d3de40bc"
+    "text": "O arquivo não tem flags globais.",
+    "from": "e9f40523"
+  },
+  "errors.op.no_government": {
+    "text": "Não é possível alterar os componentes cívicos de {country}, porque não há governo.",
+    "from": "9699948c"
   },
   "errors.op.no_l_gate": {
-    "text": "a galáxia não tem Portão-L",
-    "from": "c7282294"
+    "text": "A galáxia não tem Portão-L.",
+    "from": "5619178d"
+  },
+  "errors.op.no_lanes": {
+    "text": "Não há hiperestradas para cortar em {system}.",
+    "from": "ea02fad7"
   },
   "errors.op.no_map_colors": {
-    "text": "o país {country} não tem cores do mapa: elas exigem um jogo salvo do Stellaris 4.5",
-    "from": "04d4f06a"
+    "text": "Não é possível definir as cores do mapa de {country}, porque elas exigem um jogo salvo do Stellaris 4.5 ou posterior.",
+    "from": "581bd46a"
+  },
+  "errors.op.no_outpost_design": {
+    "text": "Não é possível entregar {system} a {empire}, porque o império não tem um projeto para construir um entreposto.",
+    "from": "080dd95d"
+  },
+  "errors.op.no_owned_leaders": {
+    "text": "Não é possível dar um líder a {country}, porque esse país não tem líderes próprios.",
+    "from": "23bc3f78"
   },
   "errors.op.no_planets": {
-    "text": "nenhum planeta para mover",
-    "from": "df0ad42a"
+    "text": "Não há planetas para mover.",
+    "from": "89cb63e3"
   },
   "errors.op.no_precursor_region": {
-    "text": "nenhum sistema da galáxia tem {flag}, então o precursor correspondente não tem região aqui",
-    "from": "6ed6883e"
+    "text": "Não é possível adicionar {precursor}, porque nenhum sistema da galáxia tem a flag {flag} desse precursor.",
+    "from": "09fd8558"
+  },
+  "errors.op.no_relics": {
+    "text": "Não é possível adicionar uma relíquia a {country}, porque não é um império.",
+    "from": "d0f46eca"
+  },
+  "errors.op.no_settings": {
+    "text": "O arquivo não tem configurações da galáxia.",
+    "from": "64d2aa30"
   },
   "errors.op.no_spec_body": {
-    "text": "{system} não tem {body} para o que o layout dele coloca ali",
-    "from": "76a63e16"
+    "text": "Não existe {body} em {system} para receber o que o layout coloca lá.",
+    "from": "0ce9829f"
   },
   "errors.op.no_star_bodies": {
-    "text": "nenhum corpo de estrela informado",
-    "from": "bc7abb4b"
+    "text": "Nenhuma estrela foi indicada para alterar.",
+    "from": "38682688"
+  },
+  "errors.op.no_stored_resources": {
+    "text": "Não é possível definir os recursos de {country}, porque esse país não armazena nenhum.",
+    "from": "58b2d3da"
   },
   "errors.op.no_such_lane": {
-    "text": "os sistemas {a} e {b} não estão conectados",
-    "from": "f19c5c73"
+    "text": "Não há hiperestrada entre {a} e {b}.",
+    "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "Não é possível alterar as tecnologias de {country}, porque esse país não pesquisa nenhuma.",
+    "from": "8d0b94c4"
+  },
+  "errors.op.no_truce": {
+    "text": "Não há trégua entre {country} e {other}.",
+    "from": "1cddead9"
   },
   "errors.op.not_a_body": {
-    "text": "o planeta {body} não é um corpo do sistema {system}",
-    "from": "c81db206"
+    "text": "O planeta #{body} não está no sistema #{system}.",
+    "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "O império {country} não está na guerra entre {attacker} e {defender}.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "O império {country} não tem lorde supremo.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
-    "text": "o buraco de minhoca natural {wormhole} tem tipo de desvio “{kind}”: só um buraco de minhoca pode ser movido",
-    "from": "05eba2ad"
+    "text": "Não é possível mover {kind} em {system}. Só um buraco de minhoca pode ser movido.",
+    "from": "254cf9ae"
   },
   "errors.op.not_a_wormhole_pair": {
-    "text": "os sistemas {a} e {b} não são as duas extremidades de um buraco de minhoca",
-    "from": "a7f2587d"
+    "text": "Não há buraco de minhoca entre {a} e {b}.",
+    "from": "d62ab5f0"
   },
   "errors.op.not_added.megastructure": {
-    "text": "a megaestrutura {id} já estava no jogo salvo quando ele foi aberto: só uma megaestrutura adicionada depois pode ser removida ou alterada",
-    "from": "c2890a78"
-  },
-  "errors.op.not_added.planet": {
-    "text": "o planeta {id} já estava no jogo salvo quando ele foi aberto: só um planeta adicionado depois pode ser removido ou alterado",
-    "from": "9491d148"
+    "text": "Não é possível remover {name} desta forma, porque já estava no jogo salvo quando você o abriu.",
+    "from": "82abd58f"
   },
   "errors.op.not_added.system": {
-    "text": "o sistema {id} já estava no jogo salvo quando ele foi aberto: só um sistema adicionado depois pode ser removido ou alterado",
-    "from": "f4b78087"
+    "text": "Não é possível alterar ou remover {name} desta forma, porque já estava no jogo salvo quando você o abriu.",
+    "from": "8f145556"
   },
   "errors.op.not_finite": {
-    "text": "o valor não é um número finito",
-    "from": "c184ab6d"
+    "text": "Use um número finito.",
+    "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "Ainda não houve contato entre {country} e {other}.",
+    "from": "811e7558"
+  },
+  "errors.op.not_pre_ftl": {
+    "text": "Não é possível remover {country}, porque não é uma civilização pré-MRQL.",
+    "from": "4e45bd70"
   },
   "errors.op.not_prevented": {
-    "text": "a hiperestrada {a} <-> {b} não está proibida",
-    "from": "bc37b579"
+    "text": "A hiperestrada entre {a} e {b} não está proibida.",
+    "from": "8da7b86d"
   },
   "errors.op.null_system_id": {
-    "text": "{id} é o id nulo, que nenhum sistema pode ter",
-    "from": "dd55ab88"
+    "text": "Nenhum sistema pode ter o id {id}, porque o jogo o lê como nenhum sistema.",
+    "from": "c1a532d4"
   },
   "errors.op.on_body": {
-    "text": "planeta {body}: {error}",
-    "from": "1247d4ba"
+    "text": "Em {body}: {error}",
+    "from": "7cd9d14c"
+  },
+  "errors.op.orbit_too_far": {
+    "text": "Uma órbita ou um cinturão de asteroides não pode ficar além de {max}.",
+    "from": "7c32e6a5"
   },
   "errors.op.outside_galaxy": {
-    "text": "({x}, {y}) fica longe demais, fora da galáxia: os sistemas podem ficar a até {limit} do centro, e o raio da galáxia é {radius}",
-    "from": "812af22e"
+    "text": "O ponto ({x}, {y}) fica longe demais, fora da galáxia. Os sistemas podem ficar a até {limit} do centro, e o raio da galáxia é {radius}.",
+    "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "O império {country} também é súdito de outro, então não pode ser lorde supremo.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
-    "text": "o planeta {body} é lua do planeta {parent}, que o jogo salvo não contém: primeiro faça dele um planeta",
-    "from": "9239d015"
+    "text": "Não é possível mover {body}, porque o jogo salvo não contém o planeta #{parent} da órbita dessa lua. Primeiro, transforme a lua em planeta.",
+    "from": "7e30f76b"
   },
   "errors.op.parse": {
-    "text": "{at}: {reason} no byte {offset}",
-    "from": "e679c971"
+    "text": "Não foi possível ler {at}: {reason} no byte {offset}.",
+    "from": "d8917b6d"
   },
   "errors.op.planet_class_mismatch": {
-    "text": "o planeta {body} é {class}, não {from}",
-    "from": "50027b8d"
+    "text": "Não é possível mudar {body} de {from}, porque a classe é {class}.",
+    "from": "c10205cf"
   },
   "errors.op.planet_kept": {
-    "text": "não é possível excluir o planeta {body}: {reason}",
-    "from": "d35dc858"
+    "text": "Não é possível excluir {body}: {reason}.",
+    "from": "78da02de"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "{class} tem {n} modelo, então o planeta {body} não pode usar o modelo {entity}",
-      "many": "{class} tem {n} de modelos, então o planeta {body} não pode usar o modelo {entity}",
-      "other": "{class} tem {n} modelos, então o planeta {body} não pode usar o modelo {entity}"
-    },
-    "from": "802bce90"
+  "errors.op.planet_kept_by_bypass": {
+    "text": "Não é possível mover {body} para outro sistema, porque {megastructure} no local liga o sistema a outros.",
+    "from": "9b630176"
   },
-  "errors.op.planet_occupied": {
-    "text": "o planeta {body} pertence ao país {owner}, mas é controlado pelo país {controller}",
-    "from": "2284a0a2"
+  "errors.op.planet_kept_by_ring_world": {
+    "text": "Não é possível mover {body} para outro sistema, porque {megastructure} no local faz parte de um mundo-anel.",
+    "from": "e7198599"
+  },
+  "errors.op.planet_kept_by_system_megastructure": {
+    "text": "Não é possível mover {body} para outro sistema, porque {megastructure} no local afeta o sistema inteiro.",
+    "from": "579aaf5e"
+  },
+  "errors.op.position_unread": {
+    "text": "{system} tem uma posição danificada. Mova o sistema para outro lugar primeiro.",
+    "from": "2327825b"
   },
   "errors.op.precursor_needs_planet": {
-    "text": "a introdução de {precursor} coloca o início em um planeta, então exige um",
-    "from": "d68a8892"
+    "text": "Escolha um planeta para {precursor}, porque a história começa em um.",
+    "from": "e36d15b8"
+  },
+  "errors.op.precursor_planet_unknown": {
+    "text": "Escolha o planeta em que {precursor} começou, porque o jogo salvo não mostra qual é.",
+    "from": "6c32be05"
   },
   "errors.op.precursor_places_nothing": {
-    "text": "a introdução de {precursor} não coloca nada em um planeta, então não aceita planeta",
-    "from": "3165b90e"
+    "text": "Não é possível colocar {precursor} em um planeta, porque a história não começa em um.",
+    "from": "ff636649"
   },
   "errors.op.precursor_progressed": {
-    "text": "a cadeia do precursor de {name} avançou ({progress}), então o precursor permanece",
-    "from": "d9cc90cd"
+    "text": "Não é possível remover o precursor de {name}, porque a história dele avançou: {progress}.",
+    "from": "af8f91c7"
   },
   "errors.op.precursor_taken.given": {
-    "text": "{precursor} já é de {empire}, e só um império da galáxia pode ter esse precursor",
-    "from": "61e08fa1"
+    "text": "Só um império da galáxia pode ter {precursor}, e {empire} já tem.",
+    "from": "04e965c5"
   },
   "errors.op.precursor_taken.reserved": {
-    "text": "{empire} já reservou {precursor}, e só um império da galáxia pode ter esse precursor",
-    "from": "3703394f"
+    "text": "Só um império da galáxia pode ter {precursor}, e já há uma reserva para {empire}.",
+    "from": "b5758d20"
   },
   "errors.op.precursor_taken.unknown": {
-    "text": "{precursor} já tem dono, e só um império da galáxia pode ter esse precursor",
-    "from": "94a5dcf7"
+    "text": "Só um império da galáxia pode ter {precursor}, e outro já tem.",
+    "from": "d4f97a58"
   },
   "errors.op.prevent_exists": {
-    "text": "a hiperestrada {a} <-> {b} já está proibida",
-    "from": "f2dcff74"
+    "text": "A hiperestrada entre {a} e {b} já está proibida.",
+    "from": "96961c96"
   },
   "errors.op.prevent_linked": {
-    "text": "já existe uma hiperestrada entre {a} e {b}: remova-a antes de proibir o par",
-    "from": "7db206a6"
+    "text": "Já existe uma hiperestrada entre {a} e {b}. Remova-a antes de proibir o par.",
+    "from": "fc8fa06f"
   },
   "errors.op.random_value_out_of_range": {
-    "text": "o valor aleatório {value} passa de {most}, o limite de onde sai uma vaga do Paint a Galaxy",
-    "from": "e06d1819"
+    "text": "O valor aleatório {value} é alto demais. Uma vaga do Paint a Galaxy aceita um valor abaixo de {most}.",
+    "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country} já tem {relic}.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country} não tem {relic}.",
+    "from": "1e9fef38"
+  },
+  "errors.op.relies_on_unread": {
+    "text": "Não é possível fazer isto, porque há danos em {entry}. Veja Problemas.",
+    "from": "f0af0ffd"
   },
   "errors.op.ring_not_allowed": {
-    "text": "não pode ter anel: {what}",
-    "from": "3d0577c8"
+    "text": "Não pode ter anel: {what}.",
+    "from": "5fe21990"
   },
   "errors.op.ring_segment": {
-    "text": "o planeta {body} faz parte de um mundo-anel, então não pode ser movido nem copiado sozinho",
-    "from": "cef97689"
+    "text": "Não é possível mover nem copiar só {body}, porque faz parte de um mundo-anel.",
+    "from": "8084e27f"
   },
   "errors.op.scripted_spawn": {
-    "text": "o peso de surgimento do sistema {system} é um script; em vez disso, altere o tipo de surgimento dele",
-    "from": "4a96a693"
+    "text": "Não é possível definir o peso de surgimento de {system} como um número, porque um script o define. Em vez disso, altere o tipo de surgimento.",
+    "from": "5ec38b99"
+  },
+  "errors.op.spawn_modifiers": {
+    "text": "Não é possível alterar o peso de surgimento de {system}, porque o script tem modificadores que o editor não consegue reescrever. Edite o bloco à mão.",
+    "from": "398e66cd"
   },
   "errors.op.self_lane": {
-    "text": "o sistema {system} não pode ter uma hiperestrada para si mesmo",
-    "from": "fe87411e"
+    "text": "Não é possível traçar uma hiperestrada de {system} até o próprio sistema.",
+    "from": "0e8b98f1"
+  },
+  "errors.op.standard_seat": {
+    "text": "Não é possível remover o assento {seat} do conselho, porque nenhum componente cívico o traz.",
+    "from": "1df4b2a7"
+  },
+  "errors.op.star_letter": {
+    "text": "Nenhuma estrela daqui pode ser a estrela {k} de {n} do sistema.",
+    "from": "2b211f5f"
   },
   "errors.op.star_refused.class": {
-    "text": "{name} é uma estrela; o tipo dela é alterado na página da estrela",
-    "from": "7f7b909c"
+    "text": "Não é possível alterar a classe planetária de {name}, porque é uma estrela. Altere o tipo de estrela na página da estrela.",
+    "from": "c62adaf3"
   },
   "errors.op.star_refused.copy": {
-    "text": "{name} é uma estrela: só um planeta ou lua pode ser copiado",
-    "from": "29a1daa9"
+    "text": "Não é possível copiar {name}, porque é uma estrela. Só um planeta ou lua pode ser copiado.",
+    "from": "088fc8f0"
   },
   "errors.op.star_refused.delete": {
-    "text": "{name} é uma estrela: só um planeta ou lua pode ser excluído",
-    "from": "3a97477d"
+    "text": "Não é possível excluir {name}, porque é uma estrela. Só um planeta ou lua pode ser excluído.",
+    "from": "17f1ffc7"
   },
   "errors.op.star_refused.dig_site": {
-    "text": "{name} é uma estrela, que não aceita sítio arqueológico",
-    "from": "fb17a9ba"
+    "text": "Não é possível adicionar um sítio arqueológico a {name}, porque é uma estrela.",
+    "from": "287f5e83"
   },
   "errors.op.star_refused.model": {
-    "text": "{name} é uma estrela, que não aceita modelo de planeta",
-    "from": "29522ee6"
+    "text": "Não é possível dar um modelo de planeta a {name}, porque é uma estrela.",
+    "from": "c8213438"
   },
   "errors.op.star_refused.modifier": {
-    "text": "{name} é a estrela do sistema, que não aceita modificadores de planeta",
-    "from": "335c1c29"
+    "text": "Não é possível alterar os modificadores de planeta de {name}, porque é uma estrela.",
+    "from": "c1de0da9"
   },
   "errors.op.star_refused.move": {
-    "text": "{name} é uma estrela: só um planeta pode ir para outro sistema",
-    "from": "9b83092c"
+    "text": "Não é possível mover {name} para outro sistema, porque é uma estrela. Só um planeta pode ser movido.",
+    "from": "7ebc3f6f"
   },
   "errors.op.star_refused.rename": {
-    "text": "{name} é uma estrela: só um planeta ou lua pode ser renomeado",
-    "from": "9e4ebaf0"
+    "text": "Não é possível renomear {name}, porque é uma estrela. Só um planeta ou lua pode ser renomeado.",
+    "from": "5cd782ce"
+  },
+  "errors.op.structure_shape": {
+    "text": "Não é possível transformar {class} em {to}. Um mundo construído só muda para outro da mesma forma.",
+    "from": "5fa6336a"
   },
   "errors.op.system_exists": {
-    "text": "o sistema {system} já existe",
-    "from": "92a2c556"
+    "text": "Já existe um sistema #{system}.",
+    "from": "34457602"
+  },
+  "errors.op.system_has_colony": {
+    "text": "Não é possível deixar {system} sem dono enquanto houver uma colônia lá.",
+    "from": "4f35164b"
   },
   "errors.op.system_ids_not_dense": {
     "text": {
-      "one": "este jogo salvo tem {n} sistema, e os ids deles não seguem de 0 a {last} sem lacuna, então um sistema novo não tem id para usar",
-      "many": "este jogo salvo tem {n} de sistemas, e os ids deles não seguem de 0 a {last} sem lacuna, então um sistema novo não tem id para usar",
-      "other": "este jogo salvo tem {n} sistemas, e os ids deles não seguem de 0 a {last} sem lacuna, então um sistema novo não tem id para usar"
+      "one": "Este jogo salvo tem {n} sistema, e os ids não seguem de 0 a {last} sem lacuna, então não é possível adicionar sistemas.",
+      "many": "Este jogo salvo tem {n} de sistemas, e os ids não seguem de 0 a {last} sem lacuna, então não é possível adicionar sistemas.",
+      "other": "Este jogo salvo tem {n} sistemas, e os ids não seguem de 0 a {last} sem lacuna, então não é possível adicionar sistemas."
     },
-    "from": "74623d23"
+    "from": "614e5aec"
   },
   "errors.op.system_kept": {
-    "text": "não é possível excluir o sistema {system}: {reason}",
-    "from": "437f5e6f"
+    "text": "Não é possível excluir {system}: {reason}.",
+    "from": "be2fda48"
   },
-  "errors.op.too_close": {
-    "text": "o sistema {system} está a {distance} de distância; um sistema novo precisa de 10 entre eles",
-    "from": "a88d0251"
+  "errors.op.system_owner_kept": {
+    "text": "Não é possível alterar o proprietário de {system}: {reason}.",
+    "from": "3a78301c"
+  },
+  "errors.op.same_point": {
+    "text": "Não é possível colocar um sistema aí, porque {system} já está nesse ponto.",
+    "from": "72d0987c"
+  },
+  "errors.op.same_point_together": {
+    "text": "Dois dos sistemas novos estão no mesmo ponto.",
+    "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology} já é sempre uma opção de pesquisa de {country}.",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology} não foi adicionada às opções de pesquisa de {country}, então não pode ser removida delas.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
-      "one": "{n} sistema é mais do que os {cap} que uma adição grava em um jogo salvo",
-      "many": "{n} de sistemas são mais do que os {cap} que uma adição grava em um jogo salvo",
-      "other": "{n} sistemas são mais do que os {cap} que uma adição grava em um jogo salvo"
+      "one": "Não é possível adicionar {n} sistema de uma vez. O máximo é {cap}.",
+      "many": "Não é possível adicionar {n} de sistemas de uma vez. O máximo é {cap}.",
+      "other": "Não é possível adicionar {n} sistemas de uma vez. O máximo é {cap}."
     },
-    "from": "4abe28e4"
+    "from": "88032aa5"
+  },
+  "errors.op.turned_off.crash.app": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração pode fazer o jogo salvo travar ao ser carregado.",
+    "from": "c8fc0572"
+  },
+  "errors.op.turned_off.crash.app_update": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração pode fazer o jogo salvo travar ao ser carregado. Atualize o Galaxy Forge para usá-la.",
+    "from": "01033944"
+  },
+  "errors.op.turned_off.crash.game": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração pode fazer o jogo salvo travar ao ser carregado.",
+    "from": "1a5ed52c"
+  },
+  "errors.op.turned_off.crash.game_update": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração pode fazer o jogo salvo travar ao ser carregado. Atualize o Galaxy Forge para usá-la.",
+    "from": "c14a2fbc"
+  },
+  "errors.op.turned_off.lost.app": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração pode remover o que não deveria.",
+    "from": "2c7c7eff"
+  },
+  "errors.op.turned_off.lost.app_update": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração pode remover o que não deveria. Atualize o Galaxy Forge para usá-la.",
+    "from": "11ad7c92"
+  },
+  "errors.op.turned_off.lost.game": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração pode remover o que não deveria.",
+    "from": "e534e387"
+  },
+  "errors.op.turned_off.lost.game_update": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração pode remover o que não deveria. Atualize o Galaxy Forge para usá-la.",
+    "from": "c5b5bbd2"
+  },
+  "errors.op.turned_off.unchecked": {
+    "text": "Desativada para o Stellaris {version} até ser verificada.",
+    "from": "625b4a09"
+  },
+  "errors.op.turned_off.wrong.app": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração não funciona direito no jogo.",
+    "from": "892301e2"
+  },
+  "errors.op.turned_off.wrong.app_update": {
+    "text": "Desativada nesta versão do Galaxy Forge. Esta alteração não funciona direito no jogo. Atualize o Galaxy Forge para usá-la.",
+    "from": "599e5597"
+  },
+  "errors.op.turned_off.wrong.game": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração não funciona direito no jogo.",
+    "from": "5c1932da"
+  },
+  "errors.op.turned_off.wrong.game_update": {
+    "text": "Desativada para o Stellaris {version}. Esta alteração não funciona direito no jogo. Atualize o Galaxy Forge para usá-la.",
+    "from": "b1b1474e"
   },
   "errors.op.unknown_ambient_object": {
-    "text": "o objeto ambiente {object} não existe",
-    "from": "5776fc63"
+    "text": "O objeto ambiente #{object} não existe.",
+    "from": "dc0744d4"
   },
   "errors.op.unknown_belt": {
-    "text": "o sistema {system} não tem o cinturão {index}",
-    "from": "bdce6856"
+    "text": "Não há cinturão {index} em {system}.",
+    "from": "fe7dd91d"
   },
   "errors.op.unknown_country": {
-    "text": "o país {country} não existe",
-    "from": "2c67a537"
+    "text": "O país #{country} não existe.",
+    "from": "ffc9a2a6"
   },
   "errors.op.unknown_deposit": {
-    "text": "o depósito {deposit} não existe",
-    "from": "a2fd0b85"
+    "text": "O depósito #{deposit} não existe.",
+    "from": "10271146"
   },
   "errors.op.unknown_dig_site": {
-    "text": "o sítio arqueológico {site} não existe",
-    "from": "1a9a3686"
+    "text": "O sítio arqueológico #{site} não existe.",
+    "from": "3ee40a58"
   },
   "errors.op.unknown_entity": {
-    "text": "{entity} não existe",
-    "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "o jogo salvo não tem o alvo de evento {target}",
-    "from": "fede31cc"
+    "text": "Não existe {entity}.",
+    "from": "5c26a9c5"
   },
   "errors.op.unknown_nebula": {
-    "text": "a nebulosa {nebula} não existe",
-    "from": "8c2c566f"
+    "text": "A nebulosa {nebula} não existe.",
+    "from": "62d4a9be"
   },
   "errors.op.unknown_planet": {
-    "text": "o planeta {body} não existe",
-    "from": "58f35351"
+    "text": "O planeta #{body} não existe.",
+    "from": "d8139ed2"
+  },
+  "errors.op.unknown_species": {
+    "text": "A espécie #{species} não existe.",
+    "from": "3260f087"
   },
   "errors.op.unknown_system": {
-    "text": "o sistema {system} não existe",
-    "from": "9eb48c71"
+    "text": "O sistema #{system} não existe.",
+    "from": "efdce47e"
   },
   "errors.op.unknown_version": {
-    "text": "a versão {version} do jogo salvo não corresponde a nenhuma versão principal, então não aceita esta alteração",
-    "from": "caf7ae20"
+    "text": "Não é possível fazer esta alteração, porque a versão {version} do jogo salvo não diz de qual Stellaris ele é.",
+    "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "A guerra #{war} não existe.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
-    "text": "o buraco de minhoca natural {wormhole} não existe",
-    "from": "8c4846e0"
+    "text": "O buraco de minhoca natural #{wormhole} não existe.",
+    "from": "3d59e3cd"
   },
   "errors.op.unsupported.save": {
-    "text": "sem suporte para um documento de jogo salvo: {op}",
-    "from": "b8184208"
+    "text": "Um jogo salvo não permite isto: {op}.",
+    "from": "e3d8f507"
   },
   "errors.op.unsupported.scenario": {
-    "text": "sem suporte para um documento de cenário: {op}",
-    "from": "6cf447ae"
+    "text": "Um cenário não permite isto: {op}.",
+    "from": "68a2aae4"
   },
   "errors.op.version_before": {
-    "text": "esta alteração exige um jogo salvo do Stellaris {needed} ou posterior, não {version}",
-    "from": "29b65890"
+    "text": "Esta alteração exige um jogo salvo do Stellaris {needed} ou posterior. Este jogo salvo é da versão {version}.",
+    "from": "b80adf82"
   },
   "errors.op.version_too_old": {
-    "text": "esta alteração exige um jogo salvo do Stellaris 4.0 ou posterior, não {version}",
-    "from": "ebc337dd"
+    "text": "Esta alteração exige um jogo salvo do Stellaris 4.0 ou posterior. Este jogo salvo é da versão {version}.",
+    "from": "82a9abe3"
+  },
+  "errors.op.warned.app": {
+    "text": "Esta alteração pode não funcionar direito nesta versão do Galaxy Forge.",
+    "from": "51533398"
+  },
+  "errors.op.warned.game": {
+    "text": "Esta alteração pode não funcionar direito no Stellaris {version}.",
+    "from": "9d30e657"
+  },
+  "errors.op.warned.unchecked": {
+    "text": "Esta alteração ainda não foi verificada com o Stellaris {version}.",
+    "from": "a0e9321e"
   },
   "errors.op.weight_and_script": {
-    "text": "um sistema tem um peso de surgimento ou um script de surgimento, não os dois",
-    "from": "ec44157c"
+    "text": "Um sistema aceita um peso de surgimento ou um script de surgimento, não os dois.",
+    "from": "139b19ce"
   },
   "errors.op.wormhole_end_missing": {
-    "text": "o buraco de minhoca do sistema {system} está vinculado ao sistema {partner}, que não tem um buraco de minhoca natural para ele",
-    "from": "6eaf526a"
+    "text": "O buraco de minhoca em {system} leva a {partner}, que não tem um buraco de minhoca correspondente.",
+    "from": "536e095c"
   },
   "errors.op.wormhole_pair_in_use": {
-    "text": "o par de buracos de minhoca {pair} já está em uso",
-    "from": "2740d586"
+    "text": "O par de buracos de minhoca {pair} já está em uso.",
+    "from": "81849004"
   },
   "errors.op.wormhole_self": {
-    "text": "o sistema {system} não pode ser pareado consigo mesmo",
-    "from": "95cf79c8"
+    "text": "Não é possível formar um par entre {system} e o próprio sistema.",
+    "from": "f7f611cb"
+  },
+  "errors.op.zero_leader_level": {
+    "text": "O nível de um líder não pode ser zero.",
+    "from": "c0707ff8"
   },
   "errors.op.zero_planet_size": {
-    "text": "o tamanho de um planeta não pode ser zero",
-    "from": "b0ea96d6"
+    "text": "O tamanho de um planeta não pode ser zero.",
+    "from": "69cd19da"
   },
   "errors.prepare.no_plain_layouts": {
     "text": "nenhum layout comum para sortear um sistema comum",
@@ -1279,6 +1655,14 @@
     "text": "a colônia #{colony} não está no jogo salvo",
     "from": "796e72e2"
   },
+  "errors.reason.date_never": {
+    "text": "uma data no jogo salvo viraria {never}, que o jogo lê como nunca",
+    "from": "68973d02"
+  },
+  "errors.reason.date_out_of_range": {
+    "text": "uma data no jogo salvo passaria dos anos que o editor consegue escrever",
+    "from": "58d7d73a"
+  },
   "errors.reason.delete_untested": {
     "text": "a exclusão não foi testada no jogo",
     "from": "69300c79"
@@ -1296,36 +1680,40 @@
     "from": "46a54a4b"
   },
   "errors.reason.empty_quadrant": {
-    "text": "um quadrante sem planetas",
-    "from": "8f8b8e23"
+    "text": "um dos quadrantes não tem planetas",
+    "from": "50b8a6a8"
   },
   "errors.reason.flags_unknown_source": {
-    "text": "{body} também tem a megaestrutura {other}, e sem os dados do jogo o Galaxy Forge não sabe a qual delas pertence cada flag",
-    "from": "cf1ac6f5"
+    "text": "{body} também tem {megastructure}, e sem os dados do jogo o Galaxy Forge não sabe a qual das duas pertence cada flag",
+    "from": "6aaf3cfe"
   },
   "errors.reason.flags_unknown_target": {
-    "text": "{body} já tem a megaestrutura {other}, e sem os dados do jogo o Galaxy Forge não sabe a qual delas pertence cada flag",
-    "from": "cde6d625"
+    "text": "{body} já tem {megastructure}, e sem os dados do jogo o Galaxy Forge não sabe a qual das duas pertence cada flag",
+    "from": "d2b63d00"
   },
   "errors.reason.furnace_only": {
     "text": "esconde {hidden} sem a flag da Fornalha Arc, e só uma Fornalha Arc pode ficar em uma estrela como {star}",
     "from": "478160f2"
   },
+  "errors.reason.habitat_round_moon": {
+    "text": "orbita {body}, e o Galaxy Forge não consegue colocar um habitat ao redor de uma lua",
+    "from": "86ab5167"
+  },
   "errors.reason.holds_added_megastructure": {
-    "text": "tem uma megaestrutura adicionada depois que o arquivo foi aberto, então remova-a primeiro",
-    "from": "ff4451af"
+    "text": "tem uma megaestrutura adicionada depois que o arquivo foi aberto. Remova-a primeiro",
+    "from": "0b5057ef"
   },
   "errors.reason.holds_added_wormhole": {
-    "text": "tem um buraco de minhoca adicionado depois que o arquivo foi aberto, então remova o buraco de minhoca primeiro",
-    "from": "a4bb5bd1"
+    "text": "tem um buraco de minhoca adicionado depois que o arquivo foi aberto. Remova o buraco de minhoca primeiro",
+    "from": "86d5ff74"
   },
   "errors.reason.holds_capital": {
     "text": "contém a capital de um império",
     "from": "3b0da64e"
   },
   "errors.reason.holds_megastructure": {
-    "text": "tem uma megaestrutura, então exclua a megaestrutura primeiro",
-    "from": "df2ed018"
+    "text": "tem uma megaestrutura. Exclua a megaestrutura primeiro",
+    "from": "38fd381e"
   },
   "errors.reason.holds_progress_flag": {
     "text": "contém a flag {flag}",
@@ -1336,40 +1724,48 @@
     "from": "9bca4831"
   },
   "errors.reason.length_too_long": {
-    "text": "o comprimento deve ser <= {most}",
-    "from": "e6424313"
+    "text": "O comprimento de uma hiperestrada não pode passar de {most}.",
+    "from": "1b2221f1"
   },
   "errors.reason.moon_round_moon": {
-    "text": "{body} é uma lua, e uma lua não pode ter luas",
-    "from": "f105cea5"
+    "text": "Não é possível adicionar uma lua a {body}, porque também é uma lua.",
+    "from": "950f0eb7"
   },
   "errors.reason.moon_round_star": {
-    "text": "{body} é uma estrela: uma lua precisa de um planeta para orbitar",
-    "from": "7756d899"
+    "text": "Não é possível adicionar uma lua a {body}, porque é uma estrela. Uma lua precisa de um planeta para orbitar.",
+    "from": "913b8883"
   },
   "errors.reason.move_untested": {
     "text": "a movimentação não foi testada no jogo",
     "from": "6d677d20"
   },
+  "errors.reason.named_after_nothing": {
+    "text": "recebe o nome do corpo em que está, e não está em nenhum",
+    "from": "796c7e9f"
+  },
   "errors.reason.nebula_radius": {
-    "text": "o raio de uma nebulosa deve ser maior que zero",
-    "from": "87d32d1d"
+    "text": "O raio de uma nebulosa precisa ser maior que zero.",
+    "from": "3e341507"
   },
   "errors.reason.nebula_radius_too_large": {
-    "text": "o raio de uma nebulosa não pode passar de {most}",
-    "from": "725fd143"
+    "text": "O raio de uma nebulosa não pode passar de {most}.",
+    "from": "d546856e"
   },
   "errors.reason.negative_length": {
-    "text": "o comprimento deve ser >= 0",
-    "from": "3ea01eb3"
+    "text": "O comprimento de uma hiperestrada não pode ser menor que zero.",
+    "from": "dd3cc2c2"
   },
   "errors.reason.negative_weight": {
-    "text": "um peso de surgimento não pode ser negativo",
-    "from": "0ee1b5b4"
+    "text": "Um peso de surgimento não pode ser menor que zero.",
+    "from": "b85a69d5"
   },
-  "errors.reason.no_dead_megastructure_table": {
-    "text": "o jogo salvo não tem a tabela dead_mega_structure para registrar isso",
-    "from": "5713184b"
+  "errors.reason.no_candidate": {
+    "text": "nenhum império tem esse líder como candidato",
+    "from": "555b9039"
+  },
+  "errors.reason.no_leaders_empire": {
+    "text": "nenhum império tem esse líder",
+    "from": "59356828"
   },
   "errors.reason.no_owner": {
     "text": "o planeta não tem proprietário",
@@ -1379,65 +1775,77 @@
     "text": "não tem quadrantes",
     "from": "fde01718"
   },
+  "errors.reason.not_a_habitat_class": {
+    "text": "{class} não é uma classe de habitat",
+    "from": "cdcc90f4"
+  },
+  "errors.reason.not_a_habitat_flag": {
+    "text": "{flag} não é uma flag de planeta que um habitat tem",
+    "from": "664657a5"
+  },
   "errors.reason.not_a_megastructure_flag": {
     "text": "{flag} não é uma flag de planeta que uma megaestrutura deixa",
     "from": "5899be05"
+  },
+  "errors.reason.not_a_ring_section_class": {
+    "text": "{class} não é uma classe de seção de mundo-anel",
+    "from": "acf07a9c"
   },
   "errors.reason.not_a_stage": {
     "text": "{kind} não é um estágio da cadeia de construção de {of} nem de uma ligada a ela",
     "from": "f21e31fc"
   },
   "errors.reason.orbits_a_moon": {
-    "text": "o planeta {parent} é uma lua, e uma lua não pode ter luas",
-    "from": "2a34c6e4"
+    "text": "Não é possível fazer {body} orbitar {parent}, porque uma lua não pode ter luas.",
+    "from": "aeb19b35"
   },
   "errors.reason.orbits_centre": {
-    "text": "o planeta {parent} está no centro do sistema: para fazer o planeta {body} orbitá-lo, não defina nenhum pai para ele",
-    "from": "016d86d1"
+    "text": "Não é possível fazer de {body} uma lua de {parent}, que fica no centro do sistema. Em vez disso, faça um planeta.",
+    "from": "3d462771"
   },
   "errors.reason.orbits_itself": {
-    "text": "o planeta {body} não pode orbitar a si mesmo",
-    "from": "f968ee44"
+    "text": "{body} não pode orbitar em torno de si.",
+    "from": "d43d7834"
   },
   "errors.reason.orbits_own_moon": {
-    "text": "o planeta {parent} é uma das luas do planeta {body}, então não pode ser pai dele",
-    "from": "1941760f"
+    "text": "Não é possível fazer {body} orbitar {parent}, porque é uma das próprias luas.",
+    "from": "7e636d7a"
   },
   "errors.reason.orbits_primary": {
-    "text": "o planeta {parent} é o corpo principal do sistema: para fazer do planeta {body} um planeta, não defina nenhum pai para ele",
-    "from": "00e26ed6"
+    "text": "Não é possível fazer de {body} uma lua de {parent}, que o sistema inteiro orbita. Em vez disso, faça um planeta.",
+    "from": "4dd1e968"
   },
   "errors.reason.planet_has_modifier": {
-    "text": "o planeta {body} já tem o modificador {modifier}",
-    "from": "acaefaf5"
+    "text": "{body} já tem o modificador {modifier}",
+    "from": "504ae49b"
   },
   "errors.reason.precursor_reserved": {
     "text": "reservado por {empire}",
     "from": "ca34b31c"
   },
   "errors.reason.primary_orbits_nothing": {
-    "text": "o planeta {body} é o corpo principal do sistema, que não orbita nenhum outro corpo",
-    "from": "6cbf468b"
+    "text": "Não é possível fazer {body} orbitar nada, porque o sistema inteiro orbita esse corpo.",
+    "from": "c8ef760c"
   },
   "errors.reason.radius_positive": {
-    "text": "{what} deve ser maior que zero",
-    "from": "12ece1e2"
+    "text": "Use um número acima de 0 para: {what}.",
+    "from": "2d34d081"
   },
   "errors.reason.raised_by_zero": {
     "text": "a variável {variable} é aumentada em 0",
     "from": "b4ee10dd"
   },
   "errors.reason.ring_radius": {
-    "text": "o raio de um anel é um número maior que 0",
-    "from": "7fdc8505"
+    "text": "Use um número acima de 0 para o raio de um mundo-anel.",
+    "from": "7869c383"
   },
   "errors.reason.ring_row_changes_whole": {
     "text": "faz parte de um mundo-anel, cujas seções mudam juntas",
     "from": "c6331141"
   },
   "errors.reason.ring_row_goes_whole": {
-    "text": "faz parte de um mundo-anel, então exclua o mundo-anel inteiro",
-    "from": "97b9b5c3"
+    "text": "faz parte de um mundo-anel. Em vez disso, exclua o mundo-anel inteiro",
+    "from": "0a2a39d4"
   },
   "errors.reason.ring_row_stays": {
     "text": "faz parte de um mundo-anel, que fica onde está",
@@ -1462,10 +1870,6 @@
   "errors.reason.ruin_name": {
     "text": "a ruína de um cenário não aceita nome",
     "from": "23040ac8"
-  },
-  "errors.reason.ruin_no_construction": {
-    "text": "a ruína de um cenário não executa construção para desfazer",
-    "from": "092a2fc3"
   },
   "errors.reason.ruin_owner": {
     "text": "a ruína de um cenário não tem proprietário",
@@ -1500,12 +1904,12 @@
     "from": "9b878de5"
   },
   "errors.reason.segment_goes_whole": {
-    "text": "é uma seção de mundo-anel, então exclua o mundo-anel inteiro",
-    "from": "371a19ab"
+    "text": "é uma seção de mundo-anel. Em vez disso, exclua o mundo-anel inteiro",
+    "from": "2a3d41f9"
   },
   "errors.reason.shape_kept": {
-    "text": "está escrito em uma forma que o editor não escreve, então fica como está",
-    "from": "bc6ed3d0"
+    "text": "o cenário escreve isto de uma forma que o editor não consegue alterar",
+    "from": "62b245db"
   },
   "errors.reason.spawns_round_nothing": {
     "text": "gera um planeta em torno do corpo em que está, e não está em nenhum",
@@ -1520,20 +1924,16 @@
     "from": "55c32eb4"
   },
   "errors.reason.star_round_star": {
-    "text": "uma estrela não pode orbitar uma estrela nem o planeta de uma estrela",
-    "from": "9148b751"
+    "text": "Uma estrela não pode orbitar uma estrela nem o planeta de uma estrela.",
+    "from": "4d8ae89d"
   },
   "errors.reason.starbase_in_the_way": {
-    "text": "uma base estelar orbita o planeta {body}, que o esvaziamento de {system} excluiria; adicione o anel com os planetas mantidos no lugar",
-    "from": "35f0baa3"
+    "text": "uma base estelar orbita {body}, e esvaziar {system} excluiria {body}. Adicione o mundo-anel com os planetas mantidos no lugar",
+    "from": "60dee9a6"
   },
   "errors.reason.starbase_orbits": {
     "text": "uma base estelar orbita o planeta",
     "from": "947b3032"
-  },
-  "errors.reason.starting_system": {
-    "text": "é o sistema inicial de um império",
-    "from": "93605c1e"
   },
   "errors.reason.stays_at_a_body": {
     "text": "é construído em {body}, então precisa ficar em um planeta ou estrela",
@@ -1549,19 +1949,15 @@
   },
   "errors.reason.system_has_modifier": {
     "text": "o sistema já tem o modificador {modifier}",
-    "from": "d40f136c"
+    "from": "14ce037c"
   },
   "errors.reason.type_undefined": {
     "text": "os dados do jogo não definem {kind}, então o Galaxy Forge não sabe em que tipos a megaestrutura pode se transformar",
-    "from": "f9ad289c"
+    "from": "6c5b393e"
   },
   "errors.reason.types_need_game_data": {
     "text": "sem os dados do jogo, o Galaxy Forge não sabe em que tipos a megaestrutura pode se transformar",
-    "from": "3514b169"
-  },
-  "errors.reason.untested": {
-    "text": "{reason}, e isso não foi testado no jogo",
-    "from": "32faf5ad"
+    "from": "da1113bb"
   },
   "errors.reason.variable_needs_owner": {
     "text": "a variável {variable} precisa de um proprietário para ser contada",
@@ -1572,8 +1968,8 @@
     "from": "4514409f"
   },
   "errors.refusal.holds_megastructure": {
-    "text": "{planet} já tem a megaestrutura {row}",
-    "from": "e3f0a16b"
+    "text": "{planet} já tem {megastructure}",
+    "from": "237f5bbf"
   },
   "errors.refusal.holds_orbital": {
     "text": "{planet} já tem um orbital",
@@ -1596,8 +1992,8 @@
     "from": "2a69dd83"
   },
   "errors.refusal.ring_row": {
-    "text": "a megaestrutura {megastructure} ({kind}) de {place} faz parte do mundo-anel na órbita {orbit}",
-    "from": "148e82c0"
+    "text": "{megastructure} de {place} faz parte do mundo-anel na órbita {orbit}",
+    "from": "d0ce19c7"
   },
   "errors.refusal.ring_segment": {
     "text": "{name} de {place} é um segmento do mundo-anel na órbita {orbit}",
@@ -1655,6 +2051,66 @@
     "text": "dá à estrela a flag {flag} com um id, o que o Galaxy Forge não escreve",
     "from": "4987a77d"
   },
+  "errors.saved_system.contents": {
+    "text": "Não é possível usar “{file}”. {reason}",
+    "from": "9d47ff52"
+  },
+  "errors.saved_system.folder": {
+    "text": "Não foi possível ler seus sistemas salvos. {detail}",
+    "from": "5c24e04d"
+  },
+  "errors.saved_system.gone": {
+    "text": "Este sistema não está mais em Meus sistemas.",
+    "from": "c9502897"
+  },
+  "errors.saved_system.name_length": {
+    "text": "Um nome não pode ter mais de {max} caracteres.",
+    "from": "ab3d3a4c"
+  },
+  "errors.saved_system.name_taken": {
+    "text": "Você já tem um sistema chamado {name}.",
+    "from": "e231df54"
+  },
+  "errors.saved_system.newer": {
+    "text": "“{file}” foi salvo por uma versão mais nova do Galaxy Forge. Atualize o editor para usá-lo.",
+    "from": "0d43fe26"
+  },
+  "errors.saved_system.no_body": {
+    "text": "Não existe {body} nele para receber algo que o arquivo coloca lá.",
+    "from": "a936fed0"
+  },
+  "errors.saved_system.not_a_system": {
+    "text": "“{file}” não é um sistema do Galaxy Forge.",
+    "from": "b0aebeb7"
+  },
+  "errors.saved_system.not_carried": {
+    "text": "Ele tem uma seção de mundo-anel ou um habitat listado como planeta, ou um sítio arqueológico em uma estrela, e isso não pode ser salvo com um sistema.",
+    "from": "7c799278"
+  },
+  "errors.saved_system.not_deleted": {
+    "text": "Não é possível excluir “{file}”. {detail}",
+    "from": "355146a4"
+  },
+  "errors.saved_system.not_written": {
+    "text": "Não é possível salvar “{file}”. {detail}",
+    "from": "8648fb7c"
+  },
+  "errors.saved_system.own_folder": {
+    "text": "O Galaxy Forge guarda Meus sistemas nesta pasta. Escolha outra pasta.",
+    "from": "d2fed5da"
+  },
+  "errors.saved_system.too_large": {
+    "text": "“{file}” é grande demais para ser um sistema do Galaxy Forge.",
+    "from": "a421a09f"
+  },
+  "errors.saved_system.too_much": {
+    "text": "Ele contém mais do que um sistema salvo comporta.",
+    "from": "b2ca848d"
+  },
+  "errors.saved_system.unreadable": {
+    "text": "Não é possível abrir “{file}”. {detail}",
+    "from": "2da71d8c"
+  },
   "errors.scenario.dynamic": {
     "text": "`setup_scenario` é um cenário de formato dinâmico, que este editor não consegue abrir; só há suporte para arquivos `static_galaxy_scenario`",
     "from": "8513787c"
@@ -1711,209 +2167,325 @@
     "text": "estrela",
     "from": "525eca1d"
   },
+  "errors.too_many_statements": {
+    "text": "contém muito mais do que o jogo escreve, então pode estar danificado ou ter sido feito para travar o editor",
+    "from": "c88fe295"
+  },
   "errors.unchanged.ambient_object_shape": {
-    "text": "o objeto ambiente #{id} está escrito em uma forma que o editor não escreve, então fica como está",
-    "from": "1260abc4"
+    "text": "Não é possível alterar o objeto ambiente #{id}, porque o cenário o escreve de uma forma que o editor não consegue alterar.",
+    "from": "bb01108e"
   },
   "errors.unchanged.ambient_object_there": {
-    "text": "o objeto ambiente {kind} em {system} já está lá",
-    "from": "1d34aa2f"
+    "text": "O objeto ambiente {kind} em {system} já está lá.",
+    "from": "8015e452"
   },
   "errors.unchanged.ambient_objects_full": {
-    "text": "os objetos ambientes de {system} chegam a {most}, o máximo que o editor consegue tratar",
-    "from": "de2dbea6"
+    "text": "Não é possível adicionar um objeto ambiente a {system}, porque já há {most}, o máximo que o editor consegue acompanhar.",
+    "from": "7c045512"
   },
   "errors.unchanged.ambient_objects_unaddressed": {
-    "text": "os objetos ambientes de {system} não são tratados: o editor só trata os de sistemas com ids abaixo de {below}",
-    "from": "7b7205ce"
+    "text": "Não é possível adicionar um objeto ambiente a {system}, porque o editor só faz isso em sistemas com ids abaixo de {below}.",
+    "from": "1af38780"
   },
   "errors.unchanged.belt": {
-    "text": "o cinturão {index} do sistema {system} já está assim",
-    "from": "d9ab5747"
+    "text": "O cinturão {index} de {system} já está assim.",
+    "from": "c6297411"
   },
   "errors.unchanged.body_stands_there": {
-    "text": "{body} já está lá",
-    "from": "8e02f2b9"
+    "text": "Não é preciso mover {body}, porque já está lá.",
+    "from": "cb173463"
+  },
+  "errors.unchanged.date": {
+    "text": "A data já é {date}.",
+    "from": "62f6d2f2"
   },
   "errors.unchanged.empire_flag": {
-    "text": "a bandeira do país {country} já está assim",
-    "from": "1cfe5de6"
+    "text": "A bandeira de {country} já está assim.",
+    "from": "f4d90d11"
   },
   "errors.unchanged.empire_name": {
-    "text": "o país {country} já tem esse nome",
-    "from": "411a6acb"
+    "text": "Esse já é o nome de {country}.",
+    "from": "ec6d2dc0"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "o alvo de evento {name} estava no arquivo quando ele foi aberto, e só um alvo adicionado depois pode ser removido",
-    "from": "bb896e0e"
+  "errors.unchanged.ethics": {
+    "text": "Essas já são as éticas de {country}.",
+    "from": "541c5c9e"
   },
   "errors.unchanged.event_target_saved": {
-    "text": "o alvo de evento {name} já está salvo",
-    "from": "c10408fe"
+    "text": "O alvo de evento {name} já está salvo.",
+    "from": "20ef207a"
   },
   "errors.unchanged.flag_not_on": {
-    "text": "a flag {flag} não está em {holder}",
-    "from": "daa3204f"
+    "text": "A flag {flag} não está em {holder}.",
+    "from": "69b70ba4"
   },
   "errors.unchanged.flag_on": {
-    "text": "a flag {flag} já está em {holder}",
-    "from": "d9cec054"
+    "text": "A flag {flag} já está em {holder}.",
+    "from": "2e4d1331"
+  },
+  "errors.unchanged.fleet_there": {
+    "text": "Não é preciso mover {fleet}, porque já está lá.",
+    "from": "b107973b"
+  },
+  "errors.unchanged.galaxy_setting": {
+    "text": "O valor de {setting} já é {value}.",
+    "from": "fcee388b"
+  },
+  "errors.unchanged.gray_joined": {
+    "text": "Gray já se juntou a {empire}.",
+    "from": "7f8b28ad"
+  },
+  "errors.unchanged.gray_on_the_way": {
+    "text": "Gray já está a caminho de {empire}.",
+    "from": "a984275a"
+  },
+  "errors.unchanged.gray_present": {
+    "text": "Gray já está no jogo salvo.",
+    "from": "1b4cb7d8"
   },
   "errors.unchanged.home_system": {
-    "text": "{system} já é sistema natal de um império",
-    "from": "6aa18d25"
+    "text": "Não é preciso marcar {system}, porque já é o sistema natal de um império.",
+    "from": "63a9512b"
   },
   "errors.unchanged.inner_radius": {
-    "text": "o sistema {system} já tem esse raio interno",
-    "from": "293bafa9"
+    "text": "O raio interno de {system} já é esse.",
+    "from": "09760b43"
   },
   "errors.unchanged.l_gate_outcome": {
-    "text": "o resultado do Portão-L já é {outcome}",
-    "from": "8fca9edd"
+    "text": "O resultado do Portão-L já é {outcome}.",
+    "from": "3f402773"
+  },
+  "errors.unchanged.landscape": {
+    "text": "A paisagem de {body} já é {landscape}.",
+    "from": "b164877a"
+  },
+  "errors.unchanged.leader_age": {
+    "text": "A idade de {leader} já é {age}.",
+    "from": "e5a0b118"
+  },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader} já é imortal.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader} já é mortal.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "A raridade de {leader} já é a escolhida.",
+    "from": "0737b92c"
+  },
+  "errors.unchanged.leader_empire": {
+    "text": "Não é preciso mover {leader}, que já serve a {empire}.",
+    "from": "90e99a82"
+  },
+  "errors.unchanged.leader_level": {
+    "text": "O nível de {leader} já é {level}.",
+    "from": "82876372"
+  },
+  "errors.unchanged.leader_name": {
+    "text": "Esse já é o nome de {leader}.",
+    "from": "7d144365"
+  },
+  "errors.unchanged.leader_trait_absent": {
+    "text": "Não é possível remover {trait}, porque {leader} não tem essa característica.",
+    "from": "8604e1f0"
+  },
+  "errors.unchanged.leader_trait_present": {
+    "text": "Não é possível adicionar {trait}, porque {leader} já tem essa característica.",
+    "from": "2dff53c6"
   },
   "errors.unchanged.map_colours": {
-    "text": "as cores do mapa do país {country} já estão assim",
-    "from": "3c47f3c4"
+    "text": "As cores do mapa de {country} já estão assim.",
+    "from": "0e8f1fcf"
   },
   "errors.unchanged.megastructure_stands_at": {
-    "text": "a megaestrutura {id} já está em {body}",
-    "from": "5f5fe877"
+    "text": "{megastructure} já está em {body}.",
+    "from": "cc669e64"
   },
   "errors.unchanged.megastructure_stands_there": {
-    "text": "a megaestrutura {id} já está lá",
-    "from": "baf82d65"
+    "text": "{megastructure} já está lá.",
+    "from": "e2b1577e"
   },
   "errors.unchanged.megastructure_type": {
-    "text": "a megaestrutura {id} já é {kind}",
-    "from": "7f734b16"
+    "text": "{megastructure} já é desse tipo.",
+    "from": "7e7775b9"
   },
   "errors.unchanged.nebula_calm": {
-    "text": "todos os sistemas de {nebula} já estão calmos",
-    "from": "2234cdf8"
+    "text": "Todos os sistemas de {nebula} já estão calmos.",
+    "from": "c600556d"
   },
   "errors.unchanged.nebula_turbulent": {
-    "text": "todos os sistemas de {nebula} já estão turbulentos",
-    "from": "6c338838"
+    "text": "Todos os sistemas de {nebula} já estão turbulentos.",
+    "from": "1b1a3a27"
+  },
+  "errors.unchanged.no_landscape": {
+    "text": "Não é possível tirar a paisagem de {body}, porque não há uma própria.",
+    "from": "2c6a1588"
   },
   "errors.unchanged.no_orbit_line": {
-    "text": "{system} não lista a linha de órbita {line}",
-    "from": "e5ac5856"
+    "text": "Não há linha de órbita {line} em {system}.",
+    "from": "523df65b"
   },
   "errors.unchanged.no_planet_model": {
-    "text": "{body} não tem modelo próprio",
-    "from": "53538cf4"
+    "text": "Não é possível tirar o modelo de {body}, porque não há um próprio.",
+    "from": "010ed57b"
   },
   "errors.unchanged.no_planet_ring": {
-    "text": "{body} não tem anel",
-    "from": "7f730dda"
+    "text": "Não há anel em {body}.",
+    "from": "8298c1f5"
   },
   "errors.unchanged.no_ring_world": {
-    "text": "o sistema {system} não tem mundo-anel",
-    "from": "627e7fff"
+    "text": "Não há mundo-anel em {system}.",
+    "from": "d01b257e"
   },
   "errors.unchanged.no_ring_world_at": {
-    "text": "o sistema {system} não tem mundo-anel na órbita {orbit}",
-    "from": "f78b144f"
+    "text": "Não há mundo-anel na órbita {orbit} de {system}.",
+    "from": "d5443f28"
   },
   "errors.unchanged.not_home_system": {
-    "text": "{system} não é sistema natal de nenhum império",
-    "from": "6c584535"
+    "text": "Não é preciso desmarcar {system}, porque não é o sistema natal de nenhum império.",
+    "from": "a0dc54e4"
+  },
+  "errors.unchanged.not_surveyed": {
+    "text": "Não é possível desfazer uma inspeção de {body}, porque {empire} não fez nenhuma.",
+    "from": "3ffebb2b"
   },
   "errors.unchanged.orbit_line_at": {
-    "text": "{centre} já tem uma linha de órbita na órbita {orbit}",
-    "from": "3f73d4cd"
+    "text": "Já existe uma linha de órbita na órbita {orbit} ao redor de {centre}.",
+    "from": "88c7b6b9"
   },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "a linha de órbita {id} já está na tabela",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "a linha de órbita {id} não tem lugar na tabela para ser gravada de volta",
-    "from": "6a3fc2c7"
+  "errors.unchanged.paragon_alive": {
+    "text": "Não é possível adicionar {leader}, que já serve a {empire}.",
+    "from": "8b92907a"
   },
   "errors.unchanged.parent": {
-    "text": "o planeta {body} já tem esse pai",
-    "from": "d0c4062a"
+    "text": "Não é preciso mudar o que {body} orbita, porque já está assim.",
+    "from": "7232cdbd"
   },
   "errors.unchanged.planet_class": {
-    "text": "{body} já é {class}",
-    "from": "39aec42e"
+    "text": "A classe de {body} já é {class}.",
+    "from": "2f5c4dcd"
   },
   "errors.unchanged.planet_model": {
-    "text": "{body} já tem o modelo {model}",
-    "from": "c0424679"
+    "text": "O modelo de {body} já é {model}.",
+    "from": "f1691db3"
   },
   "errors.unchanged.planet_name": {
-    "text": "{body} já se chama {name}",
-    "from": "307b7ee5"
+    "text": "Esse já é o nome de {body}.",
+    "from": "fc1896df"
   },
   "errors.unchanged.planet_ring": {
-    "text": "{body} já tem anel",
-    "from": "afc974d9"
+    "text": "Já existe um anel em {body}.",
+    "from": "9fa197b7"
   },
   "errors.unchanged.planet_size": {
-    "text": "{body} já tem o tamanho {size}",
-    "from": "e0045327"
+    "text": "O tamanho de {body} já é {size}.",
+    "from": "538badb7"
+  },
+  "errors.unchanged.pre_ftl_age": {
+    "text": "A idade de {empire} já é {age}.",
+    "from": "226b71c9"
   },
   "errors.unchanged.precursor_held.chain": {
-    "text": "o precursor {precursor} já é de {empire}, que tem a cadeia de eventos {chain}",
-    "from": "99e1e140"
+    "text": "Não é possível adicionar {precursor}, porque {empire} já tem esse precursor e a cadeia de eventos {chain}.",
+    "from": "199fe190"
   },
   "errors.unchanged.precursor_held.completed_chain": {
-    "text": "o precursor {precursor} já é de {empire}, que tem a cadeia de eventos concluída {chain}",
-    "from": "b165d4b2"
+    "text": "Não é possível adicionar {precursor}, porque {empire} já tem esse precursor e concluiu a cadeia de eventos {chain}.",
+    "from": "25955daf"
   },
   "errors.unchanged.precursor_held.flag": {
-    "text": "o precursor {precursor} já é de {empire}, que tem a flag {flag}",
-    "from": "4ceca5d0"
+    "text": "Não é possível adicionar {precursor}, porque {empire} já tem esse precursor e a flag {flag}.",
+    "from": "c9ffe5c3"
   },
   "errors.unchanged.precursor_not_held": {
-    "text": "o precursor {precursor} não é de {empire}",
-    "from": "aa385d78"
+    "text": "Não é possível remover {precursor}, porque {empire} não tem esse precursor.",
+    "from": "748c86e3"
+  },
+  "errors.unchanged.research": {
+    "text": "A pesquisa de {country} já é essa.",
+    "from": "f544a3c3"
   },
   "errors.unchanged.rotation": {
     "text": {
-      "one": "um giro de {degrees}° em torno de ({x}, {y}) deixa {n} sistema onde está",
-      "many": "um giro de {degrees}° em torno de ({x}, {y}) deixa {n} de sistemas onde estão",
-      "other": "um giro de {degrees}° em torno de ({x}, {y}) deixa {n} sistemas onde estão"
+      "one": "Um giro de {degrees}° em torno de ({x}, {y}) deixa {n} sistema onde está.",
+      "many": "Um giro de {degrees}° em torno de ({x}, {y}) deixa {n} de sistemas onde estão.",
+      "other": "Um giro de {degrees}° em torno de ({x}, {y}) deixa {n} sistemas onde estão."
     },
-    "from": "4432ceae"
+    "from": "a8a0a5ee"
   },
   "errors.unchanged.ruin_on_star": {
-    "text": "a megaestrutura {kind} em {system} já está na estrela",
-    "from": "70534a92"
+    "text": "A megaestrutura {kind} em {system} já está na estrela.",
+    "from": "6a0b840a"
   },
   "errors.unchanged.ruin_there": {
-    "text": "a megaestrutura {kind} em {system} já está lá",
-    "from": "a9a599ef"
+    "text": "A megaestrutura {kind} em {system} já está lá.",
+    "from": "f8c3488d"
+  },
+  "errors.unchanged.species_trait_absent": {
+    "text": "Não é possível remover {trait}, porque {species} não tem essa característica.",
+    "from": "0b6eec29"
+  },
+  "errors.unchanged.species_trait_present": {
+    "text": "Não é possível adicionar {trait}, porque {species} já tem essa característica.",
+    "from": "ca59ba00"
   },
   "errors.unchanged.star_class": {
-    "text": "o sistema {system} já é {class} com esses corpos de estrela",
-    "from": "28ddbee0"
+    "text": "O tipo de estrela de {system} já é {class}, com esses corpos de estrela.",
+    "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "A pesquisa armazenada de {country} já é essa.",
+    "from": "9f918e9f"
+  },
+  "errors.unchanged.stored_resource": {
+    "text": "A quantidade de {resource} de {country} já é essa.",
+    "from": "63a01b86"
+  },
+  "errors.unchanged.surveyed": {
+    "text": "Não é preciso inspecionar {body}, porque {empire} já fez isso.",
+    "from": "d25f5868"
   },
   "errors.unchanged.system_modifier_absent": {
-    "text": "o modificador {modifier} de {system} não foi adicionado",
-    "from": "0ce8202e"
+    "text": "Não é possível remover o modificador {modifier}, porque ele não foi adicionado a {system}.",
+    "from": "c2ea2b56"
   },
   "errors.unchanged.system_modifier_added": {
-    "text": "o modificador {modifier} de {system} já foi adicionado",
-    "from": "b05f4b96"
+    "text": "O modificador {modifier} já foi adicionado a {system}.",
+    "from": "c078b2df"
   },
   "errors.unchanged.system_modifier_shape": {
-    "text": "o modificador {modifier} de {system} está escrito em uma forma que o editor não escreve, então fica como está",
-    "from": "ec35f51e"
+    "text": "Não é possível remover o modificador {modifier} de {system}, porque o cenário o escreve de uma forma que o editor não consegue alterar.",
+    "from": "95f980e9"
   },
   "errors.unchanged.system_name": {
-    "text": "o sistema {system} já se chama {name}",
-    "from": "1499376a"
+    "text": "Esse já é o nome de {system}.",
+    "from": "85dbbbd0"
+  },
+  "errors.unchanged.system_owner": {
+    "text": "Não é preciso entregar {system} a {empire}, porque já pertence a esse império.",
+    "from": "19d72525"
+  },
+  "errors.unchanged.system_unowned": {
+    "text": "Não é preciso deixar {system} sem dono, porque já está assim.",
+    "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "Não é preciso alterar essas tecnologias, porque {country} já as tem assim.",
+    "from": "28eee7e8"
+  },
+  "errors.unchanged.visited": {
+    "text": "Não é preciso revelar {system}, porque {empire} já esteve lá.",
+    "from": "341a8927"
   },
   "errors.unchanged.wormhole_ids": {
-    "text": "o buraco de minhoca entre {a} e {b} já tem ids que o jogo não usa para mais nada",
-    "from": "333d59a0"
+    "text": "O buraco de minhoca entre {a} e {b} já tem ids que o jogo não usa para mais nada.",
+    "from": "09b91599"
   },
   "errors.unchanged.wormhole_stands_there": {
-    "text": "o buraco de minhoca {wormhole} já está lá",
-    "from": "c866f14b"
+    "text": "O buraco de minhoca em {system} já está lá.",
+    "from": "7fd09efa"
   },
   "errors.what.ambient_object_type": {
     "text": "tipo de objeto ambiente",
@@ -1927,6 +2499,10 @@
     "text": "asteroide",
     "from": "1d4a1a3f"
   },
+  "errors.what.authority": {
+    "text": "autoridade",
+    "from": "3e61c966"
+  },
   "errors.what.belt_inner_radius": {
     "text": "raio interno de um cinturão",
     "from": "a5b726bf"
@@ -1939,9 +2515,17 @@
     "text": "órbita de um corpo",
     "from": "78574909"
   },
+  "errors.what.civic": {
+    "text": "componente cívico",
+    "from": "3c5142a0"
+  },
   "errors.what.colour_name": {
     "text": "nome de cor",
     "from": "d7c7adcd"
+  },
+  "errors.what.council_seat": {
+    "text": "assento no conselho",
+    "from": "2c0f588f"
   },
   "errors.what.deposit_type": {
     "text": "tipo de depósito",
@@ -1951,13 +2535,29 @@
     "text": "tipo de sítio arqueológico",
     "from": "47ed23d0"
   },
+  "errors.what.district_type": {
+    "text": "tipo de distrito",
+    "from": "97ec96e2"
+  },
   "errors.what.entity_name": {
     "text": "nome de entidade",
     "from": "20c0dd08"
   },
+  "errors.what.ethic": {
+    "text": "ética",
+    "from": "f27f329d"
+  },
+  "errors.what.event": {
+    "text": "evento",
+    "from": "f2ee906a"
+  },
   "errors.what.event_chain": {
     "text": "cadeia de eventos",
     "from": "eab0b512"
+  },
+  "errors.what.event_days": {
+    "text": "dias de espera de um evento",
+    "from": "2d04353c"
   },
   "errors.what.event_target_name": {
     "text": "nome de alvo de evento",
@@ -1975,9 +2575,13 @@
     "text": "arquivo de bandeira",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "valor de flag",
-    "from": "90bab418"
+  "errors.what.galaxy_setting": {
+    "text": "configuração da galáxia",
+    "from": "b02b16e4"
+  },
+  "errors.what.government": {
+    "text": "tipo de governo",
+    "from": "fbc9bd40"
   },
   "errors.what.graphical_culture": {
     "text": "cultura gráfica",
@@ -1990,6 +2594,46 @@
   "errors.what.initializer": {
     "text": "inicializador",
     "from": "58255518"
+  },
+  "errors.what.landscape": {
+    "text": "paisagem",
+    "from": "ccdd5c52"
+  },
+  "errors.what.leader_age": {
+    "text": "idade de um líder",
+    "from": "286b6016"
+  },
+  "errors.what.leader_class": {
+    "text": "classe de líder",
+    "from": "d98d9768"
+  },
+  "errors.what.leader_description": {
+    "text": "descrição de um líder",
+    "from": "3c31becd"
+  },
+  "errors.what.leader_ethic": {
+    "text": "ética de um líder",
+    "from": "bb2eedd2"
+  },
+  "errors.what.leader_gender": {
+    "text": "gênero de um líder",
+    "from": "893addac"
+  },
+  "errors.what.leader_job": {
+    "text": "emprego de um líder",
+    "from": "a01f3468"
+  },
+  "errors.what.leader_level": {
+    "text": "nível de um líder",
+    "from": "9e350e8a"
+  },
+  "errors.what.leader_tier": {
+    "text": "categoria de líder",
+    "from": "5131b304"
+  },
+  "errors.what.leader_trait": {
+    "text": "característica de um líder",
+    "from": "4e922b19"
   },
   "errors.what.megastructure_type": {
     "text": "tipo de megaestrutura",
@@ -2011,17 +2655,9 @@
     "text": "nome",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "bloco de nome",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "chave de nome",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "valor de nome",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "variável de nome",
@@ -2051,9 +2687,37 @@
     "text": "asteroide nomeado a partir do conjunto de nomes",
     "from": "86dad904"
   },
+  "errors.what.portrait": {
+    "text": "retrato",
+    "from": "afd4124d"
+  },
+  "errors.what.pre_ftl_age": {
+    "text": "idade pré-MRQL",
+    "from": "1ba776cf"
+  },
   "errors.what.precursor": {
     "text": "precursor",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "relíquia",
+    "from": "b0f6cf0b"
+  },
+  "errors.what.resource": {
+    "text": "recurso",
+    "from": "8e7ac107"
+  },
+  "errors.what.species_class": {
+    "text": "classe de espécie",
+    "from": "8a44185c"
+  },
+  "errors.what.species_name_list": {
+    "text": "lista de nomes de uma espécie",
+    "from": "576c9cba"
+  },
+  "errors.what.species_trait": {
+    "text": "característica de uma espécie",
+    "from": "9882e05b"
   },
   "errors.what.star_class": {
     "text": "classe estelar",
@@ -2070,6 +2734,10 @@
   "errors.what.system_inner_radius": {
     "text": "raio interno de um sistema",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "tecnologia",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "estrela",
@@ -2091,8 +2759,84 @@
     "text": "inicializador {initializer}",
     "from": "c4473d49"
   },
-  "errors.what_found.table_entry": {
-    "text": "entrada {id} de {table}",
-    "from": "1ea41178"
+  "errors.op.unknown_federation": {
+    "text": "A federação #{federation} não existe.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "O império {country} não é membro desta federação.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "O império {country} é o presidente da federação. Escolha outro presidente primeiro.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "O império {country} já é o presidente.",
+    "from": "4eda6119"
+  },
+  "errors.op.fallen_member": {
+    "text": "O império {country} não pode sair, porque o jogo apagaria exércitos que os impérios caídos mantêm nos planetas uns dos outros.",
+    "from": "9a5e5fab"
+  },
+  "errors.op.last_members": {
+    "text": "O império {country} não pode sair, porque uma federação precisa de pelo menos dois membros.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "O império {country} não pode entrar em uma federação.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "O império {country} já está em uma federação.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "O império {country} está em guerra com um membro desta federação: {other}.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Uma Guerra no Paraíso precisa do DLC Leviathans, e este jogo salvo foi jogado sem ele",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "Este jogo salvo já tem uma Guerra no Paraíso a caminho",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "Este jogo salvo já teve a Guerra no Paraíso",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Uma Guerra no Paraíso precisa de dois impérios caídos",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "O império {country} não é um império caído",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "O império {country} se fundiria com a mente-colmeia mais forte quando ela despertasse. Escolha a mais forte",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "O império {country} está em guerra, e o jogo só inicia uma Guerra no Paraíso entre dois que não estejam em guerra",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "O império {country} precisa de mais de 60.000 de força da frota para uma Guerra no Paraíso",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "O império {country} já despertou, então precisa ser o primeiro",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "O império {country} já despertou, e o rival precisa estar adormecido",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "O império {country} é maquinário e só pode despertar primeiro",
+    "from": "8e1c554e"
   }
 }

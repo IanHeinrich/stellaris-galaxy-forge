@@ -5,7 +5,7 @@
 //! body, which the row's own completion flags `has_orbital`.
 //! The editor adds such a type as the planet, with [`sgf_core::ops::Op::AddHabitat`].
 
-use sgf_core::ops::{HabitatOrbital, HabitatPlacement, NewHabitat};
+use sgf_core::ops::{HabitatOrbital, NewHabitat};
 use sgf_core::projections::name::{NameTemplate, NameVariable};
 
 use super::layout::{self, Around, IdOf, LaidFlag, LaidRow, Plan, Section, SystemLayout};
@@ -32,7 +32,7 @@ pub fn habitat(
     on_star: bool,
     culture: Option<&str>,
 ) -> Option<NewHabitat> {
-    let def = gd.megastructures.get(key)?;
+    let def = gd.structures.megastructures.get(key)?;
     if !def.completes.removes_row {
         return None;
     }
@@ -54,7 +54,8 @@ pub fn habitat(
     }
 }
 
-fn plan(on_star: bool, culture: Option<&str>) -> Plan {
+/// The plan of a structure on its own, built at a star or another body in `culture`.
+pub(super) fn plan(on_star: bool, culture: Option<&str>) -> Plan {
     Plan {
         on_star,
         sections: Vec::new(),
@@ -103,7 +104,7 @@ fn of_layout(
         planet: new_planet(planet, name.key.clone(), planet.size?, culture),
         system_name,
         orbital,
-        placed: HabitatPlacement::AwayFromHabitats,
+        kept: None,
     })
 }
 
@@ -142,6 +143,7 @@ fn orbital(gd: &GameData, section: &Section, on_star: bool) -> Option<HabitatOrb
 /// which is the body when a habitat's district spawns the orbital.
 pub(crate) fn orbital_name(gd: &GameData, body: NameTemplate) -> Option<NameTemplate> {
     let named = gd
+        .structures
         .megastructures
         .iter()
         .filter_map(|def| habitat(gd, &def.key, false, None)?.orbital)

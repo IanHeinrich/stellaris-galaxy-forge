@@ -19,12 +19,15 @@ use common::{current, open_4_5, planet_ids};
 fn on(at: SpecBody, kind: &str) -> SpecMegastructure {
     SpecMegastructure {
         kind: kind.to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Body {
             body: at,
             body_flags: Vec::new(),
             star_only: false,
         },
         culture: None,
+        bypass: None,
+        system_modifiers: Vec::new(),
     }
 }
 
@@ -47,6 +50,7 @@ fn ruined_ring() -> NewRingWorld {
             })
             .collect(),
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     }
@@ -59,8 +63,11 @@ fn with_rows() -> SystemAdd {
     spec.planets = vec![body("pc_gas_giant", 20, 80.0, 120.0, 0)];
     let dyson = SpecMegastructure {
         kind: "dyson_sphere_ruined".to_owned(),
+        name: None,
         at: SpecMegastructurePlace::Free { x: 0.0, y: 0.0 },
         culture: None,
+        bypass: None,
+        system_modifiers: Vec::new(),
     };
     SystemAdd {
         spec,
@@ -97,7 +104,7 @@ fn a_row_on_a_missing_body_is_refused() {
     let error = built(&session, add, true).expect_err("refused");
     assert_eq!(
         error.to_string(),
-        "Rows #601 has no planet 3 for what its layout plants there"
+        "There's no planet 3 in Rows #601 for what its layout puts there."
     );
     assert!(!session.doc().is_dirty());
 }

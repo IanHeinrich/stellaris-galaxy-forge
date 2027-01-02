@@ -23,7 +23,7 @@ fn add_megastructure_adds_a_row_on_a_body_and_writes_it() {
     ok(&nexus);
     let text = stdout(&nexus);
     assert!(
-        text.contains("Added megastructure #16 (think_tank_3) in Alari system #169"),
+        text.contains("Added megastructure #16 (Science Nexus) in Alar #169"),
         "{text}"
     );
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));
@@ -85,7 +85,10 @@ fn add_megastructure_writes_a_ruin_into_a_scenario_system() {
     }
     ok(&gateway);
     let text = stdout(&gateway);
-    assert!(text.contains("gateway_ruined"), "{text}");
+    assert!(
+        text.contains("Added megastructure Disabled Gateway"),
+        "{text}"
+    );
     let written = std::fs::read_to_string(&out_path).unwrap();
     assert!(
         written.contains("spawn_megastructure = { type = \"gateway_ruined\""),

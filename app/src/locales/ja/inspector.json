@@ -161,13 +161,25 @@
     "text": "地図で{name}を表示",
     "from": "b9add3a9"
   },
-  "inspector.parts.show_more": {
-    "text": "さらに{count}個を表示",
-    "from": "0bc13c71"
+  "inspector.list.filter": {
+    "text": "名前で絞り込み",
+    "from": "6e35e285"
   },
-  "inspector.parts.show_more_where": {
-    "text": "{where}さらに{count}個を表示",
-    "from": "7ff444e1"
+  "inspector.list.none_match": {
+    "text": "該当するものはありません",
+    "from": "90214f16"
+  },
+  "inspector.list.show_more": {
+    "text": "さらに{count}件を表示",
+    "from": "e372f20a"
+  },
+  "inspector.list.show_more_with": {
+    "text": "さらに{count}件を表示、{what}",
+    "from": "e3c0b4d5"
+  },
+  "inspector.list.show_fewer": {
+    "text": "表示を減らす",
+    "from": "255beb65"
   },
   "inspector.states.shared_script": {
     "text": "共有スクリプト{name}",

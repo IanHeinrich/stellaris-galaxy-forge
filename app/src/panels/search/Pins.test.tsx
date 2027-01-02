@@ -1,14 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { t } from "../../lib/i18n";
 import { toCss } from "../../lib/visual/color";
 import { WATCH_COLOURS } from "../../lib/watchlist";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import { PINNED_GROUP, PinnedRows, PinToggle } from "./Pins";
 
 const noop = () => undefined;

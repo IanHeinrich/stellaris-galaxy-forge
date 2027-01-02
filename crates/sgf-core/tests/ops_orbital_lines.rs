@@ -3,24 +3,24 @@
 //! that carries a line, and what is refused.
 
 use sgf_core::format::save::details::HeuristicResolver;
-use sgf_core::ops::{LineCoordinate, Op, OpError};
+use sgf_core::ops::{Op, OpError};
 use sgf_core::session::Session;
 use sgf_core::views::Capabilities;
 use sgf_core::views::OrbitPlacement;
 use sgf_core::views::details::SystemDetails;
 
 use crate::common;
-use common::diff::{report, round_trip};
+use crate::ops_move_planet::{body as planet, move_planet};
+use common::diff::{consistent_step, report, round_trip};
+use common::edit::{replace_once, system_text};
 use common::spec::{SAMPLE_4_5, rerolled, small};
-use common::{open, open_3_4, open_4_5, open_4_6, planet_ids, text};
+use common::{SAMPLE_4_5_LATE, open, open_3_4, open_4_5, open_4_6, planet_ids, text};
 
 fn add(system: u32, orbit: f64, around: Option<u32>) -> Op {
     Op::AddOrbitalLine {
         system,
         orbit,
         around,
-        line: None,
-        coordinate: None,
     }
 }
 
@@ -119,10 +119,9 @@ fn each_edit_is_written_as_the_game_writes_it() {
 }
 
 #[test]
-fn the_ids_the_edits_take_and_their_inverses() {
+fn the_ids_the_edits_take() {
     let mut session = open_4_6();
     let added = session.apply(add(248, 115.0, None)).expect("add");
-    assert_eq!(added.inverse, remove(248, 11));
     assert_eq!(
         added.entry.description.to_string(),
         "Added an orbit line at orbit 115 to Helito #248"
@@ -133,19 +132,6 @@ fn the_ids_the_edits_take_and_their_inverses() {
     assert_eq!(molten.kept_line, Some(11));
 
     let removed = session.apply(remove(248, 5)).expect("remove");
-    assert_eq!(
-        removed.inverse,
-        Op::AddOrbitalLine {
-            system: 248,
-            orbit: 20.0,
-            around: Some(2794),
-            line: Some(5),
-            coordinate: Some(LineCoordinate {
-                at: (-207.36915, 275.7654),
-                origin: Some(248),
-            }),
-        }
-    );
     assert!(
         removed
             .entry
@@ -156,31 +142,17 @@ fn the_ids_the_edits_take_and_their_inverses() {
     assert!(table(&session).contains("\n\t5=none\n"));
     assert!(lines(&session, 248).iter().all(|l| l.0 != 5));
 
-    let back = session.apply(removed.inverse).expect("write it back");
-    assert_eq!(back.inverse, remove(248, 5));
+    session.undo().expect("undo").expect("an edit");
     assert!(lines(&session, 248).contains(&line(5, 20.0, Some(2794))));
 
-    let gone = session
+    session
         .apply(remove(248, 11))
         .expect("remove the added one");
-    assert_eq!(
-        gone.inverse.clone(),
-        Op::AddOrbitalLine {
-            system: 248,
-            orbit: 115.0,
-            around: None,
-            line: Some(11),
-            coordinate: Some(LineCoordinate {
-                at: (0.0, 0.0),
-                origin: None,
-            }),
-        }
-    );
     assert!(
         !table(&session).contains("\n\t11="),
         "an added line gives its slot back"
     );
-    session.apply(gone.inverse).expect("add it back");
+    session.apply(add(248, 115.0, None)).expect("add it again");
     assert_eq!(lines(&session, 248).last(), Some(&line(11, 115.0, None)));
 }
 
@@ -317,32 +289,25 @@ fn what_the_ops_refuse() {
     let cases: Vec<(Op, &str)> = vec![
         (
             add(45, 100.0, None),
-            "Stewarts Resolve #45 already has an orbit line at orbit 100",
+            "There's already an orbit line at orbit 100 round Stewarts Resolve #45.",
         ),
         (
             add(45, 100.004, None),
-            "Stewarts Resolve #45 already has an orbit line at orbit 100",
+            "There's already an orbit line at orbit 100 round Stewarts Resolve #45.",
         ),
         (
             add(45, 0.0, None),
-            "radius 0 is invalid: an orbit line's orbit must be greater than zero",
+            "Use a number above 0 for an orbit line's orbit.",
         ),
-        (add(45, f64::NAN, None), "value is not a finite number"),
+        (add(45, f64::NAN, None), "Use a finite number."),
         (
             add(45, 10.0, Some(2793)),
-            "planet 2793 is not a body of system 45",
+            "Planet #2793 isn't in system #45.",
         ),
-        (add(99_999, 10.0, None), "system 99999 does not exist"),
-        (remove(45, 3), "Stewarts Resolve #45 lists no orbit line 3"),
+        (add(99_999, 10.0, None), "System #99999 doesn't exist."),
         (
-            Op::AddOrbitalLine {
-                system: 45,
-                orbit: 10.0,
-                around: None,
-                line: Some(2),
-                coordinate: None,
-            },
-            "orbit line 2 already stands in the table",
+            remove(45, 3),
+            "There's no orbit line 3 in Stewarts Resolve #45.",
         ),
     ];
     common::assert_refusals(&mut session, cases);
@@ -387,52 +352,6 @@ fn a_move_onto_an_orbit_with_a_line_leaves_its_own_line() {
     );
 }
 
-/// A carried line goes back by id when the move's inverse is applied as an op, whatever the
-/// move back carries.
-#[test]
-fn a_carrying_move_s_inverse_writes_the_line_back() {
-    let mut session = open_4_6();
-    let opened = table(&session);
-    let moved = session
-        .apply(Op::MoveBody {
-            system: 45,
-            body: 798,
-            radius: 120.0,
-            angle: 30.0,
-        })
-        .expect("move the G star");
-    let Op::Batch { ops, .. } = &moved.inverse else {
-        panic!("a batch: {:?}", moved.inverse);
-    };
-    assert!(matches!(ops[0], Op::MoveBody { body: 798, .. }));
-    assert_eq!(ops[1], remove(45, 2));
-    assert!(matches!(
-        ops[2],
-        Op::AddOrbitalLine {
-            orbit: 100.0,
-            line: Some(2),
-            ..
-        }
-    ));
-    session.apply(moved.inverse).expect("the inverse as an op");
-    assert_eq!(lines(&session, 45)[1], line(2, 100.0, None));
-    assert!(opened.contains(&entry(&session, 2).expect("line 2")));
-}
-
-/// Line 0 of the 4.5 sample is about planet 57, which the save no longer holds: its
-/// removal's inverse, applied as an op, writes it back where it stood.
-#[test]
-fn a_removal_s_inverse_writes_back_a_line_whose_planet_went() {
-    let mut session = open_4_5();
-    let before = entry(&session, 0).expect("line 0");
-    let removed = session.apply(remove(40, 0)).expect("remove");
-    session
-        .apply(removed.inverse)
-        .expect("the inverse as an op");
-    assert_eq!(entry(&session, 0), Some(before));
-    assert_eq!(lines(&session, 40)[0], line(0, 12.0, Some(57)));
-}
-
 /// An added system's lines: a system renumbered by a removal points its lines at its new
 /// id, a removed system's lines go, and a system rolled again loses the lines about its
 /// old bodies, whose ids the new ones may take.
@@ -448,12 +367,10 @@ fn added_systems_keep_their_lines_in_step() {
             .expect("add a system");
     }
     let planet = planet_ids(&session, first + 1)[1];
-    let added = session
+    session
         .apply(add(first + 1, 10.0, Some(planet)))
         .expect("a line about the planet");
-    let Op::RemoveOrbitalLine { line: id, .. } = added.inverse else {
-        panic!("{:?}", added.inverse);
-    };
+    let id = lines(&session, first + 1)[0].0;
     session
         .apply(Op::RemoveSystem { system: first })
         .expect("remove the first");
@@ -541,4 +458,37 @@ fn a_planet_moved_to_another_system_takes_the_line_at_its_orbit() {
     let moved = taken.apply(to(30.0)).expect("move onto Immutharan's line");
     assert!(!moved.entry.description.to_string().contains("orbit line"));
     assert!(lines(&taken, 248).contains(&line(11, 115.0, None)));
+}
+
+/// Helito's planet 1884 has lines 1, 2 and 3 about it, and Zevox has no lines: the move leaves
+/// one list, with the line at the planet's own orbit in it when there is one.
+#[test]
+fn every_line_a_moved_planet_takes_goes_into_one_new_list() {
+    const HELITO: u32 = 134;
+    const ZEVOX: u32 = 87;
+    let list = |ids: &str| format!("\t\torbital_line=\n\t\t{{\n\t\t\t{ids} \n\t\t}}\n");
+    for own_line in [false, true] {
+        let mut session = Session::open(SAMPLE_4_5_LATE).expect("open the late sample");
+        let mut taken = String::from("1 2 3");
+        if own_line {
+            let orbit = planet(&session, HELITO, 1884).orbit.expect("its orbit");
+            session.apply(add(HELITO, orbit, None)).expect("a line");
+            let added = lines(&session, HELITO).last().expect("the line").0;
+            taken = format!("{taken} {added}");
+        }
+        let [helito, zevox] = [HELITO, ZEVOX].map(|id| system_text(&session, id));
+        consistent_step(&mut session, "lines", move_planet(1884, ZEVOX));
+        let left = system_text(&session, HELITO);
+        assert!(helito.contains("\t\t\t0 1 2 3 4 5 6 7 "), "{helito}");
+        assert!(left.contains(&list("0 4 5 6 7")), "{left}");
+
+        let last = "\t\tplanet=1434\n";
+        let mut expected = zevox.replace(last, &format!("{last}\t\tplanet=1884\n{}", list(&taken)));
+        replace_once(&mut expected, "inner_radius=373.81", "inner_radius=405");
+        replace_once(&mut expected, "outer_radius=473.81", "outer_radius=505");
+        assert_eq!(system_text(&session, ZEVOX), expected);
+        session.undo().expect("undo").expect("the move");
+        assert_eq!(system_text(&session, HELITO), helito);
+        assert_eq!(system_text(&session, ZEVOX), zevox);
+    }
 }

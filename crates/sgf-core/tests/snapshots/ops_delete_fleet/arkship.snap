@@ -3,45 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted fleet #331, with 1 starbase, 1 colony and 1 leader
-inverse: RestoreEntities "Restored fleet #331"
-  System 239 (1070 bytes)
-  Country 16777218 (82992 bytes)
-  Colony 28 (3296 bytes)
-  PopGroup 118 (969 bytes)
-  PopGroup 119 (738 bytes)
-  PopGroup 120 (908 bytes)
-  PopGroup 121 (745 bytes)
-  PopJob 353 (268 bytes)
-  PopJob 354 (193 bytes)
-  PopJob 355 (198 bytes)
-  PopJob 356 (198 bytes)
-  PopJob 357 (201 bytes)
-  PopJob 358 (209 bytes)
-  PopJob 359 (192 bytes)
-  PopJob 360 (201 bytes)
-  PopJob 361 (209 bytes)
-  PopJob 362 (193 bytes)
-  PopJob 363 (201 bytes)
-  PopJob 364 (197 bytes)
-  PopJob 365 (197 bytes)
-  PopJob 366 (204 bytes)
-  PopJob 367 (215 bytes)
-  PopJob 368 (269 bytes)
-  PopJob 369 (266 bytes)
-  PopJob 370 (270 bytes)
-  PopJob 777 (266 bytes)
-  District 95 (93 bytes)
-  District 96 (83 bytes)
-  District 97 (72 bytes)
-  Zone 114 (61 bytes)
-  Zone 115 (33 bytes)
-  Building 228 (49 bytes)
-  Starbase 55 (396 bytes)
-  Fleet 331 (2519 bytes)
-  Ship 2010 (4003 bytes)
-  ConstructionQueue 132 (121 bytes)
-  ConstructionQueue 133 (168 bytes)
-  Leader 168 (864 bytes)
 
 --- gamestate
 +++ gamestate
@@ -644,14 +605,10 @@ inverse: RestoreEntities "Restored fleet #331"
  		56=
  		{
  			level="starbase_level_military_arkship_1"
-@@ -78532,234 +78032,35 @@
- 				}
- 			}
- 		}
--		current_month_growth_data=
--		{
--			growth_and_size=
--			{
+@@ -78536,230 +78036,31 @@
+ 		{
+ 			growth_and_size=
+ 			{
 -				month_start_size=900
 -				growth=0
 -			}
@@ -841,10 +798,10 @@ inverse: RestoreEntities "Restored fleet #331"
 -				value=100
 -			}
 -		}
- 		current_month_growth_data=
- 		{
- 			growth_and_size=
- 			{
+-		current_month_growth_data=
+-		{
+-			growth_and_size=
+-			{
 -				month_start_size=1733
 +				month_start_size=900
  				growth=0
@@ -884,15 +841,16 @@ inverse: RestoreEntities "Restored fleet #331"
  							growth=0
  						}
  						key="worker"
-@@ -78771,19 +78072,15 @@
+@@ -78770,20 +78071,16 @@
+ 						}
  					}
  				}
- 			}
+-			}
 -			current_month_growth_details=
 -			{
 -				key="GROWTH_CAT_PROMOTION"
 -				value=0
--			}
+ 			}
  		}
  		carrier=
  		{
@@ -978,7 +936,21 @@ inverse: RestoreEntities "Restored fleet #331"
  				location=
  				{
  					type=0
-@@ -699796,70 +699079,7 @@
+@@ -697987,13 +697270,6 @@
+ 		class="scientist"
+ 		tier="leader_tier_default"
+ 		experience=79
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=28
+-			position=0
+-		}
+ 		date=		"2182.01.29"
+ 		recruitment_date=		"2200.01.29"
+ 		age=0
+@@ -699796,70 +699072,7 @@
  		level=1
  		bonus_skill_level=0
  	}
@@ -1050,7 +1022,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	169=
  	{
  		name=
-@@ -928660,279 +927880,7 @@
+@@ -928660,279 +927873,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -1331,7 +1303,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	2011=
  	{
  		colony=29
-@@ -1025584,164 +1024532,6 @@
+@@ -1025584,164 +1024525,6 @@
  			{
  				x=14.6223
  				y=76.4437
@@ -1496,7 +1468,7 @@ inverse: RestoreEntities "Restored fleet #331"
  				origin=143
  			}
  			target=
-@@ -1025763,7 +1024553,7 @@
+@@ -1025763,7 +1024546,7 @@
  			state=move_idle
  			path=
  			{
@@ -1505,7 +1477,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			orbit=
  			{
-@@ -1025772,70 +1024562,73 @@
+@@ -1025772,70 +1024555,73 @@
  			{
  				from=
  				{
@@ -1609,7 +1581,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		}
  		combat=
  		{
-@@ -1025843,7 +1024636,7 @@
+@@ -1025843,7 +1024629,7 @@
  			{
  				x=0
  				y=0
@@ -1618,7 +1590,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			formation_pos=
  			{
-@@ -1025876,8 +1024669,8 @@
+@@ -1025876,8 +1024662,8 @@
  				date=				"0.01.01"
  			}
  		}
@@ -1629,7 +1601,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -1025890,14 +1024683,14 @@
+@@ -1025890,14 +1024676,14 @@
  			formation=
  			{
  				scale=1
@@ -1649,7 +1621,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			target=
  			{
-@@ -1025914,10 +1024707,11 @@
+@@ -1025914,10 +1024700,11 @@
  				y=0
  				origin=4294967295
  			}
@@ -1662,7 +1634,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			orbit=
  			{
-@@ -1025926,31 +1024720,50 @@
+@@ -1025926,31 +1024713,50 @@
  			{
  				from=
  				{
@@ -1722,7 +1694,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	{
  		name=
  		{
-@@ -1025962,7 +1024775,7 @@
+@@ -1025962,7 +1024768,7 @@
  					key="root.GetName"
  					value=
  					{
@@ -1731,7 +1703,7 @@ inverse: RestoreEntities "Restored fleet #331"
  					}
  				}
   
-@@ -1025970,7 +1024783,7 @@
+@@ -1025970,7 +1024776,7 @@
  		}
  		ships=
  		{
@@ -1740,7 +1712,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		}
  		combat=
  		{
-@@ -1025978,7 +1024791,7 @@
+@@ -1025978,7 +1024784,7 @@
  			{
  				x=0
  				y=0
@@ -1749,7 +1721,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			formation_pos=
  			{
-@@ -1026030,9 +1024843,9 @@
+@@ -1026030,9 +1024836,9 @@
  			}
  			coordinate=
  			{
@@ -1762,7 +1734,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			target=
  			{
-@@ -1026076,7 +1024889,7 @@
+@@ -1026076,7 +1024882,7 @@
  			station=yes
  			valid_for_combat=yes
  		}
@@ -1771,7 +1743,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		military_power=0.00000
  		diplomacy_weight=0.00000
  		cached_killed_ships=0
-@@ -1026085,51 +1024898,19 @@
+@@ -1026085,51 +1024891,19 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -1827,7 +1799,7 @@ inverse: RestoreEntities "Restored fleet #331"
  					}
  				}
   
-@@ -1026137,7 +1024918,7 @@
+@@ -1026137,7 +1024911,7 @@
  		}
  		ships=
  		{
@@ -1836,7 +1808,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		}
  		combat=
  		{
-@@ -1026145,7 +1024926,7 @@
+@@ -1026145,7 +1024919,7 @@
  			{
  				x=0
  				y=0
@@ -1845,7 +1817,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			formation_pos=
  			{
-@@ -1026178,7 +1024959,7 @@
+@@ -1026178,7 +1024952,7 @@
  				date=				"0.01.01"
  			}
  		}
@@ -1854,7 +1826,7 @@ inverse: RestoreEntities "Restored fleet #331"
  		ship_class=shipclass_starbase
  		space_fauna_growth_stance=excessive
  		mia_from=
-@@ -1026192,14 +1024973,14 @@
+@@ -1026192,14 +1024966,14 @@
  			formation=
  			{
  				scale=1
@@ -1873,7 +1845,7 @@ inverse: RestoreEntities "Restored fleet #331"
  			}
  			target=
  			{
-@@ -1026216,71 +1024997,43 @@
+@@ -1026216,71 +1024990,43 @@
  				y=0
  				origin=4294967295
  			}
@@ -1955,7 +1927,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	332=
  	{
  		name=
-@@ -1402757,11 +1401510,7 @@
+@@ -1402757,11 +1401503,7 @@
  	}
  	226=none
  	227=none
@@ -1968,7 +1940,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	229=none
  	16777446=
  	{
-@@ -1403657,33 +1402406,9 @@
+@@ -1403657,33 +1402399,9 @@
  		type="district_city"
  		level=1
  	}
@@ -2005,7 +1977,7 @@ inverse: RestoreEntities "Restored fleet #331"
  	98=
  	{
  		zones=
-@@ -1404609,18 +1403334,8 @@
+@@ -1404609,18 +1403327,8 @@
  	{
  		type="zone_ark_food"
  	}

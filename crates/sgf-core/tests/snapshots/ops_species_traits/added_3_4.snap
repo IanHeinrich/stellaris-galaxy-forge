@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave species #1 Intelligent
-inverse: RemoveSpeciesTrait { species: 1, trait: "trait_intelligent" }
 
 --- gamestate
 +++ gamestate

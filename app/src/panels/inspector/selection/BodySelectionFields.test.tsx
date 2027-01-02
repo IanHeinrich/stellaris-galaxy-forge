@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
@@ -11,7 +9,8 @@ import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { modifierPickRows } from "../../../lib/details/modifierPicker";
 import { bindStores } from "../../../store/bindStores";
-import { useEntityStore } from "../../../store/entityStore";
+import { staleAsks } from "../../../store/pages/pageFixture";
+import { usePageStore } from "../../../store/pages/pageStore";
 import {
   depositTypeView,
   editResult,
@@ -24,15 +23,15 @@ import {
 import { systemLabelOf } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import type { Entry } from "../../../store/inspectorStore";
-import { useModifierPickerStore } from "../../../store/modifierPickerStore";
-import { usePlanetDataStore } from "../../../store/planetDataStore";
+import { useModifierPickerStore } from "../../../store/bodies/modifierPickerStore";
+import { usePlanetDataStore } from "../../../store/bodies/planetDataStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
 import { escaped, shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { PickerField, TextField } from "../../EditField";
-import { MODIFIER_PICKER } from "../entity/ModifierPicker";
-import { PlanetPicker } from "../entity/PlanetPicker";
+import { MODIFIER_PICKER } from "../entity/bodies/modifiers/ModifierPicker";
+import { EntityPicker } from "../entity/picker/EntityPicker";
 import { details, land, open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { BodySelectionView } from "./BodySelectionView";
 import { described } from "../../../test/builders";
@@ -99,7 +98,7 @@ function sent(): Extract<Op, { type: "Batch" }> {
 
 /** Reads every selected body's page, as the page asks for them again after an edit. */
 async function readPages(): Promise<void> {
-  for (const p of PAGES) useEntityStore.getState().requestPlanetPage(p.id);
+  for (const p of PAGES) usePageStore.getState().request("planet", p.id);
   await vi.advanceTimersByTimeAsync(0);
 }
 
@@ -228,9 +227,10 @@ describe("several selected bodies' ring", () => {
 describe("several selected bodies' deposits", () => {
   it("lists who has each type, and adds one to each body without it", async () => {
     const text = shown(page());
-    expect(text).toContain("Deposits · 1 type · 1 blocker");
+    expect(text).toContain("Deposits and blockers · 1 type · 1 blocker");
     expect(text).toContain("on 2 of 5 · Meissa I, Meissa III");
     expect(text).toContain("on 1 of 5 · Meissa I");
+    expect(text.match(/Blocker/g), "the one blocker, marked as one").toHaveLength(1);
 
     drawnButton("Add one Dense Jungle to each body without one").onClick();
     await vi.advanceTimersByTimeAsync(0);
@@ -291,7 +291,7 @@ describe("several selected bodies' modifiers", () => {
   it("has the picker count the planets an add reaches, and add to those without it", async () => {
     page();
     const { target } = lastDrawn(
-      ({ type, props }) => type === PlanetPicker && props.kind === MODIFIER_PICKER,
+      ({ type, props }) => type === EntityPicker && props.kind === MODIFIER_PICKER,
       "modifier picker",
     ) as { target: PickerTarget };
     const choice = modifierChoice("terraforming_candidate", "Terraforming Candidate", {
@@ -300,7 +300,7 @@ describe("several selected bodies' modifiers", () => {
     const [row] = modifierPickRows([choice], target.modifiers, null, () => "", target.spread);
     expect(row.lacking).toBe(3);
 
-    useModifierPickerStore.getState().openOn(target);
+    useModifierPickerStore.getState().open(target);
     await useModifierPickerStore.getState().add(row);
     expect(sent()).toEqual({
       type: "Batch",
@@ -337,7 +337,7 @@ describe("the fields while an edit is out", () => {
     add.onClick();
     await vi.advanceTimersByTimeAsync(0);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
-    expect(useEntityStore.getState().stalePages.size).toBeGreaterThan(0);
+    expect(staleAsks("planet").length).toBeGreaterThan(0);
 
     expect(page()).toContain('<fieldset class="ins-fields" disabled="">');
     add.onClick();
@@ -349,7 +349,7 @@ describe("the fields while an edit is out", () => {
 
 describe("a selected body whose page can't be read", () => {
   it("shows the fields for the others and names it", async () => {
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     mockedIpc.getPlanetPage.mockImplementation(async (id) => {
       if (id === FROZEN) throw new Error("planet #14 not found");
       return PAGES.find((p) => p.id === id)!;

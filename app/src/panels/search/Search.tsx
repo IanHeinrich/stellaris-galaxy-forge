@@ -1,209 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "../../api/ipc";
-import type { SearchHit } from "../../generated/SearchHit";
-import { bodyClassName, bypassName } from "../../lib/details/labels";
-import { displayName, displayTemplate, templateName } from "../../lib/names";
 import { pinnedEntry, type WatchEntry } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { systemNameOf, useGalaxyStore, type Systems } from "../../store/galaxyStore";
+import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
-import type { CountryNode } from "../../generated/CountryNode";
-import type { EmpirePrecursor } from "../../generated/EmpirePrecursor";
-import {
-  empireName,
-  precursorNames,
-  searchesPrecursors,
-  searchRowName,
-  SEARCH_ROW_SUBLINE,
-} from "../../lib/empirePrecursors";
-import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
+import { precursorNames, searchesPrecursors } from "../../lib/empires/empirePrecursors";
+import { useEmpirePrecursors } from "../../store/empires/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import type { MessageKey } from "../../lib/i18n";
+import { shortcutLabel } from "../../lib/keys";
+import { Icon } from "../parts";
 import { useNamed } from "../useNamed";
 import { useOutsidePress } from "../useOutsidePress";
-import { RowIcon, StarTypeIcon, type RowKind } from "./icons";
+import { RowIcon, StarTypeIcon } from "./icons";
+import { buildRows, precursorRow, type Hits, type Row } from "./searchRows";
+import { usePartRows } from "./partRows";
 import { PinnedRows, PinToggle } from "./Pins";
-import {
-  GROUP_LABELS,
-  KIND_ORDER,
-  nextPrefix,
-  parseQuery,
-  prefixLabel,
-  sublineKeys,
-  type Query,
-} from "./query";
+import { nextPrefix, paletteRowId, parseQuery, prefixLabel, sublineKeys } from "./query";
 import "./search.css";
 import { paletteHint, paletteKey } from "../paletteKeys";
-import { messageText, t } from "../../lib/i18n";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 
 export const SEARCH_INPUT_ID = "system-search";
 const DEBOUNCE_MS = 120;
 const LIMIT = 20;
 const NO_PINS: readonly WatchEntry[] = [];
 
-/** One line of the palette: a hit, under the heading of its group. */
-interface Row {
-  key: string;
-  group: string;
-  icon: RowKind;
-  /** A star type row's class, whose map icon the row shows. */
-  starClass?: string;
-  /** Resolved at render so a row picks up localisation as it arrives. */
-  name(): string;
-  subline: string;
-  /** Jump to the hit, or add it to the selection instead. */
-  /** `add` is Shift+Enter: take the row without closing the palette. */
-  activate(add: boolean): void;
-}
-
-/** The hits of one query; the text they were found for goes stale as soon as the field changes. */
-interface Hits {
-  text: string;
-  items: SearchHit[];
-}
-
 /** Why the search for `text` failed, so a backend failure is not read as no results. */
 interface Failure {
   text: string;
   message: string;
-}
-
-/** The fields the core fills in, joined the way every other row in the app joins them. */
-function parts(fields: Array<string | null>): string {
-  return fields.filter((field): field is string => field !== null && field !== "").join(" · ");
-}
-
-function systemCount(n: number | null): string | null {
-  return n === null ? null : t("counts.system", { n });
-}
-
-/** The galaxy and the localisation a row's subline is read through, as the panel has them. */
-interface Lookups {
-  systems: Systems;
-  names: ReadonlyMap<string, string>;
-}
-
-function systemName(look: Lookups, id: number | null): string | null {
-  return id === null ? null : systemNameOf(look.systems, look.names, id);
-}
-
-function classLabel(look: Lookups, key: string | null): string | null {
-  if (key === null) return null;
-  return bodyClassName(key, look.names);
-}
-
-/** What a system found by its contents matched on: a special kind, a bypass, a planet class, or a key. */
-function matchedLabel(look: Lookups, hit: SearchHit): string | null {
-  if (hit.matched_special !== undefined) return messageText(hit.matched_special);
-  if (hit.matched_bypass !== undefined) return bypassName(hit.matched_bypass);
-  const matched = hit.matched_on;
-  if (matched === null) return null;
-  return matched.startsWith("pc_") ? classLabel(look, matched) : displayName(matched);
-}
-
-/** What each kind of hit says under its name. */
-function subline(hit: SearchHit, look: Lookups): string {
-  const owner = hit.owner === null ? null : displayTemplate(hit.owner);
-  switch (hit.kind) {
-    case "system":
-      return parts([owner ?? t("browser.search.unclaimed"), matchedLabel(look, hit)]);
-    case "country":
-      return parts([hit.country_type, systemCount(hit.system_count)]);
-    case "planet":
-      return parts([classLabel(look, hit.planet_class), systemName(look, hit.system_id)]);
-    case "fleet":
-      return parts([owner, systemName(look, hit.system_id)]);
-    case "nebula":
-    case "star_type":
-      return systemCount(hit.system_count) ?? "";
-    default:
-      return hit.kind satisfies never;
-  }
-}
-
-/** A star type rings and frames its systems, or adds them all to the selection. */
-function starTypeRow(hit: SearchHit, group: string, look: Lookups): Row {
-  const systems = hit.systems ?? [];
-  return {
-    key: `${hit.kind}.${hit.id}`,
-    group,
-    icon: hit.kind,
-    starClass: hit.star_class,
-    name: () => templateName(hit),
-    subline: subline(hit, look),
-    activate: (add) => {
-      const editor = useEditorStore.getState();
-      if (add) void editor.setSelection(systems, "add");
-      else editor.ringSystems(systems, templateName(hit));
-    },
-  };
-}
-
-function hitRow(hit: SearchHit, group: string, look: Lookups): Row {
-  if (hit.kind === "star_type") return starTypeRow(hit, group, look);
-  const editor = useEditorStore.getState();
-  return {
-    key: `${hit.kind}.${hit.id}`,
-    group,
-    icon: hit.kind,
-    name: () => templateName(hit),
-    subline: subline(hit, look),
-    activate: (add) => {
-      editor.noteSearchHit(hit);
-      if (hit.system_id === null) {
-        if (hit.position) editor.panTo(hit.position[0], hit.position[1]);
-      } else if (add) {
-        void editor.setSelection([hit.system_id], "add");
-        if (hit.position) editor.panTo(hit.position[0], hit.position[1]);
-      } else {
-        void editor.jumpTo(hit.system_id);
-      }
-    },
-  };
-}
-
-/** A human empire's precursors, as an empire row that opens its Precursors block. */
-function precursorRow(
-  empire: EmpirePrecursor,
-  countries: ReadonlyMap<number, CountryNode>,
-  names: ReadonlyMap<string, string>,
-): Row {
-  const label = empireName(countries, empire.country);
-  return {
-    key: `precursor.${empire.country}`,
-    group: t(GROUP_LABELS.country),
-    icon: "country",
-    name: () => searchRowName(label, empire.held, names),
-    subline: t(SEARCH_ROW_SUBLINE),
-    activate: () => useEmpirePrecursorStore.getState().openBlock(empire.country, label),
-  };
-}
-
-/** The palette's lines: the hits of the wanted kind, or the recent hits, after `first`. */
-function buildRows(
-  { kind, text }: Query,
-  hits: Hits,
-  recent: SearchHit[],
-  look: Lookups,
-  first: readonly Row[],
-): Row[] {
-  if (text === "") {
-    return recent
-      .filter((hit) => hit.system_id === null || look.systems.has(hit.system_id))
-      .map((hit) => hitRow(hit, t("browser.search.recent"), look));
-  }
-  if (hits.text !== text) return [];
-  return [
-    ...first,
-    ...hits.items
-      .filter((hit) => kind === null || hit.kind === kind)
-      .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
-      .map((hit) => hitRow(hit, t(GROUP_LABELS[hit.kind]), look)),
-  ];
 }
 
 /** Lets the palette open out past the field without leaving the window. */
@@ -303,12 +132,13 @@ function SearchPanel() {
     (parsed.kind === null || parsed.kind === "country") &&
     searchesPrecursors(text, regions);
   const precursors = useEmpirePrecursors(searching);
-  const first =
+  const parts = usePartRows(parsed);
+  const held =
     searching && precursors !== null
       ? precursors.empires.map((empire) => precursorRow(empire, countries, precursorNames(regions)))
       : [];
   useNamed(sublineKeys([...hits.items, ...recent]));
-  const rows = buildRows(parsed, hits, recent, { systems, names }, first);
+  const rows = buildRows(parsed, hits, recent, { systems, names }, [...parts, ...held]);
   const failure = failed !== null && failed.text === text ? failed.message : null;
 
   const pins = text === "" ? entries : NO_PINS;
@@ -338,6 +168,7 @@ function SearchPanel() {
     if (!add) close();
   };
 
+  const findKey = shortcutLabel("focusSearch");
   const wide = open || query !== "";
   const placeholder = t(kind === null ? "browser.search.placeholder" : PLACEHOLDER[kind]);
   const hints =
@@ -362,7 +193,7 @@ function SearchPanel() {
       <SearchGlyph />
       {!wide && (
         <kbd className="search-key" aria-hidden="true">
-          F
+          {findKey}
         </kbd>
       )}
       <input
@@ -372,13 +203,17 @@ function SearchPanel() {
         className="palette-field"
         placeholder={wide ? placeholder : ""}
         aria-label={t("browser.search.label")}
-        title={wide ? t("browser.search.tab_hint") : t("browser.search.titled", { key: "F" })}
+        title={wide ? t("browser.search.tab_hint") : t("browser.search.titled", { key: findKey })}
         value={query}
         autoComplete="off"
         role="combobox"
         aria-expanded={shown}
         aria-controls="search-palette"
-        onFocus={() => setOpen(true)}
+        aria-activedescendant={shown && at >= 0 ? paletteRowId(at) : undefined}
+        onFocus={() => {
+          setOpen(true);
+          setActive(0);
+        }}
         onBlur={(e) => {
           if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
         }}
@@ -457,6 +292,7 @@ function SearchPanel() {
                   </div>
                 )}
                 <div
+                  id={paletteRowId(pins.length + i)}
                   role="option"
                   aria-selected={row === current}
                   className={row === current ? "palette-row active" : "palette-row"}
@@ -466,7 +302,9 @@ function SearchPanel() {
                     take(row, e.shiftKey);
                   }}
                 >
-                  {row.starClass === undefined ? (
+                  {row.picture !== undefined ? (
+                    <Icon className="palette-picture" keys={[row.picture]} />
+                  ) : row.starClass === undefined ? (
                     <RowIcon kind={row.icon} />
                   ) : (
                     <StarTypeIcon starClass={row.starClass} />

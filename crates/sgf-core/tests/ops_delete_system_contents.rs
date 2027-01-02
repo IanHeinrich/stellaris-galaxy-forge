@@ -134,20 +134,18 @@ fn a_sectors_system_leaves_it() {
     assert!(text.contains("\t\tsystems=\n\t\t{\n\t\t\t459 \n\t\t}\n"));
 }
 
-/// A pre-FTL homeworld with a ruined ring world goes with its rows; the inverse, and the
-/// inverse's inverse, write back and take out the country again.
+/// A pre-FTL homeworld with a ruined ring world goes with its rows; undo and redo write back
+/// and take out the country again.
 #[test]
 fn a_pre_ftl_country_comes_back_with_its_homeworld() {
     round_trip(open_4_6(), delete(457));
     let mut session = open_4_6();
-    let deleted = session.apply(delete(HOMEWORLD)).expect("delete");
+    session.apply(delete(HOMEWORLD)).expect("delete");
     let gone = current(&session);
     assert!(common::text(&session).contains("\n\t234881050=none\n"));
-    let back = session.apply_inverse(deleted.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the deletion");
     assert_eq!(current(&session), session.doc().original());
-    session
-        .apply_inverse(back.inverse)
-        .expect("the inverse's inverse");
+    session.redo().expect("redo").expect("the deletion");
     assert_eq!(current(&session), gone);
 }
 
@@ -173,7 +171,7 @@ fn a_preview_describes_without_deleting() {
     );
     assert_eq!(
         session.describe_op(&delete(459)).map_err(|m| m.to_string()),
-        Err("system 459 cannot be deleted: it holds an empire's capital".to_owned())
+        Err("Can't delete Korinth system #459, because it holds an empire's capital.".to_owned())
     );
     assert!(session.system(478).is_some());
     assert!(!session.is_dirty());
@@ -314,7 +312,7 @@ fn arkships_colonies_go() {
     assert!(text.contains("\n\t28=none\n\t29=none\n"));
 }
 
-/// An army aboard a ship that goes goes with it.
+/// An army aboard a ship that goes goes with it. No colony lists one that is aboard.
 #[test]
 fn armies_aboard_ships_go() {
     let mut session = open_4_6_edited(|text| {
@@ -323,6 +321,7 @@ fn armies_aboard_ships_go() {
             &["\nships=\n{\n", "\n\t653=\n\t{\n"],
             "\t\tarmy=164\n",
         );
+        *text = text.replace("\t\t\t164 165 166 167 \n", "\t\t\t165 166 167 \n");
     });
     let result = consistent_step(&mut session, "carried", delete(12));
     assert!(
@@ -377,6 +376,9 @@ fn a_pre_ftl_countrys_own_megastructure_goes_with_it() {
             origin..origin + "\t\t\torigin=54\n".len(),
             "\t\t\torigin=86\n",
         );
+        let listed = "\t\tmegastructures=\n\t\t{\n\t\t\t5 \n\t\t}\n";
+        *text = text.replacen(listed, "", 1);
+        insert_after(text, &["\ngalactic_object=\n{\n", "\n\t86=\n\t{\n"], listed);
         insert_after(
             text,
             &["\nmegastructures=\n{\n", "\n\t5=\n\t{\n"],

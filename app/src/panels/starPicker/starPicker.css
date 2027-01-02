@@ -1,23 +1,16 @@
-/* The star picker: a browse dialog, with no detail pane where it ticks a mix. */
-.star-picker:not(.browse-beside) {
-  width: min(840px, 94vw);
-  height: min(640px, 92%);
+/* The star picker: a browse dialog, narrower where it has no detail pane, as where it ticks a mix. */
+.browse.star-picker {
+  width: min(900px, 100%);
+  height: min(640px, 100%);
 }
 
-.star-picker:not(.browse-beside) .browse-cols {
-  grid-template-columns: 160px minmax(0, 1fr) 280px;
+.star-picker .browse-cols {
+  --groups: min(180px, 30%);
+  --detail: min(320px, 42%);
 }
 
-.browse.star-picker:not(:has(.browse-detail)) {
-  width: min(640px, 94vw);
-}
-
-.star-picker:not(:has(.browse-detail)) .browse-cols {
-  grid-template-columns: 180px minmax(0, 1fr);
-}
-
-.star-picker:not(:has(.browse-detail)) .browse-list {
-  border-right: none;
+.browse.star-picker:has(.no-detail) {
+  width: min(640px, 100%);
 }
 
 .star-picker-row,
@@ -48,4 +41,61 @@
 .star-picker-summary {
   flex: 1;
   min-width: 0;
+}
+
+.star-picker-count {
+  margin-left: auto;
+  font-size: var(--text-note);
+  white-space: nowrap;
+}
+
+.star-picker-picture {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 100vh - 480px, 260px);
+}
+
+/* The still's ground is darker than the window, so only the star's light shows on it, and a light
+   longer than the picture fades out towards the edges. */
+.star-picker-light {
+  --fade: transparent, #000 15%, #000 85%, transparent;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  mix-blend-mode: lighten;
+  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+  mask-composite: intersect;
+}
+
+.star-picker-light > canvas {
+  flex: none;
+  width: calc(100% * var(--closer));
+  height: calc(100% * var(--closer));
+}
+
+/* What the light leaves dark shows the window through, so a black hole has black behind it. */
+.star-picker-hole {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.star-picker-hole::before {
+  width: var(--hole);
+  aspect-ratio: 1;
+  content: "";
+  background: #000;
+  border-radius: 50%;
+}
+
+.star-picker-description {
+  margin: 0;
+  white-space: pre-line;
 }

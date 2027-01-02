@@ -1,7 +1,9 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { phaseLabel } from "../../lib/text";
+import { showFileBackups } from "../../store/file/openScreenStore";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import { OpenSave } from "./OpenSave";
 import { Setup } from "./Setup";
 import "./open.css";
@@ -11,12 +13,30 @@ function StartScreen({ label, fraction }: { label: string; fraction: number | nu
     <div className="launch">
       <div className="start-card">
         <div className="progress-label">{label}</div>
-        {fraction !== null && (
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${Math.round(fraction * 100)}%` }} />
-          </div>
-        )}
+        {fraction !== null && <ProgressBar label={label} fraction={fraction} />}
       </div>
+    </div>
+  );
+}
+
+/** Why the last open failed, and the way to the file's backups when it has some. The status bar reads it out. */
+function OpenFailure() {
+  const t = useT();
+  const failed = useFileSessionStore((s) => s.failedOpen);
+  if (failed === null) return null;
+  const { name, why, backups } = failed;
+  return (
+    <div className="error-box">
+      {name === null ? why : t("file.launch.open_failed", { name, why })}
+      {backups && (
+        <>
+          {" "}
+          {t("file.launch.has_backups")}{" "}
+          <button type="button" className="link" onClick={showFileBackups}>
+            {t("file.launch.show_backups")}
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -89,5 +109,14 @@ export function Launch() {
       />
     );
   }
-  return <OpenSave footnote={gameData !== "ready" && <GameDataLine />} />;
+  return (
+    <OpenSave
+      footnote={
+        <>
+          <OpenFailure />
+          {gameData !== "ready" && <GameDataLine />}
+        </>
+      }
+    />
+  );
 }

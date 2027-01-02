@@ -30,7 +30,7 @@ fn a_save_takes_no_added_ambient_object() {
         invoke::<Added>(&opened(SAMPLE_45), "add_ambient_object", derelict()).expect_err("refused");
     assert_eq!(refused.kind, ErrorKind::Op);
     assert!(
-        refused.message.to_string().contains("ambient object"),
+        refused.message.to_string().contains("Ambient objects"),
         "{}",
         refused.message
     );

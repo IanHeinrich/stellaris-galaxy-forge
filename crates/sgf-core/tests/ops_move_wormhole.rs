@@ -3,6 +3,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::ErrorKind;
 use sgf_core::views::details::WormholeSummary;
 
 use crate::common;
@@ -31,16 +32,6 @@ fn a_wormhole_moved_about_its_star() {
         "Moved the wormhole in Ferragon #489 from 459.55 at 89.48° to 300 at 45°, \
          linked to Aulderaan #152"
     );
-    let Op::MoveWormhole {
-        wormhole: 1,
-        radius,
-        angle,
-    } = result.inverse
-    else {
-        panic!("a move back, not {:?}", result.inverse);
-    };
-    assert!((radius - 459.547_75).abs() < 1e-3, "{radius}");
-    assert!((angle - 89.476).abs() < 1e-3, "{angle}");
     assert_eq!(result.details_stale, [489]);
     assert_eq!(
         wormholes(&session, 489),
@@ -92,7 +83,7 @@ fn a_shroud_tunnel_is_listed_but_not_moved() {
         .expect_err("a shroud tunnel");
     assert_eq!(
         error.to_string(),
-        "natural wormhole 0 has bypass type \"shroud_tunnel\": only a wormhole can be moved"
+        "Can't move the shroud_tunnel in Sasin #24. Only a wormhole can be moved."
     );
     assert!(!session.doc().is_dirty());
 }
@@ -103,22 +94,22 @@ fn wormhole_moves_are_refused() {
     let refusals = [
         (
             move_wormhole(99, 100.0, 0.0),
-            "natural wormhole 99 does not exist",
+            "Natural wormhole #99 doesn't exist.",
         ),
         (
             move_wormhole(1, 0.0, 0.0),
-            "radius 0 is invalid: a wormhole's distance from the star must be greater than zero",
+            "Use a number above 0 for a wormhole's distance from the star.",
         ),
-        (
-            move_wormhole(1, f64::NAN, 0.0),
-            "value is not a finite number",
-        ),
+        (move_wormhole(1, f64::NAN, 0.0), "Use a finite number."),
         (
             move_wormhole(1, 100.0, f64::INFINITY),
-            "value is not a finite number",
+            "Use a finite number.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
+    let missing = session.apply(move_wormhole(99, 100.0, 0.0));
+    let missing = missing.expect_err("no such wormhole");
+    assert_eq!(missing.kind(), ErrorKind::NotFound);
 }
 
 #[test]
@@ -130,7 +121,10 @@ fn a_move_to_where_the_wormhole_stands_is_refused() {
     let error = session
         .apply(move_wormhole(1, 300.0, 405.0))
         .expect_err("already there");
-    assert_eq!(error.to_string(), "wormhole 1 already stands there");
+    assert_eq!(
+        error.to_string(),
+        "The wormhole in Ferragon #489 already stands there."
+    );
     assert_eq!(session.history().undo.len(), 1);
 }
 

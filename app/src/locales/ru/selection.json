@@ -29,6 +29,10 @@
     "text": "некоторых выделенных систем больше нет в галактике",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "Предтечи и флаги",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "Задать для всех: {count}",
     "from": "a5829a5c"
@@ -86,17 +90,13 @@
     "text": "Гиперкоридоры",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "Убрать гиперкоридоры",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "Длины",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "Добавить гиперкоридоры",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "Существующие гиперкоридоры",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "Связать",
@@ -247,17 +247,9 @@
     "text": "Планеты",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "Показать все ({count})",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "Свернуть список",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "и еще {count}",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "Не удалось прочитать, куда их можно переместить: {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "Действия",
@@ -266,6 +258,22 @@
   "selection.bodies.cancel_move": {
     "text": "Отменить перемещение",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "Флотилии",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Открыть страницу флотилии",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Введите название, чтобы найти систему, в которую переместить эти флотилии",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "При перемещении сбросятся приказы и патрулирование.",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "Меняет размер у всех выделенных тел.",

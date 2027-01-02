@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import { type BitmapText, type Container, type Graphics, Texture } from "pixi.js";
@@ -15,6 +14,7 @@ import {
   fleetSummary,
   megastructureSummary,
   placedNode,
+  shipSizeView,
   starbaseSummary,
   systemDetails,
 } from "../../test/builders";
@@ -32,7 +32,8 @@ import { LabelsLayer } from "./layers/LabelsLayer";
 import { StructuresLayer } from "./layers/StructuresLayer";
 import { pickTarget } from "./picking";
 import { NO_SOURCES, placeIn, type SystemSources } from "./sources";
-import { GUARDIAN_ICON_PX, STRUCTURE_ICON_PX } from "./structures";
+import { GUARDIAN_ICON_PX } from "./structures/fleet";
+import { STRUCTURE_ICON_PX } from "./structures/structure";
 
 stubTextMeasurement();
 beforeEach(resetTextures);
@@ -41,8 +42,8 @@ afterEach(resetTextures);
 const OWNER = countryNode({ id: 3 });
 const SHIP_SIZES = new Map(
   [
-    { key: "corvette", icon: "ship_size_military_1" },
-    { key: "ether_drake", icon: "ship_size_space_monster" },
+    shipSizeView("corvette", { icon: "ship_size_military_1", role: "military" }),
+    shipSizeView("ether_drake", { icon: "ship_size_space_monster" }),
   ].map((view) => [view.key, view]),
 );
 
@@ -218,6 +219,22 @@ describe("fleets that overlap on screen", () => {
       kind: "fleet_group",
       id: 1,
     });
+  });
+
+  it("stand one by one while their count is spread out, and another owner's stay a count", () => {
+    const fleets = [...parked(1, 6, 3), ...parked(10, 5, 4)];
+    const ctx = withFleets(fleets, { spreadFleets: [1, 2, 3, 4, 5, 6] });
+    const shown = grouped(ctx, 1.6);
+    expect(kinds(shown)).toEqual([
+      ...[1, 2, 3, 4, 5, 6].map((id) => ["fleet", id, null]),
+      ["fleet_group", 10, [10, 11, 12, 13, 14]],
+    ]);
+    for (const fleet of fleetsOf(shown).slice(0, 6)) {
+      expect(pickTarget(shown, camera(1.6), drawnPoint(fleet, 1.6), () => null, null)).toEqual({
+        kind: "fleet",
+        id: fleet.id,
+      });
+    }
   });
 
   it("come apart as the view zooms in", () => {

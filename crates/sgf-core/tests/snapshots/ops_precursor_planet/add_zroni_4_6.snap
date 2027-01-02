@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the Zroni precursor to Red Giant Empire #0, on Biham II #62
-inverse: RemovePrecursor { country: 0, precursor: "precursor_zroni_1", name: Some("Zroni"), body: Some(62), start: PrecursorStart { country_flags: ["zroni_intro"], global_flags: ["zroni_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_zroni_1_selected"], progress_chains: [], planet: PrecursorPlanet { dig_site: Some(PrecursorSite { site_type: "zroni_digsite_1", difficulty: 1 }), deposit: Some("d_zro_deposit_2"), anomaly: None, prevent_anomaly: true, flags: [PrecursorFlag { holder: System, name: "first_zroni_site", suffix: Some(Country) }, PrecursorFlag { holder: Country, name: "zroni_arc_chain_", suffix: Some(Planet) }] } }, marked: Some(PrecursorMarked { surveyed: true, listed: false, survey_listed: true, prevent_anomaly: Some(Absent) }) }
 
 --- gamestate
 +++ gamestate

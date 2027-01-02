@@ -2,7 +2,6 @@
 import type { DocumentKind } from "../generated/DocumentKind";
 import { documentCapabilities } from "../lib/capabilities";
 import {
-  isEditableTarget,
   isToolAction,
   keyAction,
   layerKeyOf,
@@ -10,6 +9,7 @@ import {
   nudgeOf,
   orbitNudge,
   radiusStepOf,
+  takesKey,
   toolOfAction,
   type KeyAction,
   type KeyLike,
@@ -28,16 +28,26 @@ import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useInitializerBrowserStore } from "./initializerBrowserStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { refKey, useInspectorStore, type Entry } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
-import { showOpenScreen, useOpenScreenStore } from "./openScreenStore";
-import { bodiesCanCopy, pastesInto, pointerPlacement, usePlanetMoveStore } from "./planetMoveStore";
-import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sceneStore";
-import { nudgeBody } from "./systemGeometry";
-import { giveMarkedSystems } from "./systemHandover";
-import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
+import { moveNebula, setNebulaRadius } from "./editor/nebulaEdits";
+import { showOpenScreen, useOpenScreenStore } from "./file/openScreenStore";
+import {
+  bodiesCanCopy,
+  pastesInto,
+  pointerPlacement,
+  usePlanetMoveStore,
+} from "./bodies/planetMoveStore";
+import { nudgeSelection } from "./editor/positionEdits";
+import { deleteSelection } from "./editor/removalEdits";
+import { canEnterSystem, currentBarMode, sceneSystem, pickedIn, useSceneStore } from "./sceneStore";
+import { placePendingShape } from "./editor/shapeEdits";
+import { nudgeBody } from "./galaxy/systemGeometry";
+import { giveMarkedSystems } from "./empires/systemHandover";
+import { toolAllowed, useToolStore } from "./toolStore";
 
 export interface CommandEffects {
   focusSearch(): void;
@@ -105,10 +115,10 @@ function enterSelectedSystem(): boolean {
  * Enter in the Shape tool: places the pending shape while the map or the shape's options have
  * focus, so Enter after Shuffle still places. True when it did.
  */
-function placePendingShape(): boolean {
+function placeShape(): boolean {
   if (useToolStore.getState().pendingShape === null) return false;
   if (!mapHasFocus() && !shapeOptionsHaveFocus()) return false;
-  void useEditorStore.getState().placePendingShape();
+  void placePendingShape();
   return true;
 }
 
@@ -145,7 +155,7 @@ export function resizeNebula(step: number): boolean {
   const index = editor.selectedNebula;
   if (index === null) return false;
   const nebula = useGalaxyStore.getState().nebulae[index];
-  if (nebula && nebula.radius + step > 0) void editor.setNebulaRadius(index, nebula.radius + step);
+  if (nebula && nebula.radius + step > 0) void setNebulaRadius(index, nebula.radius + step);
   return true;
 }
 
@@ -177,11 +187,11 @@ export function nudgeSelected(nudge: Nudge): void {
   const editor = useEditorStore.getState();
   const index = editor.selectedNebula;
   if (index === null) {
-    void editor.nudgeSelection(dx, dy);
+    void nudgeSelection(dx, dy);
     return;
   }
   const nebula = useGalaxyStore.getState().nebulae[index];
-  if (nebula) void editor.moveNebula(index, nebula.x + dx, nebula.y + dy);
+  if (nebula) void moveNebula(index, nebula.x + dx, nebula.y + dy);
 }
 
 /** A number key: the layer it switches in the bar shown, on the switch that bar's map reads. */
@@ -197,7 +207,7 @@ export function toggleLayerKey(index: number): void {
 
 /** Removes whatever Delete names for the selection, asking first where the store does. */
 export function deleteSelected(): void {
-  if (barTakesNow("deleteSelection")) void useEditorStore.getState().deleteSelection();
+  if (barTakesNow("deleteSelection")) void deleteSelection();
 }
 
 export function selectAll(): void {
@@ -247,13 +257,13 @@ export function closeDocument(): void {
   if (session.status === "ready") void session.close();
 }
 
-/** Clears two or more bodies selected in the system shown, with the inspector back on the system. */
+/** Clears two or more bodies or fleets selected in the system shown, with the inspector back on the system. */
 function clearShownBodies(): boolean {
-  const { bodySelection: selection, clearBodies } = useSceneStore.getState();
+  const selection = pickedIn(useSceneStore.getState());
   if (selection === null || selection.ids.length < 2 || selection.system !== sceneSystem()) {
     return false;
   }
-  clearBodies();
+  useSceneStore.getState().clearPicked();
   useInspectorStore.getState().popTo(0);
   return true;
 }
@@ -318,6 +328,8 @@ function escape(inInput: boolean): void {
     return;
   } else if (useToolStore.getState().tool !== "select") {
     useToolStore.getState().setTool("select");
+  } else if (useMapPlacementStore.getState().drop()) {
+    return;
   } else if (usePlanetMoveStore.getState().clearClipboard()) {
     return;
   } else if (clearShownBodies()) {
@@ -331,15 +343,13 @@ function escape(inInput: boolean): void {
   }
 }
 
-function focusOnMap(): boolean {
-  const active = document.activeElement;
-  return !(active instanceof Element) || active === document.body || !!active.closest(".map-area");
-}
-
 // Menus and dialogs render inside `.map-area` too, and Enter on one of them is its own.
 function mapHasFocus(): boolean {
   const active = document.activeElement;
   if (active === null || active === document.body) return true;
+  // A control over the map that went may have left the focus to what held it, which has no keys.
+  if (active.hasAttribute("data-lent-focus"))
+    return active.closest('.dock, [role="menu"]') === null;
   return active instanceof HTMLCanvasElement && active.closest(".map-host") !== null;
 }
 
@@ -379,7 +389,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       escape(inInput);
       return false;
     case "deleteSelection":
-      void useEditorStore.getState().deleteSelection();
+      void deleteSelection();
       return true;
     case "selectAll":
       void useEditorStore.getState().selectAll();
@@ -394,7 +404,6 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       effects.focusSearch();
       return true;
     case "toggleDock":
-      if (!focusOnMap()) return false;
       layout.toggleDock();
       return true;
     case "issuesTab":
@@ -404,7 +413,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       goBack();
       return true;
     case "enterSystem":
-      return placePendingShape() || confirmMarks() || enterSelectedSystem();
+      return placeShape() || confirmMarks() || enterSelectedSystem();
     case "toggleSystemView":
       return toggleSystemView();
     case "undo":
@@ -442,7 +451,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       return true;
     }
     case "toggleSymmetry":
-      if (!symmetryAllowed() || !barShows(currentBarMode(), "symmetry")) return false;
+      if (!barShows(currentBarMode(), "symmetry")) return false;
       useToolStore.getState().toggleSymmetry();
       return true;
   }
@@ -454,11 +463,13 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
  * press was the app's to keep.
  */
 export function pressKey(
-  e: KeyLike & { target: EventTarget | null },
+  e: KeyLike & { target: EventTarget | null; repeat?: boolean },
   effects: CommandEffects,
 ): boolean {
   if (modalDialogOpen()) return false;
-  const inInput = isEditableTarget(e.target);
+  // Enter may be held since it closed a dialog, whose edit selects what it added.
+  if (e.repeat && e.key === "Enter") return false;
+  const inInput = takesKey(e.target, e);
   const step = radiusStepOf(e, inInput);
   if (step !== null && (resizeBrush(step) || resizeNebula(step))) return true;
   const nudge = nudgeOf(e, inInput);

@@ -3,21 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Birana #54 and 2 lanes, with 1 megastructure
-inverse: RestoreEntities "Restored Birana #54 and 2 lanes"
-  System 54 (789 bytes)
-  System 75 (628 bytes)
-  System 175 (848 bytes)
-  Planet 848 (464 bytes)
-  Planet 849 (547 bytes)
-  Planet 850 (604 bytes)
-  Planet 851 (870 bytes)
-  Planet 852 (547 bytes)
-  Planet 853 (549 bytes)
-  Planet 854 (576 bytes)
-  Planet 855 (869 bytes)
-  Planet 856 (554 bytes)
-  Megastructure 5 (229 bytes)
-  Clusters 0 (5538 bytes)
 
 --- gamestate
 +++ gamestate

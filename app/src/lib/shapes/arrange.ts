@@ -1,18 +1,24 @@
+import type { SystemMove } from "../../generated/SystemMove";
 import type { SystemNode } from "../../generated/SystemNode";
+import { LANE_TOUCH, onInside } from "../geometry/laneTouch";
 import type { MeshPoint } from "../geometry/mesh";
-import { comparePairs, PairMap, PairSet, pairOf, type Pair } from "../geometry/pairs";
+import { comparePairs, PairMap, PairSet, pairOf, pairSet, type Pair } from "../geometry/pairs";
 import type { Pt } from "../geometry/pt";
 import { SEGMENT_CELL, SegmentIndex, type Segment } from "../geometry/segments";
+import { spreadOf } from "../geometry/spread";
 import { copies, type Symmetry } from "../geometry/symmetry";
 import type { MapExtent } from "../guides";
 import { t } from "../i18n";
-import { PlacementGround } from "../placement/ground";
-import { laneIndex, provisionalId, provisionalIndex } from "../placement/lanes";
+import { provisionalId, provisionalIndex } from "../placement/lanes";
 import { ON_TOP, SAMPLE_CAP } from "../placement/limits";
 import { PointGrid } from "../placement/pointGrid";
-import { SpatialGrid } from "../spatialGrid";
 import { FollowGround } from "../placement/ground";
-import { laidCount, leastSpacing, shapePlacement } from "./placement";
+import { othersOf, type Others } from "./arrangeOthers";
+import { spacingFor } from "./arrangeSpacing";
+import { nearestFree } from "./nearestFree";
+import { liveSeats, type SeatProblem, type SeatRequest } from "./seating";
+import { shapePlacement } from "./placement";
+import { gapCrosser, meetsLane, swapCrossing } from "./swapLanes";
 import type { PlacementRules } from "../placement/rules";
 import {
   ARRANGE_NEEDS_TWO,
@@ -28,28 +34,27 @@ import type {
   PendingShape,
   ShapeLanes,
   ShapePreview,
-  SpacedFill,
+  ShapeGround,
 } from "./types";
+
+export { nearestFree, spreadOf };
 
 /** The most systems one Arrange moves, as many as one shape places. */
 export const ARRANGE_CAP = SAMPLE_CAP;
 
-/** The closest a fill is searched down to when it spreads the selection, in world units. */
-const CLOSEST_FILL = 1;
-
-/** How near, as a share, the search for a fill's spacing comes to the widest that lays the count. */
-const SPACING_PRECISION = 0.005;
-
-/** How near a lane comes to a system, or to lying along another lane, to count as running into it. */
-const LANE_TOUCH = 0.5;
-
-/** Steps of distance per world unit the nearest-pair order tells apart. */
-const DISTANCE_STEPS = 1024;
-
-const SYMMETRY_OFF: Symmetry = { kind: "off" };
-
 /** Lanes off: what Keep and Clear lay. */
 const NO_LANES: ShapeLanes = { follow: false, mode: "off", islands: false };
+
+/** How Arrange chooses which system takes which point. */
+export type Seating =
+  /** The nearest free point, whatever the lanes. */
+  | { by: "nearest" }
+  /**
+   * Linked systems together, and each empire's territory. `stood` is where the last preview
+   * moved each system: they take exactly those places while the shape still has them, and hold
+   * near them once it changes.
+   */
+  | { by: "links"; stood?: readonly SystemMove[] };
 
 /** A pending shape that arranges systems. */
 export type ArrangingShape = PendingShape & { purpose: { kind: "arrange" } };
@@ -77,208 +82,6 @@ export function arrangeRefusal(count: number, symmetry: Symmetry): string | null
 }
 
 /**
- * The widest spacing at which `pending`'s fill lays at least `n` points, to within
- * `SPACING_PRECISION`; null when even the closest lays fewer. A fill is laid nearest the centre
- * first and the first `n` are kept, so the widest spacing that still lays `n` spreads them over
- * the whole shape. The search starts from the spacing the shape's area and edge give for `n`.
- */
-export function arrangeSpacing(
-  pending: PendingShape & { fill: SpacedFill },
-  rules: PlacementRules,
-  n: number,
-): number | null {
-  const capped = { ...rules, cap: n };
-  const enough = (spacing: number) => laidCount(pending, SYMMETRY_OFF, capped, spacing) >= n;
-  const closest = Math.max(CLOSEST_FILL, rules.minGap);
-  const guess = Math.max(closest, leastSpacing(pending.shape, pending.fill, SYMMETRY_OFF, capped));
-  let lo = guess;
-  let hi = guess;
-  // Past twice its size a fill lays only its edge's fewest points, which may already be enough.
-  const widest = Math.max(2 * closest, 2 * specOf(pending.shape).size(pending.shape));
-  if (enough(guess)) {
-    do {
-      lo = hi;
-      hi *= 2;
-      if (hi >= widest) return enough(widest) ? widest : bisect(lo, widest);
-    } while (enough(hi));
-  } else {
-    do {
-      hi = lo;
-      if (lo <= closest) return null;
-      lo = Math.max(closest, lo / 2);
-    } while (!enough(lo));
-  }
-  return bisect(lo, hi);
-
-  /** The widest spacing between `from`, which lays enough, and `to`, which doesn't. */
-  function bisect(from: number, to: number): number {
-    let [enoughAt, shortAt] = [from, to];
-    while (shortAt / enoughAt > 1 + SPACING_PRECISION) {
-      const mid = Math.sqrt(enoughAt * shortAt);
-      if (enough(mid)) enoughAt = mid;
-      else shortAt = mid;
-    }
-    return enoughAt;
-  }
-}
-
-/** The last spacing searched for, and what it was searched for. */
-let spacingCache: { key: string; spacing: number | null } | null = null;
-
-/**
- * `arrangeSpacing`, kept while only the shape's place changes: a fill is laid in the shape's own
- * frame, so moving the shape lays the same pattern and a drag searches once.
- */
-function spacingFor(
-  pending: PendingShape & { fill: SpacedFill },
-  rules: PlacementRules,
-  n: number,
-): number | null {
-  const { shape, fill, extras, seed } = pending;
-  const placeless = shape.kind === "line" ? shape : { ...shape, centre: { x: 0, y: 0 } };
-  const key = JSON.stringify([placeless, fill, extras, seed, n, rules.minGap]);
-  if (spacingCache?.key !== key) {
-    spacingCache = { key, spacing: arrangeSpacing(pending, rules, n) };
-  }
-  return spacingCache.spacing;
-}
-
-/** How many of its nearest free points each system keeps to hand while the pairs are taken. */
-const CANDIDATES = 24;
-
-/**
- * For each of `from`, the index of the point of `to` it takes: the nearest pair of all goes
- * first, then the nearest of what is left, until every one of `from` has a point. Pairs are
- * ordered by their distance to a thousandth of a unit, then by the point's place and the
- * system's.
- *
- * Rather than sort every pair, each system keeps its `CANDIDATES` nearest points, and a heap
- * holds each system's nearest that is still free. A system whose kept points are all taken
- * finds its nearest free ones again, so the pairs come off in the same order a full sort gives.
- */
-export function nearestFree(from: readonly Pt[], to: readonly Pt[]): number[] {
-  const m = to.length;
-  const taken = new Uint8Array(m);
-  const pointOf = new Array<number>(from.length).fill(-1);
-  /** Each pair's key: its distance in steps, then its point, packed so plain numbers order them. */
-  const keyOf = (i: number, j: number) =>
-    Math.round(Math.hypot(from[i].x - to[j].x, from[i].y - to[j].y) * DISTANCE_STEPS) * m + j;
-  const kept: Float64Array[] = [];
-  const next = new Int32Array(from.length);
-  /** The nearest free points of system `i`, as sorted keys. */
-  const refill = (i: number) => {
-    const best = new Float64Array(CANDIDATES);
-    let count = 0;
-    for (let j = 0; j < m; j++) {
-      if (taken[j] === 1) continue;
-      const key = keyOf(i, j);
-      if (count === CANDIDATES && key >= best[count - 1]) continue;
-      let at = count < CANDIDATES ? count++ : count - 1;
-      while (at > 0 && best[at - 1] > key) {
-        best[at] = best[at - 1];
-        at--;
-      }
-      best[at] = key;
-    }
-    kept[i] = best.subarray(0, count);
-    next[i] = 0;
-  };
-  /** System `i`'s nearest free pair's key, finding its points again once those kept are taken; null with none free. */
-  const nearest = (i: number): number | null => {
-    for (;;) {
-      const list = kept[i];
-      while (next[i] < list.length && taken[list[next[i]] % m] === 1) next[i]++;
-      if (next[i] < list.length) return list[next[i]];
-      if (list.length < CANDIDATES) return null;
-      refill(i);
-    }
-  };
-  const heap = new MinHeap();
-  for (let i = 0; i < from.length; i++) {
-    refill(i);
-    const key = nearest(i);
-    if (key !== null) heap.push(key, i);
-  }
-  for (let top = heap.pop(); top !== null; top = heap.pop()) {
-    const [key, i] = top;
-    const j = key % m;
-    if (taken[j] === 1) {
-      const again = nearest(i);
-      if (again !== null) heap.push(again, i);
-      continue;
-    }
-    pointOf[i] = j;
-    taken[j] = 1;
-  }
-  return pointOf;
-}
-
-/** A binary heap of (key, system) entries, smallest key first and then smallest system. */
-class MinHeap {
-  private readonly keys: number[] = [];
-  private readonly ids: number[] = [];
-
-  push(key: number, id: number): void {
-    const { keys, ids } = this;
-    let at = keys.length;
-    keys.push(key);
-    ids.push(id);
-    while (at > 0) {
-      const up = (at - 1) >> 1;
-      if (!this.before(at, up)) break;
-      this.swap(at, up);
-      at = up;
-    }
-  }
-
-  pop(): [number, number] | null {
-    const { keys, ids } = this;
-    if (keys.length === 0) return null;
-    const top: [number, number] = [keys[0], ids[0]];
-    const lastKey = keys.pop()!;
-    const lastId = ids.pop()!;
-    if (keys.length > 0) {
-      keys[0] = lastKey;
-      ids[0] = lastId;
-      let at = 0;
-      for (;;) {
-        const l = 2 * at + 1;
-        const r = l + 1;
-        let low = at;
-        if (l < keys.length && this.before(l, low)) low = l;
-        if (r < keys.length && this.before(r, low)) low = r;
-        if (low === at) break;
-        this.swap(at, low);
-        at = low;
-      }
-    }
-    return top;
-  }
-
-  private before(a: number, b: number): boolean {
-    const { keys, ids } = this;
-    return keys[a] < keys[b] || (keys[a] === keys[b] && ids[a] < ids[b]);
-  }
-
-  private swap(a: number, b: number): void {
-    const { keys, ids } = this;
-    [keys[a], keys[b]] = [keys[b], keys[a]];
-    [ids[a], ids[b]] = [ids[b], ids[a]];
-  }
-}
-
-/** Where `points` stand on average, and how far the farthest is from there; the origin for none. */
-export function spreadOf(points: readonly Pt[]): { mid: Pt; spread: number } {
-  const n = points.length;
-  if (n === 0) return { mid: { x: 0, y: 0 }, spread: 0 };
-  const mid = {
-    x: points.reduce((t, p) => t + p.x, 0) / n,
-    y: points.reduce((t, p) => t + p.y, 0) / n,
-  };
-  return { mid, spread: Math.max(...points.map((p) => Math.hypot(p.x - mid.x, p.y - mid.y))) };
-}
-
-/**
  * `points` moved and scaled about where they stand on average onto `pending`'s shape, as far
  * out as its size at the farthest, so each goes to the point on the shape's side it was on.
  */
@@ -290,96 +93,19 @@ function onto(points: readonly Pt[], pending: PendingShape): Pt[] {
   return points.map((p) => ({ x: c.x + (p.x - mid.x) * scale, y: c.y + (p.y - mid.y) * scale }));
 }
 
-/** The galaxy without the selection, which the shape is laid into, and what is read of it. */
-interface Others {
-  systems: ReadonlyMap<number, SystemNode>;
-  ground: PlacementGround;
-  /** Their lanes, which a kept lane must not run into. */
-  lanes: SegmentIndex<MeshPoint>;
-}
-
-/** The last `Others` built, kept while the galaxy and the selection are the same. */
-let othersCache: { systems: ReadonlyMap<number, SystemNode>; key: string; others: Others } | null =
-  null;
-
-/** The galaxy without `selected`, built again only when the systems or the selection change. */
-function othersOf(systems: ReadonlyMap<number, SystemNode>, selected: ReadonlySet<number>): Others {
-  const key = [...selected].sort((a, b) => a - b).join(",");
-  if (othersCache?.systems === systems && othersCache.key === key) return othersCache.others;
-  const kept = new Map([...systems].filter(([id]) => !selected.has(id)));
-  const grid = new SpatialGrid();
-  grid.build(kept.values());
-  const others = {
-    systems: kept,
-    ground: new PlacementGround(kept, grid, SYMMETRY_OFF),
-    lanes: laneIndex(kept),
-  };
-  othersCache = { systems, key, others };
-  return others;
-}
-
-/** The lanes with at least one end among `ids`: those between two of them, and those out to other systems. */
-function lanesOf(
-  systems: ReadonlyMap<number, SystemNode>,
-  ids: ReadonlySet<number>,
-): { inner: Pair[]; outer: Pair[] } {
-  const inner = new PairSet();
-  const outer = new PairSet();
-  for (const id of ids) {
-    for (const lane of systems.get(id)?.lanes ?? []) {
-      if (!systems.has(lane.to)) continue;
-      (ids.has(lane.to) ? inner : outer).add(id, lane.to);
-    }
-  }
-  return { inner: inner.sorted(), outer: outer.sorted() };
-}
+/**
+ * The last lanes swapped, for the lanes `inner` of which those of `key` ran into something. While
+ * the same ones do, the swap is kept if it still leaves nothing crossing, so lanes hold still as
+ * the shape is dragged.
+ */
+let lastSwap:
+  (Pick<Arrangement, "cut" | "added"> & { inner: readonly Pair[]; key: string }) | null = null;
 
 /** Whether `a` and `b` are kept apart from a lane. */
 function prevented(systems: ReadonlyMap<number, SystemNode>, a: number, b: number): boolean {
   return (
     systems.get(a)?.prevented.includes(b) === true || systems.get(b)?.prevented.includes(a) === true
   );
-}
-
-/** How far `p` is from the segment `a`–`b`. */
-function toSegment(p: Pt, a: Pt, b: Pt): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const length2 = dx * dx + dy * dy;
-  const t = length2 > 0 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2 : 0;
-  const s = Math.max(0, Math.min(1, t));
-  return Math.hypot(p.x - (a.x + s * dx), p.y - (a.y + s * dy));
-}
-
-/** Whether `p` lies on the segment `a`–`b` short of its ends, within `LANE_TOUCH`. */
-function onInside(p: Pt, a: Pt, b: Pt): boolean {
-  const away = (q: Pt) => Math.hypot(p.x - q.x, p.y - q.y) > LANE_TOUCH;
-  return away(a) && away(b) && toSegment(p, a, b) <= LANE_TOUCH;
-}
-
-/**
- * Whether `a`–`b` and `c`–`d` lie along each other for some length, within `LANE_TOUCH`: both
- * on one line, and one's end inside the other or the two the same.
- */
-function overlapping(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
-  const near = (p: Pt, q: Pt, r: Pt) => toSegment(p, q, r) <= LANE_TOUCH;
-  if (!(near(c, a, b) || near(a, c, d)) || !(near(d, a, b) || near(b, c, d))) return false;
-  return (
-    onInside(c, a, b) ||
-    onInside(d, a, b) ||
-    onInside(a, c, d) ||
-    onInside(b, c, d) ||
-    (near(a, c, d) && near(b, c, d) && near(c, a, b) && near(d, a, b))
-  );
-}
-
-/** Points every `SEGMENT_CELL` along `a`–`b`, both ends included. */
-function along(a: Pt, b: Pt): Pt[] {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / SEGMENT_CELL));
-  return Array.from({ length: n + 1 }, (_, k) => ({
-    x: a.x + ((b.x - a.x) * k) / n,
-    y: a.y + ((b.y - a.y) * k) / n,
-  }));
 }
 
 /** Where the systems and lanes stand once arranged, which a kept lane is checked against. */
@@ -397,12 +123,7 @@ interface After {
  */
 function runsInto(a: Pt, b: Pt, after: After): boolean {
   const { others, moved, lanes } = after;
-  if (others.lanes.crosses(a, b) || lanes.crosses(a, b)) return true;
-  const samples = along(a, b);
-  const reach = SEGMENT_CELL / 2 + LANE_TOUCH;
-  const lying = (s: Segment) => (s.a !== a || s.b !== b) && overlapping(a, b, s.a, s.b);
-  if (others.lanes.near(samples, reach).some(lying)) return true;
-  if (lanes.near(samples, reach).some(lying)) return true;
+  if (meetsLane(others.lanes, a, b) || meetsLane(lanes, a, b)) return true;
   const x0 = Math.min(a.x, b.x) - LANE_TOUCH;
   const y0 = Math.min(a.y, b.y) - LANE_TOUCH;
   const x1 = Math.max(a.x, b.x) + LANE_TOUCH;
@@ -441,32 +162,53 @@ function fillFor(fill: Fill, n: number): Fill {
   return fill.kind === "outline" ? { kind: "outline", count: n } : fill;
 }
 
-function pairSet(pairs: Iterable<Pair>): PairSet {
-  const set = new PairSet();
-  for (const [a, b] of pairs) set.add(a, b);
-  return set;
+/** No lanes out to others, when those are taken out. */
+const NO_OUTER: SeatProblem["outer"] = [];
+
+/** Where `stood` put each of `ids`, in their order; undefined when it lacks one. */
+function placesOf(stood: readonly SystemMove[] | undefined, ids: readonly number[]) {
+  const last = new Map(stood?.map((m) => [m.system, m]));
+  const places = ids.flatMap((id) => last.get(id) ?? []);
+  return places.length === ids.length ? places : undefined;
 }
 
-/**
- * Where arranging `pending`'s selection onto it would move each system, and what it does with
- * their lanes. The points are laid as for adding as many systems as are selected, into the
- * galaxy without them: an outline takes that count, and a fill the widest spacing that lays it.
- * Each system goes to the nearest free point, measured with the selection laid over the shape
- * (centre on centre, its spread on the shape's size), so the order round a ring follows where
- * they were wherever the shape is.
- *
- * Refused under symmetry, where the shape's images have no systems to move, and when fewer
- * points fit than systems: for points past the edge, too close to each other, or too close to a
- * system left where it is, which is within `ON_TOP` in any document and the rules' gap where
- * that is wider, so no system lands on another.
- *
- * Keep leaves every lane, and names those that would cross, lie along another lane or pass
- * through a system once moved. Clear takes out the lanes between selected systems, and Rebuild
- * takes them out and lays new ones as a shape adding systems would, never one the galaxy keeps
- * apart or keeps already. With `alsoOuter` both take out the lanes to other systems too;
- * otherwise those stay and stretch to follow. A lane Rebuild would lay again stays as it is.
- */
-export function arrangement(pending: ArrangingShape, ground: ArrangeGround): ShapePreview {
+/** The point each of `places` is exactly on, one to a point; null when the shape has moved from under any. */
+function samePoints(places: readonly Pt[], points: readonly Pt[]): number[] | null {
+  const keyOf = (p: Pt) => `${p.x},${p.y}`;
+  const at = new Map(points.map((p, j) => [keyOf(p), j]));
+  const seats = places.map((p) => at.get(keyOf(p)));
+  return new Set(seats).size === points.length && !seats.includes(undefined)
+    ? (seats as number[])
+    : null;
+}
+
+/** The systems `ids` moved to `points`, one per point in the points' order. */
+export function movesTo(
+  ids: readonly number[],
+  points: readonly Pt[],
+  seats: readonly number[],
+): SystemMove[] {
+  const systemAt = new Array<number>(points.length);
+  seats.forEach((j, i) => (systemAt[j] = ids[i]));
+  return points.map((p, j) => ({ system: systemAt[j], x: p.x, y: p.y }));
+}
+
+/** A selection laid over a shape with a point for each of its systems, before any takes one. */
+interface LaidOver {
+  ids: number[];
+  others: Others;
+  laid: PendingShape;
+  shapeGround: ShapeGround;
+  options: { spacing: number | undefined; clear: number };
+  placed: ShapePreview;
+  /** Where each system would stand with the selection laid over the shape. */
+  wants: Pt[];
+  /** The nearest free point to where each would stand, worked out when first asked for. */
+  nearest: () => number[];
+}
+
+/** `pending`'s selection laid over its shape, or the preview that says why it doesn't fit. */
+function layOver(pending: ArrangingShape, ground: ArrangeGround): LaidOver | ShapePreview {
   const { systems, rules } = ground;
   const { purpose } = pending;
   const ids = [...new Set(purpose.ids)].filter((id) => systems.has(id));
@@ -474,8 +216,7 @@ export function arrangement(pending: ArrangingShape, ground: ArrangeGround): Sha
   const refusal = arrangeRefusal(n, ground.symmetry);
   if (refusal !== null) return refused(refusal, n);
 
-  const selected = new Set(ids);
-  const others = othersOf(systems, selected);
+  const others = othersOf(systems, ids);
   const laid: PendingShape = {
     ...pending,
     fill: fillFor(pending.fill, n),
@@ -502,20 +243,94 @@ export function arrangement(pending: ArrangingShape, ground: ArrangeGround): Sha
     };
   }
 
+  const wants = onto(
+    ids.map((id) => systems.get(id)!),
+    pending,
+  );
+  let found: number[] | undefined;
+  const nearest = () => (found ??= nearestFree(wants, points));
+  return { ids, others, laid, shapeGround, options, placed, wants, nearest };
+}
+
+/** What seating the selection weighs: every lane between its systems, and those out to others that stay. */
+function problemOf(over: LaidOver, purpose: ArrangingShape["purpose"]): SeatProblem {
+  const { placed, wants, others } = over;
+  const keep = purpose.lanes === "keep";
+  const outer = keep || !purpose.alsoOuter ? others.seats.outer : NO_OUTER;
+  return { ...others.seats, points: placed.points, wants, outer, innerStays: keep };
+}
+
+/**
+ * What settling `pending`'s linked systems takes, as plain data a worker can be sent, and the
+ * systems and points its answer pairs up; null when the shape can't be arranged into.
+ */
+export function seatsToSettle(
+  pending: ArrangingShape,
+  ground: ArrangeGround,
+  stood: readonly SystemMove[] | undefined,
+): { ids: readonly number[]; request: SeatRequest } | null {
+  const over = layOver(pending, ground);
+  if ("points" in over) return null;
+  const { ids, nearest } = over;
+  const problem = problemOf(over, pending.purpose);
+  const bare = ({ x, y }: Pt): Pt => ({ x, y });
+  const outer = problem.outer.map(([i, end]) => [i, bare(end)] as const);
+  const fixedSystems = problem.fixedSystems.map(bare);
+  const request = { problem: { ...problem, outer, fixedSystems }, nearest: nearest() };
+  return { ids, request: { ...request, stood: placesOf(stood, ids) } };
+}
+
+/**
+ * Where arranging `pending`'s selection onto it would move each system, and what it does with
+ * their lanes. The points are laid as for adding as many systems as are selected, into the
+ * galaxy without them: an outline takes that count, and a fill the widest spacing that lays it.
+ * Each system goes to the nearest free point, measured with the selection laid over the shape
+ * (centre on centre, its spread on the shape's size), so the order round a ring follows where
+ * they were wherever the shape is. Seated by links, they trade points from there so that
+ * linked systems stand together, and so does each empire's territory.
+ *
+ * Refused under symmetry, where the shape's images have no systems to move, and when fewer
+ * points fit than systems: for points past the edge, too close to each other, or too close to a
+ * system left where it is, which is within `ON_TOP` in any document and the rules' gap where
+ * that is wider, so no system lands on another.
+ *
+ * Keep leaves every lane, and names those that would cross, lie along another lane or pass
+ * through a system once moved. With `swap` it takes those out where it can, with those over a part
+ * of the shape that has no systems, and lays others nearby that run into nothing. Clear takes out
+ * the lanes between selected systems, and Rebuild takes them out and lays new ones as a shape
+ * adding systems would, never one the galaxy keeps apart or keeps already. With `alsoOuter` both take out the lanes to other systems too;
+ * otherwise those stay and stretch to follow. A lane Rebuild would lay again stays as it is.
+ */
+export function arrangement(
+  pending: ArrangingShape,
+  ground: ArrangeGround,
+  seating: Seating = { by: "nearest" },
+): ShapePreview {
+  const { systems } = ground;
+  const { purpose } = pending;
+  const over = layOver(pending, ground);
+  if ("points" in over) return over;
+  const { ids, others, laid, shapeGround, options, placed, nearest } = over;
+  const { inner, outer } = others;
+  const n = ids.length;
+  const { points } = placed;
   const at = (id: number): Pt => systems.get(id)!;
-  const pointOf = nearestFree(onto(ids.map(at), pending), points);
-  const systemAt = new Array<number>(n);
-  pointOf.forEach((j, i) => (systemAt[j] = ids[i]));
-  const moves = points.map((p, j) => ({ system: systemAt[j], x: p.x, y: p.y }));
+
+  const stood = seating.by === "links" ? placesOf(seating.stood, ids) : undefined;
+  const pointOf =
+    seating.by === "nearest"
+      ? nearest()
+      : ((stood && samePoints(stood, points)) ??
+        liveSeats(problemOf(over, purpose), nearest, stood));
+  const moves = movesTo(ids, points, pointOf);
   const pointOfId = new Map(ids.map((id, i) => [id, pointOf[i]]));
   const shownId = (id: number) => {
     const j = pointOfId.get(id);
     return j === undefined ? id : provisionalId(j);
   };
-  const realId = (id: number) => (id < 0 ? systemAt[provisionalIndex(id)] : id);
+  const realId = (id: number) => (id < 0 ? moves[provisionalIndex(id)].system : id);
   const shownAt = (id: number): Pt => (id < 0 ? points[provisionalIndex(id)] : at(id));
 
-  const { inner, outer } = lanesOf(systems, selected);
   const keep = purpose.lanes === "keep";
   const removable = keep ? [] : purpose.alsoOuter ? [...inner, ...outer] : inner;
   const removableSet = pairSet(removable);
@@ -540,26 +355,70 @@ export function arrangement(pending: ArrangingShape, ground: ArrangeGround): Sha
     });
   }
   const laidReal = pairSet(laidPairs.map(([a, b]) => pairOf(realId(a), realId(b))));
-  const cut = removable.filter(([a, b]) => !laidReal.has(a, b));
-  const added = laidReal.sorted().filter(([a, b]) => !removableSet.has(a, b));
+  let cut: readonly Pair[] = removable.filter(([a, b]) => !laidReal.has(a, b));
+  let added: readonly Pair[] = laidReal.sorted().filter(([a, b]) => !removableSet.has(a, b));
   const keptAgain = removable.filter(([a, b]) => laidReal.has(a, b));
 
-  const shown = pairSet(laidPairs);
-  for (const [a, b] of [...kept, ...keptAgain]) shown.add(shownId(a), shownId(b));
-  const segments = new PairMap<Segment<MeshPoint>>();
-  const lanes = new SegmentIndex();
-  for (const pair of shown.values()) {
-    const s = segment(pair);
-    segments.set(...pair, s);
-    lanes.add(s.a, s.b);
-  }
   const moved = new PointGrid(SEGMENT_CELL);
   for (const p of points) moved.add(p);
-  const after = { others, moved, lanes };
-  const crossing = keptShown.filter(([a, b]) => {
-    const s = segments.get(a, b)!;
-    return runsInto(s.a, s.b, after);
-  });
+  /** Those of `checked` that run into something among the lanes `shown`. */
+  const crossingOf = (shown: PairSet, checked: readonly Pair[]) => {
+    const segments = new PairMap<Segment<MeshPoint>>();
+    const lanes = new SegmentIndex();
+    for (const pair of shown.values()) {
+      const s = segment(pair);
+      segments.set(...pair, s);
+      lanes.add(s.a, s.b);
+    }
+    return checked.filter(([a, b]) => {
+      const s = segments.get(a, b)!;
+      return runsInto(s.a, s.b, { others, moved, lanes });
+    });
+  };
+
+  let shown = pairSet(laidPairs);
+  for (const [a, b] of [...kept, ...keptAgain]) shown.add(shownId(a), shownId(b));
+  let crossing = crossingOf(shown, keptShown);
+  const standing = new Map(ids.map((id, i) => [id, points[pointOf[i]]]));
+  const overGap = keep && purpose.swap ? gapCrosser(points) : () => false;
+  const badly = inner.filter(([a, b]) => overGap(standing.get(a)!, standing.get(b)!));
+  if (keep && purpose.swap && crossing.length + badly.length > 0) {
+    const real = crossing.map(([a, b]) => pairOf(realId(a), realId(b)));
+    const innerSet = pairSet(inner);
+    const outerLanes = new SegmentIndex();
+    for (const [a, b] of outer) outerLanes.add(shownAt(shownId(a)), shownAt(shownId(b)));
+    const territory = pairSet(others.seats.territory.map(([i, j]) => pairOf(ids[i], ids[j])));
+    const bad = pairSet([...real.filter(([a, b]) => innerSet.has(a, b)), ...badly]).sorted();
+    const swapped = (swap: Pick<Arrangement, "cut" | "added">) => {
+      const gone = pairSet(swap.cut);
+      const left = ([a, b]: Pair) => !gone.has(realId(a), realId(b));
+      const laid = swap.added.map(([a, b]) => pairOf(shownId(a), shownId(b)));
+      const lanes = pairSet([...keptShown.filter(left), ...laid]);
+      return { ...swap, lanes, crossing: crossingOf(lanes, [...crossing.filter(left), ...laid]) };
+    };
+    const key = bad.join(" ");
+    const same = lastSwap?.inner === inner && lastSwap.key === key ? swapped(lastSwap) : null;
+    const holds =
+      same?.crossing.length === 0 &&
+      !same.added.some(([a, b]) => overGap(standing.get(a)!, standing.get(b)!));
+    const swap = holds
+      ? same
+      : swapped(
+          swapCrossing({
+            at: standing,
+            lanes: inner,
+            crossing: bad,
+            others: [...outer, ...others.pairs],
+            blocked: (a, b) =>
+              overGap(a, b) || runsInto(a, b, { others, moved, lanes: outerLanes }),
+            within: (a, b) => territory.has(a, b),
+            apart: (a, b) => prevented(systems, a, b),
+          }),
+        );
+    lastSwap = { inner, key, cut: swap.cut, added: swap.added };
+    ({ cut, added, crossing } = swap);
+    shown = swap.lanes;
+  }
 
   return {
     ...placed,

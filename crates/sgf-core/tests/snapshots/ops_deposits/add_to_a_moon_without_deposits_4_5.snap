@@ -4,7 +4,6 @@ expression: value
 ---
 Added d_minerals_3 (#16777216) to planet #3
 touched: [169]
-inverse: RemoveDeposit { deposit: 16777216 }
 … and 3 other issues
 
 --- gamestate

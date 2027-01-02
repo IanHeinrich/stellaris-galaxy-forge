@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSpawnWeight } from "../lib/spawn";
+import { isSpawnWeight } from "../lib/scenario/spawn";
 import { byId, node } from "../store/fixture";
 import { DEFAULT_SPAWN_WEIGHT, spawnPointOp, spawnPointsOp, spawnTargets } from "./spawnPoint";
 import { described } from "../test/builders";

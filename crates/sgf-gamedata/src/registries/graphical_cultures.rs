@@ -1,7 +1,7 @@
 //! `common/graphical_culture`: the culture whose models each graphical culture falls back to
 //! when one of its own is missing.
 
-use crate::install::script::Def;
+use crate::install::script::{self, Def};
 use crate::registries::registry::{FromDef, Registry};
 
 pub type GraphicalCultures = Registry<GraphicalCulture>;
@@ -10,6 +10,8 @@ pub type GraphicalCultures = Registry<GraphicalCulture>;
 pub struct GraphicalCulture {
     pub key: String,
     pub fallback: Option<String>,
+    /// The categories of ship it draws; empty for one that writes none, which draws the usual.
+    pub ship_kinds: Vec<String>,
 }
 
 impl FromDef for GraphicalCulture {
@@ -19,6 +21,7 @@ impl FromDef for GraphicalCulture {
         Self {
             key,
             fallback: def.scalar("fallback").map(str::to_owned),
+            ship_kinds: script::list_items(&def.node, "ship_kinds", &def.src),
         }
     }
 }

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added leader #113 to Red Giant Empire #0
-inverse: RemoveLeader { leader: 113 }
 
 --- gamestate
 +++ gamestate

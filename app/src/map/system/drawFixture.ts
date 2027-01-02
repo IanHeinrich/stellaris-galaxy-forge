@@ -3,7 +3,7 @@ import { BitmapText, Texture, type Container } from "pixi.js";
 import type { SceneTextures } from "./layers/textures";
 
 export * from "./fixture";
-export { drawOps, strokes, stubTextMeasurement } from "../layers/fixture";
+export { dead, drawOps, strokes, stubTextMeasurement, textured } from "../layers/fixture";
 
 /** Every scene texture, blank. */
 export function blankSceneTextures(): SceneTextures {

@@ -18,6 +18,7 @@ use crate::install::script::{Keeps, Variables};
 use crate::report::on_every_core;
 use crate::scripts::index::{INLINE_SCRIPTS_DIR, fits, literals};
 use crate::scripts::scan::Dir;
+use crate::scripts::scope::PLANET_HOLDERS;
 use crate::{Meter, PrecursorCivilizations};
 
 /// The folders below a layer root whose scripts are read for flags.
@@ -61,6 +62,7 @@ impl FlagLevel {
     ];
 
     /// The word the scripts write between the verb and `_flag`: `star` in `has_star_flag`.
+    /// A planet's is `carrier` too.
     pub fn script_word(self) -> &'static str {
         match self {
             Self::Global => "global",
@@ -76,7 +78,11 @@ impl FlagLevel {
         }
     }
 
-    pub(crate) fn of_script(word: &str) -> Option<Self> {
+    /// The level the flags of the scripts' `word` are listed at.
+    pub fn of_script(word: &str) -> Option<Self> {
+        if PLANET_HOLDERS.contains(&word) {
+            return Some(Self::Planet);
+        }
         Self::ALL
             .into_iter()
             .find(|level| level.script_word() == word)

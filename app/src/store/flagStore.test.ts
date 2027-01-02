@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import type { Flag } from "../generated/Flag";
 import type { FlagHolder } from "../generated/FlagHolder";
 import { flagPickRows } from "../lib/flagPicker";
@@ -11,7 +8,7 @@ import { until } from "../test/wait";
 import { openFixtureSave } from "./editorFixture";
 import { useDetailsStore } from "./detailsStore";
 import { editResult, systemDetails } from "./fixture";
-import { useFlagPickerStore } from "./flagPickerStore";
+import { useFlagPickerStore } from "./pickers/flagPickerStore";
 import { dayOneFlags, systemNode } from "../test/builders";
 import { useEditorStore } from "./editorStore";
 import {
@@ -24,6 +21,7 @@ import {
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { described } from "../test/builders";
+import { valueOf } from "../lib/read";
 
 const HOLDERS: FlagHolder[] = [
   { kind: "galaxy" },
@@ -202,6 +200,7 @@ describe("the Add flag picker", () => {
   const target = {
     key: "country:0",
     holders: [{ holder, names: [] }],
+    name: null,
     level: "country" as const,
     system: null,
     sends: null,
@@ -233,6 +232,7 @@ describe("the Add flag picker", () => {
       query: "first",
       chip: "All",
       regions: new Map(),
+      systems: null,
       groups: new Map(),
       freeRefusal: null,
     }).find((each) => !each.free)!;
@@ -256,6 +256,7 @@ describe("the Add flag picker", () => {
         holder: { kind: "body" as const, body },
         names: body === 13 ? ["sgf_probe"] : [],
       })),
+      name: null,
       level: "planet" as const,
       system: 1,
       sends: { lock: { sending: false }, where: "Sol", report: () => undefined },
@@ -266,6 +267,7 @@ describe("the Add flag picker", () => {
       query: "sgf_probe",
       chip: "All",
       regions: new Map(),
+      systems: null,
       groups: new Map(),
       freeRefusal: null,
     });
@@ -289,8 +291,8 @@ describe("the Add flag picker", () => {
     picker().open(target);
     picker().setChip("set_by_event");
     picker().setQuery("one");
-    await until(() => expect(picker().choices?.list.map((r) => r.name)).toEqual(["a_one"]));
+    await until(() => expect(valueOf(picker().choices)?.map((r) => r.name)).toEqual(["a_one"]));
     expect(mockedIpc.getFlagsIn).toHaveBeenLastCalledWith("country", { kind: "set_by_event" });
-    expect(picker().choices?.list.map((r) => r.name)).toEqual(["a_one"]);
+    expect(valueOf(picker().choices)?.map((r) => r.name)).toEqual(["a_one"]);
   });
 });

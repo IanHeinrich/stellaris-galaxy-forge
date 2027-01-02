@@ -258,6 +258,26 @@
     "text": "Flag-Pinsel",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "Territorium",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system} gehört bereits {empire}.",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system} hat bereits keinen Besitzer.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "In {system} gibt es eine Kolonie, daher kann das System nicht ohne Besitzer sein.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Für die Mod Paint a Galaxy",
     "from": "239af89b"
@@ -295,16 +315,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "Dieses Szenario ist für die Mod Paint a Galaxy geschrieben. Die Mod Paint a Galaxy ist in deinem Playset nicht aktiviert, deshalb geht diese Karte im Spiel kaputt, bis sie aktiviert ist.",
-    "from": "563072ad"
+    "text": "Dieses Szenario ist für die Mod Paint a Galaxy geschrieben und geht ohne sie im Spiel kaputt.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Du öffnest dieses Szenario für die Mod Paint a Galaxy. Die Mod Paint a Galaxy ist in deinem Playset nicht aktiviert, deshalb geht diese Karte im Spiel kaputt, bis sie aktiviert ist.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "Dieses Szenario ist nicht für die Mod Paint a Galaxy geschrieben. Mit gesetztem Häkchen bearbeitest du es für die Mod.",
-    "from": "86ba5700"
+    "text": "Du öffnest dieses Szenario für die Mod Paint a Galaxy. Ohne die Mod geht es im Spiel kaputt.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "Nicht mehr warnen",

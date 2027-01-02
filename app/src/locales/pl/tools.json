@@ -260,6 +260,26 @@
     "text": "Pędzel flag",
     "from": "0125f371"
   },
+  "tools.tool.territory": {
+    "text": "Terytorium",
+    "from": "d788d3cf"
+  },
+  "tools.territory.change": {
+    "text": "{from} → {to}",
+    "from": "0bcc686f"
+  },
+  "tools.territory.owned": {
+    "text": "{system} należy już do imperium {empire}.",
+    "from": "2753b34a"
+  },
+  "tools.territory.unowned": {
+    "text": "{system} już teraz nie ma właściciela.",
+    "from": "3f2d6656"
+  },
+  "tools.territory.colony": {
+    "text": "Nie można odebrać układowi właściciela ({system}), bo jest w nim kolonia.",
+    "from": "b818e2bb"
+  },
   "tools.paint_mod.check": {
     "text": "Dla moda Paint a Galaxy",
     "from": "239af89b"
@@ -297,16 +317,12 @@
     "from": "d829acc2"
   },
   "tools.paint_mod.open_mod_off": {
-    "text": "Ten scenariusz jest napisany dla moda Paint a Galaxy. Mod Paint a Galaxy nie jest włączony w twoim zestawie modów, więc ta mapa zepsuje się w grze, dopóki go nie włączysz.",
-    "from": "563072ad"
+    "text": "Ten scenariusz jest napisany dla moda Paint a Galaxy i bez niego zepsuje się w grze.",
+    "from": "72374d31"
   },
   "tools.paint_mod.open_for_mod_off": {
-    "text": "Otwierasz ten scenariusz dla moda Paint a Galaxy. Mod Paint a Galaxy nie jest włączony w twoim zestawie modów, więc ta mapa zepsuje się w grze, dopóki go nie włączysz.",
-    "from": "d8c51346"
-  },
-  "tools.paint_mod.open_not_for": {
-    "text": "Ten scenariusz nie jest napisany dla moda Paint a Galaxy. Przy zaznaczonym polu edytujesz go dla tego moda.",
-    "from": "86ba5700"
+    "text": "Otwierasz ten scenariusz dla moda Paint a Galaxy. Bez tego moda zepsuje się w grze.",
+    "from": "651746ae"
   },
   "tools.paint_mod.never_warn": {
     "text": "Nie ostrzegaj mnie więcej",

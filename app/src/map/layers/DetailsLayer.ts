@@ -4,13 +4,13 @@ import type { StarbaseSummary } from "../../generated/StarbaseSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { Icon } from "../../lib/details/icons";
+import { bypassIcons } from "../../lib/details/labels";
 import {
-  bypassIcons,
   starbaseFrame,
   starbaseKeys,
   starbaseName,
   starbaseShown,
-} from "../../lib/details/labels";
+} from "../../lib/details/starbaseLabels";
 import {
   type Box,
   DETAILS_MIN_SCALE,
@@ -24,10 +24,8 @@ import { onTextChange } from "../../lib/i18n";
 import { resourceRows } from "../../lib/details/resources";
 import { nameHalf } from "./nameWidth";
 import type { Camera } from "../Camera";
-import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
-import { GHOST_ALPHA } from "../../lib/visual/style";
 import { onTextures, requestTextures } from "../../lib/visual/textures";
 import { queuedTextures, rowY, type RowY } from "./details/cell";
 import { fleets } from "./details/fleets";
@@ -38,7 +36,8 @@ import { ownerFlag } from "./details/ownerFlag";
 import { planetDots, planetIcons } from "./details/planets";
 import { resourceIcons, resourceText } from "./details/resources";
 import { Row } from "./details/Row";
-import type { DragState, MapLayer } from "./MapLayer";
+import { KeyedPool } from "./KeyedPool";
+import type { MapLayer } from "./MapLayer";
 
 const UNDERLINE_ALPHA = 0.7;
 /** How far beyond the viewport, in screen pixels, rows are still laid out. */
@@ -66,15 +65,16 @@ export class DetailsLayer implements MapLayer {
   private grid = EMPTY_CONTEXT.grid;
   private bypassesOf = new Map<number, Icon[]>();
   private readonly hover = new Hover();
-  private readonly shown = new Map<number, Row>();
+  private readonly shown = new KeyedPool<number, Row>(
+    () => this.make(),
+    (_row, id) => this.laidOut.delete(id),
+  );
   private readonly laidOut = new Map<number, LaidOut>();
-  private readonly free: Row[] = [];
   private readonly inView: number[] = [];
   private readonly bounds = [0, 0, 0, 0];
   private readonly scale = { x: 1, y: 1 };
   private readonly keys = new Set<string>();
   private readonly tex = queuedTextures(this.keys);
-  private ghosts: ReadonlyMap<number, MoveGhost> = new Map();
   private cam: Camera | null = null;
   private visible = true;
   /** Bumped whenever anything a row is drawn from moves, so its layout no longer stands. */
@@ -94,6 +94,7 @@ export class DetailsLayer implements MapLayer {
       }),
       onTextChange(() => {
         this.layoutRev++;
+        this.readBypasses();
         this.scheduleRefresh();
       }),
     );
@@ -108,13 +109,10 @@ export class DetailsLayer implements MapLayer {
     }
     this.systems = ctx.systems;
     this.grid = ctx.grid;
-    if (ctx.galaxy !== prev.galaxy || ctx.bypasses !== prev.bypasses) {
-      this.bypassesOf = new Map();
-      for (const s of ctx.systems.values()) {
-        if (s.bypass_ids.length > 0)
-          this.bypassesOf.set(s.id, bypassIcons(ctx.bypasses, s.id, ctx.bypassKinds));
-      }
-      this.releaseAll();
+    const relinked = ctx.galaxy !== prev.galaxy || ctx.bypasses !== prev.bypasses;
+    if (relinked || ctx.bypassKinds !== prev.bypassKinds) this.readBypasses();
+    if (relinked) {
+      this.shown.clear();
       this.scheduleRefresh();
       return;
     }
@@ -124,6 +122,9 @@ export class DetailsLayer implements MapLayer {
       ctx.planetClasses !== prev.planetClasses ||
       ctx.starbaseLevels !== prev.starbaseLevels ||
       ctx.shipSizes !== prev.shipSizes ||
+      ctx.megastructureTypes !== prev.megastructureTypes ||
+      ctx.bypassKinds !== prev.bypassKinds ||
+      ctx.countryTypes !== prev.countryTypes ||
       ctx.mapColors !== prev.mapColors ||
       ctx.names !== prev.names ||
       ctx.coloniesShown !== prev.coloniesShown ||
@@ -137,10 +138,7 @@ export class DetailsLayer implements MapLayer {
     this.layoutRev++;
     for (const id of d.removed ?? []) {
       this.bypassesOf.delete(id);
-      const row = this.shown.get(id);
-      if (!row) continue;
-      this.shown.delete(id);
-      this.release(id, row);
+      this.shown.release(id);
     }
     for (const s of d.systems) {
       const row = this.shown.get(s.id);
@@ -158,7 +156,7 @@ export class DetailsLayer implements MapLayer {
     this.visible = v;
     this.container.visible = v;
     if (v) this.scheduleRefresh();
-    else this.releaseAll();
+    else this.shown.clear();
   }
 
   /** Moves only the rows of the systems drawn somewhere else now. */
@@ -170,17 +168,19 @@ export class DetailsLayer implements MapLayer {
     }
   }
 
-  setDragState(drag: DragState | null): void {
-    this.ghosts = drag?.byId ?? new Map();
-    for (const [id, row] of this.shown) {
-      const s = this.systems.get(id);
-      if (s) this.place(row, s);
-    }
-  }
-
   destroy(): void {
     for (const off of this.unsubscribe.splice(0)) off();
     this.container.destroy({ children: true });
+  }
+
+  /** Each system's bypass icons, named in the language shown and framed as the install says. */
+  private readBypasses(): void {
+    const { bypasses, bypassKinds } = this.ctx;
+    this.bypassesOf = new Map();
+    for (const s of this.systems.values()) {
+      if (s.bypass_ids.length > 0)
+        this.bypassesOf.set(s.id, bypassIcons(bypasses, s.id, bypassKinds));
+    }
   }
 
   private scheduleRefresh(): void {
@@ -194,7 +194,7 @@ export class DetailsLayer implements MapLayer {
 
   private refresh(cam: Camera): void {
     if (cam.scale < DETAILS_MIN_SCALE) {
-      this.releaseAll();
+      this.shown.clear();
       return;
     }
     const pad = CULL_MARGIN_PX / cam.scale;
@@ -206,24 +206,14 @@ export class DetailsLayer implements MapLayer {
     this.ctx.requestDetails(this.inView);
 
     const wanted = new Set(this.inView.filter((id) => details.has(id)));
-    for (const [id, row] of this.shown) {
-      if (!wanted.has(id)) {
-        this.shown.delete(id);
-        this.release(id, row);
-      }
-    }
+    this.shown.keep(wanted);
     cam.childScale(1, this.scale);
     this.keys.clear();
     for (const id of wanted) {
       const s = this.systems.get(id);
       const d = details.get(id);
       if (!s || !d) continue;
-      let row = this.shown.get(id);
-      if (!row) {
-        row = this.free.pop() ?? this.make();
-        row.root.visible = true;
-        this.shown.set(id, row);
-      }
+      const row = this.shown.take(id);
       this.place(row, s);
       row.root.scale.set(this.scale.x, this.scale.y);
       const drawn = this.laidOut.get(id);
@@ -235,10 +225,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private place(row: Row, s: SystemNode): void {
-    const ghost = this.ghosts.get(s.id);
-    const at = ghost ?? this.drawn.at(s);
-    row.root.position.set(at.x, at.y);
-    row.root.alpha = ghost ? GHOST_ALPHA : 1;
+    this.drawn.stand(row.root, s);
   }
 
   private layout(row: Row, s: SystemNode, d: SystemDetails, camScale: number): void {
@@ -251,7 +238,12 @@ export class DetailsLayer implements MapLayer {
     const first = half + NAME_ROW.gap;
     let x = first;
     x = withIcons ? this.starbaseIcon(row, d, x, y) : this.starbaseText(row, d, x, y);
-    const subject = systemIcons(d, this.bypassesOf.get(d.id), ctx.shipSizes);
+    const subject = systemIcons(
+      d,
+      ctx.megastructureTypes,
+      this.bypassesOf.get(d.id),
+      ctx.shipSizes,
+    );
     const icons = nameIcons(ctx, tex, subject);
     x = drawNameIcons(row, tex, icons, x, y);
     if (x > first && plateKey(d) === null) this.underline(row, plateBox(half, y.row));
@@ -266,7 +258,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private starbaseIcon(row: Row, d: SystemDetails, x: number, y: RowY): number {
-    if (!d.starbase || !starbaseShown(d.starbase.level)) return x;
+    if (!d.starbase || !starbaseShown(d.starbase.level, this.ctx.starbaseLevels)) return x;
     const owner = d.starbase.owner === null ? undefined : this.ctx.countries.get(d.starbase.owner);
     const keys = starbaseKeys(d.starbase.level, this.ctx.starbaseLevels, owner);
     if (keys.length === 0) return this.starbaseText(row, d, x, y);
@@ -275,13 +267,13 @@ export class DetailsLayer implements MapLayer {
       keys,
       glyph: "⬢",
       label: tip.title,
-      frame: starbaseFrame(d.starbase.level),
+      frame: starbaseFrame(d.starbase.level, this.ctx.starbaseLevels),
     };
     return icon(row, this.tex, starbase, x, y, tip.lines);
   }
 
   private starbaseText(row: Row, d: SystemDetails, x: number, y: RowY): number {
-    if (!d.starbase || !starbaseShown(d.starbase.level)) return x;
+    if (!d.starbase || !starbaseShown(d.starbase.level, this.ctx.starbaseLevels)) return x;
     const tip = this.starbaseTip(d.starbase);
     return x + row.text(tip.title, x, y.row + 2, tip) + NAME_ROW.gap;
   }
@@ -303,16 +295,5 @@ export class DetailsLayer implements MapLayer {
     const row = new Row(this.hover);
     this.container.addChild(row.root);
     return row;
-  }
-
-  private release(id: number, row: Row): void {
-    this.laidOut.delete(id);
-    row.release();
-    this.free.push(row);
-  }
-
-  private releaseAll(): void {
-    for (const [id, row] of this.shown) this.release(id, row);
-    this.shown.clear();
   }
 }

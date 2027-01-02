@@ -3,7 +3,6 @@ import type { DocumentKind } from "../generated/DocumentKind";
 import type { SpecialKind } from "../generated/SpecialKind";
 import { DEFAULT_LANE_DENSITY, densityOfBeta } from "../lib/geometry/mesh";
 import type { Pt } from "../lib/geometry/pt";
-import type { ShapePreview } from "../lib/shapes/types";
 import { KIND_ORDER, kindOrder } from "../lib/special";
 import {
   DEFAULT_LAYERS,
@@ -28,7 +27,7 @@ import {
 import type { LaneRef } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
-import { PREF_KEYS, type PrefKey } from "./prefKeys";
+import { PREF_KEYS, type PrefKey } from "./app/prefKeys";
 import {
   isBoolean,
   isBooleanRecord,
@@ -37,7 +36,7 @@ import {
   prefField,
   readPref,
   writePref,
-} from "./prefs";
+} from "./app/prefs";
 
 /**
  * What a right-click landed on; `space` carries the world point the pointer was over. `body` and
@@ -52,7 +51,8 @@ export type ContextTarget =
   | { kind: "nebula"; index: number }
   /** A fallen empire zone's ring, named by the system that anchors it. */
   | { kind: "feZone"; anchor: number }
-  | { kind: "space"; x: number; y: number }
+  /** Empty space, with the country whose territory shows there. */
+  | { kind: "space"; x: number; y: number; country?: number }
   | { kind: "body"; system: number; id: number }
   /** A belt of the system view, right-clicked on one of its handles. */
   | { kind: "belt"; system: number; index: number }
@@ -64,7 +64,11 @@ export type ContextTarget =
   /** A body's row in an inspector list, on the galaxy or in any system's view. */
   | { kind: "bodyRow"; system: number; id: number }
   /** A fleet's row there. */
-  | { kind: "fleetRow"; system: number; id: number };
+  | { kind: "fleetRow"; system: number; id: number }
+  /** "+ Add…" on a system's page. */
+  | { kind: "systemAdd"; system: number }
+  /** "+ Add belt…" there. */
+  | { kind: "beltKinds"; system: number };
 
 /** A context menu for a system, a lane or empty space, anchored in map-area pixels. */
 export interface ContextMenu {
@@ -73,8 +77,6 @@ export interface ContextMenu {
   y: number;
   /** The galaxy map's world point under the right-click; absent for a menu opened elsewhere. */
   at?: Pt;
-  /** The map area's pixels per world unit along x and y about `at`, signed; set with it. */
-  perUnit?: Pt;
 }
 
 /** Tooltip text: plain, or pieces with inline icons named by texture key. */
@@ -91,13 +93,13 @@ export type MapTooltipLine =
   | { heading: string; value?: string };
 
 /**
- * What the map draws while the menu on empty space offers to add a system there: the game's spawn
- * buffer around the point, and how far out a system may stand when the point is past it.
+ * What the map draws while the menu on empty space offers to add a system there: a mark at the
+ * point, and how far out a system may stand when the point is past it.
  */
 export interface AddSystemPreview {
   x: number;
   y: number;
-  /** Another system is inside the buffer. */
+  /** Another system is on the spot. */
   tooClose: boolean;
   /** How far from the centre a system may stand, set only when the point is past it. */
   edge: number | null;
@@ -147,8 +149,6 @@ export interface MapChromeState {
   /** Whether the lanes the brushes and the mesh action add are grouped into islands as the game does. */
   laneIslands: boolean;
   addSystemPreview: AddSystemPreview | null;
-  /** What the Special picker's highlighted row would add, which the map draws as it draws a pending shape's systems. */
-  specialPreview: ShapePreview | null;
   /** Lanes the map draws as ghosts while the mesh action is being considered. */
   lanePreview: Array<[number, number]> | null;
   /** Initializer key the initializer browser is highlighting; its systems are ringed on the map. */
@@ -204,7 +204,6 @@ export interface MapChromeState {
   setLayerQuietly(id: GalaxyLayerId, on: boolean): void;
   setLanePreview(pairs: Array<[number, number]> | null): void;
   setAddSystemPreview(preview: AddSystemPreview | null): void;
-  setSpecialPreview(preview: ShapePreview | null): void;
   setHighlightInitializer(key: string | null): void;
   setGesture(gesture: MapGesture | null): void;
   setSceneHint(text: string | null): void;
@@ -221,7 +220,6 @@ const NO_OVERLAYS = {
   tooltip: null,
   lanePreview: null,
   addSystemPreview: null,
-  specialPreview: null,
   highlightInitializer: null,
   gesture: null,
   sceneHint: null,
@@ -490,10 +488,6 @@ export const useMapChromeStore = create<MapChromeState>((set, get) => ({
 
   setAddSystemPreview(preview) {
     set({ addSystemPreview: preview });
-  },
-
-  setSpecialPreview(preview) {
-    set({ specialPreview: preview });
   },
 
   setHighlightInitializer(key) {

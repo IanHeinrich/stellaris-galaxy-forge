@@ -1,0 +1,102 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set up a War in Heaven between empire #16 and empire #16777230
+
+--- gamestate
++++ gamestate
+@@ -691938,6 +691938,7 @@
+ 			conquered_fallen_empire_world=62808000
+ 			official_level_up=62808000
+ 			has_activated_edict=62810160
++			sleepers_awake_ancient_rival=62867400
+ 		}
+ 		variables=
+ 		{
+@@ -692184,6 +692185,48 @@
+ 		{
+ 			standard_event_module=
+ 			{
++				delayed_event=
++				{
++					event="war_in_heaven.1"
++					days=5
++					scope=
++					{
++						type=country
++						id=16777230
++						opener_id=4294967295
++						random={ 0 660392551 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=16777230
++							opener_id=4294967295
++							random={ 0 279652320 }
++							random_allowed=yes
++						}
++					}
++				}
++				delayed_event=
++				{
++					event="war_in_heaven.3"
++					days=10
++					scope=
++					{
++						type=country
++						id=16777230
++						opener_id=4294967295
++						random={ 0 1739184649 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=16777230
++							opener_id=4294967295
++							random={ 0 1721601060 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -802123,6 +802166,27 @@
+ 		{
+ 			standard_event_module=
+ 			{
++				delayed_event=
++				{
++					event="fallen_empires_awakening.3"
++					days=1
++					scope=
++					{
++						type=country
++						id=16
++						opener_id=4294967295
++						random={ 0 1524815982 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=16
++							opener_id=4294967295
++							random={ 0 2661236700 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -1567067,6 +1567131,8 @@
+ 		flag_days=1125
+ 	}
+ 	kaleidoscope_will_spawn=62808000
++	sleepers_awake_happened=62867400
++	war_in_heaven_debug=62867400
+ }
+ saved_event_target=
+ {

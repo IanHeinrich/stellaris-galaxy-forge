@@ -163,13 +163,25 @@
     "text": "Centrar el mapa en {name}",
     "from": "b9add3a9"
   },
-  "inspector.parts.show_more": {
-    "text": "mostrar {count} más",
-    "from": "0bc13c71"
+  "inspector.list.filter": {
+    "text": "Filtrar por nombre",
+    "from": "6e35e285"
   },
-  "inspector.parts.show_more_where": {
-    "text": "mostrar {count} más {where}",
-    "from": "7ff444e1"
+  "inspector.list.none_match": {
+    "text": "Nada coincide aquí",
+    "from": "90214f16"
+  },
+  "inspector.list.show_more": {
+    "text": "Mostrar {count} más",
+    "from": "e372f20a"
+  },
+  "inspector.list.show_more_with": {
+    "text": "Mostrar {count} más, {what}",
+    "from": "e3c0b4d5"
+  },
+  "inspector.list.show_fewer": {
+    "text": "Mostrar menos",
+    "from": "255beb65"
   },
   "inspector.states.shared_script": {
     "text": "el script compartido {name}",

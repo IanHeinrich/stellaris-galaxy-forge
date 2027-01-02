@@ -1,18 +1,29 @@
 //! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
 use sgf_core::entity::{
-    get_empire_species, get_government, get_leader_candidates, get_leaders,
-    get_new_leader_defaults, get_species,
+    get_diplomacy, get_empire_species, get_government, get_leader_candidates, get_leaders,
+    get_new_leader_defaults, get_relics, get_species, get_technologies,
 };
-use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
+use sgf_core::ops::{
+    CurrentResearch, NewParagon, Op, PreFtlAgeStart, PreFtlRemains, ResearchArea, TechnologyLevel,
+    TombWorld, WarFlags,
+};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, PendingEvent};
+use sgf_core::views::diplomacy::Relation;
+use sgf_core::views::leader_roster::PendingEvent;
 
 use crate::common::{jariden, new_leader};
 use crate::op_sequences::{Kind, Step, pick};
 
 /// In the order the install defines them.
 const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
+const TECHNOLOGIES: [&str; 4] = [
+    "tech_lasers_2",
+    "tech_destroyers",
+    "tech_planetary_unification",
+    "tech_sgf_fuzz",
+];
+const RELICS: [&str; 3] = ["r_dragon_trophy", "r_galatron", "r_sgf_fuzz"];
 const ETHICS: [&str; 4] = [
     "ethic_fanatic_egalitarian",
     "ethic_xenophile",
@@ -20,6 +31,11 @@ const ETHICS: [&str; 4] = [
     "ethic_materialist",
 ];
 const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
+const TIERS: [&str; 3] = [
+    "leader_tier_default",
+    "leader_tier_renowned",
+    "leader_tier_legendary",
+];
 /// Each trait after the one it is a higher tier of.
 const TRAITS: [&str; 4] = [
     "leader_trait_resilient",
@@ -56,8 +72,6 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::RenameEmpire => Op::RenameEmpire {
             country: *pick(&empires(), a)?,
             name: format!("Fuzz Empire {}", b % 100),
-            value: None,
-            custom_name: true,
         },
         Kind::SetStoredResource => {
             let place = b as usize % RESOURCES.len();
@@ -73,6 +87,141 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
             }
         }
+        Kind::SetTechnologies => {
+            let country = *pick(&empires(), a)?;
+            let held = get_technologies(session.doc(), country).ok()??.technologies;
+            // Two of the list and one it has, each given, raised or taken out.
+            let mut technologies = vec![TechnologyLevel {
+                technology: pick(&held, b / 16)?.technology.clone(),
+                level: b / 4 % 3,
+            }];
+            for at in [b, b + 1] {
+                let technology = TECHNOLOGIES[at as usize % TECHNOLOGIES.len()].to_owned();
+                if technologies[0].technology != technology {
+                    technologies.push(TechnologyLevel {
+                        technology,
+                        level: at / 4 % 3,
+                    });
+                }
+            }
+            Op::SetTechnologies {
+                country,
+                technologies,
+            }
+        }
+        Kind::SetCurrentResearch => Op::SetCurrentResearch {
+            country: *pick(&empires(), a)?,
+            area: *pick(&ResearchArea::ALL, b)?,
+            research: (b / 3 % 4 != 0).then(|| CurrentResearch {
+                technology: TECHNOLOGIES[b as usize / 12 % TECHNOLOGIES.len()].to_owned(),
+                progress: f64::from(b % 100_000) / 100.0,
+            }),
+        },
+        Kind::SetStoredResearch => Op::SetStoredResearch {
+            country: *pick(&empires(), a)?,
+            area: *pick(&ResearchArea::ALL, b)?,
+            points: f64::from(b % 1_000_000) / 1000.0,
+        },
+        Kind::AddRelic => Op::AddRelic {
+            country: *pick(&empires(), a)?,
+            relic: RELICS[b as usize % RELICS.len()].to_owned(),
+        },
+        Kind::RemoveRelic => {
+            let held = get_relics(session.doc()).ok()?;
+            let empire = pick(&held, a)?;
+            Op::RemoveRelic {
+                country: empire.country,
+                relic: pick(&empire.relics, b)?.clone(),
+            }
+        }
+        Kind::MoveRelic => {
+            let held = get_relics(session.doc()).ok()?;
+            let empire = pick(&held, a)?;
+            Op::MoveRelic {
+                relic: pick(&empire.relics, b)?.clone(),
+                from: empire.country,
+                to: *pick(&empires(), b / 16)?,
+            }
+        }
+        Kind::RemoveTruce => {
+            let found = get_diplomacy(session.doc());
+            let truces: Vec<&Relation> = (found.relations.iter())
+                .filter(|each| each.truce.is_some())
+                .collect();
+            let truce = pick(&truces, a)?;
+            Op::RemoveTruce {
+                country: truce.country,
+                other: truce.other,
+            }
+        }
+        Kind::DeleteWar => Op::DeleteWar {
+            war: pick(&get_diplomacy(session.doc()).wars, a)?.id,
+            truce: b % 2 == 0,
+            flags: WarFlags::default(),
+        },
+        Kind::RemoveFromWar => {
+            let wars = get_diplomacy(session.doc()).wars;
+            let war = pick(&wars, a)?;
+            let members: Vec<u32> = (war.attackers.members.iter())
+                .chain(&war.defenders.members)
+                .map(|member| member.country)
+                .collect();
+            Op::RemoveFromWar {
+                war: war.id,
+                country: *pick(&members, b / 2)?,
+                truce: b % 2 == 0,
+            }
+        }
+        Kind::AddWarInHeaven => {
+            let fallen = countries("fallen_empire");
+            Op::AddWarInHeaven {
+                first: *pick(&fallen, a)?,
+                rival: *pick(&fallen, b)?,
+            }
+        }
+        Kind::AddToFederation => Op::AddToFederation {
+            federation: pick(&get_diplomacy(session.doc()).federations, a)?.id,
+            country: *pick(&empires(), b)?,
+        },
+        Kind::RemoveFromFederation | Kind::SetFederationPresident => {
+            let found = get_diplomacy(session.doc()).federations;
+            let federation = pick(&found, a)?;
+            let (country, federation) = (*pick(&federation.members, b)?, federation.id);
+            match kind {
+                Kind::RemoveFromFederation => Op::RemoveFromFederation {
+                    federation,
+                    country,
+                },
+                _ => Op::SetFederationPresident {
+                    federation,
+                    country,
+                },
+            }
+        }
+        Kind::SetOverlord => Op::SetOverlord {
+            subject: pick(&get_diplomacy(session.doc()).subjects, a)?.subject,
+            overlord: (b % 2 == 0)
+                .then(|| pick(&empires(), b / 2).copied())
+                .flatten(),
+        },
+        Kind::SetTechnologyOnOffer => {
+            let country = *pick(&empires(), a)?;
+            let kept = get_technologies(session.doc(), country)
+                .ok()??
+                .kept_on_offer;
+            match pick(&kept, b / 2).filter(|_| b % 2 == 0) {
+                Some(technology) => Op::SetTechnologyOnOffer {
+                    country,
+                    technology: technology.clone(),
+                    keep: false,
+                },
+                None => Op::SetTechnologyOnOffer {
+                    country,
+                    technology: pick(&TECHNOLOGIES, b / 2).map(|&key| key.to_owned())?,
+                    keep: true,
+                },
+            }
+        }
         Kind::SetLeaderLevel => Op::SetLeaderLevel {
             leader: leader()?.id,
             level: b % 12 + 1,
@@ -80,10 +229,19 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 0 => Vec::new(),
                 _ => TRAITS[..2].iter().map(|&key| key.to_owned()).collect(),
             },
+            top_level: None,
         },
         Kind::SetLeaderAge => Op::SetLeaderAge {
             leader: leader()?.id,
             age: b % 90,
+        },
+        Kind::SetLeaderTier => Op::SetLeaderTier {
+            leader: leader()?.id,
+            tier: (*pick(&TIERS, b)?).to_owned(),
+        },
+        Kind::SetLeaderImmortal => Op::SetLeaderImmortal {
+            leader: leader()?.id,
+            immortal: b.is_multiple_of(2),
         },
         Kind::RenameLeader => Op::RenameLeader {
             leader: leader()?.id,

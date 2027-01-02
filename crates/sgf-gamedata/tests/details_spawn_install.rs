@@ -5,7 +5,7 @@
 use sgf_core::views::details::{
     BodyRole, Bounds, ClassPool, SpawnClass, SpawnPool, SpawnRing, SystemDetails,
 };
-use sgf_gamedata::details::ClassRollsError;
+use sgf_gamedata::initializers::details::ClassRollsError;
 
 use crate::common::INSTALL;
 
@@ -247,7 +247,11 @@ fn a_body_rolls_as_one_class_a_part_of_its_pool() {
             for key in pool_keys(&rolls.features) {
                 assert!(features.contains(&key), "{key} as {}", class.class);
             }
-            let def = gd.planet_classes.get(&class.class).expect("a drawn class");
+            let def = gd
+                .bodies
+                .planet_classes
+                .get(&class.class)
+                .expect("a drawn class");
             let moon = planet.role == BodyRole::Moon;
             let stated = planet.layout.as_ref().and_then(|l| l.size);
             let class_size = def.size(moon).map(|r| Bounds {

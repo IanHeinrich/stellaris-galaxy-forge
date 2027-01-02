@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import * as ipc from "../../api/ipc";
@@ -10,7 +8,7 @@ import type { PaintModView } from "../../generated/PaintModView";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { SCENARIO_RESULT } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { paintModView, workshopLinks } from "../../test/builders";
 import { elements } from "../../test/elements";
 import { until } from "../../test/wait";

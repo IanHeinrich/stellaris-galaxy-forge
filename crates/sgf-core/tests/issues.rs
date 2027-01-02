@@ -1,11 +1,12 @@
 //! The two fixtures built to raise as many findings as one document can, so every kind the
 //! Issues tab shows has something real behind it. `issues.sav` carries the faults a save can
 //! hold, including the three no op can write; `issues.paint.txt` carries the Paint a Galaxy
-//! ones. Between them they cover every code but the eight that a plain open of one stored file
+//! ones. Between them they cover every code but the nine that a plain open of one stored file
 //! cannot raise: `disconnected` needs an edit in the session, `export_dropped` and
 //! `home_initializer` are made at export, `fe_zone_no_automatic` cannot share a file with the
 //! other zone codes, `bodies_overlap` reads the system details, which an open does not build,
-//! `bypass_slot_shared` crashes the game the save came from, so its test builds the save, and
+//! `bypass_slot_shared` crashes the game the save came from, so its test builds the save, as the
+//! test of `megastructure_away_from_planet` does, and
 //! `reference_broken` and `reference_mismatch` come from the reference check, which an open
 //! does not run (`references.rs` breaks a save for each rule group).
 //! `header_empire_count` reports only its first mismatch, so the fixture shows one of them.
@@ -164,6 +165,8 @@ fn each_code_names_itself_as_serde_does() {
         let code: IssueCode = serde_json::from_value(serde_json::Value::String(name.clone()))
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(code.as_str(), name);
+        let written = serde_json::to_value(code).expect("a code serialises");
+        assert_eq!(written, code.as_str());
     }
 }
 
@@ -318,15 +321,17 @@ fn warm_details_returns_the_overlap_after_a_move() {
 }
 
 /// The codes a plain open of one stored file cannot raise, as the module doc explains.
-const RAISED_ELSEWHERE: [&str; 8] = [
+const RAISED_ELSEWHERE: [&str; 10] = [
     "disconnected",
     "export_dropped",
     "home_initializer",
     "fe_zone_no_automatic",
     "bodies_overlap",
     "bypass_slot_shared",
+    "megastructure_away_from_planet",
     "reference_broken",
     "reference_mismatch",
+    "entry_skipped",
 ];
 
 #[test]

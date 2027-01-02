@@ -7,10 +7,13 @@ import type { Bounds } from "../../generated/Bounds";
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
+import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { t, wordingText, type MessageKey, type Wording } from "../i18n";
 import { EDGE_PX, type Rect } from "../menuAim";
-import { listed } from "../text";
+import { listed, searchText } from "../text";
+
+export { searchText };
 
 /** The chips every picker starts with: every row, and the rows usual for the planet. */
 export type CommonChip = "All" | "Usual";
@@ -20,6 +23,8 @@ export type ChipItem<C extends string> = Wording & {
   chip: C;
   /** The drop-down it is a choice in, in place of a chip of its own. */
   menu?: ChipMenu<C>;
+  /** How many choices it holds, where the rows read so far can't say. */
+  count?: number;
 };
 
 /** A chip whose label is the message `label`. */
@@ -141,11 +146,6 @@ export function visibleSpan(row: Span, clips: readonly Span[]): Span | null {
   return bottom > top ? { top, bottom } : null;
 }
 
-/** What the search matches of a row: `parts`, lower case. */
-export function searchText(parts: readonly string[]): string {
-  return parts.join(" ").toLowerCase();
-}
-
 /** `rows` sorted by name, in place. */
 export function byLabel<R extends PickRow>(rows: R[]): R[] {
   return rows.sort((a, b) => a.label.localeCompare(b.label));
@@ -164,7 +164,7 @@ export function pickerSections<R extends PickRow, C extends string>(
   inChip: (row: R, chip: C) => boolean,
   restAlone: string,
 ): PickerSection<R>[] {
-  const words = query.trim().toLowerCase();
+  const words = searchText(query.trim());
   const matching = rows.filter((row) => words === "" || row.search.includes(words));
   if (chip === "All") {
     const usual = matching.filter((row) => row.usual);
@@ -178,6 +178,26 @@ export function pickerSections<R extends PickRow, C extends string>(
   }
   const left = matching.filter((row) => (chip === "Usual" ? row.usual : inChip(row, chip)));
   return left.length === 0 ? [] : [{ title: "", rows: left }];
+}
+
+/**
+ * `sections` with the rows `query` finds in one of their names first, each under its own heading, then those
+ * it finds by anything else under one. As they were where the search finds only one of the two.
+ */
+export function nameFirst<R>(
+  sections: readonly PickerSection<R>[],
+  query: string,
+  namesOf: (row: R) => readonly string[],
+): readonly PickerSection<R>[] {
+  const words = searchText(query.trim());
+  if (words === "") return sections;
+  const named = (row: R) => namesOf(row).some((name) => searchText(name).includes(words));
+  const first = sections
+    .map(({ title, rows }) => ({ title, rows: rows.filter(named) }))
+    .filter(({ rows }) => rows.length > 0);
+  const others = sections.flatMap(({ rows }) => rows.filter((row) => !named(row)));
+  if (first.length === 0 || others.length === 0) return sections;
+  return [...first, { title: t("details.picker.other_matches"), rows: others }];
 }
 
 /** A field's row: its key, its label and the header it sits under, where it has one. */
@@ -209,6 +229,15 @@ export interface StarSystem {
   bodies: readonly { id: number; class: string }[];
 }
 
+/** How a planet looks, apart from its class. */
+export interface PlanetLook {
+  /** The model it has in place of its class's own; null for the class's. */
+  model: string | null;
+  /** The landscape it has in place of its class's own; null for the class's. */
+  landscape: string | null;
+  ring: boolean;
+}
+
 /**
  * How one source edits a body: its fields, its removal, and its deposits, modifiers, dig site and
  * anomaly. Each edit resolves `false` where nothing was written.
@@ -228,11 +257,11 @@ export interface PlanetEditAdapter<R extends RowRefs = RowRefs> {
     current: string,
     planetClasses: ReadonlyMap<string, PlanetClassView>,
   ): Promise<boolean>;
-  /** Gives the body the model `key`, or takes `current` off back to its class's; nothing when unchanged. */
-  setModel(key: string, current: string | null): Promise<boolean>;
-  /** Gives the body the landscape `key`, or takes `current` off back to its class's; nothing when unchanged. */
-  setLandscape(key: string, current: string | null): Promise<boolean>;
-  setRing(ring: boolean): Promise<boolean>;
+  /**
+   * Gives the body, named `name`, the parts of its look in `look` that differ from `current`, as
+   * one edit; nothing when none does.
+   */
+  setLook(name: string, look: Partial<PlanetLook>, current: PlanetLook): Promise<boolean>;
   /** Keeps a line at the body's orbit, or drops the one it keeps; nothing when it already is so. */
   setKeptLine(keep: boolean): Promise<boolean>;
   /**
@@ -276,6 +305,8 @@ export interface PickTarget {
 
 /** The body a picker adds to: what its choices are read for, and how it is edited. */
 export interface PickerTarget<R extends RowRefs = RowRefs> extends PickTarget {
+  /** What names the body; without it, the target is several. */
+  body?: Pick<PlanetSummary, "name" | "name_key" | "class" | "moon">;
   planetClass: string | null;
   size: number | null;
   moon: boolean;
@@ -290,5 +321,9 @@ export interface PickerTarget<R extends RowRefs = RowRefs> extends PickTarget {
    * so the modifier picker can count the planets an add reaches.
    */
   spread?: readonly (readonly string[])[];
+  /** How many bodies a deposit is added to, on a target of several. */
+  planets?: number;
+  /** What the game will take away for a deposit of type `key`, for the player to confirm. */
+  addWarnings?(key: string): readonly string[];
   edits: PlanetEditAdapter<R>;
 }

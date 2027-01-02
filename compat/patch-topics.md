@@ -14,6 +14,8 @@ levels, reworked traits, or council seats that work differently.
 
 - Level: `SetLeaderLevel`
 - Age: `SetLeaderAge`
+- Rarity: `SetLeaderTier`
+- Immortality: `SetLeaderImmortal`
 - Name: `RenameLeader`
 - Traits: `AddLeaderTrait`, `RemoveLeaderTrait`
 - Civics, which can bring a council seat: `AddCivic`, `RemoveCivic`
@@ -42,6 +44,38 @@ Dangerous: changes to the empire creator, flags or map colours.
 - Name: `RenameEmpire`
 - Flag: `SetEmpireFlag`
 - Map colours: `SetEmpireMapColors`
+
+## Technology and research
+
+Dangerous: technologies removed or renamed, research areas changed, or a new
+way to deal, queue or finish research.
+
+- Technologies researched and the levels of repeatable ones:
+  `SetTechnologies`
+- What an empire is researching, its progress and its stored points:
+  `SetCurrentResearch`, `SetStoredResearch`
+- Adding a technology to the research options: `SetTechnologyOnOffer`
+
+## Relics
+
+Dangerous: relics removed or renamed, or a new place for an empire to keep
+them.
+
+- Adding, removing and moving a relic: `AddRelic`, `RemoveRelic`, `MoveRelic`
+
+## Diplomacy
+
+Dangerous: changes to wars, how they end, truces, subjects or the terms of
+their agreements, federations and who may join or lead one, or new words or
+limits for how good relations are.
+
+- Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
+- Setting up a War in Heaven, by the game's own flags and events:
+  `AddWarInHeaven`
+- Ending a truce: `RemoveTruce`
+- Adding or taking out a federation's member, or changing its president:
+  `AddToFederation`, `RemoveFromFederation`, `SetFederationPresident`
+- Freeing a subject, or giving it to another overlord: `SetOverlord`
 
 ## Resources, trade and deposits
 
@@ -73,8 +107,8 @@ moves one can crash the game.
 Dangerous: planet classes added or replaced, terraforming reworked, or
 planet modifiers, sizes or models that work differently.
 
-- Adding and removing a planet or moon: `AddBody`, `RemoveBody`
-- Deleting one the save already had: `DeleteBody`
+- Adding a planet or moon: `AddBody`
+- Deleting one, the save's own or one just added: `DeleteBody`
 - Class: `SetBodyClass`
 - Size: `SetBodySize`
 - Model, ring and landscape: `SetBodyModel`, `SetBodyRing`,
@@ -182,8 +216,7 @@ have rarely changed.
 - Adding hyperlanes: `AddLane`, `AddLanes`, `AddLanePairs`
 - Cutting hyperlanes: `RemoveLane`, `RemoveLanes`, `RemoveLanePairs`,
   `IsolateSystem`, `IsolateSystems`
-- Hyperlane length: `SetLaneLength`, `SetLaneLengths`,
-  `NormaliseLaneLength`, `NormaliseLaneLengths`
+- Hyperlane length: `NormaliseLaneLength`, `NormaliseLaneLengths`
 
 ## Nebulae
 
@@ -192,7 +225,7 @@ Dangerous: nebulae, storms or cloaking reworked.
 - Adding and removing: `AddNebula`, `RemoveNebula`
 - Position and size: `MoveNebula`, `SetNebulaRadius`
 - Name: `RenameNebula`
-- Turbulence and clouds: `SetNebulaTurbulent`, `SetNebulaFootprints`
+- Turbulence and clouds: `SetNebulaTurbulent`
 
 ## Dates, difficulty, crises and galaxy settings
 

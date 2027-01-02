@@ -3,9 +3,17 @@
     "text": "플래그가 없습니다.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "플래그",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "스크립트 플래그",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "플래그 · {n}",
@@ -28,6 +36,12 @@
   "flags.picker.chips_name": {
     "text": "플래그 그룹",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "other": "성계 {n}개가 표시된 은하 지도"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "플래그 추가",
@@ -54,12 +68,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "칠할 플래그 선택",
-    "from": "c603abe9"
+    "text": "플래그 선택",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "\"{name}\" 칠하기",
-    "from": "20fe9005"
+    "text": "\"{name}\" 사용",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "다른 플래그...",
@@ -84,6 +98,14 @@
   "flags.picker.search_name": {
     "text": "플래그 검색",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "플래그 추가: {name}",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "이 플래그 사용",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "제국의 선구자 블록을 이 선구자를 선택한 상태로 엽니다",
@@ -136,14 +158,6 @@
   "flags.select.title": {
     "text": "이 플래그가 있는 모든 성계 선택",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "{n}개 모두 표시",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "일부만 표시",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "{name} 플래그가 없는 모든 행성에 추가",

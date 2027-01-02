@@ -63,7 +63,7 @@ describe("groupInitializers", () => {
       "Unique & special",
       "More Stars",
       "New Dawn",
-      "Misc",
+      "Ordinary systems",
       "Sol",
     ]);
   });
@@ -83,7 +83,7 @@ describe("groupInitializers", () => {
     expect(names("Unique & special")).toEqual(["unique_init_zanaam"]);
     expect(names("More Stars")).toEqual(["more_stars_init"]);
     expect(names("New Dawn")).toEqual(["nd_coruscant"]);
-    expect(names("Misc")).toEqual(["misc_init_03"]);
+    expect(names("Ordinary systems")).toEqual(["misc_init_03"]);
     expect(names("Sol")).toEqual(["sol_system"]);
   });
 

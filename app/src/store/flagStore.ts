@@ -20,19 +20,21 @@ import {
   type FlagWords,
   type HeldFlags,
 } from "../lib/gameFlags";
+import { failed, ready, type Read } from "../lib/read";
+import { applyOp } from "./editor/editorEdits";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { keyedReads } from "./reads";
 
 export interface FlagState {
-  /** Each flag read, by `flagKey`; `null` for one the catalogue does not hold. */
-  views: ReadonlyMap<string, FlagView | null>;
+  /** Each flag read or that couldn't be, by `flagKey`; `null` for one the catalogue does not hold. */
+  views: ReadonlyMap<string, Read<FlagView | null>>;
   /** Each level's `name@scope` rows, which dynamic flags are read against. */
-  templates: ReadonlyMap<FlagLevel, readonly FlagRow[]>;
-  /** Reads flag `name` of `level`, once per game data. */
+  templates: ReadonlyMap<FlagLevel, Read<readonly FlagRow[]>>;
+  /** Reads flag `name` of `level`, once per game data, or again after a read that failed. */
   requestView(level: FlagLevel, name: string): void;
-  /** Reads the templates of `level`, once per game data. */
+  /** Reads the templates of `level`, once per game data, or again after a read that failed. */
   requestTemplates(level: FlagLevel): void;
   clear(): void;
 }
@@ -52,11 +54,11 @@ const viewReads = keyedReads(([ask]: FlagAsk[]) => ipc.getFlag(ask.level, ask.na
   key: (ask: FlagAsk) => flagKey(ask.level, ask.name),
   batch: 1,
   scope,
-  answered: ([ask], view) => landView(ask, view),
-  failed: ([ask]) => landView(ask, null),
+  answered: ([ask], view) => landView(ask, ready(view)),
+  failed: ([ask], message) => landView(ask, failed(message)),
 });
 
-function landView(ask: FlagAsk, view: FlagView | null): void {
+function landView(ask: FlagAsk, view: Read<FlagView | null>): void {
   const views = new Map(useFlagStore.getState().views);
   useFlagStore.setState({ views: views.set(flagKey(ask.level, ask.name), view) });
 }
@@ -70,12 +72,12 @@ const templateReads = keyedReads(
   {
     batch: 1,
     scope,
-    answered: ([level], rows) => landTemplates(level, rows),
-    failed: ([level]) => landTemplates(level, []),
+    answered: ([level], rows) => landTemplates(level, ready(rows)),
+    failed: ([level], message) => landTemplates(level, failed(message)),
   },
 );
 
-function landTemplates(level: FlagLevel, rows: readonly FlagRow[]): void {
+function landTemplates(level: FlagLevel, rows: Read<readonly FlagRow[]>): void {
   const templates = new Map(useFlagStore.getState().templates);
   useFlagStore.setState({ templates: templates.set(level, rows) });
 }
@@ -86,12 +88,12 @@ export const useFlagStore = create<FlagState>((set, get) => ({
 
   requestView(level, name) {
     const key = flagKey(level, name);
-    if (get().views.has(key) || viewReads.asked(key)) return;
+    if (get().views.get(key)?.kind === "ready" || viewReads.asked(key)) return;
     void viewReads.read([{ level, name }]);
   },
 
   requestTemplates(level) {
-    if (get().templates.has(level) || templateReads.asked(level)) return;
+    if (get().templates.get(level)?.kind === "ready" || templateReads.asked(level)) return;
     void templateReads.read([level]);
   },
 
@@ -104,12 +106,12 @@ export const useFlagStore = create<FlagState>((set, get) => ({
 
 /** Adds flag `name` to `holder`, dated the save's date. */
 export function addFlag(holder: FlagHolder, name: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(addFlagOp(holder, name));
+  return applyOp(addFlagOp(holder, name));
 }
 
 /** Takes flag `name` off `holder`. */
 export function removeFlag(holder: FlagHolder, name: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(removeFlagOp(holder, name));
+  return applyOp(removeFlagOp(holder, name));
 }
 
 /** How a block over several holders sends its flag edits: one at a time, each saying what it did. */
@@ -142,7 +144,7 @@ export async function setFlagOn(
   if (op === null) return false;
   if (sends !== null) sends.lock.sending = true;
   try {
-    const applied = await useEditorStore.getState().applyOp(op);
+    const applied = await applyOp(op);
     if (applied) sends?.report(flagDone(change, words, holders));
     return applied;
   } finally {

@@ -15,9 +15,29 @@
     "text": "Aucun résultat pour cette recherche.",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "{count} de plus : affinez la recherche.",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "Enter ajoute l'élément en surbrillance.",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "Terminé",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "Placer sur la carte",
+    "from": "8a12958c"
+  },
+  "browser.empires.filter": {
+    "text": "Rechercher des empires",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "Votre empire",
+    "from": "27b80cff"
   },
   "browser.empires.holds_none": {
     "text": "{name} : aucun système",
@@ -378,6 +398,10 @@
   "browser.search.unclaimed": {
     "text": "non revendiqué",
     "from": "555e8980"
+  },
+  "browser.search.part_technologies": {
+    "text": "Technologies",
+    "from": "6b9fa95d"
   },
   "browser.search.recent": {
     "text": "Récentes",

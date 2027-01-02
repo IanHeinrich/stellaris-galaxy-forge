@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { valueOf } from "../../../../../lib/read";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { useShownRegistry } from "../../../../../store/gameData/registryReads";
 
 /**
  * The file the install defines initializer `name` in, where the open document reads scripts and
@@ -8,17 +8,7 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
  */
 export function useInitializerFile(name: string): string | null {
   const scripted = useCanEdit("scripts");
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const initializers = useGameDataStore((s) => s.initializers);
-
-  // Reading the install again once game data is ready is what fills the list in.
-  useEffect(() => {
-    if (scripted) void useGameDataStore.getState().loadInitializers();
-  }, [scripted, ready]);
-
-  return useMemo(
-    () =>
-      scripted && name !== "" ? (initializers?.find((e) => e.name === name)?.source ?? null) : null,
-    [scripted, initializers, name],
-  );
+  const find = valueOf(useShownRegistry("initializers", scripted));
+  if (!scripted || name === "") return null;
+  return find?.((e) => e.name === name)?.source ?? null;
 }

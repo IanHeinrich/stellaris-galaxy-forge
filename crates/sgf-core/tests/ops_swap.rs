@@ -159,21 +159,21 @@ fn the_same_system_twice_and_an_unknown_system_are_refused() {
             [
                 (
                     Op::SwapSystems { system: 9, with: 9 },
-                    "system 9 is listed more than once",
+                    "System #9 is listed more than once.",
                 ),
                 (
                     Op::SwapSystems {
                         system: 9,
                         with: missing,
                     },
-                    "system 99999 does not exist",
+                    "System #99999 doesn't exist.",
                 ),
                 (
                     Op::SwapSystems {
                         system: missing,
                         with: 9,
                     },
-                    "system 99999 does not exist",
+                    "System #99999 doesn't exist.",
                 ),
             ],
         );

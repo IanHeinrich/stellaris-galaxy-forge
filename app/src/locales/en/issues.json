@@ -110,10 +110,17 @@
   "issues.bypass_slot_shared.title": "Wormhole or gateway the game cannot load",
   "issues.bypass_slot_shared.why": "A version of the editor before 0.27.4 gave this wormhole pair or gateway an id the game already uses. The game crashes while it loads the save.",
   "issues.bypass_slot_shared.fix": "For a wormhole pair, click Renumber, which writes the pair again at the same places with new ids. Delete a gateway or hyper relay and add it again. The editor cannot repair any other kind yet.",
+  "issues.megastructure_away_from_planet.title": "Megastructure in another system than its planet",
+  "issues.megastructure_away_from_planet.why": "The planet moved to another system and its megastructure stayed behind. The game leaves the two apart.",
+  "issues.megastructure_away_from_planet.fix": "Move the planet to another system, and the megastructure goes with it. For an Arc Furnace, delete it and add a new one at the planet.",
   "issues.reference_broken.title": "Broken link in the save",
   "issues.reference_broken.why": "The save skips a system's number, names something that is not there, or has two parts that disagree, in a way that can crash the game or break a wormhole.",
   "issues.reference_broken.fix": "Undo your edits one at a time and save after each, until the save goes through. If you saved this as a copy, don't play the copy. If you didn't expect it, report a bug with the save you opened.",
   "issues.reference_mismatch.title": "Links in the save disagree",
   "issues.reference_mismatch.why": "One part of the save names something that is not there, or two parts disagree. This is rare in saves Stellaris wrote, and the game may cope with it. A colony on a planet that names no colony loses its stability and stops working.",
-  "issues.reference_mismatch.fix": "Keep a backup of the save you opened before you play this one. If you didn't expect this, report a bug with that save and the issue's text."
+  "issues.reference_mismatch.fix": "Keep a backup of the save you opened before you play this one. If you didn't expect this, report a bug with that save and the issue's text.",
+  "issues.entry_skipped.title": "Part of the save is damaged",
+  "issues.entry_skipped.why": "This part is damaged, or written in a way Galaxy Forge doesn't know. The map and pages leave it out, and it stays in the file as it was. Edits that need it are refused.",
+  "issues.entry_skipped.fix": "Load the save in the game and save it again there, then open the new save. If the issue is still there, report a bug with the save.",
+  "issues.entry_skipped.fix_position": "A system with a damaged position is shown at the galaxy's centre. Move it to give it a new position."
 }

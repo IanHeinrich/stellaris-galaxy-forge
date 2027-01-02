@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { PlanetPageDigSite } from "../../generated/PlanetPageDigSite";
-import { digSiteLine, digSitePickRows, digSiteSections } from "./digSitePicker";
+import { DIG_SITE_CHIPS, digSiteLine, digSitePickRows, digSiteSections } from "./digSitePicker";
+import { chipLabel } from "./picker";
 
 const CHOICES: DigSiteChoice[] = [
   {
@@ -55,15 +56,16 @@ const site = (over: Partial<PlanetPageDigSite> = {}): PlanetPageDigSite => ({
 });
 
 describe("the dig site picker's rows", () => {
-  it("lists every type it offers by name under All, with its stages and how it is found", () => {
+  it("lists every type it offers by name under All, with its stages and difficulty", () => {
     expect(labels("All")).toEqual(["Ancient Capital Site", "Never Forget", "Repowered Complex"]);
-    expect(digSitePickRows(CHOICES)[1].effects).toEqual(["3 stages · found by surveys"]);
-    expect(digSitePickRows(CHOICES)[2].effects).toEqual(["1 stage · event only"]);
+    expect(digSitePickRows(CHOICES)[1].effects).toEqual(["3 stages", "Difficulty 1"]);
+    expect(digSitePickRows(CHOICES)[2].effects).toEqual(["1 stage", "Difficulty 2"]);
   });
 
   it("splits the types a survey finds from those only an event creates, and searches by name or key", () => {
     expect(labels("Surveys")).toEqual(["Ancient Capital Site", "Never Forget"]);
     expect(labels("Events")).toEqual(["Repowered Complex"]);
+    expect(chipLabel(DIG_SITE_CHIPS, "Events")).toBe("From events only");
     expect(labels("All", "never")).toEqual(["Never Forget"]);
     expect(labels("All", "krazura")).toEqual(["Ancient Capital Site"]);
   });

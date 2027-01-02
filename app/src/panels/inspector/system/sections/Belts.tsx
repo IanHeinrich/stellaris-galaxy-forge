@@ -4,14 +4,16 @@ import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import type { GeometryIntent } from "../../../../lib/details/orbitIntent";
 import { rounded } from "../../../../lib/details/orbits";
-import { useSystemGeometry } from "../../../../store/systemGeometry";
+import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { EditRow, PickerField, TextField } from "../../../EditField";
 import { useGeometryEdit } from "../../useGeometryEdit";
 import type { Bounds } from "../../../../generated/Bounds";
 import { innerRadiusValue, radiusValue } from "../../../../lib/details/scenarioValues";
 import { innerOffsetHint } from "../../../../lib/details/spawnFacts";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { LockedRow, Section } from "../../parts";
+import { AddBelt } from "../AddButtons";
+import { RemoveButton } from "../../entity/RowParts";
 import { Hinted, StateValue } from "../../states";
 
 const NO_KINDS: readonly Named[] = [];
@@ -91,15 +93,13 @@ function BeltRows({
             value={rounded(radius)}
             onCommit={(to) => send({ kind: "setBeltRadius", system, index, radius: to })}
           />
-          <button
-            type="button"
-            className="link"
-            title={t("system.belts.remove_title")}
-            aria-label={t("system.belts.remove_label", { n })}
-            onClick={() => send({ kind: "removeBelt", system, index })}
-          >
-            ×
-          </button>
+          <RemoveButton
+            remove={{
+              title: t("system.belts.remove_title"),
+              label: t("system.belts.remove_label", { n }),
+              run: () => send({ kind: "removeBelt", system, index }),
+            }}
+          />
         </span>
       </EditRow>
     </>
@@ -108,7 +108,7 @@ function BeltRows({
 
 /**
  * A system's asteroid belts and inner radius: fields for what the system lets change, plain
- * text for the rest. A scenario system's radii are ranges where the game draws them.
+ * text for the rest, and the button that adds a belt. A scenario system's radii are ranges where the game draws them.
  */
 export function BeltSection({ details }: { details: SystemDetails }) {
   const t = useT();
@@ -121,7 +121,8 @@ export function BeltSection({ details }: { details: SystemDetails }) {
   const inner = details.inner_radius;
   const spawnInner = details.spawn?.inner_radius;
   const radii = details.spawn?.belt_radii;
-  if (inner === null && spawnInner === undefined && belts.length === 0) return null;
+  if (inner === null && spawnInner === undefined && belts.length === 0 && !editing.belts)
+    return null;
   const sender =
     (at: "inner" | number): Send =>
     (intent) =>
@@ -178,6 +179,7 @@ export function BeltSection({ details }: { details: SystemDetails }) {
           ),
         )}
       </div>
+      <AddBelt system={system} />
     </Section>
   );
 }

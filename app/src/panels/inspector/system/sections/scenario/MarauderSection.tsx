@@ -8,11 +8,16 @@ import {
   clanHomes,
   homeBeside,
   type BaseSite,
-} from "../../../../../lib/marauder";
+} from "../../../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
+import {
+  addMarauderBases,
+  removeMarauderClan,
+  renumberMarauderClan,
+} from "../../../../../store/editor/marauderEdits";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
@@ -39,9 +44,6 @@ export function MarauderSection({ system }: { system: SystemNode }) {
 
 function Home({ system, clan }: { system: SystemNode; clan: number }) {
   const t = useT();
-  const renumberMarauderClan = useEditorStore((s) => s.renumberMarauderClan);
-  const removeMarauderClan = useEditorStore((s) => s.removeMarauderClan);
-  const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
   const select = useEditorStore((s) => s.select);
   const systems = useGalaxyStore((s) => s.systems);
   const bases = basesBeside(system, systems);
@@ -99,6 +101,7 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
         <label>
           {t("system.marauder.clan")}
           <select
+            className="edit-field edit-select"
             aria-label={t("system.marauder.label")}
             value={clan}
             onChange={(e) => void renumberMarauderClan(system.id, Number(e.currentTarget.value))}

@@ -4,13 +4,13 @@
 
 use sgf_core::entity::get_new_leader_defaults;
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::NewLeader;
 
 use crate::common;
 use crate::ops_delete_system::{HOMEWORLD, OCCIDAN, open_4_6_edited};
+use common::damage::rewrite;
 use common::diff::{consistent_step, snapshot_step};
 use common::edit::{insert_after, replace_once};
 use common::{current, entity_text, holds, open, open_4_6};
@@ -181,6 +181,30 @@ fn a_fleet_with_no_capital_goes_to_the_nearest_system() {
     assert!(present(&session, LEFT_FROM));
 }
 
+/// A system whose position can't be read stands nowhere, and not at the galaxy's centre, which
+/// this fleet is near.
+#[test]
+fn a_fleet_does_not_go_to_a_system_whose_position_cant_be_read() {
+    const NEAREST: u32 = 268;
+    let mut session = exploring(|text| {
+        replace_once(text, MIA_FROM, "");
+        without_capital(text, 16_777_223);
+        let missing = "\t\t\t\tx=-116.91\n\t\t\t\ty=-226.08\n\t\t\t\torigin=4294967295\n";
+        let near = "\t\t\t\tx=1\n\t\t\t\ty=1\n\t\t\t\torigin=4294967295\n";
+        replace_once(text, missing, near);
+        let position = "\n\t\t\tx=-116.91\n";
+        rewrite(
+            text,
+            "galactic_object",
+            LEFT_FROM,
+            position,
+            "\n\t\t\tx=far\n",
+        );
+    });
+    consistent_step(&mut session, "no_place", dismiss(EXPLORING));
+    assert!(present(&session, NEAREST));
+}
+
 /// Make the capital of country `country` the null colony.
 fn without_capital(text: &mut String, country: u32) {
     set_capital(text, country, NULL);
@@ -335,6 +359,42 @@ fn a_deleted_rifts_explorer_is_never_stranded() {
     }
 }
 
+/// Two explorers of the deleted system's rifts who come out in one system, which had no fleet,
+/// are in one `fleet_presence` there.
+#[test]
+fn two_explorers_come_back_to_one_list() {
+    const SECOND: u32 = 4_000_000;
+    const EMPTY: u32 = 1;
+    let mut session = exploring_occidan(|text| {
+        let left = |system: u32| format!("\t\t\tx=10\n\t\t\ty=20\n\t\t\torigin={system}\n");
+        let rifts = "\nastral_rifts=\n{\n\trifts=\n\t{\n";
+        let start = text.find(rifts).expect("the rifts") + rifts.len();
+        let end = start + text[start..].find("\n\t\t}\n").expect("the rift's end") + 5;
+        let rift = text[start..end]
+            .replacen("\t\t0=", "\t\t1=", 1)
+            .replace("fleet=1\n", &format!("fleet={SECOND}\n"));
+        text.insert_str(end, &rift);
+        let fleets = text.find("\nfleet=\n{\n").expect("the fleets");
+        let start = fleets + text[fleets..].find("\n\t1=\n").expect("fleet 1") + 1;
+        let end = start + text[start..].find("\n\t}\n").expect("its end") + 4;
+        let first = text[start..end].replace(&left(OCCIDAN), &left(EMPTY));
+        let second = first.replacen("\t1=", &format!("\t{SECOND}="), 1).replacen(
+            "\t\tships=\n\t\t{\n\t\t\t1 \n",
+            "\t\tships=\n\t\t{\n",
+            1,
+        );
+        text.replace_range(start..end, &format!("{first}{second}"));
+    });
+    let empty = entity_text(&session, EntityKind::System, EMPTY);
+    assert!(!empty.contains("fleet_presence="));
+    let delete = Op::DeleteSystem { system: OCCIDAN };
+    consistent_step(&mut session, "two_explorers", delete);
+    let now = entity_text(&session, EntityKind::System, EMPTY);
+    let list = format!("\t\tfleet_presence=\n\t\t{{\n\t\t\t1 {SECOND} \n\t\t}}\n");
+    assert_eq!(now.matches("fleet_presence=").count(), 1, "{now}");
+    assert!(now.contains(&list), "{now}");
+}
+
 fn new_leader(session: &Session, name: &str) -> Box<NewLeader> {
     let defaults = get_new_leader_defaults(session.doc(), 0)
         .expect("the player")
@@ -367,21 +427,21 @@ fn add(session: &mut Session, country: u32, name: &str) -> u32 {
     line.expect("the counter").parse().expect("an id")
 }
 
-/// A leader added to a pre-FTL country goes with its homeworld, and the inverse finds the
-/// tombstone they left.
+/// A leader added to a pre-FTL country goes with its homeworld, and undo writes them back over
+/// the tombstone they left.
 #[test]
 fn an_added_leader_comes_back_with_their_country() {
     for mut session in [open_4_6(), dismissed_first()] {
         add(&mut session, 234_881_050, "Io");
         let before = current(&session);
         let system = HOMEWORLD;
-        let deleted = session.apply(Op::DeleteSystem { system }).expect("deleted");
-        session.apply_inverse(deleted.inverse).expect("the inverse");
+        session.apply(Op::DeleteSystem { system }).expect("deleted");
+        session.undo().expect("undo").expect("the deletion");
         assert!(holds(&session, &before));
     }
 }
 
-/// The inverse of an add writes back the tombstone the leader took, at the end of the table or
+/// An added leader dismissed gives back the tombstone they took, at the end of the table or
 /// before another added leader.
 #[test]
 fn an_added_leader_gives_back_the_tombstone_they_took() {
@@ -405,8 +465,8 @@ fn an_added_leader_gives_back_the_tombstone_they_took() {
     assert_eq!(slot(last), slot(ids[1]));
     // The first goes while the second follows, and comes back.
     let before = current(&session);
-    let result = session.apply(dismiss(first)).expect("dismissed");
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.apply(dismiss(first)).expect("dismissed");
+    session.undo().expect("undo").expect("the dismissal");
     assert!(holds(&session, &before));
     for (leader, before) in [(last, &standing[1]), (first, &standing[0])] {
         session.apply(dismiss(leader)).expect("dismissed");
@@ -421,7 +481,7 @@ fn dismissed_first() -> Session {
     session
 }
 
-/// The inverse of dismissing an added leader writes back every byte: with a later add standing,
+/// Undoing the dismissal of an added leader writes back every byte: with a later add standing,
 /// after a move and a change of date, and with another dismissed before them.
 #[test]
 fn an_added_leader_dismissed_comes_back_as_they_stood() {
@@ -436,21 +496,16 @@ fn an_added_leader_dismissed_comes_back_as_they_stood() {
             let mut undone = Vec::new();
             for place in order {
                 let before = current(&session);
-                let result = session.apply(dismiss(ids[place])).expect("dismissed");
-                undone.push((before, result.inverse));
+                session.apply(dismiss(ids[place])).expect("dismissed");
+                undone.push(before);
             }
-            for (before, inverse) in undone.into_iter().rev() {
-                let Op::RestoreEntities { entities, .. } = &inverse else {
-                    panic!("not a restore");
-                };
-                assert!(entities.iter().any(|e| e.table == SavedTable::Leader));
+            for before in undone.into_iter().rev() {
                 let gone = current(&session);
-                let again = session.apply_inverse(inverse.clone()).expect("the inverse");
+                session.undo().expect("undo").expect("the dismissal");
                 assert!(holds(&session, &before), "{order:?}");
-                session.apply_inverse(again.inverse).expect("its inverse");
+                session.redo().expect("redo").expect("the dismissal");
                 assert!(holds(&session, &gone), "{order:?}");
-                session.apply_inverse(inverse).expect("the inverse");
-                assert!(holds(&session, &before), "{order:?}");
+                session.undo().expect("undo").expect("the dismissal");
             }
         }
     }

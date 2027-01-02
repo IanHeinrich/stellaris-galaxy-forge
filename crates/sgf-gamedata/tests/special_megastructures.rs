@@ -7,11 +7,11 @@ use crate::common;
 use std::collections::BTreeSet;
 
 use sgf_core::ops::{NewMegastructurePlace, Op};
-use sgf_gamedata::body_effects::LeftOut;
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{Eligibility, Unsupported};
+use sgf_gamedata::generate::menu::special_layouts;
 use sgf_gamedata::generate::special_op;
-use sgf_gamedata::layouts::{Eligibility, Unsupported};
-use sgf_gamedata::menu::special_layouts;
-use sgf_gamedata::summary::layout_summary;
+use sgf_gamedata::generate::summary::layout_summary;
 
 use common::layouts::of;
 use common::prepare::current;

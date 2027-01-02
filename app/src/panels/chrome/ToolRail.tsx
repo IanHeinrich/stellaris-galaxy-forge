@@ -6,14 +6,15 @@ import { barShows } from "../../lib/visual/barMode";
 import { t } from "../../lib/i18n";
 import { redo, undo } from "../../store/commands";
 import { nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
-import { useT } from "../../store/languageStore";
-import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/app/languageStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HeightMark } from "../HeightMark";
 import { SymmetryControl } from "./SymmetryControl";
 import "./chrome.css";
+import "./tools/tools.css";
 
 function RailGlyph({ children }: { children: ReactNode }) {
   return <Glyph className="rail-icon">{children}</Glyph>;
@@ -102,7 +103,7 @@ export function ToolRail() {
   const setTool = useToolStore((s) => s.setTool);
   const capabilities = useFileSessionStore(documentCapabilities);
   const mode = useBarMode();
-  const symmetryShown = useCanEdit("symmetry") && barShows(mode, "symmetry");
+  const symmetryShown = barShows(mode, "symmetry");
   const brushes = barShows(mode, "tools");
   const undoEntry = useEditorStore(nextUndo);
   const redoEntry = useEditorStore(nextRedo);

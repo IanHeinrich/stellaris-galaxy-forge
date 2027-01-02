@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave Bebaki #1090519041 Intelligent
-inverse: RemoveSpeciesTrait { species: 1090519041, trait: "trait_intelligent" }
 
 --- gamestate
 +++ gamestate

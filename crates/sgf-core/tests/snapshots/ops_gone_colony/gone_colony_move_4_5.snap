@@ -1,0 +1,128 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved planet #4200 and its moon from Veliko #381 to Halvam #232, at orbit 216, with 1 station; set the inner radius of Halvam #232 from 200 to 261.04
+
+--- gamestate
++++ gamestate
+@@ -251859,6 +251859,8 @@
+ 		planet=320
+ 		planet=321
+ 		planet=322
++		planet=4200
++		planet=4201
+ 		ambient_object=
+ 		{
+ 			1323 50332876 
+@@ -251913,7 +251915,7 @@
+ 		init_parent=13
+ 		fleet_presence=
+ 		{
+-			50334264 3225 
++			50334264 3225 16779839 
+ 		}
+ 		aura_presence=
+ 		{
+@@ -251923,8 +251925,8 @@
+ 		{
+ 			83892367 
+ 		}
+-		inner_radius=200
+-		outer_radius=300
++		inner_radius=261.03915
++		outer_radius=361.03915
+ 		starbases=
+ 		{
+ 			16777681 
+@@ -265712,8 +265714,6 @@
+ 		planet=4197
+ 		planet=4198
+ 		planet=4199
+-		planet=4200
+-		planet=4201
+ 		planet=4202
+ 		planet=4203
+ 		planet=4204
+@@ -265766,7 +265766,7 @@
+ 		initializer="basic_init_01"
+ 		fleet_presence=
+ 		{
+-			16780414 33555818 67111086 67111428 33557028 16779739 67109869 33554676 33556969 16779839 33557608 16780108 16780095 16779213 33555781 16779843 33556983 16779774 3223 
++			16780414 33555818 67111086 67111428 33557028 16779739 67109869 33554676 33556969 33557608 16780108 16780095 16779213 33555781 16779843 33556983 16779774 3223 
+ 		}
+ 		aura_presence=
+ 		{
+@@ -592622,11 +592622,11 @@
+ 			binary_flags=2116
+ 			coordinate=
+ 			{
+-				x=-58.14105
+-				y=-154.539
+-				origin=381
++				x=-76.0593
++				y=-202.16573
++				origin=232
+ 			}
+-			orbit=165
++			orbit=216
+ 			last_bombardment=			"2380.02.03"
+ 			terraformed_by=16777219
+ 			moons=
+@@ -592718,9 +592718,9 @@
+ 			binary_flags=580
+ 			coordinate=
+ 			{
+-				x=-56.36325
+-				y=-139.6053
+-				origin=381
++				x=-74.2815
++				y=-187.23203
++				origin=232
+ 			}
+ 			orbit=15
+ 			last_bombardment=			"0.01.01"
+@@ -2556250,15 +2556250,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=-62.36325
+-			y=-145.6053
+-			origin=381
++			x=-80.2815
++			y=-193.23203
++			origin=232
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-62.36325
+-			y=-145.6053
+-			origin=381
++			x=-80.2815
++			y=-193.23203
++			origin=232
+ 		}
+ 		post_move_angle=-0.78561
+ 		hitpoints=2000
+@@ -3162424,7 +3162424,7 @@
+ 			{
+ 				x=0
+ 				y=0
+-				origin=381
++				origin=232
+ 			}
+ 			formation_pos=
+ 			{
+@@ -3162476,9 +3162476,9 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=-62.36325
+-				y=-145.6053
+-				origin=381
++				x=-80.2815
++				y=-193.23203
++				origin=232
+ 			}
+ 			target=
+ 			{

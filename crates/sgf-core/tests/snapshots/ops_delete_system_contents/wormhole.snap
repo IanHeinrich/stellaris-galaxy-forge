@@ -3,23 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Pulcor #307 and 3 lanes, with 1 wormhole pair
-inverse: RestoreEntities "Restored Pulcor #307 and 3 lanes"
-  System 171 (886 bytes)
-  System 186 (861 bytes)
-  System 307 (804 bytes)
-  System 421 (845 bytes)
-  System 588 (902 bytes)
-  Planet 3380 (463 bytes)
-  Planet 3381 (534 bytes)
-  Planet 3382 (533 bytes)
-  Planet 3383 (569 bytes)
-  Planet 3384 (571 bytes)
-  Planet 3385 (549 bytes)
-  Bypass 10 (228 bytes)
-  Bypass 11 (228 bytes)
-  Clusters 0 (5538 bytes)
-  NaturalWormhole 1 (129 bytes)
-  NaturalWormhole 2 (130 bytes)
 
 --- gamestate
 +++ gamestate

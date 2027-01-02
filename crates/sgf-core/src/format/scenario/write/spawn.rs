@@ -10,98 +10,35 @@ use crate::emit::coord;
 use crate::format::scenario::paint;
 use crate::keys::scenario as keys;
 use crate::message::Message;
-use crate::ops::rules::named;
-use crate::ops::{Edit, Op, OpError, Plan, Planned};
+use crate::ops::rules::{named, refused_at};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::galaxy::SpawnScript;
 use crate::session::Session;
+use crate::views::ErrorKind;
 
+/// A weight that is script is not a number to set: only its kind changes.
 pub(super) fn set_weight(
     plan: &mut Plan,
     s: &Session,
     id: u32,
     base: Option<f64>,
-) -> Result<Planned, OpError> {
-    let (description, previous, script) = write_weight(plan, s, id, base)?;
-    let inverse = match script {
-        Some((script, without_initializer)) => {
-            restore_seat(s, id, Some(script), without_initializer)
-        }
-        None => Op::SetSpawnWeight {
-            system: id,
-            base: previous.1,
-        },
-    };
-    Ok(Planned {
-        description,
-        inverse,
-    })
-}
-
-pub(super) fn set_script(
-    plan: &mut Plan,
-    s: &Session,
-    id: u32,
-    script: Option<&SpawnScript>,
-) -> Result<Planned, OpError> {
-    let (description, (_, previous), gave_initializer) = write_script(plan, s, id, script)?;
-    Ok(Planned {
-        description,
-        inverse: restore_seat(s, id, previous, gave_initializer),
-    })
-}
-
-/// The op that puts a seat back. A seat the edit gave its initializer takes the
-/// initializer away again.
-fn restore_seat(s: &Session, id: u32, script: Option<SpawnScript>, remove_initializer: bool) -> Op {
-    let description = paint::description(named(&s.graph, id), script.as_ref());
-    let restore = Op::SetSpawnScript { system: id, script };
-    if !remove_initializer {
-        return restore;
-    }
-    Op::Batch {
-        description: Message::new("ops.and_removed_initializer").arg("edit", description),
-        ops: vec![
-            restore,
-            Op::SetInitializer {
-                system: id,
-                initializer: None,
-            },
-        ],
-    }
-}
-
-/// What to call a weight change, the entry that puts the base back and, when the whole
-/// block went with it, the script that block was, which only a script puts back, and
-/// whether the system names no initializer for that script to seat.
-type WeightWritten = (Message, (u32, Option<f64>), Option<(SpawnScript, bool)>);
-
-/// Write one system's spawn weight. A weight that is script is not a number to set:
-/// only its kind changes.
-fn write_weight(
-    plan: &mut Plan,
-    s: &Session,
-    id: u32,
-    base: Option<f64>,
-) -> Result<WeightWritten, OpError> {
+) -> Result<Message, OpError> {
     if let Some(base) = base {
         check_weight(base)?;
     }
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     if base.is_some() && system.spawn_script.is_some() {
-        return Err(OpError::ScriptedSpawn(id));
+        return Err(refused_at(&s.graph, "errors.op.scripted_spawn", id));
     }
-    let previous = system.spawn_weight;
-    let mut removed_block = false;
     let edit = plan.edit(&s.doc, id)?;
     let standing = block(edit)?;
-    let without_initializer = edit.entity()?.find(keys::INITIALIZER, &edit.buf).is_none();
     // A script's base is not a number to set, and a script beside modifiers is only
-    // ever a hand edit: taking its base would leave a block no op can put back.
+    // ever a hand edit, which this editor does not rewrite.
     if let Some(block) = &standing
         && base.is_none()
         && system.spawn_script.is_some()
     {
-        refuse_modifiers(edit, block)?;
+        refuse_modifiers(s, id, block)?;
     }
     match (base, standing) {
         (Some(base), Some(block)) => match block.base {
@@ -126,7 +63,6 @@ fn write_weight(
         (None, Some(block)) => match block.base {
             Some(_) if block.foreign_modifiers.is_empty() => {
                 edit.bytes().remove_statement(block.statement);
-                removed_block = true;
             }
             Some(span) => edit.bytes().remove_statement(span),
             None => {}
@@ -138,53 +74,39 @@ fn write_weight(
         None => Message::new("ops.cleared_spawn_weight"),
     }
     .arg("system", named(&s.graph, id));
-    let script = removed_block
-        .then(|| system.spawn_script.clone())
-        .flatten()
-        .map(|script| (script, without_initializer));
-    Ok((description, (id, previous), script))
+    Ok(description)
 }
-
-/// What to call a seat change, the entry that puts the seat back and whether the system
-/// was given an initializer for it.
-type ScriptWritten = (Message, (u32, Option<SpawnScript>), bool);
 
 /// Write one system's scripted seat whole. A seat needs a starting initializer, so a
 /// system naming none is given one of the game's random empire starts, before the weight
 /// as the dialect orders them.
 /// A block of modifiers is script this editor does not rewrite, so a seat is neither
 /// written over one nor cleared with one.
-fn write_script(
+pub(super) fn set_script(
     plan: &mut Plan,
     s: &Session,
     id: u32,
     script: Option<&SpawnScript>,
-) -> Result<ScriptWritten, OpError> {
+) -> Result<Message, OpError> {
     if let Some(script) = script {
-        paint::check(script)?;
+        paint::script::check(script)?;
     }
-    let previous = s
-        .graph
-        .systems
-        .get(&id)
-        .ok_or(OpError::UnknownSystem(id))?
-        .spawn_script
-        .clone();
+    if !s.graph.systems.contains_key(&id) {
+        return Err(OpError::UnknownSystem(id));
+    }
     let edit = plan.edit(&s.doc, id)?;
     let standing = block(edit)?;
     if let Some(block) = &standing {
-        refuse_modifiers(edit, block)?;
+        refuse_modifiers(s, id, block)?;
     }
-    let mut gave_initializer = false;
     match (script, standing) {
         (Some(script), standing) => {
             if edit.entity()?.find(keys::INITIALIZER, &edit.buf).is_none() {
-                gave_initializer = true;
                 let after = last_of_id_name_position(edit)?;
                 let text = format!("{} = {}", keys::INITIALIZER, paint::random_empire_start(id));
                 edit.bytes().insert_after(after, &text);
             }
-            let text = paint::weight_statement(script);
+            let text = paint::script::weight_statement(script);
             match standing {
                 Some(block) => edit.bytes().replace_statement(block.statement, &text),
                 None => insert_statement(edit, &text)?,
@@ -193,21 +115,20 @@ fn write_script(
         (None, Some(block)) => edit.bytes().remove_statement(block.statement),
         (None, None) => {}
     }
-    let description = paint::description(named(&s.graph, id), script);
-    Ok((description, (id, previous), gave_initializer))
+    Ok(paint::script::description(named(&s.graph, id), script))
 }
 
 /// A `modifier` block is script this editor keeps byte for byte, so nothing rewrites
 /// the statement around one. The player's marker is the script's own text and is not
 /// one.
-fn refuse_modifiers(edit: &Edit, block: &Block) -> Result<(), OpError> {
-    match block.foreign_modifiers.first() {
-        Some(&modifier) => Err(edit.parse_error(
-            modifier.start,
-            "spawn_weight carries modifiers this editor does not rewrite; edit the block by hand",
-        )),
-        None => Ok(()),
+fn refuse_modifiers(s: &Session, id: u32, block: &Block) -> Result<(), OpError> {
+    if block.foreign_modifiers.is_empty() {
+        return Ok(());
     }
+    Err(OpError::Refused {
+        kind: ErrorKind::Format,
+        message: Message::new("errors.op.spawn_modifiers").arg("system", named(&s.graph, id)),
+    })
 }
 
 /// The `spawn_weight` block of the statement being edited, as spans: the CST borrows the
@@ -233,7 +154,7 @@ fn block(edit: &Edit) -> Result<Option<Block>, OpError> {
     }
     // The marker is the script's own text only beside the dialect's value, in the
     // shape the value's kind takes.
-    let marked = paint::recognise(node, &edit.buf)
+    let marked = paint::script::recognise(node, &edit.buf)
         .is_some_and(|SpawnScript::PaintAGalaxy { player, .. }| player);
     let foreign_modifiers = if marked {
         Vec::new()
@@ -280,10 +201,9 @@ pub(super) fn check_weight(weight: f64) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     if weight < 0.0 {
-        return Err(OpError::InvalidWeight {
-            weight,
-            reason: Message::new("errors.reason.negative_weight"),
-        });
+        return Err(OpError::refused(Message::new(
+            "errors.reason.negative_weight",
+        )));
     }
     Ok(())
 }

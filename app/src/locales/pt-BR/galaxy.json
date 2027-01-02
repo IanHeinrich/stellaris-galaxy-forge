@@ -51,6 +51,22 @@
     "text": "Galáxia",
     "from": "9b81c035"
   },
+  "galaxy.date.title": {
+    "text": "Campanha",
+    "from": "268286d2"
+  },
+  "galaxy.date.label": {
+    "text": "Data",
+    "from": "99c40ab4"
+  },
+  "galaxy.date.hint": {
+    "text": "Idades e temporizadores mantêm o tempo restante",
+    "from": "f7c66e57"
+  },
+  "galaxy.date.not_a_date": {
+    "text": "Isso não é uma data. Digite ano.mês.dia, como 2250.01.01.",
+    "from": "46e1c789"
+  },
   "galaxy.file.cloud_warning": {
     "text": "Este jogo salvo está na Steam Cloud; a Steam pode sobrescrevê-lo com a cópia da nuvem.",
     "from": "6c98890e"
@@ -175,6 +191,10 @@
     "text": "A seguir",
     "from": "1ff57a29"
   },
+  "galaxy.prepare.count_failed": {
+    "text": "Não foi possível contar as alterações: {message}",
+    "from": "f8429c36"
+  },
   "galaxy.prepare.changes_one_step": {
     "text": "{changes} {step}",
     "from": "980928eb"
@@ -203,13 +223,45 @@
     "text": "Vagas {n}",
     "from": "5e529cf4"
   },
+  "galaxy.settings.aggressiveness": {
+    "text": "Agressividade da IA",
+    "from": "99e03a0d"
+  },
+  "galaxy.settings.ai_modifiers": {
+    "text": "Modificadores da IA",
+    "from": "5506cf9e"
+  },
+  "galaxy.settings.command_limit": {
+    "text": "Limite de comando",
+    "from": "20580131"
+  },
+  "galaxy.settings.costs": {
+    "text": "Custos e limites",
+    "from": "8e63dbd2"
+  },
+  "galaxy.settings.count_below_zero": {
+    "text": "Este número não pode ser menor que zero.",
+    "from": "7146addd"
+  },
   "galaxy.settings.crisis": {
     "text": "Crise",
     "from": "f838757f"
   },
+  "galaxy.settings.crisis_strength": {
+    "text": "Força da crise",
+    "from": "59815975"
+  },
   "galaxy.settings.cutholoid_scaling": {
     "text": "Escalonamento do cutholoide",
     "from": "208c9ce1"
+  },
+  "galaxy.settings.difficulty": {
+    "text": "Dificuldade",
+    "from": "be44133e"
+  },
+  "galaxy.settings.difficulty_adjusted_ai_modifiers": {
+    "text": "Modificadores de IA ajustados pela dificuldade",
+    "from": "e458d760"
   },
   "galaxy.settings.end_game_year": {
     "text": "Ano do fim de jogo",
@@ -219,6 +271,18 @@
     "text": "Força do império caído",
     "from": "2dee25fd"
   },
+  "galaxy.settings.fleet_upkeep": {
+    "text": "Custo de logística da manutenção de frota",
+    "from": "0a13413c"
+  },
+  "galaxy.settings.growth_scale": {
+    "text": "Escalonamento necessário de crescimento",
+    "from": "1c37b703"
+  },
+  "galaxy.settings.ideology_reach": {
+    "text": "Escalonamento do alcance de ideologia",
+    "from": "bf688eec"
+  },
   "galaxy.settings.kaleidoscope_title": {
     "text": "O sorteio do primeiro dia escolheu o Caleidoscópio. Ele começa quando chega o meio de jogo.",
     "from": "0f1e6063"
@@ -227,33 +291,121 @@
     "text": "vai aparecer",
     "from": "093f0241"
   },
+  "galaxy.settings.logistic_ceiling": {
+    "text": "Teto de crescimento logístico",
+    "from": "f243f1df"
+  },
   "galaxy.settings.mid_game_year": {
     "text": "Ano do meio de jogo",
     "from": "651d700b"
   },
+  "galaxy.settings.naval_capacity": {
+    "text": "Capacidade naval",
+    "from": "efe7e65a"
+  },
+  "galaxy.settings.off": {
+    "text": "Desativado",
+    "from": "ca7981b4"
+  },
+  "galaxy.settings.on": {
+    "text": "Ativado",
+    "from": "13001175"
+  },
+  "galaxy.settings.planet_deficit": {
+    "text": "Custo de logística do déficit planetário",
+    "from": "c31282dc"
+  },
+  "galaxy.settings.range": {
+    "text": "A tela de configuração do jogo oferece de {min} a {max}.",
+    "from": "1f246f8a"
+  },
+  "galaxy.settings.scaling": {
+    "text": "Dificuldade escalonável",
+    "from": "19c2c1db"
+  },
   "galaxy.settings.storm_cap": {
-    "text": "Limite de tempestades cósmicas (início · meio · fim)",
-    "from": "50e2f36c"
+    "text": "Máximo (início · meio · fim)",
+    "from": "8e3b7ff3"
+  },
+  "galaxy.settings.storm_cap_early": {
+    "text": "Máximo de tempestades cósmicas no início de jogo",
+    "from": "5d1a1549"
+  },
+  "galaxy.settings.storm_cap_late": {
+    "text": "Máximo de tempestades cósmicas no fim de jogo",
+    "from": "02f0d021"
+  },
+  "galaxy.settings.storm_cap_mid": {
+    "text": "Máximo de tempestades cósmicas no meio de jogo",
+    "from": "08da2e77"
   },
   "galaxy.settings.storm_chance": {
-    "text": "Chance de tempestade cósmica (início · meio · fim)",
-    "from": "05b95972"
+    "text": "Chance (início · meio · fim)",
+    "from": "0e1c8737"
+  },
+  "galaxy.settings.storm_chance_early": {
+    "text": "Chance de tempestade cósmica no início de jogo",
+    "from": "37084c8d"
+  },
+  "galaxy.settings.storm_chance_late": {
+    "text": "Chance de tempestade cósmica no fim de jogo",
+    "from": "35a7e080"
+  },
+  "galaxy.settings.storm_chance_mid": {
+    "text": "Chance de tempestade cósmica no meio de jogo",
+    "from": "be101566"
   },
   "galaxy.settings.storm_cooldown": {
-    "text": "Intervalo entre tempestades cósmicas",
-    "from": "51b11b42"
+    "text": "Recarga",
+    "from": "0924a671"
   },
   "galaxy.settings.storm_devastation": {
-    "text": "Devastação da tempestade cósmica",
-    "from": "72a66cc3"
+    "text": "Devastação",
+    "from": "e1a21b9f"
+  },
+  "galaxy.settings.storms": {
+    "text": "Tempestades cósmicas",
+    "from": "c29ecd96"
+  },
+  "galaxy.settings.technology": {
+    "text": "Custo de tecnologia",
+    "from": "f33be562"
+  },
+  "galaxy.settings.technology_difficulty_scale": {
+    "text": "Custos de tecnologia ajustados pela dificuldade",
+    "from": "40a729b8"
+  },
+  "galaxy.settings.too_large": {
+    "text": "Este número é grande demais para um jogo salvo.",
+    "from": "130b6c3c"
+  },
+  "galaxy.settings.traditions": {
+    "text": "Custo de tradição",
+    "from": "1ab3a044"
+  },
+  "galaxy.settings.victory_off": {
+    "text": "A vitória por tempo está desativada.",
+    "from": "2a500fe9"
+  },
+  "galaxy.settings.victory_range": {
+    "text": "A tela de configuração do jogo oferece de {min} a {max}. {max} desativa a vitória por tempo.",
+    "from": "01dd675b"
   },
   "galaxy.settings.victory_year": {
     "text": "Ano da vitória",
     "from": "25c8fc31"
   },
+  "galaxy.settings.victory_year_reached": {
+    "text": "Seu jogo salvo já chegou a este ano, então a partida pode terminar quando você continuar jogando. Escolha Continuar na tela final para seguir em frente.",
+    "from": "3393608c"
+  },
   "galaxy.settings.voidworm_scaling": {
     "text": "Escalonamento do verme do Vazio",
     "from": "b90ba791"
+  },
+  "galaxy.settings.year_too_early": {
+    "text": "O ano não pode ser anterior a {min}.",
+    "from": "3308e712"
   },
   "galaxy.setup.clear_key_title": {
     "text": "Limpe para remover a chave",
@@ -358,6 +510,10 @@
   "galaxy.setup.update_counts_title": {
     "text": "Define as contagens a partir das vagas e das zonas de império caído no mapa.",
     "from": "78b9dd2a"
+  },
+  "galaxy.shapes.reading": {
+    "text": "Lendo os formatos de galáxia…",
+    "from": "216383f3"
   },
   "galaxy.shapes.label": {
     "text": "Formatos aceitos",

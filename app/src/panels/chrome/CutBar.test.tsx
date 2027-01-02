@@ -1,15 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("./GameDataPanel", () => ({ GameDataPanel: () => "[game data]" }));
 
 import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
 import { OPEN_RESULT, name, planetSummary, systemDetails } from "../../store/fixture";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { shown } from "../../test/elements";
@@ -22,6 +22,7 @@ import { flush } from "../../test/flush";
 bindStores();
 
 const [SOL, EARTH, LUNA, VENUS] = [0, 12, 14, 15];
+const placement = () => useMapPlacementStore.getState();
 const moves = () => usePlanetMoveStore.getState();
 
 beforeEach(async () => {
@@ -81,6 +82,35 @@ describe("the cut bar", () => {
     expect(shown(renderToStaticMarkup(<CutBar />))).toContain("Luna copied as a planet");
     moves().clearClipboard();
     expect(renderToStaticMarkup(<CutBar />)).toBe("");
+  });
+
+  it("says how to place a planet that waits for a click, until the map shows something else", async () => {
+    await cut(EARTH);
+    useSceneStore.getState().enterSystem(SOL);
+    const place = () => Promise.resolve(true);
+    placement().wait({ system: SOL, name: () => "Barren", belt: null, place });
+    const line = "Barren · click where it goes · Esc cancels";
+    expect(shown(renderToStaticMarkup(<CutBar />))).toBe(line);
+    expect(renderToStaticMarkup(<StatusBar />)).toContain(`<span class="muted">${line}</span>`);
+
+    await placement().placeAt(0, 0);
+    expect(shown(renderToStaticMarkup(<CutBar />))).toBe(
+      "Barren · too close to the centre, click further out · Esc cancels",
+    );
+    expect(useFileSessionStore.getState().error).toBeNull();
+    useSceneStore.getState().exitScene();
+    expect(placement().waiting).toBeNull();
+    expect(shown(renderToStaticMarkup(<CutBar />))).toContain("Moving Earth from Sol");
+  });
+
+  it("says a belt waits for a click by name", () => {
+    useSceneStore.getState().enterSystem(SOL);
+    const place = () => Promise.resolve(true);
+    const name = () => "Icy Asteroid Belt";
+    placement().wait({ system: SOL, name, belt: "icy_asteroid_belt", place });
+    const line = "Icy Asteroid Belt · click where the belt goes · Esc cancels";
+    expect(shown(renderToStaticMarkup(<CutBar />))).toBe(line);
+    expect(renderToStaticMarkup(<StatusBar />)).toContain(`<span class="muted">${line}</span>`);
   });
 
   it("puts the paste hint and the count in the status bar in either view", async () => {

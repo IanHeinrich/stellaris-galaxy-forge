@@ -119,6 +119,18 @@
     "text": "Nic nie trzeba robić. Przesunięcie układu przypina go do jednego punktu.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "Położenie lub promień bez wartości",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "Położenie albo promień mgławicy używa tu działania lub zmiennej, której ten plik nie nadaje wyżej liczby. Mapa odczytuje to jako 0. Gra też, chyba że twój mod definiuje zmienną w common/scripted_variables. Zmienna, której wartością jest działanie lub inna zmienna, sprawia, że gra w ogóle nie wczyta scenariusza.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "Zdefiniuj zmienną jako liczbę w pliku scenariusza, powyżej miejsca użycia, i zapisz jej nazwę bez cudzysłowu. Możesz też przesunąć układ lub mgławicę na mapie, wtedy położenie zapisze się jako liczby.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "Układ z więcej niż jednym blokiem efektu",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "Parę tuneli napraw przyciskiem „Przenumeruj”, który zapisuje parę ponownie w tych samych miejscach z nowymi identyfikatorami. Bramę kosmiczną lub hiperprzekaźnik usuń i dodaj ponownie. Innych rodzajów edytor nie potrafi jeszcze naprawić.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "Superkonstrukcja w innym układzie niż jej planeta",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "Planeta przeniosła się do innego układu, a jej superkonstrukcja została na miejscu. Gra zostawia je rozdzielone.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "Przenieś planetę do innego układu, a superkonstrukcja przeniesie się razem z nią. Piec łukowy usuń i dodaj nowy przy planecie.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "Zerwane powiązanie w zapisie gry",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "Zapis gry pomija numer układu, wskazuje coś, czego nie ma, albo ma dwie niezgodne części, i to tak, że może wywołać awarię gry lub zepsuć tunel czasoprzestrzenny.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "Cofaj zmiany po jednej i po każdej zapisuj, aż zapis się powiedzie. Jeśli zapisano to jako kopię, nie graj na niej. Jeśli to niespodzianka, zgłoś błąd i dołącz zapis, który był otwarty.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "Powiązania w zapisie gry są niezgodne",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "Jedna część zapisu gry wskazuje coś, czego nie ma, albo dwie części są niezgodne. W zapisach samego Stellaris to rzadkość i gra może sobie z tym poradzić. Kolonia na planecie, która nie wskazuje żadnej kolonii, traci stabilność i przestaje działać.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "Zanim zagrasz na tym zapisie, zachowaj kopię zapasową tego, który był otwarty. Jeśli to niespodzianka, zgłoś błąd, dołącz tamten zapis i tekst problemu.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "Część zapisu jest uszkodzona",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "Ta część jest uszkodzona albo zapisana w sposób, którego Galaxy Forge nie zna. Mapa i strony ją pomijają, a w pliku zostaje bez zmian. Zmiany, które jej wymagają, są odrzucane.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "Wczytaj zapis w grze i zapisz go tam ponownie, a potem otwórz nowy zapis. Jeśli problem nie zniknie, zgłoś błąd i dołącz zapis.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "Układ z uszkodzonym położeniem jest pokazany w środku galaktyki. Przesuń go, aby nadać mu nowe położenie.",
+    "from": "8eec829f"
   }
 }

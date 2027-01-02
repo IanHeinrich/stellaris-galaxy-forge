@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "Anuluj",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "Gdzie",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "Zaznaczony obiekt otoczenia",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "Nie zaznaczono obiektu.",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "W grze",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "Dodaj obiekt otoczenia: {system}",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "Dodaj",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "Typ",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "Filtruj obiekty otoczenia",
-    "from": "978095a2"
+    "text": "Szukaj obiektów otoczenia",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "Obiekty otoczenia",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "Grupy obiektów otoczenia",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "Planeta",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "Dodaj superkonstrukcję: {system}",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "Dodaj",
@@ -55,21 +55,25 @@
     "text": "Właściciel",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "Typ",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "Żadna superkonstrukcja nie pasuje.",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "Filtruj superkonstrukcje",
-    "from": "186f62a0"
+    "text": "Szukaj superkonstrukcji",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "Superkonstrukcje",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "Grupy superkonstrukcji",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "Nie zaznaczono superkonstrukcji.",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index} z {count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "Plik zmienił się na dysku",
-    "from": "e80ae0a8"
+    "text": "Zastąpić nowszy plik?",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
-    "text": "Coś (prawdopodobnie Stellaris) zapisało ten plik po jego otwarciu. Zastąpienie zachowa nowszą wersję jako kopię zapasową obok.",
-    "from": "b6f064f4"
+    "text": "Coś (prawdopodobnie gra) zapisało ten plik po jego otwarciu. Zastąpienie zachowa nowszą wersję jako kopię zapasową obok.",
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "Zapisz jako…",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "Zastąp",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "Anuluj",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "Zapisać tę mapę?",
@@ -129,12 +129,12 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "one": "Ta mapa ma {n} problem, który może zmienić przebieg gry.",
-      "few": "Ta mapa ma {n} problemy, które mogą zmienić przebieg gry.",
-      "many": "Ta mapa ma {n} problemów, które mogą zmienić przebieg gry.",
-      "other": "Ta mapa ma {n} problemu, który może zmienić przebieg gry."
+      "one": "Ta mapa ma {n} nowy problem, który może zmienić przebieg gry.",
+      "few": "Ta mapa ma {n} nowe problemy, które mogą zmienić przebieg gry.",
+      "many": "Ta mapa ma {n} nowych problemów, które mogą zmienić przebieg gry.",
+      "other": "Ta mapa ma {n} nowego problemu, który może zmienić przebieg gry."
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "Pokaż problemy",
@@ -143,10 +143,6 @@
   "overlays.save_issues.save": {
     "text": "Zapisz mimo to",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "Anuluj",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "Rozmieść strefy upadłych imperiów",
@@ -244,13 +240,13 @@
     "text": "Argumenty",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "Zapisz",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "Otwórz",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "Zmień edytor",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "Anuluj",
@@ -365,20 +361,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "Zbuduj…",
-    "from": "737fae44"
+    "text": "Zbuduj układ wielokrotny…",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "Układ wielokrotny",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "Więcej układów…",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "Wczytywanie klas…",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "Losowy, jak w grze",
-    "from": "8c9ff7ae"
+    "text": "Losowy układ",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "Szanse takie jak w grze",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "Wybierany na początku gry",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "Twój domyślny układ",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
-    "text": "Specjalny…",
-    "from": "38a15d13"
+    "text": "Układy specjalne…",
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "Moje układy…",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "Dodaj układ tutaj",
@@ -395,6 +411,10 @@
   "overlays.menu.inspect": {
     "text": "Sprawdź",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "Przenieś do układu…",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "Odblokuj",
@@ -492,14 +512,6 @@
     "text": "Puste miejsce",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "Nowy układ z…",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "Nowy układ specjalny…",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "Nowa mgławica tutaj",
     "from": "b22070b0"
@@ -524,6 +536,10 @@
     "text": "Odizoluj",
     "from": "8d444ce0"
   },
+  "overlays.menu.save_system": {
+    "text": "Zapisz w „Moje układy”…",
+    "from": "12fac488"
+  },
   "overlays.menu.connect_selected": {
     "text": "Połącz zaznaczone z: {name} ({count})",
     "from": "d99a1463"
@@ -543,6 +559,26 @@
   "overlays.menu.allow_to_selected": {
     "text": "Zezwól na hiperlinie do zaznaczonych ({count})",
     "from": "b73e0741"
+  },
+  "overlays.menu.open_empire": {
+    "text": "Otwórz imperium",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "Technologie…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "Przywódcy…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "Relikty…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "Edytuj nazwę, flagę i kolory…",
+    "from": "8e5ff4c3"
   },
   "overlays.menu.set_initializer": {
     "text": "Ustaw inicjalizator…",

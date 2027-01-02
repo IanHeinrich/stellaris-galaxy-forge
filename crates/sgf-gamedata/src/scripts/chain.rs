@@ -14,7 +14,8 @@ use sgf_core::cst::{self, Node};
 use crate::initializers::Initializers;
 use crate::scripts::index::ScriptIndex;
 use crate::scripts::scope::{
-    SAVES_TARGET, country_flag, describes_system, is_call, is_country_scope, is_guard,
+    FlagVerb, SAVES_TARGET, country_flag, describes_system, flag_named, is_call, is_country_scope,
+    is_guard, planet_flag,
 };
 use crate::scripts::view::ScriptRef;
 
@@ -156,7 +157,9 @@ impl Walk<'_> {
                 }
                 "set_star_flag" => flag(child, scope.src, &mut self.chain.star_flags),
                 "set_global_flag" => flag(child, scope.src, &mut self.chain.global_flags),
-                "set_planet_flag" => flag(child, scope.src, &mut self.chain.planet_flags),
+                _ if matches!(planet_flag(key), Some(FlagVerb::Set | FlagVerb::SetTimed)) => {
+                    flag(child, scope.src, &mut self.chain.planet_flags);
+                }
                 "create_starbase" => {
                     self.chain.has_starbase = true;
                     match child.find("owner", scope.src) {
@@ -241,10 +244,7 @@ fn owner(chain: &mut Chain, node: &Node, src: &[u8]) {
 }
 
 fn flag(node: &Node, src: &[u8], into: &mut Vec<String>) {
-    let value = node
-        .scalar_str(src)
-        .or_else(|| node.find("flag", src)?.scalar_str(src));
-    if let Some(value) = value {
+    if let Some(value) = flag_named(node, src) {
         Chain::push(into, value);
     }
 }

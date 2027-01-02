@@ -5,8 +5,8 @@ use crate::common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sgf_gamedata::deposit_roll::{Kind, NewBody, RollBody, fitting, roll_deposits};
-use sgf_gamedata::layouts::odds;
+use sgf_gamedata::generate::deposit_roll::{Kind, NewBody, RollBody, fitting, roll_deposits};
+use sgf_gamedata::generate::layouts::odds;
 use sgf_gamedata::rng::Rng;
 
 use common::deposits::{FILES, blockers, body, hand_written, keys, share};
@@ -14,17 +14,17 @@ use common::deposits::{FILES, blockers, body, hand_written, keys, share};
 #[test]
 fn a_hand_written_install_reads_its_defines_in_file_order() {
     let (_dir, gd) = hand_written();
-    let defines = &gd.deposit_defines;
+    let defines = &gd.bodies.deposit_defines;
     assert_eq!(defines.min_blocked, 2.0, "the later file wins");
-    assert_eq!(gd.border.system_radius, 40.0, "the later file wins");
-    assert_eq!(gd.border.hyperlane_thickness, 20.0);
+    assert_eq!(gd.drawing.border.system_radius, 40.0, "the later file wins");
+    assert_eq!(gd.drawing.border.hyperlane_thickness, 20.0);
     assert_eq!(defines.min_unblocked, 3.0);
     assert_eq!(defines.colony.draws(20.0), 15);
     assert_eq!(defines.colony.minimum(20.0), 9);
     assert_eq!(defines.non_colony.draws(20.0), 1);
     assert_eq!(defines.abundance(None), 2.0);
     assert_eq!(defines.abundance(Some(0.25)), 0.25);
-    let unmarked = gd.deposits.get("d_fx_unmarked").unwrap();
+    let unmarked = gd.bodies.deposits.get("d_fx_unmarked").unwrap();
     assert!(!unmarked.is_for_colonizable, "a missing key reads as no");
     assert!(!unmarked.orbital(), "no station works it");
 }
@@ -53,7 +53,10 @@ fn each_broken_defines_file_is_reported_once_and_the_rest_still_read() {
         "{:?}",
         gd.diagnostics
     );
-    assert_eq!(gd.deposit_defines.min_unblocked, 4.0, "50_fx.txt is read");
+    assert_eq!(
+        gd.bodies.deposit_defines.min_unblocked, 4.0,
+        "50_fx.txt is read"
+    );
 }
 
 #[test]

@@ -83,14 +83,6 @@
     "text": "윤곽을 따라 놓을 성계 수를 정합니다.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "선택됨",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "배열이 도형으로 옮기는 성계입니다.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "성계 밀도",
     "from": "8741b899"
@@ -152,8 +144,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "새 성계의 항성 유형을 고릅니다. \"무작위(게임과 동일)\"는 Stellaris와 같은 확률로 일반 항성을 뽑습니다.",
-    "from": "d9dc0d0c"
+    "text": "새 성계의 항성 유형을 고릅니다. '무작위 항성'은 게임과 같은 확률로 일반 항성을 뽑습니다.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "섞기",
@@ -179,6 +171,14 @@
     "text": "도형의 중심을 이 좌표로 옮깁니다.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "연결된 성계와 제국을 함께 유지",
+    "from": "905278d3"
+  },
+  "shapes.option.together.hint": {
+    "text": "항로로 이어진 성계를 서로 가까이 배치하고, 가능하면 각 제국의 영토를 한 덩어리로 유지합니다. 끄면 각 성계가 가장 가까운 빈 지점으로 갑니다.",
+    "from": "3de1d881"
+  },
   "shapes.option.also_outer.label": {
     "text": "다른 성계로 가는 항로도 제거",
     "from": "d92a6bac"
@@ -186,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "선택한 성계에서 지도의 나머지로 이어진 항로도 제거합니다.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "교차할 항로 교체",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "다른 항로나 도형의 빈 부분을 가로지르게 될 항로만 근처의 새 항로로 교체합니다. 나머지는 유지합니다.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "은하 형태",

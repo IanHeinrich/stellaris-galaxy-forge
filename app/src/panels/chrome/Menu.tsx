@@ -7,7 +7,8 @@ import type { Pressed } from "./layerState";
 import "../panels.css";
 
 /**
- * A drop-down: the label opens a panel that closes on Esc, on a click outside, or on `close`.
+ * A drop-down: the label opens a panel that closes on Esc, on a click outside, or on `close`. Esc
+ * and `close` give the focus back to the label.
  * A `compact` menu shows only its chevron, and an `up` menu opens above its label.
  */
 export function Menu({
@@ -31,6 +32,12 @@ export function Menu({
   const caret = up ? "▴" : "▾";
   const ref = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  // Before the command picked runs, so a dialog it opens gives the focus back to the label too.
+  const [close] = useState(() => () => {
+    opener.current?.focus();
+    setOpen(false);
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -41,12 +48,12 @@ export function Menu({
       // A flyout inside the menu registers its listener later, so it claims the press by
       // preventing it; the menu decides once every listener has run.
       queueMicrotask(() => {
-        if (!e.defaultPrevented) setOpen(false);
+        if (!e.defaultPrevented) close();
       });
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [open]);
+  }, [open, close]);
   useOutsidePress(open, () => setOpen(false), ref);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -56,6 +63,7 @@ export function Menu({
   return (
     <div className="menu" ref={ref}>
       <button
+        ref={opener}
         type="button"
         className={compact ? "menu-label compact" : "menu-label"}
         aria-haspopup="menu"
@@ -75,7 +83,7 @@ export function Menu({
           ref={pop}
           onKeyDown={onKeyDown}
         >
-          {children(() => setOpen(false))}
+          {children(close)}
         </div>
       )}
     </div>
@@ -124,9 +132,13 @@ export function Eye({ pressed }: { pressed: Pressed }) {
   return <span className="eye">{EYE[pressed]}</span>;
 }
 
-/** A menu row that switches what it names, with the eye saying how much of it is on. */
+/**
+ * A menu row that switches what it names, with the eye saying how much of it is on. With `radio`
+ * it is one of a list only one of which is on.
+ */
 export function EyeRow({
   pressed,
+  radio = false,
   className = "menu-item",
   disabled,
   title,
@@ -134,6 +146,7 @@ export function EyeRow({
   children,
 }: {
   pressed: Pressed | boolean;
+  radio?: boolean;
   className?: string;
   disabled?: boolean;
   title?: string;
@@ -144,9 +157,9 @@ export function EyeRow({
   return (
     <button
       type="button"
-      role="menuitem"
+      role={radio ? "menuitemradio" : "menuitemcheckbox"}
       className={className}
-      aria-pressed={state}
+      aria-checked={state}
       disabled={disabled}
       title={title}
       onClick={onClick}

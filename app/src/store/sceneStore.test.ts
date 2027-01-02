@@ -5,9 +5,6 @@ import { layerKey } from "../lib/visual/barMode";
 import { LAYER_KEYS, SCENE_LAYER_IDS } from "../lib/visual/layerIds";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import {
   canGoBack,
   nudgeSelected,
@@ -16,20 +13,23 @@ import {
   run,
   toggleLayerKey,
   type CommandEffects,
+  pressKey,
 } from "./commands";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editor/editorEdits";
 import { editor, openFixtureSave, openFixtureScenario, withAddedSystems } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, editResult, name, planetSummary, systemDetails } from "./fixture";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { bodyEntry, useInspectorStore, type Entry } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { GALAXY_SCENE, currentBarMode, useSceneStore } from "./sceneStore";
 import { useToolStore } from "./toolStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { questions } from "../test/questions";
 
 const SOL: Entry = { ref: { kind: "system", id: 0 }, label: "Sol" };
 const EARTH: Entry = { ref: { kind: "body", system: 452, id: 1207 }, label: "Earth" };
@@ -70,22 +70,26 @@ function removeSix(seven: SystemNode) {
       },
     }),
   );
-  return editor().applyOp({ type: "RemoveSystem", system: 6 });
+  return applyOp({ type: "RemoveSystem", system: 6 });
 }
 
 /** The map's canvas, as far as Enter asks about it. */
 class Canvas {
+  hasAttribute = () => false;
   closest(selector: string): object | null {
     return selector === ".map-host" ? {} : null;
   }
 }
 
 /** A button inside `.map-area`, such as a context menu item or a dialog's. */
-const BUTTON = { closest: (selector: string) => (selector === ".map-area" ? {} : null) };
+const BUTTON = {
+  hasAttribute: () => false,
+  closest: (selector: string) => (selector === ".map-area" ? {} : null),
+};
 const BODY = {};
 
 function focus(active: object | null): void {
-  vi.stubGlobal("document", { activeElement: active, body: BODY });
+  vi.stubGlobal("document", { activeElement: active, body: BODY, querySelector: () => null });
 }
 
 beforeEach(async () => {
@@ -144,6 +148,18 @@ describe("entering a system", () => {
 
     expect(scene().scene).toEqual(inSystem(1));
     expect(editor().selection).toEqual([1]);
+  });
+
+  it("the repeats of a held Enter enter nothing, as after one that added the system", async () => {
+    await editor().select(2);
+    vi.stubGlobal("HTMLElement", class {});
+    vi.stubGlobal("Element", class {});
+    const enter = { ...press("Enter"), target: null };
+    expect(pressKey({ ...enter, repeat: true }, effects)).toBe(false);
+    expect(scene().scene).toEqual(GALAXY);
+
+    expect(pressKey({ ...enter, repeat: false }, effects)).toBe(true);
+    expect(scene().scene).toEqual(inSystem(2));
   });
 
   it("Enter with one system selected enters it, on a save or a scenario, and does nothing on two", async () => {
@@ -319,7 +335,7 @@ describe("the galaxy's keys while a system is up", () => {
     expect(chrome().layers).toBe(layers);
     for (const id of SCENE_LAYER_IDS) expect(chrome().sceneLayers[id]).toBe(!scenic[id]);
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(effects.browseInitializers).not.toHaveBeenCalled();
     expect(editor().selection).toEqual([6]);
@@ -485,7 +501,7 @@ describe("a body's lock", () => {
     const [, seven] = withAddedSystems();
     scene().lockBody(1207);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(scene().lockedBodies.has(1207)).toBe(true);
 
     await removeSix(seven);

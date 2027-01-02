@@ -6,7 +6,7 @@ use crate::common;
 use common::by_key;
 
 use sgf_gamedata::choices::AskedBody;
-use sgf_gamedata::deposit_choices::{DepositCategory, DepositChoice};
+use sgf_gamedata::choices::deposit::{DepositCategory, DepositChoice};
 
 const FILES: [(&str, &str); 4] = [
     (
@@ -225,6 +225,7 @@ fn the_real_install_offers_every_choice_of_a_class_at_no_size() {
 
     let at_size = |size| gd.deposit_choices(&asked(Some("pc_arctic"), Some(size)), &[]);
     let range = gd
+        .bodies
         .planet_classes
         .get("pc_arctic")
         .and_then(|c| c.planet_size)

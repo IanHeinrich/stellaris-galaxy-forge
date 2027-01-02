@@ -8,21 +8,29 @@ import {
 } from "../../../lib/addSystem";
 import { isStarBody, singleStarClasses } from "../../../lib/details/starBody";
 import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
-import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
+import { arrangementNames } from "../../../lib/arrangements";
+import { arrangementOf, fitSlots } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
-import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
-import { spareStar } from "../../../store/starBuilderStore";
+import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
+import { useT } from "../../../store/app/languageStore";
+import { specialFor, starsKey, useGeneratorStore } from "../../../store/gameData/generatorStore";
+import { removeSystems } from "../../../store/editor/removalEdits";
+import { spareStar } from "../../../store/pickers/starBuilderStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
-import type { StarOffer } from "../../../store/starPickerStore";
+import type { StarOffer } from "../../../store/pickers/starPickerStore";
+import {
+  rebuildSystem,
+  renameAddedSystem,
+  rerollSystem,
+} from "../../../store/editor/systemAddEdits";
+import { ReadNote } from "../../ReadLine";
+import { SaveSystemButton } from "./SaveSystemButton";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -66,16 +74,13 @@ function useAddedStars(
  */
 export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const t = useT();
-  const rerollSystem = useEditorStore((s) => s.rerollSystem);
-  const rebuildSystem = useEditorStore((s) => s.rebuildSystem);
-  const renameAddedSystem = useEditorStore((s) => s.renameAddedSystem);
-  const removeSystems = useEditorStore((s) => s.removeSystems);
   const deletesHeld = useCanEdit("delete_systems");
+  const canSave = useCanEdit("added_systems");
   const views = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
-  const { gameData, picks, stars: classes } = useGeneratorData();
+  const { gameData, picks, stars: classes, ...generator } = useGeneratorData();
   const special = specialFor(picks, system.initializer)?.label;
-  const { arrangements, starTypes } = useStarData();
+  const { arrangements, starTypes, ...starData } = useStarData();
   const { stars, arrangement, planets } = useAddedStars(system, arrangements);
   const filed = useGeneratorStore((s) => s.filed);
   const built = arrangement !== null && stars.length === arrangement.stars ? arrangement : null;
@@ -83,9 +88,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const automatic = known?.kind === "filed" ? known.starClass : undefined;
   const override =
     automatic !== undefined && system.star_class !== automatic ? system.star_class : null;
+  const loaded = useLoadedNow();
   useEffect(() => {
     if (built) useGeneratorStore.getState().fileStars(stars);
-  }, [built, stars]);
+  }, [built, stars, loaded]);
   const reason = gameData ? undefined : t(NEEDS_GAME_DATA);
   // A change keeps a chosen map icon, which tells only once the automatic class is known.
   const builtReason =
@@ -117,9 +123,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
       rebuild(layout, stars, built ? override : null);
     }
   };
+  const called = arrangementNames(arrangements ?? []);
   const arrangementItems: IconPickerItem[] = [
     { key: ONE_STAR, label: t("system.added.one_star") },
-    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: shapeName(a.shape) })),
+    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: called.get(a.layout) ?? "" })),
   ];
 
   const icon = (key: string, Icon: typeof StarRowIcon) => {
@@ -157,6 +164,8 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           onCommit={(name) => void renameAddedSystem(system.id, name)}
         />
       </EditRow>
+      <ReadNote read={generator.read} onRetry={generator.retry} />
+      <ReadNote read={starData.read} onRetry={starData.retry} />
       {offersArrangement && arrangements !== null && arrangements.length > 0 && (
         <EditRow label={t("system.added.arrangement")}>
           <PickerField
@@ -165,7 +174,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             disabledReason={builtReason}
             current={
               built
-                ? { key: built.layout, label: built.name }
+                ? { key: built.layout, label: called.get(built.layout) ?? built.name }
                 : { key: ONE_STAR, label: t("system.added.one_star") }
             }
             items={arrangementItems}
@@ -259,6 +268,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             : t("system.added.replaces_bodies")}
       </EditNote>
       <div className="ins-added-actions">
+        {canSave && <SaveSystemButton system={system.id} />}
         <button
           type="button"
           className="ins-danger"

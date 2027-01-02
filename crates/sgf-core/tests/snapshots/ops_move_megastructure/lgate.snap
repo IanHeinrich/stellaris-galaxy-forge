@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved megastructure #0 (lgate_base) in Gaping Maw #4 from 30 at 45° to 42.43 at 45°
-inverse: RestoreEntities "Undid: Moved megastructure #0 (lgate_base) in Gaping Maw #4 from 30 at 45° to 42.43 at 45°"
-  Megastructure 0 (221 bytes)
 
 --- gamestate
 +++ gamestate

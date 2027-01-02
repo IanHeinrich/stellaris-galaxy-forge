@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 // The texture cache cannot fill in a static render, so each picture shows the key it asks for first.
 vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: readonly string[]) => `tex:${keys[0]}`,
@@ -9,10 +7,10 @@ vi.mock("../useTextureUrl", () => ({
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { HostMoonsFit } from "../../generated/HostMoonsFit";
-import { HOST_MOONS_LABEL } from "../../lib/hostMoonsAdd";
+import { HOST_MOONS_LABEL } from "../../lib/megastructures/hostMoonsAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { detail, megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
 import { t } from "../../lib/i18n";

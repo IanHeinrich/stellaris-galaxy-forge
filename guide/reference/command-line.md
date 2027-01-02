@@ -48,6 +48,8 @@ systems, lanes and nebulae. It changes nothing.
   planets, each with its moons, into system 216. `--at RADIUS,ANGLE`
   places a single copy, and `--from <other.sav>` copies from another
   save.
+- Save a system to a file: `save-system`. See
+  [`save-system` and `add-system --file`](#save-system-and-add-system-file).
 - Decode a game texture to a PNG: `texture <key> -o <file.png>`, with a
   key such as `star_class:g_star`.
 
@@ -63,6 +65,12 @@ change the save, and it runs three checks:
   [Issues tab](../safety/issues.md) lists when you open the save.
 - `references` checks that the parts of the save that name each other
   agree, such as a colony and its planet.
+
+The `unfamiliar` part lists what Galaxy Forge doesn't recognise in the
+save, such as something it expects and can't find. A game update or
+another tool can cause this, and an edit may then miss what it should
+change. It doesn't fail the check, so the exit code can still be 0.
+`unfamiliar: none` means nothing was listed.
 
 If you edited the save, add `--against <original.sav>` with the save
 from before the edit. The report then lists only the problems that the
@@ -116,6 +124,40 @@ If the backup is damaged, `restore` says so and changes nothing.
 
 For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.sav`.
 
+## `save-system` and `add-system --file`
+
+1. Run `sgf save-system game.sav --system 123 -o reach.json` to write
+   system 123 to `reach.json`. If the file is already there, it's
+   replaced.
+2. Run `sgf add-system other.sav --file reach.json --at -310,-95 -o out.sav`
+   to add it to another save.
+
+The file has the system's stars, planets, moons, asteroids and belts,
+with their names, deposits, modifiers, anomalies, archaeological sites,
+megastructures, habitats and ring world. Colonies, starbases and fleets
+stay behind. `save-system` lists what it left out.
+
+It reads your game data to tell which megastructures it can keep and
+what the others added to the planets, to tell which flags come from the
+system's initializer, and to note which mods the system uses. If it
+can't find Stellaris, it prints a warning, leaves the megastructures and
+flags behind, and keeps the deposits and modifiers they added. The
+frames and ruins of a ring world are megastructures, so they stay behind
+too.
+
+With `--file`, `add-system` also takes `--lane` and `--name`. Without
+`--name`, the system keeps the name it had. The options that roll a
+system, such as `--seed` and `--layout`, don't work with `--file`.
+
+`add-system` prints a warning for each planet class, star class,
+deposit, modifier, anomaly, archaeological site or megastructure type
+that isn't in your game data, with the name of its mod if the file has
+it. The system is still added, without those anomalies, sites and
+megastructures. If it can't find Stellaris, it adds no archaeological
+sites and no flags.
+
+`--no-mods` and `--install <folder>` work with both commands.
+
 ## Edit files
 
 Each edit file holds one change as JSON. `type` is the name of one of
@@ -129,6 +171,19 @@ moves system 123:
 `sgf apply game.sav move.json` applies it. If you give several files,
 they're applied in the order listed. A `Batch` holds a list of edits
 under `ops` and applies them as one step.
+
+`apply` reads your game data and enabled mods, and fills in what your file
+leaves out, as the app does. `--no-mods` reads the base game only, and
+`--install <folder>` points at Stellaris. If `apply` can't find Stellaris,
+it prints a warning and applies each edit as the file gives it.
+
+A value your file gives is kept, but the rules in a `SetBodyClass`'s `from`
+and `to` always come from your game data. If you give a
+`SetMegastructureType` its own `kinds`, give its `marks`, `from` and `to`
+as well.
+
+An edit that takes values from your game data has to come first in its
+`Batch`, or stand in a file of its own.
 
 `apply` saves in place with the same backup as the app, or writes
 elsewhere with `-o <file>`. If an edit is refused, `apply` names the

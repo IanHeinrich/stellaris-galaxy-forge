@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use sgf_app_lib::state::GameDataState;
+use sgf_app_lib::state::game_data::GameDataState;
 use sgf_app_lib::watch;
 use sgf_core::library::{UserDir, UserDirSource};
 use sgf_core::validate::{Issue, IssueCode};
@@ -80,6 +80,7 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ("get_ship_sizes", json!({})),
         ("get_country_types", json!({})),
         ("get_strategic_resources", json!({})),
+        ("get_relic_defs", json!({})),
         ("get_leader_classes", json!({})),
         ("get_leader_traits", json!({})),
         ("get_species_traits", json!({})),
@@ -88,6 +89,7 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ("get_ethics", json!({})),
         ("get_authorities", json!({})),
         ("get_civics", json!({})),
+        ("get_technologies", json!({})),
         ("get_resource_icons", json!({})),
     ]
 }
@@ -337,12 +339,10 @@ fn game_data_loads_reports_unloads_and_survives_a_failed_load() {
 /// only starts with the same letters is not.
 #[test]
 fn the_guide_and_its_pages_are_links_the_app_opens() {
-    use sgf_app_lib::commands::{GUIDE_URL, is_guide_url};
+    use sgf_app_lib::links::{GUIDE_URL, is_ours};
 
-    assert!(is_guide_url(GUIDE_URL));
-    assert!(is_guide_url(&format!(
-        "{GUIDE_URL}safety/issues#overlapping"
-    )));
+    assert!(is_ours(GUIDE_URL));
+    assert!(is_ours(&format!("{GUIDE_URL}safety/issues#overlapping")));
     for url in [
         "https://ianheinrich.github.io/stellaris-galaxy-forge",
         "https://ianheinrich.github.io/stellaris-galaxy-forge.evil/",
@@ -351,7 +351,7 @@ fn the_guide_and_its_pages_are_links_the_app_opens() {
         "https://ianheinrich.github.io.evil.com/stellaris-galaxy-forge/",
         "https://evil.com/https://ianheinrich.github.io/stellaris-galaxy-forge/",
     ] {
-        assert!(!is_guide_url(url), "{url}");
+        assert!(!is_ours(url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,
@@ -364,10 +364,10 @@ fn the_guide_and_its_pages_are_links_the_app_opens() {
 /// or reaches past the folder, is not.
 #[test]
 fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
-    use sgf_app_lib::commands::{LOCALES_URL, is_locales_url};
+    use sgf_app_lib::links::{LOCALES_URL, is_ours};
 
-    assert!(is_locales_url(&format!("{LOCALES_URL}zh-Hans")));
-    assert!(is_locales_url(&format!("{LOCALES_URL}ru")));
+    assert!(is_ours(&format!("{LOCALES_URL}zh-Hans")));
+    assert!(is_ours(&format!("{LOCALES_URL}ru")));
     for url in [
         LOCALES_URL.to_owned(),
         format!("{LOCALES_URL}ru/../../../../secrets"),
@@ -375,7 +375,7 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
         "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/localesru".into(),
         format!("https://evil.com/{LOCALES_URL}ru"),
     ] {
-        assert!(!is_locales_url(&url), "{url}");
+        assert!(!is_ours(&url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,
@@ -385,17 +385,27 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
 }
 
 #[test]
-fn an_issue_on_github_is_a_link_the_app_opens() {
-    use sgf_app_lib::commands::{ISSUES_URL, is_issue_url};
+fn a_page_of_the_stellaris_wiki_is_a_link_the_app_opens() {
+    use sgf_app_lib::links::{WIKI_URL, is_ours};
 
-    assert!(is_issue_url(&format!("{ISSUES_URL}317")));
+    assert!(is_ours(&format!(
+        "{WIKI_URL}Weapon_components#:~:text=Gamma%20Lasers"
+    )));
+    assert!(!is_ours("https://stellaris.paradoxwikis.com.evil.com/"));
+}
+
+#[test]
+fn an_issue_on_github_is_a_link_the_app_opens() {
+    use sgf_app_lib::links::{ISSUES_URL, is_ours};
+
+    assert!(is_ours(&format!("{ISSUES_URL}317")));
     for url in [
         ISSUES_URL.to_owned(),
         format!("{ISSUES_URL}317/edit"),
         format!("{ISSUES_URL}new"),
         format!("https://evil.com/{ISSUES_URL}317"),
     ] {
-        assert!(!is_issue_url(&url), "{url}");
+        assert!(!is_ours(&url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,
@@ -590,7 +600,7 @@ fn issues_read_again_name_a_system_as_the_install_loaded_after_the_open_does() {
 
     let w = common::opened(ISSUES);
     let before = membership(&w);
-    assert!(before.starts_with("system 789 (Gidzerak) "), "{before}");
+    assert!(before.starts_with("System 789 (Gidzerak) "), "{before}");
     invoke::<Value>(
         &w,
         "load_game_data",
@@ -598,7 +608,7 @@ fn issues_read_again_name_a_system_as_the_install_loaded_after_the_open_does() {
     )
     .unwrap_or_else(|e| panic!("load game data: {}", e.message));
     let after = membership(&w);
-    assert!(after.starts_with("system 789 (Gidzer'ak) "), "{after}");
+    assert!(after.starts_with("System 789 (Gidzer'ak) "), "{after}");
 }
 
 /// A chosen user folder is where the playset comes from, and the summary says so.

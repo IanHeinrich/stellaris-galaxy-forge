@@ -3,16 +3,18 @@
 
 use super::{Lines, quoted};
 use crate::date::GameDate;
+use crate::entity::facts::leader::{DEFAULT_FLAGS, IMMORTAL};
 use crate::keys;
+use crate::ops::NewLeader;
 use crate::projections::name::{NameTemplate, NameVariable};
-use crate::views::leader_roster::{LeaderBackground, NewLeader, ParagonSpecies};
+use crate::views::leader_roster::{LeaderBackground, NewSpecies};
 use crate::views::leaders::LeaderDesign;
 
-const DEFAULT_TIER: &str = "leader_tier_default";
+pub const DEFAULT_TIER: &str = "leader_tier_default";
 /// The name of every species the game's scripts make for a paragon.
 const UNKNOWN: &str = "UNKNOWN";
 /// A variable each paragon the scripts make has.
-const PENDING_TRAITS: &str = "leader_pending_negative_traits_unmodified";
+pub const PENDING_TRAITS: &str = "leader_pending_negative_traits_unmodified";
 
 /// What a paragon's entry says beside what a [`NewLeader`] has.
 #[derive(Clone, Copy)]
@@ -25,9 +27,7 @@ pub(crate) struct ParagonLines {
 impl ParagonLines {
     /// The bits of `leader_flags`, which the game leaves out for a paragon with none of these.
     fn leader_flags(self) -> Option<u32> {
-        const BASE: u32 = 448;
         const EVENT_LEADER: u32 = 1;
-        const IMMORTAL: u32 = 2;
         const HIDE_AGE: u32 = 4;
         let bit = |on: bool, bit| if on { bit } else { 0 };
         let bits = bit(self.event_leader, EVENT_LEADER)
@@ -35,7 +35,7 @@ impl ParagonLines {
             + bit(self.hide_age, HIDE_AGE);
         match bits {
             0 => None,
-            bits => Some(BASE + bits),
+            bits => Some(DEFAULT_FLAGS + bits),
         }
     }
 }
@@ -105,7 +105,7 @@ pub(crate) fn leader_entry(
 pub(crate) fn species_entry(
     indent: &[u8],
     id: u32,
-    species: &ParagonSpecies,
+    species: &NewSpecies,
     portrait: &str,
 ) -> Vec<u8> {
     let named = |key: &str| NameTemplate {

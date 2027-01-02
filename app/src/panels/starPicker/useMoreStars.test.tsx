@@ -1,12 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useStarPickerStore, type StarOffer } from "../../store/starPickerStore";
+import { useStarPickerStore, type StarOffer } from "../../store/pickers/starPickerStore";
 import { resetStores } from "../../store/storeFixture";
 import { regularStarView, starClassView } from "../../test/builders";
 import { iconPickerRows } from "../iconPickerRows";

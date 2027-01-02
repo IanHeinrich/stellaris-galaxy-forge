@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -65,7 +63,7 @@ describe("the cards", () => {
     expect(html).toContain("1 (Rocky Asteroid Belt)");
     expect(html).toContain("Wenkwort Gardens");
     expect(html).toContain(
-      '<div class="pick-card-note warn">One per galaxy. Already in this galaxy (1). You can still place it.</div>',
+      '<div class="pick-note warn">One per galaxy. Already in this galaxy (1). You can still place it.</div>',
     );
   });
 
@@ -93,7 +91,7 @@ describe("the cards", () => {
         summary={pickSummary({
           comes_with: [{ kind: "dig_site", key: "site_graveyard", name: "Tiyanki Graveyard" }],
           comes_without: ["fleets", "ambient_objects"],
-          story_kept_by_existing: true,
+          story_kept: { system: null },
         })}
       />,
     );
@@ -101,7 +99,7 @@ describe("the cards", () => {
     expect(html).toContain("Tiyanki Graveyard");
     expect(html).toContain("fleets and guardians, debris, wrecks and storms");
     expect(html).toContain(
-      '<div class="pick-card-note warn">Tiyun Ort is already in this galaxy, so its event chain stays with that one.</div>',
+      '<div class="pick-note warn">This galaxy already has this event chain, so it stays where it is.</div>',
     );
   });
 });

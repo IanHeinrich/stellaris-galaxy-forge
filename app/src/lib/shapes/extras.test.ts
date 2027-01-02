@@ -210,7 +210,14 @@ describe("a band at its limits", () => {
 describe("Wobble in an arrange", () => {
   it("is held to the most an arrange lays", () => {
     const arranging = {
-      purpose: { kind: "arrange", ids: [1, 2], lanes: "keep", alsoOuter: false },
+      purpose: {
+        kind: "arrange",
+        ids: [1, 2],
+        lanes: "keep",
+        alsoOuter: false,
+        swap: false,
+        together: true,
+      },
       shape: RING,
       fill: { kind: "outline", count: 2 },
       lanes: { follow: false, mode: "off", islands: false },

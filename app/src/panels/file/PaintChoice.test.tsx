@@ -3,12 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../../test/prefs";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { PAINT_CHECK, PAINT_CHOICE_WHY, PAINT_UNTICKED } from "../../lib/paintCopy";
-import { usePaintModStore } from "../../store/paintModStore";
+import { PAINT_CHECK, PAINT_CHOICE_WHY, PAINT_UNTICKED } from "../../lib/scenario/paintCopy";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { paintModView } from "../../test/builders";
 import { elements, shown } from "../../test/elements";
 import { PaintChoice } from "./PaintChoice";

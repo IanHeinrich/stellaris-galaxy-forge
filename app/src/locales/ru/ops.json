@@ -23,6 +23,10 @@
     "text": "Добавлено: гиперкоридор-мост {a} ↔ {b} (длина {length})",
     "from": "436a1d48"
   },
+  "ops.added_civic": {
+    "text": "Добавлено: гражданская модель {civic} ({empire})",
+    "from": "60a7eb8e"
+  },
   "ops.added_damaged_ring_world": {
     "text": "Добавлено: поврежденный мир-кольцо ({system})",
     "from": "d8b71e21"
@@ -47,6 +51,10 @@
     "text": "Добавлено: скриптовый флаг {flag} ({holder})",
     "from": "4be67260"
   },
+  "ops.added_gray": {
+    "text": "Добавлено: Серый ({empire}), прибудет через день игры",
+    "from": "5369c1b5"
+  },
   "ops.added_header": {
     "text": "Добавлено: ключ заголовка {key} = {value}",
     "from": "00b77c8a"
@@ -58,6 +66,10 @@
   "ops.added_lanes": {
     "text": "добавлено: {lanes}",
     "from": "26b7bb9f"
+  },
+  "ops.added_leader": {
+    "text": "Добавлено: {leader} ({empire})",
+    "from": "c6880515"
   },
   "ops.added_marauder_clan": {
     "text": "Добавлено: клан мародеров {clan}",
@@ -80,8 +92,8 @@
     "from": "06beae5c"
   },
   "ops.added_named_nebula": {
-    "text": "Добавлено: туманность «{name}» ({x}; {y}), радиус {radius}",
-    "from": "0f141c46"
+    "text": "Добавлено: {name} ({x}; {y}), радиус {radius}",
+    "from": "a0597b68"
   },
   "ops.added_nebula": {
     "text": "Добавлено: туманность ({x}; {y}), радиус {radius}",
@@ -94,6 +106,10 @@
   "ops.added_orbit_line_around": {
     "text": "Добавлено: линия орбиты {orbit} ({body})",
     "from": "a8b251d9"
+  },
+  "ops.added_paragon": {
+    "text": "Добавлено: парагон {leader} ({empire})",
+    "from": "ed0d81f2"
   },
   "ops.added_planet": {
     "text": "Добавлено: {planet} ({system}; {class}, размер {size}), орбита {radius}, угол {angle}°",
@@ -114,6 +130,10 @@
   "ops.added_precursor_on": {
     "text": "Добавлено: {precursor} ({empire}; {planet})",
     "from": "35347b76"
+  },
+  "ops.added_relic": {
+    "text": "Добавлено: {relic} ({empire})",
+    "from": "1dc46297"
   },
   "ops.added_ring_to": {
     "text": "Добавлено: кольцо ({bodies})",
@@ -159,6 +179,19 @@
       "other": "Добавлено: {n} системы"
     },
     "from": "e4e20a2b"
+  },
+  "ops.added_technologies": {
+    "text": "Добавлено: {technologies} ({empire})",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Добавлено: {technology} и еще {n} технология ({empire})",
+      "few": "Добавлено: {technology} и еще {n} технологии ({empire})",
+      "many": "Добавлено: {technology} и еще {n} технологий ({empire})",
+      "other": "Добавлено: {technology} и еще {n} технологии ({empire})"
+    },
+    "from": "33cba05e"
   },
   "ops.added_what_to": {
     "text": "Добавлено: {what} ({holders})",
@@ -210,10 +243,6 @@
     "text": "{edit}, линия орбиты",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}; убрано: инициализатор",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}; отменено: {what}",
     "from": "6cda0158"
@@ -234,13 +263,34 @@
     "text": "обходной путь {bypass}",
     "from": "eb29dd84"
   },
+  "ops.changed_empire_flag_and_colours": {
+    "text": "Изменено: {empire}, флаг и цвета карты",
+    "from": "aafa778c"
+  },
   "ops.changed_fe_zone": {
     "text": "Изменено: зона угасшей империи ({system})",
     "from": "b224e11d"
   },
+  "ops.changed_look": {
+    "text": "Изменено: {body}, внешний вид",
+    "from": "4364cf62"
+  },
   "ops.changed_megastructure_type": {
     "text": "Изменено: мегасооружение #{id}, тип ({system}; {old} → {new})",
     "from": "b4ed159e"
+  },
+  "ops.changed_owners": {
+    "text": "Изменено: {systems}, владелец",
+    "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Изменено: {n} технология ({empire})",
+      "few": "Изменено: {n} технологии ({empire})",
+      "many": "Изменено: {n} технологий ({empire})",
+      "other": "Изменено: {n} технологии ({empire})"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Изменено: {bodies} (→ {to})",
@@ -417,6 +467,10 @@
     "text": "Удалено: мир-кольцо, орбита {orbit} ({system})",
     "from": "7f9f94ce"
   },
+  "ops.dismissed_leader": {
+    "text": "Уволено: {leader} ({empire})",
+    "from": "8eb7b7dd"
+  },
   "ops.done_in": {
     "text": "{edit} ({place})",
     "from": "64fb3c14"
@@ -429,6 +483,26 @@
       "other": "государства {ids}"
     },
     "from": "6c1d14f1"
+  },
+  "ops.ended_war": {
+    "text": "Завершено: война ({attacker} ↔ {defender})",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Завершено: война ({attacker} ↔ {defender}), с перемирием",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Выведено из войны: {country} ({attacker} ↔ {defender})",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Выведено из войны: {country} ({attacker} ↔ {defender}), с перемирием",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Завершено: перемирие ({country} ↔ {other})",
+    "from": "6fd0d976"
   },
   "ops.erased": {
     "text": "Стерто: {systems}",
@@ -451,9 +525,145 @@
     "text": "{edit}; кем обнаружено: {empires}",
     "from": "a05be73a"
   },
+  "ops.freed_subject": {
+    "text": "Освобождено: {subject} (от сюзерена {from})",
+    "from": "f182f70a"
+  },
+  "ops.galaxy_setting.aggressiveness": {
+    "text": "агрессивность ИИ",
+    "from": "99e03a0d"
+  },
+  "ops.galaxy_setting.command_limit": {
+    "text": "предел управляемости",
+    "from": "65bce8f3"
+  },
+  "ops.galaxy_setting.crises": {
+    "text": "тяжесть кризиса",
+    "from": "930ecfc9"
+  },
+  "ops.galaxy_setting.crisis_type": {
+    "text": "тип кризиса",
+    "from": "9ad72022"
+  },
+  "ops.galaxy_setting.cutholoids_scaling": {
+    "text": "нарастание силы кутхолоида",
+    "from": "208c9ce1"
+  },
+  "ops.galaxy_setting.difficulty": {
+    "text": "сложность",
+    "from": "b129ae42"
+  },
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": {
+    "text": "модификаторы ИИ в зависимости от сложности",
+    "from": "965fcb22"
+  },
+  "ops.galaxy_setting.end_game_start": {
+    "text": "год финала игры",
+    "from": "6c39e19b"
+  },
+  "ops.galaxy_setting.fallen_empire_strength": {
+    "text": "сила угасших империй",
+    "from": "99cd1f30"
+  },
+  "ops.galaxy_setting.fleet_upkeep": {
+    "text": "логистические затраты на содержание флотилий",
+    "from": "028fe4b2"
+  },
+  "ops.galaxy_setting.growth_scale": {
+    "text": "необходимые очки роста",
+    "from": "23687f0b"
+  },
+  "ops.galaxy_setting.ideology_reach": {
+    "text": "масштаб идеологического охвата",
+    "from": "9f64f739"
+  },
+  "ops.galaxy_setting.logistic_ceiling": {
+    "text": "логистический потолок роста",
+    "from": "ed297c2f"
+  },
+  "ops.galaxy_setting.mid_game_start": {
+    "text": "год середины игры",
+    "from": "24f128ca"
+  },
+  "ops.galaxy_setting.naval_capacity": {
+    "text": "вместимость флота",
+    "from": "af46b8c9"
+  },
+  "ops.galaxy_setting.planet_deficit": {
+    "text": "логистические затраты при планетарном дефиците",
+    "from": "473ac8c4"
+  },
+  "ops.galaxy_setting.scaling": {
+    "text": "нарастание сложности",
+    "from": "ce5f7a85"
+  },
+  "ops.galaxy_setting.storm_cap_early": {
+    "text": "максимум космических бурь в начале игры",
+    "from": "9fc3f4dc"
+  },
+  "ops.galaxy_setting.storm_cap_late": {
+    "text": "максимум космических бурь в конце игры",
+    "from": "82e0cdaa"
+  },
+  "ops.galaxy_setting.storm_cap_mid": {
+    "text": "максимум космических бурь в середине игры",
+    "from": "6b542e9f"
+  },
+  "ops.galaxy_setting.storm_chance_early": {
+    "text": "вероятность космических бурь в начале игры",
+    "from": "9f0eb60b"
+  },
+  "ops.galaxy_setting.storm_chance_late": {
+    "text": "вероятность космических бурь в конце игры",
+    "from": "03ef7967"
+  },
+  "ops.galaxy_setting.storm_chance_mid": {
+    "text": "вероятность космических бурь в середине игры",
+    "from": "473b5b22"
+  },
+  "ops.galaxy_setting.storm_cooldown": {
+    "text": "интервал между космическими бурями",
+    "from": "13d965ef"
+  },
+  "ops.galaxy_setting.storm_devastation": {
+    "text": "опустошение от космических бурь",
+    "from": "542d9bb2"
+  },
+  "ops.galaxy_setting.technology": {
+    "text": "стоимость технологий",
+    "from": "f87a53b9"
+  },
+  "ops.galaxy_setting.technology_difficulty_scale": {
+    "text": "стоимость технологий в зависимости от сложности",
+    "from": "529a2504"
+  },
+  "ops.galaxy_setting.traditions": {
+    "text": "стоимость традиций",
+    "from": "94ee6e2e"
+  },
+  "ops.galaxy_setting.victory_year": {
+    "text": "год победы",
+    "from": "12c18e80"
+  },
+  "ops.galaxy_setting.voidworms_scaling": {
+    "text": "нарастание силы пустотного червя",
+    "from": "b90ba791"
+  },
   "ops.gathered": {
     "text": "Собрано: {systems}",
     "from": "70cecf33"
+  },
+  "ops.gave_landscape": {
+    "text": "Назначено: ландшафт {landscape} ({body})",
+    "from": "f5d5171e"
+  },
+  "ops.gave_leader_trait": {
+    "text": "Добавлено: {trait} ({leader})",
+    "from": "1fb2a522"
+  },
+  "ops.gave_leader_trait_replacing": {
+    "text": "Добавлено: {trait} ({leader}); заменено: {replaced}",
+    "from": "e2c5ee49"
   },
   "ops.gave_model": {
     "text": "Добавлено: модель {model} ({body})",
@@ -462,6 +672,26 @@
   "ops.gave_ring": {
     "text": "Добавлено: кольцо ({body})",
     "from": "8b2502df"
+  },
+  "ops.gave_species_trait": {
+    "text": "Добавлено: {trait} ({species})",
+    "from": "6fbf27a9"
+  },
+  "ops.gave_system": {
+    "text": "Передано: {system} (→ {to}), новый аванпост",
+    "from": "3506360b"
+  },
+  "ops.gave_systems": {
+    "text": "Передано: {systems} (→ {to})",
+    "from": "22cbf1b8"
+  },
+  "ops.handed_system": {
+    "text": "Передано: {system} ({from} → {to})",
+    "from": "d9b39649"
+  },
+  "ops.in_orbit_of": {
+    "text": "{edit}, на орбите ({body})",
+    "from": "4e6f20d0"
   },
   "ops.isolated": {
     "text": "Изолировано: {what}",
@@ -495,6 +725,10 @@
     "text": "Сохранено: линия орбиты ({bodies})",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "Добавлено в варианты исследования: {technology} ({empire})",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} ({from} → {to})",
     "from": "a3de5d9e"
@@ -519,6 +753,10 @@
     "text": "{edit}; связано: {system}",
     "from": "975394a4"
   },
+  "ops.lowered_leader": {
+    "text": "Понижено: {leader}, уровень ({old} → {new})",
+    "from": "2585a83a"
+  },
   "ops.made_class": {
     "text": "{edit}; изменено: класс (→ {class})",
     "from": "fd59b1dd"
@@ -526,6 +764,26 @@
   "ops.made_class_and_size": {
     "text": "{edit}; изменено: класс (→ {class}), размер (→ {size})",
     "from": "14b8baf6"
+  },
+  "ops.made_leader_immortal": {
+    "text": "Добавлено: бессмертие ({leader})",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Изменено: {leader}, теперь легендарный парагон",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Убрано: бессмертие ({leader})",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Изменено: {leader}, теперь обычный лидер",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Изменено: {leader}, теперь знаменитый парагон",
+    "from": "293919da"
   },
   "ops.made_moon_of": {
     "text": "Назначено: {body}, спутник ({parent})",
@@ -569,6 +827,10 @@
     "text": "Назначено: {system}, точка появления Paint a Galaxy ({seat})",
     "from": "ea6dba92"
   },
+  "ops.made_unowned": {
+    "text": "Изменено: {systems}, теперь без владельца",
+    "from": "c87edf7e"
+  },
   "ops.marked_home_system": {
     "text": "Назначено: {system}, родная система государства",
     "from": "ba011dd4"
@@ -588,6 +850,26 @@
   "ops.moved_body_in_system": {
     "text": "Перемещено: {body} ({from} → орбита {radius}, угол {angle}°)",
     "from": "90258404"
+  },
+  "ops.moved_date": {
+    "text": "Изменено: дата ({from} → {to})",
+    "from": "2b161359"
+  },
+  "ops.moved_fleet": {
+    "text": "Перемещено: {fleet} ({from} → {to})",
+    "from": "afef89ac"
+  },
+  "ops.moved_fleet_from_hyperspace": {
+    "text": "Перемещено: {fleet} (гиперпространство → {to})",
+    "from": "5606acc6"
+  },
+  "ops.moved_fleet_in_system": {
+    "text": "Перемещено: {fleet} ({system}; {from} → {to})",
+    "from": "a0f486bf"
+  },
+  "ops.moved_leader": {
+    "text": "Перемещено: {leader} ({from} → {to})",
+    "from": "b7ef7ed2"
   },
   "ops.moved_megastructure": {
     "text": "Перемещено: мегасооружение #{id} ({kind}; {system}; {from} → {to})",
@@ -622,13 +904,25 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "Перемещено: {relic} ({from} → {to})",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Перемещено: мегасооружение {kind} ({system}; {from} → {to})",
     "from": "0f54d31f"
   },
+  "ops.moved_subject": {
+    "text": "Изменено: {subject}, сюзерен ({from} → {to})",
+    "from": "84937674"
+  },
   "ops.moved_system": {
     "text": "Перемещено: {system} ({from_x}; {from_y}) → ({x}; {y})",
     "from": "4d63cd10"
+  },
+  "ops.placed_system": {
+    "text": "Перемещено: {system} → ({x}; {y})",
+    "from": "8ef2b4f5"
   },
   "ops.moved_wormhole": {
     "text": "Перемещено: червоточина ({system}; радиус {from_radius}, угол {from_angle}° → радиус {radius}, угол {angle}°)",
@@ -657,6 +951,18 @@
   "ops.painted": {
     "text": "Нарисовано: {systems}",
     "from": "832e43c2"
+  },
+  "ops.moved_fleets": {
+    "text": "Перемещено: {fleets} (→ {to})",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "Перемещено: {fleets} ({system})",
+    "from": "8ee2456d"
+  },
+  "ops.parked_fleet": {
+    "text": "Остановлено: {fleet} ({system})",
+    "from": "85100914"
   },
   "ops.pasted_planets": {
     "text": {
@@ -687,13 +993,17 @@
     "text": "Запрещено: {lanes}",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Возвращено: название ({body})",
-    "from": "316e27b5"
+  "ops.raised_leader": {
+    "text": "Повышено: {leader}, уровень ({old} → {new})",
+    "from": "4df01882"
   },
   "ops.recomputed_fe_zones": {
     "text": "Пересчитано: автоматические зоны угасших империй",
     "from": "728d23e6"
+  },
+  "ops.recruited_leader": {
+    "text": "Нанято: {leader} ({empire})",
+    "from": "8698c486"
   },
   "ops.removed": {
     "text": "Убрано: {what}",
@@ -711,9 +1021,13 @@
     "text": "Убрано: пояс, радиус {radius} ({system})",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Убрано: {body} ({system})",
-    "from": "1d2b5dc3"
+  "ops.removed_civic": {
+    "text": "Убрано: гражданская модель {civic} ({empire})",
+    "from": "a16ea2e3"
+  },
+  "ops.removed_civic_and_seat": {
+    "text": "Убрано: гражданская модель {civic} и ее место в совете ({empire})",
+    "from": "96bcb174"
   },
   "ops.removed_colony": {
     "text": "Убрано: колония #{colony} ({planet})",
@@ -731,10 +1045,6 @@
     "text": "Убрано: {what} ({entries})",
     "from": "9375101d"
   },
-  "ops.removed_event_target": {
-    "text": "Убрано: цель события {name}",
-    "from": "e94e094f"
-  },
   "ops.removed_fe_zone": {
     "text": "Убрано: зона угасшей империи ({system})",
     "from": "3141bf4b"
@@ -751,6 +1061,10 @@
     "text": "Убрано: гиперкоридор {a} ↔ {b} ({entries})",
     "from": "4fa039d3"
   },
+  "ops.removed_leader_trait": {
+    "text": "Убрано: {trait} ({leader})",
+    "from": "20b71541"
+  },
   "ops.removed_megastructure": {
     "text": "Убрано: мегасооружение #{id} ({kind}; {system})",
     "from": "73536f4c"
@@ -759,13 +1073,9 @@
     "text": "Убрано: модификатор {modifier} ({body})",
     "from": "812e75fd"
   },
-  "ops.removed_moon": {
-    "text": "Убрано: {moon} ({planet}; {system})",
-    "from": "fc0a0116"
-  },
   "ops.removed_nebula": {
-    "text": "Убрано: туманность «{name}» ({detail})",
-    "from": "06ca531b"
+    "text": "Убрано: {name} ({detail})",
+    "from": "ef88886a"
   },
   "ops.removed_orbit_line": {
     "text": "Убрано: линия орбиты {orbit} ({system})",
@@ -783,6 +1093,14 @@
     "text": "Убрано: особенность планеты {feature} ({modifier}; {body})",
     "from": "cb99b094"
   },
+  "ops.removed_pre_ftl.planet": {
+    "text": "Убрано: {empire}",
+    "from": "bedefa34"
+  },
+  "ops.removed_pre_ftl.tomb_world": {
+    "text": "Убрано: {empire}; оставлено: опустошенный мир",
+    "from": "5d1161e0"
+  },
   "ops.removed_precursor": {
     "text": "Убрано: {precursor} ({empire})",
     "from": "0d62dfeb"
@@ -791,13 +1109,13 @@
     "text": "Убрано: {precursor} ({empire}; {planet})",
     "from": "6af162e8"
   },
+  "ops.removed_relic": {
+    "text": "Убрано: {relic} ({empire})",
+    "from": "29c21da4"
+  },
   "ops.removed_ring_from": {
     "text": "Убрано: кольцо ({bodies})",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Убрано: мир-кольцо ({system})",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Убрано: мегасооружение {kind} ({system})",
@@ -807,6 +1125,10 @@
     "text": "Убрано: гиперкоридор {a} ↔ {b} ({statements})",
     "from": "51ea156b"
   },
+  "ops.removed_species_trait": {
+    "text": "Убрано: {trait} ({species})",
+    "from": "9284f7c5"
+  },
   "ops.removed_statements": {
     "text": "Убрано: {what} ({statements})",
     "from": "6f2418ab"
@@ -814,6 +1136,19 @@
   "ops.removed_systems": {
     "text": "Убрано: {what} ({lanes})",
     "from": "eb4a9d05"
+  },
+  "ops.removed_technologies": {
+    "text": "Убрано: {technologies} ({empire})",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Убрано: {technology} и еще {n} технология ({empire})",
+      "few": "Убрано: {technology} и еще {n} технологии ({empire})",
+      "many": "Убрано: {technology} и еще {n} технологий ({empire})",
+      "other": "Убрано: {technology} и еще {n} технологии ({empire})"
+    },
+    "from": "9ad6349d"
   },
   "ops.removed_what_from": {
     "text": "Убрано: {what} ({holders})",
@@ -848,9 +1183,13 @@
     "text": "Переименовано: {old} → {new}",
     "from": "788c3130"
   },
+  "ops.renamed_empire_and_changed_look": {
+    "text": "Переименовано: {empire} → {name}; изменено: внешний вид",
+    "from": "1972ecb5"
+  },
   "ops.renamed_nebula": {
-    "text": "Переименовано: туманность {index}, «{old}» → «{new}»",
-    "from": "de9b2ac7"
+    "text": "Переименовано: {old} → {new}",
+    "from": "788c3130"
   },
   "ops.renumbered_to": {
     "text": "{old} → {new}",
@@ -860,25 +1199,9 @@
     "text": "Перенумеровано: червоточина ({a} ↔ {b})",
     "from": "d0df5f18"
   },
-  "ops.restored": {
-    "text": "Восстановлено: {what}",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Восстановлено: колония #{colony} ({planet})",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Восстановлено: мегасооружение #{id} ({kind})",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Восстановлено: мир-кольцо ({system})",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Восстановлено: мир-кольцо, орбита {orbit} ({system})",
-    "from": "9610527a"
+  "ops.revealed": {
+    "text": "Открыто: {system} ({empire})",
+    "from": "974d2d70"
   },
   "ops.rolled_again": {
     "text": "Сгенерировано заново: {system}, {bodies}",
@@ -936,6 +1259,10 @@
     "text": "Изменено: {empire}, флаг государства",
     "from": "232b8d6b"
   },
+  "ops.set_ethics": {
+    "text": "Изменено: {empire}, принципы ({old} → {new})",
+    "from": "18c5158b"
+  },
   "ops.set_fe_links": {
     "text": "Изменено: {systems}, связи с угасшей империей",
     "from": "5ffb3ca5"
@@ -943,6 +1270,10 @@
   "ops.set_flag_colours_on_map": {
     "text": "Изменено: {empire}, цвета флага на карте",
     "from": "f6d20d3d"
+  },
+  "ops.set_galaxy_setting": {
+    "text": "Изменено: {setting} (→ {value})",
+    "from": "a50aff03"
   },
   "ops.set_header": {
     "text": "Изменено: ключ заголовка {key} → {value}",
@@ -991,9 +1322,13 @@
     "text": "Изменено: {system}, внутренний радиус ({old} → {new})",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Изменено: длина гиперкоридора {a} ↔ {b} ({old} → {new}; {entries})",
-    "from": "e3851bbe"
+  "ops.set_leader_age": {
+    "text": "Изменено: {leader}, возраст ({old} → {new})",
+    "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Изменено: редкость ({leader})",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Изменено: исход L-врат (→ {outcome})",
@@ -1003,13 +1338,63 @@
     "text": "Изменено: {empire}, цвета на карте (граница {border}, заливка {fill})",
     "from": "e9527a34"
   },
-  "ops.set_nebula_footprints": {
-    "text": "Изменено: {systems}, облака туманностей и модификаторы",
-    "from": "c54b98d2"
-  },
   "ops.set_nebula_radius": {
     "text": "Изменено: {nebula}, радиус ({before} → {radius})",
     "from": "1e8426ad"
+  },
+  "ops.set_research": {
+    "text": "Изменено: {empire}, исследование (→ {technology})",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Изменено: {technology}, прогресс ({empire}; {old} → {new})",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Изменено: {empire}, накопленные инженерные исследования ({old} → {new})",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Изменено: {empire}, накопленные физические исследования ({old} → {new})",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Изменено: {empire}, накопленные социологические исследования ({old} → {new})",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Изменено: {technology}, уровень ({empire}; → {level})",
+    "from": "2a749409"
+  },
+  "ops.set_unread_nebula_radius": {
+    "text": "Изменено: {nebula}, радиус (→ {radius})",
+    "from": "e032afcc"
+  },
+  "ops.set_pre_ftl_age.key": {
+    "text": "Изменено: {empire}, досветовая эпоха (→ {age})",
+    "from": "bd6915dc"
+  },
+  "ops.set_pre_ftl_age.named": {
+    "text": "Изменено: {empire}, эпоха (→ {age})",
+    "from": "947ea4b0"
+  },
+  "ops.set_pre_ftl_ages.key": {
+    "text": {
+      "one": "Изменено: {n} досветовая цивилизация, эпоха (→ {age})",
+      "few": "Изменено: {n} досветовые цивилизации, эпоха (→ {age})",
+      "many": "Изменено: {n} досветовых цивилизаций, эпоха (→ {age})",
+      "other": "Изменено: {n} досветовой цивилизации, эпоха (→ {age})"
+    },
+    "from": "0b78d43b"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "text": {
+      "one": "Изменено: {n} досветовая цивилизация, эпоха (→ {age})",
+      "few": "Изменено: {n} досветовые цивилизации, эпоха (→ {age})",
+      "many": "Изменено: {n} досветовых цивилизаций, эпоха (→ {age})",
+      "other": "Изменено: {n} досветовой цивилизации, эпоха (→ {age})"
+    },
+    "from": "dbad015f"
   },
   "ops.set_seat_of": {
     "text": {
@@ -1054,6 +1439,10 @@
     "text": "Изменено: {systems}, класс звезды (→ {class})",
     "from": "24ac46c1"
   },
+  "ops.set_stored_resource": {
+    "text": "Изменено: {empire}, запасы, {resource} ({old} → {new})",
+    "from": "2c29f62b"
+  },
   "ops.set_wormhole_pairs": {
     "text": "Изменено: {systems}, пара червоточин",
     "from": "abe1c454"
@@ -1066,13 +1455,25 @@
     "text": "{edit}, позиция: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Остановлено исследование: {technology} ({empire})",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, линия орбиты",
     "from": "57c270c2"
   },
+  "ops.surveyed": {
+    "text": "Изучено: {body} ({empire})",
+    "from": "983aed52"
+  },
   "ops.swapped_systems": {
     "text": "Переставлено: {system} ↔ {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Изменено: {empire}, исследование ({old} → {technology})",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1082,6 +1483,10 @@
     "text": "колония ({planet})",
     "from": "d7f0fb35"
   },
+  "ops.took_landscape_off": {
+    "text": "Убрано: ландшафт {landscape} ({body})",
+    "from": "3dd46d4e"
+  },
   "ops.took_model_off": {
     "text": "Убрано: модель {model} ({body})",
     "from": "d3e93cd0"
@@ -1090,13 +1495,13 @@
     "text": "Убрано: кольцо ({body})",
     "from": "303281e9"
   },
-  "ops.undid": {
-    "text": "Отменено действие «{edit}»",
-    "from": "5ea581f8"
+  "ops.took_system": {
+    "text": "Отобрано: {system} ({from}); удалено: {what}",
+    "from": "939e6fc0"
   },
-  "ops.undo_of": {
-    "text": "Отмена действия «{edit}»",
-    "from": "950e4d2d"
+  "ops.unkept_technology": {
+    "text": "Убрано из вариантов исследования: {technology} ({empire})",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Убрано: отметка родной системы государства ({system})",
@@ -1105,6 +1510,10 @@
   "ops.unprevented_lane": {
     "text": "Снято: запрет гиперкоридора {a} ↔ {b} ({statements})",
     "from": "cc17b831"
+  },
+  "ops.unsurveyed": {
+    "text": "Отменено: изучение, {body} ({empire})",
+    "from": "cbf88efe"
   },
   "ops.updated_empire_counts": {
     "text": "Обновлено: числа государств",
@@ -1141,5 +1550,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, линия орбиты",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Добавлено в федерацию: {country}",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Исключено из федерации: {country}",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Назначено: {country}, президент федерации",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Подготовлено: война небожителей ({first} ↔ {rival})",
+    "from": "4768ddaa"
   }
 }

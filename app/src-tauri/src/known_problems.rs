@@ -6,7 +6,6 @@
 //! list's own, and neither is held over the network or the disk.
 
 use std::future::Future;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -14,14 +13,17 @@ use std::time::{Duration, SystemTime};
 
 use sgf_core::ops::switches::{OpSwitches, Skipped};
 use sgf_core::session::Session;
+use sgf_core::whole_file;
 use sgf_gamedata::install::discovery::{LAUNCHER_SETTINGS, install_version};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::Notify;
 use tokio::time::timeout;
 
-use crate::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
+use crate::events::KNOWN_PROBLEMS_CHANGED_EVENT;
 use crate::log;
-use crate::state::{GameDataState, held, relock};
+use crate::state::document::held;
+use crate::state::game_data::GameDataState;
+use crate::state::relock;
 use crate::watch::file::FileWatch;
 use crate::web;
 
@@ -386,18 +388,9 @@ fn take<R: Runtime>(app: &AppHandle<R>, permission: u64, text: String) {
     }
     if let Some(copy) = state.origin.get().and_then(|origin| origin.copy.as_deref()) {
         // Without the copy, the next start waits for the download.
-        let _ = keep(copy, &list.text);
+        let _ = whole_file::write(copy, list.text.as_bytes());
     }
     settle(app);
-}
-
-fn keep(path: &Path, text: &str) -> std::io::Result<()> {
-    let folder = path.parent().unwrap_or(Path::new(""));
-    std::fs::create_dir_all(folder)?;
-    let mut file = tempfile::NamedTempFile::new_in(folder)?;
-    file.write_all(text.as_bytes())?;
-    file.persist(path)?;
-    Ok(())
 }
 
 async fn download(source: &dyn Source) -> Result<String, Failed> {

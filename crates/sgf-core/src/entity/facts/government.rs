@@ -4,7 +4,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::reference;
 use crate::entity::facts::species::{species_row, species_traits};
-use crate::format::save::write::government;
+use crate::format::save::read::government;
 use crate::keys;
 use crate::projections::read;
 use crate::views::government::{EmpireGovernment, FounderSpecies};

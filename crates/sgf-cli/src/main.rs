@@ -1,12 +1,17 @@
+use std::error::Error;
 use std::process::ExitCode;
 
 use clap::Parser;
 
+use sgf_core::archive;
 use sgf_core::ops::MegastructurePlace;
 use sgf_core::prepare::PrepareOptions;
 use sgf_core::views::OrbitPlacement;
 use sgf_gamedata::LoadOptions;
 use sgf_gamedata::generate::{BodyAsk, BuiltSystem, HostMoons};
+
+#[macro_use]
+mod stdout;
 
 mod cli;
 mod commands;
@@ -18,10 +23,26 @@ fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(outcome) => outcome.into(),
         Err(e) => {
-            eprintln!("error: {e}");
+            match reason(e.as_ref()) {
+                Some(why) => eprintln!("error: {e} ({why})"),
+                None => eprintln!("error: {e}"),
+            }
             ExitCode::FAILURE
         }
     }
+}
+
+/// What the message of a file that can't be read or written keeps back; `None` when it says it
+/// already.
+fn reason(e: &(dyn Error + 'static)) -> Option<String> {
+    let of_file = std::iter::successors(Some(e), |&e| e.source())
+        .find_map(|e| e.downcast_ref::<archive::Error>())?;
+    let detail = match of_file {
+        archive::Error::Damaged { detail, .. } => detail.to_string(),
+        archive::Error::NotSaved { source, .. } => source.to_string(),
+        _ => return None,
+    };
+    (!e.to_string().contains(&detail)).then_some(detail)
 }
 
 fn run(cli: Cli) -> commands::Run {
@@ -58,17 +79,24 @@ fn run(cli: Cli) -> commands::Run {
             core_radius,
             profile,
         }) => commands::export::create(&name, core_radius, &out, profile),
-        Some(Command::Shape { sav, diff, section }) => {
-            commands::shape::run(&sav, diff.as_deref(), &section)
-        }
+        Some(Command::Links { sav }) => commands::links::run(&sav),
+        Some(Command::Shape {
+            sav,
+            diff,
+            dates,
+            section,
+        }) => commands::shape::run(&sav, &diff, &section, dates),
         Some(Command::Roundtrip {
             input,
             output,
             check,
         }) => commands::roundtrip::run(&input, &output, check),
-        Some(Command::Apply { sav, edits, out }) => {
-            commands::apply::run(&sav, out.path.as_deref(), &edits)
-        }
+        Some(Command::Apply {
+            sav,
+            edits,
+            install,
+            out,
+        }) => commands::apply::run(&sav, out.path.as_deref(), &edits, &install.options()),
         Some(Command::Nebula {
             command:
                 NebulaCommand::Add {
@@ -122,10 +150,39 @@ fn run(cli: Cli) -> commands::Run {
             tomb_world,
             &install.options(),
         ),
+        Some(Command::SaveSystem {
+            sav,
+            system,
+            out,
+            install,
+        }) => commands::saved_system::save(&sav, system, &out, &install.options()),
+        Some(Command::AddSystem {
+            sav,
+            then_remove,
+            file: Some(file),
+            at,
+            lanes,
+            name,
+            install,
+            out,
+            ..
+        }) => commands::saved_system::add(
+            &sav,
+            out.path.as_deref(),
+            commands::saved_system::AddFile {
+                file: &file,
+                at,
+                lanes: &lanes,
+                name,
+            },
+            &then_remove,
+            &install.options(),
+        ),
         Some(Command::AddSystem {
             sav,
             then_remove,
             seed,
+            file: None,
             at,
             lanes,
             name,
@@ -148,7 +205,7 @@ fn run(cli: Cli) -> commands::Run {
             &sav,
             out.path.as_deref(),
             commands::add_system::Generate {
-                seed,
+                seed: seed.unwrap_or_default(),
                 at,
                 lanes,
                 name,
@@ -196,6 +253,7 @@ fn run(cli: Cli) -> commands::Run {
                 size,
                 at: OrbitPlacement { radius, angle },
                 name,
+                look: None,
             },
             seed,
             &install.options(),

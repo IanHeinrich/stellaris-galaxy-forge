@@ -137,18 +137,28 @@ export function closeDocument(): Promise<void> {
  * `SgfError` (kind `changed_on_disk`) when something else wrote the file since it was opened or
  * last saved; `force` writes over it, keeping that version as the backup. Answers with the links
  * the edits broke when they held the save back; `acceptMismatches` writes the ones not known to
- * break the game.
+ * break the game. `spare` is a backup about to be opened, which making room for the new one leaves.
  */
-export function save(force = false, acceptMismatches = false): Promise<SaveReply> {
-  return invoke<SaveReply>("save", { force, acceptMismatches });
+export function save(
+  force = false,
+  acceptMismatches = false,
+  spare: string | null = null,
+): Promise<SaveReply> {
+  return invoke<SaveReply>("save", { force, acceptMismatches, spare });
 }
 
 /**
  * Save the session to a new path; emits `sgf://progress` while it writes. A path that is the
  * session's own file is refused, and forced, as `save` is, and so are links the edits broke.
+ * `spare` is as `save` takes it.
  */
-export function saveAs(path: string, force = false, acceptMismatches = false): Promise<SaveReply> {
-  return invoke<SaveReply>("save_as", { path, force, acceptMismatches });
+export function saveAs(
+  path: string,
+  force = false,
+  acceptMismatches = false,
+  spare: string | null = null,
+): Promise<SaveReply> {
+  return invoke<SaveReply>("save_as", { path, force, acceptMismatches, spare });
 }
 
 /** Calls `save_copy`: writes a copy to `path`, whatever is wrong with it; emits `sgf://progress`. */
@@ -156,7 +166,7 @@ export function saveCopy(path: string): Promise<SaveResult> {
   return invoke<SaveResult>("save_copy", { path });
 }
 
-/** The process id of the running Stellaris, which can save over the file being saved; null when it isn't running. */
+/** The process id of the running Stellaris, which can save over the file being saved; null when it isn't running. Rejects when that can't be told. */
 export function stellarisPid(): Promise<number | null> {
   return invoke<number | null>("stellaris_pid");
 }

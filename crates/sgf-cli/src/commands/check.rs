@@ -1,5 +1,6 @@
 //! `sgf check`: whether a save is sound. It writes back byte for byte, the validator finds no
-//! error and every reference rule holds.
+//! error and every reference rule holds. A shape the editor doesn't know is listed beside the
+//! verdict.
 
 use std::error::Error;
 use std::path::Path;
@@ -65,6 +66,7 @@ struct Report<'a> {
     roundtrip: Timed<Option<String>>,
     validate: Timed<Vec<Issue>>,
     references: Timed<Vec<Issue>>,
+    unfamiliar: Vec<String>,
 }
 
 impl<'a> Report<'a> {
@@ -80,6 +82,7 @@ impl<'a> Report<'a> {
             roundtrip: timed(|| round_trip(doc))?,
             validate: timed(|| Ok::<_, Box<dyn Error>>(session.validate()))?,
             references: timed(|| references::check(doc.original(), doc.index()))?,
+            unfamiliar: session.unfamiliar(),
         };
         if let Some(against) = against {
             let original = Session::open(against)?;
@@ -91,6 +94,8 @@ impl<'a> Report<'a> {
             ] {
                 *after = validate::added(&before, std::mem::take(after));
             }
+            let known = original.unfamiliar();
+            report.unfamiliar.retain(|line| !known.contains(line));
         }
         Ok(report)
     }
@@ -129,6 +134,14 @@ impl<'a> Report<'a> {
             self.references.seconds
         );
         print_findings(&self.references.found);
+        if self.unfamiliar.is_empty() {
+            println!("unfamiliar: none");
+        } else {
+            println!("unfamiliar: the editor does not know this shape");
+            for line in &self.unfamiliar {
+                println!("  {line}");
+            }
+        }
         let verdict = if self.passed() { "passed" } else { "failed" };
         println!("check: {verdict}");
     }
@@ -155,6 +168,7 @@ impl<'a> Report<'a> {
                 "issues": self.references.found,
                 "seconds": self.references.seconds,
             },
+            "unfamiliar": self.unfamiliar,
         })
     }
 }

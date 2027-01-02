@@ -6,10 +6,10 @@ use crate::common;
 
 use sgf_core::ops::{FlagHolder, Op, PrecursorStart};
 use sgf_gamedata::GameData;
-use sgf_gamedata::empire_precursor::{
+use sgf_gamedata::empires::empire_precursor::{
     EmpirePrecursor, HeldPrecursor, PrecursorOffer, PrecursorRefusal,
 };
-use sgf_gamedata::precursor_intros::IntroError;
+use sgf_gamedata::empires::precursor_intros::IntroError;
 
 const EVENTS: &str = "events/fx_precursor_events.txt";
 
@@ -233,6 +233,40 @@ fn an_effect_the_replay_does_not_know_refuses_the_start_and_is_named() {
 }
 
 #[test]
+fn the_intro_follows_a_scope_that_may_not_exist() {
+    let (_dir, gd) = install(&events(
+        "owner? = { set_country_flag = vultaum_seen }\n\t\tfrom.owner? = { add_modifier = { modifier = sgf_boon } }",
+        "",
+    ));
+    let intro = gd.precursor_intro("precursor_1").expect("an intro");
+    assert_eq!(intro.start.country_flags, ["vultaum_intro", "vultaum_seen"]);
+    assert_eq!(intro.unknown, ["add_modifier"]);
+}
+
+/// An intro on the empire is the one these would refuse: what the replay does not know on the
+/// surveying ship is only left out.
+#[test]
+fn what_an_option_says_of_itself_is_no_effect() {
+    let fields = "exclusive_trigger = { is_ai = no }\n\t\thide_option_if_not_allowed = yes\n\t\tsound = event_ship_bridge\n\t\ttag = sgf_tag";
+    for kind in ["ship_event", "country_event"] {
+        let replayed = |option: &str| {
+            let written = events(option, "").replacen("ship_event", kind, 1);
+            let (_dir, gd) = install(&written);
+            let start = gd.precursor_start("precursor_1");
+            (gd.precursor_intro("precursor_1").expect("an intro"), start)
+        };
+        let (intro, start) = replayed(fields);
+        assert_eq!(start, Ok(vultaum()), "{kind}");
+        assert_eq!(intro, replayed("").0, "{kind}");
+
+        let unknown = "owner = { add_modifier = { modifier = sgf_boon } }";
+        let (intro, start) = replayed(&format!("{fields}\n\t\t{unknown}"));
+        assert_eq!(intro.unknown, ["add_modifier"], "{kind}");
+        assert!(start.is_err(), "{kind}");
+    }
+}
+
+#[test]
 fn a_precursor_no_survey_event_starts_has_no_start() {
     let (_dir, gd) = install(&events("", ""));
     assert_eq!(
@@ -324,7 +358,6 @@ fn country_flag(name: &str) -> Op {
     Op::AddFlag {
         holder: FlagHolder::Country { country: 0 },
         name: name.to_owned(),
-        value: None,
     }
 }
 

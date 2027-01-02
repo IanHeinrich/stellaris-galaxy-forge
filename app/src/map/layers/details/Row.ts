@@ -64,8 +64,14 @@ export class Row {
     for (let i = this.usedTexts; i < this.texts.length; i++) this.hide(this.texts[i]);
   }
 
-  release(): void {
-    this.root.visible = false;
+  get visible(): boolean {
+    return this.root.visible;
+  }
+
+  /** A row put away lets go of what it drew, tooltips included. */
+  set visible(shown: boolean) {
+    this.root.visible = shown;
+    if (shown) return;
     this.begin();
     this.end();
   }

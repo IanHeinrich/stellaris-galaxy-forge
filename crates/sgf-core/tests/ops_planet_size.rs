@@ -38,7 +38,6 @@ fn the_4_5_samples_star_body_grows_and_back() {
         result.entry.description.to_string(),
         "Set the size of star Xu Nur #584 from 29 to 40"
     );
-    assert_eq!(result.inverse, set(584, 29));
 }
 
 #[test]
@@ -60,9 +59,9 @@ fn the_4_4_samples_star_body_grows() {
 fn a_planet_size_is_refused_for_an_unknown_planet_zero_or_no_change() {
     let mut session = open();
     let refusals = [
-        (set(99_999, 10), "planet 99999 does not exist"),
-        (set(748, 0), "a planet size may not be zero"),
-        (set(748, 25), "Grugmora #748 is already size 25"),
+        (set(99_999, 10), "Planet #99999 doesn't exist."),
+        (set(748, 0), "A planet's size can't be zero."),
+        (set(748, 25), "The size of Grugmora #748 is already 25."),
     ];
     common::assert_refusals(&mut session, refusals);
 }
@@ -80,7 +79,6 @@ fn a_batch_of_a_star_class_and_its_bodys_size_is_one_step() {
                 bodies: vec![sgf_core::ops::StarBody {
                     body: 748,
                     class: "pc_pulsar".to_owned(),
-                    picture: None,
                 }],
             },
             set(748, 30),

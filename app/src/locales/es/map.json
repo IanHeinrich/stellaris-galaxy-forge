@@ -215,6 +215,10 @@
     "text": "Punto de aparición · peso {weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "r {radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "Cinturón · {kind} · r {radius}",
     "from": "1ba91362"
@@ -235,9 +239,21 @@
     "text": "Nivel",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "y {count} más",
+    "from": "1a261270"
+  },
+  "map.system.spread_fleets": {
+    "text": "Haz clic para separarlas",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Producción base, antes de los modificadores del imperio",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "Red {network} · {stations}",

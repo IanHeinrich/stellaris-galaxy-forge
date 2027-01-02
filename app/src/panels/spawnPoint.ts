@@ -2,7 +2,7 @@ import type { Op } from "../generated/Op";
 import type { SpawnModifier } from "../generated/SpawnModifier";
 import type { SystemNode } from "../generated/SystemNode";
 import { t, type MessageKey } from "../lib/i18n";
-import { enabledScript } from "../lib/paint";
+import { enabledScript } from "../lib/scenario/paint";
 import { spawnScriptsOp, spawnWeightsOp } from "../lib/systemsBatch";
 
 /** The weight a system takes the moment it is made a spawn point. */

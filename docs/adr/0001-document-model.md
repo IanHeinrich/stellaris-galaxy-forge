@@ -15,7 +15,8 @@ per edited statement: it replaces a span of the original, `Anchor::Original(Span
 `Anchor::Inserted { at, seq }`. Slots are keyed by `(start, seq)`, the emission order, so saving is one
 forward pass streaming original gaps and slot contents into a new file, renaming whatever stood there to
 `<name>.bak-YYYYmmdd-HHMMSS` before moving it into place. An op parses only the statement it touches, splices
-it back into the slot at that statement's indentation and carries an inverse, so undo and redo replay bytes.
+it back into the slot at that statement's indentation. The history keeps what each slot the op wrote held
+before and after, so undo and redo put bytes back.
 
 ## Consequences
 

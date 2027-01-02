@@ -1,6 +1,6 @@
 //! An empire's flag on the sample saves: the diff each change writes to the gamestate and
 //! to `meta` is snapshotted, the countries projection, a reload of the edited bytes and
-//! the app's delta read the new flag, and the inverse writes the original bytes back.
+//! the app's delta read the new flag, and undo writes the original bytes back.
 
 use sgf_core::ops::{EmpireFlag, Op, OpError};
 use sgf_core::projections::galaxy::CountryNode;
@@ -39,7 +39,7 @@ fn colours(countries: &[CountryNode], id: u32) -> Vec<String> {
 }
 
 /// Round-trip and snapshot `op` on `session`, check the projection, a reload of the bytes
-/// and the app's delta read the new flag, then apply the inverse and check it writes the
+/// and the app's delta read the new flag, then undo it and check that writes the
 /// original gamestate and `meta` back. Returns `meta` as the op left it.
 fn change(mut session: Session, op: Op, snapshot: &str) -> Vec<u8> {
     let Op::SetEmpireFlag {
@@ -49,10 +49,9 @@ fn change(mut session: Session, op: Op, snapshot: &str) -> Vec<u8> {
     else {
         unreachable!()
     };
-    let before = flag(&session.graph().countries, id);
+    flag(&session.graph().countries, id);
     let result = round_trip_step(&mut session, snapshot, op);
     common::snapshot(snapshot, &plain_report(&session, &result));
-    assert_eq!(result.inverse, set(id, before), "{snapshot}");
     let read = |countries: &[CountryNode]| flag(countries, id);
     assert_country_edit(session, result, read, &expected, snapshot)
 }
@@ -227,7 +226,7 @@ fn a_batch_is_refused_whole_when_a_later_member_fails() {
     };
     let error = session.apply(batch).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("The flag of empire #{AI} is already set that way.")),
         "{error:?}"
     );
     assert_eq!(flag(&session.graph().countries, PLAYER), player_before);
@@ -235,8 +234,8 @@ fn a_batch_is_refused_whole_when_a_later_member_fails() {
     assert!(!session.is_dirty());
 }
 
-// The rollback in `apply_one` at ops/mod.rs (around line 103) only runs for an op with
-// a `follow_up` second step: `Op::AddSystemFromSpec` and `Op::ReplaceSystemFromSpec`.
+// The rollback in `commit_one` in ops/mod.rs only runs for an op with a `follow_up`
+// second step: `Op::AddSystemFromSpec` and `Op::ReplaceSystemFromSpec`.
 // `Op::SetEmpireFlag` has no follow-up, so no batch built from flag ops alone can reach
 // it; reaching it for real needs an add/replace-system follow-up that itself fails,
 // which is unrelated to flag coverage and is not attempted here.
@@ -247,7 +246,7 @@ fn a_flag_is_refused_where_nothing_would_change_or_a_name_cannot_be_written() {
     let unchanged = flag(&session.graph().countries, AI);
     let error = session.apply(set(AI, unchanged.clone())).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("The flag of empire #{AI} is already set that way.")),
         "{error:?}"
     );
     assert!(matches!(

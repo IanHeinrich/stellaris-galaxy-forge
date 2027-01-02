@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
 import type { ReferenceVia } from "../../../../../generated/ReferenceVia";
 import type { ScriptRow } from "../../../../../generated/ScriptRow";
 import type { ScriptRowKind } from "../../../../../generated/ScriptRowKind";
 import type { ScriptSite } from "../../../../../generated/ScriptSite";
 import type { ScriptTiming } from "../../../../../generated/ScriptTiming";
 import type { MessageKey } from "../../../../../lib/i18n";
-import { useScriptsStore } from "../../../../../store/scriptsStore";
-import { useT } from "../../../../../store/languageStore";
+import { valueOf } from "../../../../../lib/read";
+import { retryPage, usePage } from "../../../../../store/pages/usePage";
+import { useT } from "../../../../../store/app/languageStore";
 import { Twisty } from "../../../../Twisty";
-import { Chip, FILTER_MIN, FilterField } from "../../../../parts";
-import { Empty, MoreButton } from "../../../parts";
+import { Chip } from "../../../../parts";
+import { ReadLine } from "../../../../ReadLine";
+import { InspectorList } from "../../../InspectorList";
+import { Empty } from "../../../parts";
 import { ScriptActions } from "./scriptActions";
-import { groupRows, rowKey, summaryLine } from "./scriptRows";
+import { KIND_ORDER, matchingRows, rowKey, summaryLine } from "./scriptRows";
 import "../../system.css";
 
 type Text = ReturnType<typeof useT>;
@@ -23,16 +25,6 @@ const KIND_LABEL: Record<ScriptRowKind, MessageKey> = {
   scenario_effect: "system.scripts.kind_scenario_effect",
   event: "system.scripts.kind_event",
   on_action: "system.scripts.kind_on_action",
-};
-
-/** Where a kind's hidden rows are, as the show-more button says it. */
-const KIND_WHERE: Record<ScriptRowKind, MessageKey> = {
-  initializer: "system.scripts.where_initializer",
-  spawned_initializer: "system.scripts.where_spawned_initializer",
-  scripted_effect: "system.scripts.where_scripted_effect",
-  scenario_effect: "system.scripts.where_scenario_effect",
-  event: "system.scripts.where_event",
-  on_action: "system.scripts.where_on_action",
 };
 
 const KIND_GLYPH: Record<ScriptRowKind, string> = {
@@ -68,9 +60,6 @@ export const SCRIPTS_LIMITS: MessageKey = "system.scripts.limits";
 
 /** What the Overview's closed Scripts row says on hover, and where it sends the reader. */
 export const SCRIPTS_TAB_TITLE: MessageKey = "system.scripts.tab_title";
-
-/** How many rows the backend lists before it stops; the footnote says so when it did. */
-const SHOWN = 200;
 
 /** What made the script a reference to this system, as the script itself writes it. */
 function viaPhrase(via: ReferenceVia | null, token: string | null, t: Text): string | null {
@@ -178,63 +167,43 @@ function Row({ row }: { row: ScriptRow }) {
  */
 export function ScriptsTab({ system }: { system: number }) {
   const t = useT();
-  const request = useScriptsStore((s) => s.request);
-  const scripts = useScriptsStore((s) => s.scripts.get(system));
-  const missing = useScriptsStore((s) => s.missing.has(system));
-  const failed = useScriptsStore((s) => s.failed.get(system));
-  const version = useScriptsStore((s) => s.version);
-  const [query, setQuery] = useState("");
-  const [uncapped, setUncapped] = useState<ReadonlySet<ScriptRowKind>>(new Set());
-
-  useEffect(() => request(system), [system, request, version]);
-
-  const rows = useMemo(() => scripts?.rows ?? [], [scripts]);
-  const grouped = useMemo(() => groupRows(rows, query, uncapped), [rows, query, uncapped]);
+  const read = usePage("scripts", system);
+  const scripts = valueOf(read);
   return (
     <>
-      {scripts === undefined ? (
-        <Empty>{waitingText(missing, failed, t)}</Empty>
+      {read.kind !== "ready" ? (
+        <ReadLine
+          read={read}
+          waiting={t("system.scripts.reading")}
+          failed={(error) => t("system.scripts.failed", { error })}
+          className="muted ins-empty"
+          onRetry={retryPage("scripts", system)}
+        />
+      ) : scripts === null ? (
+        <Empty>{t("system.scripts.none_reach")}</Empty>
       ) : (
-        <>
-          {rows.length > FILTER_MIN && (
-            <FilterField
-              label={t("system.scripts.filter", { n: rows.length })}
-              value={query}
-              onChange={setQuery}
-            />
-          )}
-          {grouped.pinned.map((row) => (
-            <Row key={rowKey(row)} row={row} />
-          ))}
-          {grouped.groups.map((group) => (
-            <div key={group.kind}>
-              <div className="muted ins-spawn-head">{t(KIND_LABEL[group.kind])}</div>
-              {group.rows.map((row) => (
-                <Row key={rowKey(row)} row={row} />
-              ))}
-              {group.hidden > 0 && (
-                <MoreButton
-                  count={group.hidden}
-                  where={t(KIND_WHERE[group.kind])}
-                  onClick={() => setUncapped((kinds) => new Set(kinds).add(group.kind))}
-                />
-              )}
-            </div>
-          ))}
-          {grouped.matched === 0 && <Empty>{t("system.scripts.no_match")}</Empty>}
-        </>
+        <InspectorList
+          id="system.scripts"
+          items={scripts.rows}
+          itemKey={rowKey}
+          filter={{
+            label: t("system.scripts.filter", { n: scripts.rows.length }),
+            none: t("system.scripts.no_match"),
+            pick: matchingRows,
+          }}
+          groups={KIND_ORDER.map((kind) => ({
+            id: kind,
+            title: t(KIND_LABEL[kind]),
+            has: (row: ScriptRow) => row.kind === kind && !row.pinned,
+          }))}
+          row={(row) => <Row row={row} />}
+          empty={<Empty>{t("system.scripts.none_reach")}</Empty>}
+        />
       )}
       {scripts?.truncated === true && (
-        <Empty>{t("system.scripts.showing_first", { n: SHOWN })}</Empty>
+        <Empty>{t("system.scripts.showing_first", { n: scripts.rows.length })}</Empty>
       )}
       <Empty>{t(SCRIPTS_LIMITS)}</Empty>
     </>
   );
-}
-
-/** What stands in for the rows: still reading, nothing to read, or why the reading failed. */
-function waitingText(missing: boolean, failed: string | undefined, t: Text): string {
-  if (failed !== undefined) return t("system.scripts.failed", { error: failed });
-  if (missing) return t("system.scripts.none_reach");
-  return t("system.scripts.reading");
 }

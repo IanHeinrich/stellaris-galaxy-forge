@@ -41,6 +41,11 @@ impl Swap {
             && self.not_classes.is_empty()
     }
 
+    /// Whether the swap tests the star's class.
+    pub fn by_class(&self) -> bool {
+        self.classes.is_some() || !self.not_classes.is_empty()
+    }
+
     /// Whether the completion makes this swap in a save with the global `flags`, the row
     /// standing at the clicked body of class `class`: a star's class for a swap that tests it,
     /// `None` in empty space or where the class is not known.
@@ -187,29 +192,11 @@ impl Visitor for Swaps<'_> {
         node: &Node,
         earlier: &mut Vec<Condition>,
     ) -> Flow {
-        let not_earlier = Condition::Not(Box::new(Condition::Any(earlier.clone())));
-        match branch {
-            Branch::If | Branch::ElseIf => {
-                let limit = node
-                    .find("limit", script.src())
-                    .map_or(Condition::All(Vec::new()), |limit| {
-                        Condition::in_walk(limit, script)
-                    });
-                let limit = at.asked(limit);
-                let inner = at.inside(node, script, vec![not_earlier, limit.clone()]);
-                walk::block(self, script, &inner, node);
-                earlier.push(limit);
-            }
-            Branch::Else => {
-                walk::block(
-                    self,
-                    script,
-                    &at.inside(node, script, vec![not_earlier]),
-                    node,
-                );
-                earlier.clear();
-            }
-        }
+        let (not_earlier, limit) = walk::guards(script, branch, node, earlier, |limit| {
+            at.asked(limit.unwrap_or(Condition::All(Vec::new())))
+        });
+        let guard = [not_earlier].into_iter().chain(limit).collect();
+        walk::block(self, script, &at.inside(node, script, guard), node);
         Flow::Go
     }
 
@@ -235,13 +222,18 @@ impl Visitor for Swaps<'_> {
 }
 
 /// The scope a stage's completion names its row by.
-const ROW: &str = "fromfrom";
+pub(crate) const ROW: &str = "fromfrom";
 
 /// Whether block `node` removes the row its completion runs for.
 pub(crate) fn removes_row(node: &Node, script: &Script<'_>) -> bool {
+    removes(node, script, ROW)
+}
+
+/// Whether block `node` itself removes the row it names `row`.
+pub(crate) fn removes(node: &Node, script: &Script<'_>, row: &str) -> bool {
     script.children(node).iter().any(|kept| {
-        script.key(kept.node).as_deref() == Some("remove_megastructure")
-            && script.kept_value(kept).as_deref() == Some(ROW)
+        script.kept_key(kept).as_deref() == Some("remove_megastructure")
+            && script.kept_value(kept).as_deref() == Some(row)
     })
 }
 

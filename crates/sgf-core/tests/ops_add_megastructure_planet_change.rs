@@ -10,12 +10,12 @@ use common::diff::round_trip;
 use common::edit::ALARI;
 use common::{assert_refusals, entity_text, open_4_5};
 
-/// A Yggdrasil Orchid's last stage makes its gas giant a food giant as it finishes. Added
-/// with that change, Alari's gas giant 6 changes class and takes the row in one edit, named as
-/// the session names it, and undo gives the bytes back. The class goes first: the class op refuses a planet that has a
-/// megastructure, which the game's own order, row first, would meet. Added without the
-/// change, only the row is written and the planet stays a gas giant. The class change is the
-/// class change the join builds for the Orchid, which sgf-gamedata's
+/// A Yggdrasil Orchid's last stage makes its gas giant a food giant as it finishes. Added with that
+/// change, Alari's gas giant 6 changes class and takes the row in one edit, named as the session
+/// names it, and undo gives the bytes back. The class goes first: the class op refuses a planet
+/// that has a megastructure, which the game's own order, row first, would meet. Added without the
+/// change, only the row is written and the planet stays a gas giant. The class change is the class
+/// change the join builds for the Orchid, which sgf-gamedata's
 /// `the_join_builds_the_orchids_batch_from_the_playset` test pins.
 #[test]
 fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit() {
@@ -28,7 +28,8 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
         body: 6,
         from: rule("pc_gas_giant", 5),
         to: rule("pc_food_giant", 1),
-        look: None,
+        districts: Vec::new(),
+        model: None,
     };
     let add = on_body(ALARI, "yggdrasil_orchid_3", 6);
     let said_removing = |class: Option<&str>, size: Option<u32>, moons: usize| {
@@ -94,7 +95,7 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
         &mut open_4_5(),
         [(
             batch(vec![add, change]),
-            "planet 6 has a megastructure, so it keeps its class",
+            "Can't change the class of planet #6 while it has a megastructure.",
         )],
     );
 }

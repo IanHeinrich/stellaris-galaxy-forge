@@ -1,12 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
-import { useEditorStore } from "../../store/editorStore";
+import { useFeZoneFitStore } from "../../store/editor/feZoneEdits";
 import { FeZoneFitDialog } from "./FeZoneFitDialog";
 
 bindStores();
@@ -14,12 +12,12 @@ bindStores();
 const dialog = () => renderToStaticMarkup(<FeZoneFitDialog />);
 
 beforeEach(() => {
-  useEditorStore.setState({ ...useEditorStore.getInitialState() });
+  useFeZoneFitStore.setState({ ...useFeZoneFitStore.getInitialState() });
 });
 
 describe("the fit fallen empire zones dialog", () => {
   it("starts on the automatic zones standing now, and offers to fit that many", () => {
-    useEditorStore.setState({ feZoneFitPrompt: { candidates: 7, automatic: 3 } });
+    useFeZoneFitStore.setState({ prompt: { candidates: 7, automatic: 3 } });
 
     const html = dialog();
     expect(html).toContain('aria-label="Zones to fit"');
@@ -31,7 +29,7 @@ describe("the fit fallen empire zones dialog", () => {
   });
 
   it("starts on every candidate while no automatic zone stands", () => {
-    useEditorStore.setState({ feZoneFitPrompt: { candidates: 4, automatic: 0 } });
+    useFeZoneFitStore.setState({ prompt: { candidates: 4, automatic: 0 } });
 
     const html = dialog();
     expect(html).toContain('value="4"');
@@ -40,13 +38,13 @@ describe("the fit fallen empire zones dialog", () => {
   });
 
   it("names one zone in the singular", () => {
-    useEditorStore.setState({ feZoneFitPrompt: { candidates: 4, automatic: 1 } });
+    useFeZoneFitStore.setState({ prompt: { candidates: 4, automatic: 1 } });
 
     expect(dialog()).toContain(">Fit 1 zone</button>");
   });
 
   it("says there is no room and refuses to fit when the mod has no candidate", () => {
-    useEditorStore.setState({ feZoneFitPrompt: { candidates: 0, automatic: 0 } });
+    useFeZoneFitStore.setState({ prompt: { candidates: 0, automatic: 0 } });
 
     const html = dialog();
     expect(html).toContain("No room for a zone");

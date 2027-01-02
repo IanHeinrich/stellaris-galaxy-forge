@@ -4,7 +4,6 @@ expression: value
 ---
 Set Nythran Expanse radius to 45 (was 30); 4 systems joined
 touched: [64, 169, 478, 504]
-inverse: SetNebulaRadius { index: 5, radius: 30.0 }
 … and 3 other issues
 
 --- gamestate

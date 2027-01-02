@@ -1,7 +1,7 @@
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { PlanetSummary } from "../generated/PlanetSummary";
 import { planetSummary } from "../store/fixture";
-import { heldAnomaly, savePickerTarget } from "../store/planetEditAdapter";
+import { heldAnomaly, savePickerTarget } from "../store/bodies/planetEditAdapter";
 
 /**
  * Save body `page` in system `system`, as its page hands it to the pickers. `summary` is the body's

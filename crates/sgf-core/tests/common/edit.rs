@@ -93,6 +93,31 @@ pub fn planet_text(session: &Session, id: u32) -> String {
     entity_text(session, EntityKind::Planet, id)
 }
 
+/// The keys of an order to start a habitat at planet `planet`, which stands at `at` in system
+/// `system`, as a fleet's text holds them.
+pub fn build_order(planet: u32, (x, y): (f64, f64), system: u32) -> String {
+    format!(
+        "\t\t\t\ttype=\"habitat_0\"\n\t\t\t\tcoordinate=\n\t\t\t\t{{\n\t\t\t\t\tx={x}\n\t\t\t\t\ty={y}\n\t\t\t\t\torigin={system}\n\t\t\t\t}}\n\t\t\t\tplanet={planet}\n"
+    )
+}
+
+/// The order of fleet `fleet`, which must have one, made the one [`build_order`] writes.
+#[track_caller]
+pub fn order_build(text: &mut String, fleet: u32, order: &str) {
+    let mut at = text.find("\nfleet=\n").expect("the fleets");
+    for anchor in [&format!("\n\t{fleet}=\n"), "\n\t\tcurrent_order=\n"] {
+        at += text[at..]
+            .find(anchor)
+            .unwrap_or_else(|| panic!("{anchor:?}"));
+    }
+    let start = at + "\n\t\tcurrent_order=\n".len();
+    let end = start + text[start..].find("\n\t\t}\n").expect("its end") + 1;
+    let build = format!(
+        "\t\t{{\n\t\t\tbuild_megastructure_fleet_order=\n\t\t\t{{\n{order}\t\t\t\tin_progress=yes\n\t\t\t}}\n"
+    );
+    text.replace_range(start..end, &build);
+}
+
 /// `from` in `text`, which must hold it once, made `to`.
 #[track_caller]
 pub fn replace_once(text: &mut String, from: &str, to: &str) {

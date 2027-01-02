@@ -7,18 +7,19 @@
 //! a section of their own.
 
 /// How close the game lets a system it spawns stand to another
-/// (`SPAWN_SYSTEM_BUFFER_DISTANCE`).
+/// (`SPAWN_SYSTEM_BUFFER_DISTANCE`). What places systems for the player keeps this far off; an
+/// add takes a nearer place.
 pub const SPAWN_BUFFER: f64 = 10.0;
-pub(crate) const FIRST_CONTACT: &str = "First Contact Story Pack";
+pub const FIRST_CONTACT: &str = "First Contact Story Pack";
 /// The star flag that makes `game_start.50` give an A-class star `rare_nebula_1`.
-pub(crate) const OCEAN_PARADISE: &str = "ocean_paradise_nebula";
+pub const OCEAN_PARADISE: &str = "ocean_paradise_nebula";
 /// The star flag of an empire's home system, which the game never makes turbulent.
 pub(crate) use crate::export::policy::HOME_FLAG as HOME_SYSTEM;
-pub(crate) const TURBULENT_KINDS: [&str; 2] = ["turbulent_nebula_1", "turbulent_nebula_2"];
+pub const TURBULENT_KINDS: [&str; 2] = ["turbulent_nebula_1", "turbulent_nebula_2"];
 /// The star classes `game_start.50` gives `rare_nebula_1` when flagged Ocean Paradise.
-pub(crate) const CLASS_A: [&str; 4] = ["sc_a", "sc_binary_1", "sc_binary_9", "sc_binary_10"];
+pub const CLASS_A: [&str; 4] = ["sc_a", "sc_binary_1", "sc_binary_9", "sc_binary_10"];
 /// The calm types `game_start.50` weighs for each star class, in its table's order.
-pub(crate) const CALM_KINDS: &[(&[&str], &[&str])] = &[
+pub const CALM_KINDS: &[(&[&str], &[&str])] = &[
     (
         &[
             "sc_b",
@@ -90,7 +91,7 @@ pub(crate) fn calm_kinds(class: &str) -> Option<&'static [&'static str]> {
 }
 
 /// The turbulent type the star classes that roll a calm `kind` roll beside it.
-pub(crate) fn turbulent_of(kind: &str) -> &'static str {
+pub fn turbulent_of(kind: &str) -> &'static str {
     match kind {
         "nebula_1" | "nebula_2" | "rare_nebula_2" => "turbulent_nebula_2",
         _ => "turbulent_nebula_1",

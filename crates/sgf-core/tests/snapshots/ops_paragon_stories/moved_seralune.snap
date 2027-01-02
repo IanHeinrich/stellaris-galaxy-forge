@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved militarist1 #113 from Red Giant Empire #0 to empire #1
-inverse: RestoreEntities "Undid: Moved militarist1 #113 from Red Giant Empire #0 to empire #1"
-  Country 0 (30860 bytes)
-  Country 1 (28216 bytes)
-  Leader 113 (1053 bytes)
 
 --- gamestate
 +++ gamestate

@@ -8,6 +8,100 @@ a release is made.
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
+### Added
+
+- **Empires**
+  - Give systems to another empire with the new Territory tool (T), or one at a
+    time. Colonies, stations and armies go with them.
+  - Change any empire's ethics, civics and stored resources.
+  - Add or remove a species' traits.
+  - Add, remove or set any empire's technologies and research, see why one isn't
+    a research option, and browse them as a tree.
+  - Add a relic to any empire, remove one, or move one from another empire.
+  - Move a pre-FTL civilisation to another age, or remove it.
+  - Survey or reveal systems, or the whole galaxy, for any empire.
+- **Diplomacy**
+  - See what empires think of each other and why, with their pacts, truces and
+    wars, as a graph, a table or colours on the map.
+  - End a war or a truce, or take one empire out of a war.
+  - Free a subject, or give it to another overlord.
+  - Change a federation's members and president.
+  - Set up a War in Heaven between two fallen empires you pick.
+- **Leaders**
+  - Hire, dismiss or move leaders, and change their name, level, age, rarity and
+    traits. You can make them immortal too.
+  - Add paragons to any empire, or take them from another one.
+- **Fleets**
+  - See every fleet and its power in the system view, then move or delete one, or
+    several at once. This works on guardians too.
+- **Systems and planets**
+  - Save a system to My systems and add it to your other saves, or share it as a
+    file. Colonies, starbases and fleets stay behind.
+  - See a large preview of a system, planet or moon before you add it.
+  - Choose the landscape behind a planet, and give a star a different look.
+- **The galaxy**
+  - Change the crisis, difficulty, mid-game and end-game years, and the date.
+  - Symmetry works in saves, not only in scenarios.
+- **Backups and bug reports**
+  - Restore a backup from the app, look at it on the map first, or protect it
+    from being deleted.
+  - Report a bug from the Help menu, without an account.
+- **Command line**
+  - `sgf check`, `sgf backups`, `sgf restore` and `sgf save-system`.
+
+### Changed
+
+- Saving checks the new file before it replaces your save, and stops if an edit
+  broke something that could crash the game.
+- If an edit turns out to be broken in your Stellaris version, it can be turned
+  off without an update.
+- Arranging systems into a shape keeps linked systems near each other, and each
+  empire in one piece where it can.
+- Planets that are occupied or have a megastructure can be moved.
+- Empire borders, names and emblems look much closer to the game.
+- The Empires tab shows each empire's flag, ruler and ethics, and an empire's
+  page shows everything you can edit as cards.
+- Deposits, traits, civics, megastructures and other long lists are chosen in
+  large windows that say what each one does.
+- Large edits to a late-game save use much less memory.
+- All the new text is in every language. The translations are made by machine,
+  so please report any that read badly.
+- Checked with Stellaris 4.6.2.
+
+### Fixed
+
+- Deleting a system, planet or colony no longer leaves parts of it behind in the
+  save.
+- A planet that lost its colony earlier in the game can be deleted or changed.
+- Moving a planet takes its Orbital Ring and the fleets there with it.
+- A save with a damaged part opens, and the Issues tab names the part.
+- Saving works while another program is reading the file, and includes the text
+  you are still typing.
+- A save exported for Paint a Galaxy keeps all its fallen empire zones.
+- Scenarios that define variables such as `@core_x = 120` open.
+- Planets of one class no longer all look the same in the system view, and black
+  holes are as large there as in the game.
+- Names match the game's for habitats, moons, asteroids and waystations.
+- Menus and windows work better from the keyboard and with a screen reader.
+- The map is sharp on a display scaled above 100%, and the window opens where all
+  of it fits on the screen.
+- On Windows, double-clicking the title bar of a maximised window restores it.
+- On Linux, game data no longer reloads over and over.
+
+## [0.31.3] - 2026-12-23
+
+### Fixed
+
+- You can keep editing while an update downloads. Galaxy Forge asks about
+  unsaved changes just before it installs.
+- On Stellaris 4.6 saves, removing a colony or deleting its planet tells you
+  how many buildings go with it. Removing a deposit warns you if a zone or
+  building there needs it.
+- If Windows refuses access to a file, saving stops. Before, the file could
+  be replaced without a backup.
+
 ## [0.31.2] - 2026-12-21
 
 ### Added

@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure #15 (think_tank_3) in Trabano #17
-inverse: RemoveMegastructure { megastructure: 15, construction: None, left_out: 0, body_flags: Some(["has_megastructure"]) }
 
 --- gamestate
 +++ gamestate

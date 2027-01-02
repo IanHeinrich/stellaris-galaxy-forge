@@ -5,6 +5,23 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+/// The key of a planet the game numbers after its star.
+pub(crate) const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
+/// The key of a moon it letters after its planet.
+pub(crate) const MOON_NAME: &str = "SUBPLANET_NAME_FORMAT";
+/// What the key of each star of a system with several starts with, `STAR_NAME_1_OF_2`.
+const STAR_NAME: &str = "STAR_NAME_";
+/// The key of an asteroid it names from the save's pool, a prefix and a suffix written as one word.
+pub(crate) const ASTEROID_NAME: &str = "ASTEROID_NAME_FORMAT";
+pub(crate) const ASTEROID_PREFIX_VAR: &str = "prefix";
+pub(crate) const ASTEROID_SUFFIX_VAR: &str = "suffix";
+/// The key of a ring world section with no name of its own.
+pub(crate) const RING_SECTION_NAME: &str = "NAME_Ring_Section";
+/// The key of a habitat no colony has named, and its variable, which the system's name fills in.
+pub(crate) const HABITAT_NAME: &str = "HABITAT_PLANET_NAME";
+pub(crate) const SYSTEM_NAME_VAR: &str = "prev.solar_system.GetName";
+
+use crate::as_u32;
 use crate::cst::Node;
 use crate::keys;
 use crate::projections::galaxy::display_name;
@@ -35,12 +52,23 @@ pub fn looks_like_key(text: &str) -> bool {
     identifier && (text.contains('_') || !text.contains(|c: char| c.is_ascii_lowercase()))
 }
 
+/// How many names deep a name is read. A name is shown, copied and sent by recursion, so one
+/// nested thousands deep overflows the stack. The deepest a save has been seen to hold is 17.
+const DEEPEST_NAME: usize = 100;
+
 impl NameTemplate {
     /// The name as a description shows it: a literal as written, a key that reads as a name
-    /// shortened, else its variables' names in order. Empty when no word reads as a name.
+    /// shortened, else its variables' names in order, a moon's letter straight after its planet's
+    /// name as the game writes it. Empty when no word reads as a name.
+    ///
+    /// A companion star's planets are named by the moon's format too, over a star's name whose
+    /// letter only the install's text has. Without the letter, a space keeps the numeral apart.
     pub fn shown(&self) -> String {
         if self.literal {
             return self.key.clone();
+        }
+        if let Some((prefix, suffix)) = self.asteroid_parts() {
+            return format!("{prefix}{suffix}");
         }
         let own = display_name(&self.key);
         if !own.is_empty() && !own.split(' ').any(looks_like_key) {
@@ -52,11 +80,34 @@ impl NameTemplate {
             .map(|variable| variable.value.shown())
             .filter(|shown| !shown.is_empty())
             .collect();
-        parts.join(" ")
+        let of_star = |v: &NameVariable| v.value.key.starts_with(STAR_NAME);
+        let joined = self.key == MOON_NAME && !self.variables.iter().any(of_star);
+        parts.join(if joined { "" } else { " " })
+    }
+
+    /// The prefix and suffix an asteroid's name holds; `None` for any other name.
+    pub(crate) fn asteroid_parts(&self) -> Option<(&str, &str)> {
+        if self.literal || self.key != ASTEROID_NAME {
+            return None;
+        }
+        let variable = |wanted: &str| {
+            let held = self.variables.iter().find(|v| v.name == wanted)?;
+            Some(held.value.key.as_str())
+        };
+        Some((
+            variable(ASTEROID_PREFIX_VAR)?,
+            variable(ASTEROID_SUFFIX_VAR)?,
+        ))
     }
 
     /// `name` is the `name=` node: a `{ key=… literal=… variables={…} }` block or a scalar.
+    /// The variables of a name past [`DEEPEST_NAME`] are left out. A variable with no value, as a
+    /// station that orbits no planet has for `PLANET`, is empty text.
     pub fn parse(name: &Node, src: &[u8]) -> Self {
+        Self::parse_to(name, src, DEEPEST_NAME)
+    }
+
+    fn parse_to(name: &Node, src: &[u8], deeper: usize) -> Self {
         let key = name
             .find(keys::KEY, src)
             .and_then(|k| k.text(src))
@@ -69,19 +120,20 @@ impl NameTemplate {
             .is_some_and(|s| s == "yes");
         let variables = name
             .find(keys::VARIABLES, src)
+            .filter(|_| deeper > 0)
             .map(|vars| {
                 vars.children()
                     .iter()
-                    .filter_map(|var| {
-                        let value = var.find(keys::VALUE, src)?;
-                        Some(NameVariable {
-                            name: var
-                                .find(keys::KEY, src)
-                                .and_then(|k| k.text(src))
-                                .unwrap_or_default()
-                                .into_owned(),
-                            value: Self::parse(value, src),
-                        })
+                    .map(|var| NameVariable {
+                        name: var
+                            .find(keys::KEY, src)
+                            .and_then(|k| k.text(src))
+                            .unwrap_or_default()
+                            .into_owned(),
+                        value: var.find(keys::VALUE, src).map_or_else(
+                            || self::literal(""),
+                            |v| Self::parse_to(v, src, deeper - 1),
+                        ),
                     })
                     .collect()
             })
@@ -169,20 +221,25 @@ pub fn letter(index: usize) -> String {
     }
 }
 
+/// The name key of the `k`th of the `n` stars a system letters.
+pub(crate) fn star_name_key(k: u32, n: u32) -> String {
+    format!("{STAR_NAME}{k}_OF_{n}")
+}
+
 /// The name key of each of a system's star bodies, in the order the system lists them,
 /// given whether each has a name of its own: `None` for one that has, and
 /// `STAR_NAME_k_OF_n` for the `k`th of the `n` that have not. The Great Wound's one unnamed
 /// black hole of eleven is `STAR_NAME_1_OF_1`.
 pub fn star_name_keys(named: impl IntoIterator<Item = bool>) -> Vec<Option<String>> {
     let named: Vec<bool> = named.into_iter().collect();
-    let n = named.iter().filter(|&&named| !named).count();
+    let n = as_u32(named.iter().filter(|&&named| !named).count());
     let mut k = 0;
     named
         .into_iter()
         .map(|named| {
             (!named).then(|| {
                 k += 1;
-                format!("STAR_NAME_{k}_OF_{n}")
+                star_name_key(k, n)
             })
         })
         .collect()

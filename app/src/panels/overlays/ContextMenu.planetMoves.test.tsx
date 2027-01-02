@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import * as ipc from "../../api/ipc";
@@ -18,7 +16,7 @@ import { buttons, escaped } from "../../test/elements";
 import { ContextMenu } from "./ContextMenu";
 import { MapTooltip } from "./MapTooltip";
 import type { PlanetMoveTargets } from "../../generated/PlanetMoveTargets";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { flush } from "../../test/flush";
 import { detail } from "../../test/builders";

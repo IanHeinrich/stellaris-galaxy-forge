@@ -1,12 +1,12 @@
 //! The new leader an empire is given: what a throwaway install says of one for the players of the
 //! samples, then what the real one does.
 
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{LeaderBackground, NewLeader};
+use sgf_core::views::leader_roster::LeaderBackground;
 use sgf_gamedata::GameData;
-use sgf_gamedata::leader_roll::roll_new_leader;
+use sgf_gamedata::empires::leader_roll::roll_new_leader;
 
 use crate::common;
 
@@ -240,7 +240,7 @@ fn the_real_install_rolls_leaders_a_save_takes() {
     };
     for open in [common::open_4_4, common::open_4_5, common::open_4_6] {
         let mut session = open();
-        for class in gd.leader_classes.iter() {
+        for class in gd.leaders.leader_classes.iter() {
             for seed in 0..20 {
                 let leader = rolled(gd, &session, &class.key, seed);
                 let named = |key: &str| gd.loc.get(key).is_some();

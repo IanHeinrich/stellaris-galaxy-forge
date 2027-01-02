@@ -3,10 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 
 import { planetClassView, saveBody } from "../../../test/builders";
-import { textureFetch } from "../../../test/textures";
+import type { PlanetClassView } from "../../../generated/PlanetClassView";
+import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import { PLANET_SCALED_DISC } from "../../../lib/megastructures/structures";
+import { clearTextures, getTexture, requestTextures } from "../../../lib/visual/textures";
+import { getTextures, textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
 import { SUN, blankSceneTextures, viewport } from "../drawFixture";
-import { drawnDisc } from "../geometry";
+import { drawnDisc, onBodyModels } from "../geometry";
 import { pickBody } from "../picking";
 import { systemContext } from "../context";
 import { BodiesLayer } from "./BodiesLayer";
@@ -17,6 +21,7 @@ import {
   decodeByKey,
   hazy,
   holderAt,
+  iconed,
   part,
   resetTextures,
   sprite,
@@ -69,7 +74,8 @@ describe("a habitat or a ring world segment drawn from its model", () => {
     const look = (id: number) => ctx.bodyById.get(id)!.look;
     expect(look(base.id).model).toBe("model:none:avian_01_ringworld_tech_entity_01_entity:yaw270");
     expect(look(giga.id).model).toBe("model:none:avian_01_titanic_tech_sector_entity:yaw270");
-    expect({ ...look(giga.id), model: null }).toEqual({ ...look(base.id), model: null });
+    const rest = (id: number) => ({ ...look(id), model: null, named: null });
+    expect(rest(giga.id)).toEqual(rest(base.id));
   });
 
   it("shows its icon until the model lands, then the model at its own size, which picking and its plate follow", async () => {
@@ -176,5 +182,189 @@ describe("a habitat or a ring world segment drawn from its model", () => {
     expect(reach()).toBeGreaterThan(before);
     bodies.destroy();
     locks.destroy();
+  });
+});
+
+describe("a body whose save names a model", () => {
+  const NAMED = "planet_model:wreck_entity";
+  const PARTS = ["glow", "disc", "model", "lit", "art", "shade", "rim"];
+
+  /** A body of `view`'s class that names the wreck model, drawn 40 pixels to the unit. */
+  function drawnNamed(view: PlanetClassView, over: Partial<PlanetSummary> = {}) {
+    const body = {
+      ...saveBody(2, view.key, [60, 0], 60, 5, SUN),
+      entity_name: "wreck_entity",
+      ...over,
+    };
+    const ctx = classedContext([body], [view]);
+    const layer = new BodiesLayer(blankSceneTextures());
+    layer.rebuild(ctx);
+    viewport(layer, 40, { x: 60, y: 0 });
+    const holder = holderAt(layer, 60, 0);
+    const { look, placement } = ctx.bodyById.get(body.id)!;
+    return {
+      ctx,
+      layer,
+      holder,
+      shown: () => PARTS.filter((label) => part(holder, label)?.visible),
+      texture: (label: string) => sprite(holder, label).texture,
+      disc: placement.disc,
+      reach: () => drawnDisc(placement.disc, 40, look),
+    };
+  }
+
+  const ROCK = { ...iconed("pc_rock"), asteroid: true };
+  const FLAT = { ...hazy("pc_flat"), icon_sprite: "GFX_pc_flat", flat_art: true };
+  const SHARDS = { ...hazy("pc_shards"), shattered: true };
+  const WORLD = hazy("pc_world");
+  const ROUND = ["lit", "shade"];
+
+  it.each([
+    { name: "an asteroid", view: ROCK, own: ["art"], key: "sprite:GFX_pc_rock", now: ROUND },
+    {
+      name: "a class drawn from its icon",
+      view: FLAT,
+      own: ["glow", "art"],
+      key: "sprite:GFX_pc_flat",
+      now: [...ROUND, "rim"],
+    },
+    {
+      name: "a shattered world",
+      view: SHARDS,
+      own: ["lit"],
+      key: "planet_disc_shattered:pc_shards:2",
+      now: [...ROUND, "rim"],
+    },
+    {
+      name: "a planet",
+      view: WORLD,
+      own: [...ROUND, "rim"],
+      key: "planet_disc:pc_world",
+      now: [...ROUND, "rim"],
+    },
+  ])(
+    "draws $name as its class is while the model bakes and where it has no surface, and then as the model",
+    async ({ view, own, key, now }) => {
+      const textureFor = decodeByKey();
+      textureFetch.mode = "views";
+      requestTextures([key]);
+      await until(() => expect(getTexture(key)).toBe(textureFor(key)));
+      textureFetch.mode = "never";
+      const baking = drawnNamed(view);
+      expect(baking.shown()).toEqual(own);
+      baking.layer.destroy();
+
+      clearTextures();
+      textureFetch.mode = "views";
+      textureFetch.fails = (each) => each === NAMED || each.startsWith("model:");
+      const { ctx, layer, shown, texture, reach } = drawnNamed(view);
+      const capped = reach();
+      await until(() => expect(shown()).toEqual(own));
+      expect(texture(own.includes("art") ? "art" : "lit")).toBe(textureFor(key));
+
+      textureFetch.fails = () => false;
+      let settled = 0;
+      const unsubscribe = onBodyModels(
+        () => ctx.bodies,
+        () => settled++,
+      );
+      clearTextures();
+      await until(() => expect(texture("lit")).toBe(textureFor(NAMED)));
+      expect(settled).toBeGreaterThan(0);
+      unsubscribe();
+      expect(shown()).toEqual(now);
+      if (view.flat_art) expect(reach()).toBeGreaterThan(capped);
+      else expect(reach()).toBe(capped);
+      layer.destroy();
+    },
+  );
+
+  const HOME = { ...HABITAT, icon_sprite: "GFX_home" };
+  it.each([
+    { name: "a habitat", view: HOME },
+    { name: "a ring world segment", view: SEGMENT },
+  ])(
+    "draws a planet's model on $name as that planet once its 3D bake has failed",
+    async ({ view }) => {
+      const textureFor = decodeByKey();
+      textureFetch.mode = "views";
+      textureFetch.fails = (key) => key.startsWith("model:");
+      const { layer, shown, texture, disc, reach } = drawnNamed(view);
+      await until(() => expect(shown()).toEqual(ROUND));
+      expect(texture("lit")).toBe(textureFor(NAMED));
+      expect(reach()).toBe(disc);
+      layer.destroy();
+    },
+  );
+
+  it.each([
+    { name: "a habitat", view: HOME, key: "model:none:wreck_entity" },
+    { name: "a ring world segment", view: SEGMENT, key: "model:none:wreck_entity" },
+  ])(
+    "draws the 3D model $name names at once where it has landed, and asks for no surface",
+    async ({ view, key }) => {
+      const textureFor = decodeByKey();
+      textureFetch.mode = "views";
+      textureFetch.model = (each) => (each.startsWith("model:") ? PLACEMENT : undefined);
+      requestTextures([key]);
+      await until(() => expect(getTexture(key)).toBe(textureFor(key)));
+      getTextures.mockClear();
+      const { layer, shown, texture, reach } = drawnNamed(view);
+      expect(shown()).toEqual(["model"]);
+      expect(texture("model")).toBe(textureFor(key));
+      expect(reach()).toBe(PLACEMENT.width / 2);
+
+      requestTextures(["flag:last"]);
+      await until(() => expect(getTexture("flag:last")).toBeTruthy());
+      expect(getTextures.mock.calls.flat(2)).not.toContain(NAMED);
+      layer.destroy();
+    },
+  );
+
+  it.each([
+    { name: "a planet", view: WORLD, own: "planet_disc:pc_world" },
+    { name: "a class drawn from its icon", view: FLAT, own: "sprite:GFX_pc_flat" },
+  ])(
+    "draws the 3D model $name names in place of its disc where the model has no surface, with its ring",
+    async ({ view, own }) => {
+      const textureFor = decodeByKey();
+      const WRECK = "model:none:wreck_entity";
+      const ringed = ["ringBack", "ringFront", "ringBackStrip", "ringFrontStrip"];
+      textureFetch.mode = "views";
+      textureFetch.model = (key) => (key.startsWith("model:") ? PLACEMENT : undefined);
+      textureFetch.fails = (key) => key === NAMED;
+      const { layer, shown, texture, disc, reach, holder } = drawnNamed(view, { ring: true });
+      await until(() => expect(shown()).toEqual(["model"]));
+      expect(texture("model")).toBe(textureFor(WRECK));
+      expect(ringed.filter((label) => part(holder, label)?.visible)).toHaveLength(2);
+
+      // Grown with the planet, as the game draws it, and its ring round the planet itself.
+      const grown = disc / PLANET_SCALED_DISC;
+      const model = sprite(holder, "model");
+      expect(model.scale.x * model.texture.width).toBeCloseTo(PLACEMENT.width * grown);
+      expect(model.scale.y * model.texture.height).toBeCloseTo(PLACEMENT.height * grown);
+      expect(reach()).toBeCloseTo((PLACEMENT.width / 2) * grown);
+      viewport(layer, 0.01);
+      expect(model.scale.x * model.texture.width).toBeGreaterThan(PLACEMENT.width * grown);
+      layer.destroy();
+
+      textureFetch.fails = (key) => key === NAMED || key === WRECK;
+      clearTextures();
+      const failed = drawnNamed(view);
+      const label = own.startsWith("sprite:") ? "art" : "lit";
+      await until(() => expect(failed.texture(label)).toBe(textureFor(own)));
+      expect(failed.shown()).not.toContain("model");
+      failed.layer.destroy();
+    },
+  );
+
+  it("ends a ring world segment's wait where neither its model nor the surface it names can be made", async () => {
+    decodeByKey();
+    textureFetch.mode = "views";
+    textureFetch.fails = () => true;
+    const { layer, shown } = drawnNamed(SEGMENT);
+    expect(shown()).toEqual([]);
+    await until(() => expect(shown()).toEqual(["glow", "disc"]));
+    layer.destroy();
   });
 });

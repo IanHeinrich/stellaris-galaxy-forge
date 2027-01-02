@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Renamed leader #587202589 to Ada Lovelace
-inverse: RestoreEntities "Undid: Renamed leader #587202589 to Ada Lovelace"
-  Leader 587202589 (875 bytes)
 
 --- gamestate
 +++ gamestate

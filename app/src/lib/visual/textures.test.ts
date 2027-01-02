@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Texture } from "pixi.js";
+import { Texture } from "pixi.js";
 import type { TextureView } from "../../generated/TextureView";
 
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
@@ -18,9 +18,9 @@ import { detail } from "../../test/builders";
 
 const getTextures = vi.mocked(api.getTextures);
 
-/** Stands in for a decoded texture; the decoder is stubbed so PixiJS never loads. */
+/** Stands in for a decoded picture, which no test has a browser to decode. */
 function fakeTexture(key: string): Texture {
-  return { label: key, destroy: vi.fn() } as unknown as Texture;
+  return new Texture({ label: key });
 }
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe("requestTextures", () => {
     expect(getTextures).toHaveBeenCalledWith(["star_class:g", "star_class:k", "flag:1"]);
     expect(landed).toHaveBeenCalledTimes(1);
     expect(landed).toHaveBeenCalledWith(["star_class:g", "star_class:k", "flag:1"]);
-    expect((getTexture("star_class:g") as unknown as { label: string }).label).toBe("star_class:g");
+    expect(getTexture("star_class:g")?.label).toBe("star_class:g");
 
     off();
     requestTextures(["star_class:g", "flag:2"]);
@@ -135,26 +135,26 @@ describe("firstTextureUrl", () => {
 });
 
 describe("clearTextures", () => {
-  it("forgets every key, tells listeners before destroying the textures, and drops answers still in flight", async () => {
+  it("forgets every key, tells listeners before freeing the textures, and drops answers still in flight", async () => {
     requestTextures(["star_class:g"]);
     await vi.advanceTimersByTimeAsync(0);
-    const texture = getTexture("star_class:g") as unknown as { destroy: ReturnType<typeof vi.fn> };
+    const texture = getTexture("star_class:g")!;
+    const freed = vi.fn();
+    texture.source.on("unload", freed);
 
     let finish!: (views: TextureView[]) => void;
     getTextures.mockReturnValueOnce(new Promise((r) => (finish = r)));
     requestTextures(["flag:1"]);
     await vi.advanceTimersByTimeAsync(0);
 
-    const heard: Array<{ keys: string[]; destroyed: number }> = [];
-    const off = onTextures((keys) =>
-      heard.push({ keys, destroyed: texture.destroy.mock.calls.length }),
-    );
+    const heard: Array<{ keys: string[]; freed: number }> = [];
+    const off = onTextures((keys) => heard.push({ keys, freed: freed.mock.calls.length }));
     clearTextures();
     off();
     expect(getTexture("star_class:g")).toBeUndefined();
-    expect(heard).toEqual([{ keys: ["star_class:g"], destroyed: 0 }]);
+    expect(heard).toEqual([{ keys: ["star_class:g", "flag:1"], freed: 0 }]);
     await vi.advanceTimersByTimeAsync(0);
-    expect(texture.destroy).toHaveBeenCalledTimes(1);
+    expect(freed).toHaveBeenCalledTimes(1);
 
     finish([textureView("flag:1")]);
     await vi.advanceTimersByTimeAsync(0);
@@ -163,5 +163,17 @@ describe("clearTextures", () => {
     requestTextures(["star_class:g"]);
     await vi.advanceTimersByTimeAsync(0);
     expect(getTextures).toHaveBeenCalledTimes(3);
+  });
+
+  it("leaves a texture that something still shows fit to be drawn", async () => {
+    requestTextures(["star_class:g"]);
+    await vi.advanceTimersByTimeAsync(0);
+    const held = getTexture("star_class:g")!;
+    const { source } = held;
+    clearTextures();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(held.destroyed).toBe(false);
+    expect(held.source).toBe(source);
+    expect(source.destroyed).toBe(false);
   });
 });

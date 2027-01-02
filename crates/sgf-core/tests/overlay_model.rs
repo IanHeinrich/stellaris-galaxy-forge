@@ -243,7 +243,7 @@ proptest! {
                         }
                         None => {
                             let prev = model_set(&mut model, span.into(), bytes);
-                            prop_assert_eq!(result, Ok(prev));
+                            prop_assert_eq!(result, Ok(prev.map(Into::into)));
                         }
                     }
                 }
@@ -251,7 +251,7 @@ proptest! {
                 // issue it where that could have been true.
                 Action::RestoreSome(bytes) => {
                     if original_refusal(&model, span).is_none() {
-                        overlay.restore(span, Some(bytes.clone()));
+                        overlay.restore(span, Some(bytes.clone().into()));
                         model_set(&mut model, span.into(), bytes);
                     }
                 }
@@ -289,7 +289,7 @@ proptest! {
                             }
                             _ => {
                                 let prev = model_set(&mut model, anchor, bytes);
-                                prop_assert_eq!(result, Ok(prev));
+                                prop_assert_eq!(result, Ok(prev.map(Into::into)));
                             }
                         }
                     }
@@ -298,7 +298,7 @@ proptest! {
                     if let Some(anchor) = insert {
                         let Anchor::Inserted { at, .. } = anchor else { unreachable!() };
                         if insert_refusal(&model, at).is_none() {
-                            overlay.restore(anchor, Some(bytes.clone()));
+                            overlay.restore(anchor, Some(bytes.clone().into()));
                             model_set(&mut model, anchor, bytes);
                         }
                     }

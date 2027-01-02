@@ -4,9 +4,4 @@
  * A planet flag [`Op::AddBodyModifier`] sets beside its modifier and
  * [`Op::RemoveBodyModifier`] takes off with it.
  */
-export type PlanetFlag = { flag: string, 
-/**
- * The flag's date in the planet's `flags`, in hours; filled only by the inverse of
- * [`Op::RemoveBodyModifier`]. Without it, the flag is dated the save's date.
- */
-date?: number, };
+export type PlanetFlag = { flag: string, };

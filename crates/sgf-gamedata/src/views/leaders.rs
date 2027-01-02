@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::projections::galaxy::LocalisedNames;
@@ -9,12 +9,17 @@ use crate::GameData;
 use crate::registries::council_positions::CouncilPositionDef;
 use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_tiers::LeaderTierDef;
-use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
+use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, NextLevels, TraitClasses};
 use crate::registries::traits::IconLayer;
 use crate::textures::TextureKey;
 use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
 
+/// The tier the game leaves out of the leader limit. No definition says so: in 4.6.2 the leader
+/// window counted ordinary and renowned leaders and not legendary ones.
+const OUTSIDE_LIMIT: &str = "leader_tier_legendary";
 const CLASS_ICONS: &str = "GFX_leader_icons_medium";
+/// The marks of the leader tiers, a frame each by the number of the tier.
+const TIER_MARKS: &str = "GFX_leader_rarity_horizontal";
 const CIVIC_ICONS: &str = "gfx/interface/icons/governments/civics";
 
 /// What a leader can be: a scientist, an official, a commander or an envoy.
@@ -62,6 +67,10 @@ pub struct LeaderTraitView {
     pub tier: Option<u32>,
     /// The traits a leader loses on gaining it: every lower tier, the nearest first.
     pub replaces: Vec<String>,
+    /// The lowest of the traits it is a level of; its own key for one that starts a family.
+    /// Where several traits replace the same one, only one of them is its next level, and each of
+    /// the others starts a family.
+    pub family: String,
     /// The leader traits that stop the game offering it to a leader who has one.
     pub opposites: Vec<String>,
     /// The DLC the game needs before it offers it, by name.
@@ -89,9 +98,16 @@ pub struct LeaderTraitView {
 pub struct LeaderTierView {
     pub key: String,
     pub name: String,
+    /// The word the game puts before the class of a leader of it, such as `Renowned`; `name`
+    /// where it has none.
+    pub rank: String,
+    /// The colour the game writes `name` in, as `#rrggbb`; `None` when it has none of its own.
+    pub color: Option<String>,
     pub tier: u32,
-    /// A `leader_tier:` texture key, the bar under the portrait.
-    pub bar: Option<String>,
+    /// A `sprite:` texture key, the mark at the left of a row about the leader.
+    pub mark: Option<String>,
+    /// Whether a leader of it doesn't count towards an empire's leader limit.
+    pub outside_limit: bool,
 }
 
 /// A seat of an empire's council.
@@ -117,6 +133,7 @@ impl GameData {
                 key: def.key.clone(),
                 name: self.loc.name_or_readable(&def.key),
                 icon: self
+                    .drawing
                     .sprites
                     .frame_count(CLASS_ICONS)
                     .filter(|frames| (1..=*frames).contains(&def.icon_frame))
@@ -138,7 +155,7 @@ impl GameData {
                 source: self.layout.mod_of(&def.source),
             }
         };
-        self.leader_classes.iter().map(view).collect()
+        self.leaders.leader_classes.iter().map(view).collect()
     }
 
     /// The install's names for a session to name systems, leaders and their traits by in
@@ -146,31 +163,49 @@ impl GameData {
     pub fn session_names(&self) -> LocalisedNames {
         // A third of the traits are higher tiers named after their lowest.
         let tiers: HashMap<String, String> = self
+            .leaders
             .leader_traits
             .iter()
             .filter(|def| self.loc.name(&def.key).is_none())
             .map(|def| {
-                let chain = self.leader_traits.chain(&def.key);
-                let name = self.leader_trait_name(&chain, self.leader_traits.tier(def));
+                let chain = self.leaders.leader_traits.chain(&def.key);
+                let name = self.leader_trait_name(&chain, self.leaders.leader_traits.tier(def));
                 (def.key.clone(), name)
             })
             .collect();
         let loc = Arc::clone(&self.loc);
+        let formats = Arc::clone(&self.loc);
+        // Listing the models reads many scripts, so it waits for the first edit of one.
+        let gd = self.clone();
+        let models: OnceLock<HashMap<String, String>> = OnceLock::new();
+        let labels = move || {
+            let choices = gd.planet_model_choices().into_iter();
+            choices.map(|model| (model.entity, model.label)).collect()
+        };
         LocalisedNames::new(move |key| loc.get(key).or_else(|| tiers.get(key).cloned()))
+            .with_format(move |name| formats.resolve_template(name))
+            .with_models(move |entity| models.get_or_init(&labels).get(entity).cloned())
     }
 
     /// Every trait a leader can have, in definition order.
     pub fn leader_trait_views(&self) -> Vec<LeaderTraitView> {
         let headings = self.trait_headings();
-        self.leader_traits
+        let levels = self.leaders.leader_traits.next_levels();
+        self.leaders
+            .leader_traits
             .iter()
-            .map(|def| self.leader_trait_view(def, &headings))
+            .map(|def| self.leader_trait_view(def, &headings, &levels))
             .collect()
     }
 
-    fn leader_trait_view(&self, def: &LeaderTraitDef, headings: &Headings) -> LeaderTraitView {
-        let chain = self.leader_traits.chain(&def.key);
-        let tier = self.leader_traits.tier(def);
+    fn leader_trait_view(
+        &self,
+        def: &LeaderTraitDef,
+        headings: &Headings,
+        levels: &NextLevels,
+    ) -> LeaderTraitView {
+        let chain = self.leaders.leader_traits.chain(&def.key);
+        let tier = self.leaders.leader_traits.tier(def);
         let (effects, unlisted) = self.trait_effects(def, headings, None);
         let per_empire = self.trait_empire_effects(def, headings, (&effects, &unlisted));
         let desc = |def: &&LeaderTraitDef| self.loc.description(&format!("{}_desc", def.key));
@@ -179,21 +214,28 @@ impl GameData {
             name: self.leader_trait_name(&chain, tier),
             description: chain.iter().find_map(desc),
             classes: match &def.classes {
-                TraitClasses::All => self.leader_classes.iter().map(|c| c.key.clone()).collect(),
+                TraitClasses::All => self
+                    .leaders
+                    .leader_classes
+                    .iter()
+                    .map(|c| c.key.clone())
+                    .collect(),
                 TraitClasses::Only(classes) => classes.clone(),
             },
             kind: def.kind,
             tier,
             replaces: self
+                .leaders
                 .leader_traits
                 .lower(&def.key)
                 .into_iter()
                 .map(str::to_owned)
                 .collect(),
+            family: levels.lowest(&chain).to_owned(),
             opposites: def
                 .opposites
                 .iter()
-                .filter(|key| self.leader_traits.get(key).is_some())
+                .filter(|key| self.leaders.leader_traits.get(key).is_some())
                 .cloned()
                 .collect(),
             dlcs: def.dlcs.clone(),
@@ -229,7 +271,7 @@ impl GameData {
     /// The texture key of the icon of the trait `key`, when the install has all its layers.
     pub(super) fn trait_icon(&self, key: &str, layers: &[IconLayer]) -> Option<String> {
         let there = |texture: &str| match texture.starts_with("GFX_") {
-            true => self.sprites.resolve(texture, None).is_some(),
+            true => self.drawing.sprites.resolve(texture, None).is_some(),
             false => self.layout.resolve_file(texture).is_some(),
         };
         let whole = !layers.is_empty() && layers.iter().all(|layer| there(&layer.texture));
@@ -239,22 +281,33 @@ impl GameData {
 
     /// Every leader tier, in definition order, whose first is a new leader's.
     pub fn leader_tier_views(&self) -> Vec<LeaderTierView> {
+        let mark = |tier| {
+            self.drawing.sprites.resolve(TIER_MARKS, Some(tier))?;
+            let marks = self.drawing.sprites.frame_count(TIER_MARKS).unwrap_or(1);
+            let key = TextureKey::sprite(TIER_MARKS, Some(tier)).filter(|_| tier <= marks)?;
+            Some(key.to_string())
+        };
         let view = |def: &LeaderTierDef| {
             let word = def.key.strip_prefix("leader_tier_").unwrap_or(&def.key);
-            let title = format!("CLASS_TIER_{}", word.to_ascii_uppercase());
+            let upper = word.to_ascii_uppercase();
+            let title = format!("CLASS_TIER_{upper}");
+            let name = self.loc.name(&title);
+            let name = name.unwrap_or_else(|| self.loc.name_or_readable(word));
+            let rank = self.loc.name(&format!("CLASS_PREFIX_{upper}"));
+            let written = self.loc.rich(&title);
             LeaderTierView {
                 key: def.key.clone(),
-                name: self
-                    .loc
-                    .name(&title)
-                    .unwrap_or_else(|| self.loc.name_or_readable(word)),
+                rank: rank.unwrap_or_else(|| name.clone()),
+                name,
+                color: written
+                    .and_then(|text| self.drawing.text_colors.first_in(&text))
+                    .map(super::hex),
                 tier: def.tier,
-                bar: TextureKey::leader_tier(def.texture.as_deref().unwrap_or("none"))
-                    .filter(|key| key.exists(&self.layout))
-                    .map(|key| key.to_string()),
+                mark: mark(def.tier),
+                outside_limit: def.key == OUTSIDE_LIMIT,
             }
         };
-        self.leader_tiers.iter().map(view).collect()
+        self.leaders.leader_tiers.iter().map(view).collect()
     }
 
     /// Every council seat, in definition order.
@@ -276,7 +329,7 @@ impl GameData {
                 source: self.layout.mod_of(&def.source),
             }
         };
-        self.council_positions.iter().map(view).collect()
+        self.leaders.council_positions.iter().map(view).collect()
     }
 }
 

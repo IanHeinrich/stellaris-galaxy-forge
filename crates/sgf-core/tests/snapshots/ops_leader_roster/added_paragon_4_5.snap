@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added Captain Io #469762053 to Test Empire #0
-inverse: RemoveLeader { leader: 469762053 }
 
 --- gamestate
 +++ gamestate

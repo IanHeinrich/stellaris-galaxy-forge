@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Issue } from "../generated/Issue";
 import type { SaveReply } from "../generated/SaveReply";
@@ -43,7 +40,7 @@ describe("links the edits broke", () => {
 
     expect(asked.map(wording)).toEqual([
       {
-        title: "Broken link in the save",
+        title: "Save the edited version as a copy?",
         question: expect.stringContaining("fleet 362 has no ship left"),
         ok: "Save as a copy",
       },
@@ -87,7 +84,7 @@ describe("links the edits broke", () => {
 
     expect(asked.map(wording)).toEqual([
       {
-        title: "Links in the save disagree",
+        title: "Save with links that disagree?",
         question: expect.stringContaining("starbase 35 is listed twice"),
         ok: "Save anyway",
       },

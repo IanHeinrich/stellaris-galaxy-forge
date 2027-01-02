@@ -1,31 +1,33 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import * as ipc from "../../api/ipc";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { systemNode } from "../../test/builders";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { OPEN_RESULT, SCENARIO_RESULT, detailOf, editResult, node } from "../../store/fixture";
 import type { MarauderRole } from "../../generated/MarauderRole";
-import { newFeZone } from "../../lib/feZone";
-import { clanOf } from "../../lib/marauder";
+import { SPECIAL_GROUP } from "../../lib/addSystemRows";
+import { newFeZone } from "../../lib/scenario/feZone";
+import { clanOf } from "../../lib/scenario/marauder";
 import { useEditorStore } from "../../store/editorStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useInitializerBrowserStore } from "../../store/initializerBrowserStore";
-import { useSpecialPickerStore } from "../../store/specialPickerStore";
+import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { drawnBy, drawnButton } from "../../test/drawn";
+import { stubPrefs } from "../../test/prefs";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { buttons, escaped } from "../../test/elements";
 import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { ContextMenu } from "./ContextMenu";
 import { msg } from "../../lib/i18n";
-import { detail } from "../../test/builders";
+import { detail, initializerView } from "../../test/builders";
+import { ready } from "../../lib/read";
 
 bindStores();
 
@@ -201,6 +203,27 @@ describe("the fallen empire zone items", () => {
     expect(menu()).not.toContain("fallen empire zone");
     chrome.openContextMenu({ target: { kind: "space", x: 0, y: 200 }, x: 0, y: 0 });
     expect(menu()).not.toContain("allen empire zone");
+  });
+
+  it("says on empty space why the ring can't go there, and offers it where it can", async () => {
+    await openPainted();
+    const systems = [
+      systemNode({ id: 1 }),
+      systemNode({ id: 2, x: 55 }),
+      systemNode({ id: 3, x: -450 }),
+    ];
+    useGalaxyStore.setState({ systems: new Map(systems.map((s) => [s.id, s])) });
+    const item = (x: number, y: number) => {
+      const target = { kind: "space", x, y } as const;
+      useMapChromeStore.getState().openContextMenu({ target, x: 0, y: 0 });
+      return menu().match(/<button[^>]*>Add fallen empire zone.*?<\/button>/)![0];
+    };
+    expect(item(0, 40)).not.toContain("disabled=");
+    expect(item(25, 0)).toContain("disabled=");
+    expect(item(25, 0)).toMatch(
+      /<span class="muted">The ring would cover .*\. A fallen empire zone must be empty space\.<\/span>/,
+    );
+    expect(item(-485, 0)).toContain('<span class="muted">The ring would lie off the map.</span>');
   });
 
   it("refuses a second zone on an anchor, and says so", async () => {
@@ -445,10 +468,18 @@ describe("the add system item", () => {
   });
 
   it("stays on a refused spot, disabled, with the reason under it", () => {
-    space(3, 0);
+    space(0, 0);
     const html = menu();
     expect(html.match(/aria-haspopup="menu"[^>]*disabled=""/g)).toHaveLength(1);
-    expect(html.match(/Too close to [^<]+: 3 away, the game needs 10<\/span>/g)).toHaveLength(1);
+    expect(html.match(/is already at this point<\/span>/g)).toHaveLength(1);
+  });
+
+  it("is offered, with no warning, nearer to a system than the game spawns one", () => {
+    space(3, 0);
+    const near = menu();
+    space(-50, -20);
+    expect(near).toBe(menu());
+    expect(near).not.toContain("disabled=");
   });
 
   it("is not offered on a scenario", async () => {
@@ -457,18 +488,68 @@ describe("the add system item", () => {
     expect(menu()).not.toContain("Add system here");
   });
 
-  it("on a scenario, opens the Special picker at the spot", async () => {
+  it("on a scenario, opens the scenario's window, at the special systems when asked", async () => {
     await openWith(SCENARIO_RESULT);
+    vi.mocked(ipc.getInitializers).mockResolvedValue([]);
     vi.mocked(ipc.getSpecialLayouts).mockResolvedValue([]);
     vi.mocked(ipc.getSpecialClusters).mockResolvedValue([]);
-    space(-50, -20);
-    drawnBy(menu);
-    drawnButton("New special system…").onClick();
+    for (const [entry, group] of [
+      ["More systems…", null],
+      ["Special systems…", SPECIAL_GROUP],
+    ] as const) {
+      space(-50, -20);
+      drawnBy(menu);
+      drawnButton(entry).onClick();
+      expect(useInitializerBrowserStore.getState()).toMatchObject({
+        open: true,
+        mode: "create",
+        pending: { x: -50, y: -20 },
+        group,
+      });
+    }
+    expect(useAddSystemStore.getState().point).toBeNull();
+  });
 
-    const picker = useSpecialPickerStore.getState();
-    expect(picker.open).toBe(true);
-    expect(picker.at).toEqual({ x: -50, y: -20 });
-    expect(useInitializerBrowserStore.getState().open).toBe(false);
+  it("on a scenario, leads with a random system, or with the default by its name", async () => {
+    await openWith(SCENARIO_RESULT);
+    space(-50, -20);
+    expect(buttons(menu()).slice(0, 3)).toEqual([
+      "Random system Picked when the game starts",
+      "More systems…",
+      "Special systems…",
+    ]);
+    const label = detail("Sol");
+    useGameDataStore.setState({
+      initializers: ready([initializerView({ name: "sol_system", label })]),
+    });
+    useInitializerBrowserStore.setState({ defaultKey: "sol_system" });
+    expect(buttons(menu()).slice(0, 2)).toEqual([
+      "Sol Your default system",
+      "Random system Picked when the game starts",
+    ]);
+  });
+
+  it("on a scenario, joins the default to the systems near it while the window's Join is ticked", async () => {
+    stubPrefs();
+    await openWith(SCENARIO_RESULT);
+    vi.mocked(ipc.applyOp).mockResolvedValue(editResult());
+    useGameDataStore.setState({
+      initializers: ready([initializerView({ name: "sol_system", label: detail("Sol") })]),
+    });
+    useInitializerBrowserStore.setState({ defaultKey: "sol_system" });
+    const { x, y } = useGalaxyStore.getState().systems.get(0)!;
+    const sent = async (join: boolean) => {
+      useInitializerBrowserStore.getState().setJoin(join);
+      vi.mocked(ipc.applyOp).mockClear();
+      space(x + 20, y);
+      drawnBy(menu);
+      drawnButton("Sol").onClick();
+      await until(() => expect(ipc.applyOp).toHaveBeenCalled());
+      const op = vi.mocked(ipc.applyOp).mock.calls[0][0];
+      return op.type === "Batch" ? op.ops.map((part) => part.type) : [op.type];
+    };
+    expect(await sent(true)).toEqual(["AddSystems", "AddLanePairs"]);
+    expect(await sent(false)).toEqual(["AddSystem"]);
   });
 
   it("put Delete system on an added system's menu and on no other save system's", () => {

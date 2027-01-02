@@ -4,4 +4,9 @@
  * A class a body added to a save may take, named as the game names it, with the sizes a
  * random one of it is drawn from.
  */
-export type BodyClassPick = { key: string, name: string, min_size: number, max_size: number, };
+export type BodyClassPick = { key: string, name: string, min_size: number, max_size: number, 
+/**
+ * `Some(true)` for a class a colony can settle and no species starts on, as a gaia or a
+ * relic world; `None` otherwise.
+ */
+special?: boolean, };

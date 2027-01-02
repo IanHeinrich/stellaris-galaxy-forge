@@ -15,9 +15,29 @@
     "text": "没有与搜索匹配的内容。",
     "from": "dd261f10"
   },
-  "browser.dialog.more": {
-    "text": "还有{count}个——请缩小搜索范围。",
-    "from": "47cdd5e2"
+  "browser.kind.enter_adds": {
+    "text": "按Enter添加当前所在的一项。",
+    "from": "57c2a090"
+  },
+  "browser.kind.added": {
+    "text": "✓ {added}",
+    "from": "e677297d"
+  },
+  "browser.kind.done": {
+    "text": "完成",
+    "from": "11a6767d"
+  },
+  "browser.kind.place": {
+    "text": "放置到地图上",
+    "from": "8a12958c"
+  },
+  "browser.empires.filter": {
+    "text": "搜索帝国",
+    "from": "80b5d1c0"
+  },
+  "browser.empires.own": {
+    "text": "你的帝国",
+    "from": "27b80cff"
   },
   "browser.empires.holds_none": {
     "text": "{name}没有任何恒星系",
@@ -370,6 +390,10 @@
   "browser.search.unclaimed": {
     "text": "无人宣称",
     "from": "555e8980"
+  },
+  "browser.search.part_technologies": {
+    "text": "科技",
+    "from": "6b9fa95d"
   },
   "browser.search.recent": {
     "text": "最近",

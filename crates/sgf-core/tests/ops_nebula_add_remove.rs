@@ -113,18 +113,6 @@ fn remove_nebula_0_releases_every_member() {
     for &id in &before.systems {
         assert_eq!(session.graph().systems[&id].nebula, None, "system {id}");
     }
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert_eq!(
-        ops[0],
-        Op::AddNebula {
-            x: before.x,
-            y: before.y,
-            radius: before.radius,
-            name: Some("Phantom_Streak_Miasma".to_owned()),
-        }
-    );
     common::snapshot(
         "remove_nebula_0",
         &section_report(&session, &result, "nebula"),

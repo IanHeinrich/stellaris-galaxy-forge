@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave species #2868903937 Nomadic
-inverse: RemoveSpeciesTrait { species: 2868903937, trait: "trait_nomadic" }
 
 --- gamestate
 +++ gamestate

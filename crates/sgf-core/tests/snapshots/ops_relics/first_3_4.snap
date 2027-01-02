@@ -1,0 +1,19 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added r_dragon_trophy to empire #0
+
+--- gamestate
++++ gamestate
+@@ -598263,6 +598263,10 @@
+ 		}
+ 		first_contact={
+ 		}
++		relics=
++		{
++			"r_dragon_trophy"
++		}
+ 	}
+ 	1={
+ 		flag={

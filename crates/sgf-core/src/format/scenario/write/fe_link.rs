@@ -4,11 +4,11 @@
 use std::collections::BTreeSet;
 
 use super::flags::rewrite_flags;
-use crate::format::scenario::fe_link::{self, FeLinkFlags, MOST_IDS, flags, is_link_flag};
+use crate::format::scenario::fe_link::{self, MOST_IDS, flags, is_link_flag};
 use crate::message::Message;
-use crate::ops::rules::each_once;
-use crate::ops::rules::{named, systems};
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::rules::{each_once, named, refused_at, systems};
+use crate::ops::{OpError, Plan};
+use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::SystemNode;
 use crate::session::Session;
 
@@ -17,19 +17,19 @@ pub(super) fn set_links(
     s: &Session,
     anchor: u32,
     linked: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let system = s
         .graph
         .systems
         .get(&anchor)
         .ok_or(OpError::UnknownSystem(anchor))?;
     if system.fe_zone.is_none() {
-        return Err(OpError::FeLinkNoZone(anchor));
+        return Err(refused_at(&s.graph, "errors.op.fe_link_no_zone", anchor));
     }
     let mut wanted: BTreeSet<u32> = BTreeSet::new();
     for &id in linked {
         if id == anchor {
-            return Err(OpError::FeLinkSelf(id));
+            return Err(refused_at(&s.graph, "errors.op.fe_link_self", id));
         }
         if !s.graph.systems.contains_key(&id) {
             return Err(OpError::UnknownSystem(id));
@@ -40,7 +40,10 @@ pub(super) fn set_links(
     let id = match (system.fe_link.id, wanted.is_empty()) {
         (Some(n), _) => Some(n),
         (None, true) => None,
-        (None, false) => Some(fe_link::next_free_id(&s.graph).ok_or(OpError::FeLinkIdsExhausted)?),
+        (None, false) => Some(
+            fe_link::next_free_id(&s.graph)
+                .ok_or_else(|| OpError::refused(Message::new("errors.op.fe_link_ids_exhausted")))?,
+        ),
     };
     let description = match wanted.len() {
         0 => Message::new("ops.fe_zone_links_nearest"),
@@ -49,7 +52,6 @@ pub(super) fn set_links(
     .arg("system", named(&s.graph, system.id));
     let mut by_id: Vec<&SystemNode> = s.graph.systems.values().collect();
     by_id.sort_unstable_by_key(|other| other.id);
-    let mut previous = Vec::new();
     for other in by_id {
         let mut link = other.fe_link.clone();
         if other.id == anchor {
@@ -64,21 +66,17 @@ pub(super) fn set_links(
             }
         }
         if link != other.fe_link {
-            previous.push((other.id, other.fe_link.clone()));
             write_flags(plan, s, other.id, &link)?;
         }
     }
-    Ok(Planned {
-        description,
-        inverse: Op::SetFeLinkFlags { entries: previous },
-    })
+    Ok(description)
 }
 
 pub(super) fn set_flags(
     plan: &mut Plan,
     s: &Session,
     entries: &[(u32, FeLinkFlags)],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     each_once(entries, |&(id, _)| id)?;
     for (_, link) in entries {
         if let Some(n) = link
@@ -87,19 +85,20 @@ pub(super) fn set_flags(
             .chain(link.to.iter().copied())
             .find(|&n| n >= MOST_IDS)
         {
-            return Err(OpError::FeLinkIdOutOfRange(n, MOST_IDS));
+            return Err(OpError::refused(
+                Message::new("errors.op.fe_link_id_out_of_range")
+                    .arg("id", n.to_string())
+                    .arg("most", MOST_IDS.to_string()),
+            ));
         }
     }
-    let mut previous = Vec::with_capacity(entries.len());
     for (id, link) in entries {
-        let system = s.graph.systems.get(id).ok_or(OpError::UnknownSystem(*id))?;
-        previous.push((*id, system.fe_link.clone()));
+        if !s.graph.systems.contains_key(id) {
+            return Err(OpError::UnknownSystem(*id));
+        }
         write_flags(plan, s, *id, link)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.set_fe_links").arg("systems", systems(entries.len())),
-        inverse: Op::SetFeLinkFlags { entries: previous },
-    })
+    Ok(Message::new("ops.set_fe_links").arg("systems", systems(entries.len())))
 }
 
 fn write_flags(plan: &mut Plan, s: &Session, id: u32, link: &FeLinkFlags) -> Result<(), OpError> {

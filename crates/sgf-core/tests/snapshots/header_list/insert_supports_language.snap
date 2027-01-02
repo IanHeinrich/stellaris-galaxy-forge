@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set supports_language to 2 values
-inverse: SetHeaderList { key: "supports_language", values: [] }
 
 --- scenario
 +++ scenario

@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the paragon militarist1 #16777394 to empire #0
-inverse: RestoreEntities "Undid: Added the paragon militarist1 #16777394 to empire #0"
-  Country 0 (89103 bytes)
-  Leader 16777394 (0 bytes)
-  LastCreatedLeader 0 (23 bytes)
-  Species 70 (0 bytes)
-  GlobalFlags 0 (510 bytes)
-  EventTarget 89 (0 bytes)
 
 --- gamestate
 +++ gamestate

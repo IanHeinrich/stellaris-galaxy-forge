@@ -66,6 +66,13 @@ fn a_megastructure_is_added_and_undone() {
 
     let undone: EditResult = invoke(&w, "undo", json!({})).expect("undo");
     assert_eq!(undone.history.undo.len(), 1);
+    assert!(
+        undone
+            .touched_entities
+            .contains(&EntityAddr::new(EntityKind::Megastructure, 17)),
+        "the undo names the relay's page: {:?}",
+        undone.touched_entities
+    );
     let links = undone.delta.bypasses.expect("the bypass links");
     assert!(
         !links
@@ -189,7 +196,7 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
     .expect("the Arc Furnace");
     assert_eq!(
         furnace.added.edit.entry.description.to_string(),
-        "Added megastructure #16 (orbital_arc_furnace_4) in Alar #169, with 11 modifiers, 11 deposits and 1 counter, leaving out 1 effect of its construction"
+        "Added megastructure #16 (Arc Furnace) in Alar #169, with 11 modifiers, 11 deposits and 1 counter, leaving out 1 effect of its construction"
     );
     assert_eq!(
         furnace.unsure,
@@ -207,7 +214,7 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
     .expect("the Dyson Swarm");
     assert_eq!(
         swarm.added.edit.entry.description.to_string(),
-        "Added megastructure #17 (dyson_swarm_3) in Xu Nur #1, with 1 modifier"
+        "Added megastructure #17 (Dyson Swarm) in Xu Nur #1, with 1 modifier"
     );
     assert!(furnace.unwritten.is_empty(), "{:?}", furnace.unwritten);
     assert!(swarm.unsure.is_empty(), "{:?}", swarm.unsure);
@@ -222,7 +229,7 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
             .entry
             .description
             .to_string()
-            .starts_with("Removed megastructure #16 (orbital_arc_furnace_4)")
+            .starts_with("Removed megastructure #16 (Arc Furnace)")
             && deleted
                 .entry
                 .description

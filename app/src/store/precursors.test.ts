@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { SystemNode } from "../generated/SystemNode";
 import { dayOneFlags, systemNode } from "../test/builders";

@@ -9,6 +9,7 @@ use sgf_core::validate::{IssueCode, Severity};
 
 use crate::common;
 use crate::ops_add_megastructure::{add as add_megastructure, at_point};
+use common::damage::spoil;
 use common::diff::snapshot_step;
 use common::edit::{
     bypass_ids, bypass_table, open_4_5_edited, replace_once, reuse_bypass_slot_1, system_text,
@@ -109,6 +110,22 @@ fn renumber(session: &Session, a: u32, b: u32) -> Result<Op, String> {
         .map_err(|e| e.to_string())
 }
 
+/// The issue stays while another wormhole, or a bypass in one of the two slots, can't be read.
+#[test]
+fn a_shared_slot_is_an_error_beside_a_row_that_cant_be_read() {
+    let session = both_ends_shared();
+    let shared = |session: &Session| {
+        let issues = session.validate();
+        let shared = common::coded(&issues, IssueCode::BypassSlotShared).into_iter();
+        shared.map(|i| i.message.to_string()).collect::<Vec<_>>()
+    };
+    let crashes = "The wormhole between Xu Nur #1 and Tharbarite system #140 uses an id the game already uses, so the game crashes on load.";
+    for (section, id) in [("natural_wormholes", 0), ("bypasses", 2)] {
+        let damaged = reopened(&session, |text| spoil(text, section, id));
+        assert_eq!(shared(&damaged), [crashes], "{section} {id}");
+    }
+}
+
 #[test]
 fn a_pair_beside_live_slots_is_an_error_until_it_is_renumbered() {
     let mut session = both_ends_shared();
@@ -200,17 +217,17 @@ fn a_pair_with_ids_of_its_own_is_not_renumbered() {
     assert_eq!(
         renumber(&session, 489, 152),
         Err(
-            "the wormhole between Ferragon #489 and Aulderaan #152 already has ids the game does not share"
+            "The wormhole between Ferragon #489 and Aulderaan #152 already has ids the game doesn't share."
                 .to_owned()
         )
     );
     assert_eq!(
         renumber(&session, 1, 2),
-        Err("systems 1 and 2 are not the two ends of a wormhole".to_owned())
+        Err("There's no wormhole between Xu Nur #1 and Millistamu #2.".to_owned())
     );
     assert_eq!(
         renumber(&session, 1, 99_999),
-        Err("system 99999 does not exist".to_owned())
+        Err("System #99999 doesn't exist.".to_owned())
     );
 }
 
@@ -268,7 +285,7 @@ fn a_gateway_beside_a_live_slot_is_an_error() {
     );
     assert_eq!(
         renumber(&session, 0, 1),
-        Err("systems 0 and 1 are not the two ends of a wormhole".to_owned())
+        Err("There's no wormhole between Dristmak #0 and Xu Nur #1.".to_owned())
     );
 
     let applied = session

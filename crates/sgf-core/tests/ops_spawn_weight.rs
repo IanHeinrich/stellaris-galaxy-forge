@@ -132,7 +132,7 @@ fn a_weight_of_zero_is_written_because_a_modifier_can_still_make_it_a_start() {
 }
 
 /// Clearing a base takes the space before it with the statement, so writing one again
-/// has to bring a space of its own; the two ops are inverses on any block shape.
+/// has to bring a space of its own; the two ops take each other back on any block shape.
 #[test]
 fn a_base_cleared_and_written_again_stands_apart_from_the_modifier_beside_it() {
     let mut session = GRAMMAR.open();

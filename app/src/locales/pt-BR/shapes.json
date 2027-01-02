@@ -83,14 +83,6 @@
     "text": "Define quantos sistemas ficam ao longo do contorno.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "Selecionados",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "Os sistemas que Organizar move para a forma.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "Densidade de sistemas",
     "from": "8741b899"
@@ -152,8 +144,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Escolhe a classe estelar dos novos sistemas. \"Ao acaso, como no jogo\" sorteia estrelas comuns com a mesma frequência que o Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Escolha a classe estelar dos novos sistemas. “Estrelas aleatórias” sorteia estrelas comuns com a mesma frequência que o jogo.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Embaralhar",
@@ -179,6 +171,14 @@
     "text": "Move o centro da forma para estas coordenadas.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Manter juntos sistemas conectados e impérios",
+    "from": "905278d3"
+  },
+  "shapes.option.together.hint": {
+    "text": "Coloca perto uns dos outros os sistemas ligados por hiperestradas e mantém o território de cada império em um só pedaço quando possível. Com isto desativado, cada sistema vai para o ponto livre mais próximo.",
+    "from": "3de1d881"
+  },
   "shapes.option.also_outer.label": {
     "text": "Remover também hiperestradas para outros sistemas",
     "from": "d92a6bac"
@@ -186,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "Remove também as hiperestradas dos sistemas selecionados para o resto do mapa.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "Substituir hiperestradas que se cruzariam",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "Substitui só as hiperestradas que cruzariam outra, ou uma parte vazia da forma, por novas nas proximidades. Mantém as demais.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "Formato da galáxia",

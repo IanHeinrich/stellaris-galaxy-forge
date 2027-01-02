@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Made Sol #3 a Paint a Galaxy spawn (enabled)
-inverse: SetSpawnScript { system: 3, script: Some(PaintAGalaxy { kind: Sol, random_value: 0, player: false }) }
 
 --- scenario
 +++ scenario

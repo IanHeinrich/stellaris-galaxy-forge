@@ -243,6 +243,18 @@
     "text": "Iniciando…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "Não foi possível abrir {name}.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Você pode restaurar um backup deste arquivo ou abrir um como cópia.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Mostrar backups",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Localizar o Stellaris",
     "from": "7095fd0a"
@@ -404,8 +416,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "O raio só define o tamanho da tela até que os sistemas adicionados lhe deem uma extensão. O raio do núcleo é gravado no arquivo e mostrado como um anel: mantenha as estrelas fora dele.",
-    "from": "85405e7c"
+    "text": "O raio do núcleo é mostrado como um anel no mapa. Mantenha as estrelas fora dele.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "Abrir {name}",
@@ -419,21 +431,13 @@
     "text": "Leva a galáxia do jogo salvo para um novo cenário de galáxia estática. O jogo salvo não é alterado.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Abrir como",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Abrir como cenário",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Cancelar",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Continuar",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Abrir",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Editar como jogo salvo",
@@ -447,21 +451,33 @@
     "text": "Editar como cenário",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Abrir cenário",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Abrir como",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "Abrir {name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "Abrir {name} para o mod Paint a Galaxy?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Cancelar",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Este cenário não foi escrito para o mod. Sem ele, uma galáxia personalizada quebra no jogo: planetas natais errados, sem saqueadores, sem impérios caídos.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Continuar",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Abrir para o mod",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Abrir como está",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "Abrir {name} sem o mod?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Abrir",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -478,6 +494,10 @@
   "file.open_footer.browse": {
     "text": "Procurar…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Detalhes",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Levar a galáxia do jogo salvo para um novo cenário ({key})",
@@ -838,6 +858,98 @@
   "file.details.nothing_selected": {
     "text": "Nada selecionado.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Backups · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Ainda não há backups. Salvar por cima deste arquivo cria um.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Substituído: {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Original",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "Mais antigo",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Backups mais antigos deste arquivo foram removidos",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "Nunca excluir",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "Salvar exclui alguns destes quando há mais de {cap}. Marque “Nunca excluir” para proteger um.",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Espere o Galaxy Forge terminar de salvar ou restaurar",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "Não pode ser lido",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "Antes de: {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "{edit}.",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} alteração",
+      "many": "{n} de alterações",
+      "other": "{n} alterações"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "e mais {n} não registrada",
+      "many": "e mais {n} não registradas",
+      "other": "e mais {n} não registradas"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "Antes de: restauração da versão substituída ({when}).",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Substituído ao salvar a partir de {file}.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Substituído ao salvar um novo cenário.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Salvo por cima de uma alteração feita fora do Galaxy Forge.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Alterações não registradas",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Restaurar…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Abrir uma cópia",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Abrir",

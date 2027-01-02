@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
+import { documentCapabilities } from "../../lib/capabilities";
 import type { MessageKey } from "../../lib/i18n";
 import { KIND_ORDER, kindOrder, kindTitle } from "../../lib/special";
 import { barShows, layerKey } from "../../lib/visual/barMode";
@@ -13,17 +14,23 @@ import {
   type Group,
   type Source,
 } from "../../lib/visual/layerGroups";
-import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
-import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empirePrecursors";
+import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/empires/precursors";
+import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empires/empirePrecursors";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePrecursors, useOpenedPrecursors } from "../../store/precursors";
-import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
+import {
+  useEmpirePrecursors,
+  useEmpirePrecursorStore,
+} from "../../store/empires/empirePrecursorStore";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
+import { useRegistry } from "../../store/gameData/registryReads";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
 import { InitializerLegend, LEGEND_LABEL } from "./InitializerLegend";
@@ -100,9 +107,9 @@ function MasterPill({ group, dead }: { group: Group; dead?: string }) {
   return (
     <button
       type="button"
-      role="menuitem"
+      role="menuitemcheckbox"
       className={sourced("master-pill", group.source)}
-      aria-pressed={pressed}
+      aria-checked={pressed}
       aria-label={t(MASTER_LAYERS_LABEL[group.source])}
       disabled={dead !== undefined}
       title={
@@ -167,9 +174,9 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
     <div className="menu-row menu-eye-row">
       <button
         type="button"
-        role="menuitem"
+        role="menuitemcheckbox"
         className="menu-item"
-        aria-pressed={on}
+        aria-checked={on}
         aria-label={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
         title={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
         onClick={() => togglePrecursor(key)}
@@ -178,9 +185,9 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
       </button>
       <button
         type="button"
-        role="menuitem"
+        role="menuitemcheckbox"
         className="menu-item"
-        aria-pressed={soloed}
+        aria-checked={soloed}
         title={
           soloed
             ? t("chrome.layers.show_every_region")
@@ -293,6 +300,19 @@ function PrecursorRingsRow() {
   );
 }
 
+/** The switch for colouring the empires by diplomacy, under the layer that draws them. */
+function DiplomacyRow() {
+  const t = useT();
+  const empires = useMapChromeStore((s) => s.layers.owners);
+  const on = useDiplomacyMapStore((s) => s.shown !== null) && empires;
+  const { show, hide } = useDiplomacyMapStore.getState();
+  return (
+    <EyeRow className="menu-item sub" pressed={on} onClick={() => (on ? hide() : show())}>
+      <span className="muted">{t("diplomacy.map.layer")}</span>
+    </EyeRow>
+  );
+}
+
 /** The human empires' precursors, the rings' switch, then every precursor in the install's order, then the systems in none. */
 function PrecursorRows({ onOpen }: { onOpen?: () => void }) {
   const { legend, none } = usePrecursors();
@@ -381,6 +401,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
   const precursorsOn = useMapChromeStore((s) => s.layers.precursors);
   const registered = useShownLayers();
   const mode = useBarMode();
+  const diplomacy = useFileSessionStore((s) => documentCapabilities(s).empires);
   const kind = useKind();
   const split = useSplit();
   const ready = useScriptsReady();
@@ -388,10 +409,12 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
   const anchor = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (keysOn) void useGameDataStore.getState().loadInitializers();
-  }, [keysOn]);
+  useRegistry("initializers", keysOn);
 
+  const reset = () => {
+    resetLayers();
+    useDiplomacyMapStore.getState().hide();
+  };
   const dead = split && !ready;
   const groups = menuGroups(registered, kind);
   const legend = keysOn && counts.length > 0;
@@ -427,6 +450,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
                     <LayerRow id={id} source={source} dead={off} />
                   )}
                   {id === "special" && <KindRows source={source} dead={off} />}
+                  {id === "owners" && diplomacy && <DiplomacyRow />}
                   {id === "precursors" && precursorsOn && <PrecursorRows onOpen={close} />}
                 </div>
               ))}
@@ -438,7 +462,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
         <InitializerLegend counts={counts} anchor={anchor} onClose={() => setOpen(false)} />
       )}
       <div className="menu-rule" />
-      <button type="button" role="menuitem" className="menu-item" onClick={resetLayers}>
+      <button type="button" role="menuitem" className="menu-item" onClick={reset}>
         {t("chrome.layers.reset")}
       </button>
     </>

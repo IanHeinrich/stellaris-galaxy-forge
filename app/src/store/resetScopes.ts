@@ -1,17 +1,18 @@
-import { useClassRollsStore } from "./classRollsStore";
-import { setRollWithin } from "./detailsStore";
-import { useEmpirePrecursorStore } from "./empirePrecursorStore";
-import { useEntityStore } from "./entityStore";
+import { useEmpirePrecursorStore } from "./empires/empirePrecursorStore";
 import { useFlagStore } from "./flagStore";
-import { systemRadiiOf, useGameDataStore } from "./gameDataStore";
-import { useGeneratorStore } from "./generatorStore";
+import { useGeneratorStore } from "./gameData/generatorStore";
 import { useInspectorStore } from "./inspectorStore";
-import { usePlanetDataStore } from "./planetDataStore";
+import { useLandedEdits } from "./pages/landedEditsStore";
+import { usePageStore } from "./pages/pageStore";
+import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePrepareStore } from "./prepareStore";
-import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
-import { useSpecialPickerStore } from "./specialPickerStore";
-import { useStarBuilderStore } from "./starBuilderStore";
-import { useStarPickerStore } from "./starPickerStore";
+import { FILE_SCOPED, pickers } from "./resetScopes.file";
+import { useAddBodyStore } from "./pickers/addBodyStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
+import { useAddSystemStore } from "./pickers/addSystemStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
+import { useStarBuilderStore } from "./pickers/starBuilderStore";
+import { useStarPickerStore } from "./pickers/starPickerStore";
 import { useToolStore } from "./toolStore";
 
 /**
@@ -24,7 +25,8 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
   () => useToolStore.getState().setTilt(0),
   () => useToolStore.getState().dropShape(),
   () => useToolStore.getState().resetTerritory(),
-  () => useInspectorStore.setState({ groups: {}, classPicks: {}, reveal: null }),
+  () => useLandedEdits.setState({ brought: 0 }),
+  () => useInspectorStore.getState().forgetDocument(),
 ];
 
 /**
@@ -32,17 +34,17 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
  * reloads or goes away.
  */
 export const GAME_DATA_SCOPED: readonly (() => void)[] = [
-  () => usePlanetDataStore.getState().clear(),
+  () => usePlanetDataStore.getState().noteGameData(),
   () => useGeneratorStore.getState().clear(),
-  () => useSpecialPickerStore.getState().close(),
-  () => useStarBuilderStore.getState().close(),
-  () => useStarPickerStore.getState().close(),
-  () => useInspectorStore.getState().dropPages({ bodies: true }),
+  () => useAddBodyStore.getState().noteGameData(),
+  () => void useMapPlacementStore.getState().drop(),
+  () => useAddSystemStore.getState().noteGameData(),
+  () => useInitializerBrowserStore.getState().noteGameData(),
+  () => useStarBuilderStore.getState().noteGameData(),
+  () => useStarPickerStore.getState().noteGameData(),
   () => useInspectorStore.getState().dropClassPicks(),
-  () => useClassRollsStore.getState().clear(),
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),
-  () => useEntityStore.getState().staleAllGovernments(),
-  () => setRollWithin(systemRadiiOf(useGameDataStore.getState()).min_inner),
-  ...PICKERS,
+  () => usePageStore.getState().noteGameData(),
+  () => pickers().forEach((picker) => picker.getState().noteGameData()),
 ];

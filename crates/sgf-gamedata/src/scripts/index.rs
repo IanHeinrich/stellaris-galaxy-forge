@@ -4,18 +4,20 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::{fs, io};
 
 use sgf_core::cst::{self, Node};
 use sgf_core::projections::galaxy::FlagRef;
 
+use crate::empires::paragons;
+use crate::empires::precursor_intros::{IntroError, IntroReplay};
 use crate::initializers::Initializers;
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::scenarios::SCENARIO_DIR;
 use crate::install::script::{self, Def, FileLines, LineStarts, ParsedDir, Variables, line_of};
-use crate::paragons;
+use crate::report::on_every_core;
 use crate::scripts::chain::{self, Chain};
 use crate::scripts::claims::{self, Claims};
 use crate::scripts::scan::{self, Dir, Scan};
@@ -105,10 +107,13 @@ pub struct ParsedScript {
 impl ParsedScript {
     /// The depth-0 statement covering `offset`.
     pub fn at(&self, offset: usize) -> Option<&Node> {
-        self.root
-            .children()
-            .iter()
-            .find(|n| n.span().range().contains(&offset))
+        self.root.children().get(self.place_of(offset)?)
+    }
+
+    /// Which depth-0 statement covers `offset`.
+    pub(crate) fn place_of(&self, offset: usize) -> Option<usize> {
+        let mut statements = self.root.children().iter();
+        statements.position(|node| node.span().range().contains(&offset))
     }
 }
 
@@ -201,11 +206,13 @@ pub struct ScriptIndex {
     parsed: Mutex<HashMap<PathBuf, Option<Arc<ParsedScript>>>>,
     /// Initializer chains walked on demand, one per initializer key.
     chains: Mutex<HashMap<String, Arc<Chain>>>,
+    /// Precursor intros replayed on demand, by the precursor's region flag.
+    intros: Mutex<HashMap<String, Result<IntroReplay, IntroError>>>,
     layout: Layout,
 }
 
-/// The directories read for their own sake, and whether a CST failure in one
-/// is news: nobody else parses `events` or `common/on_actions`.
+/// The directories read for their own sake, and whether one's files are parsed here only to
+/// say which cannot be: nobody else parses `events` or `common/on_actions` as they load.
 pub(crate) const DIRS: [(&str, Dir, SiteKind, bool); 3] = [
     (EFFECTS_DIR, Dir::Effects, SiteKind::ScriptedEffect, false),
     (EVENTS_DIR, Dir::Events, SiteKind::Event, true),
@@ -241,6 +248,19 @@ pub(crate) const CLASS_USE_DIRS: [&str; 17] = [
     PRESCRIPTED_DIR,
     SCENARIO_DIR,
 ];
+
+/// How many files are read at once, their bytes held until each is scanned.
+const BATCH: usize = 64;
+
+/// What stops the script `bytes` of `file` being parsed.
+fn parse_error(file: &Path, bytes: &[u8]) -> Option<Diagnostic> {
+    let e = cst::parse_script(bytes, 0).err()?;
+    Some(Diagnostic::ParseError {
+        file: file.to_path_buf(),
+        offset: e.offset,
+        reason: e.reason.to_owned(),
+    })
+}
 
 impl ScriptIndex {
     pub(crate) fn load(
@@ -279,9 +299,16 @@ impl ScriptIndex {
         );
         index.scan_initializers(initializers);
         for (files, dir, kind, report) in dirs {
-            for file in files {
-                index.ingest(file, dir, kind, report, diagnostics);
-                meter.tick();
+            for batch in files.chunks(BATCH) {
+                let read = on_every_core(batch, |file| {
+                    let bytes = fs::read(file)?;
+                    let broken = report.then(|| parse_error(file, &bytes)).flatten();
+                    Ok((bytes, broken))
+                });
+                for (file, read) in batch.iter().zip(read) {
+                    index.ingest(file, read, dir, kind, diagnostics);
+                    meter.tick();
+                }
             }
         }
         index.read_prescripted(layout, globals, diagnostics);
@@ -304,7 +331,7 @@ impl ScriptIndex {
         for (file, bytes) in initializers.sources() {
             self.record(&file, &bytes, Dir::Initializers, SiteKind::Initializer);
             if contains(&bytes, b"create_country") {
-                self.read_countries(&file, &bytes, &mut Vec::new());
+                self.read_countries(&file, &bytes);
             }
         }
     }
@@ -394,6 +421,23 @@ impl ScriptIndex {
             .clone()
     }
 
+    /// What `replay` reads of `precursor`'s intro, kept per index. The replay reads the
+    /// variables, dig sites and anomalies too, and a change to any of those reads everything
+    /// again, this index included.
+    pub(crate) fn intro(
+        &self,
+        precursor: &str,
+        replay: impl FnOnce() -> Result<IntroReplay, IntroError>,
+    ) -> Result<IntroReplay, IntroError> {
+        let intros = || self.intros.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(done) = intros().get(precursor) {
+            return done.clone();
+        }
+        let read = replay();
+        intros().insert(precursor.to_owned(), read.clone());
+        read
+    }
+
     /// The systems the game-start events claim before the player's first frame.
     pub fn claims(&self) -> &Claims {
         &self.claims
@@ -447,34 +491,32 @@ impl ScriptIndex {
         self.script_ref(def_file, line_of(src, node.span().start))
     }
 
+    /// One file as it was read, with what stops it being parsed.
     fn ingest(
         &mut self,
-        file: PathBuf,
+        file: &Path,
+        read: io::Result<(Vec<u8>, Option<Diagnostic>)>,
         dir: Dir,
         kind: SiteKind,
-        report: bool,
         diagnostics: &mut Vec<Diagnostic>,
     ) {
-        let bytes = match fs::read(&file) {
-            Ok(bytes) => bytes,
+        let (bytes, broken) = match read {
+            Ok(read) => read,
             Err(e) => {
                 diagnostics.push(Diagnostic::Unreadable {
-                    file,
+                    file: file.to_path_buf(),
                     reason: e.to_string(),
                 });
                 return;
             }
         };
-        self.record(&file, &bytes, dir, kind);
+        diagnostics.extend(broken);
+        self.record(file, &bytes, dir, kind);
         if dir == Dir::Events && contains(&bytes, paragons::HIRE.as_bytes()) {
-            self.hire_files.push(file.clone());
+            self.hire_files.push(file.to_path_buf());
         }
         if contains(&bytes, b"create_country") {
-            let mut sink = Vec::new();
-            self.read_countries(&file, &bytes, &mut sink);
-            if report {
-                diagnostics.append(&mut sink);
-            }
+            self.read_countries(file, &bytes);
         }
     }
 
@@ -544,21 +586,11 @@ impl ScriptIndex {
         }
     }
 
-    /// The `create_country` blocks of one file. A CST failure is only news
-    /// where nothing else parses the directory; elsewhere the loader that
-    /// does has already reported it, and all that is lost here is a
-    /// territory's name and colours.
-    fn read_countries(&mut self, file: &Path, bytes: &[u8], diagnostics: &mut Vec<Diagnostic>) {
-        let root = match cst::parse_script(bytes, 0) {
-            Ok(root) => root,
-            Err(e) => {
-                diagnostics.push(Diagnostic::ParseError {
-                    file: file.to_path_buf(),
-                    offset: e.offset,
-                    reason: e.reason.to_owned(),
-                });
-                return;
-            }
+    /// The `create_country` blocks of one file. One that does not parse is reported where its
+    /// directory is read, and all that is lost here is a territory's name and colours.
+    fn read_countries(&mut self, file: &Path, bytes: &[u8]) {
+        let Ok(root) = cst::parse_script(bytes, 0) else {
+            return;
         };
         let mut blocks = Vec::new();
         created_countries(&root, bytes, &mut blocks);

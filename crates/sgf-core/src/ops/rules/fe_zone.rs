@@ -8,6 +8,7 @@
 use crate::format::scenario::fe_zone::{
     self, DEFAULT_DISTANCE, FE_ZONE_RADIUS, FeDirection, FeKind, FeZone, Site,
 };
+use crate::message::Message;
 use crate::ops::OpError;
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, SystemNode};
 
@@ -33,15 +34,16 @@ pub(crate) fn decide_set(
     let centre = fe_zone::centre((anchor.x, anchor.y), zone);
     let obstacles = fe_zone::obstacles(graph, id, centre);
     if obstacles.off_map {
-        return Err(OpError::FeZoneOffMap {
-            anchor: label(graph, anchor),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.fe_zone_off_map").arg("anchor", label(graph, anchor)),
+        ));
     }
     match obstacles.blockers.first() {
-        Some(blocker) => Err(OpError::FeZoneBlocked {
-            anchor: label(graph, anchor),
-            blocker: label(graph, blocker),
-        }),
+        Some(blocker) => Err(OpError::refused(
+            Message::new("errors.op.fe_zone_blocked")
+                .arg("anchor", label(graph, anchor))
+                .arg("blocker", label(graph, blocker)),
+        )),
         None => Ok(()),
     }
 }

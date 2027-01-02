@@ -93,38 +93,122 @@ fn a_new_leaders_defaults_come_from_the_species_the_ruler_and_the_capital() {
     assert!(!defaults(&open_4_5()).stratum);
 }
 
-/// A 4.4 save has a pop group for each ethic, and a later one lists the ethics of a group.
+/// A pop group of the capital, planet 3, as the save's text has it.
+fn group(stratum: &str, size: f64, ethics: &[(&str, f64)], jobs: &[(&str, f64)]) -> OriginPops {
+    let owned = |list: &[(&str, f64)]| list.iter().map(|&(key, n)| (key.to_owned(), n)).collect();
+    OriginPops {
+        background: Some(LeaderBackground::Planet { planet: 3 }),
+        stratum: text(stratum),
+        size,
+        ethics: owned(ethics),
+        jobs: owned(jobs),
+    }
+}
+
+/// A 4.4 save has a pop group for each ethic.
+fn groups_4_4() -> Vec<OriginPops> {
+    let (egalitarian, xenophile) = ("ethic_egalitarian", "ethic_xenophile");
+    let trained = [
+        ("physicist", 60.0),
+        ("biologist", 60.0),
+        ("engineer", 60.0),
+        ("bureaucrat", 120.0),
+        ("enforcer", 100.0),
+        ("entertainer", 200.0),
+        ("trader", 200.0),
+        ("foundry", 150.0),
+        ("artisan", 350.0),
+    ];
+    let working = [("technician", 600.0), ("miner", 400.0), ("farmer", 300.0)];
+    vec![
+        group(
+            "civilian",
+            200.0,
+            &[(egalitarian, 200.0)],
+            &[("civilian", 200.0)],
+        ),
+        group("worker", 1300.0, &[(egalitarian, 1300.0)], &working),
+        group(
+            "civilian",
+            1945.0,
+            &[(xenophile, 1945.0)],
+            &[("civilian", 1945.0)],
+        ),
+        group(
+            "ruler",
+            200.0,
+            &[(egalitarian, 200.0)],
+            &[("politician", 200.0)],
+        ),
+        group("specialist", 1300.0, &[(egalitarian, 1300.0)], &trained),
+        group("worker", 500.0, &[(xenophile, 500.0)], &[("farmer", 500.0)]),
+    ]
+}
+
+/// A later save lists the ethics of a group.
+fn groups_4_6() -> Vec<OriginPops> {
+    let ethics = |authoritarian, spiritualist, militarist| {
+        [
+            ("ethic_authoritarian", authoritarian),
+            ("ethic_spiritualist", spiritualist),
+            ("ethic_militarist", militarist),
+        ]
+    };
+    let trained = [
+        ("physicist", 280.0),
+        ("biologist", 80.0),
+        ("engineer", 80.0),
+        ("bureaucrat", 360.0),
+        ("enforcer", 300.0),
+        ("foundry", 200.0),
+        ("artisan", 400.0),
+        ("soldier", 200.0),
+    ];
+    let working = [("technician", 400.0), ("miner", 400.0), ("farmer", 600.0)];
+    vec![
+        group("worker", 1400.0, &ethics(495.0, 459.0, 446.0), &working),
+        group(
+            "civilian",
+            1300.0,
+            &ethics(462.0, 425.0, 413.0),
+            &[("civilian", 1300.0)],
+        ),
+        group(
+            "ruler",
+            200.0,
+            &ethics(70.0, 66.0, 64.0),
+            &[("politician", 200.0)],
+        ),
+        group("specialist", 1900.0, &ethics(666.0, 625.0, 609.0), &trained),
+    ]
+}
+
 #[test]
 fn a_new_leaders_origin_is_the_founders_pops_on_the_capital() {
-    for (session, class, groups, ethic, job) in [
-        (open(), "HUM", 6, "ethic_xenophile", "civilian"),
-        (open_4_6(), "HUM", 4, "ethic_spiritualist", "civilian"),
+    let traits_4_4: &[&str] = &[
+        "trait_organic",
+        "trait_adaptive",
+        "trait_nomadic",
+        "trait_wasteful",
+        "trait_pc_continental_preference",
+    ];
+    let traits_4_6: &[&str] = &["trait_organic", "trait_pc_volcanic_preference"];
+    for (session, traits, groups) in [
+        (open(), traits_4_4, groups_4_4()),
+        (open_4_6(), traits_4_6, groups_4_6()),
     ] {
         let origin = get_new_leader_origin(session.doc(), PLAYER)
             .expect("the player")
             .expect("one with leaders");
         let defaults = get_new_leader_defaults(session.doc(), PLAYER).expect("the player");
         assert_eq!(Some(origin.defaults), defaults);
-        assert_eq!(origin.species_class.as_deref(), Some(class));
-        assert!(!origin.species_traits.is_empty());
-        assert_eq!(origin.pops.len(), groups);
-        let strata = |stratum: &str| {
-            let of = |pops: &&OriginPops| pops.stratum.as_deref() == Some(stratum);
-            origin.pops.iter().filter(of).count()
-        };
-        assert!(strata("civilian") > 0 && strata("ruler") == 1);
-        for pops in &origin.pops {
-            assert!(pops.size > 0.0 && !pops.jobs.is_empty() && !pops.ethics.is_empty());
-        }
-        let has = |of: fn(&OriginPops) -> &Vec<(String, f64)>, key: &str| {
-            let mut all = origin.pops.iter().flat_map(of);
-            all.any(|(each, pops)| each == key && *pops > 0.0)
-        };
-        assert!(has(|pops| &pops.ethics, ethic));
-        assert!(has(|pops| &pops.jobs, job));
+        assert_eq!(origin.species_class.as_deref(), Some("HUM"));
+        assert_eq!(origin.species_traits, traits);
+        assert_eq!(origin.pops, groups);
     }
+    // A 3.x save keeps its pops another way, and takes no new leader.
     let old = get_new_leader_origin(open_3_4().doc(), PLAYER).expect("a 3.4 empire");
-    assert!(old.is_none_or(|origin| origin.pops.is_empty()));
+    assert_eq!(old.expect("one with leaders").pops, []);
 }
 
 /// A new leader comes from the founders' pops on any colony the empire holds, wherever its capital
@@ -174,14 +258,21 @@ fn planet_of(session: &Session, colony: u32) -> u32 {
 /// An empire with no planet of its own, as a nomad's, has the ship its capital colony is on.
 #[test]
 fn an_arkships_empire_gives_its_ship() {
-    let session = open_4_6();
-    let ships = session
-        .graph()
-        .countries
-        .iter()
-        .filter_map(|country| get_new_leader_defaults(session.doc(), country.id).ok()?)
-        .filter(|found| matches!(found.background, Some(LeaderBackground::Ship { .. })));
-    assert!(ships.count() > 0);
+    for (session, expected) in [
+        (open_4_5(), vec![(16_777_218, 12), (16_777_223, 39)]),
+        (open_4_6(), vec![(1, 6)]),
+    ] {
+        let ship = |country: u32| {
+            let found = get_new_leader_defaults(session.doc(), country).expect("a country")?;
+            match found.background {
+                Some(LeaderBackground::Ship { ship }) => Some((country, ship)),
+                _ => None,
+            }
+        };
+        let countries = session.graph().countries.iter();
+        let ships: Vec<(u32, u32)> = countries.filter_map(|c| ship(c.id)).collect();
+        assert_eq!(ships, expected);
+    }
 }
 
 #[test]
@@ -198,5 +289,6 @@ fn only_a_save_country_has_candidates_and_defaults() {
         not_found(get_new_leader_defaults(session.doc(), country).unwrap_err());
     }
     let pool = get_leader_candidates(open_3_4().doc(), PLAYER).expect("a 3.4 empire");
-    assert!(pool.leaders.iter().all(|l| l.tier.is_none()));
+    let tiers: Vec<Option<String>> = pool.leaders.into_iter().map(|l| l.tier).collect();
+    assert_eq!(tiers, vec![None; 12]);
 }

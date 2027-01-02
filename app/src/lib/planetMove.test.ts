@@ -61,6 +61,16 @@ describe("warnings and refusals", () => {
     expect(refusalLine([])).toBeNull();
     expect(andMore("One", 1)).toBe("One");
   });
+
+  it("says who a megastructure goes to, or that it loses its owner", () => {
+    const megastructure = { planet: 2, kind: "megastructure", owner: 0 } as const;
+    expect(warningLine([{ ...megastructure, new_owner: 7 }], NAMES)).toBe(
+      "Meissa II's megastructure will change ownership to Hissman Consciousness",
+    );
+    expect(warningLine([{ ...megastructure, new_owner: null }], NAMES)).toBe(
+      "Meissa II's megastructure will lose its owner",
+    );
+  });
 });
 
 describe("the selection summary", () => {

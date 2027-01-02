@@ -1,12 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import {
   entityAddr,
-  leaderEntry,
   refFor,
   refKey,
   tabsFor,
@@ -19,7 +15,7 @@ import { DOCUMENT_SCOPED } from "./resetScopes";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { until } from "../test/wait";
 
 const inspector = () => useInspectorStore.getState();
@@ -236,7 +232,7 @@ describe("tabs", () => {
 
     inspector().setTab("data");
     inspector().back();
-    expect(inspector().tab).toBe("data");
+    expect(inspector().tab, "the tab the system was left on").toBe("lanes");
 
     expect(tabsFor({ kind: "galaxy" })).toEqual(["overview"]);
     expect(tabsFor({ kind: "selection" })).toEqual(["overview"]);
@@ -279,19 +275,10 @@ describe("tabs", () => {
   });
 });
 
-describe("stepping between pages", () => {
-  it("shows the next page in place of the one on top, on its tab, and Back leads where it did", () => {
-    const EMPIRE: Entry = { ref: { kind: "country", id: 7 }, label: "Test Empire" };
+describe("opening an empire", () => {
+  it("adds its page once, over those that are up", () => {
     inspector().setRoot(SOL);
-    inspector().open(EMPIRE);
-    inspector().open(leaderEntry(7, 14, "Haghonon"));
-    expect(tabsFor(leaderEntry(7, 14, "Haghonon").ref)).toEqual(["overview", "data", "source"]);
-    inspector().setTab("data");
-
-    inspector().step(leaderEntry(7, 15, "Yndana"));
-    expect(labels()).toEqual(["Sol", "Test Empire", "Yndana"]);
-    expect(inspector().tab).toBe("data");
-
+    openCountry(7, "Test Empire");
     openCountry(7, "Test Empire");
     expect(labels()).toEqual(["Sol", "Test Empire"]);
     openCountry(8, "Kinship of Ishtar");
@@ -377,4 +364,11 @@ describe("a section asked for by name", () => {
     inspector().renumber([[452, 7]]);
     expect(inspector().reveal).toBe(FLEETS);
   });
+});
+
+it("leaves the last document's pages when another opens", () => {
+  useInspectorStore.setState(useInspectorStore.getInitialState());
+  inspector().open(EARTH);
+  DOCUMENT_SCOPED.forEach((reset) => reset());
+  expect(inspector().stack.map(({ ref }) => ref.kind)).toEqual(["galaxy"]);
 });

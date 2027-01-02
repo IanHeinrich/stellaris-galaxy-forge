@@ -1,11 +1,11 @@
 import { Container, Graphics } from "pixi.js";
-import { toRing } from "../../../lib/feLinks";
+import { toRing } from "../../../lib/scenario/feLinks";
 import {
   FE_DIRECTIONS,
   FE_ZONE_DISTANCES,
   FE_ZONE_RADIUS,
   feZoneCentre,
-} from "../../../lib/feZone";
+} from "../../../lib/scenario/feZone";
 import { FE_ZONE_COLOR, REFUSED_COLOR } from "../../../lib/visual/style";
 import type { FeZonePreview } from "../../feZonePreview";
 import { dashedCircle } from "../dashes";

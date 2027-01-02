@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added flag precursor_3 to Haftorang #0
-inverse: RemoveFlag { holder: System { system: 0 }, name: "precursor_3" }
 
 --- gamestate
 +++ gamestate

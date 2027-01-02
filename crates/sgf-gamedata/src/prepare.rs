@@ -25,8 +25,8 @@ use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::Session;
 
 use crate::GameData;
+use crate::generate::layouts::{self, odds, plain_initializers};
 use crate::initializers::{InitPlanet, Initializer};
-use crate::layouts::{self, odds, plain_initializers};
 use crate::special::{SpecialKind, category, classify_session};
 
 /// The `usage` of a nomad empire's home.

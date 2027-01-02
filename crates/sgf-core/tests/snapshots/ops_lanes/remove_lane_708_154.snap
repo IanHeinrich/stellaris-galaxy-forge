@@ -4,7 +4,6 @@ expression: value
 ---
 Removed lane Durth #708 <-> Baranik #154 (4 entries)
 touched: [154, 708]
-inverse: AddLane { a: 708, b: 154, bridge: false }
 … and 2 other issues
 
 --- gamestate

@@ -1,0 +1,230 @@
+/* The option panels of the Shape and Territory tools, which share a layout. Loaded after
+   tools.css, whose rows they lay out. */
+
+/* The panel stays inside the map area: its options scroll and the foot with Place stays put,
+   with room for it under what is scrolled to. */
+.tool-options:has(> .shape-options) {
+  max-height: calc(100% - 16px);
+  overflow: hidden auto;
+  scroll-padding-bottom: 80px;
+}
+
+/* One grid for the whole panel, so labels, sliders and values line up across the sections. */
+.shape-options {
+  display: grid;
+  grid-template-columns: max-content minmax(80px, 1fr) max-content;
+  column-gap: 8px;
+  row-gap: 8px;
+  align-items: center;
+  min-width: 240px;
+}
+
+.shape-options > *,
+.shape-section > *,
+.shape-exact > * {
+  grid-column: 1 / -1;
+}
+
+.shape-section {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.shape-section + .shape-section {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.shape-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+
+/* A labelled row takes the panel's columns: label | slider or field | value. A box spans its row. */
+:is(.shape-section, .shape-exact) > .tool-option:not(:has(> input[type="checkbox"])) {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 8px;
+}
+
+.shape-section > .tool-option > input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.shape-section > .tool-option > :is(.tool-value, .muted) {
+  justify-self: start;
+}
+
+/* One width for every number, which the longest takes with its unit, all in the last column. */
+.shape-options .number-field > .edit-field {
+  grid-column: 3;
+  width: 88px;
+}
+
+.shape-options .number-field input {
+  flex: 1;
+}
+
+.shape-section .density-slider input[type="range"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+/* Wraps in the width the other rows give the panel, which its own text doesn't widen. */
+.shape-section > .tool-option > .shape-unread {
+  grid-column: 2 / -1;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+}
+
+/* A tick box is a row across the panel, as `.check-row` is in the windows, so a run of them lines up. */
+.shape-section > .edit-toggle {
+  gap: 7px;
+  padding: 4px 8px;
+  white-space: normal;
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.shape-section > .edit-toggle:hover:not(.disabled) {
+  border-color: var(--fg-muted);
+}
+
+/* The size presets, the mix's boxes and a choice's hint sit under the slider column. */
+.shape-section > :is(.shape-chips, .shape-mix, .shape-odds) {
+  grid-column: 2 / -1;
+}
+
+.shape-mix {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shape-mix-more {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* A drop-down fills the slider and value columns, whose width its longest choice doesn't set, and
+   a slider with a word at each end fills them too. */
+.shape-section > .tool-option > :is(select, span:has(> select), .density-slider) {
+  grid-column: 2 / -1;
+}
+
+.shape-section select {
+  width: 0;
+  min-width: 100%;
+}
+
+.shape-glyph {
+  display: block;
+}
+
+.shape-chips {
+  align-items: center;
+}
+
+.segmented.shape-tiles {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.segmented.shape-tiles button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+/* A closed section's rows sit in a box of their own, which passes the panel's columns on. */
+.shape-exact,
+.shape-exact::details-content {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.shape-exact {
+  font-size: var(--text-control);
+}
+
+.shape-exact > summary {
+  cursor: pointer;
+}
+
+.shape-foot {
+  position: sticky;
+  bottom: -4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  background: var(--bg-panel);
+}
+
+.shape-shuffle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 6px;
+}
+
+/* A reason of any length wraps in the panel's width. */
+.shape-options .tool-hint {
+  flex-basis: auto;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+}
+
+.shape-status {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* The panel opens the empire list over the map, so nothing of it may be cut off. */
+.tool-options:has(> .territory-options) {
+  max-height: none;
+  overflow: visible;
+}
+
+.territory-options {
+  width: 260px;
+}
+
+.territory-counts {
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--text-control);
+}
+
+.territory-counts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.territory-counts .tool-value {
+  text-align: right;
+}

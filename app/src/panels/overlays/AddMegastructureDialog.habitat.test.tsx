@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 // The texture cache cannot fill in a static render, so each picture shows the key it asks for first.
 vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: readonly string[]) => `tex:${keys[0]}`,
@@ -14,11 +12,11 @@ import {
   HABITAT_OWNER_NOTE,
   habitatOrbitalNote,
   writtenAsHabitat,
-} from "../../lib/megastructureCopy";
-import type { MegastructureSpot } from "../../lib/megastructurePicks";
+} from "../../lib/megastructures/megastructureCopy";
+import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
 import { inSystem } from "../../test/session";
 import {
@@ -83,7 +81,7 @@ describe("the Add megastructure dialog on a habitat", () => {
     expect(html).toContain(writtenAsHabitat(true));
     expect(html).toContain(t(HABITAT_OWNER_NOTE));
     expect(html).not.toContain('aria-disabled="true"');
-    expect(html).not.toContain('type="submit" class="primary" disabled=""');
+    expect(html).not.toContain('type="button" class="primary" disabled=""');
   });
 
   describe("with a major orbital", () => {

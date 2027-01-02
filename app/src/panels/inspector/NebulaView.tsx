@@ -3,10 +3,17 @@ import { useEditorStore } from "../../store/editorStore";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
+import {
+  removeNebula,
+  setNebulaName,
+  setNebulaRadius,
+  setNebulaTurbulent,
+} from "../../store/editor/nebulaEdits";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
-import { Empty, Properties, PropertyRow, Swatch } from "./parts";
+import { HeadClose, PageHead } from "./PageHead";
+import { BlockTitle, Empty, Properties, PropertyRow, Swatch } from "./parts";
 import { shortcutLabel } from "../../lib/keys";
 import type { MessageKey } from "../../lib/i18n";
 
@@ -17,12 +24,8 @@ export const TURBULENT: MessageKey = "inspector.nebula.turbulent";
 /** One nebula: where it sits, how wide it is, which systems it holds, and the one way to unmake it. */
 export function NebulaView({ index }: { index: number }) {
   const selectNebula = useEditorStore((s) => s.selectNebula);
-  const setNebulaRadius = useEditorStore((s) => s.setNebulaRadius);
-  const setNebulaName = useEditorStore((s) => s.setNebulaName);
-  const setNebulaTurbulent = useEditorStore((s) => s.setNebulaTurbulent);
   const canSetTurbulence = useCanEdit("nebula_turbulence");
   const jumpTo = useEditorStore((s) => s.jumpTo);
-  const removeNebula = useEditorStore((s) => s.removeNebula);
   const nebulae = useGalaxyStore((s) => s.nebulae);
   const systems = useGalaxyStore((s) => s.systems);
   const nebula = nebulae[index];
@@ -32,17 +35,16 @@ export function NebulaView({ index }: { index: number }) {
   if (!nebula) return <Empty>{t("inspector.nebula.loading", { index: String(index) })}</Empty>;
   return (
     <>
-      <div className="ins-head">
-        <span className="name">{nodeName(nebula.name)}</span>
-        <span className="muted mono">#{index}</span>
-        <button
-          className="link ins-close"
-          onClick={() => selectNebula(null)}
-          title={t("inspector.nebula.clear", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          ×
-        </button>
-      </div>
+      <PageHead
+        name={nodeName(nebula.name)}
+        id={index}
+        action={
+          <HeadClose
+            title={t("inspector.nebula.clear", { shortcut: shortcutLabel("clearSelection") })}
+            onClose={() => selectNebula(null)}
+          />
+        }
+      />
       <EditBlock title={t("inspector.nebula.title")}>
         <EditRow label={t("inspector.nebula.name")}>
           <TextField
@@ -75,7 +77,7 @@ export function NebulaView({ index }: { index: number }) {
           />
         )}
       </EditBlock>
-      <div className="edit-block-title ins-about">{t("inspector.nebula.about")}</div>
+      <BlockTitle>{t("inspector.nebula.about")}</BlockTitle>
       <Properties>
         <PropertyRow label="x" mono>
           {nebula.x.toFixed(2)}

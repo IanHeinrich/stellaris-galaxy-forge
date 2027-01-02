@@ -107,8 +107,20 @@ pub(crate) struct Edit {
     pub buf: Vec<u8>,
     pub root: Node,
     pub splices: Vec<Splice>,
+    /// The lists written whole among those splices.
+    pub begun: Vec<ListBegun>,
     /// The document's line ending at the statement, for when `buf` holds no line end.
     pub document_eol: &'static [u8],
+}
+
+/// A list of ids or texts an [`Edit`] writes whole.
+pub(crate) struct ListBegun {
+    /// The blocks below the entity that the list stands inside.
+    pub within: &'static [&'static str],
+    pub key: &'static str,
+    /// Which of the edit's splices holds it.
+    pub splice: usize,
+    pub items: Vec<String>,
 }
 
 impl Edit {
@@ -218,6 +230,25 @@ impl Edit {
         self.splices.push((span.range(), text.into()));
     }
 
+    /// Whether an earlier writer of the plan takes out the statement at `span`.
+    pub fn taken(&self, span: Span) -> bool {
+        self.splices.iter().any(|(range, text)| {
+            text.is_empty() && range.start <= span.start && span.end <= range.end
+        })
+    }
+
+    /// Whether `block` is left with nothing once the statements at `spans` go with what earlier
+    /// writers of the plan took out of it.
+    pub fn empties(&self, block: &Node, spans: &[Span]) -> bool {
+        let block_range = block.value_span().range();
+        let mut children = block.children().iter().map(Node::span);
+        children.all(|child| spans.contains(&child) || self.taken(child))
+            && !self.splices.iter().any(|(range, text)| {
+                let inside = block_range.start <= range.start && range.end <= block_range.end;
+                inside && !text.is_empty()
+            })
+    }
+
     /// Insert `text` at offset `at` in the statement's bytes: whole lines at a line
     /// boundary, which [`Self::line_start`] and [`Self::line_end`] produce.
     pub fn insert(&mut self, at: usize, text: Vec<u8>) {
@@ -312,16 +343,6 @@ impl Edit {
             }
             _ => self.insert(value.start + 1, format!(" {text}").into_bytes()),
         }
-    }
-
-    /// The statement's bytes with the splices planned so far made in them.
-    pub fn written(&self) -> Result<Vec<u8>, OpError> {
-        splice(self.subject, &self.buf, self.splices.clone())
-    }
-
-    /// The statement as [`Self::written`] leaves it, to try a further edit on.
-    pub fn planned(&self, doc: &Document) -> Result<Self, OpError> {
-        parsed(doc, self.subject, self.stmt, self.written()?)
     }
 
     /// The statement's bytes and the splices planned in them, to plan more through.
@@ -474,6 +495,7 @@ pub(super) fn parsed(
         buf,
         root,
         splices: Vec::new(),
+        begun: Vec::new(),
         document_eol: cst::eol_at(doc.original(), stmt.start()),
     })
 }
@@ -510,10 +532,19 @@ pub(super) fn splice(
     spliced(buf, splices).map_err(|at| subject.parse_error(at, "edit ranges overlap"))
 }
 
-/// Apply `splices` to a copy of `buf`, in one pass. Ranges must not overlap, and the error is
-/// the offset where one does; insertions sharing an offset land in planning order.
+/// Apply `splices` to a copy of `buf`, in one pass. A deletion inside another goes with it,
+/// since two writers of a plan may each take out what is going. No other ranges may overlap,
+/// and the error is the offset where two do; insertions sharing an offset land in planning order.
 pub(crate) fn spliced(buf: &[u8], mut splices: Vec<Splice>) -> Result<Vec<u8>, usize> {
     splices.sort_by_key(|(r, _)| (r.start, r.end));
+    splices.dedup_by(|(next, text), (kept, kept_text)| {
+        let inside = next.end <= kept.end || next.start == kept.start;
+        let dropped = inside && text.is_empty() && kept_text.is_empty();
+        if dropped {
+            kept.end = kept.end.max(next.end);
+        }
+        dropped
+    });
     for pair in splices.windows(2) {
         if pair[0].0.end > pair[1].0.start {
             return Err(pair[1].0.start);
@@ -581,5 +612,27 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    /// `cde` goes with `bcdef` round it, whichever was planned first and however often. Text
+    /// written into what goes is still a mistake of the writer's.
+    #[test]
+    fn a_deletion_inside_another_is_dropped() {
+        let buf = b"abcdefgh";
+        let gone = |range: std::ops::Range<usize>| (range, Vec::new());
+        for splices in [
+            vec![gone(1..6), gone(2..5)],
+            vec![gone(2..5), gone(1..6)],
+            vec![gone(1..3), gone(1..6), gone(4..6)],
+            vec![gone(1..6), gone(1..6), gone(2..3), gone(4..5)],
+        ] {
+            let shown = format!("{splices:?}");
+            let out = splice(Subject::System(0), buf, splices).expect(&shown);
+            assert_eq!(out, b"agh", "{shown}");
+        }
+        for text in [(2..5, b"x".to_vec()), (3..3, b"x".to_vec())] {
+            let splices = vec![gone(1..6), text];
+            assert!(splice(Subject::System(0), buf, splices).is_err());
+        }
     }
 }

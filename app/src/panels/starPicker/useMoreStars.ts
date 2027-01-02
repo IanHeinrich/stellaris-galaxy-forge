@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { useStarPickerStore, type StarOffer, type StarPicking } from "../../store/starPickerStore";
+import { useT } from "../../store/app/languageStore";
+import {
+  useStarPickerStore,
+  type StarOffer,
+  type StarPicking,
+} from "../../store/pickers/starPickerStore";
 import type { IconPickerItem } from "../IconPicker";
 import { useSingleStarClasses } from "../useSingleStarClasses";
 
@@ -40,7 +44,7 @@ export function useRegularStar(kind: StarOffer["kind"]): (key: string) => boolea
     (key) => {
       const view = views.get(key);
       if (view?.regular !== true) return false;
-      return kind === "classes" || view.planet_keys.length === 1;
+      return kind === "classes" || kind === "sets" || view.planet_keys.length === 1;
     },
     [views, kind],
   );
@@ -50,13 +54,14 @@ export function useRegularStar(kind: StarOffer["kind"]): (key: string) => boolea
  * A star field's rows cut to the regular stars and `current`, with More stars… last, which opens
  * the star picker on `offer`. Rows with no regular star among them stay as they are. `onPick`
  * hears the star picked from either, as the field stands by then: what it edits can change while
- * the picker is open.
+ * the picker is open. `use` names what the star is for in the picker.
  */
 export function useShortStarItems(
   items: readonly IconPickerItem[],
   current: string | null,
   offer: StarOffer,
   onPick: (key: string) => void,
+  use?: string,
 ): { items: readonly IconPickerItem[]; onPick: (key: string) => void } {
   const t = useT();
   const regular = useRegularStar(offer.kind);
@@ -79,7 +84,7 @@ export function useShortStarItems(
     onPick: (key) => {
       if (key !== MORE_STARS) return onPick(key);
       const pickLatest = (star: string) => latest.current(star);
-      openPicker({ kind: "one", offer, onPick: pickLatest }, current);
+      openPicker({ kind: "one", offer, onPick: pickLatest, use }, current);
     },
   };
 }

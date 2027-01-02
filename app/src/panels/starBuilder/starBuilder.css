@@ -1,53 +1,31 @@
-/* The builder beside a point of the map, with no scrim, so the map around the point stays in view. */
-.sb {
-  position: absolute;
-  z-index: 5;
+/* The builder's own choices and result, inside the shared builder window. */
+.sb .builder-cols {
+  grid-template-columns: minmax(0, 1fr) min(480px, 46%);
+}
+
+/* The choices run down in the order they are made. */
+.sb .builder-flow {
+  columns: 1;
+}
+
+.sb-counts {
   display: flex;
-  flex-direction: column;
-  width: min(600px, calc(100% - 16px));
-  max-height: calc(100% - 16px);
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-/* In a short window the choices scroll and the title and Place stay put. */
-.sb-inner,
-.sb-inner > form {
-  display: flex;
-  flex: 0 1 auto;
-  flex-direction: column;
-  min-height: 0;
+.sb-counts > button {
+  min-width: 44px;
 }
 
-.sb .sp-extras {
-  margin-top: 6px;
-  padding: 4px 8px;
-}
-
-.sb h4 {
-  margin: 10px 0 6px;
-  font-size: var(--text-fine);
-  font-weight: 600;
-  color: var(--fg-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.sb h4:first-child {
-  margin-top: 0;
-}
-
-.sb-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px;
-  gap: 14px;
+.sb .sb-counts > button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
 }
 
 .sb-tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -56,17 +34,23 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   padding: 4px;
   font-size: var(--text-fine);
-  color: var(--fg-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 4px;
 }
 
-.sb-tile[aria-pressed="true"] {
-  color: var(--fg);
+/* The chosen one keeps its border under the pointer too. */
+.sb .sb-tile[aria-pressed="true"] {
   border-color: var(--accent);
+}
+
+.sb-tile-name {
+  color: var(--fg);
 }
 
 /* Every dropdown fills the column whatever it shows; a long name ends in an ellipsis. */
@@ -80,33 +64,21 @@
   min-width: 0;
 }
 
+.sb-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
 .sb-slot {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
   gap: 6px;
-  margin: 4px 0;
 }
 
-/* The unused third slot of a pair keeps the panel's height; it shows what a trio would restore. */
-.sb-slot.off {
-  opacity: 0.45;
-}
-
-/* Both counts' chips share one cell, the one not shown invisible, so the block never changes height. */
-.sb-sets-stack {
-  display: grid;
-  align-self: stretch;
-  text-align: left;
-}
-
-.sb-sets-stack > .sb-sets {
-  grid-area: 1 / 1;
-  margin: 0;
-}
-
-.sb-sets-held {
-  visibility: hidden;
+.sb-sets {
+  margin-top: 8px;
 }
 
 .sb-sets-label {
@@ -130,7 +102,7 @@
 /* A double click on the tiles, the art or the chips picks nothing, and the art cannot be dragged. */
 .sb-tile,
 .sb-slot > .muted,
-.sb-preview,
+.sb .builder-result,
 .sb-chip {
   user-select: none;
 }
@@ -141,20 +113,35 @@
   user-select: none;
 }
 
-.sb-preview {
+/* The picture gives way as the window gets shorter, so where the system goes stays in view. */
+.sb .sb-picture {
+  flex: none;
+  height: clamp(130px, 100vh - 500px, 330px);
+  margin-bottom: 0;
+}
+
+.sb .sb-where {
+  width: 100%;
+  margin-top: 0;
+  text-align: left;
+}
+
+.sb-options {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The names of three stars take a second line in a small window. */
+.sb-options .icon-picker-trigger.edit-field .icon-picker-label {
+  white-space: normal;
+}
+
+.sb-options > .check-row {
+  margin-top: 2px;
 }
 
 .sb-note {
   font-size: var(--text-note);
-}
-
-@media (max-width: 640px) {
-  .sb-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

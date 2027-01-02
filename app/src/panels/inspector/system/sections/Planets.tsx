@@ -1,19 +1,14 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { CountRange } from "../../../../generated/CountRange";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { nameSpan, type GivenName } from "../../../../lib/details/spawnNames";
 import { boundsText, isUnrolledClass } from "../../../../lib/details/labels";
 import { resourceRows } from "../../../../lib/details/resources";
-import { copiesValue, planetsSummaryValue, rowLabel } from "../../../../lib/details/scenarioValues";
+import { planetsSummaryValue, rowLabel } from "../../../../lib/details/scenarioValues";
 import { isStar } from "../../../../lib/details/starBody";
 import { bodyEditHint } from "../../../../lib/details/planetEdits";
-import {
-  blockCountTitle,
-  blockNoun,
-  bodyBlocks,
-  moonsEach,
-} from "../../../../lib/details/bodyBlocks";
+import { blockNoun, bodyBlocks, moonsEach } from "../../../../lib/details/bodyBlocks";
 import {
   countWords,
   EVERY_BODY_FROM,
@@ -29,24 +24,27 @@ import {
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
 import { Icon } from "../../../parts";
-import { DrillRow, Empty, MoreButton, Section, Swatch } from "../../parts";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillRow, Empty, Section, Swatch } from "../../parts";
 import { Hinted, NeverPlaced, StateValue } from "../../states";
-import { BodyChips } from "../../entity/BodyChips";
+import { BodyChips } from "../../entity/bodies/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
+import { openOnOverview } from "../openOnOverview";
+import { AddPlanet } from "../AddButtons";
 import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";
 import { PlanetIcon } from "../../PlanetIcon";
-import { Pills, PlanetSize } from "./bodies";
+import { BlockCount, Pills, PlanetSize } from "./bodies";
 import {
   depositTitle,
   formatPops,
   habitable,
   INLINE_RESOURCES,
-  LIST_LIMIT,
   orderedPlanets,
   planetTotals,
   POP_ICON_KEY,
@@ -67,28 +65,6 @@ function SizeAndPops({ size, pops }: { size: string | number | null; pops: numbe
       {size !== null && <PlanetSize size={size} />}
       {pops > 0 && <Pops pops={pops} />}
     </>
-  );
-}
-
-/** The count at the right of a block's row, rolled where the game draws it, with its sentence in its card. */
-function BlockCount({
-  count,
-  moon,
-  asteroid,
-}: {
-  count: CountRange;
-  moon: boolean;
-  asteroid: boolean;
-}) {
-  const t = useT();
-  return (
-    <Hinted
-      label={t("system.planets.copies")}
-      hint={blockCountTitle(count, moon, asteroid)}
-      focusable={false}
-    >
-      <StateValue className="ins-block-count" value={copiesValue(count)} />
-    </Hinted>
   );
 }
 
@@ -158,7 +134,7 @@ export function PlanetRow({
     <DrillRow
       className={`ins-prow${planet.moon && !flat ? " moon" : ""}${wide ? " wide" : ""}`}
       title={editHint ?? undefined}
-      onOpen={() => open(bodyEntry(details.id, planet.id, name))}
+      onOpen={() => openOnOverview(() => open(bodyEntry(details.id, planet.id, name)))}
       onContextMenu={
         enterable
           ? (e) => openRowMenu(e, { kind: "bodyRow", system: details.id, id: planet.id })
@@ -233,16 +209,23 @@ function SystemIcon() {
   );
 }
 
+function InitializerHint() {
+  const t = useT();
+  return <div className="muted ins-hint">{t("system.planets.initializer_hint")}</div>;
+}
+
 export function PlanetSection({ details }: { details: SystemDetails }) {
   const t = useT();
   const icons = useDetailsStore((s) => s.resourceIcons);
   const classes = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const bodies = useCanEdit("bodies");
+  const rolled = useCanEdit("rolled_layout");
   const enterable = useFileSessionStore(canEnterSystem);
   const inView = useSceneSystem() === details.id;
   const enterSystem = useSceneStore((s) => s.enterSystem);
-  const [all, setAll] = useState(false);
+  const names = useGameDataStore((s) => s.names);
+  const wording = { names, planetClasses: classes };
   const planets = orderedPlanets(details.planets, (p) =>
     isStar(p, { planetClasses: classes, starClasses }),
   );
@@ -258,7 +241,6 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const totals = planetTotals(details.planets);
   const counts = usePlanetCounter()(details);
   const fixed = counts.planets !== null && !isRanged(counts.planets) ? counts.planets.min : null;
-  const shown = all ? blocks : blocks.slice(0, LIST_LIMIT);
   const summaryValue = planetsSummaryValue(counts);
   const summary = summaryValue === null ? undefined : <StateValue value={summaryValue} />;
   const total = [
@@ -283,50 +265,65 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
       summary={summary}
       action={openView}
     >
-      {planets.length === 0 ? (
-        <Empty>{t("system.planets.none")}</Empty>
-      ) : (
-        <>
-          <div className="ins-total wide">
-            <SystemIcon />
-            <span>
-              <span className="l1">{t("system.resources.total")}</span>
-              <span className="l2">
-                {total}
-                <SizeAndPops size={null} pops={totals.pops} />
-              </span>
-              <span className="l3">
-                <Pills rows={resourceRows(details, icons)} />
-              </span>
+      {planets.length > 0 && (
+        <div className="ins-total wide">
+          <SystemIcon />
+          <span>
+            <span className="l1">{t("system.resources.total")}</span>
+            <span className="l2">
+              {total}
+              <SizeAndPops size={null} pops={totals.pops} />
             </span>
-          </div>
-          {shown.map(({ body, copies, count, moons }) => (
-            <PlanetRow
-              key={body.id}
-              planet={body}
-              details={details}
-              editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
-              count={count}
-              moons={moons}
-              given={given.get(body.id)}
-              span={spanOf(copies)}
-            />
-          ))}
-          {!all && blocks.length > LIST_LIMIT && (
-            <MoreButton count={blocks.length - LIST_LIMIT} onClick={() => setAll(true)} />
-          )}
-          {details.spawn?.from_script != null && (
-            <div className="muted ins-hint">
-              <Hinted
-                label={t("system.planets.shared_script")}
-                hint={sharedScriptHint(details.spawn.from_script)}
-              >
-                {t(EVERY_BODY_FROM)}
-              </Hinted>
-            </div>
-          )}
-        </>
+            <span className="l3">
+              <Pills rows={resourceRows(details, icons)} />
+            </span>
+          </span>
+        </div>
       )}
+      <InspectorList
+        id="system.planets"
+        items={blocks}
+        empty={<Empty>{t("system.planets.none")}</Empty>}
+        add={<AddPlanet system={details.id} />}
+        itemKey={({ body }) => body.id}
+        filter={{
+          pick: byText(({ body, copies, count }) => [
+            rowLabel(body, given.get(body.id), count, spanOf(copies), wording).name,
+          ]),
+        }}
+        row={({ body, copies, count, moons }) => (
+          <PlanetRow
+            planet={body}
+            details={details}
+            editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
+            count={count}
+            moons={moons}
+            given={given.get(body.id)}
+            span={spanOf(copies)}
+          />
+        )}
+      />
+      {planets.length > 0 && details.spawn?.from_script != null && (
+        <div className="muted ins-hint">
+          <Hinted
+            label={t("system.planets.shared_script")}
+            hint={sharedScriptHint(details.spawn.from_script)}
+          >
+            {t(EVERY_BODY_FROM)}
+          </Hinted>
+        </div>
+      )}
+      {rolled && <InitializerHint />}
+    </Section>
+  );
+}
+
+/** The Planets section of a system whose list is empty, as its initializer decides them. */
+export function InitializerPlanetSection() {
+  const t = useT();
+  return (
+    <Section id="system.planets" title={t("system.planets.title")}>
+      <InitializerHint />
     </Section>
   );
 }

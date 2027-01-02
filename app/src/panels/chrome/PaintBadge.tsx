@@ -1,10 +1,14 @@
-import { scenarioHeaderName } from "../../lib/paint";
-import { PAINT_MOD_STATUS, PAINT_PROFILE_TITLE, paintModStatusCopy } from "../../lib/paintCopy";
+import { scenarioHeaderName } from "../../lib/scenario/paint";
+import {
+  PAINT_MOD_STATUS,
+  PAINT_PROFILE_TITLE,
+  paintModStatusCopy,
+} from "../../lib/scenario/paintCopy";
 import { t } from "../../lib/i18n";
 import { usePaintLayer } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useT } from "../../store/languageStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import "./chrome.css";
 import { openPaintWorkshop } from "../paintMod";
 

@@ -118,8 +118,7 @@ fn each_system_stands_in_one_initializer_row_unless_it_is_a_seat_or_a_fallen_emp
 
 #[test]
 fn the_sample_install_loads_without_a_diagnostic() {
-    let diagnostics: Vec<String> = common::sample_install()
-        .diagnostics
+    let diagnostics: Vec<String> = common::reported(common::sample_install())
         .iter()
         .map(ToString::to_string)
         .collect();

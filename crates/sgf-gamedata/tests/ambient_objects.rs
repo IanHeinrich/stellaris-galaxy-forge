@@ -20,7 +20,7 @@ fn the_installs_derelicts_and_debris_are_read_and_named() {
         return;
     };
     let views = gd.ambient_object_views();
-    assert_eq!(views.len(), gd.ambient_objects.len());
+    assert_eq!(views.len(), gd.bodies.ambient_objects.len());
 
     let wreck = view(&views, "abandoned_ship_object");
     assert_eq!(wreck.name, "Ship Debris");

@@ -21,6 +21,7 @@ editing also works on some older ones.
 | The save's date | saves from 4.6 or later, older ones untested |
 | Fleets: move, delete | saves from 4.6 or later, other 4.x saves untested |
 | Surveying planets, revealing systems | saves from 4.6 or later, older ones untested |
+| Diplomacy: wars, truces, subjects, federations | saves from 4.6 or later, older ones untested |
 | Pre-FTL civilisations: age, removal | saves from 4.6 or later, older ones untested |
 | Empire border and fill colours | saves from 4.5 or later |
 | Deleting a system the save already had | saves from 4.6 or later |
@@ -32,6 +33,10 @@ You can also change the game setup of a save from before 4.6, but I
 haven't tested that in the game.
 
 ## Edit a save from before 4.0
+
+A notice says so when you open a save from before version 4.0 of the game.
+You can edit the map, but colonies, rings and some details of planets and
+fleets aren't shown.
 
 Hyperlane editing also works on saves from 3.4 through 3.9. Adding
 systems and planets, copying planets, editing anomalies and removing

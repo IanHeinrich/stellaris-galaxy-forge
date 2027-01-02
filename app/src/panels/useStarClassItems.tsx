@@ -12,7 +12,7 @@ import type { IconPickerItem } from "./IconPicker";
 import { useNamed } from "./useNamed";
 import { StarRowIcon } from "./StarIcon";
 import { msg } from "../lib/i18n";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 
 /** The key of the row that reveals the internal classes: never a star class key. */
 const REVEAL_INTERNAL_KEY = "__internal_star_classes__";

@@ -1,13 +1,14 @@
-import { useEffect } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { editsFlags } from "../../../lib/gameFlags";
-import { ambientObjectsOf } from "../../../lib/details/ambientObjects";
+import { ambientObjectsOf } from "../../../lib/megastructures/ambientObjects";
 import { systemModifiersOf } from "../../../lib/details/systemModifiers";
+import type { Read } from "../../../lib/read";
+import type { SystemScripts } from "../../../generated/SystemScripts";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
-import { useScriptsStore } from "../../../store/scriptsStore";
+import { useT } from "../../../store/app/languageStore";
+import { usePage } from "../../../store/pages/usePage";
 import { SourceChip } from "../../parts";
 import { SystemFlags } from "../flags/SystemFlags";
 import type { OverviewProps } from "./overviewSections";
@@ -18,7 +19,7 @@ import { FleetSection } from "./sections/Fleets";
 import { BypassSection, HyperlaneSection } from "./sections/Hyperlanes";
 import { InitializerSection } from "./sections/InitializerSection";
 import { MegastructureSection } from "./sections/Megastructures";
-import { PlanetSection } from "./sections/Planets";
+import { InitializerPlanetSection, PlanetSection } from "./sections/Planets";
 import { ResourceSection } from "./sections/Resources";
 import { FeLinksSection } from "./sections/scenario/FeLinksSection";
 import { FeZoneSection } from "./sections/scenario/FeZoneSection";
@@ -32,34 +33,17 @@ import { SiteSection } from "./sections/Sites";
 import { StationSection } from "./sections/Station";
 import { WormholePairSection } from "./sections/WormholePair";
 
-/** How many hyperlanes the Overview lists before sending the reader to the Lanes tab. */
-const OVERVIEW_LANES = 5;
-
 /** What the closed row says for the count: still reading, unavailable, or what came back. */
-function scriptsCount(
-  scripts: { rows: unknown[] } | undefined,
-  missing: boolean,
-  failed: boolean,
-  t: ReturnType<typeof useT>,
-): string {
-  if (failed) return t("system.scripts_row.unavailable");
-  if (scripts !== undefined) return String(scripts.rows.length);
-  return missing ? "0" : "…";
+function scriptsCount(read: Read<SystemScripts | null>, t: ReturnType<typeof useT>): string {
+  if (read.kind === "failed") return t("system.scripts_row.unavailable");
+  return read.kind === "waiting" ? "…" : String(read.value?.rows.length ?? 0);
 }
 
 /** The closed row the overview ends with: how many scripts reach the system, and the way to them. */
 function ScriptsRow({ system }: { system: number }) {
   const t = useT();
   const setTab = useInspectorStore((s) => s.setTab);
-  const request = useScriptsStore((s) => s.request);
-  const scripts = useScriptsStore((s) => s.scripts.get(system));
-  const missing = useScriptsStore((s) => s.missing.has(system));
-  const failed = useScriptsStore((s) => s.failed.has(system));
-  const version = useScriptsStore((s) => s.version);
-
-  // The cache bumps its version when it drops what it held, and asking again is how it refills.
-  useEffect(() => request(system), [system, request, version]);
-
+  const scripts = usePage("scripts", system);
   return (
     <button
       type="button"
@@ -67,8 +51,8 @@ function ScriptsRow({ system }: { system: number }) {
       title={t(SCRIPTS_TAB_TITLE)}
       onClick={() => setTab("scripts")}
     >
-      <span className={`ins-sec-title${failed ? " muted" : ""}`}>
-        {t("system.scripts_row.title", { count: scriptsCount(scripts, missing, failed, t) })}
+      <span className={`ins-sec-title${scripts.kind === "failed" ? " muted" : ""}`}>
+        {t("system.scripts_row.title", { count: scriptsCount(scripts, t) })}
       </span>
       <SourceChip source="scripts" />
     </button>
@@ -76,16 +60,16 @@ function ScriptsRow({ system }: { system: number }) {
 }
 
 export function Scripts({ detail }: OverviewProps) {
-  const ready = useGameDataStore((s) => s.status === "ready");
-  return ready ? <ScriptsRow system={detail.system.id} /> : null;
+  const loaded = useGameDataStore(hasGameData);
+  return loaded ? <ScriptsRow system={detail.system.id} /> : null;
 }
 
 export function Lanes({ detail }: OverviewProps) {
-  return <HyperlaneSection detail={detail} limit={OVERVIEW_LANES} />;
+  return <HyperlaneSection detail={detail} />;
 }
 
 export function ClosedLanes({ detail }: OverviewProps) {
-  return <HyperlaneSection detail={detail} limit={OVERVIEW_LANES} startClosed />;
+  return <HyperlaneSection detail={detail} startClosed />;
 }
 
 export function Bypasses({ detail }: OverviewProps) {
@@ -128,11 +112,16 @@ export function Planets({ details }: OverviewProps) {
   return details ? <PlanetSection details={details} /> : null;
 }
 
-/** The bodies, or, where there are none, the resources alone: the initializer lists the rest. */
+/** The bodies, or, where there are none, the resources: the initializer's section lists the rest. */
 export function PlanetsOrResources({ details }: OverviewProps) {
   if (!details) return null;
   if (details.planets.length > 0) return <PlanetSection details={details} />;
-  return <ResourceSection details={details} />;
+  return (
+    <>
+      <InitializerPlanetSection />
+      <ResourceSection details={details} />
+    </>
+  );
 }
 
 export function Belts({ details }: OverviewProps) {

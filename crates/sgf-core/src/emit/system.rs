@@ -3,61 +3,20 @@
 //! deposit's `deposit` entry. `indent` is the entry's own indentation, copied from the
 //! table it joins; every entry ends with the newline that separates it from what follows.
 
-use super::{DEFAULT_SYSTEM_HEIGHT, Lines, NULL_DATE, coord, hyperlane_block, lane_entry, quoted};
-use crate::keys;
-use crate::projections::name::NameTemplate;
+mod planet;
 
-/// `carrier_binary_flags` of a star body and of any other body.
-pub(crate) const STAR_CARRIER_FLAGS: u32 = 3;
-const BODY_CARRIER_FLAGS: u32 = 1;
-/// The `binary_flags` bits of a body: a name fixed by its layout, a model its layout set in
-/// `entity_name`, `prevent_anomaly`, a ring and a moon. The game sets 64 beside any of them, and writes no
-/// `binary_flags` when none is set. A model set by an event's `set_planet_entity` has no bit
-/// 2, and the game draws `entity_name` either way.
-pub(crate) const FIXED_NAME_FLAG: u32 = 1;
-pub(crate) const ENTITY_NAME_FLAG: u32 = 2;
-/// The bit the first survey after the start sets. A body its own empire lists from the start
-/// lacks it, and a later survey by another empire leaves it off.
-pub(crate) const SURVEYED_FLAG: u32 = 4;
-pub(crate) const PREVENT_ANOMALY_FLAG: u32 = 8;
-pub(crate) const ANY_FLAG: u32 = 64;
-/// The bit `trigger_megastructure_icon = yes` sets on the body that shows a megastructure's
-/// icon, a ring world's habitable section.
-pub(crate) const MEGASTRUCTURE_ICON_FLAG: u32 = 16;
-pub(crate) const RING_FLAG: u32 = 256;
-pub(crate) const MOON_FLAG: u32 = 512;
+use super::{DEFAULT_SYSTEM_HEIGHT, Lines, coord, hyperlane_block, lane_entry, quoted};
+use crate::keys;
+use crate::ops::NewModifier;
+use crate::projections::name::NameTemplate;
+pub(crate) use planet::{
+    ANY_FLAG, ENTITY_NAME_FLAG, FIXED_NAME_FLAG, MEGASTRUCTURE_ICON_FLAG, MOON_FLAG,
+    PREVENT_ANOMALY_FLAG, RING_FLAG, SURVEYED_FLAG,
+};
+pub use planet::{Orbiting, PlanetEntry, SpawnedEntry, planet_entry, spawned_entry};
+
 /// `deposit_holder.type` of a planet.
 pub(crate) const PLANET_HOLDER: &str = "0";
-
-/// What a body named in another's `moons` orbits: a planet, which makes it a moon, or a
-/// star, which makes it that star's planet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Orbiting {
-    Planet(u32),
-    Star(u32),
-}
-
-impl Orbiting {
-    /// Body `id`, a star or not.
-    pub(crate) fn new(id: u32, star: bool) -> Self {
-        match star {
-            true => Self::Star(id),
-            false => Self::Planet(id),
-        }
-    }
-
-    pub fn id(self) -> u32 {
-        match self {
-            Self::Planet(id) | Self::Star(id) => id,
-        }
-    }
-
-    /// Whether a body orbiting `parent` takes the moon bit: only a moon of a planet does,
-    /// and a star's planet is written without it.
-    pub(crate) fn moon_bit(parent: Option<Self>) -> bool {
-        matches!(parent, Some(Self::Planet(_)))
-    }
-}
 
 /// A `galactic_object` entry.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,7 +24,7 @@ pub struct SystemEntry<'a> {
     pub id: u32,
     pub x: f64,
     pub y: f64,
-    pub name: &'a str,
+    pub name: &'a NameTemplate,
     /// Every body, star first, in the order the system lists them.
     pub planets: &'a [u32],
     pub star_class: &'a str,
@@ -81,213 +40,22 @@ pub struct SystemEntry<'a> {
     pub outer_radius: f64,
 }
 
-/// A `planets.planet` entry.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PlanetEntry<'a> {
-    pub id: u32,
-    pub class: &'a str,
-    pub size: u32,
-    pub star: bool,
-    pub name: &'a NameTemplate,
-    /// Relative to the system's centre.
-    pub x: f64,
-    pub y: f64,
-    pub system: u32,
-    pub orbit: f64,
-    /// The body it orbits, written as `moon_of`; `None` round the system's centre.
-    pub moon_of: Option<Orbiting>,
-    pub moons: &'a [u32],
-    /// The name is the layout's own rather than one built from the system's.
-    pub fixed_name: bool,
-    pub ring: bool,
-    /// Timed modifiers with their days, `-1` for one that never expires.
-    pub modifiers: &'a [(&'a str, i32)],
-    /// Planet features, each a `planet_modifier` line.
-    pub features: &'a [&'a str],
-    pub entity: u32,
-    pub entity_name: Option<&'a str>,
-    /// The picture shown in place of its class's.
-    pub picture: Option<&'a str>,
-    /// Its layout ran `prevent_anomaly = yes`.
-    pub prevent_anomaly: bool,
-    pub deposits: &'a [u32],
-    /// Planet flags, each dated `flag_date`.
-    pub flags: &'a [String],
-    pub flag_date: &'a str,
-}
-
-/// The `planets.planet` entry of a planet a build effect spawns, as the game's
-/// `spawn_planet` and `spawn_habitat_effect` write one: a name it fixes, a model set by
-/// `set_planet_entity`, which has no bit 2, the body it orbits in `moon_of` without the moon
-/// bit, and the megastructure icon bit on a ring world's section that shows it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SpawnedEntry<'a> {
-    pub id: u32,
-    pub class: &'a str,
-    pub size: u32,
-    pub name: &'a NameTemplate,
-    /// Relative to the system's centre.
-    pub x: f64,
-    pub y: f64,
-    pub system: u32,
-    /// Its distance from what it orbits.
-    pub orbit: f64,
-    /// The body it orbits; `None` round the system's centre.
-    pub moon_of: Option<u32>,
-    /// Planet flags, each dated `flag_date`.
-    pub flags: &'a [String],
-    pub flag_date: &'a str,
-    pub entity_name: Option<&'a str>,
-    /// The picture shown in place of its class's.
-    pub picture: Option<&'a str>,
-    pub megastructure_icon: bool,
-    /// Timed modifiers, each with its days.
-    pub modifiers: &'a [(&'a str, i32)],
-}
-
-pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
-    let icon = if s.megastructure_icon {
-        MEGASTRUCTURE_ICON_FLAG
-    } else {
-        0
-    };
-    entry(
-        indent,
-        &Entry {
-            binary_flags: FIXED_NAME_FLAG | ANY_FLAG | icon,
-            moon_of: s.moon_of,
-            modifiers: s.modifiers,
-            flags: s.flags,
-            flag_date: s.flag_date,
-            entity_name: s.entity_name,
-            picture: s.picture,
-            ..Entry::new(s.id, s.class, s.size, s.name, (s.x, s.y), s.system, s.orbit)
-        },
-    )
-}
-
-/// One `planets.planet` entry, in the keys and order the game writes; an empty list, a
-/// `None` and 0 binary flags write no line.
-struct Entry<'a> {
-    id: u32,
-    class: &'a str,
-    size: u32,
-    name: &'a NameTemplate,
-    /// Relative to the system's centre.
-    at: (f64, f64),
-    system: u32,
-    orbit: f64,
-    picture: Option<&'a str>,
-    carrier_flags: u32,
-    binary_flags: u32,
-    moon_of: Option<u32>,
-    moons: &'a [u32],
-    modifiers: &'a [(&'a str, i32)],
-    features: &'a [&'a str],
-    /// Planet flags, each dated `flag_date`.
-    flags: &'a [String],
-    flag_date: &'a str,
-    entity: u32,
-    entity_name: Option<&'a str>,
-    deposits: &'a [u32],
-}
-
-impl<'a> Entry<'a> {
-    /// A body with nothing but its place, class, size and name.
-    fn new(
-        id: u32,
-        class: &'a str,
-        size: u32,
-        name: &'a NameTemplate,
-        at: (f64, f64),
-        system: u32,
-        orbit: f64,
-    ) -> Self {
-        Self {
-            id,
-            class,
-            size,
-            name,
-            at,
-            system,
-            orbit,
-            picture: None,
-            carrier_flags: BODY_CARRIER_FLAGS,
-            binary_flags: 0,
-            moon_of: None,
-            moons: &[],
-            modifiers: &[],
-            features: &[],
-            flags: &[],
-            flag_date: "",
-            entity: 0,
-            entity_name: None,
-            deposits: &[],
-        }
-    }
-}
-
-fn entry(indent: &[u8], e: &Entry<'_>) -> Vec<u8> {
-    let mut w = Lines::new(indent);
-    w.open(0, &e.id.to_string());
-    w.pair(1, keys::PLANET_CLASS, &quoted(e.class));
-    w.pair(1, keys::PLANET_SIZE, &e.size.to_string());
-    if let Some(picture) = e.picture {
-        w.pair(1, keys::PICTURE, &quoted(picture));
-    }
-    w.pair(1, keys::CARRIER_BINARY_FLAGS, &e.carrier_flags.to_string());
-    w.line(1, &format!("{}=", keys::NAME));
-    w.name(1, e.name);
-    if e.binary_flags != 0 {
-        w.pair(1, keys::BINARY_FLAGS, &e.binary_flags.to_string());
-    }
-    w.coordinate(1, e.at, e.system, None);
-    w.pair(1, keys::ORBIT, &coord(e.orbit));
-    w.date(1, keys::LAST_BOMBARDMENT, NULL_DATE);
-    if let Some(parent) = e.moon_of {
-        w.pair(1, keys::MOON_OF, &parent.to_string());
-    }
-    if !e.moons.is_empty() {
-        w.list(1, keys::MOONS, e.moons);
-    }
-    w.open(1, keys::PLANET_ORBITALS);
-    w.close(1);
-    w.pair(1, keys::BOMBARDMENT_DAMAGE, "0");
-    if !e.modifiers.is_empty() {
-        w.timed_modifiers(1, e.modifiers);
-    }
-    for feature in e.features {
-        w.pair(1, keys::PLANET_MODIFIER, &quoted(feature));
-    }
-    if !e.flags.is_empty() {
-        w.flags(1, e.flags, e.flag_date);
-    }
-    w.pair(1, keys::ENTITY, &e.entity.to_string());
-    if let Some(name) = e.entity_name {
-        w.pair(1, keys::ENTITY_NAME, &quoted(name));
-    }
-    if !e.deposits.is_empty() {
-        w.list(1, keys::DEPOSITS, e.deposits);
-    }
-    w.close(0);
-    w.into_bytes()
-}
-
 /// A `deposit` entry held by planet `holder`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DepositEntry<'a> {
     pub id: u32,
     pub kind: &'a str,
     pub holder: u32,
+    /// `deposit_holder.type` of a planet.
+    pub holder_type: &'a str,
 }
 
 pub fn system_entry(indent: &[u8], s: &SystemEntry<'_>) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.open(0, &s.id.to_string());
     w.coordinate(1, (s.x, s.y), crate::NULL_ID, Some(DEFAULT_SYSTEM_HEIGHT));
-    w.open(1, keys::NAME);
-    w.pair(2, keys::KEY, &quoted(s.name));
-    w.close(1);
+    w.line(1, &format!("{}=", keys::NAME));
+    w.name(1, s.name);
     w.planets(1, s.planets);
     w.pair(1, keys::STAR_CLASS, &quoted(s.star_class));
     if !s.lanes.is_empty() {
@@ -351,57 +119,12 @@ pub fn flags_block(indent: &[u8], flags: &[String], date: &str) -> Vec<u8> {
     w.into_bytes()
 }
 
-pub fn planet_entry(indent: &[u8], p: &PlanetEntry<'_>) -> Vec<u8> {
-    let carrier_flags = if p.star {
-        STAR_CARRIER_FLAGS
-    } else {
-        BODY_CARRIER_FLAGS
-    };
-    entry(
-        indent,
-        &Entry {
-            carrier_flags,
-            binary_flags: binary_flags(p),
-            moon_of: p.moon_of.map(Orbiting::id),
-            moons: p.moons,
-            modifiers: p.modifiers,
-            features: p.features,
-            entity: p.entity,
-            entity_name: p.entity_name,
-            picture: p.picture,
-            deposits: p.deposits,
-            flags: p.flags,
-            flag_date: p.flag_date,
-            ..Entry::new(p.id, p.class, p.size, p.name, (p.x, p.y), p.system, p.orbit)
-        },
-    )
-}
-
-fn binary_flags(p: &PlanetEntry<'_>) -> u32 {
-    let bits = [
-        (p.fixed_name, FIXED_NAME_FLAG),
-        (p.entity_name.is_some(), ENTITY_NAME_FLAG),
-        (p.prevent_anomaly, PREVENT_ANOMALY_FLAG),
-        (p.ring, RING_FLAG),
-        (Orbiting::moon_bit(p.moon_of), MOON_FLAG),
-    ];
-    let flags: u32 = bits
-        .iter()
-        .filter(|(set, _)| *set)
-        .map(|(_, bit)| bit)
-        .sum();
-    match flags {
-        0 => 0,
-        flags => flags | ANY_FLAG,
-    }
-}
-
 pub fn deposit_entry(indent: &[u8], d: &DepositEntry<'_>) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.open(0, &d.id.to_string());
     w.pair(1, keys::TYPE, &quoted(d.kind));
     w.open(1, keys::DEPOSIT_HOLDER);
-    w.pair(2, keys::TYPE, PLANET_HOLDER);
+    w.pair(2, keys::TYPE, d.holder_type);
     w.pair(2, keys::ID, &d.holder.to_string());
     w.close(1);
     w.close(0);
@@ -440,13 +163,6 @@ pub fn orbital_line_entry(indent: &[u8], line: &OrbitalLineEntry) -> Vec<u8> {
     }
     w.close(1);
     w.close(0);
-    w.into_bytes()
-}
-
-/// A country's `events.anomalies` list, for an `events` block that has none.
-pub fn anomalies_list(indent: &[u8], ids: &[u32]) -> Vec<u8> {
-    let mut w = Lines::new(indent);
-    w.list(0, keys::ANOMALIES, ids);
     w.into_bytes()
 }
 
@@ -520,33 +236,64 @@ pub fn natural_wormhole_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
     w.into_bytes()
 }
 
-pub fn wormhole_bypass_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
+/// `end`'s `bypasses` entry, whose owner is of type `owner_type`.
+pub fn wormhole_bypass_entry(indent: &[u8], end: &WormholeEnd, owner_type: &str) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.open(0, &end.bypass.to_string());
     w.pair(1, keys::TYPE, &quoted("wormhole"));
     w.pair(1, keys::ACTIVE, "yes");
     w.pair(1, keys::LINKED_TO, &end.linked_to.to_string());
     w.open(1, keys::OWNER);
-    w.pair(2, keys::TYPE, NATURAL_WORMHOLE_OWNER);
+    w.pair(2, keys::TYPE, owner_type);
     w.pair(2, keys::ID, &end.id.to_string());
     w.close(1);
     w.close(0);
     w.into_bytes()
 }
 
-/// A `timed_modifier` block of `items`, each a modifier and its days (`-1` for one that
-/// never expires), for an entity that has none.
-pub fn timed_modifiers(indent: &[u8], items: &[(&str, i32)]) -> Vec<u8> {
+/// An item of a `timed_modifier` block.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TimedItem<'a> {
+    pub modifier: &'a str,
+    /// `-1` for one that never expires.
+    pub days: i32,
+    pub multiplier: Option<f64>,
+}
+
+impl<'a> TimedItem<'a> {
+    pub fn new(modifier: &'a str, days: i32) -> Self {
+        Self {
+            modifier,
+            days,
+            multiplier: None,
+        }
+    }
+}
+
+/// The timed items of `modifiers`, one for each of a modifier's days, and their planet features.
+pub(crate) fn items_and_features(modifiers: &[NewModifier]) -> (Vec<TimedItem<'_>>, Vec<&str>) {
+    let items = modifiers.iter().flat_map(|m| {
+        m.days.iter().map(|&days| TimedItem {
+            modifier: &m.modifier,
+            days,
+            multiplier: m.multiplier,
+        })
+    });
+    let features = modifiers.iter().filter_map(|m| m.feature.as_deref());
+    (items.collect(), features.collect())
+}
+
+/// A `timed_modifier` block of `items`, for an entity that has none.
+pub fn timed_modifiers(indent: &[u8], items: &[TimedItem<'_>]) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.timed_modifiers(0, items);
     w.into_bytes()
 }
 
-/// One modifier lasting `days` as an entry of `timed_modifier.items`, with the separator
-/// line after it.
-pub fn timed_modifier_item(indent: &[u8], modifier: &str, days: i32) -> Vec<u8> {
+/// `item` as an entry of `timed_modifier.items`, with the separator line after it.
+pub fn timed_modifier_item(indent: &[u8], item: TimedItem<'_>) -> Vec<u8> {
     let mut w = Lines::new(indent);
-    w.timed_modifier(0, modifier, days);
+    w.timed_modifier(0, item);
     w.into_bytes()
 }
 
@@ -620,21 +367,24 @@ impl Lines {
         self.close(depth);
     }
 
-    fn timed_modifiers(&mut self, depth: usize, items: &[(&str, i32)]) {
+    fn timed_modifiers(&mut self, depth: usize, items: &[TimedItem<'_>]) {
         self.open(depth, keys::TIMED_MODIFIER);
         self.open(depth + 1, keys::ITEMS);
         self.line(depth + 2, "");
-        for &(modifier, days) in items {
-            self.timed_modifier(depth + 2, modifier, days);
+        for &item in items {
+            self.timed_modifier(depth + 2, item);
         }
         self.close(depth + 1);
         self.close(depth);
     }
 
-    fn timed_modifier(&mut self, depth: usize, modifier: &str, days: i32) {
+    fn timed_modifier(&mut self, depth: usize, item: TimedItem<'_>) {
         self.line(depth, "{");
-        self.pair(depth + 1, keys::MODIFIER, &quoted(modifier));
-        self.pair(depth + 1, keys::DAYS, &days.to_string());
+        if let Some(multiplier) = item.multiplier {
+            self.pair(depth + 1, keys::MULTIPLIER, &coord(multiplier));
+        }
+        self.pair(depth + 1, keys::MODIFIER, &quoted(item.modifier));
+        self.pair(depth + 1, keys::DAYS, &item.days.to_string());
         self.line(depth, "}");
         self.separator();
     }

@@ -1,15 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import * as ipc from "../api/ipc";
 import type { EditorChoices } from "../generated/EditorChoices";
 import { useFileSessionStore } from "./fileSessionStore";
 import { openLabel } from "../lib/editorCopy";
-import { PREF_KEYS } from "./prefKeys";
+import { PREF_KEYS } from "./app/prefKeys";
 import {
   openInEditor,
   rememberedName,

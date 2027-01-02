@@ -1,6 +1,6 @@
 /**
  * The words a save body's page uses beside its edits, and which bodies a planet list marks as
- * editable. `store/planetEditAdapter` builds the edits themselves.
+ * editable. `store/bodies/planetEditAdapter` builds the edits themselves.
  */
 import type { ModifierLineView } from "../../generated/ModifierLineView";
 import type { PlanetClassView } from "../../generated/PlanetClassView";

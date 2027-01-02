@@ -51,27 +51,12 @@
   display: contents;
 }
 
-/* With arrows at its end the path keeps to one line, so the arrows stay put from page to page. */
-.ins-crumbs.stepped {
-  flex-wrap: nowrap;
-}
-
-.ins-crumbs.stepped .ins-path {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ins-crumbs .ins-back {
   flex: none;
   margin-right: 4px;
 }
 
-.ins-crumbs .ins-back,
-.ins-crumbs .ins-step {
+.ins-crumbs .ins-back {
   padding: 0 6px;
   font: inherit;
   font-size: 13px;
@@ -83,18 +68,8 @@
   cursor: pointer;
 }
 
-.ins-crumbs .ins-back:hover,
-.ins-crumbs .ins-step:hover {
+.ins-crumbs .ins-back:hover {
   background: var(--bg-elevated);
-}
-
-.ins-crumbs .ins-step[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ins-crumbs .ins-step[aria-disabled="true"]:hover {
-  background: none;
 }
 
 .ins-crumbs .sep {
@@ -108,13 +83,6 @@
 .ins-crumbs button.link {
   padding: 0 2px;
   font-size: var(--text-small);
-}
-
-.ins-steps {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-  margin-left: 6px;
 }
 
 .ins-head {
@@ -133,6 +101,40 @@
   flex: 1;
   font-size: 15px;
   font-weight: 600;
+}
+
+/* A large picture beside the name, with what can be done under it. */
+.ins-head-pictured {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 4px 0 10px;
+}
+
+.ins-head-pictured .ins-head {
+  margin: 0;
+}
+
+.ins-head-pictured .ins-head .name {
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Solid under its tint, as it stands on an empire's map colour. */
+.ins-head-edit {
+  margin-top: 6px;
+  padding: 2px 10px;
+  font-size: var(--text-control);
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent-dim);
+}
+
+.ins-head-edit:hover:not(:disabled) {
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-panel);
+  border-color: var(--accent);
 }
 
 /* The card that heads a page, out to the pane's edges. Its art fills it, dimmed towards the foot so
@@ -247,18 +249,8 @@
   margin: 0;
 }
 
-.page-head-bar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-}
-
-.page-head-bar img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.ins-about {
+  margin: 10px 0 4px;
 }
 
 .ins-close {
@@ -392,14 +384,14 @@ button.chip.jump:hover {
 
 .ins-kv {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: 104px minmax(0, 1fr);
   gap: 2px 8px;
   align-items: baseline;
+  overflow-wrap: break-word;
 }
 
 .ins-kv .k {
   min-width: 0;
-  overflow-wrap: break-word;
   color: var(--fg-muted);
 }
 
@@ -490,6 +482,14 @@ button.chip.jump:hover {
   display: block;
   padding: 2px;
   font-size: var(--text-hint);
+}
+
+/* A plain heading over some of a list's rows. */
+.ins-spawn-head {
+  padding: 6px 4px 2px;
+  font-size: var(--text-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .ins-actions {
@@ -600,6 +600,18 @@ button.chip.jump:hover {
   object-fit: contain;
 }
 
+/* A row with a portrait. */
+.ins-prow.faced {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+
+.row-face,
+.row-face > span {
+  display: block;
+  width: 36px;
+  height: 44px;
+}
+
 .ins-prow .l1,
 .ins-total .l1 {
   display: flex;
@@ -692,12 +704,6 @@ button.link.ins-drill:hover {
   align-items: center;
   gap: 2px;
   color: var(--fg-muted);
-}
-
-.rotate-pivot button.link {
-  padding: 0 2px;
-  color: var(--fg);
-  text-decoration: underline;
 }
 
 .lane-density {
@@ -971,10 +977,6 @@ button.ins-group-head .tri {
   padding: 4px 0 2px 16px;
 }
 
-.edit-block.long-labels .ins-group-body .edit-grid {
-  grid-template-columns: minmax(0, 1fr) 100px;
-}
-
 .ins-group-body > .ins-hint:first-child {
   padding-top: 0;
 }
@@ -1069,6 +1071,12 @@ button.ins-group-head .tri {
   margin-top: 0;
 }
 
+.dp-card-warn {
+  margin-top: 4px;
+  color: var(--warn);
+  white-space: pre-line;
+}
+
 .dp-card-note {
   margin-top: 4px;
   white-space: pre-line;
@@ -1112,65 +1120,29 @@ button.ins-group-head .tri {
   line-clamp: 10;
 }
 
-/* A holder's flags: the name, its date or timer, and its remove button. */
-.flag-list {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.flag-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 20px;
-  column-gap: 8px;
-  align-items: baseline;
-  padding: 1px 2px;
-  border-radius: 3px;
-}
-
-.flag-row:hover {
-  background: var(--bg-panel);
-}
-
-/* A name breaks after its underscores, and inside a word only where one has none. */
-.flag-name {
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.flag-when {
-  font-size: var(--text-small);
-  color: var(--fg-muted);
-  white-space: nowrap;
-}
-
-.flag-when.timed {
-  color: var(--warn);
-}
-
-.flag-remove {
+.row-remove {
   padding: 0 4px;
   font-size: var(--text-hint);
   line-height: 16px;
-  color: var(--fg-soft);
+  color: var(--accent);
   background: none;
   border: 1px solid transparent;
   border-radius: 3px;
   cursor: pointer;
 }
 
-.flag-remove:hover {
+.row-remove:hover:not(:disabled) {
   color: var(--warn);
-  border-color: var(--border);
+  border-color: var(--accent-dim);
 }
 
-.flag-glyph {
-  display: block;
-  text-align: center;
+.fleet-power {
+  white-space: nowrap;
 }
 
-.flag-shown-line {
-  padding: 2px 4px;
-  font-size: var(--text-small);
+.fleet-power .fleet-power-icon img {
+  width: auto;
+  height: 14px;
+  margin-right: 2px;
+  vertical-align: -2px;
 }

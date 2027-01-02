@@ -15,7 +15,8 @@ an empire's capital or a species' home planet, read
 In a Stellaris 4.x save, click Remove colony in the planet's Colony
 section. The planet stays, with no owner. Its pops, jobs, districts, buildings, defence armies and
 Orbital Ring are removed. The system's starbase stays, even if it orbits
-the planet.
+the planet. Its governor and generals stay with their empire, free to take
+another post.
 
 A pre-FTL civilisation's homeworld has Remove civilisation there instead.
 See [Remove a pre-FTL civilisation](../edit/empires.md#remove-a-pre-ftl-civilisation).
@@ -40,16 +41,26 @@ back.
 - An anomaly on the planet goes too, and no empire lists it any more.
 - Deposits and survey records stay in the save. The game tidies them up
   when it loads.
-- Fleets parked at the planet stay where they are. I haven't tested
-  what the game does with them once the planet is gone.
+- A special project under way on the planet moves to its empire's
+  capital.
+- Fleets parked at the planet stay in the system. A space creature that
+  patrols it carries on with its patrol.
 
 ## Capitals and home planets
 
 You can delete a capital, home planet, habitat or occupied planet, or
 remove its colony. When an empire loses its capital, its colony with
-the most pops becomes the new one, as in the game. Galaxy Forge leaves the species' home
-planet for the game to sort out. Anything the colony was building stays
-in the construction queue.
+the most pops becomes the new one, as in the game.
+
+A sector that loses its capital keeps its name and settings, and its
+colony with the most pops becomes its capital. The game would drop the
+sector and make a new one. The sector goes if it has no other colony. An
+empire's core sector also goes if the empire's new capital is in another
+sector. The game puts the colonies left over in a new sector within a
+month.
+
+Galaxy Forge leaves the species' home planet for the game to sort out.
+Anything the colony was building stays in the construction queue.
 
 ## What can't be deleted
 

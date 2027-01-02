@@ -1,7 +1,7 @@
 /** Whether a save body's page offers its ring. */
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
-import { isRingSegment } from "./ringWorldRemoval";
+import { isRingSegment } from "../megastructures/ringWorldRemoval";
 import { isStarBody } from "./starBody";
 
 /** What the Ring checkbox reads of a body. */

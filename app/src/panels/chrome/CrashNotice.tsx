@@ -1,5 +1,5 @@
-import { useT } from "../../store/languageStore";
-import { useBugReportStore } from "../../store/bugReportStore";
+import { useT } from "../../store/app/languageStore";
+import { useBugReportStore } from "../../store/app/bugReportStore";
 import { NoticeBar } from "./NoticeBar";
 
 /** Says the previous run crashed, whether or not a document is open, until the player answers. */

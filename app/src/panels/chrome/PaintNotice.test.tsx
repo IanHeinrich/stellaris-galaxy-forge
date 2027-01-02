@@ -2,14 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../../test/prefs";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { readyAs } from "../../test/session";
 import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { paintModView } from "../../test/builders";
 import { buttonIn } from "../../test/elements";
 import { PaintNotice } from "./PaintNotice";

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "
 import { layoutLines, scriptLineText, scriptLines, type ScriptLine } from "../lib/scriptText";
 import type { MessageKey } from "../lib/i18n";
 import { reportFailure } from "../store/fileSessionStore";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import type { OpenTarget } from "../store/scriptEditorStore";
 import { OpenButton } from "./OpenButton";
 import { Twisty } from "./Twisty";

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set the fallen empire connections of 1 system
-inverse: SetFeLinkFlags { entries: [(9, FeLinkFlags { custom: false, id: None, to: [] })] }
 
 --- scenario
 +++ scenario

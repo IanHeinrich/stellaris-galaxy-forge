@@ -1,19 +1,23 @@
 import { useMemo } from "react";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
-import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
+import { eachStarKeys, joinStarNames, sameBodies } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
+import { valueOf } from "../lib/read";
 import { useGameDataStore } from "../store/gameDataStore";
-import { useT, useTextMemo } from "../store/languageStore";
-import { useGeneratorStore } from "../store/generatorStore";
+import { useT, useTextMemo } from "../store/app/languageStore";
 import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
 import { useShortStarItems } from "./starPicker/useMoreStars";
-import type { StarOffer } from "../store/starPickerStore";
+import type { StarOffer } from "../store/pickers/starPickerStore";
+import { StarRowIcon } from "./StarIcon";
+import { useNamed } from "./useNamed";
 import { useStarClassItems } from "./useStarClassItems";
 
 /** The map icon picker's choice while the automatic class is still being asked for. */
 const PENDING: IconPickerItem = { key: "__pending__", label: "…" };
+/** The key of the map icon picker's row for the automatic class, where it has one of its own. */
+const OWN_STARS = "__own_stars__";
 const SLOT_ART_PX = 18;
 
 /** A star's row: its short name, its full name kept as the row's hover, and its art. */
@@ -61,7 +65,7 @@ export function StarSlot({
     (): StarOffer => ({ kind: "types", keys: (starTypes ?? []).map((type) => type.key) }),
     [starTypes],
   );
-  const listed = useShortStarItems(items, star, offer, onPick);
+  const listed = useShortStarItems(items, star, offer, onPick, label);
   return (
     <IconPicker
       label={label}
@@ -100,12 +104,15 @@ function shortened(
  * named by their stars, a class with effects tagged with its modifiers' names in the open list
  * only. The class the
  * player chose is selected, else the class `automatic` its stars are filed under, so the choice
- * follows the stars until one is chosen. Picks null for the automatic class, else the class.
+ * follows the stars until one is chosen. With `stars`, the system's own, that class has a row of its
+ * own first, which says whether it has exactly those stars or is the closest there is.
+ * Picks null for the automatic class, else the class.
  */
 export function MapIconPicker({
   label,
   automatic,
   chosen,
+  stars,
   title,
   disabled,
   triggerClassName,
@@ -117,6 +124,7 @@ export function MapIconPicker({
   automatic: string | undefined;
   /** The class the player chose, or null for the automatic one. */
   chosen: string | null;
+  stars?: readonly string[];
   title?: string;
   disabled?: boolean;
   triggerClassName?: string;
@@ -124,13 +132,14 @@ export function MapIconPicker({
   floating?: boolean;
   onPick: (starClass: string | null) => void;
 }) {
+  const t = useT();
   const starClasses = useGameDataStore((s) => s.starClasses);
   const choices = useMemo(
     () => [...starClasses.values()].filter((v) => v.fileable === true),
     [starClasses],
   );
   const rows = useStarClassItems(choices);
-  const starTypes = useGeneratorStore((s) => s.starTypes);
+  const starTypes = useGameDataStore((s) => valueOf(s.starTypes));
   const short = useMemo(() => shortStarNames(starTypes ?? [], true), [starTypes]);
   const tagged = rows.map((row): IconPickerItem => {
     const view = starClasses.get(row.key);
@@ -147,7 +156,21 @@ export function MapIconPicker({
     };
   });
   const shown = chosen ?? automatic;
-  const chosenRow = tagged.find((i) => i.key === shown);
+  const named = useNamed(automatic === undefined ? [] : [automatic]);
+  const ownRow = (): IconPickerItem => {
+    if (automatic === undefined) return { ...PENDING, key: OWN_STARS };
+    const view = starClasses.get(automatic);
+    const row = shortened({ key: automatic, label: named(automatic) }, view, starTypes, short);
+    const exact =
+      view !== undefined && view.alternatives !== true && sameBodies(stars ?? [], view.planet_keys);
+    const label = exact
+      ? t("fields.star_builder.own_stars")
+      : t("fields.star_builder.closest", { name: row.label });
+    return { key: OWN_STARS, label, icon: view && <StarRowIcon view={view} /> };
+  };
+  const own = stars === undefined ? [] : [ownRow()];
+  const chosenRow =
+    chosen === null && own.length > 0 ? own[0] : tagged.find((i) => i.key === shown);
   const current = chosenRow === undefined ? PENDING : { ...chosenRow, note: undefined };
   return (
     <IconPicker
@@ -155,10 +178,10 @@ export function MapIconPicker({
       title={title ?? current.fullLabel ?? current.label}
       disabled={disabled}
       current={current}
-      items={tagged}
+      items={[...own, ...tagged]}
       triggerClassName={triggerClassName}
       floating={floating}
-      onPick={(key) => onPick(key === automatic ? null : key)}
+      onPick={(key) => onPick(key === automatic || key === OWN_STARS ? null : key)}
     />
   );
 }

@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Removed flag gray_goo_crisis_set from the galaxy
-inverse: AddFlag { holder: Galaxy, name: "gray_goo_crisis_set", value: Some(Plain { date: 62808000 }) }
 
 --- gamestate
 +++ gamestate

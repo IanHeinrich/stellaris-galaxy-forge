@@ -150,7 +150,7 @@ fn inserted_slot_edit_undo_and_redo() {
     assert_eq!(joined(&overlay, ORIG), b"0123new456789");
 
     let prev = overlay.replace(anchor, b"edited".to_vec()).unwrap();
-    assert_eq!(prev, Some(b"new".to_vec()));
+    assert_eq!(prev, Some(b"new".to_vec().into()));
     assert_eq!(overlay.current(anchor, ORIG), Ok(&b"edited"[..]));
 
     overlay.restore(anchor, prev);

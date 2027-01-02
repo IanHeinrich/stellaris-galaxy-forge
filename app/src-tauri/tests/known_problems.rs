@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
+use sgf_app_lib::events::KNOWN_PROBLEMS_CHANGED_EVENT;
 use sgf_app_lib::known_problems::{
     Body, Failed, KnownProblemsState, Origin, Pending, Reply, Source, look_again,
 };

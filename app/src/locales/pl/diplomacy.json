@@ -1,0 +1,877 @@
+{
+  "diplomacy.title": {
+    "text": "Dyplomacja imperium {empire}",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "Dyplomacja",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "Szukaj imperiów",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "Dyplomacja",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "one": "{n} imperium",
+      "few": "{n} imperia",
+      "many": "{n} imperiów",
+      "other": "{n} imperium"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "Nie udało się wczytać dyplomacji tego imperium: {error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "Suweren",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "Poddani",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "Federacja",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "Wojna",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "Wojny",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "Pokój",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "one": "Pokój, {n} rozejm",
+      "few": "Pokój, {n} rozejmy",
+      "many": "Pokój, {n} rozejmów",
+      "other": "Pokój, {n} rozejmu"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}, prezydent",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "Przeciw: {empire}",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "Trwa wojna",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side} przeciw {enemies}",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "Od {date}",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "one": "i jeszcze {n} wojna",
+      "few": "i jeszcze {n} wojny",
+      "many": "i jeszcze {n} wojen",
+      "other": "i jeszcze {n} wojny"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "Nikt",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "Uwolnij to imperium",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "Samo jest poddanym",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "Wpisz nazwę, aby znaleźć imperium",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "Powiązania imperium",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "Brak",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "Pokaż",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "Wszystkie {count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "Rozejmy {count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "Pakty {count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "Wrogie {count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "Powiązania",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "Wojna",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "Rozejmy",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "Dobre stosunki",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "Neutralne",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "Złe stosunki",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "Upadłe imperia",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "Imperia, które to już spotkało",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "Wczytywanie dyplomacji imperium…",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "Żadne imperium nie pasuje.",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "To imperium nie spotkało jeszcze żadnego innego.",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "Suweren",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "Poddany",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "Ten sam suweren",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "Członek federacji",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "Trwa wojna",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "Rozejm do {year}",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "Rozejm",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "Upadłe imperium",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "Przebudzone imperium",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "Doskonałe",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "Pozytywne",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "Neutralne",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "Napięte",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "Fatalne",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "Stosunki",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "Zapis nie podaje, jak dobre są ich stosunki.",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}: {band}, {value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "Opinie o sobie nawzajem",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "Zapis podaje tylko część powodów.",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "one": "jeszcze {n} powód",
+      "few": "jeszcze {n} powody",
+      "many": "jeszcze {n} powodów",
+      "other": "jeszcze {n} powodu"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "Pokaż mniej",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "Zaufanie",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "Rozejm",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "Początek",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "Koniec",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "Zakończ rozejm",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "Powód",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "Wojna",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "Zerwany pakt",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "Pakty",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "Brak",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "Federacja",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "Pakt obronny",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "Gwarancja niepodległości",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "Układ o nieagresji",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "Traktat handlowy",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "Porozumienie badawcze",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "Traktat o migracji",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "Ambasada",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "Wrogość",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "Rywale",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "Zamknięte granice",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "Wojna",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie} od {date}",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "Wybierz imperium, aby zobaczyć, co łączy i dzieli oba.",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "Otwórz imperium",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "Wojny",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "Federacje",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "Upadłe imperia",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "Nie udało się wczytać dyplomacji z zapisu: {error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "one": "{n} członek",
+      "few": "{n} członkowie",
+      "many": "{n} członków",
+      "other": "{n} członka"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "Przywódca",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "Prezydent",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "Przebudzone",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "Uśpione",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "Wojna",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "Wczytywanie wojny…",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "Nie udało się wczytać tej wojny: {error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "Cele wojny",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "Wyczerpanie wojną",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "Atakujący",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "Obrońcy",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "Jeszcze brak",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "Okupowane kolonie",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count} z {total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "Czego brakuje do pokoju",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "Gra nie dopuszcza pokoju w tej wojnie. Trwa ona, dopóki jedna ze stron nie przestanie istnieć.",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "To wojna totalna. Układy zmieniają właściciela od razu po zajęciu, więc żadna ze stron nie musi się na nic zgadzać.",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "Cel wojny atakujących: {goal}.",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "one": "Obrońcy wciąż utrzymują {n} kolonię:",
+      "few": "Obrońcy wciąż utrzymują {n} kolonie:",
+      "many": "Obrońcy wciąż utrzymują {n} kolonii:",
+      "other": "Obrońcy wciąż utrzymują {n} kolonii:"
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "Wszystkie kolonie obrońców są okupowane.",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "Zakończ wojnę",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "Zakończyć: {name}?",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "Obie strony przestają walczyć, jak przy status quo ante. Okupowane kolonie wracają do właścicieli w ciągu kilku dni gry. Nikt nie zyskuje układów, do których zgłosił roszczenia, a atakujący nie osiągają celu wojny.",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "Zakończ bez rozejmu",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "Zakończ z rozejmem",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "Kończenie takich wojen nie zostało w tej aplikacji sprawdzone.",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "Gra nie dopuszcza pokoju w tej wojnie. Zakończenie jej tutaj pomija wszystko, co gra robi, gdy jedna ze stron przestaje istnieć.",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "Wycofaj z tej wojny: {name}",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "Wycofać imperium {name} z tej wojny?",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "Wojna toczy się dalej bez tego imperium. Kolonie, które ono okupuje, wracają do właścicieli, a jego własne okupowane kolonie wracają do niego.",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "Wycofaj bez rozejmu",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "Wycofaj z rozejmem",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "Wczytywanie federacji…",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "Nie udało się wczytać tej federacji: {error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "Założono",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "Poziom",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "Doświadczenie",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "Spójność",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "Członkowie",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "Członkowie stowarzyszeni",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "Gdy kończy się taka wojna, gra wykonuje dodatkowe działania, a ta zmiana pomija większość z nich. Część wydarzeń może nie nastąpić.",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "Stosunki",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "Dyplomacja",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "Pokaż własne kolory imperiów",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.layer": {
+    "text": "Koloruj według dyplomacji",
+    "from": "a4db25b8"
+  },
+  "diplomacy.map.show": {
+    "text": "Pokaż na mapie",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "Opinie imperiów",
+    "from": "f2d5044c"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "Koloruj według",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "Bloki",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "Opinia",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "Imperium",
+    "from": "bb577d43"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire} i poddani",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "Poza blokami",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "Wybrane imperium",
+    "from": "6b94a64c"
+  },
+  "diplomacy.map.not_met": {
+    "text": "Brak kontaktu",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "Wczytywanie dyplomacji z zapisu…",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "Opinie imperiów",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Widok",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Tabela",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Jedno imperium",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Wszystkie imperia",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Kliknij imperium, aby umieścić je na środku. Kliknij to na środku, aby zobaczyć wszystkie imperia.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Kliknij imperium, aby zobaczyć tylko jego linie.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Im bliżej środka jest imperium, tym lepsze są stosunki między nimi.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Wskaż imperium, aby wyróżnić jego linie.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Opinie",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Traktaty i wojny",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Suwereni i poddani",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Federacje",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} imperium bez kontaktu",
+      "few": "{n} imperia bez kontaktu",
+      "many": "{n} imperiów bez kontaktu",
+      "other": "{n} imperium bez kontaktu"
+    },
+    "from": "6019e373"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "Liczby",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.hint": {
+    "text": "Kliknij pole, aby otworzyć oba imperia.",
+    "from": "679aea37"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a} i {b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "W tym zapisie nie ma dwóch imperiów do porównania.",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.subject_of": {
+    "text": "{a}: poddany imperium {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Poddani tego samego suwerena",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "W tej samej federacji",
+    "from": "0772f797"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "Wojna",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "Suweren drugiego",
+    "from": "cbf3b2a8"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "Poddany drugiego",
+    "from": "141fef61"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "Ta sama federacja",
+    "from": "82e35b64"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "Rozejm",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "Pakt",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "Wybierz, który członek jest prezydentem",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "Dodaj członka",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "Dodaj członka…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "Złe stosunki z jednym z członków",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "Usuń z tej federacji: {name}",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "Dodać imperium {name} do tej federacji?",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "Imperium {name} ma złe stosunki z tymi członkami: {members}. W ciągu miesiąca gra może je z powrotem usunąć z federacji.",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "Dodaj mimo to",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "Rozpocznij niebiańską wojnę…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "Nadchodzi niebiańska wojna. Wczytaj zapis w grze i wyłącz pauzę.",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "Rozpocznij niebiańską wojnę",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "Dwa upadłe imperia budzą się i zaczynają wojnę ze sobą.",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "Imperium {name} jest już przebudzone. Wybierz, kto się przebudzi, aby z nim walczyć.",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "Budzi się pierwsze",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "Rywal",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "Wybierz upadłe imperium.",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "Pierwsze się budzi",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "Rywal się budzi",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "Wojna się zaczyna",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "Do {day}. dnia",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "W ciągu 3 tygodni",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "Dni liczą się od wczytania zapisu i wyłączenia pauzy. Potem pozostałe imperia wybierają stronę, jak w zwykłej grze.",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "Przygotuj",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "Zamknij",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "Wczytywanie upadłych imperiów…",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "W tym zapisie ta wojna nie jest możliwa. Wymaga wszystkich tych rzeczy:",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "Tak",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "Nie",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "DLC Leviathans",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "Niebiańskiej wojny jeszcze nie było i żadna nie nadchodzi",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "Dwa upadłe imperia. Rojowe liczą się jako jedno, bo łączą się, gdy jedno z nich się przebudzi",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "Dwa, które nie toczą żadnej wojny",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "Dwa o sile floty ponad 60 000",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "Jedno wciąż uśpione, które nie jest imperium maszyn. Imperium maszyn może się przebudzić tylko jako pierwsze",
+    "from": "1bad9f7d"
+  }
+}

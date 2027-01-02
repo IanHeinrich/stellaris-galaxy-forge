@@ -1,6 +1,6 @@
 import type { CountryNode } from "../generated/CountryNode";
-import { issueTitle } from "./issueCopy";
-import type { AppIssue, AppIssueCode } from "./issues";
+import { issueCopy, issueTitle } from "./issueCopy";
+import { issueMessage, type AppIssue, type AppIssueCode } from "./issues";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { badgeLabel, humaniseInitializer, initializerName } from "./visual/specialStyle";
 import {
@@ -9,8 +9,8 @@ import {
   isMarauder,
   territoryKind,
   type CountryTypes,
-} from "./countryKinds";
-import { supersededCountry, systemsOf, type Ownership } from "./ownership";
+} from "./empires/countryKinds";
+import { supersededCountry, systemsOf, type Ownership } from "./empires/ownership";
 import { kindLabel, POINT_KINDS, pointLabel, type PointKind } from "./special";
 import { msg, t, type MessageKey } from "./i18n";
 import { listed, titleCase } from "./text";
@@ -31,6 +31,7 @@ export const EMPIRE_GROUPS = [
   "awakened",
   "marauder",
   "caravaneer",
+  "pre_ftl",
   "other",
 ] as const;
 
@@ -42,6 +43,7 @@ const EMPIRE_GROUP_LABELS: Record<EmpireGroupKey, MessageKey> = {
   awakened: "edits.empires.group_awakened",
   marauder: "edits.empires.group_marauder",
   caravaneer: "edits.empires.group_caravaneer",
+  pre_ftl: "prepare.primitives.label",
   other: "edits.empires.group_other",
 };
 
@@ -75,9 +77,12 @@ function isEnclave(country: CountryNode, types: CountryTypes): boolean {
 export function empireGroup(country: CountryNode, types: CountryTypes): EmpireGroupKey | null {
   if (isMarauder(country)) return "marauder";
   if (territoryKind(country, types) === "fallen_empire") {
-    return country.country_type.startsWith("awakened") ? "awakened" : "fallen";
+    const awakened =
+      types.get(country.country_type)?.awakened ?? country.country_type.startsWith("awakened");
+    return awakened ? "awakened" : "fallen";
   }
   if (country.country_type.startsWith("caravaneer")) return "caravaneer";
+  if (country.country_type === "primitive") return "pre_ftl";
   if (isEnclave(country, types)) return null;
   return drawsBorders(country, types) ? "empire" : "other";
 }
@@ -313,7 +318,19 @@ export interface IssueGroup {
   rows: IssueRow[];
 }
 
-/** Issues grouped by code, errors first and the biggest group next, as the design sorts them. */
+/**
+ * What a row reads: its systems, with the message under them where that adds to the group's title,
+ * or the message alone. A damaged part's message names the part, so its system isn't named too.
+ */
+export function issueRowText({ issue, systems }: IssueRow): { name: string; detail?: string } {
+  const message = issueMessage(issue);
+  if (issue.systems.length === 0 || issue.code === "entry_skipped") return { name: message };
+  return issueCopy(issue.code).detail ? { name: systems, detail: message } : { name: systems };
+}
+
+/**
+ * Issues grouped by code: errors first, then what of the save is damaged, then the biggest group.
+ */
 export function issueGroups(issues: AppIssue[], nameOf: (id: number) => string): IssueGroup[] {
   const groups = new Map<AppIssueCode, IssueGroup>();
   for (const issue of issues) {
@@ -337,6 +354,7 @@ export function issueGroups(issues: AppIssue[], nameOf: (id: number) => string):
   return [...groups.values()].sort(
     (a, b) =>
       Number(b.error) - Number(a.error) ||
+      Number(b.code === "entry_skipped") - Number(a.code === "entry_skipped") ||
       b.rows.length - a.rows.length ||
       a.code.localeCompare(b.code),
   );

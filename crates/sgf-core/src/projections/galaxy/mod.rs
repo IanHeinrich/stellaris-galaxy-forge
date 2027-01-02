@@ -6,17 +6,19 @@
 //! `format::scenario` for a scenario script).
 
 mod bypasses;
+mod connectivity;
 mod countries;
 mod header;
 mod lgate;
+pub mod marauder;
 mod nebulae;
 mod owners;
+mod skipped;
 mod spawn;
 mod systems;
 mod waylines;
 
-use std::collections::hash_map::Entry;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -31,18 +33,22 @@ use crate::projections::name::NameTemplate;
 use crate::views::{DocumentKind, Flag};
 
 pub use bypasses::BypassLink;
+use connectivity::membership;
 pub use countries::{CountryNode, FlagRef};
 pub use lgate::{LGate, LGateOutcome};
-pub(crate) use nebulae::nearest_prospective;
-pub use nebulae::{Nebula, Turbulence};
+pub use nebulae::{Nebula, Turbulence, UnreadExtent, UnreadMembers};
+pub(crate) use nebulae::{covers, nearest_prospective};
 pub(crate) use owners::{Owners, Station};
+pub use skipped::{Skip, Skipped};
 pub use spawn::{PaintSpawnKind, SpawnModifier, SpawnScript};
 pub(crate) use systems::draw_scenario_stars;
-pub use systems::{Lane, StarClasses, SystemBody, SystemNode, lane_length};
+pub use systems::{
+    FeLinkFlags, Lane, StarClasses, SystemBody, SystemNode, UnreadParts, lane_length,
+};
 pub(crate) use waylines::bypass_between;
 pub use waylines::{Wayline, Waystation};
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum ProjectionError {
     Section {
         section: &'static str,
@@ -67,6 +73,26 @@ pub enum ProjectionError {
 }
 
 impl ProjectionError {
+    /// The section it stands in, and its id there when it is one entry.
+    pub(crate) fn place(&self) -> (&'static str, Option<u64>) {
+        match *self {
+            Self::Section { section, .. } | Self::SectionField { section, .. } => (section, None),
+            Self::Entity { section, id, .. } | Self::EntityField { section, id, .. } => {
+                (section, Some(id))
+            }
+        }
+    }
+
+    /// Why it can't be read.
+    pub(crate) fn reason(&self) -> Message {
+        match self {
+            Self::Section { source, .. } | Self::Entity { source, .. } => source.message(),
+            Self::EntityField { reason, .. } | Self::SectionField { reason, .. } => {
+                Message::text(reason)
+            }
+        }
+    }
+
     /// A section the projection could not read, as the player reads it; `Display` is its
     /// English.
     pub fn message(&self) -> Message {
@@ -160,26 +186,70 @@ pub struct Galaxy {
 }
 
 type Resolve = dyn Fn(&str) -> Option<String> + Send + Sync;
+type Format = dyn Fn(&NameTemplate) -> String + Send + Sync;
 
 /// The localised text of a name key as the loaded install gives it, which is what the map
 /// shows; none is known without an install.
 #[derive(Clone, Default)]
-pub struct LocalisedNames(Option<Arc<Resolve>>);
+pub struct LocalisedNames {
+    resolve: Option<Arc<Resolve>>,
+    format: Option<Arc<Format>>,
+    models: Option<Arc<Resolve>>,
+}
 
 impl LocalisedNames {
     pub fn new(resolve: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
-        Self(Some(Arc::new(resolve)))
+        Self {
+            resolve: Some(Arc::new(resolve)),
+            format: None,
+            models: None,
+        }
+    }
+
+    /// These names, with whole templates filled in by `format`.
+    #[must_use]
+    pub fn with_format(
+        self,
+        format: impl Fn(&NameTemplate) -> String + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            format: Some(Arc::new(format)),
+            ..self
+        }
+    }
+
+    /// These names, with what `models` calls each body model, by its entity.
+    #[must_use]
+    pub fn with_models(
+        self,
+        models: impl Fn(&str) -> Option<String> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            models: Some(Arc::new(models)),
+            ..self
+        }
     }
 
     /// The text of `key`; `None` without an install or when it has no entry.
     pub fn get(&self, key: &str) -> Option<String> {
-        self.0.as_ref().and_then(|resolve| resolve(key))
+        self.resolve.as_ref().and_then(|resolve| resolve(key))
+    }
+
+    /// What the look window calls the body model `entity`; `None` without an install or for one it
+    /// does not offer.
+    pub(crate) fn model(&self, entity: &str) -> Option<String> {
+        self.models.as_ref().and_then(|models| models(entity))
+    }
+
+    /// `name` as the install fills it in; `None` without an install.
+    pub(crate) fn filled(&self, name: &NameTemplate) -> Option<String> {
+        self.format.as_ref().map(|format| format(name))
     }
 }
 
 impl fmt::Debug for LocalisedNames {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self.0 {
+        f.write_str(match self.resolve {
             Some(_) => "LocalisedNames(install)",
             None => "LocalisedNames(none)",
         })
@@ -218,6 +288,9 @@ pub struct GalaxyGraph {
     pub baseline_component: HashMap<u32, usize>,
     /// What `SystemNode::owner` resolves through.
     pub(crate) owners: Owners,
+    /// What of the save can't be read; empty for a scenario.
+    #[serde(skip)]
+    pub(crate) skipped: Skipped,
 }
 
 /// A name key as the UI shows it until real localisation exists: key prefix dropped,
@@ -320,105 +393,6 @@ impl Galaxy {
         let waylines = waylines::compute(self);
         self.waylines = waylines;
     }
-
-    /// Each system's neighbours over hyperlanes, both ways round; a system with none maps to
-    /// an empty list.
-    pub fn lane_adjacency(&self) -> HashMap<u32, Vec<u32>> {
-        let mut adjacent: HashMap<u32, Vec<u32>> = HashMap::with_capacity(self.systems.len());
-        for system in self.systems.values() {
-            adjacent.entry(system.id).or_default();
-            for lane in &system.lanes {
-                if self.systems.contains_key(&lane.to) {
-                    adjacent.entry(system.id).or_default().push(lane.to);
-                    adjacent.entry(lane.to).or_default().push(system.id);
-                }
-            }
-        }
-        adjacent
-    }
-
-    /// `from` and every system within `jumps` hyperlanes of it. A wormhole, a gateway or an
-    /// L-Gate is not a jump.
-    pub fn within_jumps(&self, from: &BTreeSet<u32>, jumps: usize) -> BTreeSet<u32> {
-        self.jumps_up_to(from, Some(jumps)).into_keys().collect()
-    }
-
-    /// The hyperlane jumps from the nearest of `from` to each system a lane reaches, `from`
-    /// itself at 0. A wormhole, a gateway or an L-Gate is not a jump.
-    pub fn jumps_from(&self, from: &BTreeSet<u32>) -> HashMap<u32, usize> {
-        self.jumps_up_to(from, None)
-    }
-
-    fn jumps_up_to(&self, from: &BTreeSet<u32>, limit: Option<usize>) -> HashMap<u32, usize> {
-        let adjacent = self.lane_adjacency();
-        let mut reached: HashMap<u32, usize> = from.iter().map(|&id| (id, 0)).collect();
-        let mut frontier: Vec<u32> = from.iter().copied().collect();
-        let mut step = 0;
-        while !frontier.is_empty() && limit.is_none_or(|limit| step < limit) {
-            step += 1;
-            let mut next = Vec::new();
-            for id in frontier {
-                for &to in adjacent.get(&id).map(Vec::as_slice).unwrap_or_default() {
-                    if let Entry::Vacant(slot) = reached.entry(to) {
-                        slot.insert(step);
-                        next.push(to);
-                    }
-                }
-            }
-            frontier = next;
-        }
-        reached
-    }
-
-    /// Connected components over lanes and wormholes (undirected); each sorted by id,
-    /// largest first, and the one holding the lowest id first among equals.
-    pub fn components(&self) -> Vec<Vec<u32>> {
-        self.components_over(true)
-    }
-
-    /// [`Self::components`] over hyperlanes alone.
-    pub fn lane_components(&self) -> Vec<Vec<u32>> {
-        self.components_over(false)
-    }
-
-    fn components_over(&self, wormholes: bool) -> Vec<Vec<u32>> {
-        let mut adjacent = self.lane_adjacency();
-        // A wormhole names both its ends and works from the start; a gateway or an L-Gate
-        // reaches anywhere only once it is open, so neither is an edge here.
-        for link in &self.bypasses {
-            if let BypassLink::Wormhole { a, b } = *link
-                && wormholes
-                && self.systems.contains_key(&a)
-                && self.systems.contains_key(&b)
-            {
-                adjacent.entry(a).or_default().push(b);
-                adjacent.entry(b).or_default().push(a);
-            }
-        }
-        let mut seen = HashSet::with_capacity(self.systems.len());
-        let mut components = Vec::new();
-        let mut ids: Vec<u32> = self.systems.keys().copied().collect();
-        ids.sort_unstable();
-        for start in ids {
-            if !seen.insert(start) {
-                continue;
-            }
-            let mut component = vec![start];
-            let mut stack = vec![start];
-            while let Some(id) = stack.pop() {
-                for &next in adjacent.get(&id).map(Vec::as_slice).unwrap_or(&[]) {
-                    if seen.insert(next) {
-                        component.push(next);
-                        stack.push(next);
-                    }
-                }
-            }
-            component.sort_unstable();
-            components.push(component);
-        }
-        components.sort_by(|a, b| b.len().cmp(&a.len()).then_with(|| a[0].cmp(&b[0])));
-        components
-    }
 }
 
 impl GalaxyGraph {
@@ -431,6 +405,7 @@ impl GalaxyGraph {
             baseline_components: 0,
             baseline_component: HashMap::new(),
             owners,
+            skipped: Skipped::default(),
         };
         let components = graph.components();
         graph.baseline_components = components.len();
@@ -441,6 +416,11 @@ impl GalaxyGraph {
     /// Wrap a galaxy from a document that carries no empires.
     pub fn from_galaxy(galaxy: Galaxy) -> Self {
         Self::new(galaxy, Vec::new(), Owners::default())
+    }
+
+    /// What of the save can't be read, so that the galaxy goes without it.
+    pub fn skipped(&self) -> &Skipped {
+        &self.skipped
     }
 
     /// Resolve every system's owner and every country's system count again, once the systems
@@ -488,49 +468,6 @@ impl GalaxyGraph {
         let holder = system.and_then(|id| self.systems.get(&id)?.owner);
         named.map(|named| holder.unwrap_or(named))
     }
-
-    /// Systems no longer connected to the bulk of the component they were in at build:
-    /// for each baseline component, the current component holding most of its members is
-    /// its home; members anywhere else are separated, and so is a system added since build
-    /// that stands in no home. Sorted by id. O(V+E).
-    pub fn separated_systems(&self, components: &[Vec<u32>]) -> Vec<u32> {
-        let current = membership(components);
-        // Per baseline component, how many members each current component holds.
-        let mut counts: HashMap<(usize, usize), usize> = HashMap::new();
-        for (id, &baseline) in &self.baseline_component {
-            if let Some(&now) = current.get(id) {
-                *counts.entry((baseline, now)).or_default() += 1;
-            }
-        }
-        // Home = the current component with the most members; ties go to the one that sorts
-        // first in `components` (largest, then smallest id), which is deterministic.
-        let mut home: HashMap<usize, (usize, usize)> = HashMap::new();
-        let mut keys: Vec<_> = counts.keys().copied().collect();
-        keys.sort_unstable();
-        for (baseline, now) in keys {
-            let n = counts[&(baseline, now)];
-            let best = home.entry(baseline).or_insert((now, n));
-            if n > best.1 {
-                *best = (now, n);
-            }
-        }
-        let mut separated: Vec<u32> = self
-            .baseline_component
-            .iter()
-            .filter(|(id, baseline)| {
-                current
-                    .get(id)
-                    .is_some_and(|now| home.get(baseline).is_some_and(|h| h.0 != *now))
-            })
-            .map(|(&id, _)| id)
-            .collect();
-        let homes: HashSet<usize> = home.values().map(|&(now, _)| now).collect();
-        separated.extend(current.iter().filter_map(|(&id, now)| {
-            (!self.baseline_component.contains_key(&id) && !homes.contains(now)).then_some(id)
-        }));
-        separated.sort_unstable();
-        separated
-    }
 }
 
 impl Deref for GalaxyGraph {
@@ -545,13 +482,4 @@ impl DerefMut for GalaxyGraph {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.galaxy
     }
-}
-
-/// System id → index of its component in `components`.
-fn membership(components: &[Vec<u32>]) -> HashMap<u32, usize> {
-    components
-        .iter()
-        .enumerate()
-        .flat_map(|(i, c)| c.iter().map(move |&id| (id, i)))
-        .collect()
 }

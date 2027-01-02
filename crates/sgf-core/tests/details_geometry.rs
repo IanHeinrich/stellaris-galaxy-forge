@@ -32,8 +32,7 @@ fn refreshed_in_place(op: Op, system: u32) -> Session {
             session.doc(),
             session.graph(),
             Arc::clone(session.star_classes()),
-        )
-        .expect("a fresh build");
+        );
         assert_eq!(
             details.raw(system),
             fresh.raw(system),

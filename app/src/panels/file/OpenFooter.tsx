@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { footerOpens, type FooterOpen, type OpenLists, type Row } from "../../lib/openRows";
-import { useT } from "../../store/languageStore";
-import { useOpenScreenStore } from "../../store/openScreenStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { OPEN_KEYS } from "./openKeys";
 
 /** The open screen's buttons: New scenario and Browse, then the ones that open the selection. */

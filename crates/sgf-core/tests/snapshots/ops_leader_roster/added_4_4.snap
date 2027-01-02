@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added leader #16777394 to empire #0
-inverse: RemoveLeader { leader: 16777394 }
 
 --- gamestate
 +++ gamestate

@@ -87,10 +87,17 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "sprite:GFX_planet_type#4",
         "empire_flag:00_solid.dds:human/flag_human_9.dds:blue,black,null,null",
         "empire_flag:00_solid.dds::blue,black,null,null",
+        "empire_flag:00_solid.dds:human/flag_human_9.dds:blue,black,null,null:px420",
+        "empire_flag:00_solid.dds::blue,black,null,null:px420",
         "planet_disc:pc_continental",
         "planet_disc_shattered:pc_shattered:42",
         "planet_model:ocean_paradise_planet_01_entity",
+        "planet_disc:pc_continental:model2",
+        "planet_disc:pc_continental:px512",
+        "planet_disc:pc_continental:model3:ring:haze:pc_continental:px512",
+        "planet_model:ocean_paradise_planet_01_entity:ring:haze:pc_ocean:px512",
         "landscape:pc_junkheap",
+        "landscape:pc_junkheap:px600",
         "star_disc:pc_g_star",
         "model:none:box_entity",
         "model:mammalian_01:box_entity:yaw90",
@@ -100,7 +107,6 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "model:mammalian_01:box_entity:tilt1:px256",
         "model:mammalian_01:box_entity:yaw90:tilt80:px256",
         "leader_trait:leader_trait_wrecker_2",
-        "leader_tier:renowned",
         "portrait:human",
         "portrait:human_female_05:attach1",
         "portrait:human_female_05:tex2:clothes3:attach1:px512",
@@ -138,6 +144,10 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "sprite:GFX_x#0",
         "sprite:GFX_x#four",
         "empire_flag:bg.dds:human/x.dds:blue,black",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:px0",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:420",
+        "empire_flag:bg.dds:human/x.dds:blue,black,null,null:px420:px420",
+        "empire_flag:bg.dds:human/x.dds:px420",
         "planet:pc_desert",
         "planet_disc:",
         "planet_disc:pc/x",
@@ -151,11 +161,19 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_disc_shattered:a/b:4",
         "planet_model:",
         "planet_model:a/b",
+        "planet_model:a:model2",
+        "planet_disc:pc_x:model0",
+        "planet_disc:pc_x:px0",
+        "planet_disc:pc_x:px512:ring",
+        "planet_disc:pc_x:haze",
+        "planet_disc:pc_x:ring:ring",
+        "landscape:pc_x:512",
+        "landscape:pc_x:px512:px512",
         "landscape:",
         "landscape:a/b",
         "leader_trait:",
         "leader_trait:../secret",
-        "leader_tier:a/b",
+        "leader_tier:renowned",
         "portrait:",
         "portrait:a/b",
         "portrait:human:tex0",
@@ -252,6 +270,63 @@ fn a_frame_crops_its_slice_of_the_strip() {
     );
 }
 
+/// A sheet has tiles its game never drew. One counts as missing, so the app shows its next key.
+#[test]
+fn a_tile_with_nothing_drawn_on_it_counts_as_missing() {
+    let half: [[u8; 4]; 16] = std::array::from_fn(|i| match i % 4 {
+        0 | 1 => [200, 40, 20, 1],
+        _ => [200, 40, 20, 0],
+    });
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/defines/00_fx.txt", Vec::new()),
+        (
+            "interface/fx.gfx",
+            b"spriteTypes = { spriteType = { name = \"GFX_half\" \
+              textureFile = \"gfx/interface/icons/half.dds\" noOfFrames = 2 } }"
+                .to_vec(),
+        ),
+        (
+            "gfx/interface/icons/half.dds",
+            common::dds(4, &[half.to_vec()]),
+        ),
+    ]);
+    let (_cache, textures) = common::temp_textures();
+    let faint = decode(&gd, &textures, "sprite:GFX_half#1");
+    assert_eq!(faint.dimensions(), (2, 4));
+    let blank = gd.texture_png(&textures, "sprite:GFX_half#2");
+    assert!(
+        matches!(&blank, Err(TextureError::BlankTile { frame: 2, .. })),
+        "{blank:?}"
+    );
+    assert_eq!(fs::read_dir(textures.cache_dir()).unwrap().count(), 1);
+}
+
+/// The sheet the game shows a station's size with has no art for the orbital rings (7 to 9) and
+/// the deep space citadels (10 to 12), and its outliner's sheet has.
+#[test]
+fn install_rings_and_citadels_have_art_on_the_outliner_sheet_alone() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let (_dir, textures) = common::temp_textures();
+    let ship_sizes = &gd.structures.ship_sizes;
+    for size in ["orbital_ring_tier_1", "starbase_deep_space_citadel_1"] {
+        let frame = ship_sizes.get(size).and_then(|size| size.icon_frame);
+        let frame = frame.unwrap_or_else(|| panic!("{size} has a frame"));
+        let small = gd.texture(
+            &textures,
+            &format!("sprite:GFX_starbase_ship_size_small#{frame}"),
+        );
+        assert!(small.png_base64.is_none(), "{size}");
+        decode(
+            gd,
+            &textures,
+            &format!("sprite:GFX_starbase_outliner#{frame}"),
+        );
+    }
+    decode(gd, &textures, "sprite:GFX_starbase_ship_size_small#5");
+}
+
 #[test]
 fn failures_are_errors_in_the_view_never_panics() {
     let gd = common::cached_fixture();
@@ -314,6 +389,75 @@ fn a_flag_colour_of_six_bytes_but_not_six_hex_digits_is_unknown() {
         Some("unknown flag colour `#aééb`"),
         "{view:?}"
     );
+}
+
+/// The background's red channel takes the first colour and its green the second, so a background
+/// of a red pixel among green ones shows where it lies.
+#[test]
+fn a_flag_with_a_size_is_the_large_one_scaled_to_it() {
+    let solid = |colour: [u8; 4]| common::dds(4, &[vec![colour; 16]]);
+    let split = |side: usize| {
+        let row = |x: usize| {
+            if x < side / 2 {
+                [255, 0, 0, 255]
+            } else {
+                [0, 255, 0, 255]
+            }
+        };
+        let texels = (0..side * side).map(|i| row(i % side)).collect();
+        common::dds(side as u32, &[texels])
+    };
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/defines/00_fx.txt", Vec::new()),
+        ("flags/backgrounds/bg.dds", split(256)),
+        ("flags/human/x.dds", solid([255, 255, 255, 255])),
+        (
+            "gfx/interface/flags/empire_flag_64_mask.dds",
+            solid([0, 0, 0, 255]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_64_frame.dds",
+            solid([0, 0, 0, 0]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_200_mask.dds",
+            solid([0, 0, 0, 255]),
+        ),
+        (
+            "gfx/interface/flags/empire_flag_200_frame.dds",
+            solid([0, 0, 0, 0]),
+        ),
+    ]);
+    let (_cache, textures) = common::temp_textures();
+    let key = "empire_flag:bg.dds:human/x.dds:#0000ff,#ff0000,null,null";
+    let (white, blue, red) = ([255; 4], [0, 0, 255, 255], [255, 0, 0, 255]);
+
+    let sized = decode(&gd, &textures, &format!("{key}:px424"));
+    assert_eq!(sized.dimensions(), (424, 424));
+    // The emblem is at (41, 41), 130 wide, in a flag 212 wide.
+    for (at, colour) in [
+        ((81, 212), blue),
+        ((82, 212), white),
+        ((341, 212), white),
+        ((342, 212), red),
+        ((230, 81), red),
+        ((230, 82), white),
+        ((230, 341), white),
+        ((230, 342), red),
+        ((200, 40), blue),
+        ((224, 40), red),
+    ] {
+        assert_eq!(sized.get_pixel(at.0, at.1).0, colour, "{at:?}");
+    }
+
+    let plain = decode(&gd, &textures, key);
+    assert_eq!(
+        plain.dimensions(),
+        (4, 4),
+        "as large as the small flag's frame"
+    );
+    let cached = fs::read_dir(textures.cache_dir()).unwrap().count();
+    assert_eq!(cached, 2, "each size keeps a picture of its own");
 }
 
 #[test]
@@ -392,10 +536,8 @@ fn install_star_classes_flags_and_sprites_decode() {
     let centre = g_star.get_pixel(64, 64);
     assert!(centre.0[3] > 200 && centre.0[0] > 150, "{centre:?}");
 
-    let (arrow_file, _) = gd
-        .sprites
-        .resolve("GFX_vertical_arrow", None)
-        .expect("GFX_vertical_arrow is a vanilla sprite");
+    let arrow = gd.drawing.sprites.resolve("GFX_vertical_arrow", None);
+    let (arrow_file, _) = arrow.expect("GFX_vertical_arrow is a vanilla sprite");
     assert!(
         !arrow_file.starts_with("gfx/interface/"),
         "{arrow_file} no longer covers a texture outside gfx/interface"
@@ -462,6 +604,17 @@ fn install_empire_flag_composes() {
     );
     assert!(hex.error.is_none(), "{hex:?}");
 
+    let png = gd
+        .texture_png(&textures, &format!("{key}:px420"))
+        .unwrap_or_else(|e| panic!("{key}: {e}"));
+    let large = image::load_from_memory(&png).unwrap();
+    assert_eq!(large.dimensions(), (420, 420));
+    assert_eq!(large.get_pixel(0, 0).0[3], 0, "corner is outside the mask");
+    // The mask of the game's large flag runs from (22, 9) to (190, 202) of 212.
+    for (x, y) in [(60, 210), (210, 24), (360, 210), (210, 394)] {
+        assert_eq!(large.get_pixel(x, y).0[3], 255, "({x}, {y})");
+    }
+
     let key = "empire_flag:00_solid.dds::blue,black,null,null";
     let png = gd
         .texture_png(&textures, key)
@@ -493,6 +646,8 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
         "00000000000000bb.png",
         "notes.txt",
         "nested/00000000000000cc.png",
+        ".00000000000000dd.png.1.0.tmp",
+        ".00000000000000ee.png.1.1.tmp",
     ];
     for name in files {
         fs::write(cache.join(name), b"x").unwrap();
@@ -501,6 +656,7 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
         "00000000000000aa.png",
         "notes.txt",
         "nested/00000000000000cc.png",
+        ".00000000000000dd.png.1.0.tmp",
     ] {
         age(&cache.join(name), 90);
     }
@@ -509,6 +665,12 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
 
     assert!(!cache.join("00000000000000aa.png").exists(), "old png");
     assert!(cache.join("00000000000000bb.png").exists(), "recent png");
+    let half = |name: &str| cache.join(name).exists();
+    assert!(
+        !half(".00000000000000dd.png.1.0.tmp"),
+        "an old cut-off write"
+    );
+    assert!(half(".00000000000000ee.png.1.1.tmp"), "one under way");
     assert!(cache.join("notes.txt").exists(), "not a cached texture");
     assert!(
         cache.join("nested/00000000000000cc.png").exists(),

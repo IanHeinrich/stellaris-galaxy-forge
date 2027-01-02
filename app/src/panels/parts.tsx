@@ -1,36 +1,14 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import type { MessageKey } from "../lib/i18n";
-import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/details/placedRows";
+import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/megastructures/placedRows";
 import { splitsBySource, type Source } from "../lib/visual/layerGroups";
 import { useFileSessionStore } from "../store/fileSessionStore";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
+import { useSeen } from "./useSeen";
 import { useTextureUrl } from "./useTextureUrl";
 import "./panels.css";
 
 const NO_KEYS: readonly string[] = [];
-
-/** Whether `ref`'s element has come into view; at once where the browser cannot tell. */
-function useSeen(ref: RefObject<HTMLElement | null>, watching: boolean): boolean {
-  const [seen, setSeen] = useState(() => !watching || typeof IntersectionObserver === "undefined");
-  useEffect(() => {
-    const element = ref.current;
-    if (seen || element === null) return;
-    const watch = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
-    });
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, [ref, seen]);
-  return seen;
-}
 
 /**
  * A sprite from the game with the map's own fallback when its art is unavailable. A `lazy` one

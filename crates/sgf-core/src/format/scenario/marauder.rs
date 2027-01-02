@@ -5,59 +5,15 @@
 //! static one Paint a Galaxy adds them on day one beside any home with no
 //! `marauder_system` neighbour. The game knows three clans and no more.
 
-use std::collections::BTreeMap;
-
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::format::scenario::fe_zone;
+use crate::projections::galaxy::marauder::MarauderRole;
+pub use crate::projections::galaxy::marauder::{CLANS, role};
 use crate::projections::galaxy::{Galaxy, SystemNode};
 
-/// How many clans the game's initializers name.
-pub const CLANS: u8 = 3;
 /// How close to a seat a clan's home may stand before its raids hit that empire first.
 pub(crate) const SEAT_CLEARANCE: f64 = 30.0;
-
-pub(crate) const MARAUDER_PREFIX: &str = "marauder_";
-const HOME: &str = "1";
-const BASES: [&str; 2] = ["2", "3"];
-
-/// What a marauder initializer makes of its system: the clan's home, which spawns the
-/// clan, or one of its raid bases.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum MarauderRole {
-    Home(u8),
-    Base(u8),
-}
-
-impl MarauderRole {
-    pub const fn clan(self) -> u8 {
-        match self {
-            Self::Home(clan) | Self::Base(clan) => clan,
-        }
-    }
-}
-
-/// The role `initializer` gives a system: `marauder_N_1` is clan N's home and
-/// `marauder_N_2` or `_3` one of its bases, for N up to [`CLANS`]. Anything else is no
-/// marauder system this editor knows.
-pub fn role(initializer: &str) -> Option<MarauderRole> {
-    let rest = initializer.strip_prefix(MARAUDER_PREFIX)?;
-    let (clan, site) = rest.split_once('_')?;
-    let clan: u8 = clan.parse().ok()?;
-    if clan == 0 || clan > CLANS {
-        return None;
-    }
-    if site == HOME {
-        Some(MarauderRole::Home(clan))
-    } else if BASES.contains(&site) {
-        Some(MarauderRole::Base(clan))
-    } else {
-        None
-    }
-}
 
 /// Clan → the systems carrying its home, ascending; a clan with none is absent.
 pub fn homes(galaxy: &Galaxy) -> BTreeMap<u8, Vec<u32>> {
@@ -75,7 +31,19 @@ pub fn homes(galaxy: &Galaxy) -> BTreeMap<u8, Vec<u32>> {
 
 /// How many clans have at least one home on the map.
 pub fn clan_count(galaxy: &Galaxy) -> u32 {
-    crate::as_u32(homes(galaxy).len())
+    clans(galaxy.systems.values().map(|system| system.marauder))
+}
+
+/// How many clans have a home among `roles`, one for each system.
+pub(crate) fn clans(roles: impl IntoIterator<Item = Option<MarauderRole>>) -> u32 {
+    let clans: BTreeSet<u8> = roles
+        .into_iter()
+        .filter_map(|role| match role {
+            Some(MarauderRole::Home(clan)) => Some(clan),
+            _ => None,
+        })
+        .collect();
+    crate::as_u32(clans.len())
 }
 
 /// Whether a home at `home` stands within [`SEAT_CLEARANCE`] of a seat at `seat`.
@@ -102,34 +70,4 @@ pub(crate) fn neighbours_with_role(
         .collect();
     ids.sort_unstable();
     ids
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_role_is_read_from_the_games_initializers_and_from_nothing_else() {
-        assert_eq!(role("marauder_1_1"), Some(MarauderRole::Home(1)));
-        assert_eq!(role("marauder_2_1"), Some(MarauderRole::Home(2)));
-        assert_eq!(role("marauder_3_1"), Some(MarauderRole::Home(3)));
-        assert_eq!(role("marauder_1_2"), Some(MarauderRole::Base(1)));
-        assert_eq!(role("marauder_3_3"), Some(MarauderRole::Base(3)));
-        for other in [
-            "",
-            "marauder_0_1",
-            "marauder_4_1",
-            "marauder_1_4",
-            "marauder_1",
-            "marauder_1_1_1",
-            "marauder_x_1",
-            "marauder_11",
-            "marauder_1_",
-            "marauder_system",
-            "basic_init_01",
-        ] {
-            assert_eq!(role(other), None, "{other}");
-        }
-        assert_eq!(role("marauder_3_1"), Some(MarauderRole::Home(3)));
-    }
 }

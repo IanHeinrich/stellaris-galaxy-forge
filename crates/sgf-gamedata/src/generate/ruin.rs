@@ -12,7 +12,9 @@ use super::megastructure::{
     worded,
 };
 use crate::GameData;
-use crate::scenario_megastructure_fits::{ScenarioFit, ScenarioSpot, scenario_megastructure_fits};
+use crate::construction::scenario_megastructure_fits::{
+    ScenarioFit, ScenarioSpot, scenario_megastructure_fits,
+};
 
 /// Each ruin [`scenario_megastructure_fits`] offers at `spot` of scenario system `system`, in
 /// key order: one at its own point stands at the point pressed, and any other on the main

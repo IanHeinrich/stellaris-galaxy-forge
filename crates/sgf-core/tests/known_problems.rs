@@ -13,8 +13,6 @@ use sgf_core::ops::Op;
 use sgf_core::ops::switches::{OpSwitches, Skipped};
 use strum::VariantNames;
 
-use crate::common::examples::one_of_each;
-
 /// The file's fields, read from its text because a [`Value`] keeps the last of two and says
 /// nothing.
 #[derive(Deserialize)]
@@ -44,15 +42,6 @@ fn compat(file: &str) -> String {
         .join("../../compat")
         .join(file);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
-}
-
-/// The ops only undo writes, which no entry can turn off.
-fn inverse_only() -> BTreeSet<&'static str> {
-    one_of_each()
-        .iter()
-        .filter(|example| example.op().reach().inverse_only)
-        .map(|example| example.name())
-        .collect()
 }
 
 /// Whether `range` leaves out the versions below some version.
@@ -114,16 +103,7 @@ fn mistakes(text: &str, app: &str) -> Vec<String> {
     {
         found.push(e.to_string());
     }
-    let inverse_only = inverse_only();
     for (index, problem) in problems.iter().enumerate() {
-        for name in problem["ops"].as_array().into_iter().flatten() {
-            if name
-                .as_str()
-                .is_some_and(|name| inverse_only.contains(name))
-            {
-                found.push(format!("problem {index}: only undo writes {name}"));
-            }
-        }
         if problem["ops"].as_array().is_some_and(Vec::is_empty) {
             found.push(format!("problem {index}: no ops"));
         }
@@ -237,10 +217,6 @@ fn a_mistake_in_the_known_problems_file_is_named() {
         (set("app", Value::Null), "expected a version range"),
         (set("content", Value::Null), "invalid type: null"),
         (set("content", json!(" ")), "content is blank"),
-        (
-            set("ops", json!(["RestoreEntities"])),
-            "only undo writes \"RestoreEntities\"",
-        ),
         (guess(json!(["<4.8"])), "reaches versions already checked"),
         (guess(json!(["<4.6"])), "reaches versions already checked"),
         (guess(json!([">=4.0"])), "reaches versions already checked"),
@@ -287,12 +263,10 @@ fn a_mistake_in_the_known_problems_file_is_named() {
 fn the_patch_topics_name_every_op_an_entry_can_turn_off() {
     let topics = compat("patch-topics.md");
     let named: BTreeSet<&str> = topics.split('`').skip(1).step_by(2).collect();
-    let mut left_out = inverse_only();
-    left_out.insert("Batch");
     let wanted: BTreeSet<&str> = Op::VARIANTS
         .iter()
         .copied()
-        .filter(|name| !left_out.contains(name))
+        .filter(|name| *name != "Batch")
         .collect();
     let missing: Vec<_> = wanted.difference(&named).collect();
     let wrong: Vec<_> = named.difference(&wanted).collect();

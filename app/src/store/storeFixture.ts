@@ -3,41 +3,45 @@ import type { StoreApi } from "zustand";
 
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
-import { useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, detailOf, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useGeneratorStore } from "./generatorStore";
-import { useInitializerBrowserStore } from "./initializerBrowserStore";
+import { useGeneratorStore } from "./gameData/generatorStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { useInspectorStore } from "./inspectorStore";
 import { useIssuesStore } from "./issuesStore";
-import { useKnownProblemsStore } from "./knownProblemsStore";
-import { useLayoutStore } from "./layoutStore";
-import { useLGateStore } from "./lgateStore";
+import { useKnownProblemsStore } from "./file/knownProblemsStore";
+import { useLayoutStore } from "./app/layoutStore";
+import { useLGateStore } from "./galaxy/lgateStore";
 import { useMapChromeStore } from "./mapChromeStore";
-import { useOpCheckStore } from "./opCheckStore";
-import { resetOpenScreen } from "./openScreenStore";
-import { usePaintModStore } from "./paintModStore";
-import { usePlanetDataStore } from "./planetDataStore";
-import { usePlanetMoveStore } from "./planetMoveStore";
-import { useBugReportStore } from "./bugReportStore";
-import { useRecentsStore } from "./recentsStore";
+import { useOpCheckStore } from "./app/opCheckStore";
+import { resetOpenScreen } from "./file/openScreenStore";
+import { usePaintModStore } from "./file/paintModStore";
+import { usePageStore } from "./pages/pageStore";
+import { usePlanetDataStore } from "./bodies/planetDataStore";
+import { usePlanetMoveStore } from "./bodies/planetMoveStore";
+import { useBugReportStore } from "./app/bugReportStore";
+import { useQuestionStore } from "./questionStore";
+import { useRecentsStore } from "./file/recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
-import { useSpecialPickerStore } from "./specialPickerStore";
-import { useStarBuilderStore } from "./starBuilderStore";
-import { useScriptsStore } from "./scriptsStore";
+import { useAddBodyStore } from "./pickers/addBodyStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
+import { useAddSystemStore } from "./pickers/addSystemStore";
+import { useSavedSystemsStore } from "./pickers/savedSystemsStore";
+import { useSaveSystemStore } from "./pickers/saveSystemStore";
+import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useToolStore } from "./toolStore";
-import { useUpdateStore } from "./updateStore";
-import { useWatchlistStore } from "./watchlistStore";
+import { useUpdateStore } from "./app/updateStore";
+import { useWatchlistStore } from "./galaxy/watchlistStore";
 import { starClassesOf } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
-import { detail } from "../test/builders";
+import { goOn, questions } from "../test/questions";
+import { detail, savedList } from "../test/builders";
 
 const STORES: StoreApi<object>[] = [
   useEditorStore,
-  useEntityStore,
   useFileSessionStore,
   useGameDataStore,
   useGeneratorStore,
@@ -49,14 +53,19 @@ const STORES: StoreApi<object>[] = [
   useLGateStore,
   useMapChromeStore,
   useOpCheckStore,
+  usePageStore,
   usePaintModStore,
   usePlanetDataStore,
   usePlanetMoveStore,
   useBugReportStore,
+  useQuestionStore,
   useRecentsStore,
   useSceneStore,
-  useScriptsStore,
-  useSpecialPickerStore,
+  useAddBodyStore,
+  useMapPlacementStore,
+  useAddSystemStore,
+  useSavedSystemsStore,
+  useSaveSystemStore,
   useStarBuilderStore,
   useToolStore,
   useUpdateStore,
@@ -90,13 +99,14 @@ export function armSession(): void {
   mockedIpc.warmDetails.mockResolvedValue([]);
   mockedIpc.saveIsUnfamiliar.mockResolvedValue(false);
   mockedIpc.getIssues.mockResolvedValue(OPEN_RESULT.issues);
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.checkOp.mockResolvedValue(null);
   mockedIpc.knownProblems.mockResolvedValue({ problems: [], unchecked_game: null });
   mockedIpc.turnedOffEdits.mockResolvedValue([]);
   mockedIpc.editCrashed.mockResolvedValue(false);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
+  mockedIpc.getSavedSystems.mockResolvedValue(savedList([]));
 }
 
 /**

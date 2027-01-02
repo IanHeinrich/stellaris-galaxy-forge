@@ -27,6 +27,10 @@
     "text": "algunos sistemas seleccionados ya no están en la galaxia",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "Precursores y flags",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "Aplicar a los {count}",
     "from": "a5829a5c"
@@ -83,17 +87,13 @@
     "text": "Hipervías",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "Quitar hipervías",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "Longitudes",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "Añadir hipervías",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "Hipervías existentes",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "Conectar",
@@ -243,17 +243,9 @@
     "text": "Planetas",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "Mostrar los {count}",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "Mostrar menos",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "y {count} más",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "No se pudo leer adónde se pueden mover: {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "Acciones",
@@ -262,6 +254,22 @@
   "selection.bodies.cancel_move": {
     "text": "Cancelar traslado",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "Flotas",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Abrir la página de la flota",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Escribe para buscar un sistema al que mover estas flotas",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Al moverlas se pierden sus órdenes y sus patrullas.",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "Cambia el tamaño de todos los cuerpos seleccionados.",

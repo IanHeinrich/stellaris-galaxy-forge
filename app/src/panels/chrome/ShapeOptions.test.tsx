@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 const PREVIEW = vi.hoisted(() => ({
@@ -18,7 +16,7 @@ const PREVIEW = vi.hoisted(() => ({
     classes: readonly string[] | null;
   },
 }));
-vi.mock("../../store/shapePreview", async (actual) => ({
+vi.mock("../../store/editor/shapePreview", async (actual) => ({
   ...(await actual<object>()),
   shapePreview: () => PREVIEW.current,
   useShapePreview: () => PREVIEW.current,
@@ -33,11 +31,11 @@ import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { regularStarView } from "../../test/builders";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { useToolStore } from "../../store/toolStore";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import { ShapeOptions } from "./ShapeOptions";
 import { ToolOptions } from "./ToolOptions";
+import { ready, failed, WAITING } from "../../lib/read";
 
 const options = () => renderToStaticMarkup(<ShapeOptions />);
 
@@ -64,6 +62,11 @@ function pend(kind: ShapeKind, fill: Fill, over: Partial<PendingShape> = {}): Pe
     seed: 1,
     ...over,
   };
+}
+
+/** What a shape is for when it arranges `ids`, keeping them together. */
+function arranging(ids: number[], lanes: "keep" | "rebuild" | "clear"): PendingShape["purpose"] {
+  return { kind: "arrange", ids, lanes, alsoOuter: false, swap: false, together: true };
 }
 
 const OUTLINE: Fill = { kind: "outline", count: 24 };
@@ -212,20 +215,21 @@ describe("the shape options", () => {
 
   it("start Arrange's Lanes with what becomes of the selection's lanes, and show Gaps only under Rebuild", () => {
     const arrange = (lanes: "keep" | "rebuild") =>
-      pend("circle", OUTLINE, {
-        purpose: { kind: "arrange", ids: [1, 2, 3], lanes, alsoOuter: false },
-      });
+      pend("circle", OUTLINE, { purpose: arranging([1, 2, 3], lanes) });
     useToolStore.setState({ pendingShape: arrange("keep") });
     let parts = sections(options());
     expect(parts.get("Lanes")).toMatch(
-      /^<div class="segmented joined" role="radiogroup" aria-label="Lanes between the selected systems">.*<\/div>$/,
+      /^<div class="segmented joined" role="radiogroup" aria-label="Lanes between the selected systems">.*<\/div><label[^>]*><input type="checkbox"\/>Swap lanes that would cross<\/label>$/,
     );
-    expect(parts.get("Systems")).toMatch(/title="[^"]+">Selected<span class="muted">3 systems</);
+    expect(parts.get("Systems")).toMatch(
+      /^<label[^>]*><input type="checkbox" checked=""\/>Keep linked systems and empires together<\/label>$/,
+    );
     expect(parts.get("Size and form")).not.toContain('aria-label="Gaps"');
 
     useToolStore.setState({ pendingShape: arrange("rebuild") });
     parts = sections(options());
     expect(parts.get("Size and form")).toContain('aria-label="Gaps"');
+    expect(parts.get("Lanes")).not.toContain("Swap lanes that would cross");
     expect(parts.get("Lanes")).toMatch(
       /aria-label="Lanes between the selected systems">.*Follow the shape.*Also remove lanes to other systems/,
     );
@@ -245,7 +249,9 @@ describe("the shape options", () => {
   it("show Systems for an outline, and System density with an exact Spacing for a fill", () => {
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
     const outline = options();
-    expect(outline).toMatch(/<label class="tool-option" title="[^"]*">How many<input/);
+    expect(outline).toMatch(
+      /<label class="tool-option" title="[^"]*">How many<span class="number-field">/,
+    );
     expect(outline).toMatch(/min="2" max="1000"[^>]*aria-label="Systems along the outline"/);
     expect(outline).not.toContain("System density");
     expect(outline).not.toContain(">Spacing<");
@@ -255,9 +261,11 @@ describe("the shape options", () => {
     });
     const scattered = options();
     expect(scattered).toMatch(
-      />System density<span class="shape-density"><span class="muted">sparse<.*>dense</,
+      />System density<span class="density-slider"><span class="muted">sparse<.*>dense</,
     );
-    expect(scattered).toMatch(/<details.*>Spacing<input[^>]*aria-label="Spacing between/);
+    expect(scattered).toMatch(
+      /<details.*>Spacing<span class="number-field">.*aria-label="Spacing between/,
+    );
     expect(scattered).not.toContain("Systems along the outline");
   });
 
@@ -483,7 +491,7 @@ describe("the shape options", () => {
       "Centre x",
     ) as { value: string; onChange(e: unknown): void; onKeyDown(e: unknown): void };
     expect(field.value).toBe("0");
-    const input = { value: "0", blur: () => {} };
+    const input = { value: "0", blur: () => {}, closest: () => null };
     field.onKeyDown({ key: "Enter", currentTarget: input });
     expect(useToolStore.getState().pendingShape!.shape).toMatchObject({ centre: { x: 0.04 } });
 
@@ -497,7 +505,7 @@ describe("the shape options", () => {
       pendingShape: pend("rect", OUTLINE, {
         shape: {
           kind: "rect",
-          centre: { x: -1234.5678, y: 1.24 },
+          centre: { x: -734.5678, y: 1.24 },
           width: 101.3456,
           height: 101.84,
           rotation: 0,
@@ -509,8 +517,8 @@ describe("the shape options", () => {
       new RegExp(`aria-label="${label}" style="--chars:(\\d+)" value="([^"]*)"`)
         .exec(rect)!
         .slice(1);
-    expect(field("Centre x in game units")).toEqual(["7", "-1234.6"]);
-    expect(field("Centre y in game units")).toEqual(["7", "1.2"]);
+    expect(field("Centre x in game units")).toEqual(["6", "-734.6"]);
+    expect(field("Centre y in game units")).toEqual(["6", "1.2"]);
     expect(field("Width in game units")).toEqual(["6", "101.3"]);
     expect(field("Height in game units")).toEqual(["6", "101.8"]);
     expect(field("Rotation in degrees")).toEqual(["5", "0"]);
@@ -538,9 +546,9 @@ describe("the shape options", () => {
 describe("the shape options on a save", () => {
   beforeEach(() => {
     onSave();
-    useGeneratorStore.setState({ starClasses: STAR_CLASSES });
     useGameDataStore.setState({
       status: "ready",
+      rolledStarClasses: ready(STAR_CLASSES),
       starClasses: new Map(
         STAR_CLASSES.map(({ key }) => [key, regularStarView(key, key.replace("sc_", "pc_"))]),
       ),
@@ -552,17 +560,28 @@ describe("the shape options on a save", () => {
     const html = options();
     const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
     expect([...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1])).toEqual([
-      "Random, as in the game",
+      "Random stars",
       "A mix",
       "G · yellow",
       "M · red dwarf",
       "Pulsar",
     ]);
     expect(row).toContain('<option value="random" selected="">');
+    expect(html).toContain("Same odds as the game");
     expect(html).not.toMatch(/\/>Pulsar/);
 
     useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
     expect(options()).not.toContain('aria-label="Stars"');
+  });
+
+  it("keep the Stars label beside why the classes couldn't be read", () => {
+    useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
+    useGameDataStore.setState({ rolledStarClasses: failed("busy") });
+    expect(options()).toMatch(
+      /<div class="tool-option"[^>]*>Stars<div class="muted shape-unread" role="status">Couldn&#x27;t read this list: busy /,
+    );
+    useGameDataStore.setState({ rolledStarClasses: WAITING });
+    expect(options()).toMatch(/<div class="tool-option"[^>]*>Stars</);
   });
 
   it("show one class chosen, and a mix as a box per class with the ticked ones checked", () => {
@@ -583,15 +602,14 @@ describe("the shape options on a save", () => {
 
   it("list the regular stars and the one chosen, and leave the rest to More stars…", () => {
     const modded = (key: string, label: string) => ({ key, label, odds: 5, randomOdds: 5 });
-    useGeneratorStore.setState({
-      starClasses: [...STAR_CLASSES, modded("sc_o", "O · blue"), modded("sc_binary_1", "Binary")],
-    });
+    const rolled = [...STAR_CLASSES, modded("sc_o", "O · blue"), modded("sc_binary_1", "Binary")];
+    useGameDataStore.setState({ rolledStarClasses: ready(rolled) });
     const listed = (html: string) => {
       const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
       return [...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1]);
     };
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
-    const regular = ["Random, as in the game", "A mix", "G · yellow", "M · red dwarf", "Pulsar"];
+    const regular = ["Random stars", "A mix", "G · yellow", "M · red dwarf", "Pulsar"];
     expect(listed(options())).toEqual([...regular, "More stars… (2)"]);
 
     useToolStore.setState({
@@ -603,10 +621,11 @@ describe("the shape options on a save", () => {
       pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: ["sc_o"] } }),
     });
     const mix = options();
+    expect(mix).not.toContain("Same odds as the game");
     expect(mix).not.toMatch(/\/>O · blue/);
     expect(mix).toMatch(/<button[^>]*>More stars… \(1 ticked\)<\/button>/);
 
-    const every = useGeneratorStore.getState().starClasses!.map((c) => c.key);
+    const every = rolled.map((c) => c.key);
     useToolStore.setState({
       pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: every } }),
     });
@@ -660,9 +679,7 @@ describe("the shape options on a save", () => {
 
 describe("the shape options with symmetry", () => {
   it("say that the shape is copied while symmetry is on, in Place and Arrange, and say nothing with it off", () => {
-    const arrange = pend("circle", OUTLINE, {
-      purpose: { kind: "arrange", ids: [1, 2], lanes: "keep", alsoOuter: false },
-    });
+    const arrange = pend("circle", OUTLINE, { purpose: arranging([1, 2], "keep") });
     for (const pending of [null, pend("circle", OUTLINE), arrange]) {
       useToolStore.setState({ pendingShape: pending });
       useToolStore.getState().setSymmetry({ kind: "off" });

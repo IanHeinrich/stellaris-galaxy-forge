@@ -9,17 +9,17 @@ The map fills the middle of the window. The menus and layer buttons are
 above it, the tool strip is on the left and the dock is on the right.
 
 <Annotated :legend="false" :marks="[
-  { n: 1, box: [40, 12, 340, 32], label: 'Menus' },
-  { n: 2, box: [380, 12, 66, 32], label: 'Search' },
-  { n: 3, box: [959, 5, 480, 44], label: 'Layer buttons and the Layers menu' },
-  { n: 4, box: [2, 57, 34, 272], label: 'Tool strip' },
+  { n: 1, box: [44, 12, 206, 30], label: 'Menus' },
+  { n: 2, box: [384, 12, 60, 30], label: 'Search' },
+  { n: 3, box: [978, 5, 484, 44], label: 'Layer buttons and the Layers menu' },
+  { n: 4, box: [2, 57, 34, 282], label: 'Tool strip' },
   { n: 5, x: 330, y: 560, label: 'Map' },
-  { n: 6, box: [1248, 55, 336, 50], label: 'Dock tabs' },
-  { n: 7, box: [1248, 110, 336, 855], label: 'Inspector' },
-  { n: 8, box: [2, 900, 36, 60], label: 'Undo and redo' },
-  { n: 9, box: [1052, 922, 185, 40], label: 'Tilt' },
-  { n: 10, box: [0, 968, 1240, 25], x: 620, y: 968, label: 'Status bar' },
-  { n: 11, box: [1405, 968, 175, 24], label: 'Game data button' }
+  { n: 6, box: [1262, 55, 336, 50], label: 'Dock tabs' },
+  { n: 7, box: [1262, 110, 336, 862], label: 'Inspector' },
+  { n: 8, box: [2, 906, 36, 62], label: 'Undo and redo' },
+  { n: 9, box: [1064, 922, 180, 42], label: 'Tilt' },
+  { n: 10, box: [0, 978, 1240, 22], x: 620, y: 978, label: 'Status bar' },
+  { n: 11, box: [1414, 979, 184, 20], label: 'Game data button' }
 ]">
 
 ![The Galaxy Forge window with a save open, its parts numbered 1 to 11](../images/start/window.png)
@@ -35,7 +35,8 @@ above it, the tool strip is on the left and the dock is on the right.
    at the end lists every layer. See [Layers](../map/layers.md).
 4. The tool strip: Select, Draw shapes, Connect lanes, Cut lanes and
    Spread systems. A save adds the Height brush, the Flag brush and
-   Territory. A scenario adds Paint systems and Erase systems. See [Brushes and symmetry](../edit/brushes.md),
+   Territory. A scenario adds Paint systems and Erase systems. The
+   Symmetry button is under the tools. See [Brushes and symmetry](../edit/brushes.md),
    [Draw shapes of systems](../edit/shapes.md) and
    [Give several systems at once](../edit/empires.md#give-several-systems-at-once).
 5. The map. See [Move around the map](../map/navigate.md).
@@ -55,7 +56,7 @@ above it, the tool strip is on the left and the dock is on the right.
 11. The Game data button shows the game version and how many mods
     Galaxy Forge loaded. See [Game data and mods](game-data.md).
 
-Press <kbd>Tab</kbd> to hide the dock and give the map the whole width.
+Press <kbd>Ctrl+B</kbd> to hide the dock and give the map the whole width.
 Press it again to bring the dock back.
 
 On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
@@ -70,8 +71,8 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
   [Make a scenario](../scenario/make-a-scenario.md).
 - "Open…" (<kbd>Ctrl</kbd>+<kbd>O</kbd>) brings back the
   [Open screen](open.md).
-- "Reload from disk" reads the file again. It asks first if you have
-  unsaved edits. A scenario with no unsaved edits reloads by itself when
+- "Reload from disk" reads the file again. It asks about unsaved edits
+  first. A scenario with no unsaved edits reloads by itself when
   another program saves it. See
   [When the file changes on disk](../safety/saving.md#when-the-file-changes-on-disk).
 - "Backups…" lists the earlier versions of the open file, so you can go

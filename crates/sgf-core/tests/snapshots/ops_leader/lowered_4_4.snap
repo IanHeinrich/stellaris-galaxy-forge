@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Lowered leader #687865873 from level 2 to 1
-inverse: RestoreEntities "Undid: Lowered leader #687865873 from level 2 to 1"
-  Leader 687865873 (969 bytes)
 
 --- gamestate
 +++ gamestate

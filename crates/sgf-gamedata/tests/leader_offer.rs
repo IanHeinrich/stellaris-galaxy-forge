@@ -6,7 +6,7 @@ use sgf_core::entity::get_leaders;
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::leader_offer::leader_level_op;
+use sgf_gamedata::empires::leader_offer::leader_level_op;
 use sgf_gamedata::registries::leader_traits::LeaderTraitKind;
 
 use crate::common;
@@ -90,6 +90,7 @@ fn set_level(session: &mut Session, leader: u32, level: u32) {
         leader,
         level,
         offer,
+        top_level: None,
     };
     session.apply(set).expect("set the level");
 }
@@ -100,6 +101,7 @@ fn offer_of(gd: &GameData, session: &Session, id: u32, to: u32) -> Vec<String> {
         leader,
         level,
         offer,
+        ..
     } = op
     else {
         panic!("a level, not {op:?}");
@@ -236,7 +238,7 @@ fn the_real_install_offers_every_class_two_new_traits_or_its_veteran_classes() {
             let offer = offer_of(gd, &session, leader.id, leader.level + 1);
             let defs: Vec<_> = offer
                 .iter()
-                .map(|key| gd.leader_traits.get(key).expect("a trait"))
+                .map(|key| gd.leaders.leader_traits.get(key).expect("a trait"))
                 .collect();
             let new = defs.iter().filter(|def| def.replaces.is_empty()).count();
             assert_eq!(new, 2, "{}: {offer:?}", leader.class);

@@ -1,6 +1,6 @@
 import { describe, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
-import { placeLabels, type LabelRequest } from "./labelFit";
+import { placeLabels, scanPiece, type LabelRequest } from "./labelFit";
 import { Territories, type BandWidths } from "./territories";
 import { buildGalaxy, PARAMS } from "./territory.fixture";
 
@@ -10,11 +10,9 @@ const MOVE_DISTANCE = 20;
 /** The band widths the map asks for zoomed in and zoomed out. */
 const NEAR: BandWidths = { band: 1.6, seam: 0.4 };
 const FAR: BandWidths = { band: 5.9, seam: 5.9 / 4 };
-/** A label's shape per unit of font size, as the map measures an emblem over a name. */
+/** A label's shape per unit of font size, as the map measures a name. */
 const LETTER_WIDTH = 0.6;
 const NAME_HEIGHT = 1.2;
-const EMBLEM = 3.2;
-const DROP = 0.3;
 const MAX_SCALE = 44;
 const NARROWEST = 50;
 
@@ -74,10 +72,10 @@ describe.skipIf(!import.meta.env.SGF_BENCH)("territory geometry benchmarks", () 
     const requests: LabelRequest[] = [];
     for (const [country, shape] of model.reset(systems, PARAMS, bordered, FAR)) {
       const nameWidth = LETTER_WIDTH * (6 + (country % 13));
-      const label = { nameWidth, nameHeight: NAME_HEIGHT, emblem: EMBLEM, drop: DROP };
+      const label = { nameWidth, nameHeight: NAME_HEIGHT };
       const minScale = Math.min(6, NARROWEST / nameWidth);
-      for (const scan of shape.scans) {
-        requests.push({ scan, shape: label, maxScale: MAX_SCALE, minScale });
+      for (const piece of shape.outline) {
+        requests.push({ scan: scanPiece(piece), shape: label, maxScale: MAX_SCALE, minScale });
       }
     }
 

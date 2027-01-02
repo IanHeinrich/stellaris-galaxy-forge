@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "asteroide #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "asteroide {name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "habitat #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "Sol e vizinhos já estão nesta galáxia, então a cadeia de eventos continua com os que já existem.",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "Os arquivos do jogo não dão valor para {keys}, então é usado o valor normal do jogo base",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file}: {ignored}, então a pasta de usuário padrão é lida",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "frota {id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "líder {id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "megaestrutura {id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "nave {id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "espécie {id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "base estelar {id}",
@@ -179,6 +199,10 @@
     "text": "frota #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "líder #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "megaestrutura #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "nave #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "espécie #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "base estelar #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "precursor {name}",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "Desfeito: {edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "No hiperespaço",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "sim",

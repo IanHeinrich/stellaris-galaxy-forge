@@ -1,0 +1,295 @@
+/* An empire's own page: its head on the map colour, then a card for each part and a line for the rest. */
+.empire-head {
+  position: relative;
+  isolation: isolate;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--empire);
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--empire) 34%, var(--bg-panel)),
+    var(--bg-elevated)
+  );
+}
+
+.empire-head .ins-head-pictured {
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 9px;
+  margin: 0;
+}
+
+.empire-head .ins-flag {
+  width: 48px;
+  height: 48px;
+}
+
+.empire-head .ins-head .name {
+  font-size: 17px;
+}
+
+.empire-head .ins-head-edit {
+  padding: 2px 7px;
+  font-size: var(--text-note);
+}
+
+.empire-head.ruled .ins-head,
+.empire-head.ruled .ins-sub {
+  padding-right: 60px;
+}
+
+.empire-head-ruler {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 80px;
+}
+
+.empire-head-ruler img {
+  display: block;
+  width: 100%;
+}
+
+.empire-cards {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.empire-cards:empty {
+  display: none;
+}
+
+.empire-cards.halves {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Of an odd number the last stands alone under the pairs. */
+.empire-cards.halves > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.empire-cards > .edit-block {
+  margin: 0;
+}
+
+.empire-card {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 7px 9px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+}
+
+.empire-card:not(.still, .static),
+.empire-row:not(.static) {
+  cursor: pointer;
+}
+
+.empire-card:not(.still, .static):hover,
+.empire-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.empire-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.empire-card-title {
+  font-weight: 600;
+}
+
+.empire-opens {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-muted);
+  font-size: var(--text-control);
+}
+
+.empire-opens.edits {
+  color: var(--accent);
+}
+
+.empire-amounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.empire-amounts + .edit-note {
+  margin-top: 7px;
+}
+
+@container (width < 270px) {
+  .empire-amounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.empire-amount {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.empire-amount .gi {
+  margin: 0;
+}
+
+.empire-amount .edit-field {
+  flex: 1;
+  padding: 0 4px;
+}
+
+.empire-amount .edit-field-icon {
+  display: none;
+}
+
+.empire-research {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: var(--text-note);
+}
+
+/* The bars line up under names of one line and of two. */
+.empire-research > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.empire-research .tech-bar {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+/* An area's short name, shown while there is no icon, is wider than one. */
+.empire-research .gi:not(:has(img)) {
+  width: auto;
+  height: auto;
+}
+
+.empire-technology,
+.empire-technology img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.empire-card-art {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.empire-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.empire-card-art.relics > :has(img) {
+  width: 40px;
+  height: 40px;
+}
+
+.empire-card-art.government > :has(img) {
+  width: 28px;
+  height: 28px;
+}
+
+.empire-face {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg-muted) 18%, var(--bg-panel));
+}
+
+.empire-card-art .empire-face img {
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.empire-card-art.species {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.empire-card-art.species > :last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.empire-precursor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.empire-known {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.empire-known + .empire-known {
+  margin-top: 7px;
+}
+
+.empire-known-icon,
+.empire-known-icon img {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.empire-known-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 110px;
+  font-size: var(--text-control);
+}
+
+.empire-known .edit-field {
+  cursor: pointer;
+}
+
+.empire-card > .edit-note {
+  margin: 7px 0 0;
+}
+
+.empire-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 4px;
+  border-top: 1px solid var(--ins-rule);
+}
+
+.empire-row:not(.static):hover {
+  background: var(--bg-elevated);
+}

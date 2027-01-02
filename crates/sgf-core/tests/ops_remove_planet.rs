@@ -1,10 +1,13 @@
 //! Deleting a save planet and removing a colony, on the 4.5 and the 4.4 sample: each
-//! edit's diff and the entities its inverse writes back, the planet page and the details
-//! after a save and reopen, byte-exact undo, and the inverse restoring every entity.
+//! edit's diff and the rows it writes over, the planet page and the details after a save and
+//! reopen, and byte-exact undo.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::Op;
+use sgf_core::scan::{self, Value};
 use sgf_core::session::{OpResult, Session};
 
 use similar::{Algorithm, TextDiff};
@@ -13,7 +16,7 @@ use crate::common;
 use common::diff::{round_trip, unified_diff};
 use common::edit::{insert_after, open_4_5_edited};
 use common::references::assert_consistent;
-use common::{current, entity_text, holds, open, open_4_5};
+use common::{SAMPLE_4_6_LATE, current, entity_text, from_text, holds, open, open_4_5};
 
 pub(crate) fn delete(planet: u32) -> Op {
     Op::DeleteBody { body: planet }
@@ -23,42 +26,77 @@ pub(crate) fn remove_colony(planet: u32) -> Op {
     Op::RemoveColony { body: planet }
 }
 
-/// The description, the entities the inverse writes back grouped by table, and the diff:
-/// `whole`, or else without the hunks that only write tombstones.
-pub(crate) fn footprint(session: &Session, result: &OpResult, whole: bool) -> String {
-    let (restore, also) = match &result.inverse {
-        Op::Batch { ops, .. } => (&ops[0], &ops[1..]),
-        restore => (restore, &[][..]),
-    };
-    let Op::RestoreEntities {
-        description,
-        entities,
-    } = restore
-    else {
-        panic!("the inverse restores entities: {:?}", result.inverse);
-    };
-    let mut out = format!(
-        "{}\ndetails stale: {:?}\ninverse: {description}\n",
-        result.entry.description, result.details_stale
-    );
-    let mut table: Option<SavedTable> = None;
-    for entity in entities {
-        if table != Some(entity.table) {
-            out.push_str(&format!("\n  {:?}:", entity.table));
-            table = Some(entity.table);
+/// The tables an edit writes over rows of: each one's name and the sections down to its rows.
+const TABLES: [(&str, &[&str]); 18] = [
+    ("System", &["galactic_object"]),
+    ("Planet", &["planets", "planet"]),
+    ("Country", &["country"]),
+    ("Colony", &["colony"]),
+    ("PopGroup", &["pop_groups"]),
+    ("PopJob", &["pop_jobs"]),
+    ("District", &["districts"]),
+    ("Zone", &["zones"]),
+    ("Building", &["buildings"]),
+    ("Army", &["army"]),
+    ("Starbase", &["starbase_mgr", "starbases"]),
+    ("Fleet", &["fleet"]),
+    ("Ship", &["ships"]),
+    (
+        "ConstructionQueue",
+        &["construction", "queue_mgr", "queues"],
+    ),
+    ("ConstructionItem", &["construction", "item_mgr", "items"]),
+    ("Megastructure", &["megastructures"]),
+    ("Leader", &["leaders"]),
+    ("FleetTemplate", &["fleet_template"]),
+];
+
+/// The rows under `path` in `text`, by id.
+pub(crate) fn rows<'a>(text: &'a [u8], path: &[&str]) -> BTreeMap<u64, &'a [u8]> {
+    let (list, outer) = path.split_last().expect("a path");
+    let mut index = scan::scan(text).expect("scan");
+    for key in outer {
+        let Value::Block { open, close } = index.section(key).expect("the section").value else {
+            panic!("{key} is no block");
+        };
+        index = scan::scan_range(text, open + 1..close).expect("scan");
+    }
+    let rows = index.entities(list).iter();
+    rows.map(|row| (row.id, row.stmt.slice(text))).collect()
+}
+
+/// The ids of the rows the session's edits wrote over, a line for each table.
+fn rewritten_rows(session: &Session) -> String {
+    let edited = current(session);
+    let mut out = String::new();
+    for (table, path) in TABLES {
+        let after = rows(&edited, path);
+        let ids: Vec<String> = rows(session.doc().original(), path)
+            .into_iter()
+            .filter(|(id, row)| after.get(id) != Some(row))
+            .map(|(id, _)| id.to_string())
+            .collect();
+        if !ids.is_empty() {
+            out.push_str(&format!("\n  {table}: {}", ids.join(" ")));
         }
-        out.push_str(&format!(" {}", entity.id));
     }
     out.push('\n');
-    for op in also {
-        out.push_str(&format!("  then {op:?}\n"));
-    }
-    if whole {
-        out.push_str(&unified_diff(session, None));
-    } else {
-        out.push_str(&rewrites(session));
-    }
     out
+}
+
+/// The description, the rows the edit wrote over, and the diff: `whole`, or else without the
+/// hunks that only write tombstones.
+pub(crate) fn footprint(session: &Session, result: &OpResult, whole: bool) -> String {
+    let diff = match whole {
+        true => unified_diff(session, None),
+        false => rewrites(session),
+    };
+    format!(
+        "{}\ndetails stale: {:?}\n{}{diff}",
+        result.entry.description,
+        result.details_stale,
+        rewritten_rows(session)
+    )
 }
 
 /// The hunks of the session's diff that write more than tombstones: the lists and keys the
@@ -314,7 +352,7 @@ fn each_edit_is_written_as_the_game_writes_it() {
 }
 
 /// The cases whose edit is an `examples` op on the same sample, which the every-op sweeps in
-/// `ops_history` undo and invert already.
+/// `ops_history` undo already.
 const SWEPT: [&str; 2] = ["delete_a_lone_moon_4_4", "remove_a_colony_4_4"];
 
 fn unswept() -> impl Iterator<Item = Case> {
@@ -334,23 +372,16 @@ fn undo_puts_back_every_byte() {
 }
 
 #[test]
-fn the_inverse_writes_back_every_entity() {
+fn undo_writes_back_every_entity_a_deletion_took() {
     for case in unswept() {
         let mut session = (case.session)();
         let before = current(&session);
-        let result = session.apply(case.op.clone()).expect(case.name);
+        session.apply(case.op.clone()).expect(case.name);
         let edited = current(&session);
-        let sited = matches!(result.inverse, Op::Batch { .. });
-        let restored = session.apply_inverse(result.inverse).expect(case.name);
-        if !sited {
-            assert!(holds(&session, &before), "{}", case.name);
-        }
-        session.apply_inverse(restored.inverse).expect(case.name);
-        assert!(
-            holds(&session, &edited),
-            "{}: the inverse's inverse",
-            case.name
-        );
+        session.undo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &before), "{}", case.name);
+        session.redo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &edited), "{}: redo", case.name);
     }
 }
 
@@ -439,4 +470,57 @@ fn a_controlled_body_with_no_station_leaves_its_controllers_list() {
     let list = controlled_planets(&session);
     assert!(!list.contains("446 "), "{list}");
     round_trip(controlled(), delete(446));
+}
+
+/// The pop groups that name colony 46 of the 4.6 late sample, by id.
+fn groups_of_46(text: &[u8]) -> BTreeMap<u64, &[u8]> {
+    let mut groups = rows(text, &["pop_groups"]);
+    groups.retain(|_, row| String::from_utf8_lossy(row).contains("\n\t\tplanet=46\n"));
+    groups
+}
+
+/// Moon 788 of the 4.6 late sample holds colony 46, which lists the four of its pop groups that
+/// have pops and not the four of size 0.
+#[test]
+fn a_colony_takes_the_empty_pop_groups_it_does_not_list() {
+    let sample = || Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
+    let system = Op::DeleteSystem { system: 34 };
+    for op in [remove_colony(788), delete(788), system] {
+        let mut session = sample();
+        let original = current(&session);
+        let groups = groups_of_46(&original);
+        let listed = [16777314, 268435543, 301990298, 570425407];
+        let emptied = [1140851039, 3019899145, 3489661184, 3909091681];
+        let named = BTreeSet::from_iter(listed.into_iter().chain(emptied));
+        assert!(groups.keys().eq(&named));
+
+        session.apply(op.clone()).expect("apply");
+        let edited = current(&session);
+        assert_eq!(groups_of_46(&edited), BTreeMap::new(), "{op:?}");
+        let after = rows(&edited, &["pop_groups"]);
+        for (id, row) in rows(&original, &["pop_groups"]) {
+            let dead = format!("{id}=none");
+            let gone = groups.contains_key(&id);
+            // A system takes its other colonies' groups too.
+            if gone || !matches!(op, Op::DeleteSystem { .. }) {
+                let expected = if gone { dead.as_bytes() } else { row };
+                assert_eq!(after[&id], expected, "{op:?}: {id}");
+            }
+        }
+        assert_consistent(&session, &format!("{op:?}"));
+        round_trip(sample(), op);
+    }
+}
+
+#[test]
+fn a_pop_group_with_pops_that_its_colony_does_not_list_stays() {
+    let sample = Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
+    let mut text = String::from_utf8(sample.doc().original().to_vec()).expect("utf-8");
+    let group = text.find("\n\t3909091681=\n\t{\n").expect("the group");
+    let size = group + text[group..].find("\t\tsize=0\n").expect("its size");
+    text.replace_range(size..size + 9, "\t\tsize=5\n");
+    let mut session = from_text(text, sample.doc().meta().to_vec());
+    session.apply(remove_colony(788)).expect("apply");
+    let edited = current(&session);
+    assert!(groups_of_46(&edited).keys().eq(&[3909091681]));
 }

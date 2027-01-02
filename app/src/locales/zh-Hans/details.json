@@ -177,6 +177,10 @@
     "text": "其他全部",
     "from": "cd6c5f59"
   },
+  "details.picker.other_matches": {
+    "text": "其他匹配项",
+    "from": "995d381b"
+  },
   "details.picker.more_effects": {
     "text": "另有{n}项",
     "from": "405502ba"
@@ -218,11 +222,11 @@
     "from": "f97e9da0"
   },
   "details.modifier.added": {
-    "text": "添加{name}",
+    "text": "已添加{name}",
     "from": "ec0b1e3c"
   },
   "details.modifier.added_for": {
-    "text": "添加{name}，持续{days}",
+    "text": "已添加{name}，持续{days}",
     "from": "546313e8"
   },
   "details.dig_site.chip_all": {
@@ -233,21 +237,13 @@
     "text": "调查可发现",
     "from": "de124059"
   },
-  "details.dig_site.chip_events": {
-    "text": "仅限事件",
-    "from": "902b274e"
-  },
-  "details.dig_site.found_by_surveys": {
-    "text": "调查可发现",
-    "from": "7812437d"
-  },
   "details.dig_site.event_only": {
-    "text": "仅限事件",
-    "from": "81b98dab"
+    "text": "仅来自事件",
+    "from": "f9a1de39"
   },
-  "details.dig_site.effect": {
-    "text": "{stages} · {found}",
-    "from": "3d08e023"
+  "details.dig_site.difficulty": {
+    "text": "难度{difficulty}",
+    "from": "f6f54c0d"
   },
   "details.dig_site.finished": {
     "text": "已完成",
@@ -305,6 +301,18 @@
     "text": "{gives}。{description}",
     "from": "a27e6cdd"
   },
+  "details.deposit.blocker": {
+    "text": "地块障碍",
+    "from": "8cd6bbc7"
+  },
+  "details.deposit.blockers": {
+    "text": "地块障碍",
+    "from": "cb9b9d5c"
+  },
+  "details.deposit.all_blockers": {
+    "text": "所有地块障碍",
+    "from": "131a8934"
+  },
   "details.deposit.cleared_by": {
     "text": "清理所需科技",
     "from": "c77d31b4"
@@ -322,11 +330,11 @@
     "from": "827064e4"
   },
   "details.deposit.added": {
-    "text": "添加{name}",
+    "text": "已添加{name}",
     "from": "ec0b1e3c"
   },
   "details.deposit.added_amount": {
-    "text": "添加{amount}{name}",
+    "text": "已添加{amount}{name}",
     "from": "cb60131e"
   },
   "details.deposit.add": {
@@ -383,9 +391,17 @@
     "text": "更改类型会重置行星的外观。",
     "from": "31ab0f1b"
   },
+  "details.class.star_look_note": {
+    "text": "更改类型会重置恒星的外观。",
+    "from": "d3ef89b9"
+  },
   "details.class.looks_note": {
     "text": "更改类型会重置每颗行星的外观。",
     "from": "5e8917e9"
+  },
+  "details.class.removes": {
+    "text": "将类型改为{class}会移除{removed}。",
+    "from": "9ff92942"
   },
   "details.class.needs_game_data": {
     "text": "载入游戏数据后才能选择类型。",
@@ -461,6 +477,18 @@
     "text": "打开此行星的页面，重命名或更改其修正、资源贮藏和异常现象",
     "from": "a4bd4af0"
   },
+  "details.landscape.default": {
+    "text": "{className}（类型默认）",
+    "from": "667acec2"
+  },
+  "details.landscape.reading": {
+    "text": "正在读取地貌……",
+    "from": "c1c0d675"
+  },
+  "details.landscape.needs_game_data": {
+    "text": "载入游戏数据后才能选择地貌。",
+    "from": "7d85202e"
+  },
   "details.model.default": {
     "text": "默认",
     "from": "21b111cb"
@@ -468,6 +496,14 @@
   "details.model.title": {
     "text": "更改此行星的外观。在游戏中更改其类型（例如通过环境改造）会恢复该类型的外观。",
     "from": "ba6dbb11"
+  },
+  "details.model.star_title": {
+    "text": "更改此恒星的外观。更改其类型会恢复该类型的外观。",
+    "from": "7fc2fe6c"
+  },
+  "details.model.reading": {
+    "text": "正在读取模型……",
+    "from": "6e09c778"
   },
   "details.model.needs_game_data": {
     "text": "载入游戏数据后才能选择模型。",
@@ -480,6 +516,10 @@
   "details.model.other_group": {
     "text": "其他模型",
     "from": "1b8bc2ba"
+  },
+  "details.pre_ftl.needs_game_data": {
+    "text": "载入游戏数据后才能选择时代。",
+    "from": "5fc37318"
   },
   "details.removal.delete_planet": {
     "text": "删除行星",
@@ -497,6 +537,102 @@
     "text": "移除殖民地",
     "from": "21905979"
   },
+  "details.removal.remove_civilisation": {
+    "text": "移除文明",
+    "from": "42f7b1f9"
+  },
+  "details.removal.ask.delete": {
+    "text": "删除{what}？",
+    "from": "c51e2624"
+  },
+  "details.removal.ask.delete_in": {
+    "text": "删除{system}中的{name}？",
+    "from": "40e72c97"
+  },
+  "details.removal.ask.delete_ring_world": {
+    "text": "删除{system}中的环形世界？",
+    "from": "d01f7ad5"
+  },
+  "details.removal.ask.remove_colony": {
+    "text": "移除{name}上的殖民地？",
+    "from": "54b6757c"
+  },
+  "details.removal.ask.remove_civilisation": {
+    "text": "从星系中移除{name}？",
+    "from": "2463133a"
+  },
+  "details.removal.goes.planet": {
+    "text": "这颗行星将从存档中移除。",
+    "from": "8956bd3f"
+  },
+  "details.removal.goes.moon": {
+    "text": "这颗卫星将从存档中移除。",
+    "from": "b319a417"
+  },
+  "details.removal.goes.only_moon_colony": {
+    "text": "其卫星上的殖民地将一并删除，包括人口、建筑、防御部队及星环基地（如有）。",
+    "from": "f4ece472"
+  },
+  "details.removal.goes.moon_colonies": {
+    "text": {
+      "other": "其{n}颗卫星上的殖民地将一并删除，包括人口、建筑、防御部队及星环基地（如有）。"
+    },
+    "from": "637791b4"
+  },
+  "details.removal.goes.colony": {
+    "text": "其殖民地将一并删除：{parts}。",
+    "from": "86e03e83"
+  },
+  "details.removal.goes.colony_and_only_moon": {
+    "text": "其殖民地将一并删除：{parts}。其卫星上的殖民地也会删除。",
+    "from": "73ed01dc"
+  },
+  "details.removal.goes.colony_and_moons": {
+    "text": {
+      "other": "其殖民地将一并删除：{parts}。其{n}颗卫星上的殖民地也会删除。"
+    },
+    "from": "58ec8ba1"
+  },
+  "details.removal.goes.removed_colony": {
+    "text": "{parts}将一并移除。行星会保留，但没有所有者。",
+    "from": "8ca8f604"
+  },
+  "details.removal.goes.from_save": {
+    "text": "它将从存档中移除。",
+    "from": "a382b638"
+  },
+  "details.removal.goes.from_save_kept": {
+    "text": "它将从存档中移除。由于未载入游戏数据，建造它所带来的修正会保留。",
+    "from": "a8615b7f"
+  },
+  "details.removal.goes.from_scenario": {
+    "text": "它将从场景中移除。",
+    "from": "f31f6016"
+  },
+  "details.removal.goes.fleets": {
+    "text": "其舰船以及舰上的陆军和领袖也会一并删除。",
+    "from": "571539e4"
+  },
+  "details.removal.goes.civilisation_choice": {
+    "text": "其殖民地、人口和舰队将一并移除。其母星可以保持原样，也可以变为死寂星球。",
+    "from": "01112aba"
+  },
+  "details.removal.goes.civilisation_planet": {
+    "text": "其殖民地、人口和舰队将一并移除。其母星会保留，但没有所有者。",
+    "from": "ce4c4739"
+  },
+  "details.removal.goes.civilisation_unread": {
+    "text": "其殖民地、人口和舰队将一并移除。其母星会保留，但没有所有者。要改为留下死寂星球，请先载入游戏数据。",
+    "from": "ac8a9e0f"
+  },
+  "details.removal.leave_planet": {
+    "text": "保留行星",
+    "from": "5f3cb077"
+  },
+  "details.removal.leave_tomb_world": {
+    "text": "留下死寂星球",
+    "from": "fb3f7063"
+  },
   "details.removal.colony_parts": {
     "text": "{pops}、防御部队及星环基地（如有）",
     "from": "fba1c51e"
@@ -510,34 +646,6 @@
       "other": "{name}及其{n}颗卫星"
     },
     "from": "f4d82f10"
-  },
-  "details.removal.delete_planet_plain": {
-    "text": "删除{what}？该行星将从存档中移除。",
-    "from": "0f43690f"
-  },
-  "details.removal.delete_moon_plain": {
-    "text": "删除{what}？该卫星将从存档中移除。",
-    "from": "a6f9b04e"
-  },
-  "details.removal.delete_moon_colonies": {
-    "text": {
-      "other": "删除{what}？其{n}颗卫星上的殖民地将一并删除，包括人口、建筑、防御部队和星环基地（如有）。"
-    },
-    "from": "3ddd3acc"
-  },
-  "details.removal.delete_colony": {
-    "text": "删除{what}？其殖民地将一并删除：{parts}。",
-    "from": "967da2ea"
-  },
-  "details.removal.delete_colony_and_moons": {
-    "text": {
-      "other": "删除{what}？其殖民地将一并删除：{parts}。其{n}颗卫星上的殖民地也将一并删除。"
-    },
-    "from": "e6c8c265"
-  },
-  "details.removal.remove_colony_question": {
-    "text": "移除{name}上的殖民地？将连同{parts}一并移除。行星会保留，变为无主。",
-    "from": "43f06a48"
   },
   "details.removal.delete_ring_world": {
     "text": "删除环形世界",
@@ -553,14 +661,6 @@
     },
     "from": "49200b52"
   },
-  "details.removal.ring_question": {
-    "text": "删除{system}中的环形世界？{removed}",
-    "from": "1502bb5e"
-  },
-  "details.removal.ring_question_settled": {
-    "text": "删除{system}中的环形世界？{removed}{settled}",
-    "from": "c21384f9"
-  },
   "details.removal.ring_colony": {
     "text": "{planet}上的殖民地将一并删除：{parts}。",
     "from": "8703ac30"
@@ -573,33 +673,13 @@
     "text": "删除巨型结构",
     "from": "e9a32174"
   },
-  "details.removal.megastructure_save": {
-    "text": "删除{name}？它将从存档中移除。",
-    "from": "f95c02a8"
-  },
-  "details.removal.megastructure_save_in": {
-    "text": "删除{system}中的{name}？它将从存档中移除。",
-    "from": "4ef802a5"
-  },
-  "details.removal.megastructure_save_kept": {
-    "text": "删除{name}？它将从存档中移除。游戏数据未载入，因此建造它所带来的修正会保留。",
-    "from": "dac2efa8"
-  },
-  "details.removal.megastructure_save_in_kept": {
-    "text": "删除{system}中的{name}？它将从存档中移除。游戏数据未载入，因此建造它所带来的修正会保留。",
-    "from": "09c56ecf"
-  },
-  "details.removal.megastructure_scenario": {
-    "text": "删除{name}？它将从场景中移除。",
-    "from": "39c7afba"
-  },
-  "details.removal.megastructure_scenario_in": {
-    "text": "删除{system}中的{name}？它将从场景中移除。",
-    "from": "64f089f2"
-  },
   "details.removal.delete_system": {
     "text": "删除恒星系",
     "from": "f9852319"
+  },
+  "details.removal.delete_fleet": {
+    "text": "删除舰队",
+    "from": "ec99caf3"
   },
   "details.geometry_reason.star": {
     "text": "位于恒星系中心的恒星保持原位",
@@ -676,6 +756,10 @@
   "details.geometry_reason.ambient_object_elsewhere": {
     "text": "该环境物体不在此恒星系中",
     "from": "beb8818c"
+  },
+  "details.geometry_reason.fleet_elsewhere": {
+    "text": "该舰队不在此恒星系中",
+    "from": "f108cc35"
   },
   "details.drag_hint.free": {
     "text": "拖动以移动 · Ctrl锁定轨道或角度 · Shift吸附至15° · Esc取消",
@@ -1449,9 +1533,9 @@
     "text": "若随机得到{name}",
     "from": "13083797"
   },
-  "details.spawn.class_rolls_failed": {
-    "text": "Galaxy Forge无法推算它作为{name}时会随机生成什么。",
-    "from": "841c98c6"
+  "details.spawn.class_rolls_unreadable": {
+    "text": "无法读取它作为{name}时的随机结果：{error}",
+    "from": "0afad7de"
   },
   "details.spawn.blockers_label": {
     "text": "地块障碍",
@@ -1875,13 +1959,21 @@
     "text": "已瘫痪",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "战斗力{power}",
-    "from": "1f3a72cd"
+  "details.fleets.total_power": {
+    "text": "总战斗力",
+    "from": "e0453789"
   },
   "details.fleets.neutral": {
     "text": "中立舰队",
     "from": "63448f79"
+  },
+  "details.fleets.guardian": {
+    "text": "守护者",
+    "from": "1d228f25"
+  },
+  "details.fleets.monster": {
+    "text": "怪物",
+    "from": "3a241d59"
   },
   "details.icons.pre_ftl": {
     "text": "前超光速文明",
@@ -1918,12 +2010,12 @@
     "from": "14518433"
   },
   "details.placed.no_megastructures": {
-    "text": "无。在恒星系地图中右键点击可添加。",
-    "from": "677b2f32"
+    "text": "无。",
+    "from": "903ea500"
   },
   "details.placed.no_ambient_objects": {
-    "text": "无。在恒星系地图的空白处右键点击可添加。",
-    "from": "7e5cfe14"
+    "text": "无。",
+    "from": "903ea500"
   },
   "details.placed.no_system_modifiers": {
     "text": "无。",

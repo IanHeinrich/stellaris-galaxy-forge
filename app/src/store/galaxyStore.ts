@@ -16,10 +16,12 @@ import { PairSet } from "../lib/geometry/pairs";
 import { isLClusterSystem } from "../lib/guides";
 import type { MeshPoint } from "../lib/geometry/mesh";
 import { meshWithin } from "../lib/placement/lanes";
-import { nodeName, stripped, templateName } from "../lib/names";
+import { nodeName, stripped, entityName } from "../lib/names";
+import { damagedName } from "../lib/issues";
 import { SpatialGrid } from "../lib/spatialGrid";
 import { blankName, systemLabel, unnamedSystem } from "../lib/systemLabel";
 import { useGameDataStore } from "./gameDataStore";
+import { useIssuesStore } from "./issuesStore";
 
 export interface GalaxyState {
   galaxy: GalaxyView | null;
@@ -36,6 +38,8 @@ export interface GalaxyState {
   settings: GalaxySettings | null;
   /** The save's global flags as they now read; empty for a scenario. */
   globalFlags: readonly Flag[];
+  /** Whether the Kaleidoscope is to come, as the global flags now say. */
+  kaleidoscope: boolean;
   /** Current nodes by id, in file order. The truth for positions after deltas. */
   systems: Map<number, SystemNode>;
   /** In file order; `SystemNode.nebula` indexes into it. The truth for nebulae after deltas. */
@@ -83,6 +87,7 @@ function empty() {
     lgate: null,
     settings: null,
     globalFlags: [] as readonly Flag[],
+    kaleidoscope: false,
     systems: new Map(),
     nebulae: [],
     countries: new Map(),
@@ -113,6 +118,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       lgate: view.lgate,
       settings: view.settings,
       globalFlags: view.global_flags,
+      kaleidoscope: view.kaleidoscope,
       systems,
       nebulae: view.nebulae,
       countries: countryMap(view.countries, []),
@@ -152,6 +158,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     const lgate = delta.lgate ?? get().lgate;
     const settings = delta.settings ?? get().settings;
     const globalFlags = delta.global_flags ?? get().globalFlags;
+    const kaleidoscope = delta.kaleidoscope ?? get().kaleidoscope;
     const countries = withCountries(get().countries, delta, get().galaxy?.countries ?? []);
     set({
       systems,
@@ -163,6 +170,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       lgate,
       settings,
       globalFlags,
+      kaleidoscope,
       countries,
       lastDelta: delta,
       version: version + 1,
@@ -191,12 +199,12 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
 
   countryName(id) {
     const country = get().countries.get(id);
-    return country ? templateName(country) : `#${id}`;
+    return country ? entityName("country", country) : missingName("country", id);
   },
 
   systemName(id) {
     const system = get().systems.get(id);
-    if (system === undefined) return `#${id}`;
+    if (system === undefined) return missingName("galactic_object", id);
     const name = nodeName(system.name);
     return blankName(name) ? unnamedSystem(id) : name;
   },
@@ -320,6 +328,11 @@ export function galaxyIslandCount(systems: Systems): number {
   return topology.islands;
 }
 
+/** What a country or system the galaxy doesn't hold is called: its name where it is only damaged. */
+export function missingName(section: "country" | "galactic_object", id: number): string {
+  return damagedName(useIssuesStore.getState().issues, section, id) ?? `#${id}`;
+}
+
 /**
  * What `systemName` answers, from a galaxy and a localisation handed in rather than read. A system
  * whose name shows nothing is `Unnamed system #591`.
@@ -330,7 +343,7 @@ export function systemNameOf(
   id: number,
 ): string {
   const node = systems.get(id);
-  if (node === undefined) return `#${id}`;
+  if (node === undefined) return missingName("galactic_object", id);
   const name = node.name.literal
     ? node.name.key
     : (names.get(node.name.key) ?? stripped(node.name.key));

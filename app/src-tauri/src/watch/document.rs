@@ -7,8 +7,8 @@ use sgf_core::session::DiskChange;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use super::file::FileWatch;
-use crate::commands::DOCUMENT_CHANGED_EVENT;
-use crate::state::held;
+use crate::events::DOCUMENT_CHANGED_EVENT;
+use crate::state::document::held;
 use crate::views::{DocumentChange, DocumentChanged};
 
 #[derive(Default)]

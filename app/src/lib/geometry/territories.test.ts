@@ -3,6 +3,7 @@ import type { SystemNode } from "../../generated/SystemNode";
 import { name, systemNode } from "../../test/builders";
 import { Territories, type BandWidths, type Shape } from "./territories";
 import { scanPiece } from "./labelFit";
+import { seatOf } from "./seat";
 import { buildGalaxy, countryRegions, PARAMS } from "./territory.fixture";
 
 const NEAR: BandWidths = { band: 1.6, seam: 0.4 };
@@ -22,8 +23,8 @@ function galaxy(): SystemNode[] {
 function direct(systems: SystemNode[], bordered = BORDERED): Map<number, Shape> {
   const shapes = new Map<number, Shape>();
   for (const [id, region] of countryRegions(systems, PARAMS, new Set(bordered))) {
-    const scans = region.map((polygon) => scanPiece(polygon));
-    shapes.set(id, { outline: region, scans, band: [], seam: [], inner: [] });
+    const seats = region.map((polygon) => seatOf(polygon)!);
+    shapes.set(id, { outline: region, seats, band: [], seam: [], inner: [] });
   }
   return shapes;
 }
@@ -33,7 +34,7 @@ function dist2(a: { x: number; y: number }, b: { x: number; y: number }): number
 }
 
 describe("Territories", () => {
-  it("resets to every bordered country's outline and its pieces' scans", () => {
+  it("resets to every bordered country's outline and its pieces' seats", () => {
     const shapes = new Territories().reset(galaxy(), PARAMS, BORDERED);
     expect([...shapes.keys()].sort()).toEqual([10, 20, 30]);
     expect(shapes).toEqual(direct(galaxy()));
@@ -116,7 +117,8 @@ describe("Territories", () => {
         ...s,
         owner: ids.some((id) => id === s.id) ? key : null,
       }));
-      const { outline, scans } = direct(alone, [key]).get(key)!;
+      const { outline } = direct(alone, [key]).get(key)!;
+      const scans = outline.map((polygon) => scanPiece(polygon));
       expect(outlines.get(key)).toEqual({ outline, scans });
     }
   });

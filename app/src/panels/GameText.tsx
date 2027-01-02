@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { parseGameText, type GameTextSpan } from "../lib/gameText";
 import { resourceAbbrev } from "../lib/details/resources";
+import { resourceSprite } from "../lib/resources";
 import { useDetailsStore } from "../store/detailsStore";
 import { Icon } from "./parts";
 import "./panels.css";
@@ -22,13 +23,12 @@ export function GameTextSpans({
           case "break":
             return <br key={i} />;
           case "icon": {
-            const sprite = icons.get(span.key);
-            if (sprite === undefined) return null;
+            if (!icons.has(span.key)) return null;
             return (
               <Icon
                 key={i}
                 className="gi gt-icon"
-                keys={[sprite]}
+                keys={[resourceSprite(span.key, icons)]}
                 glyph={resourceAbbrev(span.key)}
               />
             );

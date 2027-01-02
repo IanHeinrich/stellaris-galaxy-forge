@@ -4,7 +4,6 @@ expression: value
 ---
 Made Demons Eye Nebula turbulent: 8 systems changed
 touched: [46, 52, 107, 123, 148, 275, 358, 404]
-inverse: SetNebulaFootprints { footprints: [NebulaFootprint { system: 46, cloud: Some(NebulaCloud { id: 348, kind: "rare_nebula_2" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 52, cloud: Some(NebulaCloud { id: 347, kind: "rare_nebula_2" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 107, cloud: Some(NebulaCloud { id: 342, kind: "nebula_1" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 123, cloud: Some(NebulaCloud { id: 341, kind: "nebula_3" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 148, cloud: Some(NebulaCloud { id: 338, kind: "nebula_3" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 275, cloud: Some(NebulaCloud { id: 332, kind: "nebula_1" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 358, cloud: Some(NebulaCloud { id: 327, kind: "nebula_2" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 404, cloud: Some(NebulaCloud { id: 325, kind: "nebula_3" }), cloaking: true, turbulent: false }] }
 … and 3 other issues
 
 --- gamestate

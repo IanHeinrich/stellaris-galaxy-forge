@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js";
 import { describe, expect, it } from "vitest";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { NO_PRECURSOR, NO_PRECURSORS, type PrecursorRegions } from "../../lib/precursors";
+import { NO_PRECURSOR, NO_PRECURSORS, type PrecursorRegions } from "../../lib/empires/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { DEFAULT_LAYERS, defaultLayers } from "../../lib/visual/layerIds";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";

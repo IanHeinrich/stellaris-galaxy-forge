@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
@@ -11,13 +8,14 @@ import { documentName } from "../lib/backups";
 import { backupRow, detail, paintModView } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
+import { applyOp } from "./editor/editorEdits";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
-import { restoreBackup, restoreCopy } from "./fileSessionStore.restore";
+import { restoreBackup, restoreCopy } from "./file/fileSessionStore.restore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
-import { useLayoutStore } from "./layoutStore";
-import { useRecentsStore } from "./recentsStore";
+import { useLayoutStore } from "./app/layoutStore";
+import { useRecentsStore } from "./file/recentsStore";
 import {
   answers,
   asked,
@@ -29,6 +27,7 @@ import {
   withPaintMod,
   wording,
 } from "./sessionFixture";
+import { askedTitles, goOn, questions } from "../test/questions";
 
 const FILE = OPEN_RESULT.path;
 const BACKUP = backupRow(["Moved Sol"]);
@@ -65,25 +64,23 @@ describe("a copy of a backup", () => {
     expect(documentName(session())).toMatch(/^2206\.11\.16\.sav, replaced .*2020, /);
     expect(recents()).toEqual([]);
     await session().close();
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(session()).toMatchObject({ status: "empty", copy: null });
   });
 
   it("asks before it replaces unsaved edits, and before its own are replaced", async () => {
     await session().openSave(FILE);
     await edit();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     expect(await openCopy()).toBe(false);
     expect(session()).toMatchObject({ path: FILE, dirty: true });
 
-    mockedIpc.confirm.mockResolvedValueOnce(true);
+    questions.mockImplementationOnce(goOn);
     expect(await openCopy()).toBe(true);
     await edit();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     await session().close();
-    const [question, options] = mockedIpc.confirm.mock.calls.at(-1)!;
-    expect(question).toBe("Discard unsaved changes?");
-    expect(options).toMatchObject({ title: documentName(session()) });
+    expect(askedTitles().at(-1)).toBe(`Save your changes to ${documentName(session())}?`);
     expect(session().copy).not.toBeNull();
   });
 
@@ -125,7 +122,7 @@ describe("a copy that can't be opened", () => {
     mockedIpc.openBackupCopy.mockRejectedValueOnce(why);
     await expect(session().openCopy(FILE, BACKUP)).rejects.toBe(why);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
     expect(mockedIpc.closeDocument).not.toHaveBeenCalled();
     expect({ ...session() }).toEqual(before);
     expect(useEditorStore.getState().history).toBe(history);
@@ -229,7 +226,7 @@ describe("saving a copy", () => {
       "status.game_running.title",
     ]);
     expect(session()).toMatchObject({ path: null, dirty: true });
-    expect(session().error).toBe("Pick a name that isn't a backup's.");
+    expect(session().saveError).toBe("Pick a name that isn't a backup's.");
     expect(session().copy).not.toBeNull();
     expect(recents()).toEqual([]);
   });
@@ -245,7 +242,7 @@ describe("saving a copy", () => {
     });
 
     await withPaintMod(paintModView({ scenarios_dir: "C:/mods/pag" }));
-    mockedIpc.confirm.mockResolvedValueOnce(true);
+    questions.mockImplementationOnce(goOn);
     await openCopy(SCENARIO_RESULT);
     mockedIpc.saveDialog.mockResolvedValueOnce(null);
     await session().saveIntoPaintMod();
@@ -299,6 +296,22 @@ describe("Restore this version…", () => {
     expect(session().path).toBe(FILE);
   });
 
+  it("says which checks failed, and promises no backup then", async () => {
+    await openCopy();
+    const why = new Error("no access");
+    mockedIpc.missingPaths.mockRejectedValue(why);
+    mockedIpc.stellarisPid.mockRejectedValue(why);
+    mockedIpc.isCloudSave.mockRejectedValue(why);
+    answers.saveAnyway = false;
+    await restoreCopy();
+    const [, ...more] = wording(asked[0]).question.split("\n\n");
+    expect(more).toEqual([
+      "Galaxy Forge couldn't check whether the file is still there. If it is, it becomes a backup, so you can restore it again.",
+      "Galaxy Forge couldn't check whether Stellaris is running. Stellaris can save over this file while it runs.",
+      "Galaxy Forge couldn't check whether this file is in Steam's cloud folder. Steam can overwrite a file there.",
+    ]);
+  });
+
   it("keeps the copy open and says how to keep it when its backup is gone", async () => {
     await openCopy();
     const why = detail("The system cannot find the file specified. (os error 2)");
@@ -321,15 +334,15 @@ describe("Restore this version…", () => {
     mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
     const restoring = restoreCopy();
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
-    const editing = useEditorStore.getState().applyOp(MOVE);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    const editing = applyOp(MOVE);
+    questions.mockReturnValueOnce(null);
     // The shell answers the edit only once the restore lets go of the session.
     restored.land({ written: true, opened: null });
     await until(() => expect(session().saving).toBe(false));
     applied.land(editResult());
     await Promise.all([restoring, editing]);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
     expect(mockedIpc.openDocument).not.toHaveBeenCalled();
     expect(session()).toMatchObject({ path: null, dirty: true });
     expect(session().notice).toMatch(/^Restored /);

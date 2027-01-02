@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Dodaj…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Dodaj do tego układu",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Dodaj planetę…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Dodaj księżyc…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Dodaj pas…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Typy pasów",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Dodaj superkonstrukcję…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Dodaj obiekt otoczenia…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Planeta lub księżyc…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Pas",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Superkonstrukcja…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Obiekt otoczenia…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Modyfikator…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Rozmieszczenie",
     "from": "5f33ce3f"
@@ -299,14 +351,9 @@
     "text": "Flagi skryptowe",
     "from": "f38d9950"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "one": "{n} okręt · {power}",
-      "few": "{n} okręty · {power}",
-      "many": "{n} okrętów · {power}",
-      "other": "{n} okrętu · {power}"
-    },
-    "from": "5aa0f5ec"
+  "system.fleets.filter": {
+    "text": "Filtruj według nazwy lub właściciela",
+    "from": "dbe02b7b"
   },
   "system.head.added": {
     "text": "+ dodano w tej sesji",
@@ -335,6 +382,10 @@
   "system.head.day_one_title": {
     "text": "Wydarzenie przekazuje ten układ imperium pierwszego dnia gry.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "Nie można zmienić nazwy układu, który był już w zapisie.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Nazwa układu",
@@ -497,10 +548,6 @@
     "text": "księżyc",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Planety · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "pierścień",
     "from": "16b97458"
@@ -568,10 +615,6 @@
   "system.lanes.wayline_title": {
     "text": "Odcinek sieci szlaków pośrednich",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "na karcie „Hiperlinie”",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Dodaj brakujące placówki",
@@ -692,6 +735,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "zdatna do zamieszkania, wolna",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "O planetach tego układu decyduje inicjalizator.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "księżyc",
@@ -855,30 +902,6 @@
     "text": "cel wydarzenia",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "wydarzenia",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "inicjalizator",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "skrypty on_action",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "efekt scenariusza",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "efekty skryptowe",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "inicjalizatory wywoływane",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Skrypty · {count}",
     "from": "9ed55120"
@@ -1027,6 +1050,35 @@
   "system.station.wayline_network": {
     "text": "Sieć szlaków pośrednich {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Badanie i odkrywanie",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Zbadaj",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Cofnij badanie",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Odkryj",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "Ten układ należy do imperium {empire}, więc gra uznaje, że zbadało ono wszystkie tutejsze ciała niebieskie.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "{n} z tych układów należy do imperium {empire}, a gra uznaje, że zbadało ono w nim wszystkie ciała niebieskie.",
+      "few": "{n} z tych układów należą do imperium {empire}, a gra uznaje, że zbadało ono w nich wszystkie ciała niebieskie.",
+      "many": "{n} z tych układów należy do imperium {empire}, a gra uznaje, że zbadało ono w nich wszystkie ciała niebieskie.",
+      "other": "{n} z tych układów należy do imperium {empire}, a gra uznaje, że zbadało ono w nich wszystkie ciała niebieskie."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "Nie można odczytać zawartości: {error}",

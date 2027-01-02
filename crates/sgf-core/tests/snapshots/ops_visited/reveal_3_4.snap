@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Revealed Sithonis Maelstrom #12 to empire #0
-inverse: RemoveVisitedSystem { country: 0, system: 12 }
 
 --- gamestate
 +++ gamestate

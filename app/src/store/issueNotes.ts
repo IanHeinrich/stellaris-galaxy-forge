@@ -9,13 +9,14 @@ import {
   type AppIssue,
 } from "../lib/issues";
 import { documentCapabilities } from "../lib/capabilities";
-import { reservedSeatIds, scenarioHeaderName } from "../lib/paint";
+import { reservedSeatIds, scenarioHeaderName } from "../lib/scenario/paint";
 import { isUnder } from "../lib/paths";
+import { valueOf } from "../lib/read";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
-import { paintScenariosDir, usePaintModStore } from "./paintModStore";
+import { paintScenariosDir, usePaintModStore } from "./file/paintModStore";
 
 /**
  * Notes every other file in the Paint a Galaxy mod's scenarios folder whose header lists the
@@ -48,16 +49,21 @@ export async function noteDuplicateNames(): Promise<void> {
 /**
  * Notes the reserved seats of a scenario on the Paint a Galaxy layer once the launcher has
  * answered and its playset does not load the Reserved Spawns submod, whose traits those seats
- * need. Nothing until the launcher answers, and nothing for a Sol seat, which needs no trait.
+ * need. Nothing until the launcher answers, and nothing for a Sol seat, which needs no trait. The
+ * launcher can answer long after the file opened, so the seats say whether an edit reserved one.
  */
 export function noteReservedSpawns(): void {
   const { known, paintMod } = usePaintModStore.getState();
+  const { galaxy, systems } = useGalaxyStore.getState();
   let notes: AppIssue[] = [];
+  let arrived = false;
   if (known && paintMod?.reserved_spawns !== true && getPaintLayer()) {
-    const seats = reservedSeatIds(useGalaxyStore.getState().systems.values());
+    const seats = reservedSeatIds(systems.values());
     if (seats.length > 0) notes = [reservedSpawnsNote(seats)];
+    const opened = new Set(reservedSeatIds(galaxy?.systems ?? []));
+    arrived = seats.every((seat) => opened.has(seat));
   }
-  useIssuesStore.getState().setNotes("reserved_spawns_missing", notes);
+  useIssuesStore.getState().setNotes("reserved_spawns_missing", notes, arrived);
 }
 
 /**
@@ -80,7 +86,7 @@ export function noteGalaxySize(): void {
  * allows. Nothing for a save, and nothing until the initializers are read.
  */
 export function noteInitializerLimits(): void {
-  const initializers = useGameDataStore.getState().initializers;
+  const initializers = valueOf(useGameDataStore.getState().initializers);
   let notes: AppIssue[] = [];
   if (initializers !== null && documentCapabilities(useFileSessionStore.getState()).scripts) {
     const limits = new Map(

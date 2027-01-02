@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed the civic civic_beacon_of_liberty from empire #0
-inverse: RestoreEntities "Undid: Removed the civic civic_beacon_of_liberty from empire #0"
-  Country 0 (64041 bytes)
 
 --- gamestate
 +++ gamestate

@@ -7,9 +7,11 @@ import { barShows } from "./lib/visual/barMode";
 import { MapCanvas } from "./map/MapCanvas";
 import { Loading, Overlays } from "./panels/overlays/Overlays";
 import { AreaBoundary } from "./panels/Boundary";
+import { ProgressBar } from "./panels/dialogs/ProgressBar";
 import { browseInitializers } from "./panels/initializerEntry";
 import { CopyNotice } from "./panels/chrome/CopyNotice";
 import { CrashNotice } from "./panels/chrome/CrashNotice";
+import { DamagedSaveNotice } from "./panels/chrome/DamagedSaveNotice";
 import { DiskChangeNotice } from "./panels/chrome/DiskChangeNotice";
 import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
@@ -20,6 +22,7 @@ import { UnfamiliarSaveNotice } from "./panels/chrome/UnfamiliarSaveNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
+import { DiplomacyMapCard } from "./panels/diplomacyMap/MapCard";
 import { PrepareLegend } from "./panels/chrome/PrepareLegend";
 import { TiltControl } from "./panels/chrome/TiltControl";
 import { HelpMenu } from "./panels/chrome/HelpMenu";
@@ -32,16 +35,17 @@ import { StatusBar } from "./panels/chrome/StatusBar";
 import { ToolOptions } from "./panels/chrome/ToolOptions";
 import { ToolRail } from "./panels/chrome/ToolRail";
 import { ViewMenu } from "./panels/chrome/ViewMenu";
-import { TrafficLightInset, WindowControls } from "./panels/chrome/WindowControls";
+import { TrafficLightInset, WindowControls } from "./panels/chrome/window/WindowControls";
 import { pressKey, type CommandEffects } from "./store/commands";
 import { useFileSessionStore } from "./store/fileSessionStore";
 import { useGameDataStore } from "./store/gameDataStore";
-import { useT } from "./store/languageStore";
-import { useLayoutStore } from "./store/layoutStore";
-import { usePaintModStore } from "./store/paintModStore";
-import { useBugReportStore } from "./store/bugReportStore";
+import { useT } from "./store/app/languageStore";
+import { useLayoutStore } from "./store/app/layoutStore";
+import { usePaintModStore } from "./store/file/paintModStore";
+import { useBugReportStore } from "./store/app/bugReportStore";
+import { closeWindow } from "./store/app/closeWindow";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
-import { useUpdateStore } from "./store/updateStore";
+import { useUpdateStore } from "./store/app/updateStore";
 
 function FileState() {
   const t = useT();
@@ -56,9 +60,7 @@ function FileState() {
     return (
       <div className="save-progress" title={t("chrome.top_bar.saving_title")}>
         <span>{t("chrome.top_bar.saving", { percent: String(percent) })}</span>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: `${percent}%` }} />
-        </div>
+        <ProgressBar label={t("chrome.top_bar.saving_title")} fraction={progress?.fraction ?? 0} />
       </div>
     );
   }
@@ -176,11 +178,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const unlisten = getCurrentWindow().onCloseRequested(async (e) => {
-      const stay =
-        !(await useBugReportStore.getState().confirmLeave()) ||
-        !(await useFileSessionStore.getState().confirmDiscard());
-      if (stay) e.preventDefault();
+    const window = getCurrentWindow();
+    const unlisten = window.onCloseRequested(async (e) => {
+      e.preventDefault();
+      await closeWindow(() => window.destroy());
     });
     return () => void unlisten.then((f) => f());
   }, []);
@@ -194,6 +195,7 @@ function App() {
         <PaintNotice />
         <DiskChangeNotice />
         <KnownProblemsNotice />
+        <DamagedSaveNotice />
         <UnfamiliarSaveNotice />
       </AreaBoundary>
       <div className="main">
@@ -210,8 +212,11 @@ function App() {
             {status === "ready" && tools && <ToolOptions />}
             {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
             {status === "ready" && <CutBar />}
-            {status === "ready" && <PrepareLegend />}
-            <TiltControl />
+            <div className="map-corner">
+              {status === "ready" && <DiplomacyMapCard />}
+              {status === "ready" && <PrepareLegend />}
+              <TiltControl />
+            </div>
           </AreaBoundary>
           {status !== "ready" && (
             <AreaBoundary place="map">

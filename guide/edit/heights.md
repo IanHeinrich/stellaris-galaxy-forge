@@ -17,8 +17,8 @@ go. Click Flat to put the height back to 0.
 
 ## Change several systems at once
 
-Select the systems. In the Height block of the Inspector's Position
-section, pick Set to, Raise by or Lower by, type a value and click Apply.
+Select the systems and open Position in the Inspector. In its Height
+block, pick Set to, Raise by or Lower by, type a value and click Apply.
 Flatten puts them all back at 0. The strip at the top of the block shows
 their heights.
 
@@ -34,6 +34,10 @@ The Height brush (<kbd>H</kbd>) on the tool strip has four modes:
   go of the mouse button. Hold <kbd>Alt</kbd> to swap the raised and
   lowered rings. Start from the Ripples, Waves, Dome or Crater preset. The
   graph shows the shape before you click.
+
+With [symmetry](brushes.md#use-symmetry) on, the brush works on every side
+of the galaxy at once. A height you type or set with the slider changes
+only the systems you selected.
 
 ![The Height brush options in Raise mode, with Size and Strength](../images/edit/height-brush-options.png)
 

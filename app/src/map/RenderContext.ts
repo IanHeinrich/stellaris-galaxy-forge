@@ -14,26 +14,26 @@ import type { PlanetClassView } from "../generated/PlanetClassView";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import type { StarClassView } from "../generated/StarClassView";
+import type { MegastructureView } from "../generated/MegastructureView";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { SystemDetails } from "../generated/SystemDetails";
 import type { SystemNode } from "../generated/SystemNode";
 import type { Wayline } from "../generated/Wayline";
 import type { Waystation } from "../generated/Waystation";
-import type { CountryTypes } from "../lib/countryKinds";
+import type { CountryTypes } from "../lib/empires/countryKinds";
 import { documentCapabilities } from "../lib/capabilities";
 import { VANILLA_BODY_SCALES } from "../lib/details/discs";
-import { clanSystemsOf, NO_OWNERSHIP, type OwnerEntry, type Ownership } from "../lib/ownership";
-import { NO_PRECURSORS, type PrecursorRegions } from "../lib/precursors";
 import {
-  displayNameIn,
-  nodeNameIn,
-  stripped,
-  templateKey,
-  templateNameIn,
-  type Names,
-} from "../lib/names";
-import { shownBypasses } from "../store/bypassSelectors";
+  clanSystemsOf,
+  NO_OWNERSHIP,
+  type OwnerEntry,
+  type Ownership,
+} from "../lib/empires/ownership";
+import { NO_PRECURSORS, type PrecursorRegions } from "../lib/empires/precursors";
+import { displayNameIn, nodeNameIn, stripped, templateNameIn, type Names } from "../lib/names";
+import { mapTable } from "../store/empires/diplomacyMapStore";
+import { shownBypasses } from "../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../store/detailsStore";
 import { getPaintLayer, useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
@@ -98,7 +98,10 @@ export interface RenderContext {
   /** A system's or nebula's name, ready to draw. */
   readonly nodeName: (name: NameTemplate) => string;
   /** An entity's templated name, ready to draw; asks the backend for one it has not got. */
-  readonly templateName: (named: { name: NameTemplate; name_key: string }) => string;
+  readonly templateName: (
+    named: { name: NameTemplate; name_key: string },
+    otherwise?: string,
+  ) => string;
   readonly names: ReadonlyMap<string, string>;
   readonly starClasses: ReadonlyMap<string, StarClassView>;
   readonly mapColors: ReadonlyMap<string, MapColor>;
@@ -106,6 +109,7 @@ export interface RenderContext {
   readonly starbaseLevels: ReadonlyMap<string, StarbaseLevelView>;
   /** Ship size → its map icon, for the icon a guardian shows. */
   readonly shipSizes: ReadonlyMap<string, ShipSizeView>;
+  readonly megastructureTypes: ReadonlyMap<string, MegastructureView>;
   /** Bypass kind → what `common/bypass` says about it, for the frame a bypass badge wears. */
   readonly bypassKinds: ReadonlyMap<string, BypassView>;
   readonly countryTypes: CountryTypes;
@@ -166,6 +170,7 @@ export const sameContext = sameFields<RenderContext>({
   planetClasses: true,
   starbaseLevels: true,
   shipSizes: true,
+  megastructureTypes: true,
   bypassKinds: true,
   countryTypes: true,
   special: true,
@@ -275,6 +280,7 @@ export const EMPTY_CONTEXT: RenderContext = Object.freeze({
   planetClasses: new Map<string, PlanetClassView>(),
   starbaseLevels: new Map<string, StarbaseLevelView>(),
   shipSizes: new Map<string, ShipSizeView>(),
+  megastructureTypes: new Map<string, MegastructureView>(),
   bypassKinds: new Map<string, BypassView>(),
   countryTypes: new Map<string, CountryTypeView>(),
   special: new Map<number, SpecialSystem>(),
@@ -304,11 +310,6 @@ export function renderContext(): RenderContext {
   const details = useDetailsStore.getState();
   const chrome = useMapChromeStore.getState();
   const names: Names = data.names;
-  const resolve = (t: NameTemplate): string | undefined => {
-    const text = names.get(templateKey(t));
-    if (text === undefined) data.requestName(t);
-    return text;
-  };
   const ready = data.status === "ready";
   const session = useFileSessionStore.getState();
   const { kind } = session;
@@ -336,19 +337,20 @@ export function renderContext(): RenderContext {
     grid: galaxy.grid ?? EMPTY_GRID,
     countries: shown.countries,
     owners: ownership.owners,
-    table: ownership.table,
+    table: mapTable(ownership.table),
     hiddenCountries: galaxy.hiddenCountries,
     countryName: galaxy.countryName,
     displayName: (key: string) => displayNameIn(names, key),
     nodeName: (name: NameTemplate) => nodeNameIn(names, name),
-    templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, ready, resolve, named),
+    templateName: (named: { name: NameTemplate; name_key: string }, otherwise?: string) =>
+      templateNameIn(data, named, otherwise),
     names,
     starClasses: data.starClasses,
     mapColors: data.mapColors,
     planetClasses: data.planetClasses,
     starbaseLevels: data.starbaseLevels,
     shipSizes: data.shipSizes,
+    megastructureTypes: data.megastructureTypes,
     bypassKinds: data.bypasses,
     countryTypes: data.countryTypes,
     special: shown.special,

@@ -10,7 +10,7 @@ use sgf_core::session::{OpResult, Session};
 use crate::common;
 use common::edit::planet_text;
 use common::examples;
-use common::{current, open, open_4_5, reprojected};
+use common::{current, open, open_4_5, open_4_6, reprojected};
 
 fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
     Op::SetStarClass {
@@ -21,7 +21,6 @@ fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
             .map(|&(planet, class)| StarBody {
                 body: planet,
                 class: class.to_owned(),
-                picture: None,
             })
             .collect(),
     }
@@ -85,7 +84,6 @@ fn the_4_5_samples_g_star_becomes_a_pulsar_and_back() {
             session.graph().systems[&1].display_name()
         )
     );
-    assert_eq!(result.inverse, set(1, "sc_g", &[(584, "pc_g_star")]));
 }
 
 #[test]
@@ -125,7 +123,6 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
             landscape: Some("pc_gaia".to_owned()),
         })
         .expect("a landscape");
-    let given = current(&session);
     let step = common::field_step(
         &mut session,
         "landscape_goes_4_5",
@@ -134,8 +131,32 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
     );
     assert_eq!(step.before.as_deref(), Some("pc_gaia"));
     assert_eq!(step.after, None);
-    session.apply(step.result.inverse).expect("the inverse");
-    assert_eq!(current(&session), given);
+    session
+        .apply(set(1, "sc_g", &[(584, "pc_g_star")]))
+        .expect("the old class again");
+    assert_eq!(landscape(&session), None, "the landscape stays gone");
+}
+
+/// The Infernals' events give the 4.6 sample's red giant 553648128 a model of its own, which the
+/// game's `change_pc` takes off with the old class.
+#[test]
+fn a_stars_own_model_goes_with_its_old_type() {
+    let model = |session: &Session| {
+        let page = get_planet_page(session.doc(), 553_648_128).expect("the star's page");
+        page.entity_name
+    };
+    let mut session = open_4_6();
+    let step = common::field_step(
+        &mut session,
+        "model_goes_4_6",
+        set(459, "sc_g", &[(553_648_128, "pc_g_star")]),
+        model,
+    );
+    assert_eq!(
+        step.before.as_deref(),
+        Some("red_giant_tunnel_faint_class_star_entity")
+    );
+    assert_eq!(step.after, None);
 }
 
 #[test]
@@ -151,7 +172,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
     }
     let given = current(&session);
     let kept = body_class(&session, 35, 1064);
-    let result = session
+    session
         .apply(set(
             35,
             "sc_binary_7",
@@ -160,7 +181,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
         .expect("one star's type");
     assert!(!planet_text(&session, 1063).contains("picture="));
     assert!(planet_text(&session, 1064).contains("picture=\"pc_gaia\""));
-    session.apply(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), given);
 }
 
@@ -170,44 +191,32 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
     let refusals = [
         (
             set(99_999, "sc_pulsar", &[(748, "pc_pulsar")]),
-            "system 99999 does not exist",
+            "System #99999 doesn't exist.",
         ),
         (
             set(1, "", &[(748, "pc_pulsar")]),
-            "empty text for: a star class",
+            "Nothing was entered for a star class.",
         ),
         (
             set(1, "sc_\"pulsar", &[(748, "pc_pulsar")]),
-            "\"sc_\\\"pulsar\" cannot be written as a star class",
+            "Can't use \"sc_\\\"pulsar\" as a star class. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
-        (set(1, "sc_pulsar", &[]), "no star bodies given"),
+        (set(1, "sc_pulsar", &[]), "No star was given to change."),
         (
             set(1, "sc_pulsar", &[(1063, "pc_pulsar")]),
-            "planet 1063 is not a body of system 1",
+            "Planet #1063 isn't in system #1.",
         ),
         (
             set(1, "sc_binary_1", &[(748, "pc_a_star"), (748, "pc_pulsar")]),
-            "planet 748 is listed more than once",
+            "Planet #748 is listed more than once.",
         ),
         (
             set(1, "sc_pulsar", &[(748, "")]),
-            "planet 748: empty text for: a planet class",
-        ),
-        (
-            Op::SetStarClass {
-                system: 1,
-                class: "sc_pulsar".to_owned(),
-                bodies: vec![StarBody {
-                    body: 748,
-                    class: "pc_pulsar".to_owned(),
-                    picture: Some("two words".to_owned()),
-                }],
-            },
-            "planet 748: \"two words\" cannot be written as a landscape",
+            "On star Grugmora #748: Nothing was entered for a planet class.",
         ),
         (
             set(1, "sc_g", &[(748, "pc_g_star")]),
-            "system 1 is already sc_g with those star bodies",
+            "The star type of Grugmora #1 is already sc_g, with those star bodies.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -222,7 +231,6 @@ fn a_body_alone_changes_when_the_star_class_already_stands() {
     assert_eq!(result.details_stale, [1]);
     assert_eq!(star_class(&session, 1), "sc_g");
     assert_eq!(body_class(&session, 1, 748), "pc_pulsar");
-    assert_eq!(result.inverse, set(1, "sc_g", &[(748, "pc_g_star")]));
     session.undo().expect("undo").expect("something to undo");
     assert_eq!(current(&session), session.doc().original());
 }

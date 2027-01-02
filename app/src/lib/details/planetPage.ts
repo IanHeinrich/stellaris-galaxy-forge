@@ -28,8 +28,6 @@ const DISTRICT_RANK: Record<string, number> = {
 const OTHER_RANK = 4;
 const UNKNOWN_RANK = 5;
 
-const DISTRICT_CAP = /^(district_\w+)_max_add$/;
-const MAX_DISTRICTS = "planet_max_districts_add";
 export const BLOCKER_ICON = "sprite:GFX_text_blocker";
 
 /** Rare first, then what yields or adds districts for energy, minerals and food. */
@@ -39,8 +37,8 @@ function depositRank(group: DepositGroup): number {
   if (view.rare) return 0;
   const resource = view.yields[0]?.resource;
   if (resource !== undefined) return RESOURCE_RANK[resource] ?? OTHER_RANK;
-  const district = view.effects.map((e) => DISTRICT_CAP.exec(e.key)?.[1]).find(Boolean);
-  return district === undefined ? OTHER_RANK : (DISTRICT_RANK[district] ?? OTHER_RANK);
+  const district = view.district_caps.find((cap) => cap.district !== null)?.district ?? null;
+  return district === null ? OTHER_RANK : (DISTRICT_RANK[district] ?? OTHER_RANK);
 }
 
 /** The planet's deposits one row per type, in the game's order, and its blockers apart. */
@@ -91,13 +89,13 @@ export function districtTotals(groups: readonly DepositGroup[]): DistrictTotal[]
   const totals = new Map<string, DistrictTotal>();
   for (const group of groups) {
     for (const effect of group.view?.effects ?? []) {
-      const district = DISTRICT_CAP.exec(effect.key)?.[1];
-      if (district === undefined && effect.key !== MAX_DISTRICTS) continue;
+      const cap = group.view?.district_caps.find((cap) => cap.key === effect.key);
+      if (cap === undefined) continue;
       const total = totals.get(effect.key) ?? {
         key: effect.key,
         label: modifierName(effect.text),
         amount: 0,
-        icon: district === undefined ? null : `sprite:GFX_${district}`,
+        icon: cap.district === null ? null : `sprite:GFX_${cap.district}`,
       };
       total.amount += effect.value * group.count;
       totals.set(effect.key, total);

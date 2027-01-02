@@ -1,14 +1,18 @@
 /** The fleets present: how they group by owner, their power and icon, and their owners' flags. */
 import type { CountryNode } from "../../generated/CountryNode";
+import type { EntityView } from "../../generated/EntityView";
+import type { Fact } from "../../generated/Fact";
 import type { FleetSummary } from "../../generated/FleetSummary";
+import type { ShipRole } from "../../generated/ShipRole";
 import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { SystemDetails } from "../../generated/SystemDetails";
-import { type CountryTypes, isFauna } from "../countryKinds";
-import { flagKey } from "../flagKey";
+import { type CountryTypes, isFauna } from "../empires/countryKinds";
+import { flagKey } from "../empires/flagKey";
 import { t, type MessageKey } from "../i18n";
 import { canonicalResource, resourceSprite } from "../resources";
 import { thousands } from "../text";
-import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKey } from "./icons";
+import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKeys } from "./icons";
+import { listing } from "./listing";
 
 export interface FleetGroup {
   owner: number | null;
@@ -29,11 +33,29 @@ export function fleetPower(f: FleetSummary): string {
   return formatPower(f.military_power);
 }
 
-/** The power clause of a military row: the skull and "disabled" states stand on their own. */
-export function fleetPowerClause(f: FleetSummary): string {
-  return f.planet_killer || fleetDisabled(f)
-    ? fleetPower(f)
-    : t("details.fleets.power", { power: fleetPower(f) });
+/** The power of `fleets` together, those out of action left out; null where none has any. */
+export function fleetsPower(fleets: readonly FleetSummary[]): string | null {
+  const fit = fleets.filter((f) => f.military && !fleetDisabled(f));
+  const power = fit.reduce((sum, f) => sum + f.military_power, 0);
+  return power > 0 ? formatPower(power) : null;
+}
+
+/** Whether a fleet's power reads as a number, and not as the skull or "disabled", which stand on their own. */
+export function powerCounts(f: FleetSummary): boolean {
+  return f.military && !f.planet_killer && !fleetDisabled(f);
+}
+
+/** The game's own mark for military power. */
+export const POWER_ICON = "sprite:GFX_text_military_power";
+
+/** `power` in a tooltip, after the game's mark for it. */
+export function markedPower(power: string): (string | { icon: string })[] {
+  return [{ icon: POWER_ICON }, ` ${power}`];
+}
+
+/** A fleet's power in a tooltip: the game's mark and the number, or the skull or "disabled" alone. */
+export function shownPower(f: FleetSummary): string | (string | { icon: string })[] {
+  return powerCounts(f) ? markedPower(fleetPower(f)) : fleetPower(f);
 }
 
 /** `8,019` below a million, `1.01m` from there. */
@@ -98,10 +120,19 @@ export function systemOfFleet(
   details: ReadonlyMap<number, SystemDetails>,
   id: number,
 ): number | null {
-  for (const system of details.values()) {
-    if (system.fleets_present.some((f) => f.id === id && standsAlone(f))) return system.id;
-  }
-  return null;
+  const found = listing(details, "fleets_present", id);
+  return found !== null && standsAlone(found.entry) ? found.system : null;
+}
+
+/** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
+export const FLEET_SYSTEM_FACT = "movement_manager/coordinate/origin";
+
+/**
+ * Where the core says the fleet `view` reads is: the fact's link is its system, or null in
+ * hyperspace. Undefined for a station but a guardian that is one.
+ */
+export function fleetPlace(view: Pick<EntityView, "overview">): Fact | undefined {
+  return view.overview.find((f) => f.path?.join("/") === FLEET_SYSTEM_FACT);
 }
 
 /** What a guardian and a monster are called, on their pages and wherever one is named. */
@@ -138,32 +169,38 @@ export function fleetIcon(
   f: FleetSummary,
   shipSizes: ReadonlyMap<string, ShipSizeView>,
 ): string | null {
-  let best: string | null = null;
+  return badgeSize(f, shipSizes)?.icon ?? null;
+}
+
+/** The ship size whose icon is the fleet's badge. */
+function badgeSize(
+  f: FleetSummary,
+  shipSizes: ReadonlyMap<string, ShipSizeView>,
+): ShipSizeView | null {
+  let best: ShipSizeView | null = null;
   let bestRank = 0;
-  let first: string | null = null;
+  let first: ShipSizeView | null = null;
   for (const { key } of f.ship_sizes) {
-    const icon = shipSizes.get(key)?.icon;
-    if (!icon) continue;
-    first ??= icon;
-    const rank = MILITARY_RANK.exec(icon);
+    const size = shipSizes.get(key);
+    if (!size?.icon) continue;
+    first ??= size;
+    const rank = MILITARY_RANK.exec(size.icon);
     if (rank && Number(rank[1]) > bestRank) {
       bestRank = Number(rank[1]);
-      best = icon;
+      best = size;
     }
   }
   return best ?? first;
 }
 
-/** The vanilla station ship sizes, which name no ship-size icon or only the one every starbase shares. */
-const STATION_ICON_KEYS = new Map<string, string>([
-  ["mining_station", MINING_STATION_ICON_KEY],
-  ["research_station", RESEARCH_STATION_ICON_KEY],
-  ["starbase_outpost", starbaseTileKey(1)],
-  ["starbase_starport", starbaseTileKey(2)],
-  ["starbase_starhold", starbaseTileKey(3)],
-  ["starbase_starfortress", starbaseTileKey(4)],
-  ["starbase_citadel", starbaseTileKey(5)],
-]);
+/** The game's pictures of a station of `size`, in order; none for a hull that is no station. */
+function stationIcons(size: ShipSizeView | undefined): string[] {
+  if (size === undefined) return [];
+  if (size.role === "mining_station") return [MINING_STATION_ICON_KEY];
+  if (size.role === "research_station") return [RESEARCH_STATION_ICON_KEY];
+  if (size.role !== "starbase" || size.icon_frame === null) return [];
+  return [...starbaseTileKeys(size.icon_frame), ...(size.icon ? [`sprite:GFX_${size.icon}`] : [])];
+}
 
 /**
  * The texture keys a fleet row draws: the first resource a station works, then the station's own
@@ -174,24 +211,27 @@ export function fleetIconKeys(
   shipSizes: ReadonlyMap<string, ShipSizeView>,
   resourceIcons: ReadonlyMap<string, string> = new Map(),
 ): string[] {
-  const station = STATION_ICON_KEYS.get(f.ship_sizes[0]?.key ?? "");
-  if (station) {
+  const station = stationIcons(shipSizes.get(f.ship_sizes[0]?.key ?? ""));
+  if (station.length > 0) {
     const worked = f.works[0];
-    if (worked === undefined) return [station];
-    return [resourceSprite(canonicalResource(worked), resourceIcons), station];
+    if (worked === undefined) return station;
+    return [resourceSprite(canonicalResource(worked), resourceIcons), ...station];
   }
   const icon = fleetIcon(f, shipSizes);
   return icon ? [`sprite:GFX_${icon}`] : [];
 }
 
+const ROLE_GLYPHS: Readonly<Partial<Record<ShipRole, string>>> = {
+  military: "⋀",
+  constructor: "🔧",
+  science: "⚛",
+  colonizer: "⌂",
+};
+
 /** The glyph drawn when the ship-size sprite is unavailable. */
-export function fleetGlyph(icon: string | null): string {
-  if (icon === null) return "✶";
-  if (MILITARY_RANK.test(icon)) return "⋀";
-  if (icon.includes("constructor")) return "🔧";
-  if (icon.includes("science")) return "⚛";
-  if (icon.includes("colon")) return "⌂";
-  return "✶";
+export function fleetGlyph(f: FleetSummary, shipSizes: ReadonlyMap<string, ShipSizeView>): string {
+  const role = badgeSize(f, shipSizes)?.role ?? null;
+  return (role !== null && ROLE_GLYPHS[role]) || "✶";
 }
 
 export function empireFlagKey(country: CountryNode | undefined): string | null {

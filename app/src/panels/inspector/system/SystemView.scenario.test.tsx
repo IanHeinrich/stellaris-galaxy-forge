@@ -16,8 +16,6 @@ import {
   SCENARIO_RESULT,
 } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -27,7 +25,7 @@ import { DETAILS_DEBOUNCE_MS } from "../../../store/batching";
 import { bindStores } from "../../../store/bindStores";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useEditorStore } from "../../../store/editorStore";
-import { addrKey, useEntityStore, viewKey } from "../../../store/entityStore";
+import { holdPage } from "../../../store/pages/pageFixture";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -135,6 +133,7 @@ describe("a scenario system's overview", () => {
     const html = overview();
     expect(sections(html)).toEqual([
       "Spawn point",
+      "Planets",
       "Resources · 2",
       "Megastructures · 0",
       "Ambient objects · 0",
@@ -292,10 +291,8 @@ function landEntity(line?: number): void {
     addr,
     nodes: [entityNode("initializer", scalar("basic_init_01"))],
   });
-  useEntityStore.setState({
-    views: new Map([[viewKey(addr, []), view]]),
-    sources: new Map([[addrKey(addr), entitySource("system", { addr, text: "id=1", line })]]),
-  });
+  holdPage("view", { addr, path: [] }, view);
+  holdPage("source", addr, entitySource("system", { addr, text: "id=1", line }));
 }
 
 describe("a scenario system's source", () => {

@@ -1,5 +1,7 @@
+import type { EntityKind } from "../generated/EntityKind";
 import type { NameTemplate } from "../generated/NameTemplate";
-import { useGameDataStore } from "../store/gameDataStore";
+import { hasGameData, useGameDataStore, type GameDataState } from "../store/gameDataStore";
+import { ENTITY_MESSAGES } from "./entityMessages";
 import { t } from "./i18n";
 
 /** A name table: localisation keys to the text the game shows for them. */
@@ -65,21 +67,35 @@ interface Named {
   name_key: string;
 }
 
-/** Looks a template's resolved text up, asking for it when it is not there yet. */
-export type ResolveTemplate = (t: NameTemplate) => string | undefined;
+/** The game data names are read from. */
+export type NameData = Pick<
+  GameDataState,
+  "status" | "summary" | "names" | "problems" | "requestName"
+>;
+
+/** Whether the read of the text of the template `key` failed, with none from before it. */
+function unreadIn({ names, problems }: NameData, key: string): boolean {
+  return !names.has(key) && problems.get("names")?.keys.has(key) === true;
+}
 
 /**
- * A templated name resolved against `names`, else the save's stand-in localised token-wise.
- * `ready` says whether game data is loaded; `resolve` gives the backend's text for a template.
+ * A templated name as `data` has it, asking for its text when it is not there yet; meanwhile, and
+ * without game data, the save's stand-in localised token-wise. A stand-in that is only a format's
+ * key, `PLANET_NAME_FORMAT`, is no name, so it is empty while the text is on its way, and
+ * `otherwise` once it couldn't be read.
  */
-export function templateNameIn(
-  names: Names,
-  ready: boolean,
-  resolve: ResolveTemplate,
-  named: Named,
-): string {
-  if (!ready) return displayNameExprIn(names, named.name_key);
-  return resolve(named.name) ?? displayNameExprIn(names, named.name_key);
+export function templateNameIn(data: NameData, named: Named, otherwise = ""): string {
+  const { names } = data;
+  if (hasGameData(data)) {
+    const key = templateKey(named.name);
+    const text = names.get(key);
+    if (text !== undefined) return text;
+    data.requestName(named.name);
+    if (named.name.variables.length > 0 && named.name_key === named.name.key) {
+      return unreadIn(data, key) ? otherwise : "";
+    }
+  }
+  return displayNameExprIn(names, named.name_key);
 }
 
 /** Localised text for `key` when game data is loaded, else its stripped form. */
@@ -122,7 +138,7 @@ function resolved(t: NameTemplate): string | undefined {
 export function displayTemplate(t: NameTemplate): string {
   const text = resolved(t);
   if (text === undefined) return "";
-  return useGameDataStore.getState().status === "ready" ? text : displayNameExpr(text);
+  return hasGameData(useGameDataStore.getState()) ? text : displayNameExpr(text);
 }
 
 /** What comes before the name in a name list's key: the list, then that it names a character. */
@@ -145,14 +161,14 @@ function leaderStandIn(name: NameTemplate): string {
 
 /** A leader's name: the backend's text with game data, else what their name list's keys say. */
 export function leaderName({ id, name }: { id: number; name: NameTemplate }): string {
-  const text = useGameDataStore.getState().status === "ready" ? resolved(name) : undefined;
+  const text = hasGameData(useGameDataStore.getState()) ? resolved(name) : undefined;
   return text || leaderStandIn(name) || t("entity.leader.unnamed", { id: String(id) });
 }
 
-/** A species' name, or its id where the save gives it none. */
+/** A species' name, or its id where the save gives it none or it couldn't be read. */
 export function speciesName({ id, name }: { id: number; name: NameTemplate }): string {
-  if (name.key === "") return t("entity.colony.species_fallback", { id: String(id) });
-  return templateName({ name, name_key: name.key });
+  const unnamed = t("entity.colony.species_fallback", { id: String(id) });
+  return name.key === "" ? unnamed : templateName({ name, name_key: name.key }, unnamed);
 }
 
 /** The names that more than one species of `list` has, whose ids tell them apart. */
@@ -160,7 +176,7 @@ export function sharedNames(
   list: readonly { id: number; name: NameTemplate }[],
 ): ReadonlySet<string> {
   const names = list.map(speciesName);
-  return new Set(names.filter((name, i) => names.indexOf(name) !== i));
+  return new Set(names.filter((name, i) => name !== "" && names.indexOf(name) !== i));
 }
 
 /** The game's sequential name: `fmt` is the key of the number format, and localisation has it. */
@@ -188,8 +204,27 @@ export function templateKeys(t: NameTemplate): string[] {
   return keys;
 }
 
-/** A templated name resolved with game data, else the save's stand-in localised token-wise. */
-export function templateName(named: Named): string {
+/** Whether the backend has still to say what `name` reads, and hasn't failed to. */
+export function isAwaited(name: NameTemplate): boolean {
   const state = useGameDataStore.getState();
-  return templateNameIn(state.names, state.status === "ready", resolved, named);
+  const key = templateKey(name);
+  return hasGameData(state) && name.key !== "" && !state.names.has(key) && !unreadIn(state, key);
+}
+
+/**
+ * A templated name resolved with game data, else the save's stand-in localised token-wise;
+ * `otherwise` where that is no name and the game data's couldn't be read.
+ */
+export function templateName(named: Named, otherwise?: string): string {
+  return templateNameIn(useGameDataStore.getState(), named, otherwise);
+}
+
+/** What the page and the lists call `entity`, of `kind`: its name, or its kind and id once that couldn't be read. */
+export function entityName(kind: EntityKind, entity: Named & { id: number }): string {
+  return templateName(entity, kindAndId(kind, entity.id));
+}
+
+/** `fleet #12`: an entity whose name can't be told. */
+export function kindAndId(kind: EntityKind, id: number): string {
+  return t(ENTITY_MESSAGES.hash[kind], { id: String(id) });
 }

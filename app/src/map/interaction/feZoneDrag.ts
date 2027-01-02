@@ -1,6 +1,6 @@
-import { feDirectionLabel, feZoneRefusal } from "../../lib/feZone";
+import { feDirectionLabel, feZoneRefusal } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
-import { useEditorStore } from "../../store/editorStore";
+import { moveFeZone } from "../../store/editor/feZoneEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { MapTooltip } from "../../store/mapChromeStore";
 import type { Camera } from "../Camera";
@@ -25,7 +25,7 @@ function previewAt(anchor: number, x: number, y: number): FeZonePreview | null {
 }
 
 /**
- * The fallen empire zone side of `MapIntent`: a ring dragged about its anchor, snapped to the
+ * The fallen empire zone side of `SelectIntent`: a ring dragged about its anchor, snapped to the
  * mod's grid, until the edit it sends settles.
  */
 export class FeZoneDrag {
@@ -63,9 +63,7 @@ export class FeZoneDrag {
       this.end();
       return;
     }
-    this.preview.settle(
-      useEditorStore.getState().moveFeZone(anchor, preview.direction, preview.distance),
-    );
+    this.preview.settle(moveFeZone(anchor, preview.direction, preview.distance));
   }
 
   end(): void {

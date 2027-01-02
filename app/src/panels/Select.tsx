@@ -1,5 +1,5 @@
 import { wordingText, type Wording } from "../lib/i18n";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 
 /** One entry of a drop-down: a message, or text already in the language shown. */
 export type SelectChoice<T extends string> = { value: T } & Wording;

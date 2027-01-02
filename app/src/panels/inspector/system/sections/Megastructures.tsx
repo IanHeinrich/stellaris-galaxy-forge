@@ -1,25 +1,31 @@
-import { useState } from "react";
 import type { MegastructureSummary } from "../../../../generated/MegastructureSummary";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
-import { isGatewayMegastructure, megastructureParts } from "../../../../lib/details/labels";
+import {
+  isGatewayMegastructure,
+  megastructureParts,
+} from "../../../../lib/megastructures/megastructureLabels";
 import {
   megastructurePageNeeds,
   NO_MEGASTRUCTURES,
   originMark,
   originOf,
-} from "../../../../lib/details/placedRows";
+} from "../../../../lib/megastructures/placedRows";
 import { documentCapabilities, supports } from "../../../../lib/capabilities";
-import { templateName } from "../../../../lib/names";
+import { entityName } from "../../../../lib/names";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCountryName } from "../../../../store/browserRows";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon, OriginMark } from "../../../parts";
-import { DrillRow, Empty, FocusButton, MoreButton, Section, Swatch } from "../../parts";
-import { gatewayActive, LIST_LIMIT } from "../../rows";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillRow, Empty, FocusButton, Section, Swatch } from "../../parts";
+import { gatewayActive } from "../../rows";
+import { AddToSystem } from "../AddButtons";
+import { openOnOverview } from "../openOnOverview";
 
 function MegastructureRowView({
   megastructure,
@@ -32,6 +38,7 @@ function MegastructureRowView({
   const owner = useCountryName(megastructure.owner);
   const bypasses = useGalaxyStore((s) => s.bypasses);
   const names = useGameDataStore((s) => s.names);
+  const types = useGameDataStore((s) => s.megastructureTypes);
   const opener = useOpenEntity();
   const orbits = useDetailsStore((s) =>
     megastructure.planet === null
@@ -43,9 +50,9 @@ function MegastructureRowView({
   const opens = useFileSessionStore(
     (s) => needs !== null && supports(documentCapabilities(s), needs),
   );
-  const parsed = megastructureParts(megastructure.kind);
+  const parsed = megastructureParts(megastructure.kind, types);
   const name = names.get(megastructure.kind) ?? parsed.name;
-  const gateway = isGatewayMegastructure(megastructure.kind);
+  const gateway = isGatewayMegastructure(megastructure.kind, types);
   const state = gateway
     ? gatewayActive(bypasses, system)
       ? t("system.megastructures.active")
@@ -56,7 +63,9 @@ function MegastructureRowView({
     <DrillRow
       requires={needs ?? undefined}
       inert={needs === null}
-      onOpen={() => opener.open({ kind: "megastructure", id: megastructure.id }, name)}
+      onOpen={() =>
+        openOnOverview(() => opener.open({ kind: "megastructure", id: megastructure.id }, name))
+      }
     >
       <Icon className="pi mega" keys={[MEGASTRUCTURE_ICON_KEY]} glyph="◈" />
       <span>
@@ -71,7 +80,8 @@ function MegastructureRowView({
           {megastructure.planet !== null && (
             <span>
               {t("system.megastructures.around", {
-                name: orbits === undefined ? `#${megastructure.planet}` : templateName(orbits),
+                name:
+                  orbits === undefined ? `#${megastructure.planet}` : entityName("planet", orbits),
               })}
             </span>
           )}
@@ -82,7 +92,7 @@ function MegastructureRowView({
   );
 }
 
-/** The system's megastructures; with none, a line on how to add one where the document can. */
+/** The system's megastructures; with the button that adds one where the document can. */
 export function MegastructureSection({
   megastructures,
   system,
@@ -91,23 +101,29 @@ export function MegastructureSection({
   system: number;
 }) {
   const t = useT();
-  const [all, setAll] = useState(false);
+  const names = useGameDataStore((s) => s.names);
+  const types = useGameDataStore((s) => s.megastructureTypes);
   const addable = useFileSessionStore((s) => documentCapabilities(s).add_megastructures !== "none");
   if (megastructures.length === 0 && !addable) return null;
-  const shown = all ? megastructures : megastructures.slice(0, LIST_LIMIT);
   return (
     <Section
       id="system.megastructures"
       title={t("system.megastructures.title")}
       count={megastructures.length}
     >
-      {megastructures.length === 0 && <Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
-      {shown.map((m) => (
-        <MegastructureRowView key={m.id} megastructure={m} system={system} />
-      ))}
-      {!all && megastructures.length > LIST_LIMIT && (
-        <MoreButton count={megastructures.length - LIST_LIMIT} onClick={() => setAll(true)} />
-      )}
+      <InspectorList
+        id="system.megastructures"
+        items={megastructures}
+        itemKey={(megastructure) => megastructure.id}
+        filter={{
+          pick: byText(({ kind }) => [names.get(kind) ?? megastructureParts(kind, types).name]),
+        }}
+        row={(megastructure) => (
+          <MegastructureRowView megastructure={megastructure} system={system} />
+        )}
+        empty={<Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
+        add={<AddToSystem add="megastructure" system={system} />}
+      />
     </Section>
   );
 }

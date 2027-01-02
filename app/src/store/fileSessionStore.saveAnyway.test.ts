@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Issue } from "../generated/Issue";
 import type { SaveReply } from "../generated/SaveReply";
@@ -9,7 +6,7 @@ import { detail } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { useFileSessionStore } from "./fileSessionStore";
-import { confirmGameRunning } from "./fileSessionStore.saveGate";
+import { confirmGameRunning } from "./file/fileSessionStore.saveGate";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { answers, asked, edit, resetSession, session, withIssues } from "./sessionFixture";
 
@@ -135,7 +132,7 @@ describe("a second question while one is up", () => {
 
   it("a paused Save as picked up meanwhile writes nothing", async () => {
     answers.saveIssues = null;
-    withIssues([OPEN_RESULT.issues[0]]);
+    withIssues([{ ...OPEN_RESULT.issues[0], systems: [3] }]);
     const paused = session().saveAs();
     await until(() => expect(session().saveIssuesPrompt).not.toBeNull());
     session().answerSaveIssues("review");

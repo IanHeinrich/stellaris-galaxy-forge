@@ -3,28 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Kunides #12 and 3 lanes, with 1 fleet
-inverse: RestoreEntities "Restored Kunides #12 and 3 lanes"
-  System 12 (787 bytes)
-  System 266 (691 bytes)
-  System 408 (887 bytes)
-  System 538 (826 bytes)
-  Planet 470 (461 bytes)
-  Planet 471 (617 bytes)
-  Planet 472 (871 bytes)
-  Planet 473 (868 bytes)
-  Planet 474 (871 bytes)
-  Planet 475 (550 bytes)
-  Planet 476 (552 bytes)
-  Country 9 (19655 bytes)
-  Fleet 130 (1941 bytes)
-  Ship 653 (1728 bytes)
-  Ship 654 (1726 bytes)
-  Ship 655 (1314 bytes)
-  Ship 656 (1312 bytes)
-  Ship 657 (1309 bytes)
-  Ship 658 (1309 bytes)
-  Clusters 0 (5538 bytes)
-  FleetTemplate 33 (444 bytes)
 
 --- gamestate
 +++ gamestate

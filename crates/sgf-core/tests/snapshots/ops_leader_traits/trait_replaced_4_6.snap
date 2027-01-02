@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave leader #67108890 Resilient 2 in place of Resilient
-inverse: AddLeaderTrait { leader: 67108890, trait: "leader_trait_resilient", replaces: ["leader_trait_resilient_2"] }
 
 --- gamestate
 +++ gamestate

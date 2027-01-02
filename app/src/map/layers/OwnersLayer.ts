@@ -1,97 +1,30 @@
-import { Container, Graphics, Ticker } from "pixi.js";
+import { Container, Ticker } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SystemNode } from "../../generated/SystemNode";
-import type { Region } from "../../lib/geometry/polygon";
 import { territoryParams, type TerritorySystem } from "../../lib/geometry/territory";
-import type { Banding, BandWidths, Reply, Shape } from "../../lib/geometry/territories";
+import type { Pt } from "../../lib/geometry/pt";
+import type { BandWidths, Reply, Shape } from "../../lib/geometry/territories";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
-import { ownerTerritoryKind } from "../../lib/ownership";
+import { ownerTerritoryKind } from "../../lib/empires/ownership";
 import type { Camera } from "../Camera";
-import type { OwnerColors } from "../../lib/visual/ownerColors";
-import { regionsShown } from "../../lib/precursors";
+import { regionsShown } from "../../lib/empires/precursors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
-import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
-import {
-  boundsOf,
-  desaturate,
-  fillBand,
-  fillRegion,
-  pointsOf,
-  restrokeStale,
-  strokeInside,
-  strokeUnit,
-  type Stroked,
-} from "./regionPainter";
+import { restrokeStale, strokeUnit } from "./regionPainter";
+import { Territory, type TerritoryPlanes } from "./Territory";
+import { TerritoryLook } from "./territoryLook";
 
-/**
- * The game's camera distance per unit of map scale: its 35° field of view over a 1440 px tall
- * screen. The border shader blends by this distance over 1600, saturating when zoomed out.
- */
-const CAMERA_DISTANCE_PER_SCALE = 720 / Math.tan((17.5 * Math.PI) / 180);
-const CAMERA_DISTANCE_FULL = 1600;
-/** The game's fill deepens as the camera pulls back: about 0.27 close up and 0.64 zoomed out. */
-const FILL_ALPHA_NEAR = 0.18;
-const FILL_ALPHA_FAR = 0.67;
-/**
- * The border band lies inside its own territory, so neighbours' bands sit side by side. The
- * game's widens in world units as the camera pulls back, from about 2.3 close up to 5.4 zoomed out.
- * These are its widths where the field falls as steeply as round a lone system.
- */
-const BAND_NEAR_WORLD = 1.6;
-const BAND_FAR_WORLD = 5.9;
-/**
- * The game's bands keep their hue and brightness at about 60% of the saturation, and are close
- * to opaque: a grey band shows no tint of the blue fill under it.
- */
-const BAND_ALPHA = 0.9;
-const BAND_SATURATION = 0.6;
-/** A faint hairline of the fill colour just inside the band, 1 px at every zoom. */
-const RIM_PX = 1;
-const RIM_ALPHA = 0.5;
-/** The outer quarter of the band is darkened, the seam between two neighbours: a band of its own. */
-const SEAM_SHARE = 0.25;
-const SEAM_DARKEN = 0.25;
-const EMPHASIS_PX = 3;
-const EMPHASIS_GLOW_PX = 18;
-const EMPHASIS_GLOW_ALPHA = 0.3;
-/**
- * Under the precursor regions a territory is faint and grey, because its coloured band and fill
- * read as one more region.
- */
+/** How strongly the territories and their names show under the precursor regions. */
 const UNDER_PRECURSORS_ALPHA = 0.2;
-const UNDER_PRECURSORS_GREY = 0x6b7079;
-interface CountryShape extends Stroked {
-  /** The drawn outline: the country's region with its corners rounded off. */
-  outline: Region;
-  /** The band, its seam, and the part of the territory inside the band, from the client. */
-  band: Region;
-  seam: Region;
-  inner: Region;
-  colors: OwnerColors;
-  fill: Graphics;
-  edge: Graphics;
-  emphasis: Graphics;
-}
-
-/** The border shader's camera-distance factor at `unitsPerPixel`: 0 close up, 1 zoomed out. */
-function cameraFar(unitsPerPixel: number): number {
-  return Math.min(1, (CAMERA_DISTANCE_PER_SCALE * unitsPerPixel) / CAMERA_DISTANCE_FULL);
-}
-
-/** Every point of the shape's outline and band: what drawing its edge costs. */
-function pointCount({ outline, band, seam, inner }: CountryShape): number {
-  return pointsOf(outline, band, seam, inner);
-}
 
 /**
  * The game's territories: each owner's region from the composed ownership, its corners rounded,
- * filled with its second flag colour and outlined with its first in a chunky screen-stable
- * stroke over a soft halo. Each separate piece of a region shows the empire's flag symbol over
- * its name, in world units, in the widest room the piece has; they fade out a moment after
- * system names appear. A marauder clan's badge shows a skull in place of a flag. The regions
+ * filled with its second flag colour and outlined with its first, both as they look on the
+ * game's map at the camera's distance. Each separate piece of a region shows the empire's flag
+ * symbol over its name, in world units, in the widest room the piece has; they fade out a moment
+ * after system names appear. A marauder clan's badge shows a skull in place of a flag. The regions
  * come from the client, a beat later when it is a worker; a delta recomputes only the owners it
  * can have changed.
  */
@@ -100,20 +33,22 @@ export class OwnersLayer implements MapLayer {
   readonly container = new Container();
   /** The painted regions, hidden with the layer; the emphasis between them and the badges stays. */
   private readonly territories = new Container({ label: "territories" });
-  private readonly fills = new Container({ label: "fills" });
-  private readonly edges = new Container({ label: "edges" });
-  private readonly emphases = new Container({ label: "emphases" });
+  private readonly planes: TerritoryPlanes = {
+    gaps: new Container({ label: "gaps" }),
+    fills: new Container({ label: "fills" }),
+    edges: new Container({ label: "edges" }),
+    emphases: new Container({ label: "emphases" }),
+  };
+  private readonly look = new TerritoryLook();
   private readonly labels: EmpireLabels;
   /** The empire names and emblems, above the lanes and stars as in the game. */
   readonly overlay: Container;
   private emphasised = new Set<number>();
   private shownKinds: ReadonlySet<SpecialKind> = new Set();
   private ctx: RenderContext = EMPTY_CONTEXT;
-  private underPrecursors = false;
   /** The owner of every system as last sent to the client, hidden ones taken off. */
   private owners: ReadonlyMap<number, number> = EMPTY_CONTEXT.owners;
-  private readonly shapes = new Map<number, CountryShape>();
-  private unit = 1;
+  private readonly shapes = new Map<number, Territory>();
   /** The band widths last asked of the client. */
   private widths: BandWidths = { band: 0, seam: 0 };
   private view: number[] = [-Infinity, -Infinity, Infinity, Infinity];
@@ -125,10 +60,12 @@ export class OwnersLayer implements MapLayer {
   private destroyed = false;
 
   constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
+    const { gaps, fills, edges, emphases } = this.planes;
+    fills.alpha = this.look.fillAlpha();
     this.labels = new EmpireLabels();
     this.overlay = this.labels.container;
-    this.territories.addChild(this.fills, this.edges);
-    this.container.addChild(this.territories, this.emphases);
+    this.territories.addChild(gaps, fills, edges);
+    this.container.addChild(this.territories, emphases);
     client.onReply((reply) => this.onReply(reply));
   }
 
@@ -139,8 +76,9 @@ export class OwnersLayer implements MapLayer {
     const under = regionsShown(ctx.precursors);
     this.territories.alpha = under ? UNDER_PRECURSORS_ALPHA : 1;
     this.labels.setDim(under ? UNDER_PRECURSORS_ALPHA : 1);
-    if (under !== this.underPrecursors) {
-      this.underPrecursors = under;
+    if (under !== this.look.underPrecursors) {
+      this.look.underPrecursors = under;
+      this.planes.gaps.visible = !under;
       for (const [id, shape] of this.shapes) this.paint(id, shape);
     }
     if (
@@ -189,12 +127,12 @@ export class OwnersLayer implements MapLayer {
 
   onViewport(cam: Camera): void {
     this.view = cam.worldBounds();
-    const far = cameraFar(1 / cam.scale);
-    this.fills.alpha = FILL_ALPHA_NEAR + (FILL_ALPHA_FAR - FILL_ALPHA_NEAR) * far;
     const unit = strokeUnit(cam.scale);
-    if (unit !== this.unit) {
-      this.unit = unit;
-      const widths = this.bandWidths();
+    if (unit !== this.look.unit) {
+      this.look.unit = unit;
+      this.planes.fills.alpha = this.look.fillAlpha();
+      for (const shape of this.shapes.values()) shape.tint();
+      const widths = this.look.bandWidths();
       if (widths.band !== this.widths.band || widths.seam !== this.widths.seam) {
         this.widths = widths;
         this.client.band(widths, this.epoch);
@@ -232,6 +170,11 @@ export class OwnersLayer implements MapLayer {
     this.labels.destroy();
   }
 
+  ownerAt(at: Pt): number | null {
+    for (const [id, shape] of this.shapes) if (shape.paintedAt(at)) return id;
+    return null;
+  }
+
   private applyVisibility(): void {
     this.territories.visible = this.shown || this.clansShown;
     this.labels.setShown(this.shown);
@@ -263,7 +206,7 @@ export class OwnersLayer implements MapLayer {
     this.epoch++;
     this.owners = this.hiddenTakenOff(this.ctx.owners);
     const systems = [...this.ctx.systems.values()].map((s) => this.territorySystem(s));
-    this.widths = this.bandWidths();
+    this.widths = this.look.bandWidths();
     const params = territoryParams(this.ctx.border);
     this.client.reset(systems, params, this.ctx.table.keys(), this.widths, this.epoch);
   }
@@ -275,7 +218,7 @@ export class OwnersLayer implements MapLayer {
   private onReply(reply: Reply): void {
     if (this.destroyed || reply.epoch < this.epoch || reply.kind === "regions") return;
     if (reply.kind === "band") {
-      for (const [id, banding] of reply.bands) this.reband(id, banding);
+      for (const [id, banding] of reply.bands) this.shapes.get(id)?.reband(banding);
       return;
     }
     if (reply.kind === "reset") {
@@ -288,44 +231,16 @@ export class OwnersLayer implements MapLayer {
     this.labels.layout();
   }
 
-  private reband(id: number, banding: Banding): void {
-    const shape = this.shapes.get(id);
-    if (!shape) return;
-    Object.assign(shape, banding);
-    shape.points = pointCount(shape);
-    this.drawEdge(shape);
-  }
-
-  private show(id: number, { outline, scans, band, seam, inner }: Shape): void {
+  private show(id: number, traced: Shape): void {
     let shape = this.shapes.get(id);
     if (!shape) {
-      shape = {
-        outline: [],
-        band: [],
-        seam: [],
-        inner: [],
-        colors: { outline: 0, fill: 0 },
-        fill: new Graphics(),
-        edge: new Graphics(),
-        emphasis: new Graphics(),
-        unit: 0,
-        bounds: [0, 0, 0, 0],
-        points: 0,
-      };
-      this.fills.addChild(shape.fill);
-      this.edges.addChild(shape.edge);
-      this.emphases.addChild(shape.emphasis);
+      shape = new Territory(this.planes, this.look);
       this.shapes.set(id, shape);
     }
-    shape.outline = outline;
-    shape.band = band;
-    shape.seam = seam;
-    shape.inner = inner;
-    shape.bounds = boundsOf(outline);
-    shape.points = pointCount(shape);
-    this.labels.set(id, scans);
+    shape.reshape(traced);
+    this.labels.set(id, traced.seats);
     this.paint(id, shape);
-    this.drawEmphasis(id, shape);
+    shape.drawEmphasis(this.emphasised.has(id));
     this.applyHidden(id, shape);
   }
 
@@ -335,12 +250,9 @@ export class OwnersLayer implements MapLayer {
     this.labels.refreshVisibility();
   }
 
-  private applyHidden(id: number, shape: CountryShape): void {
+  private applyHidden(id: number, shape: Territory): void {
     const listed = !this.ctx.hiddenCountries.has(id);
-    const painted = listed && (this.isClan(id) ? this.clansShown : this.shown);
-    shape.fill.visible = painted;
-    shape.edge.visible = painted;
-    shape.emphasis.visible = listed;
+    shape.setShown(listed && (this.isClan(id) ? this.clansShown : this.shown), listed);
   }
 
   private isClan(id: number): boolean {
@@ -350,52 +262,14 @@ export class OwnersLayer implements MapLayer {
   private remove(id: number): void {
     const shape = this.shapes.get(id);
     if (!shape) return;
-    shape.fill.destroy();
-    shape.edge.destroy();
-    shape.emphasis.destroy();
+    shape.destroy();
     this.shapes.delete(id);
     this.labels.remove(id);
   }
 
-  private paint(id: number, shape: CountryShape): void {
+  private paint(id: number, shape: Territory): void {
     const colors = this.ctx.table.get(id)?.colors;
-    if (!colors) return;
-    shape.colors = colors;
-    this.drawFill(shape);
-    this.drawEdge(shape);
-  }
-
-  private drawFill({ fill, outline, colors }: CountryShape): void {
-    fill.clear();
-    fillRegion(fill, outline, { color: this.tint(colors.fill) });
-  }
-
-  /** `color`, or one grey for every empire while the precursor regions show. */
-  private tint(color: number): number {
-    return this.underPrecursors ? UNDER_PRECURSORS_GREY : color;
-  }
-
-  private bandWidths(): BandWidths {
-    const band = BAND_NEAR_WORLD + (BAND_FAR_WORLD - BAND_NEAR_WORLD) * cameraFar(this.unit);
-    return { band, seam: band * SEAM_SHARE };
-  }
-
-  /**
-   * The band and its darker seam, both regions inside the territory, and the fill colour's
-   * hairline just inside the band.
-   */
-  private drawEdge(shape: CountryShape): void {
-    const { edge, colors } = shape;
-    edge.clear();
-    shape.unit = this.unit;
-    const color = this.tint(desaturate(colors.outline, BAND_SATURATION));
-    fillBand(edge, shape, { color, alpha: BAND_ALPHA, seamDarken: SEAM_DARKEN });
-    if (shape.inner.length === 0) return;
-    strokeInside(edge, shape.inner, {
-      color: this.tint(colors.fill),
-      width: RIM_PX * this.unit,
-      alpha: RIM_ALPHA,
-    });
+    if (colors) shape.paint(colors);
   }
 
   /**
@@ -404,9 +278,9 @@ export class OwnersLayer implements MapLayer {
    * in outline points, because the strokes are tessellated when the frame renders.
    */
   private restrokeTick(): void {
-    const done = restrokeStale(this.shapes, this.unit, this.view, (id, shape) => {
-      this.drawEdge(shape);
-      this.drawEmphasis(id, shape);
+    const done = restrokeStale(this.shapes, this.look.unit, this.view, (id, shape) => {
+      shape.drawEdge();
+      shape.drawEmphasis(this.emphasised.has(id));
     });
     if (!done) return;
     this.restroking = false;
@@ -421,25 +295,7 @@ export class OwnersLayer implements MapLayer {
       if (kind !== null && this.shownKinds.has(kind)) emphasised.add(entry.id);
     }
     this.emphasised = emphasised;
-    for (const [id, shape] of this.shapes) this.drawEmphasis(id, shape);
+    for (const [id, shape] of this.shapes) shape.drawEmphasis(emphasised.has(id));
     this.applyVisibility();
-  }
-
-  private drawEmphasis(id: number, { emphasis, outline }: CountryShape): void {
-    emphasis.clear();
-    if (!this.emphasised.has(id)) return;
-    for (const ring of outline.flat()) emphasis.poly(ring, true);
-    emphasis.stroke({
-      color: EMPHASIS_COLOR,
-      width: EMPHASIS_GLOW_PX * this.unit,
-      alpha: EMPHASIS_GLOW_ALPHA,
-      join: "round",
-    });
-    for (const ring of outline.flat()) emphasis.poly(ring, true);
-    emphasis.stroke({
-      color: EMPHASIS_COLOR,
-      width: EMPHASIS_PX * this.unit,
-      join: "round",
-    });
   }
 }

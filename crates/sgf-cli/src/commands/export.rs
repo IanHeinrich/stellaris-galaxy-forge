@@ -7,9 +7,9 @@ use sgf_core::export::{self, ExportReport, ScenarioProfile};
 use sgf_core::message::Message;
 use sgf_core::projections::galaxy::PaintSpawnKind;
 use sgf_core::session::Session;
-use sgf_gamedata::LoadOptions;
+use sgf_gamedata::{GameData, LoadOptions};
 
-use super::{Outcome, Run, join};
+use super::{Outcome, Run, game_data_or_warn, join};
 use crate::cli::Profile;
 
 /// Export the save's galaxy as a scenario file, then say what it could not carry over.
@@ -22,14 +22,10 @@ pub fn run(
     opts: Option<&LoadOptions>,
     profile: Profile,
 ) -> Run {
-    let session = Session::open(sav)?;
-    let gd = opts.and_then(|opts| match super::game_data(opts) {
-        Ok(gd) => Some(gd),
-        Err(e) => {
-            eprintln!("warning: {e}; writing name keys as the save holds them");
-            None
-        }
-    });
+    let mut session = Session::open(sav)?;
+    let gd =
+        opts.and_then(|opts| game_data_or_warn(opts, "writing name keys as the save holds them"));
+    GameData::fit(gd.as_ref(), &mut session);
     let (resolve, sources) = sgf_gamedata::export_resolvers(gd.as_ref());
     let name = name.map_or_else(
         || stem(out).unwrap_or_else(|| session.title()),

@@ -12,4 +12,8 @@ label: string,
 /**
  * The planet classes the install uses it on, by key, sorted.
  */
-classes: Array<string>, };
+classes: Array<string>, 
+/**
+ * `Some(true)` for a star's model, offered to a star and to no planet; `None` for a planet's.
+ */
+star?: boolean, };

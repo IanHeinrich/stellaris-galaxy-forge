@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BodySpawn } from "../../../generated/BodySpawn";
 import { detailOf } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -48,9 +46,9 @@ beforeEach(() => {
 
 const STAR = planet(99, "", { class: "pc_k_star", star_class: "sc_k", role: "primary" });
 
-/** The head's line under the name: the star, the planets and the nebula. */
+/** The head's line of the star, the planets and the nebula. */
 function headLine(html: string): string {
-  const start = html.indexOf('<div class="ins-sub muted">');
+  const start = html.lastIndexOf('<div class="ins-sub muted">', html.indexOf("nebula"));
   return html.slice(start, html.indexOf("</div>", start));
 }
 
@@ -170,7 +168,7 @@ describe("a rolled scenario system", () => {
     expect(g).toBeLessThan(k);
     expect(k).toBeLessThan(b);
     const rows = poolRows(html);
-    expect(rows.every((r) => /^<span class="pi ghost"/.test(r.icon))).toBe(true);
+    expect(rows.every((r) => /^<span class="pi ghost star-art"/.test(r.icon))).toBe(true);
     const bars = rows.map((r) => [r.width, r.segments[0]?.fill, r.chance]);
     expect(bars).toEqual([
       ["100.0%", "#ffe066", "50%"],

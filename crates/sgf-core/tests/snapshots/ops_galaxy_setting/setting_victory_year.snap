@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set victory year to 2201
-inverse: RestoreGalaxySetting { description: "Set victory year to 2201", key: "victory_year", text: Some("300") }
 
 --- gamestate
 +++ gamestate

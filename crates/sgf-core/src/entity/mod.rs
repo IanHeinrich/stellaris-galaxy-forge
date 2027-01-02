@@ -16,33 +16,41 @@ use crate::cst::{CstError, Node};
 use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
-use crate::format::save::write::stored_resources;
+use crate::format::save::added::rows_where;
+use crate::format::save::read::government::listed;
+use crate::format::save::read::{diplomacy, stored_resources, technologies};
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::span::Span;
+use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
+use crate::views::diplomacy::{Diplomacy, HeldColony};
 use crate::views::government::EmpireGovernment;
+use crate::views::heaven::WarInHeaven;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
 use crate::views::leaders::{LeaderEmpire, LeaderView};
-use crate::views::species::{EmpireSpecies, SpeciesView};
+use crate::views::relics::EmpireRelics;
+use crate::views::species::{EmpireSpecies, SpeciesLook, SpeciesView};
+use crate::views::technologies::{EmpirePast, EmpireTechnologies};
 use crate::views::{ErrorKind, SgfError};
 
-pub(crate) use address::{address, inner_sections};
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
+pub use facts::heaven::{HEAVEN, HeavenScript};
 pub use facts::paragon::{
-    EventStory, TraitStory, event_story, move_leaves_story, story_can_start, trait_story,
+    EventStory, TraitProgress, TraitStory, event_story, move_leaves_story, story_can_start,
+    trait_progress, trait_story,
 };
 pub use schema::{EntitySchema, FieldSchema, FieldType};
 pub use views::{
-    ContentsRow, EntityAddr, EntityKind, EntityNode, EntitySource, EntityView, Fact, NodeValue,
-    PlanetPage, PlanetPageAnomaly, PlanetPageClearing, PlanetPageColony, PlanetPageDeposit,
-    PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
-    PlanetPageTimedModifier, ScalarForm,
+    ClassLoss, ColonyLoss, ContentsRow, EntityAddr, EntityKind, EntityNode, EntitySource,
+    EntityView, Fact, NodeValue, PlanetPage, PlanetPageAnomaly, PlanetPageClearing,
+    PlanetPageColony, PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon,
+    PlanetPageSpecies, PlanetPageTimedModifier, ScalarForm,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -166,11 +174,9 @@ pub fn get_entity(
 /// planets, so there every id is [`EntityError::NotFound`].
 pub fn get_planet_page(doc: &Document, id: u32) -> Result<PlanetPage, EntityError> {
     let addr = EntityAddr::new(EntityKind::Planet, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    let statement = first_statement(addr, &root)?;
-    Ok(facts::planet::page(doc, id, statement, current))
+    read_entity(doc, addr, |node, src| {
+        facts::planet::page(doc, id, node, src)
+    })
 }
 
 /// What save country `id` has of each resource, in file order, read from its current bytes;
@@ -180,14 +186,56 @@ pub fn get_stored_resources(
     doc: &Document,
     id: u32,
 ) -> Result<Option<Vec<ResourceAmount>>, EntityError> {
-    let addr = EntityAddr::new(EntityKind::Country, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    Ok(stored_resources::read(
-        first_statement(addr, &root)?,
-        current,
-    ))
+    read_country(doc, id, stored_resources::read)
+}
+
+/// What save country `id` has researched, is researching and may pick, read from its current bytes;
+/// `None` for a country that researches nothing. A scenario holds no countries, so there every id
+/// is [`EntityError::NotFound`].
+pub fn get_technologies(
+    doc: &Document,
+    id: u32,
+) -> Result<Option<EmpireTechnologies>, EntityError> {
+    read_country(doc, id, technologies::read)
+}
+
+/// The relics of every country that has one, by country id. A scenario holds no countries, so there
+/// it is empty.
+pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
+    let held = |bytes: &[u8]| memchr::memmem::find(bytes, b"relics=").is_some();
+    let mut found: Vec<EmpireRelics> = rows_where(doc, Table::Country, held)?
+        .into_iter()
+        .map(|row| EmpireRelics {
+            country: row.id,
+            relics: listed(&row.node, keys::RELICS, row.src),
+        })
+        .filter(|empire| !empire.relics.is_empty())
+        .collect();
+    found.sort_by_key(|empire| empire.country);
+    Ok(found)
+}
+
+/// How the empires of a save stand with each other. What can't be read is counted in
+/// [`Diplomacy::unread`]. A scenario holds no countries, so there it is empty.
+pub fn get_diplomacy(doc: &Document) -> Diplomacy {
+    diplomacy::of_save(doc)
+}
+
+/// The fallen empires of a save and how far its War in Heaven is. A scenario holds no countries, so
+/// there it has none.
+pub fn get_war_in_heaven(doc: &Document, graph: &GalaxyGraph) -> WarInHeaven {
+    facts::heaven::of_save(doc, graph)
+}
+
+/// The colonies `countries` own, in file order, with who holds each. A scenario holds none.
+pub fn get_colonies_of(doc: &Document, countries: &[u32]) -> Vec<HeldColony> {
+    diplomacy::colonies_of(doc, countries)
+}
+
+/// What of the past of save country `id` its technologies ask for. A scenario holds no countries,
+/// so there every id is [`EntityError::NotFound`].
+pub fn get_empire_past(doc: &Document, id: u32) -> Result<EmpirePast, EntityError> {
+    read_country(doc, id, technologies::past)
 }
 
 /// The living leaders save country `id` owns, read from their current bytes: the ruler, the
@@ -263,6 +311,12 @@ pub fn get_species(doc: &Document, id: u32) -> Result<SpeciesView, EntityError> 
     Ok(species?)
 }
 
+/// The species the save's global event target `name` names. A scenario has no such targets, so
+/// there it is always `None`.
+pub fn get_target_species(doc: &Document, name: &str) -> Option<SpeciesLook> {
+    facts::species::named_by_target(doc, name)
+}
+
 /// The species among the pops of save country `id`: its founder species, then the others by their
 /// pops, most first. A scenario holds no countries, so there every id is
 /// [`EntityError::NotFound`].
@@ -298,15 +352,9 @@ fn read_entity<T>(
 /// country without them, such as a space creature. A scenario holds no countries, so there
 /// every id is [`EntityError::NotFound`].
 pub fn get_government(doc: &Document, id: u32) -> Result<Option<EmpireGovernment>, EntityError> {
-    let addr = EntityAddr::new(EntityKind::Country, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    Ok(facts::government::of_country(
-        doc,
-        first_statement(addr, &root)?,
-        current,
-    ))
+    read_country(doc, id, |node, src| {
+        facts::government::of_country(doc, node, src)
+    })
 }
 
 /// What `leaders`, those [`get_leaders`] lists for country `id`, dress by beside what each says.

@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { t } from "../../../../../lib/i18n";
 
-vi.mock("../../../../../api/ipc");
-vi.mock("../../../../../api/events");
 vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { FeLinkFlags } from "../../../../../generated/FeLinkFlags";
-import { newFeZone } from "../../../../../lib/feZone";
+import { newFeZone } from "../../../../../lib/scenario/feZone";
 import { bindStores } from "../../../../../store/bindStores";
 import { detailOf } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
@@ -55,7 +53,7 @@ describe("a scenario system's fallen empire links", () => {
     expect(html.indexOf("Fallen empire zone")).toBeLessThan(html.indexOf("Fallen empire links"));
     expect(html.indexOf("Fallen empire links")).toBeLessThan(html.indexOf("basic_init_01"));
     expect(html).toMatch(
-      /Linked to the zone of <button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink from Sirius&#x27;s zone"[^>]*>×<\/button>/,
+      /Linked to the zone of <button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink from Sirius&#x27;s zone"[^>]*>✕<\/button>/,
     );
     expect(html).toMatch(/Linked to the zone of <button[^>]*>Deneb<\/button>/);
     expect(html.indexOf(">Sirius</button>")).toBeLessThan(html.indexOf(">Deneb</button>"));

@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Dismissed militarist1 #113 from Red Giant Empire #0
-inverse: RestoreEntities "Undid: Dismissed militarist1 #113 from Red Giant Empire #0"
-  Country 0 (30860 bytes)
-  Leader 113 (1053 bytes)
 
 --- gamestate
 +++ gamestate

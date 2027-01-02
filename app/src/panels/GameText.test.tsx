@@ -1,9 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-vi.mock("./useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("./useTextureUrl", () => ({ useTextureUrl: (keys: readonly string[]) => keys[0] }));
 vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import { useDetailsStore } from "../store/detailsStore";
@@ -14,8 +12,8 @@ beforeEach(() => {
   resetStores();
   useDetailsStore.setState({
     resourceIcons: new Map([
-      ["energy", "GFX_energy"],
-      ["minerals", "GFX_minerals"],
+      ["energy", "sprite:GFX_energy"],
+      ["minerals", "sprite:GFX_minerals"],
     ]),
   });
 });
@@ -32,7 +30,8 @@ describe("GameText", () => {
     expect(html).toContain('<span class="gt-Y">');
     expect(html).toContain('<span class="gt-G">');
     expect(html).toContain('<span class="gt-H">level 3</span>');
-    expect(html.match(/class="gi gt-icon"/g)).toHaveLength(2);
+    expect(html).toContain('class="gi gt-icon"><img src="sprite:GFX_energy"');
+    expect(html).toContain('class="gi gt-icon"><img src="sprite:GFX_minerals"');
     expect(html).toContain("<br/>");
     expect(html).not.toMatch(/[£§]/);
   });

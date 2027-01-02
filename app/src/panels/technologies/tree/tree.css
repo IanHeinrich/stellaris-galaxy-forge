@@ -1,0 +1,309 @@
+.tree-areas,
+.tree-zoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tree-areas > [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft, rgb(255 209 102 / 12%));
+}
+
+/* The tree has the whole window to itself but for the filters and the details, which both go away. */
+.tech.as-tree {
+  width: min(1900px, 100%);
+  height: 100%;
+}
+
+.tech.no-filters .browse-cols {
+  grid-template-columns: minmax(0, 1fr) var(--detail);
+}
+
+.tech.no-filters .browse-cols.no-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tech.no-filters .browse-cols > :is(.browse-side, .browse-tree) {
+  display: none;
+}
+
+.tech.as-tree .browse-cols {
+  --detail: min(380px, 34%);
+}
+
+.tree-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.tree-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tree-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tree-pane.dragging,
+.tree-pane.dragging .tree-card {
+  cursor: grabbing;
+}
+
+.tree-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.tree-world > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The chain's lines run over the faded cards, and under its own. */
+.tree-world > svg.chain {
+  z-index: 1;
+}
+
+.tree-world > .tree-card.chained:not(.way, .chosen) {
+  z-index: 2;
+  border-color: var(--fg-muted);
+  color: var(--fg);
+}
+
+.tree-card.way,
+.tree-card.chosen {
+  z-index: 2;
+  color: var(--fg);
+}
+
+/* A line is as wide on screen however far out the tree is. */
+.tree-world path {
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: calc(1.25px / var(--zoom));
+  opacity: 0.55;
+}
+
+.tree-world path.faded {
+  opacity: 0.25;
+}
+
+.tree-world path.own {
+  stroke: var(--fg);
+  stroke-width: calc(2px / var(--zoom));
+  opacity: 1;
+}
+
+.tree-world path.way {
+  stroke: var(--accent);
+  stroke-width: calc(2.5px / var(--zoom));
+  opacity: 1;
+}
+
+.tree-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.tree-band.odd {
+  background: rgb(255 255 255 / 2.5%);
+}
+
+.tree-category {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--border);
+}
+
+.tree-stage {
+  display: flex;
+  -webkit-user-select: none;
+  user-select: none;
+  flex: 1;
+  min-height: 0;
+}
+
+.tree-rail {
+  position: relative;
+  flex: none;
+  width: 144px;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.tree-lane {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  overflow: hidden;
+  line-height: 1.2;
+  border-top: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+}
+
+.tree-lane.physics {
+  border-left-color: var(--physics);
+}
+
+.tree-lane.society {
+  border-left-color: var(--society);
+}
+
+.tree-lane.engineering {
+  border-left-color: var(--engineering);
+}
+
+.tree-lane .tech-category {
+  flex: none;
+  width: 29px;
+  height: 29px;
+}
+
+.tree-card {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--tree-card, #18202f);
+  color: var(--fg-soft);
+  text-align: left;
+}
+
+.tree-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-note);
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tree-card.researched {
+  --tree-card: #17372f;
+
+  border-color: #2f6f5c;
+  color: var(--fg);
+}
+
+.tree-card.on_offer,
+.tree-card.kept_on_offer,
+.tree-card.researching {
+  --tree-card: #3b3320;
+
+  border-color: #8a7233;
+  color: var(--fg);
+}
+
+.tree-card.can_be_offered {
+  --tree-card: #22304a;
+
+  border-color: #4a6796;
+  color: var(--fg);
+}
+
+.tree-card.way {
+  border-color: var(--accent);
+}
+
+.tree-card.chosen {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  color: var(--fg);
+}
+
+.tree-card.faded {
+  opacity: 0.7;
+}
+
+.tree-card.dim {
+  opacity: 0.35;
+}
+
+.tree-elsewhere {
+  position: absolute;
+  top: 12px;
+  left: -5px;
+  width: 9px;
+  height: 28px;
+  border-radius: 3px;
+}
+
+.tree-elsewhere.physics {
+  background: var(--physics);
+}
+
+.tree-elsewhere.society {
+  background: var(--society);
+}
+
+.tree-elsewhere.engineering {
+  background: var(--engineering);
+}
+
+.tree-pane.names .tree-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tree-pane.names .tree-name {
+  font-size: 21px;
+  line-height: 1.1;
+}
+
+.tree-pane.names .tech-icon,
+.tree-pane.names .tree-card > .tech-status,
+.tree-pane.blocks .tree-card > :not(.tree-elsewhere) {
+  display: none;
+}
+
+.tree-pane.blocks {
+  --tree-card: #2b3650;
+}
+
+.tree-pane.blocks .tree-card {
+  border-width: 3px;
+}
+
+.tree-pane.blocks .tree-card.chosen {
+  outline-width: 12px;
+}
+
+.tree-tier {
+  position: absolute;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 4px;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--text-note);
+  white-space: nowrap;
+}

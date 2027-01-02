@@ -255,6 +255,18 @@
     "text": "Запуск…",
     "from": "bbe5fc3b"
   },
+  "file.launch.open_failed": {
+    "text": "Не удалось открыть {name}.\n{why}",
+    "from": "327edce6"
+  },
+  "file.launch.has_backups": {
+    "text": "Можно восстановить резервную копию этого файла или открыть ее как копию.",
+    "from": "5a81df64"
+  },
+  "file.launch.show_backups": {
+    "text": "Показать резервные копии",
+    "from": "4ebe69f1"
+  },
   "file.setup.locate_title": {
     "text": "Найти Stellaris",
     "from": "7095fd0a"
@@ -416,8 +428,8 @@
     "from": "06ac4453"
   },
   "file.new_scenario.radius_note": {
-    "text": "Пока вы не добавите системы, радиус лишь задает размер холста. Радиус ядра записывается в файл и рисуется окружностью: звезды должны лежать за ее пределами.",
-    "from": "85405e7c"
+    "text": "Радиус ядра показан на карте кругом. Не размещайте звезды внутри него.",
+    "from": "ef76de56"
   },
   "file.open_mode.heading": {
     "text": "Открытие: {name}",
@@ -431,21 +443,13 @@
     "text": "Перенести галактику из сохранения в новый сценарий статической галактики. Само сохранение не меняется.",
     "from": "0fa4de5b"
   },
-  "file.open_mode.label": {
-    "text": "Открыть как",
-    "from": "34a5075c"
-  },
-  "file.open_mode.label_scenario": {
-    "text": "Открыть как сценарий",
-    "from": "b369b0b7"
-  },
   "file.open_mode.cancel": {
     "text": "Отмена",
     "from": "19766ed6"
   },
-  "file.open_mode.continue": {
-    "text": "Продолжить",
-    "from": "31fbef16"
+  "file.open_mode.open": {
+    "text": "Открыть",
+    "from": "ed077f3d"
   },
   "file.open_mode.edit_save": {
     "text": "Редактировать как сохранение",
@@ -459,21 +463,33 @@
     "text": "Редактировать как сценарий",
     "from": "d17e03a0"
   },
-  "file.open_scenario.label": {
-    "text": "Открыть сценарий",
-    "from": "0f060b61"
+  "file.open_mode.choices": {
+    "text": "Открыть как",
+    "from": "34a5075c"
   },
-  "file.open_scenario.title": {
-    "text": "Открытие: {name}",
-    "from": "f687d181"
+  "file.open_scenario.ask_for_mod": {
+    "text": "Открыть для мода Paint a Galaxy: {name}?",
+    "from": "dad01a2c"
   },
-  "file.open_scenario.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
+  "file.open_scenario.not_for_mod": {
+    "text": "Этот сценарий написан не для мода. Без него своя галактика в игре ломается: неправильные родные миры, нет мародеров, нет угасших империй.",
+    "from": "5f3e3dee"
   },
-  "file.open_scenario.continue": {
-    "text": "Продолжить",
-    "from": "31fbef16"
+  "file.open_scenario.for_mod": {
+    "text": "Открыть для мода",
+    "from": "0b1716ec"
+  },
+  "file.open_scenario.as_it_is": {
+    "text": "Открыть как есть",
+    "from": "ba8ac9ea"
+  },
+  "file.open_scenario.ask_mod_off": {
+    "text": "Открыть без мода: {name}?",
+    "from": "a2f6c0ad"
+  },
+  "file.open_scenario.open": {
+    "text": "Открыть",
+    "from": "ed077f3d"
   },
   "file.paint_choice.help_topic": {
     "text": "Paint a Galaxy",
@@ -490,6 +506,10 @@
   "file.open_footer.browse": {
     "text": "Обзор…",
     "from": "93c6b664"
+  },
+  "file.open_footer.details": {
+    "text": "Сведения",
+    "from": "45989de4"
   },
   "file.open_footer.as_scenario_title": {
     "text": "Перенести галактику в новый сценарий ({key})",
@@ -851,6 +871,100 @@
   "file.details.nothing_selected": {
     "text": "Ничего не выбрано.",
     "from": "c140d68d"
+  },
+  "file.backups.title": {
+    "text": "Резервные копии · {count}",
+    "from": "fdfa3594"
+  },
+  "file.backups.none": {
+    "text": "Резервных копий пока нет. Копия создается, когда вы сохраняете поверх этого файла.",
+    "from": "a0e9960e"
+  },
+  "file.backups.replaced": {
+    "text": "Заменено {when}",
+    "from": "e1629c28"
+  },
+  "file.backups.original": {
+    "text": "Исходная",
+    "from": "88d759ea"
+  },
+  "file.backups.earliest": {
+    "text": "Самая ранняя",
+    "from": "f0eccb7b"
+  },
+  "file.backups.earliest_title": {
+    "text": "Более старые резервные копии этого файла были удалены",
+    "from": "276fcdf5"
+  },
+  "file.backups.never_delete": {
+    "text": "Не удалять",
+    "from": "f0c24207"
+  },
+  "file.backups.never_delete_help": {
+    "text": "Когда копий становится больше {cap}, при сохранении часть из них удаляется. Чтобы защитить копию, отметьте «Не удалять».",
+    "from": "be777344"
+  },
+  "file.backups.never_delete_waits": {
+    "text": "Подождите, пока Galaxy Forge закончит сохранение или восстановление",
+    "from": "e4a33908"
+  },
+  "file.backups.unreadable": {
+    "text": "Не читается",
+    "from": "dc800195"
+  },
+  "file.backups.before": {
+    "text": "До правок: {edits}",
+    "from": "23bec54a"
+  },
+  "file.backups.edit": {
+    "text": "«{edit}».",
+    "from": "f2c213a8"
+  },
+  "file.backups.edits": {
+    "text": {
+      "one": "{n} правка",
+      "few": "{n} правки",
+      "many": "{n} правок",
+      "other": "{n} правки"
+    },
+    "from": "fc030051"
+  },
+  "file.backups.more_edits": {
+    "text": {
+      "one": "и еще {n} не записана",
+      "few": "и еще {n} не записаны",
+      "many": "и еще {n} не записано",
+      "other": "и еще {n} не записано"
+    },
+    "from": "75f02676"
+  },
+  "file.backups.before_restore": {
+    "text": "До восстановления версии, замененной {when}.",
+    "from": "5838cb0c"
+  },
+  "file.backups.saved_over_from": {
+    "text": "Поверх сохранен другой файл: {file}.",
+    "from": "90e37ea3"
+  },
+  "file.backups.saved_over_new": {
+    "text": "Поверх сохранен новый сценарий.",
+    "from": "62cbe172"
+  },
+  "file.backups.overwritten": {
+    "text": "Сохранено поверх изменения, сделанного вне Galaxy Forge.",
+    "from": "4991140f"
+  },
+  "file.backups.not_recorded": {
+    "text": "Правки не записаны",
+    "from": "5855e716"
+  },
+  "file.backups.restore": {
+    "text": "Восстановить…",
+    "from": "8ff03437"
+  },
+  "file.backups.open_copy": {
+    "text": "Открыть копию",
+    "from": "b6296d07"
   },
   "file.open_screen.title": {
     "text": "Открыть",

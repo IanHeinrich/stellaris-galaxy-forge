@@ -23,6 +23,10 @@
     "text": "브리지 항로 {a} <-> {b} 추가(길이 {length})",
     "from": "436a1d48"
   },
+  "ops.added_civic": {
+    "text": "{empire}에 사회 제도 {civic} 추가",
+    "from": "60a7eb8e"
+  },
   "ops.added_damaged_ring_world": {
     "text": "{system}에 손상된 링 월드 추가",
     "from": "d8b71e21"
@@ -47,6 +51,10 @@
     "text": "{holder}에 플래그 {flag} 추가",
     "from": "4be67260"
   },
+  "ops.added_gray": {
+    "text": "{empire}에 그레이 추가, 플레이를 시작하고 하루 뒤에 도착",
+    "from": "5369c1b5"
+  },
   "ops.added_header": {
     "text": "헤더 {key} = {value} 추가",
     "from": "00b77c8a"
@@ -58,6 +66,10 @@
   "ops.added_lanes": {
     "text": "{lanes} 추가",
     "from": "26b7bb9f"
+  },
+  "ops.added_leader": {
+    "text": "{empire}에 {leader} 추가",
+    "from": "c6880515"
   },
   "ops.added_marauder_clan": {
     "text": "약탈자 씨족 {clan} 추가",
@@ -80,8 +92,8 @@
     "from": "06beae5c"
   },
   "ops.added_named_nebula": {
-    "text": "성운 \"{name}\" 추가: 위치 ({x}, {y}), 반경 {radius}",
-    "from": "0f141c46"
+    "text": "{name} 추가: 위치 ({x}, {y}), 반경 {radius}",
+    "from": "a0597b68"
   },
   "ops.added_nebula": {
     "text": "성운 추가: 위치 ({x}, {y}), 반경 {radius}",
@@ -94,6 +106,10 @@
   "ops.added_orbit_line_around": {
     "text": "{body} 주위에 궤도선 추가: 궤도 {orbit}",
     "from": "a8b251d9"
+  },
+  "ops.added_paragon": {
+    "text": "{empire}에 파라곤 {leader} 추가",
+    "from": "ed0d81f2"
   },
   "ops.added_planet": {
     "text": "{system}에 {planet} 추가({class}, 크기 {size}, 궤도 {radius}, 각도 {angle}°)",
@@ -114,6 +130,10 @@
   "ops.added_precursor_on": {
     "text": "{empire}에 {precursor} 추가, 행성: {planet}",
     "from": "35347b76"
+  },
+  "ops.added_relic": {
+    "text": "{empire}에 {relic} 추가",
+    "from": "1dc46297"
   },
   "ops.added_ring_to": {
     "text": "{bodies}에 고리 추가",
@@ -156,6 +176,16 @@
       "other": "성계 {n}개 추가"
     },
     "from": "e4e20a2b"
+  },
+  "ops.added_technologies": {
+    "text": "{empire}에 기술 {technologies} 추가",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "other": "{empire}에 {technology} 및 다른 기술 {n}개 추가"
+    },
+    "from": "33cba05e"
   },
   "ops.added_what_to": {
     "text": "{holders}에 {what} 추가",
@@ -201,10 +231,6 @@
     "text": "{edit}, 궤도선 포함",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}, 이니셜라이저 제거",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, {what} 되돌리기",
     "from": "6cda0158"
@@ -225,13 +251,31 @@
     "text": "우회로 {bypass}",
     "from": "eb29dd84"
   },
+  "ops.changed_empire_flag_and_colours": {
+    "text": "{empire}의 깃발 및 지도 색상 변경",
+    "from": "aafa778c"
+  },
   "ops.changed_fe_zone": {
     "text": "{system}의 몰락한 제국 영역 변경",
     "from": "b224e11d"
   },
+  "ops.changed_look": {
+    "text": "{body}의 외형 변경",
+    "from": "4364cf62"
+  },
   "ops.changed_megastructure_type": {
     "text": "{system}의 거대 구조물 #{id}({old}) 유형 변경: {new}",
     "from": "b4ed159e"
+  },
+  "ops.changed_owners": {
+    "text": "{systems}의 소유자 변경",
+    "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "other": "{empire}의 기술 {n}개 변경"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "{bodies} 변경: {to}",
@@ -387,6 +431,10 @@
     "text": "{system}의 링 월드 삭제(궤도 {orbit})",
     "from": "7f9f94ce"
   },
+  "ops.dismissed_leader": {
+    "text": "{empire}에서 {leader} 해임",
+    "from": "8eb7b7dd"
+  },
   "ops.done_in": {
     "text": "{edit}({place})",
     "from": "64fb3c14"
@@ -396,6 +444,26 @@
       "other": "제국 {ids}"
     },
     "from": "6c1d14f1"
+  },
+  "ops.ended_war": {
+    "text": "{attacker} 대 {defender} 전쟁 종료",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "{attacker} 대 {defender} 전쟁 종료, 휴전 포함",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "{attacker} 대 {defender} 전쟁에서 {country} 제외",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "{attacker} 대 {defender} 전쟁에서 {country} 제외, 휴전 포함",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "{country} 및 {other}의 휴전 종료",
+    "from": "6fd0d976"
   },
   "ops.erased": {
     "text": "{systems} 지우기",
@@ -415,9 +483,145 @@
     "text": "{edit}, 발견: {empires}",
     "from": "a05be73a"
   },
+  "ops.freed_subject": {
+    "text": "{from}의 종속국 {subject} 독립",
+    "from": "f182f70a"
+  },
+  "ops.galaxy_setting.aggressiveness": {
+    "text": "AI 호전성",
+    "from": "99e03a0d"
+  },
+  "ops.galaxy_setting.command_limit": {
+    "text": "지휘 한계치",
+    "from": "65bce8f3"
+  },
+  "ops.galaxy_setting.crises": {
+    "text": "위기 강도",
+    "from": "930ecfc9"
+  },
+  "ops.galaxy_setting.crisis_type": {
+    "text": "위기 유형",
+    "from": "9ad72022"
+  },
+  "ops.galaxy_setting.cutholoids_scaling": {
+    "text": "쿠톨로이드 비례",
+    "from": "208c9ce1"
+  },
+  "ops.galaxy_setting.difficulty": {
+    "text": "난이도",
+    "from": "b129ae42"
+  },
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": {
+    "text": "난이도 조정 AI 보정치",
+    "from": "965fcb22"
+  },
+  "ops.galaxy_setting.end_game_start": {
+    "text": "종반 연도",
+    "from": "6c39e19b"
+  },
+  "ops.galaxy_setting.fallen_empire_strength": {
+    "text": "몰락한 제국 강도",
+    "from": "99cd1f30"
+  },
+  "ops.galaxy_setting.fleet_upkeep": {
+    "text": "함대 유지비 군수 비용",
+    "from": "028fe4b2"
+  },
+  "ops.galaxy_setting.growth_scale": {
+    "text": "성장 요구치 비례",
+    "from": "23687f0b"
+  },
+  "ops.galaxy_setting.ideology_reach": {
+    "text": "이념 영향 범위 비례",
+    "from": "9f64f739"
+  },
+  "ops.galaxy_setting.logistic_ceiling": {
+    "text": "로지스틱 성장 상한치",
+    "from": "ed297c2f"
+  },
+  "ops.galaxy_setting.mid_game_start": {
+    "text": "중반 연도",
+    "from": "24f128ca"
+  },
+  "ops.galaxy_setting.naval_capacity": {
+    "text": "함대 수용력",
+    "from": "af46b8c9"
+  },
+  "ops.galaxy_setting.planet_deficit": {
+    "text": "행성 적자 군수 비용",
+    "from": "473ac8c4"
+  },
+  "ops.galaxy_setting.scaling": {
+    "text": "비례 난이도",
+    "from": "ce5f7a85"
+  },
+  "ops.galaxy_setting.storm_cap_early": {
+    "text": "초반 우주 폭풍 상한",
+    "from": "9fc3f4dc"
+  },
+  "ops.galaxy_setting.storm_cap_late": {
+    "text": "종반 우주 폭풍 상한",
+    "from": "82e0cdaa"
+  },
+  "ops.galaxy_setting.storm_cap_mid": {
+    "text": "중반 우주 폭풍 상한",
+    "from": "6b542e9f"
+  },
+  "ops.galaxy_setting.storm_chance_early": {
+    "text": "초반 우주 폭풍 확률",
+    "from": "9f0eb60b"
+  },
+  "ops.galaxy_setting.storm_chance_late": {
+    "text": "종반 우주 폭풍 확률",
+    "from": "03ef7967"
+  },
+  "ops.galaxy_setting.storm_chance_mid": {
+    "text": "중반 우주 폭풍 확률",
+    "from": "473b5b22"
+  },
+  "ops.galaxy_setting.storm_cooldown": {
+    "text": "우주 폭풍 쿨다운",
+    "from": "13d965ef"
+  },
+  "ops.galaxy_setting.storm_devastation": {
+    "text": "우주 폭풍 황폐도",
+    "from": "542d9bb2"
+  },
+  "ops.galaxy_setting.technology": {
+    "text": "기술 비용",
+    "from": "f87a53b9"
+  },
+  "ops.galaxy_setting.technology_difficulty_scale": {
+    "text": "난이도 조정 기술 비용",
+    "from": "529a2504"
+  },
+  "ops.galaxy_setting.traditions": {
+    "text": "전통 비용",
+    "from": "94ee6e2e"
+  },
+  "ops.galaxy_setting.victory_year": {
+    "text": "승리 연도",
+    "from": "12c18e80"
+  },
+  "ops.galaxy_setting.voidworms_scaling": {
+    "text": "공허충 비례",
+    "from": "b90ba791"
+  },
   "ops.gathered": {
     "text": "{systems} 모으기",
     "from": "70cecf33"
+  },
+  "ops.gave_landscape": {
+    "text": "{body}에 풍경 {landscape} 지정",
+    "from": "f5d5171e"
+  },
+  "ops.gave_leader_trait": {
+    "text": "{leader}에게 {trait} 추가",
+    "from": "1fb2a522"
+  },
+  "ops.gave_leader_trait_replacing": {
+    "text": "{leader}의 특성 교체: {replaced} → {trait}",
+    "from": "e2c5ee49"
   },
   "ops.gave_model": {
     "text": "{body}에 모델 {model} 지정",
@@ -426,6 +630,26 @@
   "ops.gave_ring": {
     "text": "{body}에 고리 추가",
     "from": "8b2502df"
+  },
+  "ops.gave_species_trait": {
+    "text": "{species}에 {trait} 추가",
+    "from": "6fbf27a9"
+  },
+  "ops.gave_system": {
+    "text": "{to}에게 {system} 양도, 새 전초 기지 추가",
+    "from": "3506360b"
+  },
+  "ops.gave_systems": {
+    "text": "{to}에게 {systems} 양도",
+    "from": "22cbf1b8"
+  },
+  "ops.handed_system": {
+    "text": "{system} 양도: {from} → {to}",
+    "from": "d9b39649"
+  },
+  "ops.in_orbit_of": {
+    "text": "{edit}, {body} 궤도",
+    "from": "4e6f20d0"
   },
   "ops.isolated": {
     "text": "{what} 고립",
@@ -459,6 +683,10 @@
     "text": "{bodies}의 궤도선 유지",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{empire}의 연구 선택지에 추가: {technology}",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{from}에서 {to}까지 {lanes}",
     "from": "a3de5d9e"
@@ -483,6 +711,10 @@
     "text": "{edit}, {system}에 연결",
     "from": "975394a4"
   },
+  "ops.lowered_leader": {
+    "text": "{leader}의 레벨 낮추기: {old} → {new}",
+    "from": "2585a83a"
+  },
   "ops.made_class": {
     "text": "{edit}, 유형 변경: {class}",
     "from": "fd59b1dd"
@@ -490,6 +722,26 @@
   "ops.made_class_and_size": {
     "text": "{edit}, 유형 변경: {class}, 크기 변경: {size}",
     "from": "14b8baf6"
+  },
+  "ops.made_leader_immortal": {
+    "text": "{leader}에게 불멸 부여",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "{leader}의 희귀도를 전설적 파라곤으로 변경",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "{leader}의 불멸 해제",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "{leader}의 희귀도를 일반으로 변경",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "{leader}의 희귀도를 저명한 파라곤으로 변경",
+    "from": "293919da"
   },
   "ops.made_moon_of": {
     "text": "{body} 변경: {parent}의 위성",
@@ -527,6 +779,10 @@
     "text": "{system} 변경: Paint a Galaxy 시작 지점({seat})",
     "from": "ea6dba92"
   },
+  "ops.made_unowned": {
+    "text": "{systems}의 소유자 제거",
+    "from": "c87edf7e"
+  },
   "ops.marked_home_system": {
     "text": "{system} 모성계 지정",
     "from": "ba011dd4"
@@ -546,6 +802,26 @@
   "ops.moved_body_in_system": {
     "text": "{body} 이동: {from} → 궤도 {radius}, 각도 {angle}°",
     "from": "90258404"
+  },
+  "ops.moved_date": {
+    "text": "날짜 변경: {from} → {to}",
+    "from": "2b161359"
+  },
+  "ops.moved_fleet": {
+    "text": "{fleet} 이동: {from} → {to}",
+    "from": "afef89ac"
+  },
+  "ops.moved_fleet_from_hyperspace": {
+    "text": "{fleet} 이동: 초공간 → {to}",
+    "from": "5606acc6"
+  },
+  "ops.moved_fleet_in_system": {
+    "text": "{system}의 {fleet} 이동: {from} → {to}",
+    "from": "a0f486bf"
+  },
+  "ops.moved_leader": {
+    "text": "{leader} 이동: {from} → {to}",
+    "from": "b7ef7ed2"
   },
   "ops.moved_megastructure": {
     "text": "{system}의 거대 구조물 #{id}({kind}) 이동: {from} → {to}",
@@ -577,13 +853,25 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "{relic} 이동: {from} → {to}",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "{system}의 거대 구조물 {kind} 이동: {from} → {to}",
     "from": "0f54d31f"
   },
+  "ops.moved_subject": {
+    "text": "{subject}의 지배국 변경: {from} → {to}",
+    "from": "84937674"
+  },
   "ops.moved_system": {
     "text": "{system} 이동: ({from_x}, {from_y}) → ({x}, {y})",
     "from": "4d63cd10"
+  },
+  "ops.placed_system": {
+    "text": "{system} 이동: ({x}, {y})",
+    "from": "8ef2b4f5"
   },
   "ops.moved_wormhole": {
     "text": "{system}의 웜홀 이동: {from_radius}, {from_angle}° → {radius}, {angle}°",
@@ -613,6 +901,18 @@
     "text": "{systems} 칠하기",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "{fleets} 이동: {to}",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "{system}의 {fleets} 이동",
+    "from": "8ee2456d"
+  },
+  "ops.parked_fleet": {
+    "text": "{system}에 {fleet} 배치",
+    "from": "85100914"
+  },
   "ops.pasted_planets": {
     "text": {
       "other": "{system}에 행성 {n}개 붙여넣기"
@@ -639,13 +939,17 @@
     "text": "{lanes} 금지",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "{body} 이름 복원",
-    "from": "316e27b5"
+  "ops.raised_leader": {
+    "text": "{leader}의 레벨 높이기: {old} → {new}",
+    "from": "4df01882"
   },
   "ops.recomputed_fe_zones": {
     "text": "자동 몰락한 제국 영역 다시 계산",
     "from": "728d23e6"
+  },
+  "ops.recruited_leader": {
+    "text": "{empire}에 {leader} 고용",
+    "from": "8698c486"
   },
   "ops.removed": {
     "text": "{what} 제거",
@@ -663,9 +967,13 @@
     "text": "{system}에서 소행성대(반경 {radius}) 제거",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{system}에서 {body} 제거",
-    "from": "1d2b5dc3"
+  "ops.removed_civic": {
+    "text": "{empire}에서 사회 제도 {civic} 제거",
+    "from": "a16ea2e3"
+  },
+  "ops.removed_civic_and_seat": {
+    "text": "{empire}에서 사회 제도 {civic} 및 평의회 의석 제거",
+    "from": "96bcb174"
   },
   "ops.removed_colony": {
     "text": "{planet}에서 식민지 #{colony} 제거",
@@ -683,10 +991,6 @@
     "text": "{what} 제거({entries})",
     "from": "9375101d"
   },
-  "ops.removed_event_target": {
-    "text": "이벤트 대상 {name} 제거",
-    "from": "e94e094f"
-  },
   "ops.removed_fe_zone": {
     "text": "{system}에서 몰락한 제국 영역 제거",
     "from": "3141bf4b"
@@ -703,6 +1007,10 @@
     "text": "항로 {a} <-> {b} 제거({entries})",
     "from": "4fa039d3"
   },
+  "ops.removed_leader_trait": {
+    "text": "{leader}에게서 {trait} 제거",
+    "from": "20b71541"
+  },
   "ops.removed_megastructure": {
     "text": "{system}에서 거대 구조물 #{id}({kind}) 제거",
     "from": "73536f4c"
@@ -711,13 +1019,9 @@
     "text": "{body}에서 보정치 {modifier} 제거",
     "from": "812e75fd"
   },
-  "ops.removed_moon": {
-    "text": "{system}에서 {planet}의 {moon} 제거",
-    "from": "fc0a0116"
-  },
   "ops.removed_nebula": {
-    "text": "성운 \"{name}\" 제거({detail})",
-    "from": "06ca531b"
+    "text": "{name} 제거({detail})",
+    "from": "ef88886a"
   },
   "ops.removed_orbit_line": {
     "text": "{system}에서 궤도선 제거: 궤도 {orbit}",
@@ -735,6 +1039,14 @@
     "text": "{body}에서 행성 특징 {feature}({modifier}) 제거",
     "from": "cb99b094"
   },
+  "ops.removed_pre_ftl.planet": {
+    "text": "{empire} 제거",
+    "from": "bedefa34"
+  },
+  "ops.removed_pre_ftl.tomb_world": {
+    "text": "{empire} 제거, 죽은 행성으로 남김",
+    "from": "5d1161e0"
+  },
   "ops.removed_precursor": {
     "text": "{empire}에서 {precursor} 제거",
     "from": "0d62dfeb"
@@ -743,13 +1055,13 @@
     "text": "{empire}에서 {precursor} 제거, 행성: {planet}",
     "from": "6af162e8"
   },
+  "ops.removed_relic": {
+    "text": "{empire}에서 {relic} 제거",
+    "from": "29c21da4"
+  },
   "ops.removed_ring_from": {
     "text": "{bodies}에서 고리 제거",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "{system}에서 링 월드 제거",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "{system}에서 거대 구조물 {kind} 제거",
@@ -759,6 +1071,10 @@
     "text": "항로 {a} <-> {b} 제거({statements})",
     "from": "51ea156b"
   },
+  "ops.removed_species_trait": {
+    "text": "{species}에서 {trait} 제거",
+    "from": "9284f7c5"
+  },
   "ops.removed_statements": {
     "text": "{what} 제거({statements})",
     "from": "6f2418ab"
@@ -766,6 +1082,16 @@
   "ops.removed_systems": {
     "text": "{what} 제거({lanes})",
     "from": "eb4a9d05"
+  },
+  "ops.removed_technologies": {
+    "text": "{empire}에서 기술 {technologies} 제거",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "other": "{empire}에서 {technology} 및 다른 기술 {n}개 제거"
+    },
+    "from": "9ad6349d"
   },
   "ops.removed_what_from": {
     "text": "{holders}에서 {what} 제거",
@@ -797,9 +1123,13 @@
     "text": "이름 변경: {old} → {new}",
     "from": "788c3130"
   },
+  "ops.renamed_empire_and_changed_look": {
+    "text": "이름 및 외형 변경: {empire} → {name}",
+    "from": "1972ecb5"
+  },
   "ops.renamed_nebula": {
-    "text": "성운 {index} 이름 변경: \"{old}\" → \"{new}\"",
-    "from": "de9b2ac7"
+    "text": "이름 변경: {old} → {new}",
+    "from": "788c3130"
   },
   "ops.renumbered_to": {
     "text": "{old} → {new}",
@@ -809,25 +1139,9 @@
     "text": "웜홀 번호 변경: {a} <-> {b}",
     "from": "d0df5f18"
   },
-  "ops.restored": {
-    "text": "{what} 복원",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "{planet}의 식민지 #{colony} 복원",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "거대 구조물 #{id}({kind}) 복원",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "{system}의 링 월드 복원",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "{system}의 링 월드 복원(궤도 {orbit})",
-    "from": "9610527a"
+  "ops.revealed": {
+    "text": "{empire}에게 {system} 공개",
+    "from": "974d2d70"
   },
   "ops.rolled_again": {
     "text": "{system} 다시 뽑기, {bodies} 포함",
@@ -885,6 +1199,10 @@
     "text": "{empire}의 깃발 설정",
     "from": "232b8d6b"
   },
+  "ops.set_ethics": {
+    "text": "{empire}의 윤리관 변경: {old} → {new}",
+    "from": "18c5158b"
+  },
   "ops.set_fe_links": {
     "text": "{systems}의 몰락한 제국 연결 설정",
     "from": "5ffb3ca5"
@@ -892,6 +1210,10 @@
   "ops.set_flag_colours_on_map": {
     "text": "{empire}의 지도 색상 설정: 깃발 색상 사용",
     "from": "f6d20d3d"
+  },
+  "ops.set_galaxy_setting": {
+    "text": "{setting} 설정: {value}",
+    "from": "a50aff03"
   },
   "ops.set_header": {
     "text": "헤더 {key} 설정: {value}",
@@ -931,9 +1253,13 @@
     "text": "{system}의 안쪽 반경 변경: {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "항로 {a} <-> {b} 길이 변경: {old} → {new}({entries})",
-    "from": "e3851bbe"
+  "ops.set_leader_age": {
+    "text": "{leader}의 나이 변경: {old} → {new}",
+    "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "{leader}의 희귀도 변경",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "L-게이트 결과 설정: {outcome}",
@@ -943,13 +1269,57 @@
     "text": "{empire}의 지도 색상 설정: 테두리 {border}, 채우기 {fill}",
     "from": "e9527a34"
   },
-  "ops.set_nebula_footprints": {
-    "text": "{systems}의 성운 구름과 보정치 설정",
-    "from": "c54b98d2"
-  },
   "ops.set_nebula_radius": {
     "text": "{nebula} 반경 설정: {radius}(이전 {before})",
     "from": "1e8426ad"
+  },
+  "ops.set_research": {
+    "text": "{empire}의 연구 설정: {technology}",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "{empire}의 {technology} 연구 진행도 변경: {old} → {new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "{empire}의 공학 연구 비축 변경: {old} → {new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "{empire}의 물리학 연구 비축 변경: {old} → {new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "{empire}의 사회학 연구 비축 변경: {old} → {new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "{empire}의 {technology} 레벨 설정: {level}",
+    "from": "2a749409"
+  },
+  "ops.set_unread_nebula_radius": {
+    "text": "{nebula}의 반경 설정: {radius}",
+    "from": "e032afcc"
+  },
+  "ops.set_pre_ftl_age.key": {
+    "text": "{empire}의 초광속 이전 시대 변경: {age}",
+    "from": "bd6915dc"
+  },
+  "ops.set_pre_ftl_age.named": {
+    "text": "{empire}의 시대 변경: {age}",
+    "from": "947ea4b0"
+  },
+  "ops.set_pre_ftl_ages.key": {
+    "text": {
+      "other": "초광속 이전 문명 {n}개의 시대 변경: {age}"
+    },
+    "from": "0b78d43b"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "text": {
+      "other": "초광속 이전 문명 {n}개의 시대 변경: {age}"
+    },
+    "from": "dbad015f"
   },
   "ops.set_seat_of": {
     "text": {
@@ -985,6 +1355,10 @@
     "text": "{systems}의 항성 유형 설정: {class}",
     "from": "24ac46c1"
   },
+  "ops.set_stored_resource": {
+    "text": "{empire}의 {resource} 변경: {old} → {new}",
+    "from": "2c29f62b"
+  },
   "ops.set_wormhole_pairs": {
     "text": "{systems}의 웜홀 쌍 설정",
     "from": "abe1c454"
@@ -997,13 +1371,25 @@
     "text": "{edit}, 위치: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "{empire}의 {technology} 연구 중지",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject} 및 궤도선",
     "from": "57c270c2"
   },
+  "ops.surveyed": {
+    "text": "{body} 탐사 처리({empire})",
+    "from": "983aed52"
+  },
   "ops.swapped_systems": {
     "text": "{system} 및 {with} 위치 교환",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "{empire}의 연구 변경: {old} → {technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems}({ids})",
@@ -1013,6 +1399,10 @@
     "text": "{planet}의 식민지",
     "from": "d7f0fb35"
   },
+  "ops.took_landscape_off": {
+    "text": "{body}에서 풍경 {landscape} 제거",
+    "from": "3dd46d4e"
+  },
   "ops.took_model_off": {
     "text": "{body}에서 모델 {model} 제거",
     "from": "d3e93cd0"
@@ -1021,13 +1411,13 @@
     "text": "{body}에서 고리 제거",
     "from": "303281e9"
   },
-  "ops.undid": {
-    "text": "실행 취소함: {edit}",
-    "from": "5ea581f8"
+  "ops.took_system": {
+    "text": "{system}의 소유자 {from} 제거, {what} 삭제",
+    "from": "939e6fc0"
   },
-  "ops.undo_of": {
-    "text": "\"{edit}\" 실행 취소",
-    "from": "950e4d2d"
+  "ops.unkept_technology": {
+    "text": "{empire}의 연구 선택지에서 제거: {technology}",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "{system} 모성계 지정 해제",
@@ -1036,6 +1426,10 @@
   "ops.unprevented_lane": {
     "text": "항로 {a} <-> {b} 금지 해제({statements})",
     "from": "cc17b831"
+  },
+  "ops.unsurveyed": {
+    "text": "{body} 탐사 취소({empire})",
+    "from": "cbf88efe"
   },
   "ops.updated_empire_counts": {
     "text": "제국 수 갱신",
@@ -1072,5 +1466,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, 궤도선 포함",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "연방에 {country} 추가",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "연방에서 {country} 제외",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "{country}(을)를 연방 의장으로 설정",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "{first} 대 {rival} 천상의 전쟁 설정",
+    "from": "4768ddaa"
   }
 }

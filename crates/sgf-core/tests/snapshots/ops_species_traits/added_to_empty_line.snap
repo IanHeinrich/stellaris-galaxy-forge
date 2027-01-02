@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave species #2868903937 Organic
-inverse: RestoreEntities "Undid: Gave species #2868903937 Organic"
-  Species 2868903937 (342 bytes)
 
 --- gamestate
 +++ gamestate

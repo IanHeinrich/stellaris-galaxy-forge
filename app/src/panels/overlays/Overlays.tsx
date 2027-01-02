@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { documentLoading } from "../../store/fileSessionStore.saveGate";
+import { documentLoading } from "../../store/file/fileSessionStore.saveGate";
 import { Boundary } from "../Boundary";
+import { followFocus } from "../dialogs/focusBack";
 import { LoadingOverlay } from "./LoadingOverlay";
 import { closeFailed, OVERLAYS, type Overlay } from "./overlayList";
 
@@ -15,6 +17,7 @@ function Slot({ overlay }: { overlay: Overlay }) {
 
 /** Everything that opens over the map, a failure of one leaving the rest. */
 export function Overlays() {
+  useEffect(followFocus, []);
   return OVERLAYS.map((overlay, i) => <Slot key={i} overlay={overlay} />);
 }
 

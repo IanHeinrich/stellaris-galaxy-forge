@@ -12,12 +12,14 @@ starts. Adding needs the game data loaded.
 
 ## Add an ambient object
 
-1. Open the system in the system view.
-2. Right-click empty space where the object goes and select Add ambient
-   object here.
-3. Pick an object from the list. Type in the box above the list to
+1. Click "+ Add ambient object…" on the system's page.
+2. Pick an object from the list. Type in the box above the list to
    filter it.
-4. Click the Add button.
+3. Click "Place on the map", then click where the object goes in the system
+   view. Press <kbd>Esc</kbd> to cancel.
+
+In the system view, you can also right-click empty space where the object
+goes and select Add ambient object here.
 
 The object's page opens in the Inspector. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>
 to take it out again.
@@ -26,9 +28,11 @@ Objects the game's initializers place come first, under Placed in
 systems. Every other object, including your enabled mods' ones, is under
 Other objects. The preview beside the list says whether the game shows
 the object's name, whether you can select it in the game, and which
-initializers place it.
+initializers place it. Click a group on the left to list only its objects.
 
 When two objects have the same name, each shows its key under the name.
+Above the key is whether the game shows its name and lets you select it,
+if the two differ in that.
 
 Objects with no model, such as clouds and storms, show as a plain square
 in the list and a plain ring in the system view.
@@ -41,7 +45,7 @@ in the list and a plain ring in the system view.
   Galaxy Forge asks first, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> puts it
   back.
 - Rows marked From the initializer or From the file can't be moved or
-  deleted. The system view leaves out the objects the initializer
+  deleted. Several of the same object share a row, with their number. The system view leaves out the objects the initializer
   places, because the game picks their spot.
 - To hide ambient objects, press <kbd>7</kbd> in a system view, or turn
   off Megastructures and starbases in the Layers menu. They share that

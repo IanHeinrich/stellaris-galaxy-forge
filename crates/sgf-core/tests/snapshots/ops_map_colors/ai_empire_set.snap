@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Set empire #1's map colours to blue and dark_blue
-inverse: SetEmpireMapColors { country: 1, colors: None }
 
 --- gamestate
 +++ gamestate

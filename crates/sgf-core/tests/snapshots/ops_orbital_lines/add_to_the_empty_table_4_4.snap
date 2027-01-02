@@ -4,7 +4,6 @@ expression: value
 ---
 Added an orbit line at orbit 50 to Sol #217
 touched: [217]
-inverse: RemoveOrbitalLine { system: 217, line: 0 }
 … and 3 other issues
 
 --- gamestate

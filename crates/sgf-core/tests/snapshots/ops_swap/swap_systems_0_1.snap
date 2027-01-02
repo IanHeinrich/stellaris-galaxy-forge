@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Dristmak #0 and Xu Nur #1; Dristmak #0 left Demons Eye Nebula; Xu Nur #1 joined Demons Eye Nebula
-inverse: Batch { description: "Undo of \"Swapped Dristmak #0 and Xu Nur #1; Dristmak #0 left Demons Eye Nebula; Xu Nur #1 joined Demons Eye Nebula\"", ops: [SwapSystems { system: 0, with: 1 }, SetNebulaFootprints { footprints: [NebulaFootprint { system: 0, cloud: Some(NebulaCloud { id: 318, kind: "turbulent_nebula_2" }), cloaking: true, turbulent: true }] }] }
 
 --- gamestate
 +++ gamestate

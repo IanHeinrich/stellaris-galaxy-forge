@@ -6,7 +6,7 @@ use std::sync::{Arc, LazyLock};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
-use sgf_app_lib::state::GameDataState;
+use sgf_app_lib::state::game_data::GameDataState;
 use sgf_core::views::{ErrorKind, OpenResult, SgfError};
 use sgf_gamedata::{GameData, LoadOptions};
 use tauri::ipc::{CallbackFn, InvokeBody, InvokeResponseBody};
@@ -28,6 +28,12 @@ pub const SAMPLE_46: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.6-day-one.sav"
 );
+/// A late game of Stellaris 4.6.2, with truces and subjects.
+pub const SAMPLE_46_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
+/// A late game of Stellaris 4.5, with a war.
+pub const SAMPLE_45_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
 pub const SCENARIO: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/scenario_grammar.txt"
@@ -78,7 +84,7 @@ pub fn opened(path: impl Serialize) -> WebviewWindow<MockRuntime> {
 
 /// The install's game data without mods, which may shadow what a test reads, loaded once
 /// per binary; `None` without an install.
-static GAME_DATA: LazyLock<Option<Arc<GameData>>> = LazyLock::new(|| {
+pub static GAME_DATA: LazyLock<Option<Arc<GameData>>> = LazyLock::new(|| {
     have_install().then(|| {
         let opts = LoadOptions {
             mods: false,

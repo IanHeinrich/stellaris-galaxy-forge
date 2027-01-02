@@ -1,27 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // Flags come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
-import { useEditorStore } from "../../../store/editorStore";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { countryNode, detailOf, editResult, name } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { detail } from "../../../test/builders";
+import { useIssuesStore } from "../../../store/issuesStore";
+import { damagedPart, detail } from "../../../test/builders";
 import { drawnBy, drawnField } from "../../../test/drawn";
 import { escaped } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { ComboField } from "../../ComboField";
 import { details, editRow, land, open, overview, resetStores, SYSTEM } from "../inspectorFixture";
+import { questions } from "../../../test/questions";
 
 bindStores();
 
@@ -64,6 +63,38 @@ async function openOwned(kind: "save" | "scenario", owner: SystemNode["owner"]) 
   await land(details());
 }
 
+it("badges a system laid out for a fallen empire as one only while a fallen empire holds it", async () => {
+  useGameDataStore.setState({
+    special: new Map([
+      [
+        SYSTEM,
+        {
+          id: SYSTEM,
+          primary: "fallen_empire",
+          kinds: ["fallen_empire", "holy_world"],
+          initializer: "fallen_empire_init_01",
+          initializer_known: true,
+          source_file: null,
+          flags: [],
+          countries: [],
+          label: "Fallen empire",
+          label_is_generated_name: false,
+        },
+      ],
+    ]),
+  });
+  const badges = async (owner: number | null) => {
+    await openOwned("save", owner);
+    const html = overview();
+    return [t("edits.special.fallen_empire.label"), t("edits.special.holy_world.label")].filter(
+      (label) => html.includes(`>${label}</span>`),
+    );
+  };
+  expect(await badges(null)).toEqual(["Holy world"]);
+  expect(await badges(1)).toEqual(["Holy world"]);
+  expect(await badges(3)).toEqual(["Fallen empire", "Holy world"]);
+});
+
 const draw = () => drawnBy(overview);
 const combo = () => drawnField(ComboField, t("core.field.owner"));
 
@@ -75,6 +106,17 @@ async function drawAnswered(): Promise<string> {
 }
 
 describe("the Owner row", () => {
+  it("names an owner that can't be read as damaged, and says why it can't change", async () => {
+    const refused = "Red Giant Empire #9 is damaged, so this can't be done. See Issues.";
+    mockedIpc.checkOp.mockResolvedValue(detail(refused));
+    await openOwned("save", 9);
+    useIssuesStore.setState({ issues: [damagedPart("country 9", "Red Giant Empire #9")] });
+    const html = await drawAnswered();
+    expect(editRow(html, OWNER)).toContain('value="Red Giant Empire #9 (damaged)"');
+    expect(html).toContain("<span>Red Giant Empire #9 (damaged)</span>");
+    expect(combo().disabledReason).toBe(refused);
+  });
+
   it("shows the owner above the position, beside the link to its page", async () => {
     await openOwned("save", 0);
     const html = await drawAnswered();
@@ -146,6 +188,7 @@ describe("the Owner row", () => {
             generate_borders: false,
             is_enclave: false,
             fallen_empire: false,
+            awakened: false,
             playable: true,
             leviathan: false,
           },
@@ -176,7 +219,7 @@ describe("the Owner row", () => {
     mockedIpc.applyOp.mockResolvedValue(editResult());
     combo().onPick(combo().items[0].key);
     await vi.advanceTimersByTimeAsync(0);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
       type: "SetSystemOwner",
       system: SYSTEM,
@@ -217,7 +260,7 @@ describe("the Owner row", () => {
 
     mockedIpc.checkOp.mockResolvedValue(null);
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 5, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 5, x: 1, y: 1 });
     expect(editRow(await drawAnswered(), OWNER)).not.toContain("disabled");
   });
 });

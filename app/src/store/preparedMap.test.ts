@@ -1,7 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { PreparedMap } from "../generated/PreparedMap";
 import type { PreparePreview } from "../generated/PreparePreview";

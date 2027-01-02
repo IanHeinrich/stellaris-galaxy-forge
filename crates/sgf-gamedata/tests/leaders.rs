@@ -20,6 +20,7 @@ const LOC: &str = "\u{feff}l_english:
  councilor_empty:0 \"\"
  civic_plain:0 \"Plain Civic\"
  CLASS_TIER_RENOWNED:0 \"§rRenowned Paragon§!\"
+ CLASS_PREFIX_RENOWNED:1 \"§rRenowned \"
 ";
 
 const SPRITES: &str = r#"spriteTypes = {
@@ -34,10 +35,17 @@ const SPRITES: &str = r#"spriteTypes = {
 	spriteType = { name = "GFX_trait_frame" texturefile = "gfx/icon.dds" }
 	spriteType = { name = "GFX_trait_tier" texturefile = "gfx/icon.dds" noOfFrames = 2 }
 	spriteType = { name = "GFX_trait_tier_2" sprite_sheet_sprite_type = "GFX_trait_tier" default_frame = 2 }
+	spriteType = { name = "GFX_leader_rarity_horizontal" texturefile = "gfx/sheet.dds" noOfFrames = 3 }
 	spriteType = { name = "GFX_wrecker" texturefile = "gfx/icon.dds" }
 	spriteType = { name = "GFX_admiral_small" texturefile = "gfx/ground.dds" }
 	spriteType = { name = "GFX_admiral_medium" texturefile = "gfx/medium.dds" }
 	spriteType = { name = "GFX_admiral_large" texturefile = "gfx/ground.dds" }
+}
+bitmapfonts = {
+	textcolors = {
+		R = { 252 86 70 }
+		r = { 163 130 255 }
+	}
 }
 "#;
 
@@ -153,7 +161,7 @@ fn definitions() -> Vec<(&'static str, &'static str)> {
         ("common/leader_classes/00_classes.txt", CLASSES),
         (
             "common/leader_tiers/00_tiers.txt",
-            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n\ttexture_postfix = \"_renowned\"\n}\n",
+            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n}\nleader_tier_mod = {\n\ttier = 4\n}\n",
         ),
         ("common/traits/00_traits.txt", TRAITS),
         ("common/named_colors/00_colours.txt", COLOURS),
@@ -184,7 +192,6 @@ fn definitions() -> Vec<(&'static str, &'static str)> {
             "civic_plain = {\n}\ncivic_odd = {\n\ticon = \"gfx/interface/icons/governments/civics/civic_plain.dds\"\n}\n",
         ),
         ("gfx/interface/icons/governments/civics/civic_plain.dds", ""),
-        ("gfx/interface/leaders/leader_tier_none.dds", ""),
         ("gfx/icon.dds", ""),
     ]
 }
@@ -261,6 +268,7 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
         kind: LeaderTraitKind::Veteran,
         tier: None,
         replaces: Vec::new(),
+        family: "leader_trait_wrecker".to_owned(),
         opposites: Vec::new(),
         dlcs: Vec::new(),
         effects: Vec::new(),
@@ -273,6 +281,7 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
     let bare = |key: &str, name: &str, kind, classes: &[&str], icon: bool| LeaderTraitView {
         key: key.to_owned(),
         name: name.to_owned(),
+        family: key.to_owned(),
         description: None,
         classes: classes.iter().map(|&class| class.to_owned()).collect(),
         kind,
@@ -367,25 +376,57 @@ fn traits_that_replace_each_other_end() {
     assert_eq!(views[0].replaces, ["b"], "not itself");
 }
 
+/// The shapes the game's Russian and French files give the word before a class.
+#[test]
+fn a_rank_that_agrees_with_its_leader_reads_in_its_plain_form() {
+    let (_dir, gd) = common::hand_written(&[
+        (
+            "common/leader_tiers/00_tiers.txt",
+            "leader_tier_renowned = {\n\ttier = 2\n}\nleader_tier_legendary = {\n\ttier = 3\n}\nleader_tier_after = {\n\ttier = 4\n}\nleader_tier_slot = {\n\ttier = 5\n}\n",
+        ),
+        (
+            "localisation/english/fx_l_english.yml",
+            "l_english:
+ CLASS_TIER_RENOWNED: \"§rЗнаменитый лидер§!\"
+ CLASS_PREFIX_RENOWNED: \"§r[Root.GetAXX::Знаменитый|||fem:Знаменитая] \"
+ CLASS_PREFIX_LEGENDARY: \"§l[Root.GetAXX::Легендарный|||fem:Легендарная] \"
+ CLASS_PREFIX_AFTER: \" réputé[Root.GetXELead]\"
+ CLASS_PREFIX_SLOT: \"[Root.GetName::der <1>|||fem:die <1>] Held\"
+",
+        ),
+    ]);
+    let tiers = gd.leader_tier_views();
+    let ranks: Vec<&str> = tiers.iter().map(|tier| tier.rank.as_str()).collect();
+    assert_eq!(ranks, ["Знаменитый", "Легендарный", "réputé", "Held"]);
+    let outside: Vec<bool> = tiers.iter().map(|tier| tier.outside_limit).collect();
+    assert_eq!(outside, [false, true, false, false]);
+}
+
 #[test]
 fn tiers_and_council_seats_carry_the_art_the_install_has() {
     let (_dir, gd) = common::hand_written(&definitions());
-    let tier = |key: &str, name: &str, tier, bar: Option<&str>| LeaderTierView {
+    let tier = |key: &str, name: &str, tier| LeaderTierView {
         key: key.to_owned(),
         name: name.to_owned(),
+        rank: name.to_owned(),
+        color: None,
         tier,
-        bar: bar.map(str::to_owned),
+        mark: Some(format!("sprite:GFX_leader_rarity_horizontal#{tier}")),
+        outside_limit: false,
     };
     assert_eq!(
         gd.leader_tier_views(),
         [
-            tier(
-                "leader_tier_default",
-                "Default",
-                1,
-                Some("leader_tier:none")
-            ),
-            tier("leader_tier_renowned", "Renowned Paragon", 2, None),
+            tier("leader_tier_default", "Default", 1),
+            LeaderTierView {
+                rank: "Renowned".to_owned(),
+                color: Some("#a382ff".to_owned()),
+                ..tier("leader_tier_renowned", "Renowned Paragon", 2)
+            },
+            LeaderTierView {
+                mark: None,
+                ..tier("leader_tier_mod", "Mod", 4)
+            },
         ]
     );
     let seat = |key: &str, name: &str, icon: &str| CouncilPositionView {
@@ -489,7 +530,21 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
     assert_eq!(classes[0].flag_backgrounds.len(), 4);
 
     let tiers = gd.leader_tier_views();
-    assert!(tiers.iter().all(|tier| tier.bar.is_some()), "{tiers:?}");
+    let ranks = tiers.iter().map(|t| (t.rank.as_str(), t.color.as_deref()));
+    assert_eq!(
+        ranks.collect::<Vec<_>>(),
+        [
+            ("Default", None),
+            ("Renowned", Some("#a382ff")),
+            ("Legendary", Some("#b2ec68")),
+        ]
+    );
+    let (_cache, textures) = common::temp_textures();
+    let marks = tiers.iter().map(|tier| {
+        let view = gd.texture(&textures, tier.mark.as_deref().expect("a mark"));
+        (view.width, view.height)
+    });
+    assert_eq!(marks.collect::<Vec<_>>(), [(15, 95); 3]);
     let seats = gd.council_position_views();
     assert!(seats.len() > 150, "{}", seats.len());
     for seat in &seats {
@@ -510,7 +565,7 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
     let keys: Vec<String> = classes
         .iter()
         .flat_map(art)
-        .chain(tiers.iter().filter_map(|tier| tier.bar.clone()))
+        .chain(tiers.iter().filter_map(|tier| tier.mark.clone()))
         .chain(seats.iter().filter_map(|seat| seat.icon.clone()))
         .collect();
     for view in gd.textures(&textures, &keys) {
@@ -538,7 +593,7 @@ fn the_real_install_names_every_trait_and_bakes_its_icon() {
     }
 
     let of = |key: &str| {
-        let def = gd.leader_traits.get(key);
+        let def = gd.leaders.leader_traits.get(key);
         let def = def.unwrap_or_else(|| panic!("{key} is a trait"));
         let layers: Vec<(&str, Option<[u8; 4]>)> = def
             .icon

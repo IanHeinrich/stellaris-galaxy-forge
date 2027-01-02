@@ -33,7 +33,7 @@ The game's own tooltips use the plain form (セーブできない), but its dial
 
 **記号.** 、。：？ are full width. Brackets are **half width with a space outside**, as in both the game and Windows: 元に戻す (Ctrl+Z), {name} ({key}). No space between the closing bracket and 。、 or a particle: Kel (帝国)の首都.
 
-- 「」 for quotes, 『』 inside them. Use them where the English quotes, and around button, menu and option names in running text: 「ゾーンを配置…」を押します。 Don't quote {placeholders} otherwise, except `ops.undo_of`.
+- 「」 for quotes, 『』 inside them. Use them where the English quotes, and around button, menu and option names in running text: 「ゾーンを配置…」を押します。 Don't quote {placeholders} otherwise.
 - 省略記号: one … on commands and search boxes (開く…, 検索…); …… for work in progress, as in the game's ロード中…… (`LOADING_LOCAL_SAVE`): 惑星を読み込み中……
 - ダッシュ: don't use ―― or —; use 、 or ： or split the sentence. Keep `—` only in "name — kind" lines.
 - 範囲: ～ (レベル1～2, `{min} to {max}` → {min}～{max}).
@@ -71,14 +71,14 @@ The game's own tooltips use the plain form (セーブできない), but its dial
 
 **操作履歴（ops.\*）.** History rows, also embedded in others (元に戻す：{edit}). End in a Sino-Japanese noun: 追加, 削除, 変更, 移動, 設定. No した, no 。:
 
-| English                                                                           | 訳                                                               | 表示例                                      |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| `ops.renamed` Renamed {old} to {new}                                              | {old}の名前を{new}に変更                                         | Ferragon #489の名前をKelに変更              |
-| `ops.deleted` Deleted {what} + `ops.and_its_moons` {subject} and its {n} moons    | {what}を削除 ＋ {subject}と衛星{n}個                             | 惑星 #99と衛星2個を削除                     |
-| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | {systems}とその{lanes}を削除しますか？                           | 星系6個とそのレーン12本を削除しますか？     |
-| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet}を{from}から{to}へ移動、軌道半径{orbit}                  | 惑星 #99をソルからデネブへ移動、軌道半径120 |
-| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | レーン {a} <-> {b} を追加 (長さ{length})                         | レーン ソル <-> デネブ を追加 (長さ31)      |
-| `chrome.edit.undo_named` / `ops.undid` / `ops.undo_of`                            | 元に戻す：{edit} / 元に戻した操作：{edit} / 「{edit}」の取り消し | 元に戻す：惑星 #99を削除                    |
+| English                                                                           | 訳                                              | 表示例                                      |
+| --------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| `ops.renamed` Renamed {old} to {new}                                              | {old}の名前を{new}に変更                        | Ferragon #489の名前をKelに変更              |
+| `ops.deleted` Deleted {what} + `ops.and_its_moons` {subject} and its {n} moons    | {what}を削除 ＋ {subject}と衛星{n}個            | 惑星 #99と衛星2個を削除                     |
+| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | {systems}とその{lanes}を削除しますか？          | 星系6個とそのレーン12本を削除しますか？     |
+| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet}を{from}から{to}へ移動、軌道半径{orbit} | 惑星 #99をソルからデネブへ移動、軌道半径120 |
+| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | レーン {a} <-> {b} を追加 (長さ{length})        | レーン ソル <-> デネブ を追加 (長さ31)      |
+| `chrome.edit.undo_named`                                                          | 元に戻す：{edit}                                | 元に戻す：惑星 #99を削除                    |
 
 The pair {a} <-> {b} is the one place where a space stands before を, so the second name stays readable.
 
@@ -193,6 +193,18 @@ The pair {a} <-> {b} is the one place where a space stands before を, so the se
 | save (noun) / save (verb)                              | セーブデータ / 保存                                             | `SAVED_GAMES`, `SAVE`; autosave オートセーブ. Not セーブファイル                                              |
 | scenario / static galaxy scenario                      | シナリオ / 静的銀河シナリオ                                     | `CDV_SCENARIO`                                                                                                |
 | new game / a game / campaign / day one / at game start | ニューゲーム / 1回のプレイ / キャンペーン / 初日 / ゲーム開始時 | `FRONT_START`                                                                                                 |
+| leader / leader class / ruler / heir                   | リーダー / クラス / 統治者 / 後継者                             | `LEADER`, `RULER`, `HEIR`. Counter 人                                                                         |
+| hire / dismiss (a leader); posting                     | 雇用 / 解雇; 配属先                                             | `LEADER_POOL_VIEW_TITLE`, `DISMISS_LEADER`. Dismiss a notice → 閉じる                                         |
+| paragon / envoy / Gray                                 | パラゴン / 使節 / グレイ                                        | `CLASS_TIER_RENOWNED`, `concept_envoy`, `NAME_Gray`                                                           |
+| civic / ethic / authority / council seat               | 国是 / 志向 / 統治形態 / 評議会職                               | `concept_civic`, `ETHIC`, `GOVERNMENT_AUTHORITY`. Ethics points: ポイント                                     |
+| gestalt / machine empire / individualist machine       | ゲシュタルト / 機械帝国 / 個体的機械                            | `ethic_gestalt_consciousness`, `galcom_individual_machine`; Wilderness ウィルダネス                           |
+| veteran class / veteran, destiny, negative trait       | 熟練クラス / 熟練特性, 運命の特性, ネガティブ特性               | `veteran_class`, `SPECIES_MOD_NEGATIVE_TRAITS`                                                                |
+| founder species / subspecies / climate preference      | 創設種族 / 亜種 / 居住適性                                      | `FOUNDER_SPECIES`, `PLANET_CLASS_PREFERENCE_TRAITS`                                                           |
+| tomb world / astral rift                               | 死の惑星 / 天体の裂け目                                         | `pc_nuked`, `ASTRAL_RIFT`. Counter か所 for rifts                                                             |
+| age (pre-FTL)                                          | 時代                                                            | a person's age is 年齢, {n}歳                                                                                 |
+| survey (as a state) / reveal                           | 調査済みにする, 未調査に戻す / 開示                             | the edits that set what an empire knows of the map                                                            |
+| give away (a system)                                   | 譲渡                                                            | to an empire. Make unowned → 未領有に変更                                                                     |
+| naval capacity / command limit                         | 宇宙軍許容量 / 指揮上限                                         | `NAVY_SIZE_TITLE`, `COMMAND_LIMIT`. Other settings as `FE_*` says them                                        |
 
 ### MODとスクリプト
 
@@ -257,6 +269,13 @@ The pair {a} <-> {b} is the one place where a space stands before を, so the se
 | component / island                                     | 連結グループ / 島                                                           | Join islands → 島をつなぐ                                                        |
 | game data / install (noun)                             | ゲームデータ / Stellarisのインストール先                                    | "Locate Stellaris…" → Stellarisの場所を指定…                                     |
 | click, right-click, drag, hover, tick                  | クリック, 右クリック, ドラッグ, ポインターを合わせる, チェックを入れる/外す |                                                                                  |
+| look / model / landscape                               | 外観 / モデル / 景観                                                        | the landscape is the picture on a planet's screen                                |
+| My systems                                             | マイ星系                                                                    | quoted 「マイ星系」; a saved system → 保存した星系                               |
+| version of a file / restore                            | 版 / 復元                                                                   | for backups. A game or app version stays バージョン                              |
+| mark (a system for the Territory tool)                 | マーク                                                                      | Confirm 確定, Clear 消去; the tool is 領土                                       |
+| damaged (part of a save)                               | 破損した                                                                    | a megastructure is 損傷した                                                      |
+| turned off (an edit)                                   | 無効                                                                        | A setting's On/Off → オン/オフ                                                   |
+| report a bug / report                                  | バグを報告 / 報告                                                           |                                                                                  |
 
 ## 4. 訳さないもの
 

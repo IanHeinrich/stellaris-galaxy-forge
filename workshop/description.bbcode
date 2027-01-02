@@ -15,15 +15,20 @@ Builds for Windows, macOS and Linux. If SmartScreen warns about the new signing 
 Open a .sav file, make your changes, save it, and load it in Stellaris to continue the same campaign.
 [list]
 [*][b]Move systems:[/b] Drag a system and its hyperlanes follow. Rotate a selection around a point, or swap two systems.
-[*][b]Edit hyperlanes:[/b] Draw or cut hyperlanes, isolate a system, link a whole selection, or use the Connect and Cut brushes. Join reconnects separate parts of the galaxy.
-[*][b]Add systems:[/b] Right-click empty space to add a system, or a binary or trinary. "Build one…" lets you pick its stars.
+[*][b]Edit hyperlanes:[/b] Draw or cut hyperlanes, isolate a system, link a whole selection, or use the Connect and Cut brushes.
+[*][b]Add systems:[/b] Right-click empty space to add a system, or a binary or trinary. "Build a multi-star system…" lets you pick the stars.
 [*][b]Delete systems:[/b] Delete systems you added. On a 4.6 save, also delete the save's own systems and everything in them, except capitals.
-[*][b]Add special systems:[/b] The Special list adds systems such as Zevox or Federation's End with their anomalies, dig sites and ruins, and clusters such as Sol and its neighbours.
+[*][b]Add special systems:[/b] "Special systems…" adds systems such as Zevox or Federation's End with their anomalies, dig sites and ruins, and clusters such as Sol and its neighbours.
 [*][b]Change stars:[/b] Change a star's type or size, or apply a star class to a selection of systems.
 [*][b]Edit nebulae:[/b] Add, move, resize, rename and remove them, and make them turbulent or calm.
 [*][b]Edit wormholes:[/b] Link two systems as a wormhole pair, or unlink a pair.
-[*][b]Edit empires:[/b] Rename an empire and change its flag. On a save from 4.5 or later, also change its border and fill colours.
-[*][b]Edit the L-Gate outcome:[/b] See which outcome the save rolled and change it until a gate opens.
+[*][b]Edit empires:[/b] Change any empire's name, flag, ethics, civics, stored resources and species traits. On saves from 4.5, also its map colours.
+[*][b]Give systems to another empire:[/b] Colonies, stations and armies go with them.
+[*][b]Edit technologies and relics:[/b] Add or remove them for any empire.
+[*][b]Edit leaders:[/b] Hire, dismiss or move leaders, paragons included, and change their level, age, rarity and traits.
+[*][b]Edit diplomacy:[/b] End wars and truces, free subjects, change who's in a federation, or set up a War in Heaven.
+[*][b]Move and delete fleets:[/b] Guardians too.
+[*][b]Edit the L-Gate outcome:[/b] See it, and change it until a gate opens.
 [/list]
 
 [img]https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/workshop/images/save-editing.gif[/img]
@@ -32,9 +37,9 @@ Open a .sav file, make your changes, save it, and load it in Stellaris to contin
 Double-click a system to open the system view.
 [list]
 [*]Drag planets, moons and belts to new orbits, and give a planet a ring or take it away.
-[*]Add planets and moons, or delete them. A new planet gets its size and deposits from the game's rules.
+[*]Add planets and moons, or delete them. You can choose a new planet's size and look.
 [*]Cut planets and paste them into another system, with their moons and stations. Copy and paste them to add new ones, even in another save.
-[*]Add, move and delete megastructures, ring worlds included, at any construction stage or ruined. Each looks as it does in the game.
+[*]Add, move and delete megastructures, ring worlds included, at any construction stage or ruined.
 [*]Drag a natural wormhole to move it.
 [/list]
 
@@ -60,7 +65,7 @@ Systems, hyperlanes and nebulae work as in a save. Scenarios also let you:
 [img]https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/workshop/images/scenario.png[/img]
 
 [h2]Shapes, brushes & symmetry[/h2]
-The Shape tool (O) places systems in a ring, a swirl or one of the game's galaxy shapes, and Arrange moves a selection into a shape. The Spread brush (R) evens out spacing, and in a save the Height brush (H) raises and sinks systems. Scenarios have Paint and Erase brushes and symmetry, which mirrors every edit or repeats it 2–8 times around the centre.
+The Shape tool (O) places systems in a ring, a swirl or one of the game's galaxy shapes, and Arrange moves a selection into a shape. The Spread brush (R) evens out spacing, and in a save the Height brush (H) raises and sinks systems. Scenarios have Paint and Erase brushes. Symmetry mirrors your edits or repeats them 2–8 times around the centre.
 
 [img]https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/workshop/images/paint-symmetry.gif[/img]
 
@@ -79,9 +84,7 @@ Steam may replace the mod's folder when the mod updates, so keep a copy of your 
 [h2]What you can see[/h2]
 Select a system to see its position, hyperlanes and their in-game lengths, bypasses, planets, fleets, flags, and initializer.
 
-Press F to search systems, empires, planets, fleets and nebulae by name, systems by contents such as "gaia", or star types such as "pulsar". Pinned searches stay highlighted on every save you open.
-
-In a scenario, the Scripts tab shows the events and effects that likely touch a system, and opens each in your editor.
+Press F to search systems, empires, planets, fleets and nebulae by name, systems by contents such as "gaia", or star types such as "pulsar".
 
 [img]https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/workshop/images/inspectors.png[/img]
 
@@ -89,16 +92,15 @@ In a scenario, the Scripts tab shows the events and effects that likely touch a 
 Galaxy Forge rewrites only the parts of a save you change. Everything else, including data from mods or newer game versions, is copied as it was.
 [list]
 [*]Each save backs up the previous file, keeping up to eight. The first is the file you opened.
-[*]If Stellaris or another program changes the open file, a save asks what to do. A scenario reloads, or asks first if you have unsaved changes.
 [*]Every edit can be undone, and the Changes tab lists them.
 [*]The Issues tab checks for problems before you save, such as a hyperlane that exists at only one end.
 [/list]
 
 [h2]Mods[/h2]
-Galaxy Forge reads definitions, names and artwork from your installation and enabled mods, so modded systems show up and new systems can use modded content. Nothing from the game is bundled.
+Galaxy Forge reads definitions, names and artwork from your installation and enabled mods, so modded systems show up and new systems can use modded content.
 
 [h2]Limits[/h2]
-Fleets, pops, leaders and techs can't be changed.
+Pops and ship designs can't be changed. Fleets can only be moved or deleted.
 
 Galaxy Forge works with saves from Stellaris 4.0 through 4.6, the current version. Hyperlane editing also works on saves from 3.4 through 3.9. Ironman saves work too.
 

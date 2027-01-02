@@ -36,17 +36,289 @@
     "from": "758d460d"
   },
   "validation.coordinate_transform": {
-    "text": "scenariusz ma coordinate_transform; pozycje pokazano bez przekształcenia",
-    "from": "e1dba90d"
+    "text": "Scenariusz ma coordinate_transform; pozycje pokazano bez przekształcenia",
+    "from": "56dcca0c"
+  },
+  "validation.damaged.agreement": {
+    "text": "Porozumienie z poddanym #{id}",
+    "from": "6caf0b23"
+  },
+  "validation.damaged.ambient_object": {
+    "text": "Obiekt kosmiczny #{id}",
+    "from": "1b96f7c6"
+  },
+  "validation.damaged.army": {
+    "text": "Armia #{id}",
+    "from": "d599e631"
+  },
+  "validation.damaged.asset": {
+    "text": "Zasób szpiegowski #{id}",
+    "from": "908da117"
+  },
+  "validation.damaged.building": {
+    "text": "Budynek #{id}",
+    "from": "e4fb4753"
+  },
+  "validation.damaged.bypass": {
+    "text": "Tunel czasoprzestrzenny lub brama #{id}",
+    "from": "68985438"
+  },
+  "validation.damaged.colony": {
+    "text": "Kolonia #{id}",
+    "from": "c13f131c"
+  },
+  "validation.damaged.council_position": {
+    "text": "Miejsce w radzie #{id}",
+    "from": "2027348e"
+  },
+  "validation.damaged.debris": {
+    "text": "Szczątki #{id}",
+    "from": "99a4b05e"
+  },
+  "validation.damaged.deposit": {
+    "text": "Złoże #{id}",
+    "from": "6439c5b2"
+  },
+  "validation.damaged.design": {
+    "text": "Projekt statku #{id}",
+    "from": "307dab5c"
+  },
+  "validation.damaged.district": {
+    "text": "Dzielnica #{id}",
+    "from": "313a948b"
+  },
+  "validation.damaged.empire": {
+    "text": "Imperium #{id}",
+    "from": "b80e7afb"
+  },
+  "validation.damaged.exhibit": {
+    "text": "Eksponat #{id}",
+    "from": "edfa331f"
+  },
+  "validation.damaged.federation": {
+    "text": "Federacja #{id}",
+    "from": "ed5c630e"
+  },
+  "validation.damaged.first_contact": {
+    "text": "Pierwszy kontakt #{id}",
+    "from": "bfb98a73"
+  },
+  "validation.damaged.fleet": {
+    "text": "Flota #{id}",
+    "from": "407d8d15"
+  },
+  "validation.damaged.fleet_template": {
+    "text": "Szablon floty #{id}",
+    "from": "cce31c72"
+  },
+  "validation.damaged.focus": {
+    "text": "Priorytet imperium #{id}",
+    "from": "34c98215"
+  },
+  "validation.damaged.ideology": {
+    "text": "Ideologia #{id}",
+    "from": "a3d8df2c"
+  },
+  "validation.damaged.leader": {
+    "text": "Przywódca #{id}",
+    "from": "5a9749f1"
+  },
+  "validation.damaged.megastructure": {
+    "text": "Superkonstrukcja #{id}",
+    "from": "e6f2f945"
+  },
+  "validation.damaged.missile": {
+    "text": "Pocisk #{id}",
+    "from": "d544b777"
+  },
+  "validation.damaged.mission": {
+    "text": "Misja #{id}",
+    "from": "d454c9e1"
+  },
+  "validation.damaged.nebula": {
+    "text": "Mgławica {n} w zapisie gry",
+    "from": "e8ccc6f4"
+  },
+  "validation.damaged.nebula_at": {
+    "text": "Mgławica w punkcie {x}, {y}",
+    "from": "e8676047"
+  },
+  "validation.damaged.operation": {
+    "text": "Operacja szpiegowska #{id}",
+    "from": "5ea1447e"
+  },
+  "validation.damaged.orbital_line": {
+    "text": "Linia orbity #{id}",
+    "from": "4b11e5e8"
+  },
+  "validation.damaged.patron_relation": {
+    "text": "Relacja z patronem z Całunu #{id}",
+    "from": "1d8ed232"
+  },
+  "validation.damaged.planet": {
+    "text": "Planeta #{id}",
+    "from": "44642c38"
+  },
+  "validation.damaged.pop": {
+    "text": "Populacja #{id}",
+    "from": "ef6a55f9"
+  },
+  "validation.damaged.pop_faction": {
+    "text": "Frakcja #{id}",
+    "from": "f7713084"
+  },
+  "validation.damaged.pop_group": {
+    "text": "Grupa populacji #{id}",
+    "from": "92ff67f1"
+  },
+  "validation.damaged.pop_job": {
+    "text": "Miejsce pracy #{id}",
+    "from": "b015fbe8"
+  },
+  "validation.damaged.psionic_aura": {
+    "text": "Aura psioniczna #{id}",
+    "from": "240d9b9c"
+  },
+  "validation.damaged.queue": {
+    "text": "Kolejka budowy #{id}",
+    "from": "2854b1bb"
+  },
+  "validation.damaged.queue_item": {
+    "text": "Pozycja kolejki budowy #{id}",
+    "from": "324aecf0"
+  },
+  "validation.damaged.resolution": {
+    "text": "Rezolucja #{id}",
+    "from": "e4e20dc6"
+  },
+  "validation.damaged.rift": {
+    "text": "Gwiezdna szczelina #{id}",
+    "from": "127d0cda"
+  },
+  "validation.damaged.section.council_positions": {
+    "text": "Lista miejsc w radzie",
+    "from": "65d08c81"
+  },
+  "validation.damaged.section.flags": {
+    "text": "Lista flag globalnych",
+    "from": "5a1c52f8"
+  },
+  "validation.damaged.section.galaxy": {
+    "text": "Ustawienia galaktyki",
+    "from": "9bac0c5e"
+  },
+  "validation.damaged.section.galaxy_radius": {
+    "text": "Rozmiar galaktyki",
+    "from": "73fcb684"
+  },
+  "validation.damaged.section.other": {
+    "text": "Sekcja {section} zapisu gry",
+    "from": "4e33c89a"
+  },
+  "validation.damaged.section.planets": {
+    "text": "Lista planet",
+    "from": "71133d8e"
+  },
+  "validation.damaged.section.player": {
+    "text": "Lista graczy",
+    "from": "37dccc2f"
+  },
+  "validation.damaged.section.queues": {
+    "text": "Lista kolejek budowy",
+    "from": "98c1dee7"
+  },
+  "validation.damaged.section.sectors": {
+    "text": "Lista sektorów",
+    "from": "2c1da94a"
+  },
+  "validation.damaged.section.starbases": {
+    "text": "Lista baz gwiezdnych",
+    "from": "531f4afb"
+  },
+  "validation.damaged.sector": {
+    "text": "Sektor #{id}",
+    "from": "8f121704"
+  },
+  "validation.damaged.ship": {
+    "text": "Statek #{id}",
+    "from": "d3e5a6db"
+  },
+  "validation.damaged.site": {
+    "text": "Stanowisko archeologiczne #{id}",
+    "from": "35025267"
+  },
+  "validation.damaged.situation": {
+    "text": "Sytuacja #{id}",
+    "from": "af398e5a"
+  },
+  "validation.damaged.species": {
+    "text": "Gatunek #{id}",
+    "from": "8afba444"
+  },
+  "validation.damaged.spy_network": {
+    "text": "Siatka szpiegowska #{id}",
+    "from": "2bbde4a4"
+  },
+  "validation.damaged.star": {
+    "text": "Gwiazda #{id}",
+    "from": "43a45cb1"
+  },
+  "validation.damaged.starbase": {
+    "text": "Baza gwiezdna #{id}",
+    "from": "728ee6b8"
+  },
+  "validation.damaged.storm": {
+    "text": "Burza kosmiczna #{id}",
+    "from": "990e0c0a"
+  },
+  "validation.damaged.storm_field": {
+    "text": "Obszar wpływu burzy #{id}",
+    "from": "832a723c"
+  },
+  "validation.damaged.strike_craft": {
+    "text": "Pojazd szturmowy #{id}",
+    "from": "cd0f6c7a"
+  },
+  "validation.damaged.system": {
+    "text": "Układ #{id}",
+    "from": "415d02a6"
+  },
+  "validation.damaged.trade_route": {
+    "text": "Szlak handlowy #{id}",
+    "from": "be43e4db"
+  },
+  "validation.damaged.truce": {
+    "text": "Rozejm #{id}",
+    "from": "7bfaea2c"
+  },
+  "validation.damaged.war": {
+    "text": "Wojna #{id}",
+    "from": "5d04ca95"
+  },
+  "validation.damaged.waystation_network": {
+    "text": "Sieć stacji pośrednich #{id}",
+    "from": "0267e55c"
+  },
+  "validation.damaged.wormhole": {
+    "text": "Tunel czasoprzestrzenny #{id}",
+    "from": "40a83cfa"
+  },
+  "validation.damaged.zone": {
+    "text": "Specjalizacja dzielnicy #{id}",
+    "from": "768afa9f"
+  },
+  "validation.damaged.zone_slot": {
+    "text": "Miejsce na specjalizację dzielnicy #{id}",
+    "from": "0e88da83"
   },
   "validation.disconnected": {
     "text": {
-      "one": "galaktyka ma {n} spójną część, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
-      "few": "galaktyka ma {n} spójne części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
-      "many": "galaktyka ma {n} spójnych części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
-      "other": "galaktyka ma {n} spójnej części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}"
+      "one": "Galaktyka ma {n} spójną część, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "few": "Galaktyka ma {n} spójne części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "many": "Galaktyka ma {n} spójnych części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "other": "Galaktyka ma {n} spójnej części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}"
     },
-    "from": "13bbded4"
+    "from": "1964f2f1"
   },
   "validation.duplicate_system_effect": {
     "text": {
@@ -56,6 +328,18 @@
       "other": "{system} ma {n} bloku efektu. Gra uruchamia tylko ostatni, więc przenieś do niego to, czego potrzebujesz."
     },
     "from": "369ff15b"
+  },
+  "validation.entry_skipped.part": {
+    "text": "Częściowo uszkodzone: {entry}",
+    "from": "01e59169"
+  },
+  "validation.entry_skipped.position": {
+    "text": "Uszkodzone położenie: {entry}",
+    "from": "d48d9efe"
+  },
+  "validation.entry_skipped.whole": {
+    "text": "Uszkodzone: {entry}",
+    "from": "388d29be"
   },
   "validation.export_dropped": {
     "text": {
@@ -123,44 +407,44 @@
     "from": "b85202cb"
   },
   "validation.home_initializer": {
-    "text": "układ {system} to miejsce startowe imperium z inicjalizatorem {initializer}, a nie z ogólnym inicjalizatorem układu macierzystego",
-    "from": "4f1035a1"
+    "text": "Układ {system} to miejsce startowe imperium z inicjalizatorem {initializer}, a nie z ogólnym inicjalizatorem układu macierzystego",
+    "from": "0283af71"
   },
   "validation.home_replaced_generic": {
-    "text": "układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport nadał mu ogólny start",
-    "from": "8cdf0288"
+    "text": "Układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport nadał mu ogólny start",
+    "from": "e01de4f5"
   },
   "validation.home_replaced_plain": {
-    "text": "układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport zamienił go w zwykły układ",
-    "from": "3c4a0c2f"
+    "text": "Układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport zamienił go w zwykły układ",
+    "from": "5fe2419d"
   },
   "validation.isolated": {
-    "text": "układ {system} nie ma hiperlinii",
-    "from": "7b35473d"
+    "text": "Układ {system} nie ma hiperlinii",
+    "from": "81039aa6"
   },
   "validation.isolated_l_gate": {
-    "text": "układ {system} nie ma hiperlinii i można do niego dotrzeć tylko przez bramę L, gdy bramy L są otwarte",
-    "from": "616b6791"
+    "text": "Układ {system} nie ma hiperlinii i można do niego dotrzeć tylko przez bramę L, gdy bramy L są otwarte",
+    "from": "f5c83611"
   },
   "validation.l_cluster_system": {
     "text": "{system} leży tam, gdzie gra umieszcza Gromadę L.",
     "from": "9edaa2a5"
   },
   "validation.lane_asymmetric": {
-    "text": "układ {system} wymienia hiperlinię do układu {to}, ale układ {to} nie wymienia układu {system}",
-    "from": "27bf8309"
+    "text": "Układ {system} wymienia hiperlinię do układu {to}, ale układ {to} nie wymienia układu {system}",
+    "from": "3d428f4e"
   },
   "validation.lane_duplicate": {
-    "text": "układ {system} wymienia hiperlinię do układu {to} więcej niż raz",
-    "from": "6361b2ce"
+    "text": "Układ {system} wymienia hiperlinię do układu {to} więcej niż raz",
+    "from": "671c811f"
   },
   "validation.lane_endpoint_missing": {
-    "text": "układ {system} ma hiperlinię do układu {to}, który nie istnieje",
-    "from": "b3eaa0c4"
+    "text": "Układ {system} ma hiperlinię do układu {to}, który nie istnieje",
+    "from": "76ba69b7"
   },
   "validation.lane_self": {
-    "text": "układ {system} ma hiperlinię do samego siebie",
-    "from": "ce79cd33"
+    "text": "Układ {system} ma hiperlinię do samego siebie",
+    "from": "72eaa24c"
   },
   "validation.marauder_base_orphan": {
     "text": "{base} to placówka klanu {clan}, przy której nie ma układu macierzystego klanu. Nic się tam nie pojawia.",
@@ -191,17 +475,21 @@
     "text": "{home} to układ macierzysty klanu rozbójników {clan} z jedną placówką obok. Klan to układ macierzysty i dwie placówki połączone z nim hiperliniami.",
     "from": "cf7b4e2f"
   },
+  "validation.megastructure_away_from_planet": {
+    "text": "{megastructure} stoi w innym układzie ({system}) niż jej ciało niebieskie: {body} ({home}).",
+    "from": "6cc53184"
+  },
   "validation.nebula_outside": {
-    "text": "układ {system} ({name}) jest wymieniony w mgławicy {nebula}, ale leży w odległości {distance} od jej środka, poza jej promieniem {radius}",
-    "from": "c2522fbb"
+    "text": "Układ {system} ({name}) jest wymieniony w mgławicy {nebula}, ale leży w odległości {distance} od jej środka, poza jej promieniem {radius}",
+    "from": "4ce67abd"
   },
   "validation.nebula_unlisted": {
-    "text": "układ {system} ({name}) leży w odległości {distance} od środka mgławicy {nebula} (promień {radius}), ale żadna mgławica go nie wymienia",
-    "from": "60f05666"
+    "text": "Układ {system} ({name}) leży w odległości {distance} od środka mgławicy {nebula} (promień {radius}), ale żadna mgławica go nie wymienia",
+    "from": "30cd1e7a"
   },
   "validation.out_of_bounds": {
-    "text": "układ {system} leży w odległości {distance} od środka, poza dopuszczalnymi {limit} (promień galaktyki to {radius})",
-    "from": "b0a6cdbf"
+    "text": "Układ {system} leży w odległości {distance} od środka, poza dopuszczalnymi {limit} (promień galaktyki to {radius})",
+    "from": "356bfa19"
   },
   "validation.player_seat_duplicate": {
     "text": {
@@ -212,9 +500,73 @@
     },
     "from": "9bfe3f28"
   },
+  "validation.nebula_unread": {
+    "text": "{nebula} używa {text}, co nie ma wartości w tym pliku; mapa odczytuje to jako 0",
+    "from": "f2b81c5b"
+  },
+  "validation.position_unread": {
+    "text": "{system} ma położenie {text}, które nie ma wartości w tym pliku; mapa pokazuje to jako 0",
+    "from": "e3d34ba6"
+  },
   "validation.position_range": {
-    "text": "pozycja układu {system} była zakresem i zostanie ustalona przy przesunięciu",
-    "from": "ca6c41ef"
+    "text": "Pozycja układu {system} była zakresem i zostanie ustalona przy przesunięciu",
+    "from": "45148704"
+  },
+  "validation.references.colony_other": {
+    "text": "Planeta ({planet}), na której leży {colony}, wskazuje inną kolonię: {other}.",
+    "from": "e04b2d27"
+  },
+  "validation.references.colony_unnamed": {
+    "text": "Planeta ({planet}), na której leży {colony}, nie wskazuje żadnej kolonii. W grze stabilność tej kolonii się załamuje i przestaje ona działać.",
+    "from": "0f1873ef"
+  },
+  "validation.references.counter": {
+    "text": "last_created_system wynosi {counter}, czyli mniej niż najwyższy identyfikator układu, {highest}.",
+    "from": "507a6f23"
+  },
+  "validation.references.disagree": {
+    "text": "{holder}: {key} wskazuje: {target}, a tam {back} wskazuje: {other}.",
+    "from": "14523114"
+  },
+  "validation.references.disagree_none": {
+    "text": "{holder}: {key} wskazuje: {target}, a tam nie ma {back}.",
+    "from": "4c53442a"
+  },
+  "validation.references.duplicate_id": {
+    "text": "{table} zawiera identyfikator {id} więcej niż raz.",
+    "from": "a7f008df"
+  },
+  "validation.references.fleet_ships_gone": {
+    "text": "{fleet} nie ma już żadnego statku. Wskazuje statki, których nie ma w zapisie gry: {ships}.",
+    "from": "c8c4e70e"
+  },
+  "validation.references.listed_twice": {
+    "text": "{target} jest na liście {list} w kilku miejscach: {holders}.",
+    "from": "00d577cd"
+  },
+  "validation.references.missing": {
+    "text": "{holder}: {key} wskazuje coś, czego nie ma w zapisie gry ({target}).",
+    "from": "de67ab9a"
+  },
+  "validation.references.orphan": {
+    "text": "Żaden wpis {table} nie ma na liście {list} tego: {target}.",
+    "from": "84daf2f5"
+  },
+  "validation.references.shared_slot": {
+    "text": "{table} zawiera aktywne identyfikatory {ids}, które dzielą jedno miejsce.",
+    "from": "cfc3a42e"
+  },
+  "validation.references.system_gap": {
+    "text": "galactic_object nie ma wpisu dla identyfikatora {id}, choć zawiera identyfikatory do {last}.",
+    "from": "0f7a1ca4"
+  },
+  "validation.references.system_gap_range": {
+    "text": "galactic_object nie ma wpisów dla identyfikatorów od {id} do {to}, choć zawiera identyfikatory do {last}.",
+    "from": "59e8fa86"
+  },
+  "validation.references.unlisted": {
+    "text": "{holder}: {key} wskazuje: {target}, a tam nie ma tego wpisu na liście {list}.",
+    "from": "e67e38c7"
   },
   "validation.rolled_near_seat": {
     "text": {

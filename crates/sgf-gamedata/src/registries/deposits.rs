@@ -4,7 +4,7 @@
 use sgf_core::cst::Node;
 
 use crate::GameData;
-use crate::deposit_roll::DepositRoll;
+use crate::generate::deposit_roll::DepositRoll;
 use crate::install::script::{self, Def};
 use crate::registries::deposit_categories::DepositCategory;
 use crate::registries::registry::{FromDef, Registry};
@@ -63,12 +63,15 @@ impl DepositDef {
 impl GameData {
     /// The `deposit_categories` entry `deposit` names.
     pub fn deposit_category(&self, deposit: &DepositDef) -> Option<&DepositCategory> {
-        self.deposit_categories.get(deposit.category.as_deref()?)
+        self.bodies
+            .deposit_categories
+            .get(deposit.category.as_deref()?)
     }
 
     /// A deposit whose category says `blocker = yes`.
     pub fn is_blocker(&self, deposit: &str) -> bool {
-        self.deposits
+        self.bodies
+            .deposits
             .get(deposit)
             .and_then(|d| self.deposit_category(d))
             .is_some_and(|category| category.blocker)

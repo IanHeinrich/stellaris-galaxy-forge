@@ -1,13 +1,18 @@
 import type { Severity } from "../../generated/Severity";
 import { issueAnchor } from "../../lib/guideLinks";
 import { msg, type MessageKey } from "../../lib/i18n";
-import { issueMessage, type AppIssue, type AppIssueCode } from "../../lib/issues";
-import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
+import {
+  isPositionDamaged,
+  issueMessage,
+  type AppIssue,
+  type AppIssueCode,
+} from "../../lib/issues";
+import { issueCopy, issueGroups, issueRowText, issueTitle } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import {
   baselineIssues,
   filteredIssues,
@@ -15,10 +20,10 @@ import {
   useIssuesStore,
   type IssueFilter,
 } from "../../store/issuesStore";
-import { openReservedSpawnsWorkshop } from "../paintMod";
 import { HelpLink } from "../HelpLink";
-import { Select } from "../Select";
+import { SelectField } from "../chrome/tools/SelectField";
 import { useCollapse } from "./collapse";
+import { fixFor } from "./issueFixes";
 import { Action, Group, Row } from "./rows";
 
 const FILTER_LABELS: Record<IssueFilter, MessageKey> = {
@@ -57,8 +62,7 @@ function CodeFilter({ codes }: { codes: AppIssueCode[] }) {
   const setCode = useIssuesStore((s) => s.setCode);
   if (codes.length < 2) return null;
   return (
-    <Select<AppIssueCode | "">
-      className="browser-code-filter"
+    <SelectField<AppIssueCode | "">
       label={t("browser.issues.filter_kind")}
       value={code ?? ""}
       choices={[
@@ -77,43 +81,10 @@ function SeverityDot({ severity }: { severity: Severity }) {
   return <span className={`browser-dot ${severity}`} role="img" aria-label={label} title={label} />;
 }
 
-/** What a row can do about its issue, by code; most codes have nothing but the jump. */
-function IssueFix({ issue }: { issue: AppIssue }) {
+/** What a row can do about its issue, where there is more than the jump. */
+function FixButton({ issue }: { issue: AppIssue }) {
   const t = useT();
-  const updateEmpireCounts = useEditorStore((s) => s.updateEmpireCounts);
-  const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
-  const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
-  const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
-  const dropDanglingFeLinks = useEditorStore((s) => s.dropDanglingFeLinks);
-  const joinIslands = useEditorStore((s) => s.joinIslands);
-  const renumberWormholePair = useEditorStore((s) => s.renumberWormholePair);
-  const renumbers = useCanEdit("wormhole_pairs");
-  const { code } = issue;
-  const [first, second] = issue.systems;
-  const fix: { label: MessageKey; run: () => unknown } | null =
-    code === "header_empire_count"
-      ? { label: "browser.issues.fix_update_counts", run: updateEmpireCounts }
-      : code === "fe_zone_no_automatic"
-        ? { label: "browser.issues.fix_fit_zones", run: promptFeZoneFit }
-        : code === "reserved_spawns_missing"
-          ? { label: "browser.issues.fix_subscribe", run: openReservedSpawnsWorkshop }
-          : code === "marauder_bases_missing" && first !== undefined
-            ? { label: "browser.issues.fix_add_outposts", run: () => addMarauderBases(first) }
-            : code === "fe_link_isolated" && first !== undefined
-              ? { label: "browser.issues.fix_nearest", run: () => resetFeLinks(first) }
-              : code === "fe_link_dangling" && first !== undefined
-                ? { label: "browser.issues.fix_unlink", run: () => dropDanglingFeLinks(first) }
-                : code === "disconnected"
-                  ? { label: "browser.issues.fix_join_islands", run: joinIslands }
-                  : code === "bypass_slot_shared" &&
-                      renumbers &&
-                      first !== undefined &&
-                      second !== undefined
-                    ? {
-                        label: "browser.issues.fix_renumber",
-                        run: () => renumberWormholePair(first, second),
-                      }
-                    : null;
+  const fix = fixFor(issue, { wormhole_pairs: useCanEdit("wormhole_pairs") });
   if (fix === null) return null;
   return (
     <button type="button" className="browser-fix" onClick={() => void fix.run()}>
@@ -171,7 +142,7 @@ export function Issues() {
   const fresh = newIssues(issues, baseline);
   const atLoad = baselineIssues(issues, baseline);
   const shown = filteredIssues(issues, baseline, filter, code);
-  const codes = [...new Set(issues.map((i) => i.code))];
+  const codes = issueGroups(issues, nameOf).map((group) => group.code);
 
   return (
     <div
@@ -193,6 +164,7 @@ export function Issues() {
       )}
       {issueGroups(shown, nameOf).map((group) => {
         const copy = issueCopy(group.code);
+        const atCentre = group.rows.some(({ issue }) => isPositionDamaged(issue));
         return (
           <Group
             key={group.code}
@@ -204,25 +176,32 @@ export function Issues() {
               <>
                 {copy.why}
                 <span className="browser-group-fix">{copy.fix}</span>
+                {atCentre && (
+                  <span className="browser-group-fix">
+                    {t("issues.entry_skipped.fix_position")}
+                  </span>
+                )}
               </>
             }
             open={!collapse.collapsed(group.code)}
             onToggle={() => collapse.toggle(group.code)}
           >
-            {group.rows.map(({ issue, systems: named }, i) => {
+            {group.rows.map((row, i) => {
+              const { issue } = row;
+              const { name, detail } = issueRowText(row);
               const here = issue.systems.length > 0;
               return (
                 <Row
                   key={`${group.code}-${i}`}
                   lead={group.mixed ? <SeverityDot severity={issue.severity} /> : undefined}
-                  name={here ? named : issueMessage(issue)}
+                  name={name}
                   title={issueMessage(issue)}
-                  subline={here && copy.detail ? issueMessage(issue) : undefined}
+                  subline={detail}
                   stacked
                   onName={here ? () => void go(issue) : null}
                   actions={
                     <>
-                      <IssueFix issue={issue} />
+                      <FixButton issue={issue} />
                       {here && (
                         <Action
                           glyph="⌖"

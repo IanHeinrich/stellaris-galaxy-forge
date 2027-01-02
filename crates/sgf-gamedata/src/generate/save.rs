@@ -1,28 +1,29 @@
-//! The save's side of a rolled system: what a system or body added to a save, or one
-//! rolled again, is built from, named after its pool and given its Resource Abundance. And
-//! the planet class rules a class change in a save takes from the install.
+//! The save's side of a rolled system: what a system added to a save, or one rolled again, is
+//! built from, named after its pool and given its Resource Abundance. And the model a planet
+//! made a built world takes.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::entity::get_planet_page;
 use sgf_core::message::Message;
 use sgf_core::ops::rules::added_statement;
 use sgf_core::ops::{
-    BULK_ADD_CAP, BodyName, BodyNaming, GivenName, LaneEnd, NewBody, Op, OpError, PlanetClassRule,
-    SystemAdd, SystemSpec,
+    BULK_ADD_CAP, ClassChange, LaneEnd, Op, OpError, PlanetClassRule, SystemAdd, SystemSpec,
 };
 use sgf_core::session::Session;
-use sgf_core::views::{ErrorKind, OrbitPlacement, SgfError};
+use sgf_core::views::{ErrorKind, SgfError};
 use ts_rs::TS;
 
 use super::cluster::statements_op;
+use super::megastructure::{culture, owner};
 use super::{
-    BLACK_HOLE, BodyRoll, GenerateError, generate, generate_built, generate_stars,
-    layout_system_for, roll_body,
+    BLACK_HOLE, GenerateError, generate, generate_built, generate_stars, layout_system_for,
 };
 use crate::GameData;
-use crate::layouts::{Eligibility, SaveFacts, eligibility, runs_scripts, star_blocks};
-use crate::menu::menu_initializers;
-use crate::multi_star::file_star_class;
-use crate::naming::NameDraw;
+use crate::construction::spawned::built_model;
+use crate::generate::layouts::{Eligibility, SaveFacts, eligibility, runs_scripts, star_blocks};
+use crate::generate::menu::menu_initializers;
+use crate::generate::multi_star::file_star_class;
+use crate::generate::naming::NameDraw;
 use crate::rng::Rng;
 
 /// Separates the seeds of the systems added together from the seed they are rolled from.
@@ -51,6 +52,7 @@ fn settle_in(draw: &mut NameDraw, gd: &GameData, spec: &mut SystemSpec, fallback
         .get(&spec.initializer)
         .and_then(|init| init.display_name.as_deref());
     let black_hole = gd
+        .bodies
         .star_classes
         .get(&spec.star_class)
         .is_some_and(|class| class.class == BLACK_HOLE);
@@ -175,7 +177,7 @@ pub struct BuiltSystem {
     /// The star class the system is filed under; the one [`file_star_class`] gives when
     /// `None`.
     ///
-    /// [`file_star_class`]: crate::multi_star::file_star_class
+    /// [`file_star_class`]: crate::generate::multi_star::file_star_class
     pub star_class: Option<String>,
     /// Planets are rolled about the stars; without, the system holds its stars alone.
     pub planets: bool,
@@ -275,7 +277,7 @@ impl Pick {
             return Ok(Self::Random(Some(node.star_class.clone())));
         }
         let bodies = node.bodies.as_deref().unwrap_or_default();
-        let star = |class: &str| gd.planet_classes.get(class).is_some_and(|c| c.star);
+        let star = |class: &str| gd.bodies.planet_classes.get(class).is_some_and(|c| c.star);
         let stars: Vec<String> = bodies
             .iter()
             .filter(|body| star(&body.class))
@@ -317,7 +319,10 @@ impl Pick {
         name: &str,
         at: (f64, f64),
     ) -> Result<SystemAdd, GenerateError> {
-        let abundance = gd.deposit_defines.abundance(session.resource_abundance());
+        let abundance = gd
+            .bodies
+            .deposit_defines
+            .abundance(session.resource_abundance());
         match self {
             Self::Random(class) => {
                 generate(gd, seed, name, at, class.as_deref(), abundance).map(SystemAdd::from)
@@ -458,19 +463,22 @@ pub struct PickAt {
     pub at: (f64, f64),
 }
 
-impl From<&SystemAsk> for PickAt {
-    /// A system rolled around the ask's star class.
-    fn from(ask: &SystemAsk) -> Self {
-        Self {
-            pick: Pick::Random(Some(ask.star_class.clone())),
-            at: (ask.x, ask.y),
-        }
+impl TryFrom<SystemAsk> for PickAt {
+    type Error = ForSaveError;
+
+    /// Refused as [`SystemPick::for_add`] refuses the ask's pick.
+    fn try_from(SystemAsk { x, y, pick }: SystemAsk) -> Result<Self, ForSaveError> {
+        Ok(Self {
+            pick: pick.for_add()?,
+            at: (x, y),
+        })
     }
 }
 
-/// A system for `session`'s save at each of `asks`, as its pick gives it, from a seed of its
-/// own drawn from `seed`, and named from one draw so that no two share a name, with what a
-/// layout's script plants beside its bodies. Refused with [`ForSaveError::NoNames`] when the
+/// A system for `session`'s save at each of `asks`, as its pick gives it, and named from one draw
+/// so that no two share a name, with what a layout's script plants beside its bodies. The first
+/// is rolled from `seed` itself, so it is the system [`for_save`] gives, and each other from a
+/// seed of its own drawn from it. Refused with [`ForSaveError::NoNames`] when the
 /// names run out before the asks do.
 pub fn for_save_many(
     gd: &GameData,
@@ -478,17 +486,19 @@ pub fn for_save_many(
     seed: u64,
     asks: &[PickAt],
 ) -> Result<Vec<SystemAdd>, ForSaveError> {
-    let mut seeds = Rng::new(seed ^ SHAPE_STREAM);
+    let mut drawn = Rng::new(seed ^ SHAPE_STREAM);
+    let seeds = std::iter::once(seed).chain(std::iter::repeat_with(|| drawn.next_u64()));
     let mut draw = NameDraw::new(session);
     asks.iter()
-        .map(|ask| roll(gd, session, &mut draw, seeds.next_u64(), ask.at, &ask.pick))
+        .zip(seeds)
+        .map(|(ask, seed)| roll(gd, session, &mut draw, seed, ask.at, &ask.pick))
         .collect()
 }
 
 /// The op that adds the systems [`for_save_many`] rolls for `asks` to `session`'s save, with
 /// `lanes` between them and the systems it holds, as one step described as `description`.
-/// Refused with nothing applied as [`SaveQueries::add_systems_op`] refuses, and over its cap
-/// before any system is rolled.
+/// Refused with nothing applied as [`SaveQueries::add_systems_op`] refuses, over its cap before
+/// any system is rolled, and as [`SystemPick::for_add`] refuses an ask's pick.
 ///
 /// [`SaveQueries::add_systems_op`]: sgf_core::session::SaveQueries::add_systems_op
 pub fn systems_op(
@@ -507,7 +517,11 @@ pub fn systems_op(
         }
         .into());
     }
-    let asks: Vec<PickAt> = asks.iter().map(PickAt::from).collect();
+    let asks = asks
+        .iter()
+        .cloned()
+        .map(PickAt::try_from)
+        .collect::<Result<Vec<_>, _>>()?;
     let systems = for_save_many(gd, session, seed, &asks)?;
     Ok(save.add_systems_op(systems, lanes, false, Some(description))?)
 }
@@ -532,153 +546,29 @@ fn roll(
     Ok(add)
 }
 
-/// A system asked of a bulk add to a save: where it stands and its star class.
+/// A system asked of a bulk add to a save: where it stands and what it is built from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SystemAsk {
     pub x: f64,
     pub y: f64,
-    pub star_class: String,
+    pub pick: SystemPick,
 }
 
-/// A body asked of a save's system: what is fixed of it, the rest drawn by the roll.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BodyAsk {
-    pub system: u32,
-    /// The planet it is a moon of; a planet when `None`.
-    pub parent: Option<u32>,
-    /// Drawn at its orbit when `None`.
-    pub class: Option<String>,
-    /// Drawn from its class's range when `None`.
-    pub size: Option<u32>,
-    /// Where it stands from what it orbits.
-    pub at: OrbitPlacement,
-    /// Named as the game names a new body when `None`.
-    pub name: Option<String>,
-}
-
-/// The `AddBody` that adds `ask` to `session`'s save, rolled from `seed` as [`roll_body`]
-/// rolls a body about the system's star at the save's Resource Abundance: a moon banded by how
-/// far its planet stands from the star, else a planet banded by its own radius.
-pub fn body_for_save(
+/// The model planet `body` takes as the built world `to`: the one the game would name as the
+/// planet's owner built it, or its system's owner for a planet with none.
+pub(crate) fn model_built(
     gd: &GameData,
     session: &Session,
-    seed: u64,
-    ask: BodyAsk,
-) -> Result<Op, ForSaveError> {
-    let node = session
-        .system(ask.system)
-        .ok_or(ForSaveError::NoSystem(ask.system))?;
-    let radius = ask.at.radius;
-    let orbit = match ask.parent {
-        Some(parent) => standing(session, ask.system, parent).unwrap_or(radius),
-        None => radius,
-    };
-    let roll = BodyRoll {
-        star_class: &node.star_class,
-        class: ask.class.as_deref(),
-        size: ask.size,
-        moon: ask.parent.is_some(),
-        orbit,
-        abundance: gd.deposit_defines.abundance(session.resource_abundance()),
-    };
-    let body = roll_body(gd, seed, &roll)?;
-    Ok(Op::AddBody {
-        system: ask.system,
-        spec: NewBody {
-            class: body.class,
-            size: body.size,
-            moon_of: ask.parent,
-            naming: ask.name.map_or(BodyNaming::Numbered, |name| {
-                BodyNaming::Named(GivenName {
-                    name: BodyName::Typed(name),
-                    fixed: false,
-                })
-            }),
-            deposits: body.deposits,
-            ring: body.ring,
-            ..NewBody::default()
-        },
-        at: ask.at,
-    })
-}
-
-/// Why a planet class change could not take the install's rules.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ClassRulesError {
-    NoGameData,
-    NoClass(String),
-}
-
-impl ClassRulesError {
-    /// The failure as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        match self {
-            Self::NoGameData => Message::new("errors.no_game_data")
-                .arg("action", Message::new("errors.action.change_planet_class")),
-            Self::NoClass(class) => Message::new("errors.no_planet_class").arg("class", class),
-        }
+    body: u32,
+    to: &PlanetClassRule,
+) -> Option<String> {
+    if !matches!(to.change, ClassChange::Structure(_)) {
+        return None;
     }
-}
-
-impl std::fmt::Display for ClassRulesError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
-}
-
-impl From<ClassRulesError> for SgfError {
-    fn from(e: ClassRulesError) -> Self {
-        match e {
-            ClassRulesError::NoGameData => {
-                Self::no_game_data(Message::new("errors.action.change_planet_class"))
-            }
-            e => Self::new(ErrorKind::Op, e.message()),
-        }
-    }
-}
-
-impl GameData {
-    /// `op` with the rules of every planet class change in it read from `gd`, whatever the
-    /// caller sent: the core takes the rules as given, and only the install knows them. An op
-    /// that changes no class passes through without game data.
-    pub fn with_class_rules(gd: Option<&Self>, op: Op) -> Result<Op, ClassRulesError> {
-        match op {
-            Op::SetBodyClass {
-                body,
-                from,
-                to,
-                look,
-            } => {
-                let gd = gd.ok_or(ClassRulesError::NoGameData)?;
-                let rule = |given: &PlanetClassRule| {
-                    gd.planet_class_rule(&given.class)
-                        .ok_or_else(|| ClassRulesError::NoClass(given.class.clone()))
-                };
-                Ok(Op::SetBodyClass {
-                    body,
-                    from: rule(&from)?,
-                    to: rule(&to)?,
-                    look,
-                })
-            }
-            Op::Batch { description, ops } => Ok(Op::Batch {
-                description,
-                ops: ops
-                    .into_iter()
-                    .map(|op| Self::with_class_rules(gd, op))
-                    .collect::<Result<_, _>>()?,
-            }),
-            op => Ok(op),
-        }
-    }
-}
-
-/// How far planet `id` of `system` stands from the system's centre.
-fn standing(session: &Session, system: u32, id: u32) -> Option<f64> {
-    let details = session.details().ok()?;
-    let planet = details.raw(system)?.planets.iter().find(|p| p.id == id)?;
-    planet.at.map(|(x, y)| x.hypot(y)).or(planet.orbit)
+    let planet = get_planet_page(session.doc(), body).ok()?;
+    let owner = planet.owner.or_else(|| owner(session, planet.system?));
+    built_model(gd, &to.class, culture(session, owner).as_deref())
 }
 
 /// The system `system` of `session`'s save rolled again from `seed` as `pick`, keeping its

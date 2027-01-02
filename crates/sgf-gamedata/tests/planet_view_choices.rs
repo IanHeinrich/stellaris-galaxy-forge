@@ -7,7 +7,8 @@ use std::fs;
 
 use image::GenericImageView;
 use sgf_core::ops::ClassChange;
-use sgf_gamedata::modifier_choices::ModifierCategory;
+use sgf_gamedata::choices::modifier::ModifierCategory;
+use sgf_gamedata::views::PlanetClassView;
 
 #[test]
 fn a_global_variable_resolves_inside_an_initializer() {
@@ -414,8 +415,10 @@ fn real_planet_models_offer_the_looks_the_install_gives_planets() {
         "invisible_turret_entity",
     ] {
         assert!(
-            !models.iter().any(|m| m.entity == left_out),
-            "{left_out} is not offered"
+            !models
+                .iter()
+                .any(|m| m.entity == left_out && m.star.is_none()),
+            "{left_out} is not offered to a planet"
         );
     }
     assert!(
@@ -428,6 +431,145 @@ fn real_planet_models_offer_the_looks_the_install_gives_planets() {
     let labels: std::collections::HashSet<&str> = models.iter().map(|m| m.label.as_str()).collect();
     assert_eq!(labels.len(), models.len(), "each label once");
     assert!((30..120).contains(&models.len()), "{}", models.len());
+}
+
+/// The five models tried in the game that show on a star of another type, and what hides one.
+#[test]
+fn install_star_models_are_those_that_show_on_a_star() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let models: Vec<(String, Vec<String>)> = (gd.planet_model_choices().into_iter())
+        .filter(|m| m.star == Some(true))
+        .map(|m| (m.entity, m.classes))
+        .collect();
+    let of = |entity: &str, classes: &[&str]| {
+        let classes = classes.iter().map(|&c| c.to_owned()).collect();
+        (entity.to_owned(), classes)
+    };
+    assert_eq!(
+        models,
+        [
+            of("black_hole_entity", &["pc_black_hole"]),
+            of("infernal_system_crisis_star_entity", &[]),
+            of("neutron_star_entity", &["pc_neutron_star"]),
+            of("pulsar_entity", &["pc_pulsar"]),
+            of("toxoid_star_class_star_entity", &["pc_toxoid_star"]),
+        ]
+    );
+
+    let stars = gd.session_star_classes();
+    for hiding in [
+        "ocean_paradise_planet_01_entity",
+        "gas_giant_01_entity",
+        "t_star_class_star_entity",
+    ] {
+        assert!(stars.hides("pc_g_star", hiding), "{hiding}");
+        assert!(stars.hides("pc_rift_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_t_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_protostar", hiding), "{hiding}");
+        assert!(!stars.hides("pc_of_a_mod_off", hiding), "{hiding}");
+    }
+    for shown in ["pulsar_entity", "m_star_class_star_entity", "from_a_mod"] {
+        assert!(!stars.hides("pc_g_star", shown), "{shown}");
+    }
+}
+
+/// A mod's star class and a model its scripts set are offered where they attach something to the
+/// star, and are read from the install.
+#[test]
+fn a_star_model_is_one_that_attaches_something() {
+    let class = |key: &str, entity: &str, star: &str| {
+        format!("{key} = {{\n\tentity = \"{entity}\"\n\t{star}\n}}\n")
+    };
+    let classes = [
+        class("pc_plain_star", "plain_star_entity", "star = yes"),
+        class("pc_ringing_star", "ringing_star_entity", "star = yes"),
+        class(
+            "pc_dim_star",
+            "dim_star_entity",
+            "star = yes\n\tstar_gfx = no",
+        ),
+        class(
+            "pc_torn_star",
+            "torn_star_entity",
+            "star = yes\n\tstar_gfx = no\n\tastral_rift_gfx = yes",
+        ),
+        class("pc_rock", "rock", "colonizable = yes"),
+    ]
+    .concat();
+    let entity = |name: &str, more: &str| {
+        format!("entity = {{\n\tname = \"{name}\"\n\tpdxmesh = \"ball\"\n\t{more}\n}}\n")
+    };
+    let rays = "attach = { \"root\" = \"rays_entity\" }";
+    let assets = [
+        entity("plain_star_entity", ""),
+        entity("ringing_star_entity", rays),
+        entity("dim_star_entity", rays),
+        entity("torn_star_entity", rays),
+        entity("crisis_star_entity", rays),
+        entity("small_star_entity", ""),
+        entity("rock_01_entity", ""),
+        entity("painted_rock_entity", ""),
+        entity("rays_entity", ""),
+    ]
+    .concat();
+    let sets = |name: &str| format!("\tset_planet_entity = {{ entity = \"{name}\" }}\n");
+    let script = format!(
+        "paint = {{\n{}{}{}}}\n",
+        sets("crisis_star_entity"),
+        sets("small_star_entity"),
+        sets("painted_rock_entity"),
+    );
+    let (_dir, gd) = common::hand_written(&[
+        ("common/planet_classes/00_x.txt", classes.as_str()),
+        ("gfx/models/planets/x.asset", assets.as_str()),
+        ("common/scripted_effects/00_x.txt", script.as_str()),
+    ]);
+    let models: Vec<(String, Option<bool>)> = (gd.planet_model_choices().into_iter())
+        .map(|m| (m.entity, m.star))
+        .collect();
+    let of = |entity: &str, star| (entity.to_owned(), star);
+    assert_eq!(
+        models,
+        [
+            of("painted_rock_entity", None),
+            of("crisis_star_entity", Some(true)),
+            of("ringing_star_entity", Some(true)),
+        ]
+    );
+    let mut own: Vec<(String, Option<String>)> = (gd.planet_class_views().into_iter())
+        .filter(|class| class.star)
+        .map(|class| (class.key, class.star_model))
+        .collect();
+    let own_of = |key: &str, model: Option<&str>| (key.to_owned(), model.map(str::to_owned));
+    own.sort();
+    assert_eq!(
+        own,
+        [
+            own_of("pc_dim_star", None),
+            own_of("pc_plain_star", None),
+            own_of("pc_ringing_star", Some("ringing_star_entity")),
+            own_of("pc_torn_star", None),
+        ]
+    );
+    let stars = gd.session_star_classes();
+    for hiding in ["rock_01_entity", "painted_rock_entity"] {
+        assert!(stars.hides("pc_plain_star", hiding), "{hiding}");
+        assert!(stars.hides("pc_torn_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_dim_star", hiding), "{hiding}");
+    }
+    assert!(!stars.hides("pc_plain_star", "crisis_star_entity"));
+    assert!(!stars.hides("pc_torn_star", "torn_star_entity"));
+
+    let marked = |of: fn(&PlanetClassView) -> Option<bool>| -> Vec<String> {
+        (gd.planet_class_views().into_iter())
+            .filter(|class| of(class) == Some(true))
+            .map(|class| class.key)
+            .collect()
+    };
+    assert_eq!(marked(|class| class.draws_as_planet), ["pc_dim_star"]);
+    assert_eq!(marked(|class| class.astral_rift), ["pc_torn_star"]);
 }
 
 /// Which save planets each class may be given to, from the install's flags, and how many
@@ -464,15 +606,21 @@ fn install_planet_classes_say_who_may_take_them_and_their_models() {
         "pc_black_hole",
         "pc_pulsar",
         "pc_neutron_star",
-        "pc_habitat",
-        "pc_ringworld_habitable",
         "pc_ringworld_seam_damaged",
-        "pc_shattered_ring_habitable",
-        "pc_cosmogenesis_world",
-        "pc_ark",
+        "pc_ringworld_tech",
         "pc_astral_scar",
     ] {
         assert_eq!(rule(class).0, ClassChange::Never, "{class}");
+    }
+    for class in [
+        "pc_habitat",
+        "pc_ringworld_habitable",
+        "pc_shattered_ring_habitable",
+        "pc_cosmogenesis_world",
+        "pc_ark",
+    ] {
+        let change = rule(class).0;
+        assert!(matches!(change, ClassChange::Structure(_)), "{class}");
     }
     assert_eq!(rule("pc_continental").1, 4);
     assert_eq!(rule("pc_barren").1, 3);

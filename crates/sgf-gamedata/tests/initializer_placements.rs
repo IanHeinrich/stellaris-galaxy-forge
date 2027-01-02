@@ -3,10 +3,10 @@
 
 use crate::common;
 
-use sgf_gamedata::initializer_placements::{InitializerRuin, RuinPlacement};
-use sgf_gamedata::scenario_megastructure_fits::{
+use sgf_gamedata::construction::scenario_megastructure_fits::{
     ScenarioFit, ScenarioSpot, scenario_megastructure_fits,
 };
+use sgf_gamedata::initializers::placements::{InitializerRuin, RuinPlacement};
 
 #[test]
 fn the_scan_finds_placed_derelicts_and_ownerless_ruins_with_how_they_stand() {

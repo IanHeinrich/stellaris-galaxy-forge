@@ -1,11 +1,9 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 212
 expression: value
 ---
 Set Phantom Streak Miasma radius to 45 (was 30); 7 systems joined
 touched: [136, 166, 455, 484, 500, 577, 753]
-inverse: SetNebulaRadius { index: 0, radius: 30.0 }
 … and 3 other issues
 
 --- nebula

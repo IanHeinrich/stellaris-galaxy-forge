@@ -1,5 +1,5 @@
 import type { SystemNode } from "../../../generated/SystemNode";
-import { empireName, giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
+import { empireName, giveLinks, precursorOptions } from "../../../lib/empires/empirePrecursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {
@@ -7,9 +7,12 @@ import {
   setPrecursorRegion,
   type FlagSends,
 } from "../../../store/flagStore";
-import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
+import {
+  useEmpirePrecursors,
+  useEmpirePrecursorStore,
+} from "../../../store/empires/empirePrecursorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
 import { EditBlock, EditNote, ToggleField } from "../../EditField";
 

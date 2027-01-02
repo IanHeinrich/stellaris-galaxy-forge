@@ -15,7 +15,7 @@ use common::{
 };
 
 /// The Automated Dreadnought at Hanse, whose script gives it an order and actions.
-const DREADNOUGHT: u32 = 146;
+pub(crate) const DREADNOUGHT: u32 = 146;
 /// The Ether Drake, in orbit of planet 692.
 pub(crate) const DRAKE: u32 = 170;
 const DRAKES_LAIR: u32 = 35;
@@ -31,7 +31,7 @@ pub(crate) const OUTPOST: u32 = 15;
 
 /// What a 3.4 save says of an op it is too old for.
 pub(crate) const OLD: &str =
-    "this edit needs a save from Stellaris 4.0 or later, not Cepheus v3.4.5";
+    "This edit needs a save from Stellaris 4.0 or later. This save is from Cepheus v3.4.5.";
 
 pub(crate) fn go(fleet: u32, system: u32, at: (f64, f64), body: Option<u32>) -> Op {
     Op::MoveFleet {
@@ -191,7 +191,7 @@ fn it_can_be_edited_again() {
         &mut session,
         [(
             Op::RemoveSystem { system: 600 },
-            "system 600 holds fleet 170; move or delete it first",
+            "Move Ether Drake #170 out of Harbour #600 first, or delete it.",
         )],
     );
     consistent_step(
@@ -281,36 +281,36 @@ fn refusals() {
     assert_refusals(
         &mut session,
         [
-            (
-                go(9_999, HOME, (0.0, 0.0), None),
-                "fleet 9999 does not exist",
-            ),
+            (go(9_999, HOME, (0.0, 0.0), None), "There's no fleet 9999."),
             (
                 go(DRAKE, 9_999, (0.0, 0.0), None),
-                "system 9999 does not exist",
+                "System #9999 doesn't exist.",
             ),
             (
                 go(DRAKE, HOME, (f64::NAN, 0.0), None),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 go(DRAKE, HOME, (0.0, f64::INFINITY), None),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 go(DRAKE, HOME, (0.0, 0.0), Some(692)),
-                "planet 692 is not a body of system 459",
+                "Planet #692 isn't in system #459.",
             ),
             (
                 go(DRAKE, HOME, (0.0, 0.0), Some(999_999)),
-                "planet 999999 does not exist",
+                "Planet #999999 doesn't exist.",
             ),
         ],
     );
     consistent_step(&mut session, "parked", parked(None));
     assert_refusals(
         &mut session,
-        [(parked(None), "fleet 170 is already parked there")],
+        [(
+            parked(None),
+            "No need to move Ether Drake #170, because it's already there.",
+        )],
     );
     assert_refusals(&mut open_3_4(), [(go(0, 0, (0.0, 0.0), None), OLD)]);
 }
@@ -336,4 +336,29 @@ fn any_fleet_moves() {
             assert!(common::holds(&session, &opened), "{fleet}");
         }
     }
+}
+
+/// A fleet sent after another object, as many of a late game are, stops following it: it stands as
+/// it would have had it followed nothing.
+#[test]
+fn a_fleet_after_another_stops_following_it() {
+    let op = || go(ARMADA, NEXT_DOOR, (20.0, 20.0), Some(5110));
+    let mut idle = open_4_6();
+    idle.apply(op()).expect("the move");
+    let stood = fleet_text(&idle, ARMADA);
+    let nowhere = "\t\t\ttarget=\n\t\t\t{\n\t\t\t\tcoordinate=\n\t\t\t\t{\n\t\t\t\t\tx=0\n\t\t\t\t\ty=0\n\t\t\t\t\torigin=4294967295\n\t\t\t\t\trandomized=no\n\t\t\t\t}\n\t\t\t}\n";
+    let after = "\t\t\ttarget=\n\t\t\t{\n\t\t\t\ttarget=\n\t\t\t\t{\n\t\t\t\t\ttype=3\n\t\t\t\t\tid=2243\n\t\t\t\t}\n\t\t\t}\n";
+    let following = || {
+        open_4_6_edited(|text| {
+            let fleet = text.find("\nfleet=\n{\n").expect("the fleets");
+            let fleet = fleet + text[fleet..].find("\n\t3=\n\t{\n").expect("the armada");
+            let at = fleet + text[fleet..].find(nowhere).expect("its target");
+            text.replace_range(at..at + nowhere.len(), after);
+        })
+    };
+    let mut session = following();
+    assert!(fleet_text(&session, ARMADA).contains(after));
+    consistent_step(&mut session, "following", op());
+    assert_eq!(fleet_text(&session, ARMADA), stood);
+    round_trip(following(), op());
 }

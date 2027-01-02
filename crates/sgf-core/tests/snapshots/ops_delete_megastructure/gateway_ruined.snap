@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #6 (gateway_ruined) in Melitane #116, and its bypass #3
-inverse: RestoreEntities "Restored megastructure #6 (gateway_ruined)"
-  System 116 (799 bytes)
-  Megastructure 6 (230 bytes)
-  Bypass 3 (176 bytes)
-  Bypass 4 (176 bytes)
-  Bypass 5 (176 bytes)
-  Bypass 6 (176 bytes)
 
 --- gamestate
 +++ gamestate

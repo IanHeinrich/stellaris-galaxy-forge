@@ -4,7 +4,6 @@ expression: value
 ---
 Took Stenbork #18 from empire #16777222, deleting 1 starbase and 5 stations
 details stale: [18]
-inverse: Undid: Took Stenbork #18 from empire #16777222, deleting 1 starbase and 5 stations
 
   System: 18
   Planet: 946 949 951 952 954 955

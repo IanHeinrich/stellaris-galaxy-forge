@@ -3,12 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Elderly Tiyanki #191
-inverse: RestoreEntities "Restored Elderly Tiyanki #191"
-  System 90 (875 bytes)
-  Country 27 (16195 bytes)
-  Fleet 191 (2262 bytes)
-  Ship 1288 (1040 bytes)
-  FleetTemplate 79 (213 bytes)
 
 --- gamestate
 +++ gamestate

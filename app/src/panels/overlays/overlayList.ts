@@ -1,29 +1,54 @@
 import type { ComponentType } from "react";
-import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
-import { useEditorStore } from "../../store/editorStore";
+import { useAddBodyStore } from "../../store/pickers/addBodyStore";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
+import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
+import { useFeZoneFitStore } from "../../store/editor/feZoneEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useInitializerBrowserStore } from "../../store/initializerBrowserStore";
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
+import { useKnownProblemsStore } from "../../store/file/knownProblemsStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { useBugReportStore } from "../../store/bugReportStore";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
+import { useBugReportStore } from "../../store/app/bugReportStore";
+import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
-import { useSpecialPickerStore } from "../../store/specialPickerStore";
-import { useStarBuilderStore } from "../../store/starBuilderStore";
-import { useStarPickerStore } from "../../store/starPickerStore";
-import { useUpdateStore } from "../../store/updateStore";
+import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
+import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
+import { useEmpireLookStore } from "../../store/pickers/empireLookStore";
+import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
+import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
+import { useStarPickerStore } from "../../store/pickers/starPickerStore";
+import { useLeadersStore } from "../../store/leaders/leadersStore";
+import { useRelicsStore } from "../../store/empires/relicsStore";
+import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
+import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
+import { useUpdateStore } from "../../store/app/updateStore";
+import { AddSystemWindow } from "../addSystem/AddSystemWindow";
 import { ExportDialog } from "../file/ExportDialog";
 import { NewScenarioDialog } from "../file/NewScenarioDialog";
 import { OpenModeDialog } from "../file/OpenModeDialog";
 import { OpenSheet } from "../file/OpenSheet";
 import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
 import { InitializerBrowser } from "../initializers/Browser";
-import { SpecialPicker } from "../specialPicker/SpecialPicker";
+import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
+import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
+import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { LeadersWindow } from "../leaders/LeadersWindow";
+import { RelicsWindow } from "../relics/RelicsWindow";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
+import { OpinionWindow } from "../diplomacyMap/OpinionWindow";
+import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
+import { HeavenDialog } from "../diplomacy/HeavenDialog";
+import { useHeavenStore } from "../../store/empires/heavenStore";
+import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
+import { AddBodyWindow } from "./add/AddBodyWindow";
+import { EmpireLookWindow } from "./builders/EmpireLookWindow";
+import { LookWindow } from "./builders/LookWindow";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
+import { AskedDialog } from "./AskedDialog";
 import { ChangedOnDiskDialog } from "./ChangedOnDiskDialog";
 import { ContextMenu } from "./ContextMenu";
 import { CrashDialog } from "./CrashDialog";
@@ -77,8 +102,8 @@ export const OVERLAYS: readonly Overlay[] = [
   },
   {
     Shown: FeZoneFitDialog,
-    useOpen: () => useEditorStore((s) => s.feZoneFitPrompt),
-    close: () => useEditorStore.getState().cancelFeZoneFit(),
+    useOpen: () => useFeZoneFitStore((s) => s.prompt),
+    close: () => useFeZoneFitStore.getState().cancel(),
   },
   {
     Shown: AddMegastructureDialog,
@@ -141,13 +166,68 @@ export const OVERLAYS: readonly Overlay[] = [
     close: () => useInitializerBrowserStore.getState().close(),
   },
   {
-    Shown: SpecialPicker,
-    useOpen: () => useSpecialPickerStore((s) => s.open),
-    close: () => useSpecialPickerStore.getState().close(),
+    Shown: LookWindow,
+    useOpen: () => usePlanetLookStore((s) => s.planet),
+    close: () => usePlanetLookStore.getState().close(),
+  },
+  {
+    Shown: AddBodyWindow,
+    useOpen: () => useAddBodyStore((s) => s.system),
+    close: () => useAddBodyStore.getState().close(),
+  },
+  {
+    Shown: EmpireLookWindow,
+    useOpen: () => useEmpireLookStore((s) => s.country),
+    close: () => useEmpireLookStore.getState().close(),
+  },
+  {
+    Shown: TechnologiesWindow,
+    useOpen: () => useTechnologiesStore((s) => s.country),
+    close: () => useTechnologiesStore.getState().close(),
+  },
+  {
+    Shown: RelicsWindow,
+    useOpen: () => useRelicsStore((s) => s.country),
+    close: () => useRelicsStore.getState().close(),
+  },
+  {
+    Shown: LeadersWindow,
+    useOpen: () => useLeadersStore((s) => s.country),
+    close: () => useLeadersStore.getState().close(),
+  },
+  {
+    Shown: OpinionWindow,
+    useOpen: () => useDiplomacyMapStore((s) => s.grid),
+    close: () => useDiplomacyMapStore.getState().closeGrid(),
+  },
+  {
+    Shown: HeavenDialog,
+    useOpen: () => useHeavenStore((s) => s.shown),
+    close: () => useHeavenStore.getState().close(),
+  },
+  {
+    Shown: DiplomacyWindow,
+    useOpen: () => useDiplomacyStore((s) => s.country),
+    close: () => useDiplomacyStore.getState().close(),
+  },
+  {
+    Shown: AddSystemWindow,
+    useOpen: () => useAddSystemStore((s) => s.point),
+    close: () => useAddSystemStore.getState().close(),
+  },
+  {
+    Shown: RenameSystemDialog,
+    useOpen: () => useSavedSystemsStore((s) => s.renaming),
+    close: () => useSavedSystemsStore.getState().cancelRename(),
+  },
+  {
+    Shown: SaveSystemDialog,
+    useOpen: () => useSaveSystemStore((s) => s.system),
+    close: () => useSaveSystemStore.getState().cancel(),
   },
   {
     Shown: StarBuilder,
-    useOpen: () => useStarBuilderStore((s) => s.open),
+    useOpen: () => useStarBuilderStore((s) => s.point),
     close: () => useStarBuilderStore.getState().close(),
   },
   {
@@ -155,6 +235,7 @@ export const OVERLAYS: readonly Overlay[] = [
     useOpen: () => useStarPickerStore((s) => s.picking),
     close: () => useStarPickerStore.getState().close(),
   },
+  ...PICKER_WINDOWS,
   {
     Shown: EditorChooser,
     useOpen: () => useScriptEditorStore((s) => s.chooser),
@@ -171,6 +252,11 @@ export const OVERLAYS: readonly Overlay[] = [
     useOpen: () => useBugReportStore((s) => s.open),
     close: () => report().closeReport(),
     quiet: true,
+  },
+  {
+    Shown: AskedDialog,
+    useOpen: () => useQuestionStore((s) => s.asked),
+    close: () => useQuestionStore.getState().answer(null),
   },
 ];
 

@@ -1,9 +1,9 @@
 //! An empire's ethics and civics on the sample saves: the diff each change writes is
-//! snapshotted, the reader shows it, and the inverse and undo write the original bytes back.
+//! snapshotted, the reader shows it, and undo writes the original bytes back.
 
 use sgf_core::entity::views::{EntityAddr, EntityKind};
 use sgf_core::entity::{get_entity_source, get_government, get_leaders};
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
 use sgf_core::views::government::EmpireGovernment;
@@ -51,15 +51,15 @@ fn read(session: &Session, country: u32) -> EmpireGovernment {
         .expect("a government")
 }
 
-/// Round-trip and snapshot `op` on `session`, then check that its inverse writes the original
-/// bytes. Returns the government of `country` as edited, and the inverse.
+/// Round-trip and snapshot `op` on `session`, then check that undo writes the original
+/// bytes. Returns the government of `country` as edited.
 #[track_caller]
-fn change(mut session: Session, op: Op, country: u32, snapshot: &str) -> (EmpireGovernment, Op) {
-    let inverse = snapshot_step(&mut session, snapshot, op).inverse;
+fn change(mut session: Session, op: Op, country: u32, snapshot: &str) -> EmpireGovernment {
+    snapshot_step(&mut session, snapshot, op);
     let edited = read(&session, country);
-    session.apply_inverse(inverse.clone()).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
-    (edited, inverse)
+    edited
 }
 
 #[test]
@@ -89,23 +89,14 @@ fn ethics_are_written_in_the_shape_the_save_has() {
         "ethic_fanatic_pacifist",
     ];
     for (session, snapshot) in [(open_3_4(), "ethics_3_4"), (open(), "ethics_4_4")] {
-        let (edited, inverse) = change(session, ethics(PLAYER, &three), PLAYER, snapshot);
+        let edited = change(session, ethics(PLAYER, &three), PLAYER, snapshot);
         assert_eq!(edited.ethics, three);
-        let old = ["ethic_fanatic_egalitarian", "ethic_xenophile"];
-        assert_eq!(inverse, ethics(PLAYER, &old));
     }
     let two = ["ethic_materialist", "ethic_fanatic_xenophobe"];
-    let (edited, inverse) = change(open_4_5(), ethics(PLAYER, &two), PLAYER, "ethics_4_5");
+    let edited = change(open_4_5(), ethics(PLAYER, &two), PLAYER, "ethics_4_5");
     assert_eq!(edited.ethics, two);
-    assert_eq!(
-        inverse,
-        ethics(
-            PLAYER,
-            &["ethic_egalitarian", "ethic_xenophobe", "ethic_materialist"]
-        )
-    );
     let one = ["ethic_a_mods_own"];
-    let (edited, _) = change(open_4_6(), ethics(PLAYER, &one), PLAYER, "ethics_4_6");
+    let edited = change(open_4_6(), ethics(PLAYER, &one), PLAYER, "ethics_4_6");
     assert_eq!(edited.ethics, one);
 }
 
@@ -125,25 +116,34 @@ fn ethics_are_refused_for_what_would_not_read_back() {
     common::assert_refusals(
         &mut session,
         [
-            (ethics(999_999, &held), "country 999999 does not exist"),
-            (ethics(CREATURES, &held), "country 45 has no ethics"),
-            (ethics(PLAYER, &held), "country 0 already has those ethics"),
-            (ethics(PLAYER, &[]), "an empire keeps at least one ethic"),
+            (ethics(999_999, &held), "Country #999999 doesn't exist."),
+            (
+                ethics(CREATURES, &held),
+                "Can't change the ethics of Placid Leviathans #45, because it has none.",
+            ),
+            (
+                ethics(PLAYER, &held),
+                "Those are already the ethics of empire #0.",
+            ),
+            (
+                ethics(PLAYER, &[]),
+                "An empire has to keep at least one ethic.",
+            ),
             (
                 ethics(PLAYER, &["ethic_xenophile", "ethic_xenophile"]),
-                "\"ethic_xenophile\" is listed twice as an ethic",
+                "Can't use \"ethic_xenophile\" twice as an ethic.",
             ),
             (
                 ethics(PLAYER, &["ethic xenophile"]),
-                "\"ethic xenophile\" cannot be written as an ethic",
+                "Can't use \"ethic xenophile\" as an ethic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
-            (ethics(PLAYER, &[""]), "empty text for: an ethic"),
+            (ethics(PLAYER, &[""]), "Nothing was entered for an ethic."),
         ],
     );
 }
 
 #[test]
-fn a_civic_goes_last_and_its_removal_undoes_it() {
+fn a_civic_goes_last() {
     const CIVIC: &str = "civic_technocracy";
     for (session, snapshot) in [
         (open_3_4(), "added_3_4"),
@@ -152,26 +152,23 @@ fn a_civic_goes_last_and_its_removal_undoes_it() {
         (open_4_6(), "added_4_6"),
     ] {
         let before = read(&session, PLAYER);
-        let (edited, inverse) = change(session, add(PLAYER, CIVIC), PLAYER, snapshot);
+        let edited = change(session, add(PLAYER, CIVIC), PLAYER, snapshot);
         assert_eq!(edited.civics.last().map(String::as_str), Some(CIVIC));
         assert_eq!(edited.civics.len(), before.civics.len() + 1);
         assert_eq!(edited.seats, before.seats);
-        assert_eq!(inverse, remove(PLAYER, CIVIC, None));
     }
 }
 
 #[test]
 fn a_civic_taken_out_comes_back_in_its_place() {
     let last = "civic_idealistic_foundation";
-    let (edited, inverse) = change(open(), remove(PLAYER, last, None), PLAYER, "removed_last");
+    let edited = change(open(), remove(PLAYER, last, None), PLAYER, "removed_last");
     assert_eq!(edited.civics, ["civic_beacon_of_liberty"]);
-    assert_eq!(inverse, add(PLAYER, last));
 
     let first = "civic_beacon_of_liberty";
     let taken = remove(PLAYER, first, None);
-    let (edited, inverse) = change(open_3_4(), taken, PLAYER, "removed_first_3_4");
+    let edited = change(open_3_4(), taken, PLAYER, "removed_first_3_4");
     assert_eq!(edited.civics, [last]);
-    assert!(matches!(inverse, Op::RestoreEntities { .. }));
 }
 
 /// The game writes the other lists of a government only when they hold something.
@@ -197,7 +194,7 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
         };
         let before = leaders(&session);
         let op = remove(country, PURIFIERS, Some(PURIFIERS_SEAT));
-        let result = snapshot_step(&mut session, snapshot, op);
+        snapshot_step(&mut session, snapshot, op);
         let edited = read(&session, country);
         assert!(!edited.civics.iter().any(|civic| civic == PURIFIERS));
         assert!(!edited.seats.iter().any(|seat| seat == PURIFIERS_SEAT));
@@ -215,14 +212,7 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
         assert!(text.contains(&format!("\n\t\t{seat}=none\n")));
         assert_eq!(text.matches(&format!("id={seat}\n")).count(), 0);
 
-        let Op::RestoreEntities { entities, .. } = &result.inverse else {
-            panic!("{:?}", result.inverse);
-        };
-        let tables: Vec<_> = entities.iter().map(|each| (each.table, each.id)).collect();
-        assert!(tables.contains(&(SavedTable::Country, country)));
-        assert!(tables.contains(&(SavedTable::Leader, leader)));
-        assert!(tables.contains(&(SavedTable::CouncilPosition, seat)));
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("the removal");
         assert!(holds(&session, session.doc().original()), "{snapshot}");
     }
 }
@@ -241,6 +231,7 @@ fn a_seat_goes_after_other_edits_and_each_undoes_in_turn() {
         leader,
         level: 7,
         offer: Vec::new(),
+        top_level: None,
     };
     session.apply(level).expect("raise");
     let edited = current(&session);
@@ -278,7 +269,7 @@ fn a_seat_every_council_has_stays() {
         "councilor_ruler_democratic",
         "councilor_ruler_imperial_transcendent",
     ] {
-        let message = format!("{seat} is a council seat no civic brings, so it stays");
+        let message = format!("Can't remove the council seat {seat}, because no civic brings it.");
         let op = remove(PLAYER, civic, Some(seat));
         common::assert_refusals(&mut session, [(op, message.as_str())]);
     }
@@ -327,28 +318,34 @@ fn civics_are_refused_for_what_would_not_read_back() {
     common::assert_refusals(
         &mut session,
         [
-            (add(999_999, held), "country 999999 does not exist"),
-            (add(CREATURES, held), "country 45 has no government"),
+            (add(999_999, held), "Country #999999 doesn't exist."),
+            (
+                add(CREATURES, held),
+                "Can't change the civics of Placid Leviathans #45, because it has no government.",
+            ),
             (
                 add(PLAYER, held),
-                "country 0 already has the civic civic_beacon_of_liberty",
+                "Can't add the civic civic_beacon_of_liberty, because empire #0 already has it.",
             ),
-            (add(PLAYER, "a b"), "\"a b\" cannot be written as a civic"),
+            (
+                add(PLAYER, "a b"),
+                "Can't use \"a b\" as a civic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
+            ),
             (
                 remove(PLAYER, "civic_technocracy", None),
-                "country 0 does not have the civic civic_technocracy",
+                "Can't remove the civic civic_technocracy, because empire #0 doesn't have it.",
             ),
             (
                 remove(CREATURES, held, None),
-                "country 45 has no government",
+                "Can't change the civics of Placid Leviathans #45, because it has no government.",
             ),
             (
                 remove(PLAYER, held, Some("councilor_research")),
-                "councilor_research is a council seat no civic brings, so it stays",
+                "Can't remove the council seat councilor_research, because no civic brings it.",
             ),
             (
                 remove(PLAYER, held, Some("a b")),
-                "\"a b\" cannot be written as a council seat",
+                "Can't use \"a b\" as a council seat. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
         ],
     );

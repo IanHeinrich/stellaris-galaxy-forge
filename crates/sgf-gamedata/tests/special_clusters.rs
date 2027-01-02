@@ -9,14 +9,15 @@ use crate::common;
 use std::collections::BTreeSet;
 
 use sgf_core::document::Document;
-use sgf_core::ops::{BodySpec, Op, OpError};
+use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
+use sgf_core::ops::{Op, OpError, SPAWN_BUFFER, SystemMove};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::body_effects::LeftOut;
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{CLUSTERS, Eligibility, eligibility};
+use sgf_gamedata::generate::menu::{menu_clusters, special_layouts};
+use sgf_gamedata::generate::summary::{cluster_picks, layout_summary};
 use sgf_gamedata::generate::{ClusterRoll, ForSaveError, cluster_op, roll_cluster, special_op};
-use sgf_gamedata::layouts::{CLUSTERS, Eligibility, eligibility};
-use sgf_gamedata::menu::{menu_clusters, special_layouts};
-use sgf_gamedata::summary::{cluster_picks, layout_summary};
 
 use common::prepare::current;
 use common::{INSTALL, SPOT, members, names, open_4_5, open_4_5_edited, written};
@@ -244,7 +245,9 @@ fn a_cluster_whose_targets_the_save_holds_leaves_them_and_its_card_says_so() {
             .expect("the Ratlings' card")
     };
     let held = card(&session);
-    assert!(held.summary.story_kept_by_existing);
+    let kept = held.summary.story_kept.expect("the story is there");
+    let there = &session.graph().systems[&kept.system.expect("in a system")];
+    assert_eq!(there.initializer, "ratling_1_1");
     assert_eq!(
         held.cluster.story_kept,
         "The Junk Ratlings are already in this galaxy, so their event chain stays with those."
@@ -260,11 +263,7 @@ fn a_cluster_whose_targets_the_save_holds_leaves_them_and_its_card_says_so() {
             .comes_without
             .contains(&LeftOut::ClusterSystems)
     );
-    assert!(
-        !card(&without_ratling_targets())
-            .summary
-            .story_kept_by_existing
-    );
+    assert_eq!(card(&without_ratling_targets()).summary.story_kept, None);
 }
 
 /// The start site with a lane to each of the three sites paragon.3100 looks for, each site
@@ -336,8 +335,8 @@ fn a_scenario_takes_a_cluster_as_statements_less_what_its_home_creates() {
 }
 
 /// Joins lay lanes from the cluster's systems to those the save holds, counted in the undo
-/// text; a join naming no system refuses the add before any op is built, and so does a place
-/// too near a system. The roll says why it refuses that place.
+/// text; a join naming no system refuses the add before any op is built, and so does the point
+/// of another system. The roll says why it refuses that place.
 #[test]
 fn a_cluster_add_refuses_a_bad_join_or_place() {
     let Some(gd) = install() else {
@@ -367,7 +366,7 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
     let held = &session.graph().systems[&169];
     let on_it = (held.x, held.y);
     let refused = match cluster_op(gd, &session, 3, on_it, RATLINGS, true, &[]) {
-        Err(ForSaveError::Refused(refused @ OpError::TooClose { .. })) => refused,
+        Err(ForSaveError::Refused(refused @ OpError::SamePoint { .. })) => refused,
         other => panic!("{other:?}"),
     };
     let roll = roll_cluster(gd, &session, 3, on_it, RATLINGS)
@@ -380,6 +379,65 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
     ));
 }
 
+/// Where no place in a cluster's reach stands clear of the systems there, it takes the widest gaps
+/// drawn, and goes in as one step.
+#[test]
+fn a_cluster_goes_in_where_the_galaxy_is_crowded() {
+    let Some(gd) = install() else {
+        return;
+    };
+    let mut session = open_4_5();
+    let at = (0.0, 0.0);
+    // Points 12 apart leave none further than 8.5 from the nearest, the home's among them.
+    let lattice = (-6..6).flat_map(|row| {
+        (-6..6).map(move |col| (6.0 + 12.0 * f64::from(col), 6.0 + 12.0 * f64::from(row)))
+    });
+    let mut ids: Vec<u32> = session.graph().systems.keys().copied().collect();
+    ids.sort_unstable();
+    let moves = ids
+        .into_iter()
+        .zip(lattice)
+        .map(|(system, (x, y))| SystemMove { system, x, y })
+        .collect();
+    session
+        .apply(Op::MoveSystems { moves })
+        .expect("crowd the centre");
+
+    let held: Vec<(f64, f64)> = session
+        .graph()
+        .systems
+        .values()
+        .map(|system| (system.x, system.y))
+        .collect();
+    for seed in 0..6 {
+        let roll = roll_cluster(gd, &session, seed, at, LEADER)
+            .expect("the roll")
+            .view(gd);
+        let mut standing = held.clone();
+        for (i, member) in roll.members.iter().enumerate() {
+            assert_eq!(member.refused, None, "seed {seed}: {}", member.name);
+            let gap = standing
+                .iter()
+                .map(|(x, y)| (x - member.x).hypot(y - member.y))
+                .fold(f64::INFINITY, f64::min);
+            assert!(gap < SPAWN_BUFFER, "seed {seed}: {} at {gap}", member.name);
+            assert!(i == 0 || gap > 6.0, "seed {seed}: {} at {gap}", member.name);
+            standing.push((member.x, member.y));
+        }
+    }
+    let crowded = current(&session);
+    let op = cluster_op(gd, &session, 0, at, LEADER, true, &[]).expect("the op");
+    session.apply(op).expect("the add");
+    let added = current(&session);
+    session.undo().expect("undo").expect("the add");
+    assert!(
+        current(&session) == crowded,
+        "the undo leaves the save changed"
+    );
+    session.redo().expect("redo").expect("the add");
+    assert!(current(&session) == added, "the redo writes other bytes");
+}
+
 /// An add whose join names a system gone by the time it is applied is refused whole: the
 /// cluster's statements and the special system's go with it.
 #[test]
@@ -388,7 +446,7 @@ fn a_join_to_a_system_gone_refuses_the_whole_add() {
         return;
     };
     let mut session = open_scenario();
-    let held = *session.graph().systems.keys().next().expect("a system");
+    let held = *session.graph().systems.keys().min().expect("a system");
     let cluster = cluster_op(gd, &session, 3, (0.0, 0.0), RATLINGS, true, &[(0, held)])
         .expect("the cluster's op");
     let special = special_op(
@@ -438,7 +496,7 @@ fn a_special_system_goes_in_with_its_joins() {
     assert!(lanes.iter().any(|lane| lane.to == 169), "{lanes:?}");
 
     let mut scenario = open_scenario();
-    let held = *scenario.graph().systems.keys().next().expect("a system");
+    let held = *scenario.graph().systems.keys().min().expect("a system");
     let id = scenario.next_system_ids(1).expect("an id")[0];
     let at = (12.5, -40.0);
     let op =
@@ -526,18 +584,16 @@ fn a_save_before_4_0_takes_no_cluster() {
     ));
 }
 
-/// The last Ratling system removed is read back as a spec that holds its junk heap
-/// pictures and its `prevent_anomaly` bits, and that spec, applied as an op of its own rather
-/// than through the history, writes the system as it was.
+/// The junk heaps of the last Ratling system added have their picture and the
+/// `prevent_anomaly` bit.
 #[test]
-fn a_removed_ratling_system_reads_back_with_its_pictures_and_bits() {
+fn a_ratling_system_s_junk_heaps_are_written_with_their_pictures_and_bits() {
     let Some(gd) = install() else {
         return;
     };
     let mut session = without_ratling_targets();
     let op = cluster_op(gd, &session, 3, SPOT, RATLINGS, true, &[]).expect("the op");
     session.apply(op).expect("the add");
-    let added = current(&session);
     let last = session
         .graph()
         .systems
@@ -546,33 +602,20 @@ fn a_removed_ratling_system_reads_back_with_its_pictures_and_bits() {
         .map(|s| s.id)
         .max()
         .expect("an added system");
-    let removed = session
-        .apply(Op::RemoveSystem { system: last })
-        .expect("the removal");
-    let spec = members(&removed.inverse)
-        .into_iter()
-        .find_map(|op| match op {
-            Op::AddSystemFromSpec { spec } => Some(spec.clone()),
-            _ => None,
+    let details = session.details().expect("details");
+    let bodies = &details.raw(last).expect("the system").planets;
+    let heaps: Vec<String> = bodies
+        .iter()
+        .map(|body| {
+            let at = EntityAddr::new(EntityKind::Planet, body.id);
+            get_entity_source(session.doc(), at).expect("a body").text
         })
-        .expect("the inverse re-adds the system from a spec");
-    let bodies: Vec<&BodySpec> = spec
-        .planets
-        .iter()
-        .flat_map(|planet| std::iter::once(planet).chain(&planet.moons))
+        .filter(|body| body.contains("picture=\"pc_junkheap\""))
         .collect();
-    let heaps: Vec<&&BodySpec> = bodies
-        .iter()
-        .filter(|body| body.picture.as_deref() == Some("pc_junkheap"))
-        .collect();
-    assert!(!heaps.is_empty(), "a junk heap: {bodies:#?}");
-    assert!(heaps.iter().all(|body| body.prevent_anomaly));
-    session
-        .apply_inverse(removed.inverse)
-        .expect("the spec added again");
-    assert_eq!(
-        current(&session),
-        added,
-        "the read-back writes the system as it was"
-    );
+    assert!(!heaps.is_empty(), "a junk heap");
+    for heap in heaps {
+        let (_, flags) = heap.split_once("\tbinary_flags=").expect("binary_flags");
+        let flags: u32 = flags.lines().next().unwrap_or("").parse().expect("bits");
+        assert_eq!(flags & 8, 8, "prevent_anomaly: {heap}");
+    }
 }

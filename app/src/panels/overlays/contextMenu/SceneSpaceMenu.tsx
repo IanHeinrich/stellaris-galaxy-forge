@@ -1,19 +1,20 @@
 import { ADD_PLANET_LABEL } from "../../../lib/addBody";
 import { documentCapabilities } from "../../../lib/capabilities";
-import { defaultBeltKind } from "../../../lib/details/orbitIntent";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
-import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructureCopy";
+import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructures/megastructureCopy";
 import { placementAt } from "../../../lib/planetMove";
+import { addBodyAt } from "../../../store/bodies/bodyEdits";
 import { useSystemNames } from "../../../store/browserRows";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { backToGalaxy } from "../../../store/commands";
-import { useEditorStore } from "../../../store/editorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { applyGeometry, useSystemGeometry } from "../../../store/systemGeometry";
+import { applyGeometry, useSystemGeometry } from "../../../store/galaxy/systemGeometry";
+import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
 import { AddAmbientObjectItem } from "./AddAmbientObjectItem";
 import { AddBodyItems } from "./AddBodyItems";
 import { AddMegastructureItem } from "./AddMegastructureItem";
+import { BeltItem } from "./BeltKindItems";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
 import { PasteItem } from "./PlanetMoveItems";
@@ -31,20 +32,14 @@ export function SceneSpaceMenu({
 }) {
   const t = useT();
   const [name] = useSystemNames([target.system]);
-  const { editing, frame: geometry } = useSystemGeometry(target.system);
+  const { editing } = useSystemGeometry(target.system);
   const radius = Math.round(Math.hypot(target.x, target.y));
   const belt = editing.belts && radius > 0;
-  const addBodyAt = useEditorStore((s) => s.addBodyAt);
   const capabilities = useFileSessionStore((s) => documentCapabilities(s));
   const offers = planetPageOffers(capabilities);
   const planet = offers.addPlanet && radius > 0;
-  const addBelt = () =>
-    applyGeometry({
-      kind: "addBelt",
-      system: target.system,
-      beltKind: defaultBeltKind(geometry.details),
-      radius,
-    });
+  const addBelt = (beltKind: string) =>
+    applyGeometry({ kind: "addBelt", system: target.system, beltKind, radius });
   return (
     <MenuFrame {...frame} label={name}>
       <div className="context-menu-header">{name}</div>
@@ -56,10 +51,19 @@ export function SceneSpaceMenu({
           add={(planetClass) =>
             addBodyAt(target.system, placementAt(target.x, target.y), null, planetClass)
           }
+          choose={() =>
+            useAddBodyStore
+              .getState()
+              .openAt(target.system, { at: placementAt(target.x, target.y) })
+          }
         />
       )}
       {belt && (
-        <MenuItem run={addBelt}>{t("overlays.menu.add_belt", { radius: String(radius) })}</MenuItem>
+        <BeltItem
+          system={target.system}
+          label={t("overlays.menu.add_belt", { radius: String(radius) })}
+          pick={addBelt}
+        />
       )}
       {offers.addMegastructure && (
         <AddMegastructureItem

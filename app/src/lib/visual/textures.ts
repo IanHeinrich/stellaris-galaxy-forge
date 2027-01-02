@@ -80,25 +80,24 @@ export function onTextures(listener: (keys: string[]) => void): () => void {
 }
 
 /**
- * Forgets every texture. Listeners hear first, with every key that was cached, so they drop
- * their sprites' references; the GPU memory is released a macrotask later, once nothing
- * still draws it.
+ * Forgets every texture and frees its GPU memory. Listeners hear first, with every key that was
+ * cached or on its way, so they ask again. No texture is destroyed, because PixiJS throws on a
+ * sprite whose texture was. One only unloaded it uploads again, so a layer may keep the old
+ * picture up until the new one lands.
  */
 export function clearTextures(): void {
   generation++;
   if (flush !== null) clearTimeout(flush);
   flush = null;
   queue = [];
+  const keys = [...cache.keys(), ...inflight];
+  const dropped = [...cache.values()];
   inflight.clear();
-  const dropped = [...cache.entries()];
   cache.clear();
   urls.clear();
   placements.clear();
-  const keys = dropped.map(([key]) => key);
   for (const listener of listeners) listener(keys);
-  setTimeout(() => {
-    for (const [, texture] of dropped) texture?.destroy(true);
-  }, 0);
+  for (const texture of dropped) texture?.source.unload();
 }
 
 /** Replaces the PNG decoder; tests use it to keep PixiJS and `createImageBitmap` out of the loop. */

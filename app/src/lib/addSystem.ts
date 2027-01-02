@@ -4,13 +4,11 @@ import type { LeftOut } from "../generated/LeftOut";
 import type { PickSummary } from "../generated/PickSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemNode } from "../generated/SystemNode";
-import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
+import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH } from "../generated/constants";
 import { messageText, msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { listed } from "./text";
 import type { Span } from "../generated/Span";
 import { versionNumber } from "./version";
-
-export { SPAWN_BUFFER };
 
 export const NEEDS_GAME_DATA: MessageKey = "edits.add_system.needs_game_data";
 export const NEEDS_STELLARIS_4: MessageKey = "edits.add_system.needs_stellaris_4";
@@ -36,7 +34,7 @@ export interface PlaceFacts {
 
 /**
  * Why a system cannot be added, and which of the spot's limits the map should draw: another
- * system inside the spawn buffer around it, or the circle `reach` from the centre that a system
+ * system on the spot itself, or the circle `reach` from the centre that a system
  * may stand within, which it is past.
  */
 export type AddRefusal =
@@ -60,14 +58,8 @@ export function addSystemRefusal(facts: PlaceFacts): AddRefusal | null {
     return { reason, limit: "outside", reach };
   }
   const near = facts.nearest;
-  if (near && near.distance < SPAWN_BUFFER) {
-    const away = Math.max(1, Math.round(near.distance));
-    const reason = t("edits.add_system.too_close", {
-      name: near.name,
-      away: String(away),
-      needed: String(SPAWN_BUFFER),
-    });
-    return { reason, limit: "tooClose" };
+  if (near && near.distance === 0) {
+    return { reason: t("edits.add_system.same_point", { name: near.name }), limit: "tooClose" };
   }
   return null;
 }
@@ -101,7 +93,7 @@ export interface CardLine {
 /** What a pick's hover card says: what it can produce, then how this galaxy and save stand with it. */
 export interface PickCardCopy {
   lines: CardLine[];
-  /** A unique layout's closing line, in the warning colour once the galaxy has one; null for others. */
+  /** What the galaxy has of a layout, in the warning colour once it has all the game places, or any of one with no limit; null for others. */
   unique: { text: string; warn: boolean } | null;
   /** The warning that the save's own copy keeps the layout's event chain; null when it has no copy. */
   storyKept: string | null;
@@ -143,7 +135,27 @@ function featureText(features: Feature[]): string {
   );
 }
 
-function starText(names: string[]): string {
+/** How many notable names a cluster's card has room for. */
+const CLUSTER_NOTABLE = 4;
+
+/** What stands out in `summary` that `planets` doesn't name, each once; a cluster's cut short. */
+function notableText(summary: PickSummary, planets: readonly string[], cluster: boolean): string {
+  const said = new Set(planets);
+  const features = [...summary.named_bodies, ...summary.notable_classes].filter(({ name }) => {
+    if (said.has(name)) return false;
+    said.add(name);
+    return true;
+  });
+  if (!cluster || features.length <= CLUSTER_NOTABLE) return featureText(features);
+  const first = features.slice(0, CLUSTER_NOTABLE - 1);
+  return t("edits.pick_card.notable_more", {
+    names: featureText(first),
+    n: features.length - first.length,
+  });
+}
+
+/** The star classes a pick can have: "Class G Star or Class K Star", or how many when they are many. */
+export function starText(names: string[]): string {
   if (names.length > 3) return t("edits.add_system.one_of_classes", { n: names.length });
   return listed(names, "or");
 }
@@ -161,6 +173,39 @@ export type LayoutAdd = { kind: "built"; extras: boolean } | { kind: "script" };
 
 const BUILT_WITH_EXTRAS: LayoutAdd = { kind: "built", extras: true };
 
+/** What is known beside a pick's summary. */
+export interface PickKnown {
+  /** The names of the planets listed beside the card. */
+  planets?: readonly string[];
+  /** The system that has the layout's event chain already, as the map names it. */
+  storyAt?: string;
+  /** Whether the pick is a layout or a cluster, whose count says it is there; a star's is of its class. */
+  layout?: boolean;
+  /** How many of the systems that have it are the ones being changed, which are no reason not to. */
+  own?: number;
+}
+
+/**
+ * What the galaxy has of a pick; null where there is nothing to say, or its event chain's line says
+ * it. The count of a pick with no limit speaks of it only for a `layout`, and `own` of the systems
+ * counted aren't spoken of.
+ */
+function galaxyNote(summary: PickSummary, layout: boolean, own: number): PickCardCopy["unique"] {
+  const here = (summary.in_galaxy ?? 0) - own;
+  if (own > 0 && here <= 0) return null;
+  const cap = summary.max_instances;
+  const kept = (summary.story_kept ?? null) !== null;
+  if (cap === null) {
+    if (!layout || here === 0 || kept) return null;
+    return { text: t("edits.pick_card.already_here", { here }), warn: true };
+  }
+  if (here >= cap)
+    return { text: t("edits.pick_card.unique_already", { n: cap, here }), warn: true };
+  if (here > 0) return { text: t("edits.pick_card.unique_so_far", { n: cap, here }), warn: false };
+  // Another layout's system can hold the story, so "not in this galaxy yet" would deny the line on it.
+  return kept ? null : { text: t("edits.pick_card.unique_none", { n: cap }), warn: false };
+}
+
 /**
  * The card of the pick called `name`, or of a cluster, leaving out the lines it has nothing for.
  * Built without extras, what the layout plants is listed under Comes without; left to the game's
@@ -170,6 +215,7 @@ export function pickCard(
   summary: PickSummary,
   name: string | ClusterName,
   how: LayoutAdd = BUILT_WITH_EXTRAS,
+  { planets = [], storyAt, layout = false, own = 0 }: PickKnown = {},
 ): PickCardCopy {
   const lines: CardLine[] = [];
   const add = (label: string, text: string) => {
@@ -188,10 +234,7 @@ export function pickCard(
         : t("edits.pick_card.belts_kinds", { span: spanText(summary.belts), kinds }),
     );
   }
-  add(
-    t("edits.pick_card.notable"),
-    featureText([...summary.named_bodies, ...summary.notable_classes]),
-  );
+  add(t("edits.pick_card.notable"), notableText(summary, planets, typeof name !== "string"));
   add(t("edits.pick_card.modifiers"), featureText(summary.modifiers));
   const planted = (summary.comes_with ?? []).map((planting) => planting.name);
   const without = summary.comes_without ?? [];
@@ -206,25 +249,15 @@ export function pickCard(
     );
   }
   if (summary.dlc) add(t("edits.pick_card.dlc"), summary.dlc.name);
-  const inGalaxy = summary.in_galaxy ?? 0;
-  const cap = summary.max_instances;
-  const unique =
-    cap === null
-      ? null
-      : inGalaxy >= cap
-        ? { text: t("edits.pick_card.unique_already", { n: cap, here: inGalaxy }), warn: true }
-        : {
-            text:
-              inGalaxy === 0
-                ? t("edits.pick_card.unique_none", { n: cap })
-                : t("edits.pick_card.unique_so_far", { n: cap, here: inGalaxy }),
-            warn: false,
-          };
-  const storyKept = !summary.story_kept_by_existing
+  const kept = (summary.story_kept ?? null) !== null;
+  const unique = galaxyNote(summary, layout, own);
+  const storyKept = !kept
     ? null
-    : typeof name === "string"
-      ? t("edits.pick_card.story_kept", { name })
-      : messageText(name.storyKept);
+    : storyAt !== undefined
+      ? t("edits.pick_card.story_kept", { name: storyAt })
+      : typeof name === "string"
+        ? t("edits.pick_card.story_kept_somewhere")
+        : messageText(name.storyKept);
   const dlc = summary.dlc;
   const missingDlc =
     how.kind === "built" && dlc && !dlc.met
@@ -234,25 +267,25 @@ export function pickCard(
   return { lines, unique, storyKept, missingDlc, clusterSystems };
 }
 
-/** The marks a row of the Special picker carries. */
+/** The tags the row of a special system carries. */
 export interface SpecialMarks {
-  /** A layout the galaxy already holds as many of as the game places, `cap`. */
+  /** The galaxy holds as many as the game places, or any of one with no limit, or has its event chain. */
   inGalaxy: boolean;
   /** The layout's DLC: a tag when the save has it, a lock when it doesn't. */
   dlc: "tag" | "lock" | null;
 }
 
 /**
- * The marks of a layout or a cluster, which the galaxy holds `in_galaxy` of and `cap` at most. Its
- * DLC is a tag where the document has no DLC to check it against: the `script` kind of add.
+ * The marks of a layout or a cluster and its `summary`. Its DLC is a tag where the document has no
+ * DLC to check it against: the `script` kind of add.
  */
 export function specialMarks(
   pick: { in_galaxy: number; dlc: DlcNeed | null },
-  cap: number | null,
+  { max_instances: cap, story_kept }: PickSummary,
   how: LayoutAdd["kind"] = "built",
 ): SpecialMarks {
   return {
-    inGalaxy: cap !== null && pick.in_galaxy >= cap,
+    inGalaxy: pick.in_galaxy >= (cap ?? 1) || (story_kept ?? null) !== null,
     dlc: pick.dlc === null ? null : pick.dlc.met || how === "script" ? "tag" : "lock",
   };
 }

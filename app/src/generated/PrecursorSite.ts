@@ -3,4 +3,8 @@
 /**
  * A dig site an intro creates: its type and its first stage's difficulty.
  */
-export type PrecursorSite = { site_type: string, difficulty: number, };
+export type PrecursorSite = { site_type: string, difficulty: number, 
+/**
+ * As [`Op::AddDigSite`]'s `days`.
+ */
+days?: number, };

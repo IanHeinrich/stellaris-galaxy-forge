@@ -1,8 +1,8 @@
 //! Paint a Galaxy's custom connections as rules: how the flags parse, what the validator
 //! says about each way a connection can go wrong, and that a fit keeps a linked zone.
 
-use sgf_core::format::scenario::fe_link::{self, FeLinkFlags};
 use sgf_core::format::scenario::fe_zone;
+use sgf_core::format::scenario::{FeLinkFlags, fe_link};
 use sgf_core::ops::Op;
 use sgf_core::ops::rules::fe_zone as placement;
 use sgf_core::validate::IssueCode;

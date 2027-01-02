@@ -33,11 +33,14 @@ fn a_lone_body_is_rolled_from_the_classes_that_spawn_where_it_stands() {
             .map(|c| c.key.as_str())
             .collect()
     };
-    assert_eq!(keys(false), ["pc_meadow", "pc_puff", "pc_rock"]);
+    assert_eq!(
+        keys(false),
+        ["pc_boulder", "pc_meadow", "pc_puff", "pc_rock"]
+    );
     assert_eq!(
         keys(true),
         ["pc_meadow", "pc_rock"],
-        "pc_puff cannot be a moon"
+        "neither pc_puff nor an asteroid can be a moon"
     );
 
     let mut near = BTreeSet::new();
@@ -46,7 +49,12 @@ fn a_lone_body_is_rolled_from_the_classes_that_spawn_where_it_stands() {
     for seed in 0..200 {
         let planet = roll_body(&gd, seed, &lone(None, false, 20.0)).expect("a planet");
         near.insert(planet.class.clone());
-        let range = gd.planet_classes.get(&planet.class).unwrap().planet_size;
+        let range = gd
+            .bodies
+            .planet_classes
+            .get(&planet.class)
+            .unwrap()
+            .planet_size;
         assert!(within(planet.size, range.unwrap()), "seed {seed}");
         let moon = roll_body(&gd, seed, &lone(None, true, 80.0)).expect("a moon");
         assert!(!moon.ring, "a moon has no ring");
@@ -80,7 +88,7 @@ fn a_lone_body_is_rolled_from_the_classes_that_spawn_where_it_stands() {
 #[test]
 fn an_artificial_planet_is_never_offered_or_rolled() {
     let (_dir, gd) = hand_written();
-    assert!(gd.planet_classes.get("pc_shell").unwrap().artificial);
+    assert!(gd.bodies.planet_classes.get("pc_shell").unwrap().artificial);
     for moon in [false, true] {
         assert!(
             body_classes(&gd, moon).iter().all(|c| c.key != "pc_shell"),
@@ -116,7 +124,7 @@ fn the_real_install_offers_no_arkship_but_keeps_its_other_special_worlds() {
             assert!(keys.contains(&kept), "{kept}, moon {moon}");
         }
     }
-    assert!(gd.planet_classes.get("pc_ark").unwrap().artificial);
+    assert!(gd.bodies.planet_classes.get("pc_ark").unwrap().artificial);
 }
 
 #[test]
@@ -187,7 +195,11 @@ fn bodies_rolled_from_the_real_install_are_added_to_a_save() {
     )
     .expect("a moon");
     for (spec, moon_of, radius) in [(planet, None, 170.0), (moon, Some(138), 15.0)] {
-        let class = gd.planet_classes.get(&spec.class).expect("a real class");
+        let class = gd
+            .bodies
+            .planet_classes
+            .get(&spec.class)
+            .expect("a real class");
         assert!(body_classes(gd, moon_of.is_some()).contains(&class));
         session
             .apply(Op::AddBody {
@@ -248,7 +260,7 @@ fn other_worlds_the_game_never_spawns_get_no_deposits() {
     };
     for class in ["pc_city", "pc_hive", "pc_machine", "pc_nanotech"] {
         assert!(
-            gd.planet_classes.get(class).unwrap().spawn_odds <= 0.0,
+            gd.bodies.planet_classes.get(class).unwrap().spawn_odds <= 0.0,
             "{class} spawns"
         );
         for seed in 0..20 {

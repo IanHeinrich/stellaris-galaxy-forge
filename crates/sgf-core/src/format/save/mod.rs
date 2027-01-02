@@ -8,44 +8,81 @@ pub(crate) mod dig_sites;
 pub(crate) mod event_chains;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
+pub(crate) mod loaded;
+pub(crate) mod marks;
 pub(crate) mod orbital_lines;
 pub(crate) mod pending_events;
 pub(crate) mod planet_extras;
+pub(crate) mod read;
 pub(crate) mod read_spec;
+pub(crate) mod reference;
 pub mod ring_world;
+pub(crate) mod searched;
 pub mod site;
+pub(crate) mod spec_checks;
+pub(crate) mod spec_habitat;
+pub(crate) mod spec_megastructure;
 pub mod system_spec;
+pub(crate) mod version;
 pub(crate) mod write;
 
+pub use galaxy::KALEIDOSCOPE_FLAG;
+pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use read::megastructures::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
+pub use version::WHOLE_ENTRIES_FROM_MAJOR;
+pub(crate) use version::{
+    check_delete_systems, check_version, fleet_kind_block, lists_planet_megastructures, version,
+    version_numbers, writes_background_stratum, writes_binary_flags, writes_randomized,
+    writes_required_components,
+};
+pub use write::bodies::dig_site::DISCOVERY_DAYS;
 pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
-pub use write::megastructure_links::BYPASS_KINDS;
+pub use write::game_tables::{
+    CALM_KINDS, CLASS_A, FIRST_CONTACT, OCEAN_PARADISE, TURBULENT_KINDS, turbulent_of,
+};
+pub use write::map::delete_system::SHROUD_TUNNEL;
+pub use write::map::outpost::OUTPOST_SIZE;
+pub use write::map::system_kept::CAPITAL_ARKSHIP;
+pub use write::megastructures::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
+pub use write::teardown::ORBITAL_RING_LEVEL;
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
 
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
-use crate::format::save::write::{
-    add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
-    bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
-    deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, gray,
-    lanes, leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure,
-    move_planet, move_system, nebula, paragon, planet_class, planet_entity, planet_landscape,
-    planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_planet,
-    remove_system, rename_planet, rename_system, replace_system, restore, set_date,
-    set_megastructure_type, spawned_planet, species_traits, star_class, stored_resources, surveys,
-    swap_system, system_height, system_owner, visited, wormhole, wormhole_pair,
+use crate::format::save::write::bodies::{
+    add_body, anomaly, belts, body_model, deposits, dig_site, move_body, move_planet, planet_class,
+    planet_landscape, planet_modifier, planet_ring, planet_size, remove_planet, rename_planet,
+    star_class,
 };
+use crate::format::save::write::empires::{
+    delete_pre_ftl, diplomacy, empire_flag, empire_name, federation, government, heaven,
+    map_colors, pre_ftl_age, precursor, relics, stored_resources, surveys, technologies, visited,
+    war,
+};
+use crate::format::save::write::fleets::{delete_fleet, move_fleet};
+use crate::format::save::write::leaders::{
+    gray, leader_edits, leader_roster, paragon, species_traits,
+};
+use crate::format::save::write::map::{
+    add_system, bulk, delete_system, lanes, move_system, nebula, remove_system, rename_system,
+    replace_system, swap_system, system_height, system_owner, wormhole, wormhole_pair,
+};
+use crate::format::save::write::megastructures::{
+    add_habitat, add_megastructure, add_ring_world, delete_megastructure, delete_ring_world,
+    move_megastructure, remove_megastructure, set_megastructure_type,
+};
+use crate::format::save::write::{event_target, flags, galaxy_setting, lgate, set_date};
 use crate::format::{self, Format};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Planned, Subject};
+use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Subject};
 use crate::overlay::Anchor;
+use crate::projections;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
-use crate::projections::read;
 use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
 use crate::validate::{self, Issue, references, unfamiliar};
@@ -157,7 +194,7 @@ impl Format for Save {
                         .map_err(|e| subject.parse_error(e.offset, e.reason))?
                     {
                         Some((country, buf)) => {
-                            subjects.extend(graph.refresh_country(doc, id, &country, buf)?);
+                            subjects.extend(graph.refresh_country(doc, id, &country, buf));
                         }
                         None => graph.drop_country(id),
                     }
@@ -171,18 +208,19 @@ impl Format for Save {
             let (root, buf) = parsed_statement(doc, subject, self.statement(doc, subject)?)?;
             graph.refresh_bodies(id, &root, buf, doc)?;
         }
-        if writes_bypasses(doc, touched) {
-            graph.refresh_bypasses(doc)?;
+        // A gateway's link names its system, whose id a removal can change.
+        if writes_bypasses(doc, touched) || came_or_went {
+            graph.refresh_bypasses(doc);
         }
         if records_in(doc, touched, keys::WAYSTATION_NETWORKS)
             .next()
             .is_some()
         {
-            graph.refresh_waystations(doc)?;
+            graph.refresh_waystations(doc);
         }
         if nebulae || came_or_went {
             let before = graph.nebulae.clone();
-            subjects.extend(graph.refresh_nebulae(doc)?.into_iter().map(Subject::System));
+            subjects.extend(graph.refresh_nebulae(doc).into_iter().map(Subject::System));
             let relisted = before.iter().zip(&graph.nebulae).enumerate();
             if !nebulae {
                 subjects.extend(
@@ -192,7 +230,7 @@ impl Format for Save {
                 );
             }
         }
-        subjects.extend(graph.refresh_owners(doc, touched)?);
+        subjects.extend(graph.refresh_owners(doc, touched));
         // A member's modifiers alone can change how turbulent its nebula reads, and the
         // map only takes the nebulae again when a subject names one.
         let turbulence = graph.refresh_turbulence();
@@ -204,7 +242,7 @@ impl Format for Save {
         Ok(subjects)
     }
 
-    fn write(&self, plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, OpError> {
+    fn write(&self, plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, OpError> {
         if op.reach().whole_entries {
             check_version(&s.doc)?;
         }
@@ -214,17 +252,12 @@ impl Format for Save {
             Op::AddLanes { from, to } => lanes::plan_add_many(plan, s, *from, to),
             Op::RemoveLane { a, b } => lanes::plan_remove(plan, s, *a, *b),
             Op::RemoveLanes { from, to } => lanes::plan_remove_many(plan, s, *from, to),
-            Op::SetLaneLength { a, b, length } => lanes::plan_set_length(plan, s, *a, *b, *length),
             Op::IsolateSystem { system } => lanes::plan_isolate(plan, s, *system),
-            Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves),
+            Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves, &[]),
             Op::SwapSystems { system, with } => swap_system::plan_swap(plan, s, *system, *with),
-            Op::SetSystemOwner { system, country } => {
-                system_owner::plan_set(plan, s, *system, *country)
-            }
             Op::AddLanePairs { lanes } => bulk::plan_add_pairs(plan, s, lanes),
             Op::RemoveLanePairs { lanes } => bulk::plan_remove_pairs(plan, s, lanes),
             Op::IsolateSystems { systems } => bulk::plan_isolate_many(plan, s, systems),
-            Op::SetLaneLengths { lanes } => bulk::plan_set_lengths(plan, s, lanes),
             Op::NormaliseLaneLength { a, b } => lanes::plan_normalise_length(plan, s, *a, *b),
             Op::NormaliseLaneLengths { systems } => bulk::plan_normalise_lengths(plan, s, systems),
             Op::MoveNebula { index, x, y } => nebula::plan_move(plan, s, *index, *x, *y),
@@ -236,55 +269,41 @@ impl Format for Save {
                 nebula::plan_set_radius(plan, s, *index, *radius)
             }
             Op::RenameNebula { index, name } => nebula::plan_set_name(plan, s, *index, name),
+            Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
+            Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
+            Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
+            Op::SetSystemOwner { system, country } => {
+                system_owner::plan_set(plan, s, *system, *country)
+            }
+            Op::RenameSystem { system, name } => rename_system::plan_rename(plan, s, *system, name),
             Op::SetLGateOutcome { outcome } => lgate::plan_set_outcome(plan, s, *outcome),
             Op::SetGalaxySetting { setting } => galaxy_setting::plan_set(plan, s, setting),
-            Op::RestoreGalaxySetting {
-                description,
-                key,
-                text,
-            } => galaxy_setting::plan_restore(plan, s, description, key, text.as_deref()),
-            Op::AddFlag {
-                holder,
-                name,
-                value,
-            } => flags::plan_add(plan, s, *holder, name, value.clone()),
+            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
+            Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
+            Op::ReplaceSystemFromSpec { system, spec } => {
+                replace_system::plan_strip(plan, s, *system, spec)
+            }
+            Op::SetNebulaTurbulent { nebula, turbulent } => {
+                nebula::plan_set_turbulent(plan, s, *nebula, *turbulent)
+            }
+            Op::MoveWormhole {
+                wormhole,
+                radius,
+                angle,
+            } => wormhole::plan_move(plan, s, *wormhole, *radius, *angle),
+            Op::AddWormholePair { a, b, at } => wormhole_pair::plan_add(plan, s, *a, *b, *at),
+            Op::RemoveWormholePair { a, b } => wormhole_pair::plan_remove(plan, s, *a, *b),
+            Op::MoveFleet {
+                fleet,
+                system,
+                at,
+                body,
+            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
+            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
+            Op::AddEventTarget { name, target } => event_target::plan_add(plan, s, name, *target),
+            Op::AddFlag { holder, name } => flags::plan_add(plan, s, *holder, name),
             Op::RemoveFlag { holder, name } => flags::plan_remove(plan, s, *holder, name),
-            Op::AddPrecursor {
-                country,
-                precursor: key,
-                name,
-                body,
-                start,
-                restore,
-            } => {
-                let given = precursor::Precursor {
-                    country: *country,
-                    precursor: key,
-                    name: name.as_deref(),
-                    body: *body,
-                    start,
-                    marked: None,
-                };
-                precursor::plan_add(plan, s, &given, restore.as_ref())
-            }
-            Op::RemovePrecursor {
-                country,
-                precursor: key,
-                name,
-                body,
-                start,
-                marked,
-            } => {
-                let given = precursor::Precursor {
-                    country: *country,
-                    precursor: key,
-                    name: name.as_deref(),
-                    body: *body,
-                    start,
-                    marked: *marked,
-                };
-                precursor::plan_remove(plan, s, &given)
-            }
+            Op::SetSystemHeights { heights } => system_height::plan_set(plan, s, heights),
             Op::SetStarClass {
                 system,
                 class,
@@ -306,18 +325,127 @@ impl Format for Save {
                 feature,
                 flags,
             } => planet_modifier::plan_remove(plan, s, *body, modifier, feature.as_deref(), flags),
-            Op::AddAnomaly {
-                body,
-                category,
-                found_by,
-            } => anomaly::plan_add(plan, s, *body, category, found_by.as_deref()),
+            Op::AddAnomaly { body, category } => anomaly::plan_add(plan, s, *body, category, None),
             Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
+            Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
+            Op::AddOrbitalLine {
+                system,
+                orbit,
+                around,
+            } => write::bodies::orbital_lines::plan_add(plan, s, *system, *orbit, *around),
+            Op::RemoveOrbitalLine { system, line } => {
+                write::bodies::orbital_lines::plan_remove(plan, s, *system, *line)
+            }
+            Op::MoveBody {
+                system,
+                body,
+                radius,
+                angle,
+            } => move_body::plan_move(plan, s, *system, *body, *radius, *angle),
+            Op::SetBodyParent {
+                system,
+                body,
+                parent,
+                radius,
+                angle,
+            } => move_body::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
+            Op::SetBodyRing { body, ring } => planet_ring::plan_set(plan, s, *body, *ring),
+            Op::SetBodyModel { body, entity } => {
+                body_model::plan_set(plan, s, *body, entity.as_deref())
+            }
+            Op::SetBodyLandscape { body, landscape } => {
+                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
+            }
+            Op::SetBodyClass {
+                body,
+                from,
+                to,
+                districts,
+                model,
+            } => planet_class::plan_set(plan, s, *body, from, to, districts, model.as_deref()),
+            Op::AddBelt {
+                system,
+                kind,
+                radius,
+            } => belts::plan_add(plan, s, *system, kind, *radius),
+            Op::RemoveBelt { system, index } => belts::plan_remove(plan, s, *system, *index),
+            Op::SetBeltRadius {
+                system,
+                index,
+                radius,
+            } => belts::plan_set_radius(plan, s, *system, *index, *radius),
+            Op::SetBeltKind {
+                system,
+                index,
+                kind,
+            } => belts::plan_set_kind(plan, s, *system, *index, kind),
+            Op::SetInnerRadius { system, radius } => {
+                belts::plan_inner_radius(plan, s, *system, *radius)
+            }
+            Op::MoveBodyToSystem { body, to, at } => {
+                move_planet::plan_move(plan, s, *body, *to, *at)
+            }
+            Op::RenameBody { body, name } => rename_planet::plan_rename(plan, s, *body, name),
+            Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
+            Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
+            Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
+            Op::AddDigSite { .. } => dig_site::plan_op(plan, s, op),
+            Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
+            Op::DeleteMegastructure {
+                megastructure,
+                dismantle,
+                marks,
+            } => delete_megastructure::plan_delete(
+                plan,
+                s,
+                *megastructure,
+                dismantle.as_ref(),
+                marks,
+            ),
+            Op::DeleteRingWorld {
+                system,
+                radius,
+                rings,
+            } => delete_ring_world::plan_delete(plan, s, *system, *radius, rings.as_deref()),
+            Op::AddHabitat { body, habitat } => add_habitat::plan_add(plan, s, *body, habitat),
+            Op::AddRingWorld {
+                system,
+                owner,
+                ring,
+            } => add_ring_world::plan_add(plan, s, *system, *owner, ring),
+            Op::AddMegastructure { system, spec } => {
+                add_megastructure::plan_add(plan, s, *system, spec)
+            }
+            Op::RemoveMegastructure { megastructure } => {
+                remove_megastructure::plan_remove(plan, s, *megastructure, &BodyMarks::default())
+            }
+            Op::MoveMegastructure {
+                megastructure,
+                at,
+                marks,
+            } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
+            Op::SetMegastructureType {
+                megastructure,
+                kind,
+                kinds,
+                marks,
+                from,
+                to,
+            } => set_megastructure_type::plan_set_type(
+                plan,
+                s,
+                *megastructure,
+                kind,
+                kinds,
+                marks,
+                (from, to),
+            ),
             Op::SetSurveyed {
                 country,
                 body,
                 surveyed,
-                marks,
-            } => surveys::plan_set(plan, s, *country, *body, *surveyed, *marks),
+            } => surveys::plan_set(plan, s, *country, *body, *surveyed),
             Op::SetSurveyedBodies {
                 country,
                 bodies,
@@ -329,33 +457,73 @@ impl Format for Save {
             Op::AddVisitedSystems { country, systems } => {
                 visited::plan_add_many(plan, s, *country, systems)
             }
-            Op::RemoveVisitedSystem { country, system } => {
-                visited::plan_remove(plan, s, *country, *system)
-            }
-            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
             }
-            Op::SetEmpireFlag { country, flag } => flag::plan_set(plan, s, *country, flag),
-            Op::RenameEmpire {
+            Op::SetEmpireFlag { country, flag } => empire_flag::plan_set(plan, s, *country, flag),
+            Op::SetPreFtlAge {
                 country,
+                age,
                 name,
-                value,
-                custom_name,
-            } => empire_name::plan_rename(plan, s, *country, name, value.as_deref(), *custom_name),
+                start,
+            } => pre_ftl_age::plan_set(plan, s, *country, age, name.as_deref(), start),
+            Op::DeletePreFtl { country, leave } => {
+                delete_pre_ftl::plan_delete(plan, s, *country, leave)
+            }
+            Op::RenameEmpire { country, name } => empire_name::plan_rename(plan, s, *country, name),
             Op::SetStoredResource {
                 country,
                 resource,
                 amount,
                 after,
             } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
-            Op::SetLeaderLevel {
-                leader,
-                level,
-                offer,
-            } => leader_edits::plan_level(plan, s, *leader, *level, offer),
-            Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
-            Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
+            Op::SetTechnologies {
+                country,
+                technologies,
+            } => technologies::plan_set(plan, s, *country, technologies),
+            Op::SetCurrentResearch {
+                country,
+                area,
+                research,
+            } => technologies::plan_current(plan, s, *country, *area, research.as_ref()),
+            Op::SetStoredResearch {
+                country,
+                area,
+                points,
+            } => technologies::plan_stored(plan, s, *country, *area, *points),
+            Op::SetTechnologyOnOffer {
+                country,
+                technology,
+                keep,
+            } => technologies::plan_keep(plan, s, *country, technology, *keep),
+            Op::AddRelic { country, relic } => relics::plan_add(plan, s, *country, relic),
+            Op::RemoveRelic { country, relic } => relics::plan_remove(plan, s, *country, relic),
+            Op::MoveRelic { relic, from, to } => relics::plan_move(plan, s, relic, *from, *to),
+            Op::RemoveTruce { country, other } => {
+                diplomacy::plan_remove_truce(plan, s, *country, *other)
+            }
+            Op::DeleteWar { war, truce, flags } => war::plan_delete(plan, s, *war, *truce, flags),
+            Op::RemoveFromWar {
+                war,
+                country,
+                truce,
+            } => war::plan_remove_from(plan, s, *war, *country, *truce),
+            Op::AddToFederation {
+                federation,
+                country,
+            } => federation::plan_add(plan, s, *federation, *country),
+            Op::RemoveFromFederation {
+                federation,
+                country,
+            } => federation::plan_remove(plan, s, *federation, *country),
+            Op::SetFederationPresident {
+                federation,
+                country,
+            } => federation::plan_president(plan, s, *federation, *country),
+            Op::AddWarInHeaven { first, rival } => heaven::plan_start(plan, s, *first, *rival),
+            Op::SetOverlord { subject, overlord } => {
+                diplomacy::plan_set_overlord(plan, s, *subject, *overlord)
+            }
             Op::SetEmpireEthics { country, ethics } => {
                 government::plan_ethics(plan, s, *country, ethics)
             }
@@ -365,6 +533,50 @@ impl Format for Save {
                 civic,
                 seat,
             } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
+            Op::AddPrecursor {
+                country,
+                precursor: key,
+                name,
+                body,
+                start,
+            } => {
+                let given = precursor::Precursor {
+                    country: *country,
+                    precursor: key,
+                    name: name.as_deref(),
+                    body: *body,
+                    start,
+                };
+                precursor::plan_add(plan, s, &given)
+            }
+            Op::RemovePrecursor {
+                country,
+                precursor: key,
+                name,
+                body,
+                start,
+            } => {
+                let given = precursor::Precursor {
+                    country: *country,
+                    precursor: key,
+                    name: name.as_deref(),
+                    body: *body,
+                    start,
+                };
+                precursor::plan_remove(plan, s, &given)
+            }
+            Op::SetLeaderLevel {
+                leader,
+                level,
+                offer,
+                top_level,
+            } => leader_edits::plan_level(plan, s, *leader, *level, offer, *top_level),
+            Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
+            Op::SetLeaderTier { leader, tier } => leader_edits::plan_tier(plan, s, *leader, tier),
+            Op::SetLeaderImmortal { leader, immortal } => {
+                leader_edits::plan_immortal(plan, s, *leader, *immortal)
+            }
+            Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddLeaderTrait {
                 leader,
                 r#trait,
@@ -387,197 +599,30 @@ impl Format for Save {
             Op::SetLeaderEmpire { leader, country } => {
                 leader_roster::plan_set_empire(plan, s, *leader, *country)
             }
-            Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
-            Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
-            Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
-            Op::AddOrbitalLine {
-                system,
-                orbit,
-                around,
-                line,
-                coordinate,
-            } => write::orbital_lines::plan_add(
-                plan,
-                s,
-                *system,
-                *orbit,
-                *around,
-                *line,
-                *coordinate,
-            ),
-            Op::RemoveOrbitalLine { system, line } => {
-                write::orbital_lines::plan_remove(plan, s, *system, *line)
-            }
-            Op::AddDigSite {
-                body,
-                site_type,
-                difficulty,
-            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty),
-            Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
-            Op::AddEventTarget { name, target } => event_target::plan_add(plan, s, name, *target),
-            Op::RemoveEventTarget { name } => event_target::plan_remove(plan, s, name),
-            Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
-            Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
-            Op::MoveFleet {
-                fleet,
-                system,
-                at,
-                body,
-            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
-            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
-            Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
-            Op::ReplaceSystemFromSpec { system, spec } => {
-                replace_system::plan_strip(plan, s, *system, spec)
-            }
-            Op::RenameSystem { system, name } => rename_system::plan_rename(plan, s, *system, name),
-            Op::SetNebulaTurbulent { nebula, turbulent } => {
-                nebula::plan_set_turbulent(plan, s, *nebula, *turbulent)
-            }
-            Op::SetNebulaFootprints { footprints } => {
-                nebula::plan_set_footprints(plan, s, footprints)
-            }
-            Op::MoveBody {
-                system,
-                body,
-                radius,
-                angle,
-            } => bodies::plan_move(plan, s, *system, *body, *radius, *angle),
-            Op::MoveBodyToSystem { body, to, at } => {
-                move_planet::plan_move(plan, s, *body, *to, *at)
-            }
-            Op::RenameBody { body, name } => rename_planet::plan_rename(plan, s, *body, name),
-            Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
-            Op::RemoveBody { body } => add_body::plan_remove(plan, s, *body),
-            Op::AddHabitat { body, habitat } => add_habitat::plan_add(plan, s, *body, habitat),
-            Op::AddSpawnedPlanet { body, planet } => {
-                spawned_planet::plan_add(plan, s, *body, planet)
-            }
-            Op::AddRingWorld {
-                system,
-                owner,
-                ring,
-            } => add_ring_world::plan_add(plan, s, *system, *owner, ring),
-            Op::RemoveRingWorld { system, written } => {
-                add_ring_world::plan_remove(plan, s, *system, written)
-            }
-            Op::SetBodyParent {
-                system,
-                body,
-                parent,
-                radius,
-                angle,
-            } => bodies::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
-            Op::MoveWormhole {
-                wormhole,
-                radius,
-                angle,
-            } => wormhole::plan_move(plan, s, *wormhole, *radius, *angle),
-            Op::AddWormholePair { a, b, at } => wormhole_pair::plan_add(plan, s, *a, *b, *at),
-            Op::RemoveWormholePair { a, b } => wormhole_pair::plan_remove(plan, s, *a, *b),
-            Op::SetBodyRing { body, ring } => planet_ring::plan_set(plan, s, *body, *ring),
-            Op::SetPreFtlAge {
-                country,
-                age,
-                name,
-                start,
-            } => pre_ftl_age::plan_set(plan, s, *country, age, name.as_deref(), start),
-            Op::DeletePreFtl { country, leave } => {
-                delete_pre_ftl::plan_delete(plan, s, *country, leave)
-            }
-            Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
-            Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
-            Op::DeleteMegastructure {
-                megastructure,
-                dismantle,
-                marks,
-            } => delete_megastructure::plan_delete(
-                plan,
-                s,
-                *megastructure,
-                dismantle.as_ref(),
-                marks,
-            ),
-            Op::DeleteRingWorld {
-                system,
-                radius,
-                rings,
-            } => delete_ring_world::plan_delete(plan, s, *system, *radius, rings.as_deref()),
-            Op::RestoreEntities {
-                description,
-                entities,
-            } => restore::plan_restore(plan, s, description, entities),
-            Op::SetBodyModel { body, entity } => {
-                planet_entity::plan_set(plan, s, *body, entity.as_deref())
-            }
-            Op::SetBodyLandscape { body, landscape } => {
-                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
-            }
-            Op::SetBodyClass {
-                body,
-                from,
-                to,
-                look,
-            } => planet_class::plan_set(plan, s, *body, from, to, look.as_ref()),
-            Op::AddBelt {
-                system,
-                kind,
-                radius,
-            } => belts::plan_add(plan, s, *system, kind, *radius),
-            Op::RemoveBelt { system, index } => belts::plan_remove(plan, s, *system, *index),
-            Op::SetBeltRadius {
-                system,
-                index,
-                radius,
-            } => belts::plan_set_radius(plan, s, *system, *index, *radius),
-            Op::SetBeltKind {
-                system,
-                index,
-                kind,
-            } => belts::plan_set_kind(plan, s, *system, *index, kind),
-            Op::SetInnerRadius { system, radius } => {
-                belts::plan_inner_radius(plan, s, *system, *radius)
-            }
-            Op::SetSystemHeights { heights } => system_height::plan_set(plan, s, heights),
-            Op::AddMegastructure { system, spec } => {
-                add_megastructure::plan_add(plan, s, *system, spec)
-            }
-            Op::RemoveMegastructure {
-                megastructure,
-                construction,
-                left_out,
-                body_flags,
-            } => add_megastructure::plan_remove(
-                plan,
-                s,
-                *megastructure,
-                construction.as_ref(),
-                *left_out,
-                body_flags.as_deref(),
-                &BodyMarks::default(),
-            ),
-            Op::MoveMegastructure {
-                megastructure,
-                at,
-                marks,
-            } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
-            Op::SetMegastructureType {
-                megastructure,
-                kind,
-                kinds,
-                marks,
-                from,
-                to,
-            } => set_megastructure_type::plan_set_type(
-                plan,
-                s,
-                *megastructure,
-                kind,
-                kinds,
-                marks,
-                (from, to),
-            ),
             Op::Batch { .. } => Err(OpError::NestedBatch),
-            _ => Err(OpError::Unsupported {
+            // A rotation reaches a format as the moves it is made of.
+            Op::RotateSystems { .. }
+            | Op::AddSystem { .. }
+            | Op::AddSystems { .. }
+            | Op::SetInitializer { .. }
+            | Op::SetHeaderField { .. }
+            | Op::SetHeaderKeys { .. }
+            | Op::SetHeaderList { .. }
+            | Op::SetSpawnWeight { .. }
+            | Op::SetSpawnScript { .. }
+            | Op::SetFeZone { .. }
+            | Op::SetWormholePair { .. }
+            | Op::SetWormholeEnds { .. }
+            | Op::SetFeLinks { .. }
+            | Op::SetFeLinkFlags { .. }
+            | Op::SetHomeSystem { .. }
+            | Op::PreventLane { .. }
+            | Op::AllowLane { .. }
+            | Op::AddAmbientObject { .. }
+            | Op::MoveAmbientObject { .. }
+            | Op::RemoveAmbientObject { .. }
+            | Op::AddSystemModifier { .. }
+            | Op::RemoveSystemModifier { .. } => Err(OpError::Unsupported {
                 op: Message::text(op.name()),
                 kind: DocumentKind::Save,
             }),
@@ -589,17 +634,17 @@ impl Format for Save {
         plan: &mut Plan,
         s: &Session,
         ops: &[Op],
-    ) -> Result<Option<(usize, Planned)>, OpError> {
+    ) -> Result<Option<(usize, Message)>, OpError> {
         match ops {
             [Op::SetSystemOwner { .. }, Op::SetSystemOwner { .. }, ..] => {
                 check_version(&s.doc)?;
                 system_owner::plan_run(plan, s, ops)
             }
-            _ => Ok(None),
+            _ => bulk::plan_turn(plan, s, ops),
         }
     }
 
-    fn follow_up(&self, plan: &mut Plan, s: &Session, op: &Op) -> Result<Option<Planned>, OpError> {
+    fn follow_up(&self, plan: &mut Plan, s: &Session, op: &Op) -> Result<Option<Message>, OpError> {
         match op {
             Op::AddSystemFromSpec { spec } => add_system::plan_join(plan, s, spec),
             Op::ReplaceSystemFromSpec { system, spec } => {
@@ -612,11 +657,10 @@ impl Format for Save {
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error> {
+    ) -> Result<Written, document::Error> {
         let mut held = Vec::new();
         let check = |gamestate: &[u8], meta: &[u8]| {
             check_meta(meta)?;
@@ -631,10 +675,9 @@ impl Format for Save {
                 false => Err(Message::text("held")),
             }
         };
-        let written =
-            archive::write_sav_with(path, doc.pieces(), doc.meta(), spare, check, progress);
+        let written = archive::write_sav_with(place, doc.pieces(), doc.meta(), check, progress);
         if !held.is_empty() {
-            return Err(document::Error::held(path, held));
+            return Err(document::Error::held(place.path(), held));
         }
         Ok(written?)
     }
@@ -644,14 +687,13 @@ impl Format for Save {
     }
 
     fn unfamiliar(&self, doc: &Document, links: Option<&[Issue]>) -> Vec<String> {
-        let (src, index) = (doc.original(), doc.index());
         let read = match links {
             Some(links) => Ok(links),
-            None => Err(references::check(src, index)
+            None => Err(references::check(doc.original(), doc.index())
                 .err()
                 .map_or_else(String::new, |e| e.to_string())),
         };
-        unfamiliar::unfamiliar(src, index, read)
+        unfamiliar::unfamiliar(doc, read)
     }
 
     fn title(&self, doc: &Document) -> String {
@@ -669,7 +711,7 @@ impl Format for Save {
     }
 
     fn issues(&self, doc: &Document, graph: &GalaxyGraph) -> Vec<Issue> {
-        validate::bypasses::shared_bypass_slots(doc, graph)
+        validate::save_issues(doc, graph)
     }
 
     fn curates_entities(&self) -> bool {
@@ -692,6 +734,7 @@ impl Format for Save {
         Capabilities {
             empires: true,
             details: true,
+            colonies: version::shows_colonies(doc),
             lane_lengths: true,
             nebulae: true,
             nebula_turbulence: whole_entries,
@@ -786,92 +829,6 @@ fn parsed_statement(
     Ok((root, buf))
 }
 
-/// The first major version whose saves take the ops that write whole entries.
-pub const WHOLE_ENTRIES_FROM_MAJOR: u32 = 4;
-
-/// The first major and minor version whose game removes a system whole, and so loads a save
-/// with one removed.
-const DELETE_SYSTEMS_FROM: (u32, u32) = (4, 6);
-
-/// Only a 4.x save takes the ops that write whole entries: a 3.x system carries an `arm`
-/// and more that nothing here writes. The version is `Cygnus v4.5.0` or a bare `4.5.0`;
-/// one whose major number cannot be read is refused too.
-pub(crate) fn check_version(doc: &Document) -> Result<(), OpError> {
-    let version = version(doc);
-    let major = version_numbers(&version).next();
-    match major {
-        Some(major) if major >= WHOLE_ENTRIES_FROM_MAJOR => Ok(()),
-        Some(_) => Err(OpError::VersionTooOld(version)),
-        None => Err(OpError::UnknownVersion(version)),
-    }
-}
-
-/// Only a save of [`DELETE_SYSTEMS_FROM`] or later takes [`Op::DeleteSystem`] of a system it
-/// held when it was opened.
-pub(crate) fn check_delete_systems(doc: &Document) -> Result<(), OpError> {
-    let version = version(doc);
-    let found = {
-        let mut numbers = version_numbers(&version);
-        numbers
-            .next()
-            .map(|major| (major, numbers.next().unwrap_or(0)))
-    };
-    match found {
-        Some(found) if found >= DELETE_SYSTEMS_FROM => Ok(()),
-        Some(_) => Err(OpError::VersionBefore {
-            needed: DELETE_SYSTEMS_FROM,
-            version,
-        }),
-        None => Err(OpError::UnknownVersion(version)),
-    }
-}
-
-/// Whether the save's version has a planet list its rows in `megastructures`, as 4.6 does.
-pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// Whether the save's version writes a leader's `background_stratum`, as 4.6 does.
-pub(crate) fn writes_background_stratum(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// Whether the save's version has a starbase write its `design_required_components`, as 4.6
-/// does.
-pub(crate) fn writes_required_components(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// The block of a fleet that says it is a station: `properties` from 4.5, `settings` before.
-pub(crate) fn fleet_kind_block(doc: &Document) -> &'static str {
-    match version_numbers(&version(doc)).ge([4, 5]) {
-        true => keys::PROPERTIES,
-        false => keys::SETTINGS,
-    }
-}
-
-/// Whether the save's version ends the coordinate of an orbit line, a fleet or a ship with
-/// `randomized=no`, as 3.x and 4.6 saves do and 4.4 and 4.5 saves don't.
-pub(crate) fn writes_randomized(doc: &Document) -> bool {
-    let version = version(doc);
-    let mut numbers = version_numbers(&version);
-    match numbers.next() {
-        Some(3) => true,
-        Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
-        None => false,
-    }
-}
-
-/// Whether the save's planets write `binary_flags`, as those of 4.x do and no 3.x planet does.
-/// The day a galaxy starts, its moons and ringed planets already write it.
-pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
-    let key = memchr::memmem::Finder::new(keys::BINARY_FLAGS);
-    Ok(doc.inner_index(keys::PLANETS)?.is_some_and(|index| {
-        let mut planets = index.entities(keys::PLANET).iter();
-        planets.any(|planet| key.find(planet.stmt.slice(doc.original())).is_some())
-    }))
-}
-
 /// What is wrong with a gamestate the scan opening a save makes of it refuses, when a write
 /// left it on disk.
 fn unscanned(e: ScanError) -> Message {
@@ -882,26 +839,6 @@ fn unscanned(e: ScanError) -> Message {
 /// write left on disk to the save's grammar.
 fn check_meta(meta: &[u8]) -> Result<(), Message> {
     scan::check(meta).map_err(|e| archive::Error::from(e).message())
-}
-
-pub(crate) fn version(doc: &Document) -> String {
-    archive::parse_meta(doc.meta())
-        .map(|meta| meta.version)
-        .unwrap_or_default()
-}
-
-/// The leading numbers of `version`: 4, 5 and 0 of `Cygnus v4.5.0` or `4.5.0-beta`.
-pub(crate) fn version_numbers(version: &str) -> impl Iterator<Item = u32> {
-    version
-        .split_whitespace()
-        .next_back()
-        .unwrap_or_default()
-        .trim_start_matches(['v', 'V'])
-        .split('-')
-        .next()
-        .unwrap_or_default()
-        .split('.')
-        .map_while(|number| number.parse().ok())
 }
 
 /// The statement of country `id`, refused when the save holds no such country.
@@ -979,7 +916,7 @@ pub(crate) fn planet_entity(doc: &Document, id: u32) -> Result<(Node, &[u8]), Op
 
 /// The system planet `id`, whose entity is `node`, is a body of: its `coordinate.origin`.
 pub(crate) fn planet_system(node: &Node, src: &[u8], id: u32) -> Result<u32, OpError> {
-    read::origin(node, src).ok_or_else(|| {
+    projections::read::origin(node, src).ok_or_else(|| {
         let reason = format!("missing {}.{}", keys::COORDINATE, keys::ORIGIN);
         OpError::parse(ParseAt::Body(id), node.span().start, reason)
     })

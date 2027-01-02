@@ -10,6 +10,9 @@ pub(crate) mod outpost;
 pub(crate) mod scope;
 pub mod system;
 
+pub use leader::{DEFAULT_TIER, PENDING_TRAITS};
+pub use outpost::OUTPOST_LEVEL;
+
 use crate::keys;
 
 /// Decimals the game writes a coordinate with.
@@ -243,7 +246,7 @@ impl Lines {
     }
 
     /// `key={ a b }` as the game writes a list of ids: one line, a space after each.
-    pub(crate) fn list(&mut self, depth: usize, key: &str, ids: &[u32]) {
+    pub(crate) fn list(&mut self, depth: usize, key: &str, ids: &[impl std::fmt::Display]) {
         self.open(depth, key);
         let items: String = ids.iter().map(|id| format!("{id} ")).collect();
         self.line(depth + 1, &items);

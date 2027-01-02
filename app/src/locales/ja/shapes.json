@@ -83,14 +83,6 @@
     "text": "輪郭に沿って置く星系の数を設定します。",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "選択中",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "「整列」で図形上へ移動する星系です。",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "星系の密度",
     "from": "8741b899"
@@ -152,8 +144,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "新しい星系の恒星種類を選びます。「ランダム（ゲームと同じ）」は、Stellarisと同じ確率で通常の恒星を抽選します。",
-    "from": "d9dc0d0c"
+    "text": "新しい星系の恒星種類を選びます。「ランダムな恒星」は、ゲームと同じ確率で通常の恒星を選びます。",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "シャッフル",
@@ -179,6 +171,14 @@
     "text": "図形の中心をこの座標に移動します。",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "つながった星系と帝国をまとめる",
+    "from": "905278d3"
+  },
+  "shapes.option.together.hint": {
+    "text": "レーンでつながった星系を互いに近くに置き、各帝国の領土をできるだけひと続きに保ちます。オフにすると、各星系は最も近い空いた位置へ移動します。",
+    "from": "3de1d881"
+  },
   "shapes.option.also_outer.label": {
     "text": "ほかの星系へのレーンも削除",
     "from": "d92a6bac"
@@ -186,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "選択した星系から地図上のほかの星系へのレーンも削除します。",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "交差するレーンを置き換える",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "ほかのレーンや図形の空いた部分を横切ることになるレーンだけを、近くの新しいレーンに置き換えます。残りはそのままです。",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "銀河の形状",

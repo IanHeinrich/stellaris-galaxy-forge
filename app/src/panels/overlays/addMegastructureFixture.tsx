@@ -1,17 +1,18 @@
 /**
  * The Add megastructure dialog's tests: a save system owned by empire 3, the game data's types,
- * and the fits the shell answers for a spot. Each test file mocks the IPC, the events, the texture
- * cache and zustand before importing this.
+ * and the fits the shell answers for a spot. Each test file mocks the texture cache and zustand
+ * before importing this.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MegastructureFit } from "../../generated/MegastructureFit";
-import type { MegastructureSpot } from "../../lib/megastructurePicks";
+import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { OPEN_RESULT } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
+  inRows,
   megastructureFits,
   megastructureSwap,
   megastructureTypeView,
@@ -25,12 +26,12 @@ export const SYSTEM = 0;
 export const OWNER = 3;
 export const star: MegastructureSpot = { kind: "body", body: 1, star: true };
 export const space: MegastructureSpot = { kind: "space", x: 10, y: 10 };
-export const LOOM = ["loom_0", "loom_1", "loom_2", "loom_3", "loom_4", "loom_5"];
+export const LOOM = ["loom_0", "loom_1", "loom_2", "loom_3", "loom_4", "loom_5"] as const;
 
 /** The types the shell offers in space; it offers every other one on a body. */
 const IN_SPACE = new Set(["hyper_relay", "mod_beacon"]);
 /** The types it offers on a star and not on a planet. */
-const STAR_ONLY = new Set(["dyson_sphere_0", "dyson_sphere_5", "dyson_b_star", ...LOOM]);
+const STAR_ONLY = new Set<string>(["dyson_sphere_0", "dyson_sphere_5", "dyson_b_star", ...LOOM]);
 
 /** What a test changes of the shell's fits, by type. */
 export type FitsOver = Readonly<Record<string, Partial<MegastructureFit>>>;
@@ -41,7 +42,7 @@ export type FitsOver = Readonly<Record<string, Partial<MegastructureFit>>>;
  */
 export function dialog(over: FitsOver = {}): string {
   const { prompt } = useMegastructureAddStore.getState();
-  if (prompt !== null) {
+  if (prompt !== null && prompt.spot !== null) {
     const { spot } = prompt;
     const keys = [...useGameDataStore.getState().megastructureTypes.keys()].filter((key) =>
       spot.kind === "space"
@@ -117,7 +118,11 @@ export async function setUpDialog(): Promise<void> {
   ];
   useGameDataStore.setState({
     status: "ready",
-    megastructureTypes: new Map(types.map((t) => [t.key, t])),
+    megastructureTypes: inRows(
+      new Map(types.map((t) => [t.key, t])),
+      [[["build", "dyson_sphere_0", "dyson_sphere_5"]], [["build", ...LOOM]]],
+      ["dyson_b_star"],
+    ),
     names: new Map([
       ["dyson_sphere_0", "Dyson Sphere Site"],
       ["dyson_sphere_5", "Dyson Sphere"],

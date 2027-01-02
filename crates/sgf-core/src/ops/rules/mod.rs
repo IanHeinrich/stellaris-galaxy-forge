@@ -19,14 +19,13 @@ pub use systems::GALAXY_REACH;
 
 use std::collections::BTreeSet;
 
-use crate::cst::{self, Node};
+use crate::cst::Node;
 use crate::emit::coord;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::keys;
 use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
 use crate::number;
-use crate::ops::OpError;
+use crate::ops::{OpError, TextFault};
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, LocalisedNames, display_name};
 use crate::projections::geometry::written_angle;
 use crate::projections::name::{NameTemplate, looks_like_key};
@@ -93,6 +92,26 @@ pub(crate) fn with_parts<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> M
     }
 }
 
+/// A count of each of `parts` there is any of: "2 moons", "3 deposits".
+pub(crate) fn counted(parts: &[(usize, &'static str)]) -> Vec<Message> {
+    parts
+        .iter()
+        .filter(|&&(n, _)| n > 0)
+        .map(|&(n, key)| Message::new(key).count(n))
+        .collect()
+}
+
+/// `edit`, with what `parts` list gone: "Set the class of …, removing 5 districts", or `edit`
+/// alone for none.
+pub(crate) fn with_removed<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> Message {
+    match listed(parts) {
+        Some(what) => Message::new("ops.removing")
+            .arg("edit", edit)
+            .arg("what", what),
+        None => edit,
+    }
+}
+
 /// `n` systems, as a description counts them.
 pub(crate) fn systems(n: usize) -> Message {
     Message::new("counts.system").count(n)
@@ -121,16 +140,20 @@ pub(crate) fn check_text(what: &'static str, text: &str, form: Form) -> Result<(
     if text.is_empty() {
         return Err(OpError::EmptyText { what });
     }
-    let fits = match form {
-        Form::Quoted => quotable(text),
-        Form::Bare => text.bytes().all(|b| {
-            b.is_ascii_graphic() && !matches!(b, b'{' | b'}' | b'=' | b'"' | b'#' | b'\\')
-        }),
+    let (fits, fault) = match form {
+        Form::Quoted => (quotable(text), TextFault::Quoted),
+        Form::Bare => (
+            text.bytes().all(|b| {
+                b.is_ascii_graphic() && !matches!(b, b'{' | b'}' | b'=' | b'"' | b'#' | b'\\')
+            }),
+            TextFault::Bare,
+        ),
     };
     if !fits {
         return Err(OpError::InvalidText {
             what,
             text: text.to_owned(),
+            fault,
         });
     }
     Ok(())
@@ -140,53 +163,6 @@ pub(crate) fn check_text(what: &'static str, text: &str, form: Form) -> Result<(
 /// the rule.
 pub(crate) fn check_name(name: &str) -> Result<(), OpError> {
     check_text("errors.what.name", name, Form::Quoted)
-}
-
-/// Refuse a name's value given whole unless `name=<value>` reads as one statement to its
-/// end. The lexer runs an unterminated quote to the end of its input, so a quoted value is
-/// checked for its closing quote too. A `block` must also be a `{ … }` naming a key.
-pub(crate) fn check_name_value(value: &str, block: bool) -> Result<(), OpError> {
-    let what = if block {
-        "errors.what.name_block"
-    } else {
-        "errors.what.name_value"
-    };
-    check_value_as(what, value, |named, src| {
-        !block
-            || named.scalar_span().is_none()
-                && !NameTemplate::parse(named, src).key.is_empty()
-                && value.ends_with('}')
-    })
-}
-
-/// Refuse a value, named `what` in the error, given whole unless `key=<value>` reads as one
-/// statement to its end, as [`check_name_value`] checks a name's.
-pub(crate) fn check_value(what: &'static str, value: &str) -> Result<(), OpError> {
-    check_value_as(what, value, |_, _| true)
-}
-
-/// [`check_value`], with `fits` asked of the statement too.
-fn check_value_as(
-    what: &'static str,
-    value: &str,
-    fits: impl Fn(&Node, &[u8]) -> bool,
-) -> Result<(), OpError> {
-    if value.trim().is_empty() {
-        return Err(OpError::EmptyText { what });
-    }
-    let text = format!("{}={value}", keys::NAME);
-    let src = text.as_bytes();
-    let whole = cst::parse(src, 0).is_ok_and(|root| match root.children() {
-        [named] => named.span().end == src.len() && !open_quote(named, src) && fits(named, src),
-        _ => false,
-    });
-    if !whole {
-        return Err(OpError::InvalidText {
-            what,
-            text: value.to_owned(),
-        });
-    }
-    Ok(())
 }
 
 /// Whether `node` is a quoted scalar that never closes its quote.
@@ -200,7 +176,7 @@ pub(crate) fn open_quote(node: &Node, src: &[u8]) -> bool {
 /// Whether `text` can be written between quotes as it is. The game writes a quote as `\"`, but
 /// no name typed with one has been checked in the game, so a new name holds none.
 fn quotable(text: &str) -> bool {
-    !text.contains(['"', '\\', '\n', '\r'])
+    !text.contains(|c: char| matches!(c, '"' | '\\') || c.is_control())
 }
 
 /// A point about a system's centre as a description names it: `100 at 180°`.
@@ -222,32 +198,49 @@ pub(crate) fn named(galaxy: &Galaxy, system: u32) -> Message {
     }
 }
 
+/// The refusal `key` says about `system`, named by [`named`].
+pub(crate) fn refused_at(galaxy: &Galaxy, key: &'static str, system: u32) -> OpError {
+    OpError::refused(Message::new(key).arg("system", named(galaxy, system)))
+}
+
+/// The refusal `key` says about `country`, named by [`named_country`].
+pub(crate) fn refused_of(graph: &GalaxyGraph, key: &'static str, country: u32) -> OpError {
+    OpError::refused(Message::new(key).arg("country", named_country(graph, country)))
+}
+
+/// The refusal `key` says about the pair of systems `a` and `b`, each named by [`named`].
+pub(crate) fn refused_between(galaxy: &Galaxy, key: &'static str, a: u32, b: u32) -> OpError {
+    OpError::refused(
+        Message::new(key)
+            .arg("a", named(galaxy, a))
+            .arg("b", named(galaxy, b)),
+    )
+}
+
 /// What a description calls country `country`: its name as the map shows it and its id
 /// ("United Nations of Earth #0"), or "empire #0" when no word of it reads as a name.
 pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> Message {
-    let shown = graph
-        .countries
-        .iter()
-        .find(|c| c.id == country)
-        .map(|c| match c.name.literal || !c.name.variables.is_empty() {
-            true => c.name.shown(),
-            false => graph
-                .names
-                .get(&c.name.key)
-                .unwrap_or_else(|| c.name.shown()),
-        })
-        // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only
-        // with the install's text.
-        .filter(|shown| {
-            !shown.is_empty()
-                && !shown.split(' ').any(looks_like_key)
-                && !shown.contains(['%', '$', '[', ']'])
-        })
-        .unwrap_or_default();
-    match shown.is_empty() {
-        true => Message::new("core.empire_id").arg("id", country.to_string()),
-        false => name_and_id(shown, country),
-    }
+    let held = graph.countries.iter().find(|c| c.id == country);
+    held.and_then(|held| called_country(graph, &held.name, country))
+        .unwrap_or_else(|| Message::new("core.empire_id").arg("id", country.to_string()))
+}
+
+/// [`named_country`] for one named `name`; `None` when no word of it reads as a name.
+pub(crate) fn called_country(
+    graph: &GalaxyGraph,
+    name: &NameTemplate,
+    country: u32,
+) -> Option<Message> {
+    let shown = match name.literal || !name.variables.is_empty() {
+        true => body_name(&graph.names, name),
+        false => graph.names.get(&name.key).unwrap_or_else(|| name.shown()),
+    };
+    // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only with the
+    // install's text.
+    let reads = !shown.is_empty()
+        && !shown.split(' ').any(looks_like_key)
+        && !shown.contains(['%', '$', '[', ']']);
+    reads.then(|| name_and_id(shown, country))
 }
 
 /// The words of `name` as `names`, the loaded install's text, or its own key gives them; empty
@@ -293,16 +286,66 @@ pub(crate) fn named_entity(
 /// What a description calls the leader or species trait `key`: its name as `names` gives it, or
 /// its key made readable ("Spark of genius").
 pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
-    let named = names
-        .get(key)
-        .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']));
-    named.unwrap_or_else(|| {
+    installed_name(names, key).unwrap_or_else(|| {
         let bare = ["leader_trait_", "trait_"]
             .iter()
             .find_map(|prefix| key.strip_prefix(prefix))
             .unwrap_or(key);
         capitalised(&display_name(bare))
     })
+}
+
+/// `name` as `names`, the loaded install's text, fills it in, when it has every text the name
+/// needs and all of it reads as a name.
+pub(crate) fn filled_name(names: &LocalisedNames, name: &NameTemplate) -> Option<String> {
+    names
+        .filled(name)
+        .filter(|_| has_every_text(names, name))
+        .filter(|shown| !shown.is_empty() && !shown.contains(['%', '$', '[', ']', '_']))
+}
+
+/// Whether `names` has the text of `name`'s key and of every variable's. Without it the install
+/// fills in the key made readable, which passes for a name. A `%…%` key is the game's own format,
+/// and a plain word such as `Allied` is its own text.
+fn has_every_text(names: &LocalisedNames, name: &NameTemplate) -> bool {
+    let key = name.key.as_str();
+    let needs_text =
+        !name.literal && !key.starts_with('%') && (key.contains('_') || looks_like_key(key));
+    (!needs_text || names.get(key).is_some())
+        && name
+            .variables
+            .iter()
+            .all(|variable| has_every_text(names, &variable.value))
+}
+
+/// The text of `key` in `names`, when it has one that reads as a name.
+fn installed_name(names: &LocalisedNames, key: &str) -> Option<String> {
+    names
+        .get(key)
+        .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']))
+}
+
+/// What a description calls the class or type `key`, such as `pc_ocean`: its name as `names` gives
+/// it, or the key itself without an install.
+pub(crate) fn type_name(names: &LocalisedNames, key: &str) -> String {
+    installed_name(names, key).unwrap_or_else(|| key.to_owned())
+}
+
+/// What a description of a change calls the classes or types `old` and `new`: each as [`type_name`]
+/// has it, or both keys when the two share a name, as the stages of some megastructures do.
+pub(crate) fn changed_types(names: &LocalisedNames, old: &str, new: &str) -> (String, String) {
+    let named = (type_name(names, old), type_name(names, new));
+    match named.0 == named.1 {
+        true => (old.to_owned(), new.to_owned()),
+        false => named,
+    }
+}
+
+/// What a refusal calls megastructure `id` of type `kind`: the type's name as `names` gives it, or
+/// its key made readable, and the id ("Ring world ruined #4").
+pub(crate) fn named_megastructure(names: &LocalisedNames, kind: &str, id: u32) -> Message {
+    let name = installed_name(names, kind).unwrap_or_else(|| capitalised(&display_name(kind)));
+    name_and_id(name, id)
 }
 
 /// `a` as `A` and `alpha` as `Alpha`.
@@ -316,6 +359,17 @@ pub(crate) fn capitalised(name: &str) -> String {
 /// [`named`] for system `system` named `key`, which is written `literal=yes` when
 /// `literal`: one `galaxy` does not hold yet.
 pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -> Message {
+    called_system(galaxy, key, literal, system)
+        .unwrap_or_else(|| Message::new("core.entity_hash.system").arg("id", system.to_string()))
+}
+
+/// [`labelled`]; `None` when the name doesn't read as one.
+pub(crate) fn called_system(
+    galaxy: &Galaxy,
+    key: &str,
+    literal: bool,
+    system: u32,
+) -> Option<Message> {
     let shown = match literal {
         true => key.to_owned(),
         false => galaxy.names.get(key).unwrap_or_else(|| {
@@ -324,11 +378,7 @@ pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -
                 .unwrap_or_default()
         }),
     };
-    if shown.is_empty() {
-        Message::new("core.entity_hash.system").arg("id", system.to_string())
-    } else {
-        name_and_id(shown, system)
-    }
+    (!shown.is_empty()).then(|| name_and_id(shown, system))
 }
 
 /// A name as shown and the id after it: "Sol #0".
@@ -338,15 +388,21 @@ pub(crate) fn name_and_id(name: String, id: u32) -> Message {
         .arg("id", id.to_string())
 }
 
-/// What a description calls body `body` named `name`: its name as shown and its id
-/// ("Lachium I #2447"), or "planet #2447" when no word of it reads as a name. A format key
-/// such as `PLANET_NAME_FORMAT` shows its variables in order.
-pub(crate) fn named_body(name: &NameTemplate, body: u32) -> Message {
-    let shown = name.shown();
-    if shown.is_empty() {
-        Message::new("core.entity_hash.planet").arg("id", body.to_string())
-    } else {
-        name_and_id(shown, body)
+/// The name every sentence calls a body by, empty when no word of `name` reads as one. `names`,
+/// the loaded install's text, fills it in where it can: a moon's holds its planet's, which may be
+/// a key only the install has. Else a format key such as `PLANET_NAME_FORMAT` shows its variables.
+pub(crate) fn body_name(names: &LocalisedNames, name: &NameTemplate) -> String {
+    filled_name(names, name).unwrap_or_else(|| name.shown())
+}
+
+/// What a description calls body `body` named `name`: its [`body_name`] and its id
+/// ("Lachium I #2447"), or "planet #2447" when it has none.
+pub(crate) fn named_body(names: &LocalisedNames, name: &NameTemplate, body: u32) -> Message {
+    match body_name(names, name) {
+        shown if shown.is_empty() => {
+            Message::new("core.entity_hash.planet").arg("id", body.to_string())
+        }
+        shown => name_and_id(shown, body),
     }
 }
 
@@ -357,19 +413,31 @@ pub(crate) enum BodyWord {
     Moon,
     Star,
     Habitat,
+    Asteroid,
 }
 
 /// [`named_body`] for a body of kind `kind` ("star Alari #0"), or the kind and id alone
-/// ("star #0") when no word of its name reads as a name.
-pub(crate) fn named_as(kind: BodyWord, name: &NameTemplate, body: u32) -> Message {
+/// ("star #0") when it has no [`body_name`]. A habitat named over its system goes without the
+/// word, because the install's text for such a name says what it is ("Alar Habitat Complex #9").
+pub(crate) fn named_as(
+    names: &LocalisedNames,
+    kind: BodyWord,
+    name: &NameTemplate,
+    body: u32,
+) -> Message {
+    let over_system = kind == BodyWord::Habitat && !name.variables.is_empty();
+    if over_system && filled_name(names, name).is_some() {
+        return named_body(names, name, body);
+    }
     let (with_name, bare) = match kind {
         BodyWord::Planet => ("core.body.planet_named", "core.entity_hash.planet"),
         BodyWord::Moon => ("core.body.moon_named", "core.body.moon"),
         BodyWord::Star => ("core.body.star_named", "core.body.star"),
         BodyWord::Habitat => ("core.body.habitat_named", "core.body.habitat"),
+        BodyWord::Asteroid => ("core.body.asteroid_named", "core.body.asteroid"),
     };
     let id = body.to_string();
-    match name.shown() {
+    match body_name(names, name) {
         shown if shown.is_empty() => Message::new(bare).arg("id", id),
         shown => Message::new(with_name).arg("name", shown).arg("id", id),
     }

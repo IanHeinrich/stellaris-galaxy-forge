@@ -5,7 +5,7 @@ import { currentStarBodies } from "../../../lib/details/starClass";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import type { MessageKey } from "../../../lib/i18n";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useNamed } from "../../useNamed";
 
 export const READING_STARS: MessageKey = "system.star_list.reading";

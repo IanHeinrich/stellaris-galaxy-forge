@@ -1,25 +1,61 @@
 //! The helpers several writers share: an entry written in its slot, a new row's culture, a
 //! body tied to its megastructure, and where a body stands about its centre.
 
+use std::collections::BTreeSet;
+
 use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::emit::inline;
 use crate::format::save::alloc::{self, Slot, SlotTable};
 use crate::format::save::lists_planet_megastructures;
-use crate::format::save::read_spec::written_angle;
-use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::flags::add_flags;
-use crate::format::save::write::id_list::{Emptied, append, unlist};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
+use crate::format::save::write::place::{self, write_key};
 use crate::keys;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, Emitted, OpError, Plan};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
-use crate::projections::geometry::{Body, drawn_radius};
 use crate::projections::read;
 use crate::scan::Value;
-use crate::views::OrbitPlacement;
+
+/// The deposits an op added earlier that this one takes out, whichever writer finds them, their
+/// slots settled together.
+#[derive(Default)]
+pub(crate) struct FreedDeposits {
+    table: Option<SlotTable>,
+    ids: BTreeSet<u32>,
+}
+
+impl FreedDeposits {
+    /// Take out deposit `id`, which stands at `anchor`.
+    pub(crate) fn free(
+        &mut self,
+        plan: &mut Plan,
+        doc: &Document,
+        id: u32,
+        anchor: Anchor,
+    ) -> Result<(), OpError> {
+        let table = match &mut self.table {
+            Some(table) => table,
+            None => self.table.insert(SlotTable::deposits(doc)?),
+        };
+        self.ids.insert(id);
+        table.free(plan, doc, Subject::Record(anchor), id, anchor)
+    }
+
+    pub(crate) const fn ids(&self) -> &BTreeSet<u32> {
+        &self.ids
+    }
+
+    pub(crate) fn settle(self, plan: &mut Plan, doc: &Document) -> Result<(), OpError> {
+        if let Some(table) = self.table {
+            table.settle(plan, doc)?;
+        }
+        Ok(())
+    }
+}
 
 /// Write an entry where `slot` stands: in place of its tombstone, indented as that was,
 /// or at the end of `table`.
@@ -115,6 +151,18 @@ pub(crate) fn row_culture(
     Ok(own.map(str::to_owned).or(owners))
 }
 
+/// Refuse a country without an `events` block.
+pub(crate) fn check_events(edit: &Edit) -> Result<(), OpError> {
+    let entity = edit.entity()?;
+    let events = entity
+        .find(keys::EVENTS, &edit.buf)
+        .ok_or_else(|| edit.parse_error(entity.span().start, "the country has no events"))?;
+    if events.scalar_span().is_some() {
+        return Err(edit.parse_error(events.span().start, "events is not a block"));
+    }
+    Ok(())
+}
+
 /// Tie the body `edit` holds to row `id`, with the planet flags `flags`, each with its date.
 pub(crate) fn tie(
     doc: &Document,
@@ -136,14 +184,15 @@ pub(crate) fn name_row(doc: &Document, edit: &mut Edit, id: u32) -> Result<(), O
     }
     let listed = planet.find(keys::MEGASTRUCTURES, &edit.buf).is_some();
     let named = planet.find(keys::MEGASTRUCTURE, &edit.buf).is_some();
-    if named && !listed {
-        edit.set_scalar(&[keys::MEGASTRUCTURE], id.to_string())
-    } else if listed || lists_planet_megastructures(doc) {
-        append(edit, &place::planet::MEGASTRUCTURES, &[id])
+    if listed || (!named && lists_planet_megastructures(doc)) {
+        append(edit, &lists::planet::MEGASTRUCTURES, &[id])
     } else {
-        insert_key(edit, &[], &place::planet::MEGASTRUCTURE, |_| {
-            format!("{}={id}", keys::MEGASTRUCTURE)
-        })
+        write_key(
+            edit,
+            &[],
+            &place::planet::MEGASTRUCTURE,
+            Some(&id.to_string()),
+        )
     }
 }
 
@@ -178,18 +227,6 @@ pub(crate) fn unname_rows(
     for span in spans.into_iter().skip(kept) {
         edit.bytes().remove_statement(span);
     }
-    unlist(edit, keys::MEGASTRUCTURES, ids, Emptied::Drop)?;
+    unlist(edit, &lists::planet::MEGASTRUCTURES, ids)?;
     Ok(())
-}
-
-/// Where `body` stands about the point a spec with `moon_of` places it from.
-pub(crate) fn placement(stored: &[Stored], body: &Body, moon_of: Option<u32>) -> OrbitPlacement {
-    let centre = moon_of
-        .and_then(|parent| stored.iter().find(|b| b.body.id == parent))
-        .map_or((0.0, 0.0), |parent| parent.body.at);
-    let radius = drawn_radius(body.at, centre, Some(body.orbit));
-    OrbitPlacement {
-        radius,
-        angle: written_angle(centre, body.at, radius),
-    }
 }

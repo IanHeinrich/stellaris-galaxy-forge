@@ -2,9 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 import { OPEN_RESULT, SCENARIO_RESULT, detailOf } from "./fixture";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { mockedIpc } from "../test/ipc";
 import { KIND_ORDER } from "../lib/special";
 import { DEFAULT_LAYERS } from "../lib/visual/layerIds";

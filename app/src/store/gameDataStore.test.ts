@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Progress } from "../generated/Progress";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
+import type { SpecialSystems } from "../generated/SpecialSystems";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("../lib/visual/textures", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/visual/textures")>();
   return { ...actual, clearTextures: vi.fn() };
@@ -29,7 +28,8 @@ import { clearTextures } from "../lib/visual/textures";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
-import { detail } from "../test/builders";
+import { detail, initializerView } from "../test/builders";
+import { ready, WAITING, failed } from "../lib/read";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -64,7 +64,9 @@ describe("load", () => {
     expect(state.starbaseLevels.get("starbase_outpost")?.icon_frame).toBe(1);
     expect(state.megastructureTypes.get("think_tank_3")?.entity_offset).toEqual([0, -20]);
     expect(state.shipSizes.get("corvette")?.icon).toBe("ship_size_military_1");
-    expect(useDetailsStore.getState().resourceIcons.get("energy")).toBe("GFX_resource_energy");
+    expect(useDetailsStore.getState().resourceIcons.get("energy")).toBe(
+      "sprite:GFX_resource_energy",
+    );
     expect(state.countryTypes.get("amoeba")?.is_space_critter).toBe(true);
 
     expect(state.special.get(4)?.primary).toBe("landmark");
@@ -211,22 +213,24 @@ describe("resolveNames", () => {
       message: detail("the bridge is gone"),
     });
     await useGameDataStore.getState().resolveNames([country(3001)]);
-    expect(useGameDataStore.getState().error).toBe("the bridge is gone");
+    expect(useGameDataStore.getState().problems.get("names")?.message).toBe("the bridge is gone");
 
     await useGameDataStore.getState().resolveNames([country(3001)]);
+    expect(useGameDataStore.getState().problems.size).toBe(0);
     expect(useGameDataStore.getState().names.get(templateKey(country(3001)))).toBe("SPEC_3001");
   });
 
   it("a fresh load resolves everything again, so another install leaves no stale text", async () => {
     await useGameDataStore.getState().load();
     await useGameDataStore.getState().resolveNames([country(4001)]);
-    expect(useGameDataStore.getState().names.size).toBe(1);
+    const name = () => useGameDataStore.getState().names.get(templateKey(country(4001)));
+    expect(name()).toBe("SPEC_4001");
 
-    await useGameDataStore.getState().load("D:/Other/Stellaris");
-    expect(useGameDataStore.getState().names.size).toBe(0);
     mockedIpc.resolveNames.mockClear();
-    await useGameDataStore.getState().resolveNames([country(4001)]);
-    expect(mockedIpc.resolveNames).toHaveBeenCalledWith([country(4001)]);
+    mockedIpc.resolveNames.mockResolvedValue(["Other install"]);
+    await useGameDataStore.getState().load("D:/Other/Stellaris");
+    await until(() => expect(name()).toBe("Other install"));
+    expect(mockedIpc.resolveNames.mock.calls).toEqual([[[country(4001)]]]);
   });
 
   it("caches by template, asks once, and batches at most 500 per call", async () => {
@@ -297,65 +301,46 @@ describe("names the game data no longer wants", () => {
     await fetching;
 
     expect(useGameDataStore.getState().error).toBeNull();
+    expect(useGameDataStore.getState().problems.size).toBe(0);
   });
 });
 
 describe("initializers", () => {
   const INITIALIZERS = [
-    {
+    initializerView({
       name: "sol_system",
       source: "C:/Stellaris/common/solar_system_initializers/sol_initializers.txt",
-      display_name: null,
       class: "rl_starting_stars",
-      star_class: "sc_g",
-      usage: "misc_system_init",
-      empire_spawn: false,
-      max_instances: null,
-      flags: [],
-      countries: [],
-      spawns: [],
-      planets: [],
-      planet_count: 0,
-    },
-    {
+    }),
+    initializerView({
       name: "hole_init",
       source: "C:/Stellaris/common/solar_system_initializers/distant_stars_initializers.txt",
-      display_name: null,
       class: "sc_black_hole",
-      star_class: "sc_black_hole",
-      usage: "misc_system_init",
-      empire_spawn: false,
-      max_instances: null,
-      flags: [],
-      countries: [],
-      spawns: [],
-      planets: [],
-      planet_count: 0,
-    },
+    }),
   ];
 
   it("is a no-op without game data", async () => {
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).not.toHaveBeenCalled();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
   });
 
   it("reads them once on first use and drops them on unload", async () => {
     mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
     await useGameDataStore.getState().load();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
     expect(mockedIpc.getInitializers).not.toHaveBeenCalled();
 
     await Promise.all([
-      useGameDataStore.getState().loadInitializers(),
-      useGameDataStore.getState().loadInitializers(),
+      useGameDataStore.getState().request("initializers"),
+      useGameDataStore.getState().request("initializers"),
     ]);
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(1);
-    expect(useGameDataStore.getState().initializers).toEqual(INITIALIZERS);
+    expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS));
 
     await useGameDataStore.getState().unload();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
   });
 
   it("a scenario reads them as it loads", async () => {
@@ -363,17 +348,37 @@ describe("initializers", () => {
     useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
     useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
     await useGameDataStore.getState().load();
-    await until(() => expect(useGameDataStore.getState().initializers).toEqual(INITIALIZERS));
+    await until(() =>
+      expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS)),
+    );
+  });
+
+  it("asks once when they can't be read, and again when asked or reloaded", async () => {
+    mockedIpc.getInitializers.mockRejectedValue(new Error("busy"));
+    useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    await useGameDataStore.getState().load();
+    await until(() => expect(useGameDataStore.getState().initializers).toEqual(failed("busy")));
+    await flush();
+    expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(1);
+    expect(useGameDataStore.getState().error).toBeNull();
+    expect(useGameDataStore.getState().problems.size).toBe(0);
+
+    mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
+    const again = useGameDataStore.getState().request("initializers");
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
+    await again;
+    expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS));
   });
 
   it("another install reads them again", async () => {
     mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
     await useGameDataStore.getState().load();
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
 
     await useGameDataStore.getState().load("D:/Other/Stellaris");
-    expect(useGameDataStore.getState().initializers).toBeNull();
-    await useGameDataStore.getState().loadInitializers();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(2);
   });
 });
@@ -457,6 +462,36 @@ describe("save hooks", () => {
     await expect(useGameDataStore.getState().onDocumentOpened()).resolves.toBeUndefined();
   });
 
+  it("keeps the newest answer when an older one lands after it", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let landOld!: (systems: SpecialSystems) => void;
+    let landNew!: (systems: SpecialSystems) => void;
+    mockedIpc.getSpecialSystems
+      .mockReturnValueOnce(new Promise((resolve) => (landOld = resolve)))
+      .mockReturnValueOnce(new Promise((resolve) => (landNew = resolve)));
+    const old = useGameDataStore.getState().refreshSpecial();
+    const newer = useGameDataStore.getState().refreshSpecial();
+    landOld({ ...SPECIAL, systems: [] });
+    await old;
+    expect(useGameDataStore.getState().specialPending, "the newer one is on its way").toBe(true);
+
+    landNew(SPECIAL);
+    await newer;
+    expect(useGameDataStore.getState().special.size).toBe(1);
+    expect(useGameDataStore.getState().specialPending).toBe(false);
+  });
+
+  it("drops an answer for a document closed since", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let land!: (systems: SpecialSystems) => void;
+    mockedIpc.getSpecialSystems.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const reading = useGameDataStore.getState().refreshSpecial();
+    useGameDataStore.getState().onDocumentClosed();
+    land(SPECIAL);
+    await reading;
+    expect(useGameDataStore.getState().special.size).toBe(0);
+  });
+
   it("onDocumentClosed drops the special systems and keeps the game data", async () => {
     useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
     await useGameDataStore.getState().load();
@@ -506,5 +541,36 @@ describe("scenario owners", () => {
 
     await until(() => expect(useGameDataStore.getState().scenarioOwners).toBe(SCENARIO_OWNERS));
     expect(useGalaxyStore.getState().systems.get(1)?.owner).toBe(TERRITORY.id);
+  });
+});
+
+describe("an install picked while another load is out", () => {
+  const PICKED = "D:/Stellaris";
+  const { load } = useGameDataStore.getState();
+
+  it.each([
+    { name: "lands", end: (out: { land(s: typeof SUMMARY): void }) => out.land(SUMMARY) },
+    { name: "fails", end: (_: unknown, fail: () => void) => fail() },
+  ])("is loaded and remembered once that load $name", async ({ end }) => {
+    let land: (summary: typeof SUMMARY) => void = () => undefined;
+    let fail: () => void = () => undefined;
+    mockedIpc.loadGameData.mockReturnValueOnce(
+      new Promise((resolve, reject) => {
+        land = resolve;
+        fail = () => reject(new Error("no install"));
+      }),
+    );
+    const first = load();
+    await until(() => expect(mockedIpc.loadGameData).toHaveBeenCalledTimes(1));
+    await load(PICKED);
+    expect(mockedIpc.loadGameData).toHaveBeenCalledTimes(1);
+
+    end({ land }, fail);
+    await first;
+    expect(mockedIpc.loadGameData.mock.calls.map(([install]) => install)).toEqual([
+      undefined,
+      PICKED,
+    ]);
+    expect(useGameDataStore.getState()).toMatchObject({ status: "ready", installPath: PICKED });
   });
 });

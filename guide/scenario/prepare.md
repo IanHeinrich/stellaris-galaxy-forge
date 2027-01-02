@@ -46,10 +46,10 @@ While the section is open, the map shows the galaxy as your choices would
 leave it.
 
 <Annotated :marks="[
-  { n: 1, box: [8, 70, 210, 50], label: 'The three presets' },
-  { n: 2, box: [8, 165, 330, 30], label: 'Keep leviathans, marauders and L-Gates away from starting positions' },
-  { n: 3, box: [8, 226, 330, 480], label: 'Row by row: one choice per kind of system' },
-  { n: 4, box: [250, 722, 85, 24], label: 'Apply' }
+  { n: 1, box: [8, 174, 228, 48], label: 'The three presets' },
+  { n: 2, box: [8, 262, 322, 34], label: 'Keep leviathans, marauders and L-Gates away from starting positions' },
+  { n: 3, box: [8, 302, 322, 520], label: 'Row by row: one choice per kind of system' },
+  { n: 4, box: [273, 836, 54, 25], label: 'Apply' }
 ]">
 
 ![The Prepare for a new game section, with the three presets, the box that keeps threats away and the first rows of Row by row](../images/scenario/prepare-section.png)
@@ -98,7 +98,7 @@ custom map gets no fallen empires without Paint a Galaxy.
 
 Galaxy Forge draws New random positions and New random zones. The map
 rings each new starting position and each new fallen empire zone,
-and a legend at its bottom left counts them. Click Reroll to draw them
+and a legend at its bottom right counts them. Click Reroll to draw them
 again.
 
 ## Keep leviathans, marauders and L-Gates away from starting positions

@@ -89,8 +89,8 @@ fn what_the_op_refuses() {
     let cases: Vec<Case> = vec![
         (|s| s.x = f64::NAN, |e| matches!(e, OpError::NotFinite)),
         (
-            |s| (s.x, s.y) = (397.39 + 6.0, -180.25),
-            |e| matches!(e, OpError::TooClose { id: 217, .. }),
+            |s| (s.x, s.y) = (397.39, -180.25),
+            |e| matches!(e, OpError::SamePoint { id: 217, .. }),
         ),
         (
             |s| s.name = String::new(),
@@ -234,18 +234,39 @@ fn a_system_is_added_up_to_half_again_past_the_galaxy_radius() {
     assert!(matches!(error, OpError::OutsideGalaxy { .. }), "{error:?}");
     assert_eq!(
         error.to_string(),
-        "(800, 0) is too far outside the galaxy: systems can be placed up to 749.89 from the centre, and the galaxy's radius is 499.93"
+        "The point (800, 0) is too far outside the galaxy. Systems can be placed up to 749.89 from the centre, and the galaxy's radius is 499.93."
     );
 }
 
+/// The same bytes as with a pool, but for the asteroids' names and what they take from it.
 #[test]
-fn a_save_without_an_asteroid_pool_takes_no_asteroids() {
+fn a_save_without_an_asteroid_pool_names_asteroids_plainly() {
     round_trip(with_asteroid_pool(""), add(dorellion()));
-    assert!(matches!(
-        refused(with_asteroid_pool(""), belted(dorellion())),
-        OpError::MissingKey("asteroid_prefix")
-    ));
+
+    let named_from = |pool: &str| {
+        let mut session = with_asteroid_pool(pool);
+        round_trip_step(&mut session, "add", add(belted(dorellion())));
+        session
+    };
+    let mut pooled = text(&named_from(ONE_NAME));
+    assert_eq!(pooled.matches(ONE_NAME_WRITTEN).count(), 4);
+    pooled = pooled.replace(ONE_NAME_WRITTEN, "\t\t\t\tkey=\"pc_asteroid\"\n");
+    for (pool, left) in [("", ""), (NO_SUFFIXES, NO_SUFFIXES)] {
+        assert_eq!(
+            text(&named_from(pool)),
+            pooled.replace(&ONE_NAME.replace("\t\t\"1\"\n", ""), left),
+            "{pool:?}"
+        );
+    }
 }
+
+/// A pool of the one name `BB-1`, and an asteroid's name entry that holds it.
+const ONE_NAME: &str =
+    "\tasteroid_prefix=\n\t{\n\t\t\"BB-\"\n\t}\n\tasteroid_postfix=\n\t{\n\t\t\"1\"\n\t}\n";
+const ONE_NAME_WRITTEN: &str = "\t\t\t\tkey=\"ASTEROID_NAME_FORMAT\"\n\t\t\t\tvariables=\n\t\t\t\t{\n\t\t\t\t\t\n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"prefix\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"BB-\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"suffix\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"1\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t}\n";
+/// A pool whose one prefix never had a suffix.
+const NO_SUFFIXES: &str =
+    "\tasteroid_prefix=\n\t{\n\t\t\"BB-\"\n\t}\n\tasteroid_postfix=\n\t{\n\t}\n";
 
 /// The 4.4 sample with a top-level section swapped for `replacement`, which is empty
 /// when the section goes.
@@ -324,10 +345,34 @@ fn the_version_is_read_with_or_without_a_release_name() {
         refused(with_version("v3.14.1"), dorellion()),
         OpError::VersionTooOld(v) if v == "v3.14.1"
     ));
-    assert!(matches!(
-        refused(with_version("Pegasus"), dorellion()),
-        OpError::UnknownVersion(v) if v == "Pegasus"
-    ));
+    for version in ["v4.7.0 (beta)", "Season 09 4.7", "Pegasus"] {
+        with_version(version)
+            .apply(add(dorellion()))
+            .unwrap_or_else(|e| panic!("{version}: {e}"));
+    }
+}
+
+/// A version nobody can read is a new one's way of writing it, so it turns nothing off.
+#[test]
+fn a_version_that_cant_be_read_takes_the_edits_of_the_newest() {
+    let nameless = |path: &str, version: &str| {
+        open_edited_sample(path, |gamestate, meta| {
+            for text in [gamestate, meta] {
+                assert!(text.contains(version));
+                *text = text.replace(version, "version=\"Pegasus\"");
+            }
+        })
+    };
+    let newest = Capabilities::of(common::open_4_6().doc());
+    let of = |session: Session| Capabilities::of(session.doc());
+    assert_eq!(
+        of(nameless(
+            common::SAMPLE_4_6,
+            "version=\"Corona Borealis v4.6.0\""
+        )),
+        newest
+    );
+    assert_eq!(of(nameless(SAMPLE, "version=\"Pegasus v4.4.6\"")), newest);
 }
 
 #[test]

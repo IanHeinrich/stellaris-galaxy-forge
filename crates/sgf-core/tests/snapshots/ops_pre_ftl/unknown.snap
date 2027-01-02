@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set empire #43 to the pre-FTL age a_mods_own_age
-inverse: RestoreEntities "Undid: Set empire #43 to the pre-FTL age a_mods_own_age"
-  Country 43 (20043 bytes)
-  Situation 3 (344 bytes)
 
 --- gamestate
 +++ gamestate

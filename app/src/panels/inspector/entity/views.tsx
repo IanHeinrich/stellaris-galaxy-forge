@@ -3,16 +3,19 @@ import type { CapabilityFlag } from "../../../lib/capabilities";
 import type { EntityKind } from "../../../generated/EntityKind";
 import { capabilityFor } from "../../../lib/entities";
 import type { EntityRef, Entry } from "../../../store/inspectorStore";
-import { AmbientObjectView } from "./AmbientObjectView";
-import { CountryView } from "./CountryView";
+import { AmbientObjectView } from "./megastructures/AmbientObjectView";
+import { CountryPartView } from "./empires/CountryPartView";
+import { CountryView } from "./empires/CountryView";
+import { FederationView } from "./empires/FederationView";
+import { WarView } from "./empires/WarView";
 import { EntityView } from "./EntityView";
-import { FleetView } from "./FleetView";
+import { FleetView } from "./megastructures/FleetView";
 import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
-import { LeaderView } from "./LeaderView";
-import { MegastructureView } from "./MegastructureView";
-import { PlanetView } from "./PlanetView";
-import { SpeciesView } from "./SpeciesView";
-import { WormholeView } from "./WormholeView";
+import { MegastructureView } from "./megastructures/MegastructureView";
+import { PlanetView } from "./bodies/PlanetView";
+import { StarbaseView } from "./megastructures/StarbaseView";
+import { SpeciesView } from "./leaders/SpeciesView";
+import { WormholeView } from "./megastructures/WormholeView";
 import { GalaxyView } from "../galaxy/GalaxyView";
 import { BodySelectionView } from "../selection/BodySelectionView";
 import { SelectionView } from "../selection/SelectionView";
@@ -42,14 +45,16 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   colony: entity("colony"),
   fleet: entity("fleet", FleetView),
   ship: entity("ship"),
-  starbase: entity("starbase"),
+  starbase: entity("starbase", StarbaseView),
   // A scenario's own ruins open it too, so the page says what the document can show.
   megastructure: { component: MegastructureView },
   country: entity("country", CountryView),
+  country_part: { component: CountryPartView, requires: capabilityFor("country") },
+  war: { component: WarView, requires: capabilityFor("country") },
+  federation: { component: FederationView, requires: capabilityFor("country") },
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
-  leader: entity("leader", LeaderView),
   species: entity("species", SpeciesView),
   wormhole: entity("wormhole", WormholeView),
   body: { component: PlanetView },

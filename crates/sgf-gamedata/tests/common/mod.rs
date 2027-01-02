@@ -16,10 +16,12 @@ use image::RgbaImage;
 use tempfile::TempDir;
 
 use sgf_core::document::Document;
+use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::overlay::Anchor;
 use sgf_core::session::Session;
 use sgf_core::views::details::Bounds;
+use sgf_gamedata::Diagnostic;
 use sgf_gamedata::install::discovery::find_install;
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase};
 
@@ -32,6 +34,10 @@ pub const SAMPLE_4_6: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.6-day-one.sav"
 );
+pub const SAMPLE_4_5_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
+pub const SAMPLE_4_6_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
 
 /// Free ground beside the player's home system 169, where the spike's system stood.
 pub const SPOT: (f64, f64) = (-292.23404, -137.62265);
@@ -78,19 +84,25 @@ pub trait Keyed {
     fn key(&self) -> &str;
 }
 
-impl Keyed for sgf_gamedata::anomaly_choices::AnomalyChoice {
+impl Keyed for sgf_gamedata::choices::anomaly::AnomalyChoice {
     fn key(&self) -> &str {
         &self.key
     }
 }
 
-impl Keyed for sgf_gamedata::deposit_choices::DepositChoice {
+impl Keyed for sgf_gamedata::choices::deposit::DepositChoice {
     fn key(&self) -> &str {
         &self.key
     }
 }
 
-impl Keyed for sgf_gamedata::dig_site_choices::DigSiteChoice {
+impl Keyed for sgf_gamedata::choices::dig_site::DigSiteChoice {
+    fn key(&self) -> &str {
+        &self.key
+    }
+}
+
+impl Keyed for sgf_gamedata::views::PlanetClassView {
     fn key(&self) -> &str {
         &self.key
     }
@@ -151,6 +163,12 @@ pub fn sample_install() -> &'static GameData {
     static SAMPLE_INSTALL: LazyLock<GameData> =
         LazyLock::new(|| load_tree(&fixture("sample_install"), None, false));
     &SAMPLE_INSTALL
+}
+
+/// What `gd` reported, without the defines a part-written install never gives.
+pub fn reported(gd: &GameData) -> Vec<&Diagnostic> {
+    let given = |d: &&Diagnostic| !matches!(d, Diagnostic::DefinesMissing { .. });
+    gd.diagnostics.iter().filter(given).collect()
 }
 
 /// `files`, each a path under the install and its text, written into a temporary install
@@ -393,6 +411,7 @@ fn load_playset() -> Option<GameData> {
 pub fn giga() -> Option<&'static GameData> {
     let gd = PLAYSET.as_ref()?;
     let giga = gd
+        .structures
         .megastructures
         .get("ring_world_2_intermediate")
         .and_then(|def| def.source.as_deref())
@@ -474,4 +493,26 @@ pub fn written(session: &Session) -> String {
         }
     }
     out
+}
+
+/// `ops` in one batch, filled in together, write to the save `open` gives what they write when
+/// each is filled in and applied by itself.
+pub fn assert_batch_as_alone(gd: &GameData, open: impl Fn() -> Session, ops: &[Op]) {
+    let complete = |session: &Session, op: Op| {
+        GameData::complete(Some(gd), session, op).unwrap_or_else(|e| panic!("{e}: {ops:?}"))
+    };
+    let (mut alone, mut together) = (open(), open());
+    for op in ops {
+        let op = complete(&alone, op.clone());
+        alone.apply(op).expect("apply");
+    }
+    let op = complete(
+        &together,
+        Op::Batch {
+            description: Message::text("a batch"),
+            ops: ops.to_vec(),
+        },
+    );
+    together.apply(op).expect("apply the batch");
+    assert!(written(&alone) == written(&together), "{ops:?}");
 }

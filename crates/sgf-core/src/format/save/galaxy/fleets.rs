@@ -2,13 +2,13 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::address;
 use crate::entity::views::EntityKind;
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::scan::Value;
+use crate::validate::links::Table;
 
 /// The `movement_manager.state` of a fleet that stands still.
 pub(crate) const IDLE: &str = "move_idle";
@@ -85,7 +85,7 @@ pub(crate) fn movement(fleet: &Node, src: &[u8], system: u32) -> Movement {
 pub(crate) fn record(doc: &Document, kind: EntityKind, id: u32) -> Option<Anchor> {
     doc.added().get(kind, id).or_else(|| {
         doc.index()
-            .entity(address(kind).section, u64::from(id))
+            .entity(Table::from(kind).section(), u64::from(id))
             .filter(|e| matches!(e.value, Value::Block { .. }))
             .map(|e| Anchor::Original(e.stmt))
     })

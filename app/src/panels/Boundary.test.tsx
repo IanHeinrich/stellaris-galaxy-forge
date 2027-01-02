@@ -2,15 +2,13 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("../api/invoke");
 vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import { logAppError } from "../api/invoke";
 import { useFileSessionStore } from "../store/fileSessionStore";
-import { askSaveAnyway } from "../store/fileSessionStore.saveGate";
-import { useBugReportStore } from "../store/bugReportStore";
+import { askSaveAnyway } from "../store/file/fileSessionStore.saveGate";
+import { useBugReportStore } from "../store/app/bugReportStore";
 import { armSession, resetStores } from "../store/storeFixture";
 import { buttonIn, buttons, shown } from "../test/elements";
 import { mockedIpc } from "../test/ipc";

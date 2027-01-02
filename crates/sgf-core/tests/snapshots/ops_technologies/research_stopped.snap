@@ -1,0 +1,23 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Stopped empire #0's research of tech_fusion_power
+
+--- gamestate
++++ gamestate
+@@ -530900,15 +530900,6 @@
+ 			level=1
+ 			technology="tech_engineering_1"
+ 			level=1
+-			physics_queue=
+-			{
+-				
+-				{
+-					progress=80.04474
+-					technology="tech_fusion_power"
+-					date=					"2206.07.10"
+-				}
+-			}
+ 			society_queue=
+ 			{

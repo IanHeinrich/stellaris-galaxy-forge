@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::empires::technology_givers;
 use crate::initializers::Initializer;
 use crate::install::layers::Layout;
 use crate::install::scenarios::SCENARIO_DIR;
@@ -20,6 +21,7 @@ use crate::registries::country_types::CountryType;
 use crate::registries::deposit_categories::DepositCategory;
 use crate::registries::deposits::DepositDef;
 use crate::registries::dig_site_types::DigSiteTypeDef;
+use crate::registries::districts::DistrictDef;
 use crate::registries::ethics::EthicDef;
 use crate::registries::galaxy_sizes::GalaxySizes;
 use crate::registries::graphical_cultures::GraphicalCulture;
@@ -28,8 +30,10 @@ use crate::registries::megastructures::MegastructureDef;
 use crate::registries::named_colors::NamedColor;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::planet_modifiers::PlanetModifierDef;
+use crate::registries::portrait_sets::PortraitSetDef;
 use crate::registries::pre_ftl_ages::PreFtlAgeDef;
 use crate::registries::registry::FromDef;
+use crate::registries::relics::RelicDef;
 use crate::registries::scripted_triggers::ScriptedTrigger;
 use crate::registries::ship_sizes::ShipSizeDef;
 use crate::registries::species_archetypes::SpeciesArchetypeDef;
@@ -38,10 +42,12 @@ use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::trait_effects::ScriptValueDef;
+use crate::registries::war_goals::WarGoalDef;
 use crate::registries::{
-    ambient_objects, background_weights, colors, council_positions, flags, galaxy_shapes, gfx,
-    leader_classes, name_lists, portraits, precursors, registry, section_templates, star_names,
-    starbase_levels, terraform_links, traits,
+    ambient_objects, background_weights, colony_needs, colors, council_positions, flags,
+    galaxy_shapes, gfx, leader_classes, name_lists, portraits, precursors, registry,
+    section_templates, star_names, starbase_levels, technologies, technology_unlocks,
+    terraform_links, traits,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -120,6 +126,9 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (ambient_objects::DIR, RegistryKind::Definitions),
     (ColonyTypeDef::DIR, RegistryKind::Definitions),
     (DigSiteTypeDef::DIR, RegistryKind::Definitions),
+    (DistrictDef::DIR, RegistryKind::Definitions),
+    (colony_needs::ZONES_DIR, RegistryKind::Definitions),
+    (colony_needs::BUILDINGS_DIR, RegistryKind::Definitions),
     (AsteroidBeltDef::DIR, RegistryKind::Definitions),
     (ShipSizeDef::DIR, RegistryKind::Definitions),
     (starbase_levels::DIR, RegistryKind::Definitions),
@@ -131,10 +140,13 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (precursors::DIR, RegistryKind::Definitions),
     (PreFtlAgeDef::DIR, RegistryKind::Definitions),
     (StrategicResourceDef::DIR, RegistryKind::Definitions),
+    (RelicDef::DIR, RegistryKind::Definitions),
+    (WarGoalDef::DIR, RegistryKind::Definitions),
     (NamedColor::DIR, RegistryKind::Definitions),
     (leader_classes::DIR, RegistryKind::Definitions),
     (portraits::DIR, RegistryKind::Definitions),
     (portraits::SELECTORS_DIR, RegistryKind::Definitions),
+    (PortraitSetDef::DIR, RegistryKind::Definitions),
     (LeaderTierDef::DIR, RegistryKind::Definitions),
     (traits::DIR, RegistryKind::Definitions),
     (name_lists::DIR, RegistryKind::Definitions),
@@ -146,6 +158,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (AuthorityDef::DIR, RegistryKind::Definitions),
     (SpeciesArchetypeDef::DIR, RegistryKind::Definitions),
     (SpeciesClassDef::DIR, RegistryKind::Definitions),
+    (technologies::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
     (localisation::SCRIPTED_DIR, RegistryKind::Localisation),
@@ -189,6 +202,13 @@ impl RegistryKind {
             }
             if index::CLASS_USE_DIRS.iter().any(|dir| under(dir)) {
                 return Some(Self::Scripts);
+            }
+            if technology_unlocks::DIRS.iter().any(|(dir, _)| under(dir))
+                || under(technology_unlocks::PART_SETS)
+                || technology_givers::DIRS.iter().any(|(dir, _)| under(dir))
+                || under(technology_givers::PROJECTS_DIR)
+            {
+                return Some(Self::Definitions);
             }
         }
         if let Some(under) = rel.strip_prefix("flags/") {
@@ -276,66 +296,75 @@ impl GameData {
             );
         }
         if kinds.contains(&RegistryKind::Graphics) {
-            out.models = Arc::new(textures::Assets::read(
+            out.drawing.models = Arc::new(textures::Assets::read(
                 &self.layout,
                 &mut fresh,
                 &mut Meter::silent(),
             ));
-            out.worlds = Arc::default();
-            out.ambient_portraits = Arc::default();
-            out.flat_art = Arc::default();
-            out.shattered = Arc::default();
+            out.drawing.worlds = Arc::default();
+            out.drawing.ambient_portraits = Arc::default();
+            out.drawing.flat_art = Arc::default();
+            out.drawing.shattered = Arc::default();
             replaced.insert(RegistryKind::Graphics);
-            let built = gfx::load(&self.layout, &mut fresh, &mut Meter::silent());
-            out.sprites = kept(
+            let (built, text_colors) = gfx::load(&self.layout, &mut fresh, &mut Meter::silent());
+            if !built.is_empty() {
+                out.drawing.text_colors = Arc::new(text_colors);
+            }
+            out.drawing.sprites = kept(
                 RegistryKind::Graphics,
-                &self.sprites,
+                &self.drawing.sprites,
                 built,
                 Sprites::is_empty,
                 &mut replaced,
                 &mut fresh,
             );
         }
-        if replaced.contains(&RegistryKind::Scripts) || replaced.contains(&RegistryKind::Graphics) {
-            out.derive(&mut Meter::silent());
-        }
-        if replaced.contains(&RegistryKind::Scripts) {
-            out.paragons = Arc::default();
-        }
-        if replaced.contains(&RegistryKind::Scripts)
-            || replaced.contains(&RegistryKind::Initializers)
-        {
-            out.system_modifiers = Arc::default();
-            out.ruins = Arc::default();
-            out.ambient_placed = Arc::default();
-        }
-        if kinds.contains(&RegistryKind::CountryTypes) {
-            let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.country_types = kept(
-                RegistryKind::CountryTypes,
-                &self.country_types,
-                built,
-                CountryTypes::is_empty,
-                &mut replaced,
-                &mut fresh,
-            );
-        }
         if kinds.contains(&RegistryKind::Bypasses) {
             let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.bypasses = kept(
+            out.structures.bypasses = kept(
                 RegistryKind::Bypasses,
-                &self.bypasses,
+                &self.structures.bypasses,
                 built,
                 Bypasses::is_empty,
                 &mut replaced,
                 &mut fresh,
             );
         }
+        let derived_from = [
+            RegistryKind::Scripts,
+            RegistryKind::Graphics,
+            RegistryKind::Bypasses,
+        ];
+        if derived_from.iter().any(|kind| replaced.contains(kind)) {
+            out.derive(&mut Meter::silent());
+        }
+        if replaced.contains(&RegistryKind::Scripts) {
+            out.leaders.paragons = Arc::default();
+            out.empires.technology_givers = Arc::default();
+        }
+        if replaced.contains(&RegistryKind::Scripts)
+            || replaced.contains(&RegistryKind::Initializers)
+        {
+            out.bodies.system_modifiers = Arc::default();
+            out.structures.ruins = Arc::default();
+            out.bodies.ambient_placed = Arc::default();
+        }
+        if kinds.contains(&RegistryKind::CountryTypes) {
+            let built = registry::load(&self.layout, &self.variables, &mut fresh);
+            out.empires.country_types = kept(
+                RegistryKind::CountryTypes,
+                &self.empires.country_types,
+                built,
+                CountryTypes::is_empty,
+                &mut replaced,
+                &mut fresh,
+            );
+        }
         if kinds.contains(&RegistryKind::Colors) {
             let built = colors::load(&self.layout, &mut fresh);
-            out.colors = kept(
+            out.empires.colors = kept(
                 RegistryKind::Colors,
-                &self.colors,
+                &self.empires.colors,
                 built,
                 |colors: &Colors| colors.entries.is_empty(),
                 &mut replaced,
@@ -344,9 +373,9 @@ impl GameData {
         }
         if kinds.contains(&RegistryKind::Flags) {
             let built = flags::Flags::load(&self.layout);
-            out.flags = kept(
+            out.empires.flags = kept(
                 RegistryKind::Flags,
-                &self.flags,
+                &self.empires.flags,
                 built,
                 |flags: &Flags| flags.emblems.is_empty() && flags.backgrounds.is_empty(),
                 &mut replaced,
@@ -374,7 +403,7 @@ impl GameData {
             let built = FlagCatalogue::load(
                 &self.layout,
                 &self.variables,
-                &self.precursors,
+                &self.galaxy.precursors,
                 &mut Meter::silent(),
             );
             out.flag_catalogue = kept(
@@ -388,8 +417,8 @@ impl GameData {
         }
 
         if kinds.contains(&RegistryKind::GalaxyOptions) {
-            out.galaxy_shapes = Arc::new(GalaxyShapes::load(&self.layout, &mut fresh));
-            out.galaxy_sizes = Arc::new(GalaxySizes::load(&self.layout, &mut fresh));
+            out.galaxy.galaxy_shapes = Arc::new(GalaxyShapes::load(&self.layout, &mut fresh));
+            out.galaxy.galaxy_sizes = Arc::new(GalaxySizes::load(&self.layout, &mut fresh));
             replaced.insert(RegistryKind::GalaxyOptions);
         }
 
@@ -447,6 +476,7 @@ fn superseded(d: &Diagnostic, layout: &Layout, kinds: &BTreeSet<RegistryKind>) -
         Diagnostic::Override { to, .. } => of_file(to),
         Diagnostic::ParseError { file, .. } | Diagnostic::Unreadable { file, .. } => of_file(file),
         Diagnostic::RebuildFailed { kind, .. } => kinds.iter().any(|k| k.as_str() == kind),
+        Diagnostic::DefinesMissing { .. } => kinds.contains(&RegistryKind::Definitions),
         Diagnostic::ModMissing { .. }
         | Diagnostic::NoPlayset { .. }
         | Diagnostic::GameDataPathIgnored { .. } => false,
@@ -494,7 +524,7 @@ mod tests {
 
     #[test]
     fn a_script_no_registry_reads_rebuilds_nothing() {
-        for rel in ["common/technology/x.txt", "common/x.txt", "map/x.txt"] {
+        for rel in ["common/menu_background/x.txt", "common/x.txt", "map/x.txt"] {
             assert_eq!(RegistryKind::of_relative(rel), None, "{rel}");
         }
     }

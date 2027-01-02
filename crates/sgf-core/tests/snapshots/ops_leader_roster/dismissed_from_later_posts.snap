@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Dismissed leader #385875995 from Test Empire #0
-inverse: RestoreEntities "Undid: Dismissed leader #385875995 from Test Empire #0"
-  Country 0 (76817 bytes)
-  Leader 385875995 (442 bytes)
-  SpyNetwork 0 (50 bytes)
-  PatronRelation 0 (376 bytes)
-  GalacticCommunity 0 (170 bytes)
-  SavedLeaders 0 (52 bytes)
 
 --- gamestate
 +++ gamestate

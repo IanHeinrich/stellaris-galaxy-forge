@@ -1,12 +1,22 @@
 //! Edit / undo / redo IPC commands end to end, through the mock runtime, on the real sample save.
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use serde_json::json;
+use sgf_app_lib::events::DAMAGE_FOUND_EVENT;
+use sgf_app_lib::log::start_in;
+use sgf_core::archive;
+use sgf_core::entity::PlanetPage;
 use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::validate::Issue;
 use sgf_core::views::details::SystemDetails;
 use sgf_core::views::{EditResult, ErrorKind, OpenResult, SystemDetail};
+use tauri::{Listener, Manager};
 
 use crate::common;
-use common::{SAMPLE, SAMPLE_34, SAMPLE_45, invoke, kind, opened, webview, with_game_data};
+use common::{
+    SAMPLE, SAMPLE_34, SAMPLE_45, SAMPLE_46, invoke, kind, open, opened, webview, with_game_data,
+};
 
 /// A 3.4 save has none of the capabilities that add systems, so the shell refuses the command
 /// before the core sees it.
@@ -18,8 +28,102 @@ fn a_3_4_save_is_refused_the_added_system_commands() {
     assert_eq!(refused.kind, ErrorKind::Op);
     assert_eq!(
         refused.message,
-        "this document has no systems added this session"
+        "This document has no systems added since you opened it."
     );
+}
+
+/// The army is on no page, so only the refused edit reads it.
+#[test]
+fn damage_a_refused_edit_finds_is_told_of_logged_and_listed() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("damaged.sav");
+    let save = archive::read_sav(SAMPLE_46).expect("read");
+    let text = String::from_utf8(save.gamestate).expect("text");
+    let army = "\narmy=\n{\n\t0=\n\t{\n";
+    let spoilt = text.replacen(army, &format!("{army}spoilt==yes\n"), 1);
+    assert_ne!(spoilt, text);
+    archive::write_sav(&path, [spoilt.as_bytes()].into_iter(), &save.meta).expect("write");
+
+    let w = webview();
+    start_in(w.app_handle(), dir.path().join("logs"), None);
+    let told = Arc::new(AtomicUsize::new(0));
+    let heard = Arc::clone(&told);
+    w.app_handle().listen_any(DAMAGE_FOUND_EVENT, move |_| {
+        heard.fetch_add(1, Ordering::SeqCst);
+    });
+    open(&w, &path);
+    assert_eq!(damaged(&w), [""; 0]);
+    assert_eq!(told.load(Ordering::SeqCst), 0);
+
+    let delete = json!({ "op": { "type": "DeleteSystem", "system": 121 } });
+    for _ in 0..2 {
+        let refused = invoke::<EditResult>(&w, "apply_op", delete.clone()).expect_err("refused");
+        let said = "Army #0 is damaged, so this can't be done. See Issues.";
+        assert_eq!(refused.message, said);
+        assert_eq!(damaged(&w), ["Army #0 is damaged"]);
+        assert_eq!(told.load(Ordering::SeqCst), 1);
+    }
+    let log = std::fs::read_dir(dir.path().join("logs")).expect("the log folder");
+    let log = log.map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+    let line = "Damaged save: army 0: '=' after '=' at byte 13";
+    assert_eq!(log.collect::<String>().matches(line).count(), 1);
+}
+
+/// The map lists the system from the start, and removing a nebula looks through the systems.
+#[test]
+fn damage_listed_already_is_not_told_of_or_logged_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("damaged.sav");
+    let save = archive::read_sav(SAMPLE_46).expect("read");
+    let mut text = String::from_utf8(save.gamestate).expect("text");
+    for (section, head) in [
+        ("army", "\n\t0=\n\t{\n"),
+        ("galactic_object", "\n\t1=\n\t{\n"),
+    ] {
+        let start = text
+            .find(&format!("\n{section}=\n{{"))
+            .expect("the section");
+        let at = start + text[start..].find(head).expect("the row") + head.len();
+        text.insert_str(at, "spoilt==yes\n");
+    }
+    archive::write_sav(&path, [text.as_bytes()].into_iter(), &save.meta).expect("write");
+
+    let w = webview();
+    start_in(w.app_handle(), dir.path().join("logs"), None);
+    let told = Arc::new(AtomicUsize::new(0));
+    let heard = Arc::clone(&told);
+    w.app_handle().listen_any(DAMAGE_FOUND_EVENT, move |_| {
+        heard.fetch_add(1, Ordering::SeqCst);
+    });
+    let logged = || {
+        let log = std::fs::read_dir(dir.path().join("logs")).expect("the log folder");
+        let log = log.map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+        let log = log.collect::<String>();
+        let damaged = log
+            .lines()
+            .filter_map(|line| line.split_once("Damaged save: "));
+        damaged.map(|(_, said)| said.to_owned()).collect::<Vec<_>>()
+    };
+    open(&w, &path);
+    assert_eq!(damaged(&w), ["Elgerot #1 is damaged"]);
+
+    let nebula = json!({ "op": { "type": "RemoveNebula", "index": 1 } });
+    let _ = invoke::<serde_json::Value>(&w, "check_op", nebula);
+    assert_eq!(told.load(Ordering::SeqCst), 0);
+    assert_eq!(logged(), [""; 0]);
+
+    let delete = json!({ "op": { "type": "DeleteSystem", "system": 121 } });
+    let _ = invoke::<EditResult>(&w, "apply_op", delete);
+    assert_eq!(told.load(Ordering::SeqCst), 1);
+    assert_eq!(logged(), ["army 0: '=' after '=' at byte 13"]);
+}
+
+fn damaged(w: &tauri::WebviewWindow<tauri::test::MockRuntime>) -> Vec<String> {
+    let issues = invoke::<Vec<Issue>>(w, "get_issues", json!({})).expect("the issues");
+    let damaged = issues
+        .iter()
+        .filter(|issue| issue.code.as_str() == "entry_skipped");
+    damaged.map(|issue| issue.message.to_string()).collect()
 }
 
 #[test]
@@ -137,7 +241,7 @@ fn edit_undo_redo() {
             json!({ "op": { "type": "MoveSystem", "system": 999999, "x": 0.0, "y": 0.0 } })
         )),
         ErrorKind::NotFound,
-        "system 999999 does not exist"
+        "System #999999 doesn't exist."
     );
 
     let undo_lane = invoke::<Option<EditResult>>(&w, "undo", json!({}))
@@ -313,7 +417,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     )
     .expect_err("no game data");
     assert_eq!(error.kind, ErrorKind::Op);
-    assert_eq!(error.message, "load game data to change a planet class");
+    assert_eq!(error.message, "Load game data to change a planet class.");
 
     let Some((w, _)) = with_game_data(SAMPLE_45) else {
         return;
@@ -322,7 +426,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": lie }));
     assert_eq!(
         refused.expect_err("a habitat").message,
-        "pc_habitat is a class no planet is changed to or from"
+        "Can't turn pc_barren into pc_habitat. A built world changes only to another of its shape."
     );
     let batch = json!({
         "type": "Batch",
@@ -332,13 +436,13 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": batch }));
     assert_eq!(
         refused.expect_err("a ring world in a batch").message,
-        "pc_ringworld_habitable is a class no planet is changed to or from"
+        "Can't turn pc_barren into pc_ringworld_habitable. A built world changes only to another of its shape."
     );
     let unknown = class_op("pc_barren", "uncolonised", "pc_no_such_class", "any");
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": unknown }));
     assert_eq!(
         refused.expect_err("an unknown class").message,
-        "the install has no planet class pc_no_such_class"
+        "The install has no planet class pc_no_such_class."
     );
 
     let honest = class_op("pc_barren", "never", "pc_ocean", "never");
@@ -346,6 +450,52 @@ fn a_class_change_takes_its_rules_from_the_install() {
         invoke(&w, "apply_op", json!({ "op": honest })).expect("the install's rules allow it");
     assert_eq!(
         changed.entry.description.to_string(),
-        "Set the class of Xu Nur I #585 from pc_barren to pc_ocean"
+        "Set the class of Xu Nur I #585 from Barren World to Ocean World"
     );
+}
+
+/// Lachium I (2447) is a shattered ring with a colony: the install, and not the caller, says it
+/// may become a ring segment and what its city district becomes there.
+#[test]
+fn a_shattered_ring_becomes_a_segment_by_the_installs_rules() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let op = json!({
+        "type": "SetBodyClass",
+        "body": 2447,
+        "from": { "class": "pc_shattered_ring_habitable", "change": "never", "models": 1 },
+        "to": { "class": "pc_ringworld_habitable", "change": "never", "models": 1 },
+    });
+    invoke::<EditResult>(&w, "apply_op", json!({ "op": op })).expect("another of its shape");
+    let page: PlanetPage = invoke(&w, "get_planet_page", json!({ "id": 2447 })).expect("the page");
+    assert_eq!(page.class, "pc_ringworld_habitable");
+    let districts = page.colony.expect("a colony").districts;
+    assert_eq!(districts[0].kind, "district_rw_city");
+    assert_eq!(page.entity_name, None);
+}
+
+/// Habitat 6268 made a Synaptic Lathe has the model the install's megastructure gives one. Its
+/// system has no owner to build a habitat, so a habitat again has its class's own.
+#[test]
+fn a_habitat_made_a_lathe_takes_the_installs_model() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let look = |from: &str, to: &str| {
+        let op = json!({
+            "type": "SetBodyClass",
+            "body": 6268,
+            "from": { "class": from, "change": "never", "models": 1 },
+            "to": { "class": to, "change": "never", "models": 1 },
+        });
+        invoke::<EditResult>(&w, "apply_op", json!({ "op": op })).expect("another of its shape");
+        let page: PlanetPage =
+            invoke(&w, "get_planet_page", json!({ "id": 6268 })).expect("the page");
+        (page.class, page.entity_name)
+    };
+    let (habitat, lathe) = ("pc_habitat", "pc_cosmogenesis_world");
+    let phase_1 = "neural_calculator_phase_1_entity".to_owned();
+    assert_eq!(look(habitat, lathe), (lathe.to_owned(), Some(phase_1)));
+    assert_eq!(look(lathe, habitat), (habitat.to_owned(), None));
 }

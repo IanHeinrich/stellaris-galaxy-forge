@@ -339,8 +339,8 @@ fn what_is_left_can_be_edited() {
     assert_refusals(
         &mut session,
         [
-            (delete_fleet(ARMADA), "fleet 3 does not exist"),
-            (go(ARMADA, HOME, (0.0, 0.0), None), "fleet 3 does not exist"),
+            (delete_fleet(ARMADA), "There's no fleet 3."),
+            (go(ARMADA, HOME, (0.0, 0.0), None), "There's no fleet 3."),
         ],
     );
     while session.undo().expect("undo").is_some() {}
@@ -353,10 +353,10 @@ fn refusals() {
     assert_refusals(
         &mut session,
         [
-            (delete_fleet(9_999), "fleet 9999 does not exist"),
+            (delete_fleet(9_999), "There's no fleet 9999."),
             (
                 delete_fleet(4),
-                "fleet 4 cannot be deleted: it holds an empire's capital",
+                "Can't delete Immutharan planet #4, because it holds an empire's capital.",
             ),
         ],
     );
@@ -425,6 +425,7 @@ fn a_moved_orbital_ring_goes_with_its_colony() {
         let level = at + text[at..].find("starbase_level_").expect("its level");
         let end = level + text[level..].find('"').expect("its end");
         text.replace_range(level..end, "starbase_level_orbital_ring_tier_1");
+        *text = text.replacen("\t\t\torbital_defence=25\n", "", 1);
         let planet = ["\nplanets=\n", "\n\t\t161=\n\t\t{\n"];
         insert_after(text, &planet, "\t\t\torbital_defence=25\n");
     });

@@ -2,12 +2,12 @@ import { DrawnPositions } from "../drawnPositions";
 import { Graphics } from "pixi.js";
 import { describe, expect, it } from "vitest";
 import { SCENARIO_CAPABILITIES, SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { FE_ZONE_DEFAULT_DISTANCE, FE_ZONE_RADIUS, newFeZone } from "../../lib/feZone";
-import type { Outcome } from "../../lib/prepareCopy";
+import { FE_ZONE_DEFAULT_DISTANCE, FE_ZONE_RADIUS, newFeZone } from "../../lib/scenario/feZone";
+import type { Outcome } from "../../lib/scenario/prepareCopy";
 import { OUTCOME_COLORS } from "../../lib/visual/outcomeColors";
 import { OutcomesLayer } from "./OutcomesLayer";
 import { layerIdsFor, layersFor } from "./registry";
-import { childByLabel, mapContext, mapNode, strokes, viewport } from "./fixture";
+import { mapContext, mapNode, strokes, viewport } from "./fixture";
 
 const ZONE_ANCHOR = { ...mapNode(1, 10, "Zone"), fe_zone: newFeZone("e") };
 const NODES = [mapNode(0, 0, "Kept"), ZONE_ANCHOR, mapNode(2, 20, "Seat")];
@@ -23,7 +23,6 @@ function drawn(outcomes: Map<number, Outcome>): OutcomesLayer {
 /** The colour of each shown ring round the system at `x`. */
 function ringsAt(layer: OutcomesLayer, x: number): (number | undefined)[] {
   return layer.container.children
-    .filter((child) => child.label !== "outcome.zones")
     .flatMap((batch) => batch.children)
     .filter((ring): ring is Graphics => ring instanceof Graphics && ring.visible && ring.x === x)
     .map((ring) => strokes(ring)[0].color);
@@ -31,8 +30,8 @@ function ringsAt(layer: OutcomesLayer, x: number): (number | undefined)[] {
 
 /** Each zone mark as `[x, y, radius]` with its colour. */
 function zoneMarks(layer: OutcomesLayer): (number | undefined)[][] {
-  const g = childByLabel(layer.container, "outcome.zones") as Graphics;
-  return strokes(g).flatMap((op) => op.segments.map((circle) => [...circle, op.color]));
+  const g = layer.container.getChildByLabel("outcome.zone.zones") as Graphics | null;
+  return (g ? strokes(g) : []).flatMap((op) => op.segments.map((circle) => [...circle, op.color]));
 }
 
 describe("the outcomes layer", () => {

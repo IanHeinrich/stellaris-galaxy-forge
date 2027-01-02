@@ -11,21 +11,28 @@ import {
   scenarioBypassIcon,
   wormholePlateName,
 } from "../../../../lib/details/labels";
-import { bypassSource, bypassSourceTitle, bypassesOf } from "../../../../lib/scenarioBypasses";
+import {
+  bypassSource,
+  bypassSourceTitle,
+  bypassesOf,
+} from "../../../../lib/scenario/scenarioBypasses";
 import { displayName } from "../../../../lib/names";
-import { useShownBypasses } from "../../../../store/bypassSelectors";
+import { applySymmetric } from "../../../../store/editor/editorEdits";
+import { useShownBypasses } from "../../../../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useEditorStore } from "../../../../store/editorStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { useGalaxyVersion, useSystemName } from "../../../../store/browserRows";
-import { useGalaxyStore } from "../../../../store/galaxyStore";
+import { missingName, useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
-import { useApplySymmetricOp } from "../../../useApplyOp";
 import { Chip, Icon, SourceChip } from "../../../parts";
-import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillLink, DrillRow, Empty, Section } from "../../parts";
+import "./hyperlanes.css";
 
 /** Where a scenario's prevented pairs are made, since the inspector makes none. */
 export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
@@ -34,6 +41,7 @@ export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
 function LaneRow({
   className,
   name,
+  marks,
   title,
   onOpen,
   onPointerEnter,
@@ -41,7 +49,9 @@ function LaneRow({
   children,
 }: {
   className: string;
-  name: ReactNode;
+  name: string;
+  /** Drawn after the name, which gives way to them. */
+  marks?: ReactNode;
   title?: string;
   onOpen?: () => void;
   onPointerEnter?: () => void;
@@ -50,7 +60,10 @@ function LaneRow({
 }) {
   const body = (
     <>
-      <span className="ins-lane-name">{name}</span>
+      <span className="ins-lane-name">
+        <span>{name}</span>
+        {marks}
+      </span>
       {children}
     </>
   );
@@ -76,12 +89,11 @@ function LaneRow({
 
 /**
  * Cuts one lane from the row that names it. The map can only cut a lane it draws, and it draws
- * no lane from a system to itself. Nothing is offered for a lane whose far system is not there:
- * its inverse would have to add a lane to a system that does not exist, so the core refuses it.
+ * no lane from a system to itself. Nothing is offered for a lane whose far system is not there,
+ * because the core refuses to cut it.
  */
 function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
   if (missing) return <span />;
   return (
     <button
@@ -91,7 +103,7 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
       title={t("system.lanes.cut", { id: String(b) })}
       onClick={(e) => {
         e.stopPropagation();
-        void applyOp({ type: "RemoveLane", a, b });
+        void applySymmetric({ type: "RemoveLane", a, b });
       }}
     >
       ✂
@@ -102,7 +114,6 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
 /** A pair the scenario forbids a generated lane between, and the way to allow it again. */
 function PreventedRow({ system, other }: { system: number; other: number }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
   const name = useSystemName(other);
   return (
     <LaneRow className="ins-prevented" name={name}>
@@ -111,7 +122,7 @@ function PreventedRow({ system, other }: { system: number; other: number }) {
         type="button"
         className="link"
         title={t("system.lanes.allow_title", { a: String(system), b: String(other) })}
-        onClick={() => applyOp({ type: "AllowLane", a: system, b: other })}
+        onClick={() => applySymmetric({ type: "AllowLane", a: system, b: other })}
       >
         {t("system.lanes.allow")}
       </button>
@@ -140,7 +151,18 @@ function Prevented({ system, prevented }: { system: number; prevented: readonly 
   );
 }
 
-/** The hyperlanes leaving a system; hovering a row ghosts that lane on the map. */
+/** The headings of the number columns of the lanes under it. */
+function LaneHeadings() {
+  const t = useT();
+  return (
+    <div className="ins-lane-head muted">
+      <span className="num">{t("inspector.lane.length")}</span>
+      <span className="num">{t("inspector.lane.distance")}</span>
+    </div>
+  );
+}
+
+/** The hyperlanes leaving a system, the first `limit` of them; hovering a row ghosts that lane on the map. */
 export function HyperlaneSection({
   detail,
   limit,
@@ -154,7 +176,6 @@ export function HyperlaneSection({
   const { system, neighbours } = detail;
   const jumpTo = useEditorStore((s) => s.jumpTo);
   const setLanePreview = useMapChromeStore((s) => s.setLanePreview);
-  const setTab = useInspectorStore((s) => s.setTab);
   const canPrevent = useCanEdit("create_systems");
   const systems = useGalaxyStore((s) => s.systems);
   const waylines = useGalaxyStore((s) => s.waylines);
@@ -163,7 +184,8 @@ export function HyperlaneSection({
   const lanes = node?.lanes ?? [];
   const wayline = (other: number) =>
     waylines.some((w) => w.a === Math.min(system.id, other) && w.b === Math.max(system.id, other));
-  const shown = limit === undefined ? neighbours : neighbours.slice(0, limit);
+  const nameOf = (n: (typeof neighbours)[number]) =>
+    systems.has(n.id) ? displayName(n.name_key) : missingName("galactic_object", n.id);
   return (
     <Section
       id="system.hyperlanes"
@@ -171,53 +193,49 @@ export function HyperlaneSection({
       count={neighbours.length}
       startClosed={startClosed}
     >
-      {neighbours.length === 0 ? (
-        <Empty>{t("system.lanes.isolated")}</Empty>
-      ) : (
-        <>
-          {shown.map((n, i) => {
-            const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
-            return (
-              <LaneRow
-                key={`${n.id}-${i}`}
-                className="ins-lane"
-                title={t("system.lanes.jump", { id: String(n.id) })}
-                onOpen={() => void jumpTo(n.id)}
-                onPointerEnter={() => setLanePreview([[system.id, n.id]])}
-                onPointerLeave={() => setLanePreview(null)}
-                name={
-                  <>
-                    {displayName(n.name_key)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
-                    {wayline(n.id) && (
-                      <Chip title={t("system.lanes.wayline_title")}>
-                        {t("system.lanes.wayline")}
-                      </Chip>
-                    )}
-                  </>
-                }
-              >
-                <span className="num">{n.length}</span>
-                <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
-                <span className="num">
+      {neighbours.length > 0 && <LaneHeadings />}
+      <InspectorList
+        id="system.hyperlanes"
+        items={neighbours}
+        // A system can name another twice.
+        itemKey={(n, i) =>
+          neighbours.findIndex(({ id }) => id === n.id) === i ? n.id : `${n.id}-${i}`
+        }
+        limit={limit}
+        empty={<Empty>{t("system.lanes.isolated")}</Empty>}
+        filter={{ pick: byText((n) => [nameOf(n)]) }}
+        row={(n) => {
+          const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
+          const missing = !systems.has(n.id);
+          return (
+            <LaneRow
+              className="ins-lane"
+              title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
+              onOpen={missing ? undefined : () => void jumpTo(n.id)}
+              onPointerEnter={() => setLanePreview([[system.id, n.id]])}
+              onPointerLeave={() => setLanePreview(null)}
+              name={nameOf(n)}
+              marks={
+                <>
+                  {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}
+                  {wayline(n.id) && (
+                    <Chip title={t("system.lanes.wayline_title")}>{t("system.lanes.wayline")}</Chip>
+                  )}
                   {mismatch && (
                     <Chip warn title={t("system.lanes.length_differs")}>
                       !
                     </Chip>
                   )}
-                </span>
-                <CutLane a={system.id} b={n.id} missing={n.distance === null} />
-              </LaneRow>
-            );
-          })}
-          {shown.length < neighbours.length && (
-            <MoreButton
-              count={neighbours.length - shown.length}
-              where={t("system.lanes.where_more")}
-              onClick={() => setTab("lanes")}
-            />
-          )}
-        </>
-      )}
+                </>
+              }
+            >
+              <span className="num">{n.length}</span>
+              <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
+              <CutLane a={system.id} b={n.id} missing={missing} />
+            </LaneRow>
+          );
+        }}
+      />
       {canPrevent && <Prevented system={system.id} prevented={node?.prevented ?? []} />}
     </Section>
   );

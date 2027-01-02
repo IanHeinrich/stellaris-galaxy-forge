@@ -7,6 +7,7 @@
 //! Whatever the watcher cannot do it says why in [`WatchView::reason`], which
 //! rides the summary and every `sgf://gamedata-changed`.
 
+mod changes;
 pub mod document;
 pub mod file;
 mod guard;
@@ -17,10 +18,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use notify_debouncer_mini::notify::{RecommendedWatcher, RecursiveMode};
-use notify_debouncer_mini::{
-    DebounceEventHandler, DebounceEventResult, DebouncedEventKind, Debouncer, new_debouncer,
-};
+use notify_debouncer_mini::notify::RecursiveMode;
+use notify_debouncer_mini::{DebounceEventHandler, DebounceEventResult, DebouncedEventKind};
 use sgf_gamedata::install::layers::Layer;
 use sgf_gamedata::views::{GameDataChanged, WatchView};
 use sgf_gamedata::{Diagnostic, GameData, RegistryKind};
@@ -28,8 +27,11 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::timeout_at;
 
-use crate::commands::{GAME_DATA_CHANGED_EVENT, refit_open_session};
-use crate::state::{GameDataState, relock};
+use crate::commands::{blocking, refit_open_session};
+use crate::events::GAME_DATA_CHANGED_EVENT;
+use crate::state::game_data::GameDataState;
+use crate::state::relock;
+use changes::Debouncer;
 use guard::{Action, Guard};
 use sgf_core::message::{Message, MessageList};
 use sgf_core::paths::Case;
@@ -40,7 +42,7 @@ const DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// The live watcher; dropping it stops the OS watches and ends the task.
 pub struct Watch {
-    _debouncer: Debouncer<RecommendedWatcher>,
+    _debouncer: Debouncer,
     to_task: UnboundedSender<Event>,
     shutdown: Arc<AtomicBool>,
     paused: Arc<AtomicBool>,
@@ -94,7 +96,7 @@ enum Woke {
 pub fn start<R: Runtime>(app: &AppHandle<R>, gd: &GameData) {
     stop(app);
     let (to_task, from_watcher) = unbounded_channel();
-    let Ok(mut debouncer) = new_debouncer(DEBOUNCE, Sink(to_task.clone())) else {
+    let Ok(mut debouncer) = changes::debouncer(DEBOUNCE, Sink(to_task.clone())) else {
         note_start(app, Some(Message::new("core.watch.not_started")));
         return;
     };
@@ -300,7 +302,10 @@ async fn rebuild<R: Runtime>(
         return;
     }
     if state.swap(from, Arc::new(rebuilt)).is_some() {
-        refit_open_session(app);
+        let refitted = app.clone();
+        if let Err(e) = blocking(move || refit_open_session(&refitted)).await {
+            note_rebuild(app, Some(e.message));
+        }
         let registries = replaced.iter().map(|k| k.as_str().to_owned()).collect();
         announce(app, registries, None);
     }

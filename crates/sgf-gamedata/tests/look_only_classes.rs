@@ -125,7 +125,8 @@ fn marked(
     gd: &GameData,
     flag: impl Fn(&sgf_gamedata::registries::planet_classes::PlanetClassDef) -> bool,
 ) -> Vec<&str> {
-    gd.planet_classes
+    gd.bodies
+        .planet_classes
         .iter()
         .filter(|c| flag(c))
         .map(|c| c.key.as_str())

@@ -1,4 +1,5 @@
-/* A browse dialog: a large overlay over the map with a search, groups, a list and a detail pane. */
+/* The large windows over the map: the frame they share, the browser with its search, groups, list and
+   detail pane, and the builder with its choices and their result. */
 .browse-scrim {
   position: absolute;
   inset: 0;
@@ -11,8 +12,8 @@
 }
 
 .browse {
-  width: min(1200px, 94vw);
-  height: min(860px, 92%);
+  width: min(1200px, 100%);
+  height: min(860px, 100%);
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -20,22 +21,9 @@
   overflow: hidden;
 }
 
-/* Beside a point of the map, smaller and with no scrim, so the map around the point stays in view. */
-.browse.browse-beside {
-  position: absolute;
-  z-index: 5;
-  width: min(680px, calc(100% - 16px));
-  height: min(600px, calc(100% - 16px));
-}
-
-.browse-beside .browse-cols {
-  grid-template-columns: 140px minmax(0, 1fr) 280px;
-}
-
-/* The narrow columns wrap long names onto a second line instead of cutting them. */
-.browse-beside .browse-group-label {
-  white-space: normal;
-  overflow-wrap: anywhere;
+.browse.browse-fill {
+  width: 100%;
+  height: 100%;
 }
 
 .browse-inner {
@@ -44,41 +32,76 @@
   height: 100%;
 }
 
+.browse-form {
+  display: contents;
+}
+
 .browse-head {
-  position: relative;
   flex: none;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 44px 10px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
 }
 
+/* The title wraps before the search is squeezed out, and × stays at the right. */
+.browse-head h1 {
+  flex: 0 1 auto;
+  max-width: calc(100% - 38px);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.browse-head:has(.browse-search) h1 {
+  max-width: 45%;
+}
+
+.browse-search {
+  flex: 1;
+  min-width: 0;
+}
+
 .browse-close {
-  position: absolute;
-  top: 9px;
-  right: 12px;
+  flex: none;
   width: 24px;
   height: 24px;
+  margin-left: auto;
   font-size: 18px;
   line-height: 24px;
   text-align: center;
 }
 
-.browse-search {
-  width: 100%;
-}
-
 .browse-hint {
+  flex-basis: 100%;
   font-family: var(--font-mono);
   font-size: var(--text-small);
 }
 
 .browse-cols {
+  --groups: min(200px, 20%);
+  --detail: min(440px, 42%);
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 400px;
+  grid-template-columns: var(--groups) minmax(0, 1fr) var(--detail);
+}
+
+.browse-cols.no-tree {
+  grid-template-columns: minmax(0, 1fr) var(--detail);
+}
+
+.browse-cols.no-detail {
+  grid-template-columns: var(--groups) minmax(0, 1fr);
+}
+
+.browse-cols.no-tree.no-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.browse-cols.no-detail > .browse-list {
+  border-right: none;
 }
 
 .browse-tree {
@@ -90,6 +113,25 @@
   border-right: 1px solid var(--border);
 }
 
+/* The groups with something always in view under them. */
+.browse-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.browse-side > .browse-tree {
+  flex: 1;
+  border-right: none;
+}
+
+.browse-side-foot {
+  flex: none;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
 .browse-group {
   display: flex;
   align-items: baseline;
@@ -99,6 +141,14 @@
   border: none;
   border-radius: 0;
   text-align: left;
+}
+
+.browse-group.under {
+  padding-left: 22px;
+}
+
+.browse-group.apart {
+  margin-top: 12px;
 }
 
 .browse-group:hover:not(:disabled) {
@@ -114,9 +164,7 @@
 .browse-group-label {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .browse-count {
@@ -137,8 +185,18 @@
   outline-offset: -1px;
 }
 
+.browse-section {
+  padding: 6px 10px 2px;
+  color: var(--fg-muted);
+  font-size: var(--text-hint);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* On Linux a scrolling list is a layer of its own, where star art blends only with what the row paints. */
 .browse-row {
   cursor: pointer;
+  background: var(--bg-panel);
 }
 
 .browse-row:hover {
@@ -189,6 +247,64 @@
   color: var(--fg-muted);
 }
 
+/* A picker's rows and the card of the one highlighted, where a browser lists a picker's kind. */
+.browse-list .dp-row {
+  padding: 3px 10px;
+}
+
+.browse-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A picture stands over the name at its own size, all of it in view; a mark in its place, beside it. */
+.browse-card-art {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+.browse-card-art:has(img) {
+  display: block;
+  width: fit-content;
+  margin: 0 0 6px;
+}
+
+.browse-card .browse-card-art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(200px, 26vh);
+}
+
+.browse-card-art > .swatch {
+  display: block;
+}
+
+.browse-card .browse-card-art .gi {
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+/* What is drawn over a picture takes its place in it. */
+.browse-card .browse-card-art :is(.pl-bmark, .pl-mod-frame) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The game's stripe for a leader's rank, down the left of their portrait and name. */
+.browse-card > .dp-card-name:has(> .rank-mark) {
+  position: relative;
+  isolation: isolate;
+  padding: 6px 0 6px 12px;
+}
+
 .browse-foot {
   flex: none;
   display: flex;
@@ -196,4 +312,63 @@
   gap: 14px;
   padding: 8px 14px;
   border-top: 1px solid var(--border);
+}
+
+.browse-foot > button {
+  flex: none;
+}
+
+/* What stands at the foot's left: it wraps, and a long warning scrolls instead of growing the foot. */
+.browse-note {
+  flex: 1;
+  min-width: 0;
+  max-height: 6em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.builder-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(420px, 42%);
+}
+
+.builder-choices,
+.builder-result {
+  min-height: 0;
+  padding: 12px 14px;
+  overflow-y: auto;
+}
+
+.builder-choices {
+  border-right: 1px solid var(--border);
+}
+
+/* As many columns of choices as there is room for, down to one. */
+.builder-flow {
+  columns: 300px 3;
+  column-gap: 24px;
+}
+
+.builder-choice {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+
+.builder-choice h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-fine);
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.builder-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
 }

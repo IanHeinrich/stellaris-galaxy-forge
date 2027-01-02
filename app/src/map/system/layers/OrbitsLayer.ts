@@ -17,7 +17,7 @@ const INNER_INK = 0.4;
  * radius dashed. No ring is stroked twice.
  */
 export class OrbitsLayer implements SystemLayer {
-  readonly container = new Container();
+  readonly container = new Container({ label: "orbits" });
   readonly rings = new Graphics();
   readonly inner = new Graphics();
   private ctx: SystemContext = EMPTY_SYSTEM_CONTEXT;

@@ -2,7 +2,9 @@ import { DrawnPositions } from "../drawnPositions";
 import type { Graphics } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 import { lanesTo, feLinkedNode, systemNode, zoneAnchor } from "../../test/builders";
-import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
+import { ACCENT_COLOR, ALLOWED_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
+import type { AddSystemPreview } from "../../store/mapChromeStore";
+import { PICK_RADIUS_PX } from "../picking/zones";
 import { HighlightsLayer } from "./HighlightsLayer";
 import { childByLabel, drawOps, mapContext, strokes, viewport } from "./fixture";
 
@@ -289,5 +291,41 @@ describe("the highlights layer's symmetry guides", () => {
     const [ring] = strokes(graphics(layer, "brushMarks"));
     expect(ring.color).toBe(0x3b82f6);
     expect(ring.segments[0].slice(0, 2)).toEqual([5, 6]);
+  });
+});
+
+describe("the highlights layer on a system being added", () => {
+  /** The colours, the radius on screen and the place of the mark, drawn at `scale`. */
+  function marker(scale: number, over: Partial<AddSystemPreview> = {}) {
+    const layer = drawn(scale);
+    layer.setAddSystemPreview({ x: 30, y: 40, tooClose: false, edge: null, ...over });
+    const mark = graphics(layer, "addSystemMarker");
+    const [[x, y]] = strokes(mark)[0].segments;
+    return {
+      at: [mark.x, mark.y],
+      px: Math.hypot(x, y) * Math.abs(mark.scale.x) * scale,
+      colors: strokes(mark).map((op) => op.color),
+      edge: strokes(graphics(layer, "addSystemEdge")).length,
+    };
+  }
+
+  it("marks the spot at the size of a star's click area at any zoom", () => {
+    for (const scale of [0.5, 1, 6]) {
+      const px = expect.closeTo(PICK_RADIUS_PX, 5) as number;
+      expect(marker(scale)).toEqual({ at: [30, 40], px, colors: [ALLOWED_COLOR], edge: 0 });
+    }
+  });
+
+  it("turns red on another system and past the galaxy's reach, which it then draws", () => {
+    expect(marker(1, { tooClose: true }).colors).toEqual([REFUSED_COLOR]);
+    expect(marker(1, { edge: 45 })).toMatchObject({ colors: [REFUSED_COLOR], edge: 1 });
+  });
+
+  it("goes with the menu", () => {
+    const layer = drawn();
+    layer.setAddSystemPreview({ x: 30, y: 40, tooClose: false, edge: 45 });
+    layer.setAddSystemPreview(null);
+    expect(graphics(layer, "addSystemMarker").visible).toBe(false);
+    expect(strokes(graphics(layer, "addSystemEdge"))).toEqual([]);
   });
 });

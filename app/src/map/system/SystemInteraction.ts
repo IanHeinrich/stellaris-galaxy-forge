@@ -1,34 +1,30 @@
 import { documentCapabilities, supports } from "../../lib/capabilities";
-import { FLEET_KINDS, fleetLabel, fleetPower, fleetPowerClause } from "../../lib/details/fleets";
-import { beltLabel, shownBodyName } from "../../lib/details/labels";
-import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
+import { shownBodyName } from "../../lib/details/labels";
+import type { GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
-import type { MegastructureMove } from "../../lib/details/megastructureMoves";
 import { t } from "../../lib/i18n";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
-import { requestTextures } from "../../lib/visual/textures";
+import { orbitText, placementAt } from "../../lib/planetMove";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import {
-  useMapChromeStore,
-  type MapTooltip,
-  type MapTooltipLine,
-} from "../../store/mapChromeStore";
-import { noteScenePointer, planetsCanMove } from "../../store/planetMoveStore";
+import { useMapChromeStore } from "../../store/mapChromeStore";
+import { noteScenePointer, planetsCanMove } from "../../store/bodies/planetMoveStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
 import type { InputKind } from "../interaction/MapIntent";
 import { PointerBridge } from "../interaction/pointerBridge";
-import { queuedTextures } from "../layers/details/cell";
 import type { Tip } from "../layers/details/Hover";
-import { planetLines } from "../layers/details/planets";
 import { OwnedTooltip } from "../ownedTooltip";
-import { sameHandle, type DragStep, type HandleRef } from "./drag";
+import type { DragStep, HandleRef } from "./drag";
 import type { SystemContext } from "./context";
-import type { StructureKind } from "./structures";
 import { handleOwnerAt, pickTarget, sameTarget, type SceneTarget } from "./picking";
-import { STRUCTURE_KINDS } from "./structureKinds";
+import type { PlaceMark } from "./layers/SystemLayer";
+import { STRUCTURE_KINDS } from "./structures/kinds";
+import { structureIn, type StructureKind } from "./structures/structure";
 import { SystemGestureModel, type SystemInput, type SystemIntent } from "./SystemGestureModel";
+import { selectedFleets } from "./structures/fleet";
+import { movable, tipFor } from "./targets";
 
 const CTRL_KEYS: ReadonlySet<string> = new Set(["Control", "Meta"]);
 
@@ -38,6 +34,9 @@ function hasPage(ctx: SystemContext, kind: StructureKind, id: number): boolean {
   if (needs === null) return false;
   return supports(documentCapabilities(useFileSessionStore.getState()), needs);
 }
+
+/** Whether something picked waits for a click to say where it goes. */
+const placing = () => useMapPlacementStore.getState().waiting !== null;
 
 /** What the scene's pointer controller reads from the scene and asks of it. */
 export interface InteractionScene {
@@ -57,158 +56,12 @@ export interface InteractionScene {
   preview(step: DragStep | null): void;
   /** Sends the drag's intent, and keeps its preview until the edit lands. */
   commit(intent: GeometryIntent): void;
+  /** Marks where a click would put what waits for one, or takes the mark down. */
+  aim(mark: PlaceMark | null, belt?: GeometryIntent): void;
+  /** Keeps what is shown until the edit `sent` lands, or drops it once refused. */
+  hold(sent: Promise<boolean>): void;
   /** Whether a released drag's preview is still up, waiting for its edit to land. */
   holding(): boolean;
-}
-
-/** The tooltip for what the pointer rests on, without its place, or null for nothing. */
-function tipFor(
-  ctx: SystemContext,
-  target: SceneTarget | null,
-): Omit<MapTooltip, "x" | "y"> | null {
-  if (target === null) return null;
-  switch (target.kind) {
-    case "body": {
-      const planet = ctx.bodyById.get(target.id)?.planet;
-      if (!planet) return null;
-      const queued = new Set<string>();
-      const lines = planetLines(ctx, queuedTextures(queued), [planet]);
-      if (queued.size > 0) requestTextures(queued);
-      return { title: shownBodyName(planet, ctx.givenNames, ctx.names), lines };
-    }
-    case "wormhole": {
-      const hole = ctx.wormholes.find((w) => w.id === target.id);
-      if (!hole) return null;
-      const hint = hole.movable
-        ? t(DRAG_HINTS.movableWormhole)
-        : hole.natural
-          ? null
-          : t(GEOMETRY_REASONS.lockedWormhole);
-      return { title: hole.name, lines: hint === null ? [] : [hint] };
-    }
-    case "handle": {
-      const held = ctx.handles.find((h) => sameHandle(h.ref, target.ref));
-      if (!held) return null;
-      const radius = String(Math.round(held.radius));
-      const kind = held.beltKind;
-      return {
-        title:
-          kind === null
-            ? t("map.system.handle_inner", { radius })
-            : t("map.system.handle_belt", { kind: beltLabel(kind), radius }),
-        lines: [],
-      };
-    }
-    case "exit": {
-      const lane = ctx.exits.find((e) => e.neighbour === target.id);
-      if (!lane) return null;
-      return {
-        title: lane.name,
-        lines: [{ label: t("map.system.lane_length"), value: String(lane.length) }],
-      };
-    }
-    case "megastructure":
-    case "starbase":
-    case "ambient_object": {
-      const shown = ctx.structures.find((s) => s.kind === target.kind && s.id === target.id);
-      if (!shown) return null;
-      const lines =
-        shown.level === null ? [] : [{ label: t("map.system.level"), value: shown.level }];
-      const hint = moveHint(shown.move);
-      return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
-    }
-    case "fleet": {
-      const shown = ctx.structures.find((s) => s.kind === "fleet" && s.id === target.id);
-      if (!shown) return null;
-      const hint = moveHint(shown.move);
-      const lines = fleetTip(ctx, shown.id);
-      return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
-    }
-    case "fleet_group": {
-      const shown = ctx.structures.find((s) => s.kind === "fleet_group" && s.id === target.id);
-      return shown?.members ? fleetGroupTip(ctx, shown.members) : null;
-    }
-  }
-}
-
-/** What a fleet's tooltip says under its name: what it is, whose, and its power where it fights. */
-function fleetTip(ctx: SystemContext, id: number): string[] {
-  const fleet = ctx.details?.fleets_present.find((f) => f.id === id);
-  if (!fleet) return [];
-  return [
-    ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
-    ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
-    ...(fleet.military ? [fleetPowerClause(fleet)] : []),
-  ];
-}
-
-/** The most fleets the tooltip of a count names. */
-const TIP_FLEETS = 8;
-
-/** Whose the fleets `ids` are and how many, then each by name with its power, the strongest first. */
-function fleetGroupTip(
-  ctx: SystemContext,
-  ids: readonly number[],
-): Omit<MapTooltip, "x" | "y"> | null {
-  const fleets = (ctx.details?.fleets_present ?? [])
-    .filter((f) => ids.includes(f.id))
-    .sort((a, b) => b.military_power - a.military_power);
-  if (fleets.length === 0) return null;
-  const { owner } = fleets[0];
-  const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
-  const lines: MapTooltipLine[] = fleets
-    .slice(0, TIP_FLEETS)
-    .map((f) =>
-      f.military ? { label: ctx.templateName(f), value: fleetPower(f) } : ctx.templateName(f),
-    );
-  const left = fleets.length - lines.length;
-  if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
-  return {
-    title: t("map.details.fleet_heading", { name, fleets: fleetLabel(fleets.length) }),
-    lines,
-  };
-}
-
-/** What a megastructure's or a fleet's tooltip says of moving it: how, or why it stays; null where it says nothing. */
-function moveHint(move: MegastructureMove | null): string | null {
-  switch (move?.place) {
-    case undefined:
-      return null;
-    case "free":
-      return t(DRAG_HINTS.movableMegastructure);
-    case "body":
-      return t(move.floats ? DRAG_HINTS.movableFloating : DRAG_HINTS.movableToBody);
-    case "fixed":
-      return move.why;
-  }
-}
-
-/**
- * Whether a left drag from `target` moves something: a body, wormhole, megastructure or fleet that
- * can move, or a handle.
- */
-function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
-  if (target === null) return false;
-  switch (target.kind) {
-    case "body": {
-      const own = ctx.editing.bodies.get(target.id);
-      return own?.move === true || own?.detachOnly === true;
-    }
-    case "wormhole":
-      return ctx.wormholes.some((hole) => hole.id === target.id && hole.movable);
-    case "handle":
-      return true;
-    case "megastructure":
-    case "ambient_object":
-    case "fleet": {
-      const shown = ctx.structures.find((s) => s.kind === target.kind && s.id === target.id);
-      return shown?.move != null && shown.move.place !== "fixed";
-    }
-    case "exit":
-    case "starbase":
-    case "fleet_group":
-      return false;
-  }
 }
 
 /**
@@ -226,7 +79,7 @@ export class SystemInteraction {
   private hovered: {
     target: SceneTarget | null;
     ctx: SystemContext | null;
-    tip: Omit<MapTooltip, "x" | "y"> | null;
+    tip: Tip | null;
     sx: number;
     sy: number;
   } = { target: null, ctx: null, tip: null, sx: 0, sy: 0 };
@@ -239,8 +92,10 @@ export class SystemInteraction {
   /** Why the last drag was refused, said in the status bar until the pointer rests elsewhere. */
   private refusal: string | null = null;
   private readonly keyListeners: Array<() => void> = [];
-  /** Whether the last press held Shift or Ctrl, which makes a click on a body toggle it. */
+  /** Whether the last press held Shift or Ctrl, which makes a click on a body or fleet toggle it. */
   private pressToggles = false;
+  /** Whether the scene marks where a click would put what waits for one. */
+  private aiming = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -248,13 +103,17 @@ export class SystemInteraction {
     private readonly scene: InteractionScene,
   ) {
     this.intent = {
-      hover: (target, sx, sy) => this.hover(target, sx, sy),
+      hover: (target, sx, sy) => {
+        if (placing()) this.aim(sx, sy);
+        else this.hover(target, sx, sy);
+      },
       selectLane: (neighbour) => this.scene.selectLane(neighbour),
       enterSystem: (id) => {
         if (canEnterSystem()) useSceneStore.getState().enterSystem(id);
       },
       contextMenu: (target, x, y) => {
         this.lastMove = null;
+        this.stopAiming();
         this.hover(null, x, y);
         if (target.kind === "body" && !this.selected(target.id)) {
           this.selectAlone(target.system, target.id);
@@ -265,9 +124,11 @@ export class SystemInteraction {
       openWormhole: (system, id) => this.openWormhole(system, id),
       openStructure: (system, kind, id) => this.openStructure(system, kind, id),
       showSystem: () => {
-        useSceneStore.getState().clearBodies();
+        useSceneStore.getState().clearPicked();
+        useSceneStore.getState().spreadOut([]);
         useInspectorStore.getState().popTo(0);
       },
+      place: (wx, wy) => this.scene.hold(useMapPlacementStore.getState().placeAt(wx, wy)),
       frame: () => this.scene.frame(),
       preview: (step) => this.preview(step),
       commit: (intent) => {
@@ -282,16 +143,20 @@ export class SystemInteraction {
       (kind, e) => this.input(kind, e),
       {
         handle: (input) => this.model.handle(input, this.intent),
-        cursor: () => this.model.cursor(),
+        cursor: () => this.model.cursor() || (placing() ? "crosshair" : ""),
+        busy: () => this.model.busy(),
       },
       {
+        moved: (_input, panned) => {
+          if (panned && !this.model.dragging()) this.rest();
+        },
         left: () => {
           noteScenePointer(null);
           if (this.model.busy()) return;
           this.lastMove = null;
-          this.hover(null, 0, 0);
-          this.scene.revealHandles(null);
+          this.rest();
         },
+        rest: () => this.rest(),
         remeasure: (input) => this.remeasure(input),
       },
     );
@@ -308,9 +173,49 @@ export class SystemInteraction {
     this.model.cancel(this.intent);
     this.model.reset();
     this.lastMove = null;
+    this.rest();
+    this.canvas.style.cursor = "";
+  }
+
+  /** Takes down what follows the pointer: the hover, its tooltip and the handles near it. */
+  private rest(): void {
+    this.stopAiming();
     this.hover(null, 0, 0);
     this.scene.revealHandles(null);
-    this.canvas.style.cursor = "";
+  }
+
+  /** Something starts to wait for a click, or no longer does: the pointer shows which. */
+  placingChanged(): void {
+    if (placing()) this.hoverAgain();
+    else this.stopAiming();
+    this.pointer.showCursor();
+  }
+
+  /** Marks where a click at the screen point would put what waits for one, and reads it out there. */
+  private aim(sx: number, sy: number): void {
+    const { waiting } = useMapPlacementStore.getState();
+    if (waiting === null || this.scene.holding()) return;
+    this.hover(null, sx, sy);
+    const { x, y } = this.cam.screenToWorld(sx, sy, this.at);
+    const at = placementAt(x, y);
+    const { system, belt } = waiting;
+    this.aiming = true;
+    if (belt === null) {
+      this.scene.aim({ kind: "point", x, y });
+    } else {
+      const radius = Math.max(1, at.radius);
+      this.scene.aim({ kind: "belt", radius }, { kind: "addBelt", system, beltKind: belt, radius });
+    }
+    const title =
+      belt === null ? orbitText(at) : t("map.system.belt_radius", { radius: String(at.radius) });
+    this.readout.show({ title, lines: [], x: sx, y: sy });
+  }
+
+  private stopAiming(): void {
+    if (!this.aiming) return;
+    this.aiming = false;
+    this.readout.hide();
+    this.scene.aim(null);
   }
 
   /** Keeps a drag under the pointer when the camera moved without it. */
@@ -318,11 +223,21 @@ export class SystemInteraction {
     this.pointer.follow();
   }
 
+  /** The pan keys are held, or not: the map pans under a resting pointer as the middle button pans it. */
+  panKeys(held: boolean): void {
+    if (this.pointer.holdKeys(held) && !held) this.hoverAgain();
+  }
+
   /** Drops a drag in progress, as Esc does. */
   cancelDrag(): void {
-    if (!this.model.dragging()) return;
+    if (this.model.dragging()) this.dropGesture();
+  }
+
+  /** Drops whatever gesture is going, a pan too, with the pointer still over the canvas. */
+  private dropGesture(): void {
+    this.pointer.drop();
     this.model.cancel(this.intent);
-    this.canvas.style.cursor = this.model.cursor();
+    this.pointer.showCursor();
   }
 
   /** Forgets the arrow the pointer rests on, whose neighbour an edit has renumbered. */
@@ -338,9 +253,13 @@ export class SystemInteraction {
 
   /** Hovers what is under the pointer now, after a regroup put something else there. */
   regrouped(): void {
+    this.hoverAgain();
+  }
+
+  private hoverAgain(): void {
     const last = this.lastMove;
     if (last === null || this.model.busy()) return;
-    this.pointer.handle({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
+    this.pointer.move({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
   }
 
   /** Esc drops a gesture and goes no further; Shift or Ctrl going down or up moves a drag again. */
@@ -348,16 +267,15 @@ export class SystemInteraction {
     const down = (e: KeyboardEvent) => {
       this.modifierChanged(e.key, true);
       if (e.key !== "Escape" || isEditableTarget(e.target) || modalDialogOpen()) return;
-      if (!this.model.busy()) return;
+      if (!this.model.busy() && !this.pointer.panning) return;
       e.stopImmediatePropagation();
-      this.model.cancel(this.intent);
-      this.canvas.style.cursor = this.model.cursor();
+      this.dropGesture();
     };
     const up = (e: KeyboardEvent) => {
       this.modifierChanged(e.key, false);
     };
     // The pointer's release may never reach a window that lost focus mid-drag.
-    const blur = () => this.cancelDrag();
+    const blur = () => this.dropGesture();
     window.addEventListener("keydown", down, { capture: true });
     window.addEventListener("keyup", up, { capture: true });
     window.addEventListener("blur", blur);
@@ -427,19 +345,28 @@ export class SystemInteraction {
   private openWormhole(system: number, id: number): void {
     const hole = this.scene.context().wormholes.find((w) => w.id === id);
     if (!hole) return;
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
     useInspectorStore.getState().openFromMap(wormholeEntry(system, id, hole.plateName));
   }
 
   /**
    * A click on a megastructure, starbase or fleet selects it alone and opens its page, where it
-   * has one. A click on a count of fleets opens the system's page at the list they are in.
+   * has one. A click on a count of fleets opens the system's page at the list they are in. With
+   * Shift or Ctrl it toggles the fleet, or all a count stands for, instead.
    */
   private openStructure(system: number, kind: StructureKind, id: number): void {
     const ctx = this.scene.context();
-    const shown = ctx.structures.find((s) => s.kind === kind && s.id === id);
+    const shown = structureIn(ctx, kind, id);
     if (!shown) return;
-    useSceneStore.getState().clearBodies();
+    if (kind === "fleet" || kind === "fleet_group") {
+      // A drag of one selected fleet takes them all along.
+      if (this.model.busy() && selectedFleets(system, id).length > 1) return;
+      if (this.pressToggles && !this.model.busy() && hasPage(ctx, kind, id)) {
+        useSceneStore.getState().toggleFleets(system, shown.members ?? [id]);
+        return;
+      }
+    }
+    useSceneStore.getState().clearPicked();
     if (!hasPage(ctx, kind, id)) return;
     STRUCTURE_KINDS[kind].open(ctx, system, id, shown.name);
   }
@@ -486,7 +413,7 @@ export class SystemInteraction {
     return {
       system: ctx.id,
       target,
-      draggable: !this.scene.holding() && movable(ctx, target),
+      draggable: !placing() && !this.scene.holding() && movable(ctx, target),
     };
   }
 
@@ -505,14 +432,13 @@ export class SystemInteraction {
       ctrl: e.ctrlKey === true || e.metaKey === true,
       scale: this.cam.scale,
       time: e.timeStamp,
+      placing: placing(),
       ...picked,
     };
     if (kind === "down") this.pressToggles = input.shift || input.ctrl;
     if (kind === "move") {
       this.lastMove = input;
       noteScenePointer(system === null ? null : { system, x: w.x, y: w.y });
-      // A move with no button held means the release went elsewhere.
-      if (e.buttons === 0) this.cancelDrag();
     }
     return input;
   }

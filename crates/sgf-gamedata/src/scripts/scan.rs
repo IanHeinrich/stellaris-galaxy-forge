@@ -11,6 +11,7 @@ use sgf_core::lexer::closing_quote;
 use crate::initializers::Initializer;
 use crate::registries::registry::FromDef;
 use crate::scripts::index;
+use crate::scripts::scope::fires_event;
 
 /// Which directory a file came from; it decides what a hit is owned by and
 /// how an event call is described.
@@ -73,6 +74,9 @@ const TRACKED: [&str; 4] = [
 const GLOBAL_WRITES: [&str; 2] = ["set_global_flag", "remove_global_flag"];
 
 pub(crate) const EVENT_TARGET: &str = "event_target";
+
+/// The effect that says which event an astral rift fires when it is next explored.
+const SET_NEXT_RIFT_EVENT: &str = "set_next_astral_rift_event";
 
 /// The effect that gives a planet another class's look; its `picture` names that class.
 const SET_PLANET_ENTITY: &str = "set_planet_entity";
@@ -384,7 +388,7 @@ impl<'a> Visit<'a> for Refs {
             self.calls.push(value.to_owned());
         }
         let event_id = frames.len() == 1 && self.dir == Dir::Events;
-        if key == "id" && !event_id && parent.is_some_and(is_event) {
+        if key == "id" && !event_id && parent.is_some_and(names_event) {
             self.calls.push(value.to_owned());
         }
         self.bare(value, line, frames);
@@ -461,8 +465,9 @@ fn raw(verb: &'static str, token: &str, line: u32, frames: &[Option<&str>]) -> O
     })
 }
 
-fn is_event(key: &str) -> bool {
-    key == "event" || key.ends_with("_event")
+/// Whether `key`'s block names by its `id` an event that will fire.
+fn names_event(key: &str) -> bool {
+    fires_event(key) || key == SET_NEXT_RIFT_EVENT
 }
 
 #[cfg(test)]

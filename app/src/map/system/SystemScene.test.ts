@@ -1,14 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
-vi.mock("../../store/systemGeometry", async (original) => ({
-  ...(await original<typeof import("../../store/systemGeometry")>()),
+vi.mock("../../store/galaxy/systemGeometry", async (original) => ({
+  ...(await original<typeof import("../../store/galaxy/systemGeometry")>()),
   applyGeometry: vi.fn(() => Promise.resolve(true)),
 }));
 
 import { Texture, type Renderer } from "pixi.js";
-import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
@@ -19,8 +18,9 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { useMapPlacementStore } from "../../store/pickers/mapPlacementStore";
 import { useSceneStore } from "../../store/sceneStore";
-import { applyGeometry } from "../../store/systemGeometry";
+import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import {
   byId,
   megastructureSummary,
@@ -264,11 +264,56 @@ describe("the system scene's name plates", () => {
   });
 });
 
+describe("a planet waiting for its place in the system scene", () => {
+  afterEach(() => useMapPlacementStore.setState(useMapPlacementStore.getInitialState()));
+
+  it("goes on the orbit clicked, on a body too, which neither opens nor moves", () => {
+    const place = vi.fn(() => Promise.resolve(true));
+    useSceneStore.getState().clearPicked();
+    useMapPlacementStore
+      .getState()
+      .wait({ system: SYSTEM, name: () => "Barren", belt: null, place });
+    detailsLand(SYSTEM);
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const earth = zoomedOnEarth(shown);
+    canvas.fire("pointermove", earth.x, earth.y);
+    expect(canvas.style.cursor).toBe("crosshair");
+    canvas.fire("pointerdown", earth.x, earth.y);
+    canvas.fire("pointerup", earth.x, earth.y);
+    expect(place.mock.calls).toEqual([[90, 0]]);
+    expect(useSceneStore.getState().bodySelection).toBeNull();
+  });
+
+  it("draws a belt at the pointer with how far out it is, until it no longer waits", () => {
+    const belt = "icy_asteroid_belt";
+    const place = vi.fn(() => Promise.resolve(true));
+    useFileSessionStore.setState({ capabilities: SAVE_CAPABILITIES });
+    useMapPlacementStore.getState().wait({ system: SYSTEM, name: () => belt, belt, place });
+    detailsLand(SYSTEM);
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const at = shown.cam.worldToScreen(120, -160);
+    canvas.fire("pointermove", at.x, at.y);
+    shown.tick();
+    const drawn = () => shown.context().belts.map(({ radius }) => radius);
+    expect(drawn()).toEqual([200]);
+    expect(useMapChromeStore.getState().tooltip?.title).toBe("r 200");
+
+    useMapPlacementStore.getState().drop();
+    shown.placingChanged();
+    shown.tick();
+    expect(drawn()).toEqual([]);
+    expect(useMapChromeStore.getState().tooltip).toBeNull();
+    expect(place).not.toHaveBeenCalled();
+  });
+});
+
 describe("a megastructure clicked in the system scene", () => {
   afterEach(() => {
     useFileSessionStore.setState(useFileSessionStore.getInitialState());
     useInspectorStore.setState(useInspectorStore.getInitialState());
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
   });
 
   /**

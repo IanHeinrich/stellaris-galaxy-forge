@@ -1,4 +1,4 @@
-import { isLinked, linkSegment, takesCustomLinks } from "../../lib/feLinks";
+import { isLinked, linkSegment, takesCustomLinks } from "../../lib/scenario/feLinks";
 import type { Pt } from "../../lib/geometry/pt";
 import type { Segment } from "../../lib/geometry/segments";
 import type { SystemNode } from "../../generated/SystemNode";

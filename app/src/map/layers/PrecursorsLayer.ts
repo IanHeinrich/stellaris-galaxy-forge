@@ -1,28 +1,24 @@
 import { Container, Graphics, Ticker } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
-import type { PieceScan } from "../../lib/geometry/labelFit";
+import { placeLabels, type PieceScan } from "../../lib/geometry/labelFit";
 import type { Region } from "../../lib/geometry/polygon";
 import type { Pt } from "../../lib/geometry/pt";
-import type { Reply } from "../../lib/geometry/territories";
-import { territoryParams } from "../../lib/geometry/territory";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
-import type { BorderDefines } from "../../generated/BorderDefines";
 import {
   precursorGroups,
   samePrecursorSystems,
   type PrecursorRegion,
   type PrecursorRegions,
-} from "../../lib/precursors";
+} from "../../lib/empires/precursors";
 import { t } from "../../lib/i18n";
 import { precursorColor } from "../../lib/visual/precursorColors";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
-import { DrawnPositions } from "../drawnPositions";
-import { OwnedTooltip } from "../ownedTooltip";
 import { regionsAt } from "../picking/regions";
+import type { Tip } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
-import { PieceLabels } from "./PieceLabels";
-import { groundMoved, groundOf, type Ground } from "./regionGround";
+import { PieceLabels, type PieceFit, type PieceName } from "./PieceLabels";
+import { RegionTracer, type Traced } from "./RegionTracer";
 import {
   boundsOf,
   desaturate,
@@ -71,6 +67,32 @@ interface RegionShape extends Stroked {
   edge: Graphics;
 }
 
+/** A name never grows past this font size however large its piece is. */
+const NAME_MAX_SIZE = 44;
+/**
+ * The narrowest a name is written is this share of `MAPNAME_BORDER_MIN_SIZE`, overflowing a
+ * piece too small for it.
+ */
+const NAME_MIN_WIDTH_SHARE = 0.5;
+/** For a short name the floor stops at this font size. */
+const NAME_FLOOR_MAX_SIZE = 6;
+
+/**
+ * Every region's name as large as fits inside its piece up to the cap, no two overlapping. A
+ * piece too small for the narrowest name gets that size and overflows; a name crowded out even at
+ * half that size is left out.
+ */
+function fitApart(names: PieceName<PieceScan>[], minWidth: number): (PieceFit | null)[] {
+  return placeLabels(
+    names.map(({ room, width, height }) => ({
+      scan: room,
+      shape: { nameWidth: width, nameHeight: height },
+      maxScale: NAME_MAX_SIZE,
+      minScale: Math.min(NAME_FLOOR_MAX_SIZE, (minWidth * NAME_MIN_WIDTH_SHARE) / width),
+    })),
+  );
+}
+
 /**
  * Each precursor's region as a band in its colour over a light fill, traced as if its systems
  * were one empire's and every other system unowned, so overlapping regions cross and their fills
@@ -89,10 +111,9 @@ export class PrecursorsLayer implements MapLayer {
   readonly container = new Container({ label: "regions" });
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
-  private readonly labels: PieceLabels<string>;
+  private readonly labels: PieceLabels<string, PieceScan>;
   /** The regions' names, above the lanes and stars as the empires' are. */
   readonly overlay: Container;
-  private readonly tip = new OwnedTooltip();
   private ctx: RenderContext = EMPTY_CONTEXT;
   private readonly shapes = new Map<string, RegionShape>();
   /** The precursor keys the legend lists and does not hide. */
@@ -101,35 +122,24 @@ export class PrecursorsLayer implements MapLayer {
   private unit = 1;
   private view: number[] = [-Infinity, -Infinity, Infinity, Infinity];
   private restroking = false;
-  private cam: Camera | null = null;
-  private hovered: number | null = null;
   /** The world point the pointer rests on, and the regions under it in the legend's order. */
   private point: Pt | null = null;
   private fronted: readonly string[] = [];
   private shown = true;
-  /** The precursors the regions were last asked for, and the defines and systems as they were. */
+  /** The precursors the regions were last asked for. */
   private asked: PrecursorRegions | null = null;
-  private askedBorder: BorderDefines | null = null;
-  private ground: Ground = new Map();
-  /** Systems moved or reconnected while there were no precursors to ask about. */
-  private stale = false;
-  /** Bumped with every request so an answer to an earlier one is told apart and dropped. */
-  private epoch = 0;
-  private destroyed = false;
+  private readonly tracer: RegionTracer;
 
-  constructor(
-    private readonly drawn: DrawnPositions,
-    private readonly client: TerritoryClient = new InlineTerritoryClient(),
-  ) {
-    this.labels = new PieceLabels<string>({
+  constructor(connect: () => TerritoryClient = () => new InlineTerritoryClient()) {
+    this.labels = new PieceLabels<string, PieceScan>({
       text: (key) => this.shapes.get(key)?.region.name ?? "",
       shown: (key) => this.featured(key),
-      minWidth: () => this.ctx.border.name_min_width,
+      fit: (names) => fitApart(names, this.ctx.border.name_min_width),
       outlined: true,
     });
     this.overlay = this.labels.container;
     this.container.addChild(this.fills, this.edges);
-    client.onReply((reply) => this.onReply(reply));
+    this.tracer = new RegionTracer(connect, (regions) => this.onTraced(regions));
   }
 
   rebuild(ctx: RenderContext): void {
@@ -142,9 +152,8 @@ export class PrecursorsLayer implements MapLayer {
     if (filtered) this.listed = listedKeys(precursors, ctx.hiddenPrecursors);
     if (precursors.legend.length > 0) {
       if (
-        this.stale ||
         this.asked === null ||
-        this.askedBorder !== ctx.border ||
+        this.tracer.isStale(ctx) ||
         !samePrecursorSystems(this.asked, precursors)
       ) {
         this.ask();
@@ -155,18 +164,15 @@ export class PrecursorsLayer implements MapLayer {
     if (!filtered) return;
     this.repaint();
     this.front();
-    this.showTip();
   }
 
   /** A delta that moves, reconnects, adds or removes a system traces the regions again. */
   applyDelta(d: GalaxyDelta): void {
-    if (this.asked === null || !groundMoved(this.ground, d)) return;
-    this.stale = true;
+    if (this.asked === null || !this.tracer.applyDelta(d)) return;
     if (this.ctx.precursors.legend.length > 0) this.ask();
   }
 
   onViewport(cam: Camera): void {
-    this.cam = cam;
     this.view = cam.worldBounds();
     const unit = strokeUnit(cam.scale);
     if (unit !== this.unit) {
@@ -184,33 +190,56 @@ export class PrecursorsLayer implements MapLayer {
     this.container.visible = v;
     this.labels.setShown(v);
     this.front();
-    this.showTip();
   }
 
   setSoloPrecursor(key: string | null): void {
     if (key === this.solo) return;
     this.solo = key;
     this.repaint();
-    this.refront();
+    this.front();
   }
 
-  setHovered(id: number | null): void {
-    this.hovered = id;
-    this.showTip();
-  }
-
-  /** Off a system the tooltip follows the pointer; a hovered system's own stays where it is. */
   setHoverPoint(at: Pt | null): void {
     this.point = at;
     this.front();
-    if (this.hovered === null) this.showTip();
+  }
+
+  /** The system's precursors, once the install's are known. */
+  systemTip(id: number): Tip | null {
+    const { precursors, systems } = this.ctx;
+    const system = systems.get(id);
+    if (!this.shown || !system || precursors.legend.length === 0) return null;
+    const names = this.names();
+    const keys = precursors.bySystem.get(id) ?? [];
+    const value = listed(
+      keys.map((key) => names.get(key) ?? key),
+      "comma",
+    );
+    return {
+      title: this.ctx.nodeName(system.name),
+      lines: [
+        keys.length === 0 ? t("map.precursors.none") : { label: t("map.precursors.label"), value },
+      ],
+    };
+  }
+
+  /** The names of the regions under the pointer. */
+  groundTip(): Tip | null {
+    if (this.fronted.length === 0) return null;
+    const names = this.names();
+    const title = this.fronted.map((key) => names.get(key) ?? key).join(REGION_SEPARATOR);
+    return { title, lines: [] };
+  }
+
+  private names(): ReadonlyMap<string, string> {
+    return new Map(this.ctx.precursors.legend.map((region) => [region.key, region.name]));
   }
 
   destroy(): void {
-    this.destroyed = true;
-    this.client.destroy();
+    this.shown = false;
+    this.fronted = [];
+    this.tracer.destroy();
     Ticker.shared.remove(this.restrokeTick, this);
-    this.tip.hide();
     this.labels.destroy();
     this.container.destroy({ children: true });
   }
@@ -228,12 +257,12 @@ export class PrecursorsLayer implements MapLayer {
 
   /**
    * Brings the featured regions under the pointer to the front and fades the rest, or gives every
-   * region its resting look once there are none; whether that changed which regions are in front.
+   * region its resting look once there are none.
    */
-  private front(): boolean {
+  private front(): void {
     const keys = this.regionsUnderPointer();
     if (keys.length === this.fronted.length && keys.every((key, i) => key === this.fronted[i])) {
-      return false;
+      return;
     }
     this.fronted = keys;
     for (const key of keys) {
@@ -243,12 +272,6 @@ export class PrecursorsLayer implements MapLayer {
       this.edges.setChildIndex(shape.edge, this.edges.children.length - 1);
     }
     for (const [key, shape] of this.shapes) this.emphasise(key, shape);
-    return true;
-  }
-
-  /** The regions under the pointer again, once what is drawn changed under it. */
-  private refront(): void {
-    if (this.front() && this.hovered === null) this.showTip();
   }
 
   /** The featured regions under the pointer, in the legend's order. */
@@ -264,30 +287,20 @@ export class PrecursorsLayer implements MapLayer {
 
   /** Drops every region of the galaxy that was open, and any answer still to come for it. */
   private forget(): void {
-    this.epoch++;
+    this.tracer.forget();
     this.asked = null;
-    this.askedBorder = null;
-    this.ground = new Map();
-    this.stale = false;
     for (const key of [...this.shapes.keys()]) this.remove(key);
   }
 
   private ask(): void {
-    this.epoch++;
     this.asked = this.ctx.precursors;
-    this.askedBorder = this.ctx.border;
-    this.stale = false;
-    this.ground = groundOf(this.ctx.systems.values());
-    const params = territoryParams(this.ctx.border);
-    const groups = precursorGroups(this.asked);
-    this.client.regions(this.ground.values(), params, groups, this.epoch);
+    this.tracer.trace(this.ctx, precursorGroups(this.asked));
   }
 
-  private onReply(reply: Reply): void {
-    if (this.destroyed || reply.kind !== "regions" || reply.epoch !== this.epoch) return;
+  private onTraced(regions: Traced): void {
     const byIndex = new Map(this.asked?.legend.map((region) => [region.index, region]));
     const kept = new Set<string>();
-    for (const [index, { outline, scans }] of reply.outlines) {
+    for (const [index, { outline, scans }] of regions) {
       const region = byIndex.get(index);
       if (!region) continue;
       kept.add(region.key);
@@ -296,7 +309,7 @@ export class PrecursorsLayer implements MapLayer {
     for (const key of [...this.shapes.keys()]) if (!kept.has(key)) this.remove(key);
     this.labels.refreshVisibility();
     this.labels.layout();
-    this.refront();
+    this.front();
   }
 
   /** Takes the precursors' names from `precursors`, whose systems are those already traced. */
@@ -402,50 +415,6 @@ export class PrecursorsLayer implements MapLayer {
     if (!done) return;
     this.restroking = false;
     Ticker.shared.remove(this.restrokeTick, this);
-  }
-
-  /**
-   * The hovered system's precursors, or else the names of the regions under the pointer where no
-   * other part of the map has a tooltip up, while the layer is on and knows them.
-   */
-  private showTip(): void {
-    const { precursors, systems } = this.ctx;
-    const system = this.hovered === null ? undefined : systems.get(this.hovered);
-    if (!this.shown || !this.cam || precursors.legend.length === 0) {
-      this.tip.hide();
-      return;
-    }
-    const names = new Map(precursors.legend.map((region) => [region.key, region.name]));
-    if (!system) {
-      this.showRegionsTip(names);
-      return;
-    }
-    const keys = precursors.bySystem.get(system.id) ?? [];
-    const value = listed(
-      keys.map((key) => names.get(key) ?? key),
-      "comma",
-    );
-    const at = this.drawn.at(system);
-    const { x, y } = this.cam.worldToScreen(at.x, at.y);
-    this.tip.show({
-      x,
-      y,
-      title: this.ctx.nodeName(system.name),
-      lines: [
-        keys.length === 0 ? t("map.precursors.none") : { label: t("map.precursors.label"), value },
-      ],
-    });
-  }
-
-  private showRegionsTip(names: ReadonlyMap<string, string>): void {
-    const { point, cam } = this;
-    if (point === null || cam === null || this.fronted.length === 0) {
-      this.tip.hide();
-      return;
-    }
-    const { x, y } = cam.worldToScreen(point.x, point.y);
-    const title = this.fronted.map((key) => names.get(key) ?? key).join(REGION_SEPARATOR);
-    if (!this.tip.showUnlessTaken({ x, y, title, lines: [] })) this.tip.hide();
   }
 }
 

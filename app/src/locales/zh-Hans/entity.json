@@ -47,6 +47,18 @@
     "text": "虫洞",
     "from": "e868c470"
   },
+  "entity.kind.leader": {
+    "text": "领袖",
+    "from": "4d5b6609"
+  },
+  "entity.kind.species": {
+    "text": "物种",
+    "from": "1559d6aa"
+  },
+  "entity.damaged": {
+    "text": "{name}（已损坏）",
+    "from": "09fd5a3e"
+  },
   "entity.common.about": {
     "text": "关于",
     "from": "4efca0d1"
@@ -79,6 +91,18 @@
     "text": "添加{name}",
     "from": "2cc06c85"
   },
+  "entity.picker.added": {
+    "text": "已添加",
+    "from": "6b02e0d3"
+  },
+  "entity.picker.added_run": {
+    "text": "已添加{count}项：{names}",
+    "from": "6ec3510d"
+  },
+  "entity.picker.added_times": {
+    "text": "{name} ×{count}",
+    "from": "002c3a11"
+  },
   "entity.picker.search_name_placeholder": {
     "text": "搜索名称",
     "from": "121c9cb1"
@@ -86,6 +110,18 @@
   "entity.anomaly_picker.name": {
     "text": "添加异常现象",
     "from": "73463a15"
+  },
+  "entity.anomaly_picker.title": {
+    "text": "为{name}添加异常现象",
+    "from": "04788568"
+  },
+  "entity.anomaly_picker.act": {
+    "text": "添加异常现象",
+    "from": "2687cbd9"
+  },
+  "entity.anomaly_picker.placeholder": {
+    "text": "搜索名称或描述",
+    "from": "ad27aaae"
   },
   "entity.anomaly_picker.search_name": {
     "text": "搜索异常现象",
@@ -119,6 +155,14 @@
     "text": "添加考古遗址",
     "from": "cc0b19a3"
   },
+  "entity.dig_site_picker.title": {
+    "text": "为{name}添加考古遗址",
+    "from": "235597b2"
+  },
+  "entity.dig_site_picker.act": {
+    "text": "添加遗址",
+    "from": "7187353f"
+  },
   "entity.dig_site_picker.search_name": {
     "text": "搜索考古遗址",
     "from": "ed01fb6b"
@@ -151,39 +195,31 @@
     "text": "添加{amount}{name}",
     "from": "7a7b0ad2"
   },
+  "entity.deposit_picker.ask": {
+    "text": "添加{name}？",
+    "from": "6936756c"
+  },
   "entity.deposit_picker.add_anyway": {
     "text": "仍然添加",
     "from": "d0652ad3"
   },
-  "entity.deposit_picker.blockers_name": {
-    "text": "添加地块障碍",
-    "from": "0fb62fdf"
+  "entity.deposit_picker.name": {
+    "text": "添加资源贮藏和地块障碍",
+    "from": "567f40b4"
   },
-  "entity.deposit_picker.deposits_name": {
-    "text": "添加资源贮藏",
-    "from": "4200f4df"
+  "entity.deposit_picker.title": {
+    "text": "为{name}添加资源贮藏和地块障碍",
+    "from": "faf3dc81"
   },
-  "entity.deposit_picker.blockers_search_name": {
-    "text": "搜索地块障碍",
-    "from": "42606f07"
+  "entity.deposit_picker.search_name": {
+    "text": "搜索资源贮藏和地块障碍",
+    "from": "f475dad3"
   },
-  "entity.deposit_picker.deposits_search_name": {
-    "text": "搜索资源贮藏",
-    "from": "957fb49c"
-  },
-  "entity.deposit_picker.blockers_placeholder": {
+  "entity.deposit_picker.placeholder": {
     "text": "搜索名称或效果",
     "from": "5f631ffe"
   },
-  "entity.deposit_picker.deposits_placeholder": {
-    "text": "搜索名称、资源或类别",
-    "from": "df7a2d45"
-  },
-  "entity.deposit_picker.blockers_chips_name": {
-    "text": "地块障碍筛选",
-    "from": "b81ddcbf"
-  },
-  "entity.deposit_picker.deposits_chips_name": {
+  "entity.deposit_picker.chips_name": {
     "text": "资源贮藏类别",
     "from": "a9e0b0f5"
   },
@@ -195,21 +231,13 @@
     "text": "没有匹配的资源贮藏类型",
     "from": "9d6f9e32"
   },
-  "entity.deposit_picker.blockers_opener_label": {
-    "text": "+ 添加地块障碍…",
-    "from": "c67aaa26"
+  "entity.deposit_picker.opener_label": {
+    "text": "+ 添加资源贮藏或地块障碍…",
+    "from": "94ab5e69"
   },
-  "entity.deposit_picker.deposits_opener_label": {
-    "text": "+ 添加资源贮藏…",
-    "from": "28c7f552"
-  },
-  "entity.deposit_picker.blockers_opener_title": {
-    "text": "添加任意类型的地块障碍。游戏会放置在这颗行星上的排在前面。",
-    "from": "1a313600"
-  },
-  "entity.deposit_picker.deposits_opener_title": {
-    "text": "添加任意类型的资源贮藏。游戏会放置在这颗行星上的排在前面。",
-    "from": "792a3d1a"
+  "entity.deposit_picker.opener_title": {
+    "text": "添加任意类型的资源贮藏和地块障碍。游戏会放置在此行星上的排在最前。",
+    "from": "0c6ba8fc"
   },
   "entity.deposit_picker.opener_needs_game_data": {
     "text": "添加资源贮藏需要游戏数据",
@@ -335,6 +363,14 @@
     "text": "无法读取这个虫洞：{error}",
     "from": "50708f68"
   },
+  "entity.data.unreadable.leader": {
+    "text": "无法读取此领袖：{error}",
+    "from": "4dcf961c"
+  },
+  "entity.data.unreadable.species": {
+    "text": "无法读取此物种：{error}",
+    "from": "ca5781b2"
+  },
   "entity.data.reading.system": {
     "text": "正在读取恒星系……",
     "from": "9cbfc4c9"
@@ -382,6 +418,14 @@
   "entity.data.reading.wormhole": {
     "text": "正在读取虫洞……",
     "from": "612b3e83"
+  },
+  "entity.data.reading.leader": {
+    "text": "正在读取领袖……",
+    "from": "0210b30f"
+  },
+  "entity.data.reading.species": {
+    "text": "正在读取物种……",
+    "from": "0b3d8347"
   },
   "entity.data.empty": {
     "text": "这里没有写入任何内容。",
@@ -457,6 +501,14 @@
     "text": "打开虫洞 #{id}",
     "from": "47f3ce1a"
   },
+  "entity.view.open_kind.leader": {
+    "text": "打开领袖 #{id}",
+    "from": "453caa89"
+  },
+  "entity.view.open_kind.species": {
+    "text": "打开物种 #{id}",
+    "from": "671da447"
+  },
   "entity.view.no_overview.system": {
     "text": "恒星系暂无精选概览；可在“数据”页查看存档写入的每个字段。",
     "from": "29a163f5"
@@ -504,6 +556,14 @@
   "entity.view.no_overview.wormhole": {
     "text": "虫洞暂无精选概览；可在“数据”页查看存档写入的每个字段。",
     "from": "3d9dfd6e"
+  },
+  "entity.view.no_overview.leader": {
+    "text": "领袖暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "cc4d8d73"
+  },
+  "entity.view.no_overview.species": {
+    "text": "物种暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "05f397fc"
   },
   "entity.view.lists_nothing.system": {
     "text": "这个恒星系没有列出任何内容。",
@@ -553,6 +613,14 @@
     "text": "这个虫洞没有列出任何内容。",
     "from": "2f9a3e38"
   },
+  "entity.view.lists_nothing.leader": {
+    "text": "这名领袖没有列出任何内容。",
+    "from": "35068652"
+  },
+  "entity.view.lists_nothing.species": {
+    "text": "这个物种没有列出任何内容。",
+    "from": "38fe3506"
+  },
   "entity.view.nothing_to_show": {
     "text": "{name}没有可显示的内容。",
     "from": "31db7263"
@@ -564,6 +632,26 @@
   "entity.initializer_source.reading": {
     "text": "正在读取初始化器{name}……",
     "from": "ed45d32b"
+  },
+  "entity.fleet.title": {
+    "text": "舰队",
+    "from": "2bb4f92c"
+  },
+  "entity.fleet.find_hint": {
+    "text": "输入以查找此舰队要移往的恒星系",
+    "from": "71e5be10"
+  },
+  "entity.fleet.orders_go": {
+    "text": "移动它会取消其命令和巡逻。",
+    "from": "cd0b6d96"
+  },
+  "entity.fleet.orbits_hint": {
+    "text": "让它停泊在行星、卫星或恒星的轨道上",
+    "from": "dec803f1"
+  },
+  "entity.fleet.no_orbit": {
+    "text": "无行星或恒星",
+    "from": "95812b81"
   },
   "entity.position.title": {
     "text": "位置",
@@ -629,6 +717,10 @@
     "text": "轨道线",
     "from": "33863feb"
   },
+  "entity.orbit_line.what": {
+    "text": "恒星系地图中沿轨道显示的淡色圆圈。大多数行星和卫星都有。",
+    "from": "ebcabb8b"
+  },
   "entity.orbit_line.own_line": {
     "text": "自带轨道线",
     "from": "0110422e"
@@ -672,6 +764,1150 @@
   "entity.spread.remove_from": {
     "text": "从{count}个中移除",
     "from": "1e7b882f"
+  },
+  "entity.knowledge.title": {
+    "text": "已知地图",
+    "from": "dc07aa9d"
+  },
+  "entity.knowledge.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "entity.knowledge.systems_known": {
+    "text": "已知{known}/{total}",
+    "from": "c11a1ed0"
+  },
+  "entity.knowledge.bodies": {
+    "text": "天体",
+    "from": "f80ef175"
+  },
+  "entity.knowledge.bodies_surveyed": {
+    "text": "已调查{known}/{total}",
+    "from": "04e3789c"
+  },
+  "entity.knowledge.survey_all": {
+    "text": "调查所有天体",
+    "from": "76327e8b"
+  },
+  "entity.knowledge.reveal_all": {
+    "text": "揭示星系",
+    "from": "409ac25f"
+  },
+  "entity.knowledge.anomalies_wait": {
+    "text": {
+      "other": "全部调查也不会揭示 {n} 个隐藏的异常现象。"
+    },
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "调查所有天体？",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "在游戏中，科研船会在调查时发现它们。",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "如果只想更改部分恒星系，请在地图上选中它们。",
+    "from": "e42931eb"
+  },
+  "entity.knowledge.unreadable": {
+    "text": "无法读取此帝国的已知地图：{error}",
+    "from": "b362ae29"
+  },
+  "entity.overview.all": {
+    "text": "全部{count}项",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "other": "及其他{n}个"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
+  "entity.stored.title": {
+    "text": "资源",
+    "from": "e89b30aa"
+  },
+  "entity.stored.hint": {
+    "text": "帝国的库存。设为0后，帝国将没有该资源。",
+    "from": "69c64a30"
+  },
+  "entity.stored.over_limit": {
+    "text": "有些数量超出了基础上限。月底时，游戏会出售或丢弃帝国无法储存的部分。",
+    "from": "d9cd6295"
+  },
+  "entity.stored.from_mods": {
+    "text": "来自模组",
+    "from": "4d476d56"
+  },
+  "entity.stored.unknown": {
+    "text": "不在你的游戏数据中",
+    "from": "5d8ab87a"
+  },
+  "entity.stored.filter": {
+    "text": "按名称或模组筛选",
+    "from": "949cf08b"
+  },
+  "entity.stored.unreadable": {
+    "text": "无法读取此帝国的资源：{error}",
+    "from": "25727e58"
+  },
+  "entity.leaders.heading": {
+    "text": "领袖",
+    "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "内阁",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "其他领袖",
+    "from": "c1d81d6e"
+  },
+  "entity.leaders.unreadable": {
+    "text": "无法读取此帝国的领袖：{error}",
+    "from": "89061afb"
+  },
+  "entity.leaders.none_match": {
+    "text": "没有匹配的领袖",
+    "from": "02cb6127"
+  },
+  "entity.leaders.level_and_age": {
+    "text": "等级{level} · 年龄{age}",
+    "from": "50d88de2"
+  },
+  "entity.leaders.age": {
+    "text": "年龄{age}",
+    "from": "1829d20b"
+  },
+  "entity.leaders.level": {
+    "text": "等级{level}",
+    "from": "a811eec0"
+  },
+  "entity.leaders.of_rank": {
+    "text": "{n}名{rank}",
+    "from": "423f6682"
+  },
+  "entity.government.title": {
+    "text": "政府",
+    "from": "c71e90d2"
+  },
+  "entity.government.unreadable": {
+    "text": "无法读取此帝国的政府：{error}",
+    "from": "326d7bdf"
+  },
+  "entity.government.authority": {
+    "text": "权力制度",
+    "from": "b80e403d"
+  },
+  "entity.government.added": {
+    "text": "已添加{name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.ethics.title": {
+    "text": "思潮",
+    "from": "1be437b9"
+  },
+  "entity.ethics.title_points": {
+    "text": "思潮 · {used}/{points}点",
+    "from": "bf6c34d1"
+  },
+  "entity.ethics.expects": {
+    "text": "Stellaris要求思潮共计{points}点。此帝国为{used}点。",
+    "from": "cfb7df25"
+  },
+  "entity.ethics.remove": {
+    "text": "移除此思潮",
+    "from": "18bb4e3d"
+  },
+  "entity.ethics.last": {
+    "text": "帝国至少要保留一种思潮。请添加另一种，或添加会取代它的思潮。",
+    "from": "25548737"
+  },
+  "entity.ethics.cost": {
+    "text": {
+      "other": "{n}点"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.ethics.cost_and_replaces": {
+    "text": {
+      "other": "{n}点 · 取代{name}"
+    },
+    "from": "50c54dd2"
+  },
+  "entity.ethics.over": {
+    "text": "这将用去{cost}点，而上限为{points}点。请先移除一种思潮。",
+    "from": "3172cebe"
+  },
+  "entity.civics.title": {
+    "text": "国民理念",
+    "from": "e2655fa2"
+  },
+  "entity.civics.none": {
+    "text": "没有国民理念",
+    "from": "2c946a23"
+  },
+  "entity.civics.remove": {
+    "text": "移除此国民理念",
+    "from": "e8575704"
+  },
+  "entity.civics.remove_seat": {
+    "text": "移除此国民理念及其内阁席位。占据该席位的领袖仍留在帝国中。",
+    "from": "66ee85e5"
+  },
+  "entity.civics.seat_unsure": {
+    "text": "此国民理念可能有自己的内阁席位。要移除它，请载入游戏数据及其所属的模组。",
+    "from": "11cfa5c7"
+  },
+  "entity.civics.inactive": {
+    "text": "在游戏中未生效。会阻止下一次改革。",
+    "from": "2cf380cf"
+  },
+  "entity.civics.needs": {
+    "text": "需要{name}",
+    "from": "5ba3be2c"
+  },
+  "entity.civics.needs_one_of": {
+    "text": "需要以下之一：{names}",
+    "from": "fb1ca95a"
+  },
+  "entity.civics.needs_one_of_count": {
+    "text": "需要{count}项中的一项",
+    "from": "14e543f8"
+  },
+  "entity.civics.excludes": {
+    "text": "不能与{names}共存",
+    "from": "9cc336bd"
+  },
+  "entity.civics.nomads_only": {
+    "text": "仅适用于游牧帝国",
+    "from": "689bf575"
+  },
+  "entity.civics.no_nomads": {
+    "text": "不适用于游牧帝国",
+    "from": "f6498785"
+  },
+  "entity.civics.other_countries": {
+    "text": "不适用于这类帝国",
+    "from": "db6aabbb"
+  },
+  "entity.civics.start_effects": {
+    "text": "它在游戏开始时的效果不会触发。",
+    "from": "8371d61a"
+  },
+  "entity.leader.title": {
+    "text": "领袖",
+    "from": "3f53871b"
+  },
+  "entity.leader.dismiss": {
+    "text": "解雇",
+    "from": "48845bff"
+  },
+  "entity.leader.dismiss_question": {
+    "text": "从{empire}解雇{name}？",
+    "from": "165a0a94"
+  },
+  "entity.leader.ask_ruler": {
+    "text": "解雇{empire}的统治者{name}？",
+    "from": "4903f261"
+  },
+  "entity.leader.goes_posted": {
+    "text": "其职位将会空缺：{role}。",
+    "from": "858d7fa7"
+  },
+  "entity.leader.goes_ruler": {
+    "text": "继承人将接任，或由游戏生成新的统治者。",
+    "from": "be7cfc27"
+  },
+  "entity.leader.unnamed": {
+    "text": "领袖 #{id}",
+    "from": "5a9749f1"
+  },
+  "entity.leader.ruler": {
+    "text": "统治者",
+    "from": "b2eb0fa2"
+  },
+  "entity.leader.heir": {
+    "text": "继承人",
+    "from": "65bb059e"
+  },
+  "entity.leader.ranked_class": {
+    "text": "{rank}{class}",
+    "from": "b497a9e4"
+  },
+  "entity.leader.office_and_posting": {
+    "text": "{office} · {posting}",
+    "from": "96e90980"
+  },
+  "entity.leader.face_varies": {
+    "text": "此领袖的面貌由Stellaris选取，因此在游戏中可能有所不同。",
+    "from": "ae7798a8"
+  },
+  "entity.leader.not_renamable": {
+    "text": "此版本Stellaris的存档中无法重命名领袖。",
+    "from": "022cd026"
+  },
+  "entity.leader.trait_picks": {
+    "text": {
+      "other": "游戏中有{n}次特质选择待处理。"
+    },
+    "from": "fabed3f1"
+  },
+  "entity.leader.no_trait_picks": {
+    "text": "现在提升等级不会获得特质选择。",
+    "from": "68d0c462"
+  },
+  "entity.leader.over_top_level": {
+    "text": "Stellaris中的最高等级为{level}。",
+    "from": "313ca1d1"
+  },
+  "entity.leader.age": {
+    "text": "年龄",
+    "from": "39b7370f"
+  },
+  "entity.leader.immortal": {
+    "text": "不朽",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "因特质{trait}而不朽。",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "不朽的领袖永远不会死于年老。",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "普通",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "不计入领袖上限",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "稀有度",
+    "from": "feddcf30"
+  },
+  "entity.leader.traits": {
+    "text": "特质",
+    "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "特质合计",
+    "from": "1d3233aa"
+  },
+  "entity.leader.no_traits": {
+    "text": "无特质",
+    "from": "61faca60"
+  },
+  "entity.leader.trait_level": {
+    "text": "{kind} · 等级{level}",
+    "from": "3170c028"
+  },
+  "entity.leader.remove_trait": {
+    "text": "移除此特质",
+    "from": "be795dce"
+  },
+  "entity.leader.trait.basic": {
+    "text": "特质",
+    "from": "28e3e479"
+  },
+  "entity.leader.trait.veteran": {
+    "text": "老练特质",
+    "from": "280ab7a4"
+  },
+  "entity.leader.trait.subclass": {
+    "text": "老练类别",
+    "from": "7627a0af"
+  },
+  "entity.leader.trait.destiny": {
+    "text": "命定特质",
+    "from": "ec908d4b"
+  },
+  "entity.leader.trait.negative": {
+    "text": "负面特质",
+    "from": "2cf18841"
+  },
+  "entity.leader.trait_when.ruler": {
+    "text": "担任统治者时",
+    "from": "34306cc4"
+  },
+  "entity.leader.trait_when.gestalt": {
+    "text": "适用于格式塔帝国",
+    "from": "63a16c29"
+  },
+  "entity.leader.trait_when.hive_mind": {
+    "text": "适用于蜂巢思维",
+    "from": "b78be92a"
+  },
+  "entity.leader.trait_when.wilderness": {
+    "text": "适用于生体荒野帝国",
+    "from": "e1a58d57"
+  },
+  "entity.leader.trait_when.machine": {
+    "text": "适用于机械帝国",
+    "from": "7211fe90"
+  },
+  "entity.leader.trait_when.machine_intelligence": {
+    "text": "适用于机械智能",
+    "from": "bce32ba0"
+  },
+  "entity.leader.trait_when.individual_machine": {
+    "text": "适用于个体机械帝国",
+    "from": "112aa989"
+  },
+  "entity.leader.trait_when.nomadic": {
+    "text": "适用于游牧帝国",
+    "from": "b0a8d404"
+  },
+  "entity.leader.trait_except.ruler": {
+    "text": "担任统治者时除外",
+    "from": "c21195e5"
+  },
+  "entity.leader.trait_except.gestalt": {
+    "text": "格式塔帝国除外",
+    "from": "5548acf0"
+  },
+  "entity.leader.trait_except.hive_mind": {
+    "text": "蜂巢思维除外",
+    "from": "a2da4652"
+  },
+  "entity.leader.trait_except.wilderness": {
+    "text": "生体荒野帝国除外",
+    "from": "b747cb0c"
+  },
+  "entity.leader.trait_except.machine": {
+    "text": "机械帝国除外",
+    "from": "22130884"
+  },
+  "entity.leader.trait_except.machine_intelligence": {
+    "text": "机械智能除外",
+    "from": "6b1be72d"
+  },
+  "entity.leader.trait_except.individual_machine": {
+    "text": "个体机械帝国除外",
+    "from": "9eac30ec"
+  },
+  "entity.leader.trait_except.nomadic": {
+    "text": "游牧帝国除外",
+    "from": "9692633a"
+  },
+  "entity.leader.trait_per_level": {
+    "text": "每领袖等级",
+    "from": "ae275c02"
+  },
+  "entity.leader.trait_unlisted": {
+    "text": "还有其他取决于帝国或游戏的效果。",
+    "from": "23e48dc5"
+  },
+  "entity.leader.trait_other_empires": {
+    "text": "仅对其他类型的帝国有效果。",
+    "from": "29575063"
+  },
+  "entity.leader.trait_place_and_when": {
+    "text": "{place} · {when}",
+    "from": "7ef9c78a"
+  },
+  "entity.leader.posting": {
+    "text": "职位",
+    "from": "c634dcb2"
+  },
+  "entity.leader.no_posting": {
+    "text": "无职位",
+    "from": "fb58d164"
+  },
+  "entity.leader.posting.ship": {
+    "text": "舰船",
+    "from": "40970cf7"
+  },
+  "entity.leader.posting.planet": {
+    "text": "行星",
+    "from": "b6e39578"
+  },
+  "entity.leader.posting.army": {
+    "text": "陆军",
+    "from": "99b3c466"
+  },
+  "entity.leader.posting.empire": {
+    "text": "帝国",
+    "from": "bb577d43"
+  },
+  "entity.leader.posting.federation": {
+    "text": "联邦",
+    "from": "f8c6e801"
+  },
+  "entity.leader.posting.galactic_community": {
+    "text": "星海共同体",
+    "from": "39571d81"
+  },
+  "entity.leader.posting.first_contact": {
+    "text": "第一次接触",
+    "from": "a1193de3"
+  },
+  "entity.leader.posting.spy_network": {
+    "text": "间谍网",
+    "from": "fdfb60df"
+  },
+  "entity.leader.posting.sector": {
+    "text": "星域",
+    "from": "31a231c0"
+  },
+  "entity.leader.posting.research": {
+    "text": "研究",
+    "from": "979d6300"
+  },
+  "entity.leader.open_empire": {
+    "text": "打开该帝国的页面",
+    "from": "22722f12"
+  },
+  "entity.leader.hired": {
+    "text": "雇佣日期",
+    "from": "3493e099"
+  },
+  "entity.ethic_picker.name": {
+    "text": "添加思潮",
+    "from": "40c1896b"
+  },
+  "entity.ethic_picker.search_name": {
+    "text": "搜索思潮",
+    "from": "a84374bc"
+  },
+  "entity.ethic_picker.reading": {
+    "text": "正在读取思潮……",
+    "from": "67aea1d3"
+  },
+  "entity.ethic_picker.none_match": {
+    "text": "没有匹配的思潮",
+    "from": "8ec0a00b"
+  },
+  "entity.ethic_picker.opener_label": {
+    "text": "+ 添加思潮…",
+    "from": "9ede5980"
+  },
+  "entity.ethic_picker.opener_title": {
+    "text": "添加一种思潮。如果它与帝国已有的思潮对立，则会取代后者。",
+    "from": "40ee47e0"
+  },
+  "entity.ethic_picker.opener_needs_game_data": {
+    "text": "添加思潮需要游戏数据",
+    "from": "a0aa9418"
+  },
+  "entity.civic_picker.name": {
+    "text": "添加国民理念",
+    "from": "df148518"
+  },
+  "entity.civic_picker.title": {
+    "text": "为{name}添加国民理念",
+    "from": "58327920"
+  },
+  "entity.civic_picker.has_it": {
+    "text": "此帝国已有该理念",
+    "from": "0034cbc2"
+  },
+  "entity.civic_picker.search_name": {
+    "text": "搜索国民理念",
+    "from": "6f189d20"
+  },
+  "entity.civic_picker.placeholder": {
+    "text": "搜索名称或效果",
+    "from": "5f631ffe"
+  },
+  "entity.civic_picker.chips_name": {
+    "text": "国民理念筛选",
+    "from": "5b16e4ac"
+  },
+  "entity.civic_picker.chip_fits": {
+    "text": "适合此帝国",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.chip_corporate": {
+    "text": "企业政府",
+    "from": "a0347299"
+  },
+  "entity.civic_picker.chip_gestalt": {
+    "text": "格式塔",
+    "from": "b65ad7fe"
+  },
+  "entity.civic_picker.fits_title": {
+    "text": "适合此帝国",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.unknown_title": {
+    "text": "可能不适合",
+    "from": "7e271131"
+  },
+  "entity.civic_picker.fails_title": {
+    "text": "不适合此帝国",
+    "from": "e80472bc"
+  },
+  "entity.civic_picker.locked": {
+    "text": "改革无法添加此理念",
+    "from": "40bf3ae2"
+  },
+  "entity.civic_picker.reading": {
+    "text": "正在读取国民理念……",
+    "from": "3166a959"
+  },
+  "entity.civic_picker.none_match": {
+    "text": "没有匹配的国民理念",
+    "from": "a2172bdf"
+  },
+  "entity.civic_picker.opener_label": {
+    "text": "+ 添加国民理念…",
+    "from": "27949feb"
+  },
+  "entity.civic_picker.opener_title": {
+    "text": "添加任意国民理念。适合此帝国的排在最前。",
+    "from": "7061126c"
+  },
+  "entity.civic_picker.opener_needs_game_data": {
+    "text": "添加国民理念需要游戏数据",
+    "from": "2bf4a141"
+  },
+  "entity.relics.title": {
+    "text": "遗珍",
+    "from": "41c382b7"
+  },
+  "entity.relics.window": {
+    "text": "遗珍：{empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "other": "{n}件遗珍"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "效果",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "没有Galaxy Forge能读取的持续效果",
+    "from": "3632ee61"
+  },
+  "entity.relics.move": {
+    "text": "移至其他帝国",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_to": {
+    "text": "移至",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "选择帝国",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.event_bound": {
+    "text": "它的部分效果取决于游戏中给予它的事件，因此可能无法全部生效。",
+    "from": "878b552a"
+  },
+  "entity.relics.unreadable": {
+    "text": "无法读取此帝国的遗珍：{error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.window": {
+    "text": "添加遗珍：{empire}",
+    "from": "40ba2d26"
+  },
+  "entity.relic_picker.name": {
+    "text": "添加遗珍",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "搜索遗珍",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "搜索名称或帝国",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.from": {
+    "text": "由{empire}持有",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "other": "{n}个帝国持有"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "添加新的",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "移至{empire}",
+    "from": "cd2512e6"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "移至{empire}，来自",
+    "from": "8ace10f1"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "此帝国已有该遗珍",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "正在读取遗珍……",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "没有匹配的遗珍",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ 添加遗珍…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "添加新遗珍，或从其他帝国移来一件",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "添加遗珍需要游戏数据",
+    "from": "1c6d64e3"
+  },
+  "entity.resource_picker.name": {
+    "text": "添加资源",
+    "from": "3b25ab8b"
+  },
+  "entity.resource_picker.search_name": {
+    "text": "搜索资源",
+    "from": "dd886aee"
+  },
+  "entity.resource_picker.reading": {
+    "text": "正在读取资源……",
+    "from": "eb343cb9"
+  },
+  "entity.resource_picker.none_match": {
+    "text": "没有匹配的资源",
+    "from": "25ff20eb"
+  },
+  "entity.resource_picker.opener_label": {
+    "text": "+ 添加资源…",
+    "from": "351f2057"
+  },
+  "entity.resource_picker.opener_title": {
+    "text": "添加帝国尚未拥有的资源",
+    "from": "3ab19b3b"
+  },
+  "entity.resource_picker.opener_needs_game_data": {
+    "text": "添加资源需要游戏数据",
+    "from": "a9deda9d"
+  },
+  "entity.resource_picker.base_game": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "entity.leader_picker.name": {
+    "text": "添加领袖",
+    "from": "916599f9"
+  },
+  "entity.leader_picker.title": {
+    "text": "为{name}添加领袖",
+    "from": "5ba4e07e"
+  },
+  "entity.leader_picker.search_name": {
+    "text": "搜索领袖",
+    "from": "2b5baca3"
+  },
+  "entity.leader_picker.placeholder": {
+    "text": "搜索名称、类别或特质",
+    "from": "7e334946"
+  },
+  "entity.leader_picker.chips_name": {
+    "text": "领袖类别",
+    "from": "c05c9774"
+  },
+  "entity.leader_picker.reading_paragons": {
+    "text": "正在读取英杰……",
+    "from": "29ea1c43"
+  },
+  "entity.leader_picker.reading": {
+    "text": "正在读取候选人……",
+    "from": "dafdd651"
+  },
+  "entity.leader_picker.candidates": {
+    "text": "候选人",
+    "from": "fdc9c0f6"
+  },
+  "entity.leader_picker.new_leader": {
+    "text": "新领袖",
+    "from": "9a213980"
+  },
+  "entity.leader_picker.paragons": {
+    "text": "英杰",
+    "from": "28c51e0d"
+  },
+  "entity.leader_picker.all_paragons": {
+    "text": "所有英杰",
+    "from": "a0880b8a"
+  },
+  "entity.leader_picker.no_candidates": {
+    "text": "此帝国没有候选人。",
+    "from": "cae912ea"
+  },
+  "entity.leader_picker.takes_none": {
+    "text": "此帝国不能拥有领袖",
+    "from": "d9f42d30"
+  },
+  "entity.leader_picker.hire": {
+    "text": "雇佣",
+    "from": "cba8bbf6"
+  },
+  "entity.leader_picker.hire_named": {
+    "text": "雇佣{name}",
+    "from": "8d5c8187"
+  },
+  "entity.leader_picker.hired": {
+    "text": "已雇佣{name}",
+    "from": "c0eca3d1"
+  },
+  "entity.leader_picker.added": {
+    "text": "已添加{name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.leader_picker.moved": {
+    "text": "已将{name}移至此处",
+    "from": "ecf45fa6"
+  },
+  "entity.leader_picker.move_here": {
+    "text": "移至此处",
+    "from": "56f12477"
+  },
+  "entity.leader_picker.move_named": {
+    "text": "将{name}移至此处",
+    "from": "c95eaf81"
+  },
+  "entity.leader_picker.serves": {
+    "text": "效力于{empire}",
+    "from": "5fb287e7"
+  },
+  "entity.leader_picker.already_here": {
+    "text": "已在此帝国中",
+    "from": "0dde01d6"
+  },
+  "entity.leader_picker.gone": {
+    "text": "已死亡或离开，可以重新添加",
+    "from": "d377749b"
+  },
+  "entity.leader_picker.story": {
+    "text": "其剧情不会开始",
+    "from": "0aaa4e70"
+  },
+  "entity.leader_picker.story_sero": {
+    "text": "开始游玩一天后，首都会出现未开智物种",
+    "from": "3e56d990"
+  },
+  "entity.leader_picker.story_seralune": {
+    "text": "她的剧情在开始游玩约两年后开始",
+    "from": "545957da"
+  },
+  "entity.leader_picker.story_seralune_stays": {
+    "text": "剧情结束前，游戏不允许解雇她",
+    "from": "7cd377e8"
+  },
+  "entity.leader_picker.minds_ethics": {
+    "text": "如果帝国的思潮改变，可能会灰心或离开",
+    "from": "aa2d9af9"
+  },
+  "entity.leader_picker.rolls_traits": {
+    "text": "加入时不带游戏会为其随机生成的特质",
+    "from": "2e965f82"
+  },
+  "entity.leader_picker.left_out": {
+    "text": "在游戏中雇佣此人，效果比在这里添加更多",
+    "from": "0e46d12d"
+  },
+  "entity.leader_picker.gray_arrives": {
+    "text": "开始游玩一天后到达",
+    "from": "673a06af"
+  },
+  "entity.leader_picker.gray_form": {
+    "text": "到达后，在通讯（F10）中选择形态",
+    "from": "adc487fa"
+  },
+  "entity.leader_picker.gray_second": {
+    "text": "如果L-星团是空的，游戏之后可能会再带来一个小灰",
+    "from": "461c20ce"
+  },
+  "entity.leader_picker.gray_player_only": {
+    "text": "无法添加：只有玩家能为其选择形态",
+    "from": "7ea9fc24"
+  },
+  "entity.leader_picker.gray_added": {
+    "text": "{name}正在赶来",
+    "from": "4e2a11f7"
+  },
+  "entity.leader_picker.gray_on_the_way": {
+    "text": "已添加：开始游玩一天后到达",
+    "from": "673a6247"
+  },
+  "entity.leader_picker.gray_on_the_way_to": {
+    "text": "已在前往{empire}的途中",
+    "from": "6e95c752"
+  },
+  "entity.leader_picker.gray_present": {
+    "text": "已在此存档中",
+    "from": "fcc71cd9"
+  },
+  "entity.leader_picker.refused_changes_form": {
+    "text": "无法添加：会变成舰船或陆军",
+    "from": "cf6189f2"
+  },
+  "entity.leader_picker.refused_ship": {
+    "text": "无法添加：自带舰船",
+    "from": "53d642c6"
+  },
+  "entity.leader_picker.refused_state": {
+    "text": "无法添加：雇佣此人还会改变帝国",
+    "from": "cc309b9b"
+  },
+  "entity.leader_picker.refused_looks_vary": {
+    "text": "无法添加：每局游戏中外貌都不同",
+    "from": "57f4bd5e"
+  },
+  "entity.leader_picker.refused_unreadable": {
+    "text": "无法添加：游戏文件中关于此人的信息不足",
+    "from": "01679b67"
+  },
+  "entity.leader_picker.opener_label": {
+    "text": "+ 添加领袖…",
+    "from": "bc35d7f0"
+  },
+  "entity.leader_picker.opener_title": {
+    "text": "雇佣候选人，或添加新领袖或英杰",
+    "from": "b65eb681"
+  },
+  "entity.leader_picker.opener_needs_game_data": {
+    "text": "添加领袖需要游戏数据",
+    "from": "a88a0826"
+  },
+  "entity.trait_picker.name": {
+    "text": "添加特质",
+    "from": "576b15bf"
+  },
+  "entity.trait_picker.title": {
+    "text": "为{name}添加特质",
+    "from": "d7d26e1d"
+  },
+  "entity.trait_picker.search_name": {
+    "text": "搜索特质",
+    "from": "1b6d6740"
+  },
+  "entity.trait_picker.placeholder": {
+    "text": "搜索名称、类别或效果",
+    "from": "41c5cd2c"
+  },
+  "entity.trait_picker.has_it": {
+    "text": "此领袖已有该特质",
+    "from": "af3696d2"
+  },
+  "entity.trait_picker.has_higher": {
+    "text": "此领袖已有该特质的更高等级",
+    "from": "c4613629"
+  },
+  "entity.trait_picker.levels": {
+    "text": "等级1到{last}",
+    "from": "abd0485a"
+  },
+  "entity.trait_picker.level": {
+    "text": "等级{level}",
+    "from": "a811eec0"
+  },
+  "entity.trait_picker.level_field": {
+    "text": "特质等级",
+    "from": "1cb70c61"
+  },
+  "entity.trait_picker.chips_name": {
+    "text": "特质种类",
+    "from": "6973b5e5"
+  },
+  "entity.trait_picker.reading": {
+    "text": "正在读取特质……",
+    "from": "d7fa2925"
+  },
+  "entity.trait_picker.none_match": {
+    "text": "没有匹配的特质",
+    "from": "f12a75f7"
+  },
+  "entity.trait_picker.opener_label": {
+    "text": "+ 添加特质…",
+    "from": "8f6ba25e"
+  },
+  "entity.trait_picker.opener_title": {
+    "text": "添加任意特质，不限领袖的类别或等级",
+    "from": "89b04c55"
+  },
+  "entity.trait_picker.opener_needs_game_data": {
+    "text": "添加特质需要游戏数据",
+    "from": "fc870b4d"
+  },
+  "entity.trait_picker.chip_basic": {
+    "text": "普通",
+    "from": "309955e0"
+  },
+  "entity.trait_picker.chip_veteran": {
+    "text": "老练",
+    "from": "abcf0f13"
+  },
+  "entity.trait_picker.chip_subclass": {
+    "text": "老练类别",
+    "from": "671580f9"
+  },
+  "entity.trait_picker.chip_destiny": {
+    "text": "命定",
+    "from": "373d3683"
+  },
+  "entity.trait_picker.chip_negative": {
+    "text": "负面",
+    "from": "9f7bdabb"
+  },
+  "entity.trait_picker.class_title": {
+    "text": "{class}特质",
+    "from": "de07383f"
+  },
+  "entity.trait_picker.other_classes": {
+    "text": "其他类别",
+    "from": "30cedacd"
+  },
+  "entity.trait_picker.replaces": {
+    "text": "取代{names}",
+    "from": "230779aa"
+  },
+  "entity.trait_picker.excludes": {
+    "text": "与{names}互斥",
+    "from": "177f0036"
+  },
+  "entity.trait_picker.needs_dlc": {
+    "text": "游戏仅在拥有{dlc}时提供它",
+    "from": "783fbffe"
+  },
+  "entity.trait_picker.gain_effect": {
+    "text": "在这里添加，会跳过领袖获得此特质时游戏执行的操作。",
+    "from": "372a0f84"
+  },
+  "entity.trait_picker.added": {
+    "text": "已添加{name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.species.heading": {
+    "text": "物种",
+    "from": "56205e12"
+  },
+  "entity.species.block_title": {
+    "text": "物种 · {count}",
+    "from": "36beedbe"
+  },
+  "entity.species.list_unreadable": {
+    "text": "无法读取此帝国的物种：{error}",
+    "from": "8ff47150"
+  },
+  "entity.species.with_subspecies": {
+    "text": "含亚种共{n}个",
+    "from": "1afc7b98"
+  },
+  "entity.species.filter": {
+    "text": "按名称或特质筛选",
+    "from": "811dea0c"
+  },
+  "entity.species.none_match": {
+    "text": "没有匹配的物种",
+    "from": "f86f824c"
+  },
+  "entity.species.founder": {
+    "text": "创始物种",
+    "from": "1b814e5c"
+  },
+  "entity.species.base": {
+    "text": "基础物种",
+    "from": "3003d90c"
+  },
+  "entity.species.same_traits": {
+    "text": "特质与基础物种相同",
+    "from": "468b6b79"
+  },
+  "entity.species.open": {
+    "text": "打开该物种的页面",
+    "from": "3af93e50"
+  },
+  "entity.species.traits_title": {
+    "text": "特质 · {count}",
+    "from": "c716ec2d"
+  },
+  "entity.species.trait.positive": {
+    "text": "正面特质",
+    "from": "329168f7"
+  },
+  "entity.species.trait.climate": {
+    "text": "气候特质",
+    "from": "90c39daf"
+  },
+  "entity.species.trait_unlisted": {
+    "text": "可能还有其他取决于行星或帝国的效果。",
+    "from": "b6c713d4"
+  },
+  "entity.species.not_offered_with": {
+    "text": "已有{names}时，游戏不提供此特质",
+    "from": "79d45554"
+  },
+  "entity.species.one_climate": {
+    "text": "一个物种通常只有一种气候偏好",
+    "from": "01d487f7"
+  },
+  "entity.species.no_climate": {
+    "text": "没有气候偏好时，在大多数行星上的宜居性会更低。",
+    "from": "b7446540"
+  },
+  "entity.species.every_empire": {
+    "text": "更改会应用于拥有此物种的全部{count}个帝国。",
+    "from": "5378719a"
+  },
+  "entity.species.pops_by_empire": {
+    "text": "各帝国人口",
+    "from": "6ccb3f9e"
+  },
+  "entity.species.other_versions": {
+    "text": "{name}的其他版本",
+    "from": "dfb0c09b"
+  },
+  "entity.species_picker.opener_title": {
+    "text": "添加任意特质，不限物种类别",
+    "from": "c4457736"
+  },
+  "entity.species_picker.has_it": {
+    "text": "此物种已有该特质",
+    "from": "64ee6cfe"
+  },
+  "entity.species_picker.points": {
+    "text": {
+      "other": "{n}点"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.species_picker.chip_positive": {
+    "text": "正面",
+    "from": "14e9f4e3"
+  },
+  "entity.species_picker.chip_climate": {
+    "text": "气候",
+    "from": "b5690169"
+  },
+  "entity.species_picker.not_offered": {
+    "text": "游戏中不向此物种提供",
+    "from": "e59d4b5b"
   },
   "entity.size.change": {
     "text": "更改天体的规模",
@@ -737,6 +1973,14 @@
     "text": "无法读取这个虫洞的文本：{error}",
     "from": "4a506822"
   },
+  "entity.source.unreadable.leader": {
+    "text": "无法读取此领袖的文本：{error}",
+    "from": "dfa47a3c"
+  },
+  "entity.source.unreadable.species": {
+    "text": "无法读取此物种的文本：{error}",
+    "from": "84b82ad0"
+  },
   "entity.source.reading.system": {
     "text": "正在读取恒星系的文本……",
     "from": "637e2f74"
@@ -785,6 +2029,14 @@
     "text": "正在读取虫洞的文本……",
     "from": "a357da62"
   },
+  "entity.source.reading.leader": {
+    "text": "正在读取领袖的文本……",
+    "from": "436bd63a"
+  },
+  "entity.source.reading.species": {
+    "text": "正在读取物种的文本……",
+    "from": "33d3a283"
+  },
   "entity.source.truncated.system": {
     "text": "仅显示这个恒星系的前1 MiB。",
     "from": "c44f3c8c"
@@ -832,6 +2084,14 @@
   "entity.source.truncated.wormhole": {
     "text": "仅显示这个虫洞的前1 MiB。",
     "from": "2c8ab1cd"
+  },
+  "entity.source.truncated.leader": {
+    "text": "仅显示此领袖的前1 MiB。",
+    "from": "f138138d"
+  },
+  "entity.source.truncated.species": {
+    "text": "仅显示此物种的前1 MiB。",
+    "from": "54bca213"
   },
   "entity.star.no_choice": {
     "text": "游戏数据中没有其他恒星类型",
@@ -901,13 +2161,9 @@
     "text": "打开该帝国的页面",
     "from": "22722f12"
   },
-  "entity.colony.species_pops": {
-    "text": "{name} {pops}",
-    "from": "4916eba8"
-  },
   "entity.colony.species_fallback": {
     "text": "物种 #{id}",
-    "from": "57d96eb9"
+    "from": "8afba444"
   },
   "entity.colony.title": {
     "text": "殖民地",
@@ -957,6 +2213,10 @@
     "text": "清理需{cost}，历时{days}",
     "from": "6fd510cf"
   },
+  "entity.deposits.clears_in": {
+    "text": "清理历时{days}",
+    "from": "bd5b6331"
+  },
   "entity.deposits.hides": {
     "text": "遮蔽{name}",
     "from": "5732281b"
@@ -973,13 +2233,17 @@
     "text": "移除一处此类型的资源贮藏",
     "from": "cdfc61bc"
   },
+  "entity.deposits.section": {
+    "text": "资源贮藏和地块障碍",
+    "from": "3a5c15af"
+  },
   "entity.deposits.title": {
     "text": "资源贮藏",
     "from": "1b34932b"
   },
-  "entity.deposits.blockers_heading": {
-    "text": "地块障碍 · {count}",
-    "from": "dc722d96"
+  "entity.deposits.blocker": {
+    "text": "地块障碍",
+    "from": "8cd6bbc7"
   },
   "entity.dig_site.remove_excavating": {
     "text": "移除这处考古遗址。正在发掘它的舰船会在游戏第一天停止发掘。",
@@ -993,9 +2257,93 @@
     "text": "考古遗址",
     "from": "e00ef15a"
   },
+  "entity.landscape.label": {
+    "text": "地貌",
+    "from": "e658d3ae"
+  },
   "entity.model.label": {
     "text": "模型",
     "from": "5e2c614c"
+  },
+  "entity.look.label": {
+    "text": "外观",
+    "from": "a0de5719"
+  },
+  "entity.look.edit": {
+    "text": "编辑外观",
+    "from": "725c402e"
+  },
+  "entity.look.class_own": {
+    "text": "类型默认",
+    "from": "b66fea13"
+  },
+  "entity.look.set_model": {
+    "text": "{name}模型",
+    "from": "63da5b6e"
+  },
+  "entity.look.set_landscape": {
+    "text": "{name}地貌",
+    "from": "f5d453ac"
+  },
+  "entity.look.title": {
+    "text": "{name}的外观",
+    "from": "f95a6e98"
+  },
+  "entity.look.only_look": {
+    "text": "这只会更改外观。其类型仍为{className}，宜居性和区划不变。",
+    "from": "528c2317"
+  },
+  "entity.look.only_look_star": {
+    "text": "这只会更改外观。其类型仍为{className}，并仍决定其颜色和光照。",
+    "from": "d662ef28"
+  },
+  "entity.look.chosen": {
+    "text": "{part} · {name}",
+    "from": "97c50837"
+  },
+  "entity.look.search_models": {
+    "text": "搜索模型",
+    "from": "10421935"
+  },
+  "entity.look.search_landscapes": {
+    "text": "搜索地貌",
+    "from": "a89ed1e1"
+  },
+  "entity.look.in_system_view": {
+    "text": "在恒星系地图中",
+    "from": "9dac8e82"
+  },
+  "entity.look.rays_in_game": {
+    "text": "此模型的光芒仅在游戏中可见。",
+    "from": "e64c842a"
+  },
+  "entity.look.crystals_in_game": {
+    "text": "此恒星的晶体仅在游戏中可见。",
+    "from": "75436e30"
+  },
+  "entity.look.parts_in_game": {
+    "text": "此模型的某些部分可能仅在游戏中可见。",
+    "from": "d5be40b2"
+  },
+  "entity.look.on_planet_screen": {
+    "text": "行星界面中的地貌",
+    "from": "40742630"
+  },
+  "entity.look.on_star_screen": {
+    "text": "恒星界面中的地貌",
+    "from": "f836becf"
+  },
+  "entity.look.no_picture": {
+    "text": "此项没有图片",
+    "from": "7d129922"
+  },
+  "entity.look.save": {
+    "text": "保存更改",
+    "from": "dd0ae7a5"
+  },
+  "entity.look.unchanged": {
+    "text": "尚未更改任何内容",
+    "from": "4a6976d1"
   },
   "entity.modifiers.remove_feature": {
     "text": "移除这个行星特征",
@@ -1009,9 +2357,27 @@
     "text": "修正",
     "from": "072da57f"
   },
+  "entity.moons.none": {
+    "text": "无。",
+    "from": "903ea500"
+  },
   "entity.moons.title": {
     "text": "卫星",
     "from": "31bce7e1"
+  },
+  "entity.surveys.spread": {
+    "text": {
+      "other": "{count}/{n}个帝国"
+    },
+    "from": "dfdc5e28"
+  },
+  "entity.surveys.owned": {
+    "text": "{empire}拥有此恒星系，因此游戏将这里的所有天体都视为已由其调查。",
+    "from": "c237997a"
+  },
+  "entity.surveys.anomaly_waits": {
+    "text": "在这里勾选的帝国不会发现该异常现象。",
+    "from": "d878cbb1"
   },
   "entity.system_field.reading_targets": {
     "text": "正在读取这颗行星可移往的位置……",
@@ -1036,6 +2402,22 @@
   "entity.system_field.empty": {
     "text": "没有匹配的恒星系",
     "from": "4f2da26e"
+  },
+  "entity.empire_field.unowned": {
+    "text": "无主",
+    "from": "f53b1c2d"
+  },
+  "entity.empire_field.find_hint": {
+    "text": "按名称查找帝国",
+    "from": "d7f728c8"
+  },
+  "entity.empire_field.more": {
+    "text": "继续输入以缩小列表",
+    "from": "fd526156"
+  },
+  "entity.empire_field.empty": {
+    "text": "没有匹配的帝国",
+    "from": "19d0d30d"
   },
   "entity.modifier_picker.has_it": {
     "text": "已有",
@@ -1068,6 +2450,10 @@
   "entity.modifier_picker.name": {
     "text": "添加修正",
     "from": "9a939257"
+  },
+  "entity.modifier_picker.title": {
+    "text": "为{name}添加修正",
+    "from": "d83ba839"
   },
   "entity.modifier_picker.search_name": {
     "text": "搜索修正",
@@ -1127,6 +2513,14 @@
     "text": "天数",
     "from": "e08c0aa8"
   },
+  "entity.modifier_duration.wrong_days": {
+    "text": "输入整数天数，至少为1",
+    "from": "35e3c4c1"
+  },
+  "entity.modifier_duration.too_many_days": {
+    "text": "输入不超过{n}的天数",
+    "from": "f0e8aaee"
+  },
   "entity.megastructure.title": {
     "text": "巨型结构",
     "from": "576a40aa"
@@ -1146,10 +2540,6 @@
   "entity.wormhole.not_in_system": {
     "text": "这个虫洞不在该恒星系中。",
     "from": "5110b88e"
-  },
-  "entity.wormhole.reading": {
-    "text": "正在读取恒星系……",
-    "from": "9cbfc4c9"
   },
   "entity.wormhole.leads_to": {
     "text": "通往",
@@ -1195,10 +2585,6 @@
     "text": "无",
     "from": "140bedbf"
   },
-  "entity.country.backgrounds": {
-    "text": "背景",
-    "from": "16a0b5fa"
-  },
   "entity.country.flag": {
     "text": "旗帜",
     "from": "55212797"
@@ -1207,29 +2593,53 @@
     "text": "徽记",
     "from": "c80a99ef"
   },
-  "entity.country.emblem_hint": {
-    "text": "旗帜中央的徽记",
-    "from": "dc6409a0"
+  "entity.country.search_emblems": {
+    "text": "搜索徽记",
+    "from": "6dee0f30"
+  },
+  "entity.country.emblem_category": {
+    "text": "徽记类别",
+    "from": "bc013bc8"
+  },
+  "entity.country.all_emblems": {
+    "text": "全部（{count}）",
+    "from": "a58a7734"
   },
   "entity.country.background": {
     "text": "背景",
     "from": "ea2b8a87"
   },
-  "entity.country.background_hint": {
-    "text": "徽记后方的图案",
-    "from": "0df129e3"
+  "entity.country.search_backgrounds": {
+    "text": "搜索背景",
+    "from": "4ea00374"
   },
-  "entity.country.primary": {
-    "text": "主色",
-    "from": "efe10c80"
+  "entity.country.colours": {
+    "text": "颜色",
+    "from": "88f20221"
+  },
+  "entity.country.colour_chosen": {
+    "text": "颜色 · {part}：{name}",
+    "from": "cd10a9df"
+  },
+  "entity.country.colour_is": {
+    "text": "{part}：{name}",
+    "from": "e6cb8d2c"
+  },
+  "entity.country.colour_of": {
+    "text": "要更改的颜色",
+    "from": "0600efa9"
+  },
+  "entity.country.colour_primary": {
+    "text": "旗帜主色",
+    "from": "ac5eac02"
   },
   "entity.country.primary_hint": {
     "text": "旗帜的主色",
     "from": "f3691a7c"
   },
-  "entity.country.secondary": {
-    "text": "次色",
-    "from": "62f2ccff"
+  "entity.country.colour_secondary": {
+    "text": "旗帜次色",
+    "from": "401da88c"
   },
   "entity.country.secondary_hint": {
     "text": "旗帜的次色",
@@ -1239,45 +2649,53 @@
     "text": "存档需要{mod}才能显示这面旗帜。",
     "from": "38901899"
   },
-  "entity.country.map_colours": {
-    "text": "地图颜色",
-    "from": "0d95e36e"
-  },
   "entity.country.independent_hint": {
-    "text": "开启：边境和填充使用下方的颜色。关闭：使用旗帜的主色和次色。",
-    "from": "0a0156bb"
+    "text": "开启：边境和填充使用各自的颜色。关闭：地图使用旗帜的颜色。",
+    "from": "be8ba75f"
   },
-  "entity.country.border": {
-    "text": "边境",
-    "from": "3b4bdff3"
+  "entity.country.colour_border": {
+    "text": "地图边境",
+    "from": "fdccf487"
   },
   "entity.country.border_hint": {
     "text": "地图上帝国边境的颜色",
     "from": "9c42a08c"
   },
-  "entity.country.fill": {
-    "text": "填充",
-    "from": "033955d4"
+  "entity.country.colour_fill": {
+    "text": "地图填充",
+    "from": "a67fbe8a"
   },
   "entity.country.fill_hint": {
     "text": "地图上帝国领土的填充颜色",
     "from": "99b93be0"
   },
-  "entity.country.flag_primary": {
-    "text": "旗帜主色",
-    "from": "27a5c689"
-  },
-  "entity.country.flag_secondary": {
-    "text": "旗帜次色",
-    "from": "f8123935"
-  },
   "entity.country.map_uses_flag": {
-    "text": "地图使用旗帜的主色和次色。",
-    "from": "6a20c610"
+    "text": "地图使用旗帜的颜色。",
+    "from": "b82226be"
   },
   "entity.country.empire": {
     "text": "帝国",
     "from": "bb577d43"
+  },
+  "entity.country.edit_look": {
+    "text": "编辑名称、旗帜和颜色",
+    "from": "ca713c0c"
+  },
+  "entity.country.look_title": {
+    "text": "编辑名称、旗帜和颜色 · {name}",
+    "from": "a6f4319a"
+  },
+  "entity.country.needs_name": {
+    "text": "请输入帝国名称",
+    "from": "efbf48c3"
+  },
+  "entity.country.border_near": {
+    "text": "放大时地图上的帝国边境",
+    "from": "7c519955"
+  },
+  "entity.country.border_far": {
+    "text": "缩小时地图上的帝国领土",
+    "from": "2c5f6888"
   },
   "entity.country.empire_name": {
     "text": "帝国名称",
@@ -1291,17 +2709,13 @@
     "text": "时代",
     "from": "39b7370f"
   },
-  "entity.country.government": {
-    "text": "政府",
-    "from": "c71e90d2"
+  "entity.country.origin": {
+    "text": "起源",
+    "from": "d3e1c5f8"
   },
-  "entity.country.government_locked": {
-    "text": "本编辑器暂时无法更改帝国的政府。",
-    "from": "9d62b450"
-  },
-  "entity.country.on_data_tab": {
-    "text": "在“数据”页",
-    "from": "ed665751"
+  "entity.country.origin_unreadable": {
+    "text": "无法读取：{error}",
+    "from": "8988c290"
   },
   "entity.country.capital": {
     "text": "首都",
@@ -1314,6 +2728,32 @@
   "entity.country.systems": {
     "text": "恒星系",
     "from": "d9148b16"
+  },
+  "entity.pre_ftl.title": {
+    "text": "前超光速文明",
+    "from": "a68f576b"
+  },
+  "entity.pre_ftl.count": {
+    "text": {
+      "other": "{n}个前超光速文明"
+    },
+    "from": "4cf29bcd"
+  },
+  "entity.pre_ftl.age": {
+    "text": "时代",
+    "from": "39b7370f"
+  },
+  "entity.pre_ftl.set_age": {
+    "text": "设置前超光速文明的时代",
+    "from": "de8d19dc"
+  },
+  "entity.pre_ftl.choose": {
+    "text": "选择…",
+    "from": "7ca41615"
+  },
+  "entity.pre_ftl.buildings_note": {
+    "text": "旧建筑会保留，直到该文明下一次进步。",
+    "from": "f8d6f1de"
   },
   "entity.precursor.take_back": {
     "text": "从这个帝国收回{name}",
@@ -1374,5 +2814,25 @@
   "entity.precursor.try_again": {
     "text": "重试",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "{empire}的领袖",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "按名称、类别或职务搜索",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "类别",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "正在读取领袖……",
+    "from": "7ffad778"
   }
 }

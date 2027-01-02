@@ -108,8 +108,7 @@ fn a_rename_puts_the_old_name_back_in_its_pool_and_takes_the_new_one_from_its_ow
     let star_names = free_star_names(session.doc());
     session.apply(add(black_hole(&first))).expect("add");
 
-    let result = round_trip_step(&mut session, "rename", rename(ADDED, &second));
-    assert_eq!(result.inverse, rename(ADDED, &first));
+    round_trip_step(&mut session, "rename", rename(ADDED, &second));
     assert_eq!(black_holes(&session, &first), 1);
     assert_eq!(black_holes(&session, &second), 0);
 

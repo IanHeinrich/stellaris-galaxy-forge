@@ -33,7 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let gd = sgf_gamedata::load(&opts, sgf_gamedata::Meter::silent())?;
     let cache = tempfile::tempdir()?;
     let textures = Textures::new(Some(cache.path().to_path_buf()));
-    let names: Vec<String> = gd.portraits.names().map(str::to_owned).collect();
+    let names: Vec<String> = gd.empires.portraits.names().map(str::to_owned).collect();
     let started = Instant::now();
     let cores = std::thread::available_parallelism().map_or(1, NonZero::get);
     let share = names.len().div_ceil(cores).max(1);

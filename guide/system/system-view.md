@@ -173,8 +173,9 @@ month under its name. This is the base output, before your empire's
 modifiers, so the game can show a different figure.
 
 Hover over a megastructure or starbase to see its name. Click its model
-to open its page in the Inspector. To select a planet or star under a
-megastructure, click the planet or star itself or its name plate.
+to open its page in the Inspector. To select the planet or star under a
+megastructure, click the planet or star itself. You can also select the
+planet by its name plate.
 
 Right-click a megastructure to inspect it or delete it. See
 [Delete a megastructure](megastructures.md#delete-a-megastructure).
@@ -187,7 +188,8 @@ installed shows the game's megastructure icon instead.
 Press <kbd>7</kbd> in a system view to hide them, or turn off
 Megastructures and starbases in the Layers menu.
 
-To add a megastructure, right-click a body or empty space. See
+To add a megastructure, right-click a body or empty space, or click
+"+ Add megastructure…" on the system's page. See
 [Add a megastructure](megastructures.md#add-a-megastructure).
 
 ### In a scenario <Badge type="info" text="Scenario" />
@@ -248,6 +250,8 @@ A guardian, such as the Ether Drake, has a larger icon and its name on a
 plate. It keeps its own icon in a group. Where plates are crowded, zoom
 in to see its name.
 
+![The Ether Drake beside its star, with a larger icon and its name on a plate](../images/system/guardian.png)
+
 Hover over a fleet to see its name, its owner and its power. Click it to
 open its page in the Inspector. The page shows the fleet's owner, its
 distance and angle from the centre, its ships, its power, its order and
@@ -270,6 +274,15 @@ too. Stations and starbases have no controls for this.
 To move a fleet within its system, drag it, or type a Distance or an
 Angle on its page. To park it at a planet, moon or star,
 pick one under Orbits.
+
+When more than four fleets of one empire share a spot, they show as one icon
+with their number and, if they can fight, their total power. Click it to
+spread them out, then drag the one you want.
+
+To move or delete several fleets at once, hold <kbd>Shift</kbd> or
+<kbd>Ctrl</kbd> and click each one, or click a stack to select all of it.
+Then drag any of them to move them together, or use the fields on their
+page. <kbd>Esc</kbd> clears the selection.
 
 To move a fleet to another system:
 

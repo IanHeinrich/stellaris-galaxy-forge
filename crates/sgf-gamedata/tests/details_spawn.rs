@@ -9,7 +9,7 @@ use sgf_core::views::details::{
     SystemDetails, UnknownClass, UsageOdds,
 };
 
-use sgf_gamedata::layouts::{self, Eligibility, Unsupported};
+use sgf_gamedata::generate::layouts::{self, Eligibility, Unsupported};
 use sgf_gamedata::scripts::chain;
 use sgf_gamedata::views::InitializerView;
 

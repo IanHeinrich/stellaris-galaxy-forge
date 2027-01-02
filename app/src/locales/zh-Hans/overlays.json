@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "位置",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "所选环境物体",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "未选择物体。",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "游戏中",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "在{system}添加环境物体",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "添加",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "类型",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "筛选环境物体",
-    "from": "978095a2"
+    "text": "搜索环境物体",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "环境物体",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "环境物体分组",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "该行星",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "在{system}添加巨型结构",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "添加",
@@ -55,21 +55,25 @@
     "text": "所有者",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "类型",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "没有匹配的巨型结构。",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "筛选巨型结构",
-    "from": "186f62a0"
+    "text": "搜索巨型结构",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "巨型结构",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "巨型结构分组",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "未选择巨型结构。",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index}/{count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "文件在磁盘上已更改",
-    "from": "e80ae0a8"
+    "text": "覆盖较新的文件？",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
-    "text": "在你打开此文件之后，有程序（很可能是Stellaris）写入过它。覆盖时，较新的版本会作为备份保存在旁边。",
-    "from": "b6f064f4"
+    "text": "在你打开此文件之后，有程序（很可能是游戏）写入过它。覆盖时，较新的版本会作为备份保存在旁边。",
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "另存为…",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "覆盖",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "保存此地图？",
@@ -129,9 +129,9 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "other": "此地图有{n}个问题，可能影响实际游戏。"
+      "other": "此地图有{n}个新问题，可能影响实际游戏。"
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "查看问题",
@@ -140,10 +140,6 @@
   "overlays.save_issues.save": {
     "text": "仍然保存",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "取消",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "布置失落帝国区域",
@@ -241,13 +237,13 @@
     "text": "参数",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "保存",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "打开",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "更换编辑器",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "取消",
@@ -362,20 +358,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "自行构建…",
-    "from": "737fae44"
+    "text": "构建多星恒星系…",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "多恒星系统",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "更多恒星系…",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "正在读取类别……",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "随机（与游戏相同）",
-    "from": "8c9ff7ae"
+    "text": "随机恒星系",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "几率与游戏相同",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "游戏开始时选取",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "你的默认恒星系",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
-    "text": "特殊…",
-    "from": "38a15d13"
+    "text": "特殊恒星系…",
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "我的恒星系…",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "在此添加恒星系",
@@ -392,6 +408,10 @@
   "overlays.menu.inspect": {
     "text": "检查",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "移至恒星系…",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "解锁",
@@ -489,14 +509,6 @@
     "text": "空白区域",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "新建恒星系，来源…",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "新建特殊恒星系…",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "在此新建星云",
     "from": "b22070b0"
@@ -521,6 +533,10 @@
     "text": "孤立",
     "from": "8d444ce0"
   },
+  "overlays.menu.save_system": {
+    "text": "保存到我的恒星系…",
+    "from": "12fac488"
+  },
   "overlays.menu.connect_selected": {
     "text": "将所选连接到{name}（{count}）",
     "from": "d99a1463"
@@ -540,6 +556,26 @@
   "overlays.menu.allow_to_selected": {
     "text": "允许与所选之间的航道（{count}）",
     "from": "b73e0741"
+  },
+  "overlays.menu.open_empire": {
+    "text": "打开帝国",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "科技…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "领袖…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "遗珍…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "编辑名称、旗帜和颜色…",
+    "from": "8e5ff4c3"
   },
   "overlays.menu.set_initializer": {
     "text": "设置初始化器…",

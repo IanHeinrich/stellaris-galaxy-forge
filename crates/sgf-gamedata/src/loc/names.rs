@@ -92,7 +92,7 @@ impl Localisation {
             None => {
                 let entry = format_key(&template.key)
                     .map(str::to_owned)
-                    .or_else(|| self.entry(&template.key))
+                    .or_else(|| self.entry_of(template))
                     .unwrap_or_else(|| display_name(&template.key));
                 choose(&entry, &tags(entry.contains(VARIANT)))
             }

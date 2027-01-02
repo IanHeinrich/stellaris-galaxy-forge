@@ -4,8 +4,6 @@ expression: value
 ---
 Moved megastructure gateway_ruined in Kel #1 from 100 at 180° to 120 at 90°
 touched: [1]
-inverse: RestoreEntities "Undid: Moved megastructure gateway_ruined in Kel #1 from 100 at 180° to 120 at 90°"
-  System 1 (505 bytes)
 … and 5 other issues
 
 --- scenario

@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import { Texture, type Renderer } from "pixi.js";
 import { useDetailsStore } from "../../store/detailsStore";
+import { SAVE_CAPABILITIES } from "../../generated/constants";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { markedPower } from "../../lib/details/fleets";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useSceneStore } from "../../store/sceneStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { byId, fleetSummary, name, placedNode, systemDetails } from "../../test/builders";
@@ -50,6 +53,9 @@ afterEach(() => {
   useGameDataStore.setState(useGameDataStore.getInitialState());
   useMapChromeStore.setState(useMapChromeStore.getInitialState());
   useInspectorStore.setState(useInspectorStore.getInitialState());
+  useSceneStore.getState().spreadOut([]);
+  useSceneStore.getState().clearPicked();
+  useFileSessionStore.setState(useFileSessionStore.getInitialState());
 });
 
 describe("a fleet in the system scene", () => {
@@ -80,7 +86,7 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointermove", at.x, at.y);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
       title: "Ether Drake",
-      lines: ["Guardian", "#3", "power 8,019", "drag to move"],
+      lines: ["Guardian", "#3", { label: markedPower("8,019"), value: "" }, "drag to move"],
     });
 
     canvas.fire("pointerdown", at.x, at.y);
@@ -121,9 +127,11 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointermove", at.x, at.y);
     const { tooltip } = useMapChromeStore.getState();
     expect(tooltip?.title).toBe("#3 · 11 fleets");
-    expect(tooltip?.lines).toHaveLength(9);
-    expect(tooltip?.lines[0]).toEqual({ label: "Fleet 10", value: "1,010" });
-    expect(tooltip?.lines[8]).toBe("and 3 more");
+    expect(tooltip?.lines).toHaveLength(11);
+    expect(tooltip?.lines[0]).toEqual({ label: "Total power", value: markedPower("11,055") });
+    expect(tooltip?.lines[1]).toEqual({ label: "Fleet 10", value: markedPower("1,010") });
+    expect(tooltip?.lines[9]).toBe("and 3 more");
+    expect(tooltip?.lines[10]).toBe("Click to spread them out");
 
     const page = { ref: { kind: "system" as const, id: SYSTEM }, label: "Here" };
     const body = { ref: { kind: "body" as const, system: SYSTEM, id: 2 }, label: "Earth" };
@@ -140,6 +148,7 @@ describe("a fleet in the system scene", () => {
       sections: { "system.military": false },
       reveal: "system.military",
     });
+    expect(useSceneStore.getState().spreadFleets).toEqual(fleets.map(({ id }) => id));
     useInspectorStore.setState(useInspectorStore.getInitialState());
   });
 
@@ -215,5 +224,81 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointerleave", pointer.x, pointer.y);
     zoomOnto(far, middle.x, middle.y);
     expect(title()).toBeUndefined();
+  });
+});
+
+describe("several fleets selected in the system scene", () => {
+  const standing = (apart: number) =>
+    [0, 1, 2, 3, 4].map((i) => fleetSummary({ id: 40 + i, at: [-90, i * apart] }));
+  const ids = standing(0).map(({ id }) => id);
+
+  /** The scene on a save with `fleets`, with what points at one of them and clicks it. */
+  function shownWith(fleets = standing(1)) {
+    const details = systemDetails({
+      id: SYSTEM,
+      inner_radius: 400,
+      planets: [SUN, NAMED_EARTH],
+      fleets_present: fleets,
+    });
+    useDetailsStore.setState({ details: new Map([[SYSTEM, details]]) });
+    useFileSessionStore.setState({
+      status: "ready",
+      kind: "save",
+      capabilities: SAVE_CAPABILITIES,
+    });
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const at = (index: number) => {
+      const { x, y } = drawnPoint(shown.context().structures[index], shown.cam.scale);
+      return shown.cam.worldToScreen(x, y);
+    };
+    const shiftClick = (index: number) => {
+      const { x, y } = at(index);
+      canvas.fire("pointerdown", x, y, { shiftKey: true });
+      canvas.fire("pointerup", x, y, { shiftKey: true });
+      shown.tick();
+    };
+    return { canvas, shown, at, shiftClick };
+  }
+  const selected = () => useSceneStore.getState().fleetSelection?.ids ?? null;
+
+  it("takes all of a count on a shift-click, spreads them, and lets one go on another", () => {
+    const { shown, shiftClick } = shownWith();
+    expect(shown.context().structures.map((s) => s.kind)).toEqual(["fleet_group"]);
+    shiftClick(0);
+    expect(selected()).toEqual(ids);
+    expect(shown.context().structures.map((s) => s.kind)).toEqual(ids.map(() => "fleet"));
+    const [first] = shown.context().structures;
+    shiftClick(0);
+    expect(selected()).toEqual(ids.filter((id) => id !== first.id));
+  });
+
+  it("drags them all with the one held, and keeps them selected", () => {
+    const fleets = standing(60);
+    const { canvas, shown, at, shiftClick } = shownWith(fleets);
+    for (const index of fleets.keys()) shiftClick(index);
+    const from = at(0);
+    canvas.fire("pointerdown", from.x, from.y);
+    canvas.fire("pointermove", from.x + 40, from.y);
+    canvas.fire("pointermove", from.x + 80, from.y + 30);
+    shown.tick();
+    const moved = shown.context().structures.filter((s) => s.kind === "fleet");
+    const by = moved.map((s) => {
+      const was = fleets.find((f) => f.id === s.id)!.at!;
+      return [Math.round(s.x - was[0]), Math.round(s.y - was[1])].join();
+    });
+    expect(new Set(by).size).toBe(1);
+    expect(by[0]).not.toBe("0,0");
+    expect(selected()).toEqual(ids);
+  });
+
+  it("lets the fleets go once a planet is selected", () => {
+    const { shiftClick } = shownWith();
+    shiftClick(0);
+    useSceneStore.getState().selectBody(SYSTEM, EARTH.id);
+    expect(useSceneStore.getState()).toMatchObject({
+      fleetSelection: null,
+      bodySelection: { system: SYSTEM, ids: [EARTH.id] },
+    });
   });
 });

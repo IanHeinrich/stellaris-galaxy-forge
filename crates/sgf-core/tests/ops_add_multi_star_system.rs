@@ -2,13 +2,13 @@
 //! a centre star and two companions at 220 with planets and moons of their own, and Alpha
 //! Centauri's (4.4 sample, system 278), with fixed star names, a star at a negative orbit
 //! and an anomaly on a companion's planet. Each is written as the game writes the system it
-//! copies, reads back exactly for a removal's and a reroll's inverse, and refuses a star
+//! copies, comes back exactly when a removal or a reroll is undone, and refuses a star
 //! anywhere but about the centre.
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::ops::{
-    BodyKind, BodySpec, Op, OpError, PrimaryName, SpecAnomaly, SpecBody, SpecStar, SystemAdd,
-    SystemExtras, SystemSpec, initializer_counts,
+    BodyKind, BodySpec, GivenName, Op, OpError, PrimaryName, SpecAnomaly, SpecBody, SpecStar,
+    SystemAdd, SystemExtras, SystemSpec, initializer_counts,
 };
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
@@ -109,7 +109,7 @@ fn alpha_centauri(at: &SystemSpec) -> SystemSpec {
         name: "NAME_Alpha_Centauri".to_owned(),
         star_class: "sc_trinary_1".to_owned(),
         initializer: "sol_neighbor_t1_first_colony".to_owned(),
-        star_name: PrimaryName::Fixed("NAME_Alpha_Centauri_A".to_owned()),
+        star_name: PrimaryName::Named(GivenName::fixed("NAME_Alpha_Centauri_A")),
         star: star(body("pc_g_star", 32, 15.0, 170.0, 0)),
         planets: vec![
             named(
@@ -403,10 +403,10 @@ fn a_spec_with_a_field_the_spec_lacks_is_refused() {
     );
 }
 
-/// Each shape, on both samples, added, rolled plain and back by the inverse, rolled as
-/// itself and removed: each inverse reads the spec back exactly and writes the text back.
+/// Each shape, on both samples, added, rolled plain and back from its spec, rolled as itself and
+/// removed: each roll back writes the text back, and the removal leaves the save as it was.
 #[test]
-fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
+fn each_shape_is_rolled_back_from_its_spec_and_removed() {
     for (label, shape) in SHAPES {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
@@ -418,7 +418,7 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = consistent_step(
+            consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
@@ -426,19 +426,12 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                     spec: plain,
                 },
             );
-            let Op::ReplaceSystemFromSpec { spec: back, .. } = &result.inverse else {
-                panic!("{:?}", result.inverse);
+            let again = Op::ReplaceSystemFromSpec {
+                system: id,
+                spec: spec.clone(),
             };
-            assert_eq!(
-                back,
-                &SystemSpec {
-                    lanes: back.lanes.clone(),
-                    ..spec.clone()
-                },
-                "{label} on {id}"
-            );
-            consistent_step(&mut session, "reroll back", result.inverse);
-            assert_eq!(current(&session), added, "{label} on {id}: the inverse");
+            consistent_step(&mut session, "reroll back", again);
+            assert_eq!(current(&session), added, "{label} on {id}: rolled back");
 
             session
                 .apply(Op::ReplaceSystemFromSpec {
@@ -453,13 +446,12 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 "{label} on {id}"
             );
 
-            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),
                 "{label} on {id}"
             );
-            assert_eq!(result.inverse, add(spec), "{label} on {id}");
         }
     }
 }
@@ -477,7 +469,7 @@ fn a_moon() -> BodySpec {
 
 #[test]
 fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
-    let parent = |e: &OpError| matches!(e, OpError::InvalidParent { .. });
+    let parent = |e: &OpError| e.message() == "A star can't orbit a star or a star's planet.";
     let cases: Vec<Case> = vec![
         (|s| s.star.moons = vec![a_star()], parent),
         (|s| s.planets[0].moons[1] = a_star(), parent),
@@ -495,11 +487,14 @@ fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
             |e| matches!(e, OpError::RingNotAllowed("errors.what.moon")),
         ),
         (
-            |s| s.star.name = Some("NAME_Star".to_owned()),
-            |e| matches!(e, OpError::FixedStarName),
+            |s| s.star.name = Some(GivenName::fixed("NAME_Star")),
+            |e| {
+                e.message()
+                    == "The star's body takes the star's name, so it can't have a fixed name."
+            },
         ),
         (
-            |s| s.star_name = PrimaryName::Fixed(String::new()),
+            |s| s.star_name = PrimaryName::Named(GivenName::fixed("")),
             |e| {
                 matches!(
                     e,

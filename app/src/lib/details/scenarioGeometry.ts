@@ -9,9 +9,9 @@ import {
   aboutMainStar,
   mainStarPoint,
   placedAmbientObject,
-} from "./ambientObjects";
+} from "../megastructures/ambientObjects";
 import { t } from "../i18n";
-import { MEGASTRUCTURE_FIXED, megastructureMove } from "./megastructureMoves";
+import { MEGASTRUCTURE_FIXED, megastructureMove } from "../megastructures/megastructureMoves";
 import {
   GEOMETRY_REASONS,
   type GeometryAdapter,
@@ -21,7 +21,7 @@ import {
   type SceneEditing,
 } from "./orbitIntent";
 import { near } from "./orbits";
-import { editableId } from "./placedRows";
+import { editableId } from "../megastructures/placedRows";
 import { layoutPreview, megastructureOp, NOTHING_EDITABLE } from "./saveGeometry";
 
 /** The ruins and ambient objects of the scenario's own block that may be dragged. */

@@ -1,18 +1,27 @@
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { buttonIn, elements } from "../../test/elements";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { elements } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useLayoutStore } from "../../store/layoutStore";
-import { usePaintModStore } from "../../store/paintModStore";
-import { PAINT_CHECK } from "../../lib/paintCopy";
-import { NewScenarioDialog, RouteCards, RouteFoot, RouteHelp } from "./NewScenarioDialog";
+import { useLayoutStore } from "../../store/app/layoutStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
+import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
+import type { SaveReply } from "../../generated/SaveReply";
+import { OPEN_RESULT, saveResult, SCENARIO_RESULT } from "../../store/fixture";
+import { followSession } from "../../store/follow/document";
+import { useQuestionStore } from "../../store/questionStore";
+import { edit, resetSession, session } from "../../store/sessionFixture";
+import { lastDrawn } from "../../test/drawn";
+import { flush } from "../../test/flush";
+import { mockedIpc } from "../../test/ipc";
+import { questions } from "../../test/questions";
+import { until } from "../../test/wait";
+import { Dialog } from "../Dialog";
+import { NewScenarioDialog, RouteCards, RouteHelp, ScenarioFrame } from "./NewScenarioDialog";
 import { t } from "../../lib/i18n";
 
 const BLANK = { name: "new_galaxy", radius: 400, coreRadius: 100, profile: "plain" as const };
@@ -32,13 +41,27 @@ function radiogroup(tree: ReactNode): ReactElement<{ onKeyDown: (e: unknown) => 
 const arrow = (key: string) => ({
   key,
   preventDefault: vi.fn(),
-  currentTarget: { querySelector: () => null },
+  stopPropagation: vi.fn(),
+  currentTarget: { querySelectorAll: () => [] },
 });
 
 const checked = (tree: ReactNode) =>
   elements(tree)
     .filter((el) => el.type === "button")
     .map((el) => (el.props as { "aria-checked": boolean })["aria-checked"]);
+
+type Submit = ReactElement<{ onSubmit: (e: unknown) => void }>;
+
+const frameOf = (route: "blank" | "game", blank: Parameters<typeof ScenarioFrame>[0]["blank"]) => (
+  <ScenarioFrame route={route} blank={blank}>
+    {null}
+  </ScenarioFrame>
+);
+
+function submit(tree: ReactNode): void {
+  const form = elements(tree).find((el): el is Submit => el.type === "form");
+  form!.props.onSubmit({ preventDefault: vi.fn() });
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,10 +108,14 @@ describe("the blank canvas", () => {
     const newScenario = vi.fn();
     useFileSessionStore.setState({ newScenario });
 
-    buttonIn(<RouteFoot route="blank" blank={BLANK} />, "Create")!.props.onClick();
+    submit(frameOf("blank", BLANK));
 
     expect(newScenario).toHaveBeenCalledWith(BLANK.name, BLANK.radius, BLANK.coreRadius, "plain");
-    expect(useLayoutStore.getState().scenarioDialog).toBe(false);
+  });
+
+  it("has a submit button, so Enter in a field creates it", () => {
+    const html = renderToStaticMarkup(<NewScenarioDialog />);
+    expect(html).toMatch(/<form.*<button type="submit" class="primary">Create<\/button>.*<\/form>/);
   });
 
   it("offers the Paint a Galaxy choice", () => {
@@ -100,7 +127,7 @@ describe("the blank canvas", () => {
     useFileSessionStore.setState({ newScenario });
 
     const blank = { ...BLANK, profile: "paint_a_galaxy" as const };
-    buttonIn(<RouteFoot route="blank" blank={blank} />, "Create")!.props.onClick();
+    submit(frameOf("blank", blank));
 
     expect(newScenario).toHaveBeenCalledWith(
       BLANK.name,
@@ -111,17 +138,76 @@ describe("the blank canvas", () => {
   });
 });
 
+describe("starting over a file with unsaved changes", () => {
+  beforeAll(followSession);
+  beforeEach(async () => {
+    resetSession();
+    await session().openSave(OPEN_RESULT.path);
+    await edit();
+    useLayoutStore.getState().showScenarioDialog();
+    mockedIpc.newScenario.mockResolvedValue({ ...SCENARIO_RESULT, path: null });
+    mockedIpc.saveDirs.mockResolvedValue([]);
+  });
+
+  it.each([
+    ["Cancel", null, true, 0],
+    ["Don't save", "discard", false, 1],
+  ] as const)("%s", async (_button, reply, open, made) => {
+    questions.mockReset();
+    submit(frameOf("blank", BLANK));
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    expect(useLayoutStore.getState().scenarioDialog).toBe(true);
+    useQuestionStore.getState().answer(reply);
+    await flush();
+    expect(useLayoutStore.getState().scenarioDialog).toBe(open);
+    expect(mockedIpc.newScenario).toHaveBeenCalledTimes(made);
+  });
+
+  it("waits, with nothing to cancel, while the file is saved on the way", async () => {
+    questions.mockReturnValue("save");
+    let land: (reply: SaveReply) => void = noop;
+    mockedIpc.save.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const button = (label: string) =>
+      new RegExp(`<button[^>]*?( disabled="")?>${label}</button>`).exec(
+        renderToStaticMarkup(<NewScenarioDialog />),
+      )?.[1];
+    expect([button("Cancel"), button("Create")]).toEqual([undefined, undefined]);
+
+    submit(frameOf("blank", BLANK));
+    await until(() => expect(mockedIpc.save).toHaveBeenCalledTimes(1));
+    expect([button("Cancel"), button("Create")]).toEqual([' disabled=""', ' disabled=""']);
+    const { onClose, onDismiss } = lastDrawn(({ type }) => type === Dialog, "the form") as {
+      onClose: () => void;
+      onDismiss: () => void;
+    };
+    onClose();
+    onDismiss();
+    expect(useLayoutStore.getState().scenarioDialog).toBe(true);
+
+    land(saveResult({ dirty: false }));
+    await until(() => expect(useLayoutStore.getState().scenarioDialog).toBe(false));
+    expect(mockedIpc.newScenario).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the form when the player cancels on the way to a save to pick", async () => {
+    questions.mockReturnValue(null);
+    submit(frameOf("game", BLANK));
+    await flush();
+    expect(useLayoutStore.getState().scenarioDialog).toBe(true);
+    expect(session().path).toBe(OPEN_RESULT.path);
+  });
+});
+
 describe("a galaxy from the game", () => {
   it("picks a save and opens it as a plain scenario while the box is unticked", () => {
     const pickAndOpen = vi.fn();
     useFileSessionStore.setState({ pickAndOpen });
 
-    const foot = <RouteFoot route="game" blank={BLANK} />;
-    expect(renderToStaticMarkup(foot)).toContain("Open a save…");
-    buttonIn(foot, "Open a save…")!.props.onClick();
+    const frame = frameOf("game", BLANK);
+    expect(renderToStaticMarkup(frame)).toContain("Open a save…");
+    submit(frame);
 
     expect(pickAndOpen).toHaveBeenCalledWith("scenario", "plain");
-    expect(useLayoutStore.getState().scenarioDialog).toBe(false);
   });
 
   it("opens the save under the Paint a Galaxy profile once the box is checked", () => {
@@ -129,7 +215,7 @@ describe("a galaxy from the game", () => {
     useFileSessionStore.setState({ pickAndOpen });
 
     const blank = { ...BLANK, profile: "paint_a_galaxy" as const };
-    buttonIn(<RouteFoot route="game" blank={blank} />, "Open a save…")!.props.onClick();
+    submit(frameOf("game", blank));
 
     expect(pickAndOpen).toHaveBeenCalledWith("scenario", "paint_a_galaxy");
   });

@@ -8,7 +8,7 @@ import {
   tiltAvailable,
 } from "../../lib/visual/tilt";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
 import "./chrome.css";

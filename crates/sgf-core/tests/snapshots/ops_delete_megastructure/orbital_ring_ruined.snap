@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #4 (orbital_ring_ruined) in Sargas #38
-inverse: RestoreEntities "Restored megastructure #4 (orbital_ring_ruined)"
-  System 38 (929 bytes)
-  Planet 936 (884 bytes)
-  Megastructure 4 (216 bytes)
 
 --- gamestate
 +++ gamestate

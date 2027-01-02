@@ -1,20 +1,21 @@
-import { ADD_MOON_LABEL, takesMoons } from "../../../lib/addBody";
+import { ADD_MOON_LABEL, moonHosts } from "../../../lib/addBody";
 import { lockedToName } from "../../../lib/details/orbitIntent";
-import { nextMoonRing, orbitParent } from "../../../lib/details/orbitReach";
+import { nextMoonPlace, orbitParent } from "../../../lib/details/orbitReach";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
-import { isRingSegment } from "../../../lib/details/ringWorldRemoval";
+import { isRingSegment } from "../../../lib/megastructures/ringWorldRemoval";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { isStar } from "../../../lib/details/starBody";
+import { addBodyAt } from "../../../store/bodies/bodyEdits";
 import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../store/inspectorStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
-import { useSystemGeometry } from "../../../store/systemGeometry";
+import { useSystemGeometry } from "../../../store/galaxy/systemGeometry";
+import { useAddBodyStore } from "../../../store/pickers/addBodyStore";
 import { useSystemBodyNames } from "../../useBodyName";
 import { AddBodyItems } from "./AddBodyItems";
 import { BodyMegastructureItem } from "./AddMegastructureItem";
@@ -40,7 +41,6 @@ export function BodyMenu({
   const details = useDetailsStore((s) => s.details.get(target.system));
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
-  const addBodyAt = useEditorStore((s) => s.addBodyAt);
   const { layout, editing, frame: geometry } = useSystemGeometry(target.system);
   const locked = useSceneStore((s) => s.lockedBodies.has(target.id));
   const lockBody = useSceneStore((s) => s.lockBody);
@@ -59,24 +59,12 @@ export function BodyMenu({
   const offers = planetPageOffers(capabilities, {
     star,
     ringable: false,
-    moonHost:
-      planet !== undefined &&
-      takesMoons(
-        planet,
-        details?.planets.find((p) => p.id === planet.parent),
-        {
-          star,
-          asteroid: planetClasses.get(planet.class)?.asteroid === true,
-        },
-      ),
+    moonHost: moonHosts(details?.planets ?? [], { planetClasses, starClasses }).some(
+      ({ id }) => id === target.id,
+    ),
   });
   const addMoon = (planetClass: string | null) =>
-    addBodyAt(
-      target.system,
-      { radius: nextMoonRing(geometry, target.id), angle: 0 },
-      target.id,
-      planetClass,
-    );
+    addBodyAt(target.system, nextMoonPlace(geometry, target.id), target.id, planetClass);
   const lockTo = placed === undefined ? null : lockedToName(orbitParent(layout, placed), nameOf);
   return (
     <MenuFrame {...frame} label={name}>
@@ -101,7 +89,14 @@ export function BodyMenu({
               : t("overlays.menu.lock_to", { name: lockTo })}
           </MenuItem>
         ))}
-      {offers.addMoon && <AddBodyItems label={t(ADD_MOON_LABEL)} moon add={addMoon} />}
+      {offers.addMoon && (
+        <AddBodyItems
+          label={t(ADD_MOON_LABEL)}
+          moon
+          add={addMoon}
+          choose={() => useAddBodyStore.getState().openAt(target.system, { around: target.id })}
+        />
+      )}
       <BodyMegastructureItem system={target.system} body={target.id} />
       {offers.deleteBody && name !== undefined && planet !== undefined && (
         <DeleteItem

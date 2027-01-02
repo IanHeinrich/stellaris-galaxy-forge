@@ -2,8 +2,6 @@ import type { KeyboardEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore, type SaveAnywayPrompt } from "../../store/fileSessionStore";
@@ -55,20 +53,22 @@ describe("the Save anyway dialog", () => {
   it("gives what follows the question a paragraph each, with the same arguments", () => {
     ask({
       question: "status.restore.question",
-      more: ["status.restore.loses_edits"],
+      more: ["status.restore.keeps_current"],
       args: { file: "a.sav", when: "today" },
     });
-    expect(renderToStaticMarkup(<SaveAnywayDialog />)).toContain(
-      "a.sav goes back to the version replaced today.\n\nYour unsaved changes to this file are lost.",
-    );
+    const html = renderToStaticMarkup(<SaveAnywayDialog />);
+    expect(html.match(/<p[^>]*>[^<]*/g)?.map((p) => p.replace(/<p[^>]*>/, ""))).toEqual([
+      "a.sav goes back to the version replaced today.",
+      "The file as it is now becomes a backup, so you can restore it again.",
+    ]);
   });
 
   it("shows the question with its findings a line each, and focuses Cancel", () => {
     ask();
     const html = renderToStaticMarkup(<SaveAnywayDialog />);
-    expect(html).toContain("Links in the save disagree</h1>");
+    expect(html).toContain("Save with links that disagree?</h1>");
     expect(html).toContain("finding a\nfinding b");
-    expect(buttons(html)).toEqual(["Save anyway", "Cancel"]);
+    expect(buttons(html)).toEqual(["Cancel", "Save anyway"]);
     expect(focused(html)).toEqual(["Cancel"]);
   });
 

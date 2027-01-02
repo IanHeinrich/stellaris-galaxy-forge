@@ -1,14 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { VANILLA_SYSTEM_RADII } from "../generated/constants";
 import { detail, fleetSummary, systemDetails } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { openFixtureSave, sessionError } from "./editorFixture";
 import { editResult } from "./fixture";
-import { moveFleetToSystem } from "./fleetEdits";
+import { deleteFleets, moveFleetsToSystem, moveFleetToSystem } from "./fleetEdits";
+import { msg } from "../lib/i18n";
+import { askedTexts } from "../test/questions";
 import { fleetEntry, useInspectorStore } from "./inspectorStore";
 import { useSceneStore } from "./sceneStore";
 
@@ -97,5 +96,52 @@ describe("moving a fleet to another system", () => {
     expect(await move()).toBe(false);
     expect(sessionError()).toBe("a refusal");
     expect(useSceneStore.getState().scene).toEqual({ kind: "system", id: SOL });
+  });
+});
+
+describe("several fleets at once", () => {
+  it("moves them to a system in one edit, and shows them selected there", async () => {
+    mockedIpc.getSystemDetails.mockResolvedValue([
+      systemDetails({
+        id: SOL,
+        fleets_present: [
+          fleetSummary({ id: DRAKE, at: [0, 250] }),
+          fleetSummary({ id: 22, at: [30, 40] }),
+          fleetSummary({ id: 23, at: [1, 1] }),
+        ],
+      }),
+      systemDetails({ id: CENTAURI, inner_radius: 100 }),
+    ]);
+    useSceneStore.getState().enterSystem(SOL);
+    expect(await moveFleetsToSystem([DRAKE, 22], SOL, CENTAURI)).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        type: "Batch",
+        ops: [
+          { type: "MoveFleet", fleet: DRAKE, system: CENTAURI, at: [0, 100] },
+          { type: "MoveFleet", fleet: 22, system: CENTAURI, at: [30, 40] },
+        ],
+      }),
+    );
+    expect(useSceneStore.getState()).toMatchObject({
+      scene: { kind: "system", id: CENTAURI },
+      fleetSelection: { system: CENTAURI, ids: [DRAKE, 22] },
+    });
+  });
+
+  it("asks once before deleting them in one edit", async () => {
+    mockedIpc.describeOp.mockResolvedValue(msg("ops.deleted", { what: "Ether Drake" }));
+    expect(await deleteFleets([DRAKE, 22])).toBe(true);
+    expect(askedTexts()).toEqual([
+      "Delete 2 fleets? Their ships go with them, and any armies and leaders aboard.",
+    ]);
+    expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        ops: [
+          { type: "DeleteFleet", fleet: DRAKE },
+          { type: "DeleteFleet", fleet: 22 },
+        ],
+      }),
+    );
   });
 });

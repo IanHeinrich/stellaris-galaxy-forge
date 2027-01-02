@@ -8,7 +8,7 @@ use ts_rs::TS;
 use crate::projections::galaxy::{SystemNode, display_template};
 use crate::projections::name::NameTemplate;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Nebula {
     pub name: NameTemplate,
@@ -26,6 +26,38 @@ pub struct Nebula {
     #[serde(skip)]
     #[ts(skip)]
     pub unread: Option<String>,
+    /// The parts of a save's nebula that can't be read; none for a scenario.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unplaced: UnreadExtent,
+    /// The members of a save's nebula whose lines can't be read; none for a scenario.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unread_members: UnreadMembers,
+}
+
+/// Why a save's nebula has no centre or no radius that can be read. Nobody knows what it covers
+/// then, so its members stay as they are listed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UnreadExtent {
+    pub centre: Option<String>,
+    pub radius: Option<String>,
+}
+
+/// What the member lines of a save's nebula leave open where they can't be read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UnreadMembers {
+    /// A line gives no id, so any system may be the member.
+    pub any: bool,
+    /// The systems whose ids stand behind an `=` without a key, which may have been a member's.
+    pub these: Vec<u32>,
+}
+
+impl UnreadMembers {
+    /// Whether system `id` may be one of them.
+    pub(crate) fn may_hold(&self, id: u32) -> bool {
+        self.any || self.these.contains(&id)
+    }
 }
 
 /// Whether all, some or none of a nebula's members are turbulent. A nebula with no
@@ -40,6 +72,11 @@ pub enum Turbulence {
 }
 
 impl Nebula {
+    /// Whether the document says where the nebula stands and how far it reaches.
+    pub fn knows_extent(&self) -> bool {
+        self.unplaced.centre.is_none() && self.unplaced.radius.is_none()
+    }
+
     /// See [`display_template`].
     pub fn display_name(&self) -> String {
         display_template(&self.name)
@@ -59,9 +96,9 @@ pub(super) fn fill_by_radius(nebulae: &mut [Nebula], systems: &HashMap<u32, Syst
     }
 }
 
-/// Whether the nebula's radius reaches the point.
+/// Whether the nebula's radius reaches the point. One whose place can't be read reaches none.
 pub(crate) fn covers(nebula: &Nebula, x: f64, y: f64) -> bool {
-    (x - nebula.x).hypot(y - nebula.y) <= nebula.radius
+    nebula.knows_extent() && (x - nebula.x).hypot(y - nebula.y) <= nebula.radius
 }
 
 /// The nebula whose centre is nearest the point among those covering it.

@@ -11,12 +11,12 @@ use crate::Span;
 use crate::cst::Node;
 use crate::date::GameDate;
 use crate::document::Document;
-use crate::format::save::write::flags::today;
-use crate::format::save::write::planet_entry::PlanetEntry;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::PlanetEntry;
 use crate::keys;
 use crate::lexer::{Token, TokenKind, tokens};
 use crate::message::Message;
-use crate::ops::{Op, OpError, Plan, Planned, Subject, Values};
+use crate::ops::{OpError, Plan, Subject, Values};
 use crate::overlay::Anchor;
 use crate::scan::unquote;
 use crate::session::Session;
@@ -49,7 +49,12 @@ const TEXT_KEY_ENDS: [&[u8]; 5] = [b"_name", b"_names", b"_variables", b"_text",
 /// The `key` of a notification's variable whose `value` is a date, such as an election's.
 const DATE_VARIABLES: [&[u8]; 2] = [b"DATE", b"TIME"];
 
-pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<Planned, OpError> {
+/// The save's date, in the gamestate and in `meta`, with every dated value moved by the same days,
+/// so ages, history and deadlines keep their distance from today: each date, quoted or bare, each
+/// hour count in a `flags` block and each pop faction's `unformable_since`, a day count. The dates
+/// the game writes for "never" (`0.01.01`, `-5070.07.21` and `9999.01.01`), countdowns in days and
+/// the galaxy's years after 2200 stay, and so does text a player gave that reads as a date.
+pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<Message, OpError> {
     let from = today(&s.doc)?;
     if from == date {
         return Err(OpError::unchanged(
@@ -83,12 +88,9 @@ pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<P
     {
         meta.replace_span(span, format!("\"{date}\""));
     }
-    Ok(Planned {
-        description: Message::new("ops.moved_date")
-            .arg("from", from.to_string())
-            .arg("to", date.to_string()),
-        inverse: Op::SetDate { date: from },
-    })
+    Ok(Message::new("ops.moved_date")
+        .arg("from", from.to_string())
+        .arg("to", date.to_string()))
 }
 
 /// The date the save moves from and to, and what a dated value becomes.
@@ -162,10 +164,11 @@ impl Shift {
     }
 
     fn refused(&self, reason: Message) -> OpError {
-        OpError::DateRefused {
-            date: self.to,
-            reason,
-        }
+        OpError::refused(
+            Message::new("errors.op.date_refused")
+                .arg("date", self.to.to_string())
+                .arg("reason", reason),
+        )
     }
 }
 

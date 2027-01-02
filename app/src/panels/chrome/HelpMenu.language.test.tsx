@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 // Every language has app text, so Russian stands in for one that has none yet.
 vi.mock("../../lib/i18n/catalogue", async (original) => {
@@ -10,7 +8,7 @@ vi.mock("../../lib/i18n/catalogue", async (original) => {
   return { ...real, hasAppText: (tag: string) => tag !== "ru" && real.hasAppText(tag) };
 });
 
-import { useLanguageStore } from "../../store/languageStore";
+import { useLanguageStore } from "../../store/app/languageStore";
 import { buttons, menuItem } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";
@@ -58,12 +56,12 @@ describe("the Help menu's language", () => {
 
   it("marks the pick, and a pick follows Stellaris no longer", async () => {
     expect(renderToStaticMarkup(menuItem(choices(), "Same as the system (English)"))).toContain(
-      'aria-pressed="true"',
+      'aria-checked="true"',
     );
     menuItem(choices(), "Deutsch").props.onClick();
     await until(() => expect(useLanguageStore.getState().pick).toBe("german"));
     expect(useLanguageStore.getState().language).toBe("german");
-    expect(renderToStaticMarkup(menuItem(choices(), "Deutsch"))).toContain('aria-pressed="true"');
+    expect(renderToStaticMarkup(menuItem(choices(), "Deutsch"))).toContain('aria-checked="true"');
     expect(dismiss).not.toHaveBeenCalled();
   });
 });

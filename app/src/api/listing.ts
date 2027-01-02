@@ -52,7 +52,10 @@ export function saveDetails(path: string): Promise<GalaxySettings> {
   return invoke<GalaxySettings>("save_details", { path });
 }
 
-/** The paths among `paths` that are not a file on disk. */
+/**
+ * The paths among `paths` that are not a file on disk, without any that couldn't be looked at.
+ * Rejects when that is all of them.
+ */
 export function missingPaths(paths: string[]): Promise<string[]> {
   return invoke<string[]>("missing_paths", { paths });
 }
@@ -62,7 +65,10 @@ export function siblingScenarioNames(path: string): Promise<Array<[string, strin
   return invoke<Array<[string, string]>>("sibling_scenario_names", { path });
 }
 
-/** True when `path` is under a Steam Cloud directory, where Steam may overwrite the file with its cloud copy. */
+/**
+ * True when `path` is under a Steam Cloud directory, where Steam may overwrite the file with its
+ * cloud copy. Rejects when it is under a Steam folder that couldn't be read.
+ */
 export function isCloudSave(path: string): Promise<boolean> {
   return invoke<boolean>("is_cloud_save", { path });
 }

@@ -9,11 +9,12 @@ import type { ScenarioSource } from "../generated/ScenarioSource";
 import type { DocumentKind } from "../generated/DocumentKind";
 import type { Setting } from "../generated/Setting";
 import type { OpenMode } from "../store/fileSessionStore";
-import type { RecentDoc } from "../store/recentsStore";
+import type { RecentDoc } from "../store/file/recentsStore";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
-import { scenarioForPaint } from "./paint";
+import { scenarioForPaint } from "./scenario/paint";
 import { fileName, joinPath, normalise, samePath } from "./paths";
+import { searchText } from "./text";
 import { versionShort } from "./version";
 
 /** The All tab's latest save card, then one section per tab. */
@@ -137,7 +138,7 @@ export interface OpenLists {
 }
 
 function haystack(fields: Array<string | null | undefined>): string {
-  return fields.filter(Boolean).join(" ").toLowerCase();
+  return searchText(fields.filter(Boolean).join(" "));
 }
 
 /** Every word of the filter has to be somewhere in the row's text. */
@@ -406,7 +407,7 @@ export const ALL_TAB_RECENTS = 5;
 
 /** The words a row has to hold for the filter to keep it; none keeps every row. */
 export function filterWords(filter: string): string[] {
-  return filter.toLowerCase().split(/\s+/).filter(Boolean);
+  return searchText(filter).split(/\s+/).filter(Boolean);
 }
 
 function everySection(state: OpenLists, recents: RecentDoc[]): Section[] {
@@ -418,9 +419,15 @@ function everySection(state: OpenLists, recents: RecentDoc[]): Section[] {
   ];
 }
 
-/** What the chosen tab lists, in order, with the filter applied; All leaves out an empty Recent. */
+/**
+ * What the chosen tab lists, in order, with the filter applied; All leaves out an empty Recent, and
+ * a filter every section it leaves nothing to show in.
+ */
 export function openSections(state: OpenLists, recents: RecentDoc[]): Section[] {
-  const all = everySection(state, recents);
+  const filtered = filterWords(state.filter).length > 0;
+  const all = everySection(state, recents).filter(
+    (s) => !filtered || s.rows.length > 0 || s.note !== null || s.notices.length > 0,
+  );
   if (state.tab !== "all") return all.filter((s) => s.id === state.tab);
   return withLatest(state, all)
     .filter((s) => s.id !== "recent" || s.rows.length > 0)
@@ -429,6 +436,14 @@ export function openSections(state: OpenLists, recents: RecentDoc[]): Section[] 
         ? { ...s, rows: s.rows.slice(0, ALL_TAB_RECENTS), more: s.rows.length - ALL_TAB_RECENTS }
         : s,
     );
+}
+
+/** Whether the filter leaves nothing in `sections`, and none of them says why it is empty. */
+export function nothingMatches(state: OpenLists, sections: Section[]): boolean {
+  return (
+    filterWords(state.filter).length > 0 &&
+    sections.every((s) => s.rows.length === 0 && s.note === null)
+  );
 }
 
 /** The rail's tabs, each counting what the filter leaves whichever tab is chosen. */
@@ -644,6 +659,11 @@ export function difficultyKey(difficulty: string): string {
 /** The localisation key of a difficulty scaling, as `scaling_off` is written in a save. */
 export function scalingKey(scaling: string): string {
   return scaling.toUpperCase();
+}
+
+/** A word of a scaling setting as it reads without the game's name for it: `scaling_off` is "Off". */
+export function readableScaling(word: string): string {
+  return readableKey(word.replace(/^scaling_/, ""));
 }
 
 /** `2–4` for a range, the one number when its bounds agree, else its default; null with none. */

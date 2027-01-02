@@ -5,6 +5,7 @@
 use sgf_core::entity::{PlanetPageDigSite, get_planet_page};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::ErrorKind;
 
 use crate::common;
 use common::diff::{plain_report, round_trip, snapshot_step};
@@ -27,6 +28,7 @@ fn add(planet: u32, site_type: &str, difficulty: i32) -> Op {
         body: planet,
         site_type: site_type.to_owned(),
         difficulty,
+        days: None,
     }
 }
 
@@ -74,7 +76,6 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
         result.entry.description.to_string(),
         "Added dig site site_lost_moments (#4) to Xu Nur I #585"
     );
-    assert_eq!(result.inverse, remove(4));
     assert_eq!(result.details_stale, vec![system]);
     assert!(!result.reclassifies);
     assert_eq!(
@@ -89,14 +90,11 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
     );
     assert!(listed(&session, system).contains(&(4, LOST_MOMENTS.to_owned())));
 
-    let removed = session
-        .apply(result.inverse)
-        .expect("remove the added site");
+    let removed = session.apply(remove(4)).expect("remove the added site");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed dig site site_lost_moments (#4) from Xu Nur I #585"
     );
-    assert_eq!(removed.inverse, add(BARREN, LOST_MOMENTS, 1));
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(site(&session, BARREN), None);
     assert!(!listed(&session, system).iter().any(|&(id, _)| id == 4));
@@ -105,6 +103,26 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
     assert_eq!(site(&session, BARREN).map(|s| s.id), Some(4));
     session.undo().expect("undo").expect("the add");
     assert_eq!(current(&session), session.doc().original());
+}
+
+#[test]
+fn a_site_waits_the_days_the_edit_brings() {
+    let added = |days| {
+        let mut session = open_4_5();
+        let op = Op::AddDigSite {
+            body: BARREN,
+            site_type: LOST_MOMENTS.to_owned(),
+            difficulty: 1,
+            days,
+        };
+        session.apply(op).expect("add the site");
+        String::from_utf8(current(&session).to_vec()).expect("text")
+    };
+    let usual = added(None);
+    assert_eq!(added(Some(90)), usual);
+    let (before, site) = usual.split_at(usual.rfind(LOST_MOMENTS).expect("the site"));
+    let site = site.replacen("days_left=90", "days_left=30", 1);
+    assert_eq!(added(Some(30)), format!("{before}{site}"));
 }
 
 #[test]
@@ -122,7 +140,7 @@ fn the_4_4_sample_takes_a_site_after_its_last() {
 }
 
 #[test]
-fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
+fn a_site_is_removed_whole_and_an_add_puts_one_of_its_type_back() {
     let mut session = open_4_5();
     let system = system_of(&session, GRAVEYARD_PLANET);
     assert_eq!(
@@ -135,16 +153,12 @@ fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
         result.entry.description.to_string(),
         "Removed dig site site_tiyanki_graveyard (#1) from Orek Vuul #1019"
     );
-    assert_eq!(
-        result.inverse,
-        add(GRAVEYARD_PLANET, "site_tiyanki_graveyard", 3)
-    );
     assert_eq!(result.details_stale, vec![system]);
     assert_eq!(site(&session, GRAVEYARD_PLANET), None);
     assert!(listed(&session, system).is_empty());
 
-    let added = session.apply(result.inverse).expect("add one back");
-    assert_eq!(added.inverse, remove(4), "the id past the highest left");
+    let again = add(GRAVEYARD_PLANET, "site_tiyanki_graveyard", 3);
+    session.apply(again).expect("add one back");
 }
 
 /// The 4.5 sample with site 1 dug as the game writes a site being excavated: a fleet on it,
@@ -208,41 +222,44 @@ fn a_site_round_trips_from_the_file_as_opened() {
 fn a_site_is_refused_for_a_star_a_planet_with_one_or_an_unknown_id() {
     let mut session = open_4_5();
     let refusals = [
-        (add(99_999, LOST_MOMENTS, 1), "planet 99999 does not exist"),
+        (add(99_999, LOST_MOMENTS, 1), "Planet #99999 doesn't exist."),
         (
             add(STAR, LOST_MOMENTS, 1),
-            "Xu Nur #584 is a star, which takes no dig site",
+            "Can't add a dig site to Xu Nur #584, because it's a star.",
         ),
         (
             add(COMPANION_STAR, LOST_MOMENTS, 1),
-            "Tuzhik #619 is a star, which takes no dig site",
+            "Can't add a dig site to Tuzhik #619, because it's a star.",
         ),
         (
             add(GRAVEYARD_PLANET, LOST_MOMENTS, 1),
-            "planet 1019 already has dig site 1",
+            "There's already a dig site on Orek Vuul #1019 (site_tiyanki_graveyard). Remove it to add another.",
         ),
-        (add(BARREN, "", 1), "empty text for: a dig site type"),
+        (
+            add(BARREN, "", 1),
+            "Nothing was entered for a dig site type.",
+        ),
         (
             add(BARREN, "two words", 1),
-            "\"two words\" cannot be written as a dig site type",
+            "Can't use \"two words\" as a dig site type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
-        (remove(99), "dig site 99 does not exist"),
+        (remove(99), "Dig site #99 doesn't exist."),
     ];
     common::assert_refusals(&mut session, refusals);
+    let missing = session.apply(remove(99)).expect_err("no such site");
+    assert_eq!(missing.kind(), ErrorKind::NotFound);
 }
 
 #[test]
 fn a_removed_sites_id_is_not_taken_again() {
     let mut session = open_4_5();
     session.apply(remove(3)).expect("remove the highest site");
-    let added = session
+    session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect("add a site");
-    assert_eq!(added.inverse, remove(4));
-    let again = session
+    session
         .apply(add(MOON, LOST_MOMENTS, 1))
         .expect("add another");
-    assert_eq!(again.inverse, remove(5));
 }
 
 /// The 4.5 sample with its `archaeological_sites` section replaced by `section`.
@@ -261,14 +278,12 @@ fn with_sites_section(section: &'static str) -> Session {
 fn an_empty_inline_sites_block_takes_each_new_site_on_a_line_of_its_own() {
     let mut session = with_sites_section("archaeological_sites=\n{\n\tsites={ }\n}\n");
     assert_eq!(site(&session, BARREN), None);
-    let first = session
+    session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect("add a site");
-    assert_eq!(first.inverse, remove(0));
     let second = session
         .apply(add(MOON, "site_krazura_dig", 3))
         .expect("add another");
-    assert_eq!(second.inverse, remove(1));
     common::snapshot("inline_empty_4_5", &plain_report(&session, &second));
     assert_eq!(site(&session, BARREN).map(|s| s.id), Some(0));
     assert_eq!(site(&session, MOON).map(|s| s.id), Some(1));
@@ -284,6 +299,9 @@ fn a_section_without_a_sites_block_is_refused() {
     let error = session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect_err("no sites block");
-    assert_eq!(error.to_string(), "the save has no `sites`");
+    assert_eq!(
+        error.to_string(),
+        "Can't make this edit, because the save has no `sites`."
+    );
     assert!(!session.doc().is_dirty());
 }

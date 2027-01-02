@@ -142,8 +142,8 @@
     "from": "7050ff68"
   },
   "edits.cloud.save_anyway": {
-    "text": "このファイルはSteamクラウドのフォルダー内にあります。Steamがクラウド上のコピーで上書きすることがあります。プレイ前にSteamを終了するか、StellarisのSteamクラウドを無効にしてください。このまま保存しますか？",
-    "from": "64bd4156"
+    "text": "Steamがこのファイルをクラウド上のコピーで上書きすることがあります。プレイ前にSteamを終了するか、StellarisのSteamクラウドを無効にしてください。",
+    "from": "013cfb65"
   },
   "edits.add_system.needs_game_data": {
     "text": "星系を追加するには、ゲームデータの読み込みが必要です。",
@@ -173,9 +173,9 @@
     "text": "銀河の外側に離れすぎています：星系は中心から{reach}の範囲に配置できます",
     "from": "56ba5f54"
   },
-  "edits.add_system.too_close": {
-    "text": "{name}に近すぎます：距離は{away}で、ゲームでは{needed}が必要です",
-    "from": "333b6209"
+  "edits.add_system.same_point": {
+    "text": "この位置にはすでに{name}があります",
+    "from": "e50530aa"
   },
   "edits.add_system.delete_added": {
     "text": "{systems}を削除",
@@ -261,6 +261,10 @@
     "text": "注目点",
     "from": "b5286edc"
   },
+  "edits.pick_card.notable_more": {
+    "text": "{names}、ほか{n}件",
+    "from": "c9878992"
+  },
   "edits.pick_card.modifiers": {
     "text": "補正",
     "from": "072da57f"
@@ -276,6 +280,10 @@
   "edits.pick_card.dlc": {
     "text": "DLC",
     "from": "d3387a15"
+  },
+  "edits.pick_card.already_here": {
+    "text": "すでにこの銀河にあります ({here})。それでも配置できます。",
+    "from": "096a04de"
   },
   "edits.pick_card.unique_already": {
     "text": {
@@ -296,8 +304,12 @@
     "from": "cacbe863"
   },
   "edits.pick_card.story_kept": {
-    "text": "{name}はすでにこの銀河にあるため、そのイベントチェインはそちらのまま使われます。",
-    "from": "83cbb999"
+    "text": "{name}にすでにこのイベントチェインがあるため、イベントチェインはそちらに残ります。",
+    "from": "7d67e8e8"
+  },
+  "edits.pick_card.story_kept_somewhere": {
+    "text": "この銀河にはすでにこのイベントチェインがあるため、イベントチェインは今の場所に残ります。",
+    "from": "3fde04d6"
   },
   "edits.pick_card.missing_dlc": {
     "text": "このセーブデータには{dlc}がないため、そのイベントは実行されません。",
@@ -427,21 +439,107 @@
     "text": "最近使用",
     "from": "690dbe9d"
   },
+  "edits.add_groups.common": {
+    "text": "一般的な恒星",
+    "from": "d9f92d41"
+  },
+  "edits.add_groups.stars": {
+    "text": "すべての恒星",
+    "from": "991677ea"
+  },
+  "edits.add_groups.one_star": {
+    "text": "恒星1個",
+    "from": "468ec455"
+  },
+  "edits.add_groups.two_stars": {
+    "text": "恒星2個",
+    "from": "a1b03ddd"
+  },
+  "edits.add_groups.three_stars": {
+    "text": "恒星3個",
+    "from": "9f0c275b"
+  },
+  "edits.add_groups.four_stars": {
+    "text": "恒星4個",
+    "from": "47370cb1"
+  },
+  "edits.add_groups.exotic": {
+    "text": "ブラックホール・特異な恒星",
+    "from": "d27abfa4"
+  },
+  "edits.add_groups.special": {
+    "text": "特殊な星系",
+    "from": "e50d755a"
+  },
+  "edits.add_groups.saved": {
+    "text": "マイ星系",
+    "from": "89cf2765"
+  },
+  "edits.saved_system.needs_mods": {
+    "text": {
+      "other": "{mods} (読み込まれていません)。"
+    },
+    "from": "70204c19"
+  },
+  "edits.saved_system.needs_more": {
+    "text": "ほかのMODや、ゲームの別のバージョンも必要な可能性があります。",
+    "from": "0ef5c695"
+  },
+  "edits.saved_system.needs_unknown": {
+    "text": "読み込まれていないMOD、またはゲームの別のバージョン。",
+    "from": "f7e3fbb0"
+  },
+  "edits.saved_system.effect.star_class": {
+    "text": "銀河地図では、恒星が褐色矮星として表示されます。",
+    "from": "80f338ac"
+  },
+  "edits.saved_system.effect.planet_class": {
+    "text": "一部の惑星または恒星がゲーム内で見えなくなります。",
+    "from": "04f2eb78"
+  },
+  "edits.saved_system.effect.deposit": {
+    "text": "一部の開発特性がなくなります。",
+    "from": "eef6b122"
+  },
+  "edits.saved_system.effect.modifier": {
+    "text": "一部の補正がなくなります。",
+    "from": "126195e2"
+  },
+  "edits.saved_system.effect.planet_feature": {
+    "text": "一部の惑星の特徴がなくなります。",
+    "from": "e997f269"
+  },
+  "edits.saved_system.effect.asteroid_belt": {
+    "text": "一部の小惑星帯が岩石の見た目になります。",
+    "from": "4bd368dd"
+  },
+  "edits.saved_system.effect.anomaly": {
+    "text": "一部のアノマリーがなくなります。",
+    "from": "d088da7d"
+  },
+  "edits.saved_system.effect.dig_site": {
+    "text": "一部の考古学調査地点がなくなります。",
+    "from": "faa79c37"
+  },
+  "edits.saved_system.effect.megastructure": {
+    "text": "一部の巨大構造物がなくなります。",
+    "from": "887b10a5"
+  },
   "edits.special_picks.clusters": {
     "text": "クラスター",
     "from": "92d5e4c5"
   },
   "edits.special_picks.unique": {
-    "text": "ユニークな星系",
-    "from": "1404091e"
+    "text": "ユニーク",
+    "from": "3a727530"
+  },
+  "edits.special_picks.ruined": {
+    "text": "荒廃した巨大構造物",
+    "from": "885893c6"
   },
   "edits.special_picks.other": {
-    "text": "その他の特殊な星系",
-    "from": "ab3e10fe"
-  },
-  "edits.special_picks.rolling": {
-    "text": "クラスターの配置を決定中……",
-    "from": "27495a8a"
+    "text": "その他",
+    "from": "f97e9da0"
   },
   "edits.special_picks.member_refused": {
     "text": "{name}：{why}",
@@ -531,12 +629,6 @@
     "text": "ベースゲーム",
     "from": "3c7facba"
   },
-  "edits.flag_picker.shown_line": {
-    "text": {
-      "other": "フラグ{n}個のうち{shown}個を表示中です。残りは検索してください。"
-    },
-    "from": "257aefe5"
-  },
   "edits.flag_picker.checking": {
     "text": "名前を確認中……",
     "from": "9bd5c465"
@@ -564,6 +656,10 @@
   "edits.flag_picker.paint_title": {
     "text": "{name}をペイント",
     "from": "bd5300f6"
+  },
+  "edits.flag_card.unread": {
+    "text": "このフラグの働きを読み取れませんでした：{message}",
+    "from": "a8faa01f"
   },
   "edits.flag_card.timed": {
     "text": "期限付き、{days}",
@@ -622,6 +718,18 @@
   "edits.flag_card.set_by": {
     "text": "設定元",
     "from": "bd6cc9a4"
+  },
+  "edits.flag_card.on": {
+    "text": "設定先",
+    "from": "13001175"
+  },
+  "edits.flag_card.on_none": {
+    "text": "この銀河には該当する星系なし",
+    "from": "8f3f107a"
+  },
+  "edits.flag_card.from": {
+    "text": "設定元",
+    "from": "21819769"
   },
   "edits.flag_card.effect_line": {
     "text": "{what}：{names}",
@@ -842,6 +950,134 @@
   "edits.add_body.needs_game_data": {
     "text": "惑星または衛星を追加するには、ゲームデータの読み込みが必要です。",
     "from": "588536ba"
+  },
+  "edits.add_body.choose_planet": {
+    "text": "惑星を選択…",
+    "from": "0b645fc6"
+  },
+  "edits.add_body.choose_moon": {
+    "text": "衛星を選択…",
+    "from": "1ace931e"
+  },
+  "edits.add_body.planet_title": {
+    "text": "惑星を追加",
+    "from": "560339db"
+  },
+  "edits.add_body.moon_title": {
+    "text": "衛星を追加",
+    "from": "b346dabb"
+  },
+  "edits.add_body.search": {
+    "text": "惑星種類を検索",
+    "from": "e1f41e6d"
+  },
+  "edits.add_body.groups": {
+    "text": "惑星種類のグループ",
+    "from": "ee01582a"
+  },
+  "edits.add_body.list": {
+    "text": "惑星種類",
+    "from": "19c7351c"
+  },
+  "edits.add_body.nothing_found": {
+    "text": "見つかりませんでした。",
+    "from": "eb1fa112"
+  },
+  "edits.add_body.habitable": {
+    "text": "居住可能",
+    "from": "384fdc25"
+  },
+  "edits.add_body.special": {
+    "text": "特殊な惑星",
+    "from": "4a906a52"
+  },
+  "edits.add_body.uninhabitable": {
+    "text": "居住不可能",
+    "from": "fedb7eab"
+  },
+  "edits.add_body.asteroids": {
+    "text": "小惑星",
+    "from": "f53d15b5"
+  },
+  "edits.add_body.is_habitable": {
+    "text": "居住可能",
+    "from": "384fdc25"
+  },
+  "edits.add_body.not_habitable": {
+    "text": "居住不可能",
+    "from": "4e945f9c"
+  },
+  "edits.add_body.one_size": {
+    "text": "規模{size}",
+    "from": "84cb2825"
+  },
+  "edits.add_body.sizes": {
+    "text": "規模{min}～{max}",
+    "from": "d2accfce"
+  },
+  "edits.add_body.choose_size": {
+    "text": "選択",
+    "from": "c7f93783"
+  },
+  "edits.add_body.moon_block": {
+    "text": "衛星",
+    "from": "5fc16525"
+  },
+  "edits.add_body.size_in_game": {
+    "text": "ゲーム内：{size}",
+    "from": "c5d87ecb"
+  },
+  "edits.add_body.sizes_in_game": {
+    "text": "ゲーム内：{min}～{max}",
+    "from": "760ddda0"
+  },
+  "edits.add_body.as_the_game_picks": {
+    "text": "ゲームと同じ選び方",
+    "from": "023c74ee"
+  },
+  "edits.add_body.picture": {
+    "text": "{name}の外観",
+    "from": "bf7eac3f"
+  },
+  "edits.add_body.where": {
+    "text": "星系内の位置",
+    "from": "86889241"
+  },
+  "edits.add_body.around": {
+    "text": "軌道の中心",
+    "from": "6e3f3f5a"
+  },
+  "edits.add_body.random_model": {
+    "text": "ランダムなモデル",
+    "from": "9ebfed60"
+  },
+  "edits.add_body.choose_look": {
+    "text": "外観を選択…",
+    "from": "1a5b0875"
+  },
+  "edits.add_body.look_title": {
+    "text": "外観を選択",
+    "from": "b0197fc0"
+  },
+  "edits.add_body.look_back": {
+    "text": "戻る",
+    "from": "76900f1b"
+  },
+  "edits.add_body.confirm_look": {
+    "text": "外観を確定",
+    "from": "8fa3b979"
+  },
+  "edits.add_body.orbit_note": {
+    "text": "{name}を中心に軌道半径{radius}",
+    "from": "3e3b284f"
+  },
+  "edits.add_body.place_later": {
+    "text": "配置してから、星系ビューで置く位置をクリックします。",
+    "from": "281e38ff"
+  },
+  "edits.add_body.moon_note": {
+    "text": "{name}の衛星",
+    "from": "306c06c8"
   },
   "edits.fe_zone.direction_e": {
     "text": "東",
@@ -1209,9 +1445,13 @@
     "text": "この色を表示するには、セーブデータにこのMODが必要です。",
     "from": "9e09f41d"
   },
-  "edits.flags.from_mods": {
-    "text": "MODから",
-    "from": "4d476d56"
+  "edits.flags.category": {
+    "text": "{name} ({count})",
+    "from": "3ca9f686"
+  },
+  "edits.flags.category_from_mod": {
+    "text": "{name} ({count})、{mod}より",
+    "from": "d4d6624c"
   },
   "edits.issues.duplicate_name": {
     "text": "MODの別のファイルに同じ名前「{name}」があります：{file}。ゲームは名前ごとに1つのサイズしか表示しません。",
@@ -1385,6 +1625,12 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "other": "艦隊{n}隊を選択中 · CtrlまたはShift+クリックで艦隊を追加 · {key}で選択解除"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "other": "惑星{n}個を選択中 · CtrlまたはShift+クリックで惑星を追加 · {key}で選択解除"
@@ -1452,6 +1698,14 @@
   "edits.planet_move.warning_station": {
     "text": "{planet}のステーションは、所有者が{country}に変わります",
     "from": "43c2adc1"
+  },
+  "edits.planet_move.warning_megastructure": {
+    "text": "{planet}の巨大構造物は、所有者が{country}に変わります",
+    "from": "9f5ce738"
+  },
+  "edits.planet_move.warning_unowned": {
+    "text": "{planet}の巨大構造物は、所有者がなくなります",
+    "from": "e6c30a68"
   },
   "edits.planet_move.moons_along": {
     "text": {
@@ -1549,15 +1803,15 @@
   },
   "edits.precursors.hint_dig_site": {
     "text": "{name}の物語は考古学調査地点から始まります。その調査地点がある惑星を選んでください。首都に近い順に並びます。",
-    "from": "db08e924"
+    "from": "1cfb8d75"
   },
   "edits.precursors.hint_anomaly": {
     "text": "{name}の物語はアノマリーから始まります。そのアノマリーがある惑星を選んでください。首都に近い順に並びます。",
-    "from": "db40c54d"
+    "from": "8a665513"
   },
   "edits.precursors.hint_marks": {
     "text": "{name}の物語は惑星から始まります。惑星を選んでください。首都に近い順に並びます。",
-    "from": "e3b6eb63"
+    "from": "acca81a7"
   },
   "edits.precursors.reading_planets": {
     "text": "惑星を読み込み中",
@@ -1573,15 +1827,15 @@
   },
   "edits.precursors.no_planet_takes_it": {
     "text": "{name}の星系に、これを置ける惑星がありません",
-    "from": "2b5f82e2"
+    "from": "e2217898"
   },
   "edits.precursors.every_planet_has_anomaly": {
     "text": "{name}の星系のすべての惑星に、すでにアノマリーがあります",
-    "from": "dcd5ebce"
+    "from": "212d5c66"
   },
   "edits.precursors.every_planet_has_dig_site": {
     "text": "{name}の星系のすべての惑星に、すでに考古学調査地点があります",
-    "from": "0ac32bab"
+    "from": "aeec39a0"
   },
   "edits.precursors.choose_planet_first": {
     "text": "先に惑星を選択してください",
@@ -1779,18 +2033,6 @@
     "text": "ランダムな四重連星",
     "from": "93ffa798"
   },
-  "edits.multi_star.game_pairs": {
-    "text": "ゲームの連星",
-    "from": "5bdc552f"
-  },
-  "edits.multi_star.game_trios": {
-    "text": "ゲームの三重連星",
-    "from": "bdf45c68"
-  },
-  "edits.multi_star.game_quartets": {
-    "text": "ゲームの四重連星",
-    "from": "a9e72c93"
-  },
   "edits.multi_star.share_under": {
     "text": "10分の1未満",
     "from": "eb537670"
@@ -1849,6 +2091,70 @@
     "text": "その他",
     "from": "f97e9da0"
   },
+  "edits.multi_star.arrangement_name.star_and_pair": {
+    "text": "恒星と遠い連星",
+    "from": "5a91de9b"
+  },
+  "edits.multi_star.arrangement_name.pair_and_star": {
+    "text": "連星と遠い恒星",
+    "from": "f3994de5"
+  },
+  "edits.multi_star.arrangement_name.close_four": {
+    "text": "近接四重連星",
+    "from": "7678a9d8"
+  },
+  "edits.multi_star.arrangement_name.trio_and_star": {
+    "text": "三重連星と遠い恒星",
+    "from": "2831db9b"
+  },
+  "edits.multi_star.arrangement_name.star_and_trio": {
+    "text": "恒星と遠い三重連星",
+    "from": "ce7ac77e"
+  },
+  "edits.multi_star.arrangement_name.two_pairs": {
+    "text": "離れた連星2組",
+    "from": "83f80527"
+  },
+  "edits.multi_star.arrangement_name.pair_and_two_stars": {
+    "text": "連星と遠い恒星2個",
+    "from": "944b5ffe"
+  },
+  "edits.multi_star.arrangement_name.star_pair_and_star": {
+    "text": "恒星、遠い連星、遠い恒星",
+    "from": "00bbd083"
+  },
+  "edits.multi_star.arrangement_name.three_companions": {
+    "text": "遠い伴星3個",
+    "from": "0c612e87"
+  },
+  "edits.multi_star.arrangement_name.trio_and_pair": {
+    "text": "三重連星と遠い連星",
+    "from": "acc0eafe"
+  },
+  "edits.multi_star.arrangement_name.pair_and_trio": {
+    "text": "連星と遠い三重連星",
+    "from": "4e1daf02"
+  },
+  "edits.multi_star.arrangement_name.two_pairs_and_star": {
+    "text": "連星2組と遠い恒星",
+    "from": "14d586aa"
+  },
+  "edits.multi_star.arrangement_name.two_trios": {
+    "text": "離れた三重連星2組",
+    "from": "7a8f9350"
+  },
+  "edits.multi_star.arrangement_name.three_pairs": {
+    "text": "離れた連星3組",
+    "from": "8898f9a3"
+  },
+  "edits.multi_star.arrangement_name.other": {
+    "text": "中央に{middle}個、遠くに{far}個",
+    "from": "7f4b4267"
+  },
+  "edits.multi_star.arrangement_name.again": {
+    "text": "{name} ({n})",
+    "from": "91fcdc92"
+  },
   "edits.multi_star.shape_name_later.close_pair": {
     "text": "近接連星",
     "from": "177e5958"
@@ -1885,13 +2191,53 @@
     "text": "その他",
     "from": "f97e9da0"
   },
-  "edits.initializers.new_system": {
-    "text": "新しい星系",
-    "from": "170a73a5"
+  "edits.initializers.kind_empire": {
+    "text": "帝国の開始星系",
+    "from": "2ba82f2f"
   },
-  "edits.initializers.new_system_last": {
-    "text": "新しい星系 (前回使用)",
-    "from": "77c8f08c"
+  "edits.initializers.kind_origin": {
+    "text": "起源",
+    "from": "02dedc3e"
+  },
+  "edits.initializers.kind_fallen": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "edits.initializers.kind_marauder": {
+    "text": "マローダー",
+    "from": "80040d34"
+  },
+  "edits.initializers.kind_guardian": {
+    "text": "守護者と危機",
+    "from": "e67b57f0"
+  },
+  "edits.initializers.from_mods": {
+    "text": "MODによる追加",
+    "from": "4d476d56"
+  },
+  "edits.initializers.other_systems": {
+    "text": "その他の星系",
+    "from": "fadd5ef5"
+  },
+  "edits.initializers.file_empire": {
+    "text": "帝国の開始星系の近く",
+    "from": "5d047608"
+  },
+  "edits.initializers.file_megacorp": {
+    "text": "メガコーポ",
+    "from": "b61ed41e"
+  },
+  "edits.initializers.file_misc": {
+    "text": "通常の星系",
+    "from": "d81acb4d"
+  },
+  "edits.initializers.file_pre_ftl": {
+    "text": "前FTLの星系",
+    "from": "c79e2188"
+  },
+  "edits.initializers.file_premade": {
+    "text": "既製の帝国の近く",
+    "from": "c99da563"
   },
   "edits.initializers.group_empire": {
     "text": "帝国のスポーン",

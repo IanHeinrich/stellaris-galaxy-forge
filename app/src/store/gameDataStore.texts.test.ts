@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { mockedIpc } from "../test/ipc";
 import { useGameDataStore } from "./gameDataStore";
@@ -37,7 +34,7 @@ describe("game texts", () => {
   it("asks again for a key whose read failed", async () => {
     mockedIpc.getGameTexts.mockRejectedValueOnce({ kind: "io", message: detail("busy") });
     await useGameDataStore.getState().fetchTexts(["A"]);
-    expect(useGameDataStore.getState().error).toBe("busy");
+    expect(useGameDataStore.getState().problems.get("texts")?.message).toBe("busy");
     await useGameDataStore.getState().fetchTexts(["A"]);
     expect(useGameDataStore.getState().texts.get("A")).toBe("§YA§!");
   });

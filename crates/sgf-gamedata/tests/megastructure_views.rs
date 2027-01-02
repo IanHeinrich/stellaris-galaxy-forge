@@ -4,8 +4,8 @@
 
 use crate::common;
 
+use sgf_gamedata::construction::megastructure_views::MegastructureView;
 use sgf_gamedata::construction::{SummaryKind, SummaryOn};
-use sgf_gamedata::megastructure_views::MegastructureView;
 
 fn view<'g>(views: &'g [MegastructureView], key: &str) -> &'g MegastructureView {
     views
@@ -387,7 +387,7 @@ fn the_dyson_spheres_portraits_are_files_in_the_install() {
             Some(format!("sprite:{sprite}")),
             "{key}"
         );
-        let (file, _) = gd.sprites.resolve(sprite, None).expect(sprite);
+        let (file, _) = gd.drawing.sprites.resolve(sprite, None).expect(sprite);
         assert!(gd.layout.resolve_file(&file).is_some(), "{file}");
     }
     let with_category: Vec<&str> = views

@@ -316,6 +316,11 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- An occupied planet moved to a system of its owner, of its occupier or
+  of nobody keeps its owner, controller, occupation armies and governor
+  through a month. In a third empire's system it passes to that empire
+  at the month's turn, with its armies and governor gone and stability
+  at 30 (4.6.2).
 - A fleet's in-system axes run the way the galaxy's do. For a fleet
   leaving its system, the bearing from the centre to the first node of
   `movement_manager.path` is the galaxy bearing to the next system (all 61
@@ -357,7 +362,10 @@ for planets or deposits.
   fleet 557 is one.
 - A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
   fleets: those in it with an aura, and the starbases' that stop a fleet
-  passing. Both follow `fleet_presence` and are absent when empty.
+  passing. Both follow `fleet_presence` and are absent when empty. On load
+  4.6.2 drops the ids of ships that are gone, and the key with its last id.
+- A fleet that follows or merges into a fleet that is gone drops the order
+  within a day, as it does when the game destroys that fleet (4.6.2).
 - A mobile fleet names its row of the top-level `fleet_template` table in
   its own `fleet_template`, and the row names it back in `fleet`. The
   owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
@@ -521,11 +529,17 @@ for planets or deposits.
   owner's `owned_planets` and `controlled_colonies`, and the planet
   leaves `controlled_planets`. The colony entry itself becomes a
   tombstone at the next month, and the planet's `colony` keeps the id
-  (4.6.2). The owner's queues at the planet get
+  (4.6.2). A later colony takes the slot one generation on, and then the
+  kept id has no row at all. 8 of 98 local saves have such an id, and none
+  has a standing colony that names a district without a row. In
+  `4.5-late.sav` planet 4200 has `colony=155` and the slot holds colony
+  16777371, and in `4.6-late.sav` planet 3732 has `colony=74` and the slot
+  holds 16777290. The editor reads such a planet as uncolonised and leaves
+  the line. The owner's queues at the planet get
   `owner=4294967295`. The orbital ring's starbase and its `build_queue`
   become `=none`, and an event then places a ruined ring. When the
   editor removes a colony, it also tombstones the colony, its districts,
-  zones and buildings, the ring's ship and fleet, and the construction
+  zone slots (4.6), zones and buildings, the ring's ship and fleet, and the construction
   items in the ring's queues, whose `items` list them. It takes the
   planet's `colony` key and the ring out of the system's `starbases` and
   `fleet_presence` and the owner's `owned_fleets`. It writes no ruin. A
@@ -533,20 +547,54 @@ for planets or deposits.
   such as a fallen empire's citadel (4.5 sample, planet 318); that one
   stays and the planet only loses the key.
   Branch offices, faction members, fleets parked at the planet and caches
-  are left to the game. After its own removal the game dropped the first
-  two within a month; left by the editor, they have not been tried in
-  game.
+  are left to the game, which drops the faction members on load and the
+  branch offices within a month (4.6.2). See
+  [Ids of what is gone](#ids-of-what-is-gone).
+- A 4.6 colony can have pop groups of size 0 that its `pop_groups` doesn't
+  list, 99 of them in the 4.6.2 save I played. If the colony goes and they
+  stay, the game drops them at load and logs an error about scope `colony`
+  for one. The editor takes them with the colony. It leaves a group that has
+  pops, though none of the saves I read has one its colony doesn't list.
+- A colony's `districts` name rows of the top-level `districts`, and its
+  buildings hang off those. Up to 4.5 a district lists its zones in
+  `zones={ }`. From 4.6 it lists `zone_slots={ }`, rows of a top-level
+  `zone_slots` table, and each slot names one zone, as in
+  `340={ zone_slot="slot_city_government" zone=243 }`. An empty slot has
+  no `zone`. A zone lists its buildings in `buildings={ }` in every
+  version.
+- `destroy_colony` on two colonies of a late 4.6.2 save turned most of
+  their slots, zones and buildings to `<id>=none` within a day. The
+  capital district's `slot_city_government` slot and its `zone_default`
+  zone were still live after a month, and so were three buildings of one
+  colony. No live slot named a dead zone, before or after. That save also
+  had 47 live slots that no district names and six live districts that no
+  colony holds, so the game leaves some rows behind.
+- When the game destroys a colony, its governor stays alive with no
+  `location`, and the AI posts them again within a month. A governor whose
+  `location` still names the dead colony counts as unassigned at once: the
+  leader window offers them a post, and the AI gives them one within a day.
+  A general whose army is gone counts as unassigned too. I haven't checked
+  whether the AI posts such a general again. If a sector's `local_capital`
+  names the dead colony on load, the log gets `Invalid context switch
+  [sector_capital]` and the game removes the sector within a day (4.6.2).
+- A colony with an Orbital Ring doesn't take the ring along when only its
+  planet changes system. After a month the ring's fleet, ship and starbase
+  were still in the old system, and the colony kept the ring's housing,
+  stability and amenities (4.6.2).
 - A country's `capital` is a colony id. A colony names what it builds in
   `construction.item_mgr.items` by `planet=<colony>` inside the item's
   `buildable_*` block, and its queues are the planet's `build_queue` and
   the colony's `army_build_queue`. A queue lists its items in `items`.
   When the capital's colony is destroyed the game makes the colony with
-  the highest `num_sapient_pops` the new `capital`, and gives its sector's
-  `local_capital` a live colony. A sector naming a dead one is rebuilt
-  within a day of loading. It does not repair a `capital` that
+  the highest `num_sapient_pops` the new `capital`, and the `local_capital`
+  of the sector it is in. What it does with a sector naming a dead one is
+  under [Ids of what is gone](#ids-of-what-is-gone). It does not repair a
+  `capital` that
   names a dead colony: two months later the key was unchanged (4.4 save in
   4.6.2). The editor leaves a species' `home_planet` and the items in queues
-  it leaves without an owner for the game. That has not been tried in game.
+  it leaves without an owner for the game. In 4.6.2 the `home_planet` stayed
+  through a year of play without harm, and such items were gone within a
+  month.
 - A body's own orbit line comes from its planet class: `orbit_lines = no`
   turns it off, as on a habitat, a ring world segment, a Cybrex world and
   the shielded classes. A star class draws none either, though none says
@@ -645,7 +693,8 @@ for planets or deposits.
   holds "863" twice, and the prefixes BT- and M4- each appear twice,
   each copy with its own block. So the game itself repeats asteroid
   names, and taking the second "863" can give a name the save already
-  uses.
+  uses. In a save without the lists the editor names an asteroid with the
+  key `pc_asteroid`, which the install localises as Asteroid.
 
   All of this was checked on the 4.5.0 and 4.4.6 samples.
 - A fixed system name from a layout, such as `NAME_Trappist`, is
@@ -665,14 +714,15 @@ for planets or deposits.
   timeline entry when an empire takes the system.
 - A body's `binary_flags` comes after `name`. Its bits are 1 for a name
   the layout fixed, 2 for a model the layout set in `entity_name`, 4 for
-  a first survey since the start, 8 for `prevent_anomaly`, 256 for a
-  ring and 512 for a moon. 64 is set alongside any of them. A body with
-  none of them writes no `binary_flags`. A plain moon is therefore 576,
-  a fixed-name planet 65 and a ringed planet 320. A country surveys its
-  home system as the game starts, and those bodies lack bit 4, usually
-  also after another empire surveys them. No 3.x save seen writes
-  `binary_flags` at all; 3.10 to 3.14 write `surveyed=yes` on the planet
-  in place of bit 4.
+  a first survey since the start, 8 for `prevent_anomaly`, 16 for the
+  megastructure icon a finished ring world section shows, 128 for an
+  empire's capital, 256 for a ring and 512 for a moon. 64 is set
+  alongside any of them. A body with none of them writes no
+  `binary_flags`. A plain moon is therefore 576, a fixed-name planet 65
+  and a ringed planet 320. A country surveys its home system as the game
+  starts, and those bodies lack bit 4, usually also after another empire
+  surveys them. No 3.x save seen writes `binary_flags` at all; 3.10 to
+  3.14 write `surveyed=yes` on the planet in place of bit 4.
 - A moved planet gets a new `orbit` and `coordinate` x/y. Each of its
   moons' points moves by the same step, since moon points are
   system-relative, and their own `orbit` stays. A body moved along its
@@ -698,7 +748,10 @@ for planets or deposits.
   alone.
 - A layout's `entity = "…"` is written as `entity_name="…"` after
   `entity=`, and `entity=` is still written. `entity=N` is the index of
-  the class's random variant.
+  the class's random variant, from 0: `entity=1` draws
+  `<model>_02_entity`. On load the game puts a valid index in place of
+  one past the class's last model. I found no rule for which it picks.
+  Checked in game on 4.6.2 with `pc_toxic` and `pc_molten`.
 - Bit 2 of `binary_flags` marks a model an initializer set, not every
   `entity_name`. The effect `set_planet_entity` writes `entity_name`
   without it, as on habitats and arc furnace worlds. The game draws
@@ -706,6 +759,29 @@ for planets or deposits.
   a model without the bit and clears the bit when it removes a model.
   A class change in game, a terraform included, drops `entity_name` and
   leaves bit 2 set. Checked in game on 4.5.1.
+- A star takes an `entity_name` as a planet does. The game loads it,
+  shows it and saves it again. The star's class still sets its colour and
+  its light. Checked in game on 4.6.2:
+  - The models of a black hole, a neutron star, a pulsar, a toxoid star
+    and the Infernal crisis (`infernal_system_crisis_star_entity`) show
+    on a star of another class. In the `.asset` files these are the star
+    models with an `attach`. All five show on a G star, and one or two on
+    each of A, B, F, K, M, a pulsar, a neutron star and a black hole. A
+    black hole's model is larger than the star it goes on. On an Astral
+    Scar (`pc_rift_star`) all five show too, in place of its crystals and
+    with a dark or empty middle.
+  - Another ordinary star's model changes only the star's size, on a G
+    star.
+  - A brown dwarf (`pc_t_star`) and a protostar show a planet's model as a
+    planet does. Both have `star_gfx = no`.
+  - Other stars don't show a planet's model. A G star can't be seen with
+    one. An M star is a flat pale disc, and a B star and a neutron star
+    are glassy balls with a white cap. An Astral Scar is a flat grey disc.
+    It has `star_gfx = no` too, with `astral_rift_gfx = yes`. The editor
+    refuses a planet's model on every star but one with `star_gfx = no`
+    and no `astral_rift_gfx`.
+  - The Infernals' events give stars such models. The 4.6 day-one
+    sample's star 553648128 has `red_giant_tunnel_faint_class_star_entity`.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes
   `picture="pc_junkheap"` on the line after `planet_size`, before
   `carrier_binary_flags`, and no `entity_name`. The 4.5 sample's Ruinous
@@ -728,12 +804,85 @@ for planets or deposits.
   deposits, modifiers, flags and the colony stay as they were. A colony
   keeps its districts, zones and buildings, and the game recomputes each
   pop group's `habitability` for the new class by the month tick. The
-  editor's class change writes the same. Checked in game on 4.5.1, and
-  `picture` on 4.6.2. I haven't checked `picture` after a terraform.
+  editor's class change writes the same, and an `entity_name` for some
+  built worlds (below). Checked in game on 4.5.1, and `picture` on 4.6.2.
+  I haven't checked `picture` after a terraform.
   It also writes `entity=0` when the index is past the new class's
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from
   every layer. I haven't checked the `entity=0` reset in game.
+- A class's `district_set` decides which districts its colony can hold:
+  each district's `potential` checks `uses_district_set`. The effect
+  `change_pc` turns a district that no longer fits into the first entry
+  of its `convert_to` list whose `potential` holds, and removes one with
+  no such entry, with its zones and buildings
+  (`common/districts/00_DOCUMENTATION.txt`). The editor's class change
+  writes the same itself: the new `type`, or `none` for the district and
+  its zone slots, zones and buildings, with their ids taken out of the
+  colony's `districts` and `buildings_cache`. Checked in game on 4.6.2
+  against `change_pc`:
+  - A habitat made a Synaptic Lathe (`pc_cosmogenesis_world`) keeps no
+    district either way. `change_pc` gives it its own government district
+    and capital at once or at the first month turn, and an edited one gets
+    both at the month turn, with no housing until then. Its 1602 pops were
+    1582 a month on.
+  - A Lathe the game builds has size 3 and
+    `entity_name="neural_calculator_phase_1_entity"`, with no culture before
+    the name. Two of its buildings set `neural_calculator_phase_2_entity`
+    and `neural_calculator_phase_3_entity`. One made by `change_pc` has no
+    `entity_name` and shows the class's `entity`, a plain station.
+  - The editor's class change writes the `entity_name` the new class's
+    megastructure sets when it spawns one round a body, so a Lathe gets
+    `neural_calculator_phase_1_entity` and a habitat
+    `<culture>_habitat_phase_03_entity` for its owner's
+    `graphical_culture`, or its system's owner's with no colony. The game
+    kept both names a month on, and the Lathe showed the same model as one
+    the game spawned. The other built worlds get none. The game sets
+    `<culture>_ringworld_habitable_entity_01_entity` on a ring segment it
+    builds, the class's own model with a culture in front.
+  - An `entity_name` that no `.asset` file defines shows the class's
+    `entity`. The game puts a culture in front without checking that the
+    model exists: a habitat it spawned for a fallen machine empire has
+    `fallen_machine_empire_01_habitat_phase_03_entity` and shows the plain
+    station. A Lathe with a culture in front of its name shows it too. The
+    editor's class change writes no name in that case.
+  - A Lathe made a habitat gets a housing district with a habitat capital
+    in the same way. Edited, it had no housing until the month turn, then
+    1500, the same as after `change_pc`. Its 1582 pops were 1577 a month on.
+  - A shattered ring made a ring segment keeps the same districts at the
+    same levels either way. The game's repair decision also sets its size
+    to 10 and its nexus to level 1, which the editor leaves alone.
+  - A ring segment made a shattered ring keeps no district either way, and
+    the game builds none. It had no housing a month on, and no jobs.
+  - A colony left with no district and no building loses its defence armies,
+    which come from its guard jobs. After `change_pc` in a running game the
+    pops keep those jobs until the next month turn, and the armies went at
+    the second. Loading a save clears the jobs, so there they went at the
+    first, both in the game's own save and in an edited one.
+  - The old district's `conversion_ratio`, 1 where it has none, multiplies
+    the level of the new one. The result is the nearest whole level, a half
+    going up, and never less than 1. With `change_pc = pc_ark` and
+    `district_rw_city` at 0.25, levels 1 to 5 became 1 and 6 and 9 became
+    2. With `district_rw_hive` at 2, level 3 became 6. The new district's
+    ratio does nothing: `district_city` became `district_rw_city`, which
+    has 0.5, at the level it had. The editor writes the same level.
+  - A building, an upgrade or a zone queued on what goes is dropped within
+    a day of loading the edited save and its cost is paid back, as after
+    `change_pc`. The 4.5 late sample's habitat 16783487 has such an item:
+    3992977419, an upgrade of building 1482. The editor leaves these in
+    the queue.
+  - A queued district (`buildable_district`) of a type that goes was built
+    all the same after the edit, on a class that can't hold it, and was
+    gone by the month turn with its cost spent. After `change_pc` some were
+    built too and others were dropped without their cost. The editor takes
+    the item out of its queue. It leaves one of a type that converts,
+    which the game builds and converts.
+- A habitat's capital gives its colony room for districts past its size
+  only where `is_planet_class = pc_habitat`
+  (`common/inline_scripts/buildings/on_all_habitat_capital_buildings.txt`).
+  With 11 district levels on size 6, a `pc_habitat` kept 9 and a
+  `pc_crystal_habitat` 6. The game tore the others down at the first month
+  turn, after its own `change_pc` and after the edit alike (4.6.2).
 - A layout's `add_modifier = { modifier = X days = -1 }` becomes an
   item of the planet's
   `timed_modifier={ items={ { modifier="X" days=-1 } } }`, after
@@ -864,7 +1013,7 @@ for planets or deposits.
   its system did not survive. When the editor adds a system with a
   capped layout, it adds one to that layout's count, appending the
   entry if it is missing. It takes the one off again when the system is
-  removed.
+  removed. A save without the counter is left without one.
 - Loading a save builds whatever a new system is missing. This was
   checked on 4.5.0 and 4.4.6, so the editor writes none of these:
   - a construction queue per body, and the planet's `build_queue`
@@ -1188,6 +1337,22 @@ for planets or deposits.
   AI's system becomes the AI's, an unowned row in the player's system
   becomes the player's, and a player's row in an unowned system loses
   its owner. Nothing changed a month later. Tested in Stellaris 4.5.2.
+- The game never moves a row with its planet. With a planet moved to
+  another system and its rows left, the rows still have the old system
+  and point a month later. Rows moved with their planet hold too: an
+  upgrade under way goes on, and an Orbital Ring's starbase stays with
+  the planet. A habitat in the system a major orbital leaves loses one
+  district level. Tested in Stellaris 4.6.2.
+- An Arc Furnace works on the system its row stands in. One moved with
+  its planet went from 57.2 minerals and 55 alloys a month to 5.2 and 5.
+  The bodies it left keep its deposit and modifier, and the ones at its
+  new place get neither, because the game adds them only as the furnace
+  is built or upgraded (4.6.2).
+- The debris round a ruined Orbital Ring is two ambient objects,
+  `medium_debris_01_object` and `medium_debris_02_object`, whose
+  `properties.coordinate` is the ring's point. That is the planet's
+  point too in three of the four samples with such a ring. In the late
+  4.6 one, planet 677 stands about 1 to the side of its ring.
 - Key order, where present: `save_on_death`, `type`, `coordinate`,
   `owner`, `graphical_culture`, `planet`, `bypass`, `orbitals`,
   `build_queue`, `dismantle_progress`, `dismantle_finish_date`. A 4.5.0
@@ -1220,11 +1385,25 @@ for planets or deposits.
   `active_connections` lists the same ids; a relay with none has neither
   block. On load, 4.5.2 rebuilds a relay's `connections` from its lanes:
   after a swap of two relay systems the game's re-save lists each
-  relay's new neighbours. A gateway's lists every other gateway bypass. Ruined gateways
-  have `active=no` and no `active_connections`. A gateway type whose
-  `on_build_complete` runs `activate_gateway` is active once built.
+  relay's new neighbours. A gateway's lists every other gateway bypass.
+  Ruined gateways have `active=no` and no `active_connections`. A
+  gateway type whose `on_build_complete` runs `activate_gateway` is
+  active once built.
   The game fills in `lock_country`, `lock_remaining_days` and
   `is_manual_lock` on load, as it does for wormholes.
+- `connection_type` in `common/bypass` says what a gateway type lists.
+  With `any_other`, each lists every other of its type and no other
+  type, as the base game's `gateway` and Gigastructural Engineering's
+  `pgate` do. On load the game fills in a `pgate` row's `connections`
+  and `active_connections` when they are missing, and gives an
+  inactive one the active ones as `active_connections`. The base
+  game's `gateway_ness` has `one_to_one`. The game writes none of its
+  rows `connections`, with several in the galaxy, until a script's
+  `link_to` joins two: each end then has the other's id in
+  `linked_to`, `connections` and `active_connections`.
+  `gateway_ness_ruined` has `active=no` and `gateway_ness_restored`
+  `active=yes`. When one end goes, the game takes a link left on the
+  other out on load. Tested in Stellaris 4.6.2.
 - What a structure's construction added stays in the save after its row
   goes, unless its dismantle takes it back. An Arc Furnace leaves
   `orbital_arc_furnace_<n>_mod` as a `timed_modifier` item with
@@ -1242,7 +1421,13 @@ for planets or deposits.
 - A country's `variables` lists one `name=value` line per variable,
   sorted by name in all 301 blocks of a 4.5.2 late-game save. The block
   stands after `flags` and before `next_transport_fleet_number` or
-  `trade_conversions`; country 16 of the 4.5 sample has none. The Arc
+  `trade_conversions`; country 16 of the 4.5 sample has none. In 4.6.2
+  `set_variable` writes the same form and a variable at 0 keeps its line.
+  Variables written by hand in a block the save already had all loaded,
+  and `change_variable` raised them from there, before and after another
+  save. On an empire without the variable it starts from 0. A block of two
+  counters, written into an empire that had none, was unchanged on load and
+  after two days of play (4.6.2). The Arc
   Furnace raises `arc_furnace_counter` in its first stage's
   `on_build_start`, not when it is finished. Its stage modifiers and
   deposits come from the events its stages fire, each removing the
@@ -1325,8 +1510,10 @@ for planets or deposits.
   from the system, so there `prevprev` is the system, and the editor
   fills the variable with the system's name. An orbital added on its own
   takes its body's name. No save has shown a
-  restored complex's orbital yet. When the editor deletes the habitat, its
-  orbital goes too. A body that has `has_orbital` gets the habitat
+  restored complex's orbital yet. When the editor deletes a habitat it added
+  since the file was opened, its orbital goes too. Deleting one the file
+  held leaves the orbital's row and the body's `has_orbital`, a flag no
+  4.6.2 script takes off. A body that has `has_orbital` gets the habitat
   without the orbital. One that holds any other megastructure gets both.
 - A ring world's quadrants, as the game's build chain leaves them and as
   the editor adds them. Quadrants A to D stand at save angles 180, 270,
@@ -1464,14 +1651,37 @@ for planets or deposits.
   in systems with no star body at the centre. Deep-space citadels stand
   wherever they were built.
 - An orbital ring is a starbase of level `starbase_level_orbital_ring_tier_<n>` and
-  type `sorbital_ring`, listed after the system's main starbase. Its entry
-  names no planet. In a 4.5.2 autosave its station fleet stands exactly on
+  type `sorbital_ring`, or that of its modules, such as `sorbital_habitation`
+  on most rings of the late saves, so only the level tells a ring. It is
+  listed after the system's main starbase. Its entry names no planet. In a
+  4.5.2 autosave its station fleet stands exactly on
   its planet's coordinate, and two links tie the two: the fleet's
   `movement_manager.orbit.orbitable.planet` names the planet, and the
   planet's `orbital_defence` names the station fleet. Every starbase's
   fleet has the same `orbitable` link, a waystation's excepted. A main
   starbase's names a body of its system although the station stands off it
   at (a, −a). The planet's `planet_orbitals` does not list the ring.
+- A colony moved with its orbital ring into another empire's system keeps
+  its owner, and so does the ring, until the next month tick. Then the
+  owner of the system's main starbase takes both. The ring's fleet moves to
+  that country's `owned_fleets`, its ship takes the country's culture and
+  design, and its queues change owner. The new owner can build on the ring.
+  A move between two systems of one owner changes neither owner. Tested in
+  Stellaris 4.6.2 on a 4.6.0 save.
+- A construction ship keeps building at a planet that has moved to another
+  system when its `build_megastructure_fleet_order.coordinate` names the
+  new system. It finishes from where it stands in the old one, and the
+  structure stands at the planet. An Arc Furnace sets the star flag
+  `arc_furnace_construction` when a build or an upgrade starts, and its end
+  removes the flag from the system the furnace stands in. So the old
+  system keeps the flag for good (4.6.2). The scripts of the Dyson Sphere
+  and the Galactic Crucible refuse a build in a system with the flag. The
+  Dyson Swarm's reads it only to hide a finished swarm from the outliner.
+- An Arc Furnace at stage 3 or 4 gets no income from its
+  `d_arc_furnace_<n>` deposits until its row has an `overclock_type`. The
+  editor writes none on a change of stage. The game writes the balanced one
+  within a day of loading, so the income booked for the first month is low
+  and the next month's is right (4.6.2).
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 
@@ -1632,6 +1842,17 @@ for planets or deposits.
   no such line. Other leaders have the line too: in the 4.4 sample 25 have
   450, 451, 835 or 1472. In 4.6.2 a paragon born in 1476 without the line
   died within a month, and one with `leader_flags=454` lived.
+- In 4.6.2 `set_immortal = yes` on a leader without the line wrote
+  `leader_flags=450`, and `set_immortal = no` took the line out again. Aged
+  200, leaders with the 2 lived through a month and those without it died,
+  legendary ones too. An immortal leader's Resilient gave 10% less upkeep in
+  place of its 20 years.
+- `tier` is a leader's rarity, a key of `common/leader_tiers`. In 4.6.2 one
+  written by hand stayed over a month and a save and reload. Legendary leaders
+  didn't count towards the leader limit and renowned ones did, which no
+  definition says. A tier the game doesn't know went back to
+  `leader_tier_default` as the save loaded, with a line in `error.log`. The
+  ascension effects give their traits mostly to leaders of the default tier.
 - Each paragon has a `species_db` row of their own, named `UNKNOWN`, with
   their portrait and the null id for its `home_planet`. In 4.6.2 a row
   written one past the highest index loaded with `last_created_species_ref`
@@ -1659,6 +1880,19 @@ for planets or deposits.
   it off and sets `princess_can_die`. Her death (`nomads.1630`) does the
   same, but only in an empire without `princess_can_die`. Nothing takes off
   Sero's.
+- Hiring Orun Veyth, Unit Solace or Th'aal Hask'Guron (leader traits
+  `leader_trait_nomadic_revenant`, `_caregiver` and `_champion`) sets
+  `hired_nomadic_revenant`, `_caregiver` or `_champion` and a variable:
+  `revenant_oath` at 1, `caregiver_contracts_completed` or
+  `champion_trophies_collected` at 0. Orun's and Th'aal's rise only while
+  the empire has their flag. The first two multiply effects of the
+  leader's trait. The trophies multiply those of the deposit
+  `d_trophy_hall`, which hiring Th'aal adds to the capital, and nothing
+  of the trait's.
+- Tuborek's species is the one the global event target `fallen_4_species`
+  names, which the script of a fallen empire saves. The 4.5 and 4.6 samples
+  have it and the 4.4 one doesn't. Scru's is of one of eight classes, never
+  that of the empire's own species.
 - The places in Seralune's story are picked by their distance from the
   capital. An empire with the country flag `princess_poi_every_memory` has
   been to the last of them, or has taken option `nomads.1600.b` at her first
@@ -1998,11 +2232,16 @@ for planets or deposits.
   progress in the empire's `tech_status`, so `AddPrecursor` leaves it
   out with the other grants.
 - `AddPrecursor` places these on the planet the player chooses. A removal
-  takes `surveyed_by`, the planet's place in `events.anomalies` and
-  `surveyed_deposit_holders`, and the `prevent_anomaly` bit only when it
-  undoes an add that set them, since
-  a planet may have had them before, and puts `binary_flags` back to the
-  value it had (`64` stays `64`).
+  takes the anomaly, and the planet out of every empire's
+  `events.anomalies` unless the empire listed it before the add. It takes
+  `surveyed_by`, the planet's place in `surveyed_deposit_holders` and the
+  `prevent_anomaly` bit only when an add made since the file was opened
+  set them, and puts `binary_flags` back to the value it had (`64` stays
+  `64`). They stay while another added start on the planet needs them,
+  and `surveyed_by` then names that start's empire if it still lists the
+  planet. A survey the player sets after the add stays, a survey of the
+  whole system among them. A start the file held keeps all three, since
+  the planet may have had them before the intro.
 - A Lost Makers origin that chose one of the four holds
   `lost_makers_<region flag>_selected`, and the game sets `<x>_started`
   at the start. The intro's trigger still lets that empire through
@@ -2101,6 +2340,13 @@ for planets or deposits.
   `x = { min max }`. Ids are quoted decimal strings.
   They are arbitrary and non-contiguous, unlike the save's contiguous
   `galactic_object` ids.
+- The game loads a scenario when one system has no number. With no `id`,
+  `id = ""` or `id = "alpha"` on one of seven systems, the new game had
+  all seven, each with the same position, lanes and place in
+  `galactic_object` as when that system was numbered. It logged no error
+  (checked on 4.6.2). The save numbers systems by their order in the file.
+  The system had no `add_hyperlane` in the file, and two such systems in
+  one file are untested.
 - A seat on one of the game's random empire starts
   (`random_empire_init_0N`) gets a homeworld built before the game knows
   the species. On a plain map most empires on one start at 30 to 50%
@@ -2293,16 +2539,140 @@ Id-keyed tables cross-reference each other, often in both directions.
   `attach` and `entity_face_object` write `type=10` with the null id on
   an object attached to nothing, which is nearly all of them. 4.5 writes
   `attach={ type=3 id=<n> }` on ten objects. I have not worked out what
-  type 3 names.
+  type 3 names. The numbers are places in the game's own lists, so the
+  editor writes the one the save's rows hold for a deposit on a planet, and
+  for a bypass whose `owner` is a megastructure or a natural wormhole. With
+  no such row it writes 0, 6 and 7, as every sample does. A row counts only
+  when what it names names it back. A planet doesn't name its dig site, and
+  a site can stand on a ship or a megastructure, so the editor always
+  writes 2 for a site.
+- What one country holds of another is a `relation` block in its
+  `relations_manager`, one each way: `country` is the other, and
+  `communications=yes` is there once the two have met. 4.5 and 4.6.2 write
+  pacts on both sides, as `defensive_pact`, `non_aggression_pledge`,
+  `commercial_pact`, `research_agreement`, `migration_access`, `embassy`, and
+  `alliance` between members of a federation. Some are written `yes` and
+  some `1`. `guarantee` and `is_rival` stand only with the country that gave
+  or declared it.
+- `relation.truce=<id>` names a row of `truce`, and stays after the truce is
+  over and its row gone. The two are at truce only while the row is there.
+- An overlord is the `owner` of an `agreements.agreements.<id>` and its
+  subject the `target`.
 - Many fields are caches the game recomputes: `produces`, `profits`,
   `stability`, `buildings_cache`, `military_power` and `economy_power`.
+
+## Ids of what is gone
+
+`crates/sgf-core/src/validate/links/` lists the places that name a row of
+another table by its id. Each one says what an edit that deletes the row
+does with the id there. `sgf links <save>` prints the places a save uses.
+
+- The game leaves many such ids itself. A 4.6.2 save of the year 2300 that
+  nobody edited names gone rows at 39 of these places: 2678 countries in
+  `intel_manager.intel`, 1215 ships as weapon targets, 987 countries in
+  `ai.attitude`, 25 planets in the `location` of a construction queue.
+- I compared saves the editor had made with an untouched one, both loaded
+  in 4.6.2 and played for a month, and one of them for a year.
+  - Gone on load: `hyperlane_systems`, `usable_bypasses`,
+    `sensor_range_fleets`, `ai.strategy`, a deposit's `deposit_holder`, a
+    faction's `members` and a pop group's `planet`.
+  - Gone within a month: `visited_objects`, `holding_planets`,
+    `pops_ethics_on_colonies`, a faction's `last_month_colony_pops`, an
+    ideology's `emitters`, a removed colony's construction items, and a
+    fleet's path, target, last jump and orbit of a starbase.
+  - Kept, without harm: `surveyed_deposit_holders`, `seen_bypasses`,
+    `terra_incognita.systems`, `starting_system`, an ambient object's
+    `origin` and `attach`, a system's `init_parent`, a leader's
+    `background_planet` and `location`, a species' `home_planet` and a
+    storm's `storm_influence_groups`.
+- Some ids do harm when a delete leaves them, so an edit clears them:
+  - a fleet's `current_order` that leads to a deleted system. The game
+    drops the order within a day and sends the fleet home. It takes out one
+    that has no home, with its country: the Champions Forge Arena went that
+    way, and lives when its order is gone.
+  - the step a patrol is in, `actions.repeat.current`, when the fleet is in
+    orbit of the deleted planet. With it the fleet stands still for good.
+    A fleet still on its way to the planet moves on within a month.
+  - the `carrier` and `coordinate` of a special project in progress or
+    completed. The project stays at the dead planet for ever. The game's
+    own delete moves both to the empire's capital planet, and takes the
+    project out when the capital is aboard an arkship. An empire that loses
+    its last colony has no capital to move it to, so an edit leaves the
+    project. It loses its `status` within a day and was still there after
+    six months. The game's own delete ends such an empire within a day.
+  - a deleted fleet in another fleet's `incoming_merges`. It stays there
+    without harm, but the game's own delete takes it out.
+  - the dead `local_capital` of a sector. The game keeps the sector only
+    when the empire's new capital is in it, and makes that its
+    `local_capital`. It drops any other within a day, whatever colonies are
+    left there: the row turns to `none`, the country's `sectors.owned` loses
+    the id, and the systems' `sector` holds the null id. Within the month it
+    makes a new `normal_sector` of the systems with colonies left, under the
+    most populous one. An empire whose capital moves out of its
+    `core_sector` still had none a year later.
+  - The editor keeps a `normal_sector` under its most populous colony. That
+    is the editor's choice, because the sector keeps its name and settings,
+    and the game played a year with one. A sector with no colony left goes,
+    and so does a `core_sector` the empire's new capital is not in. With
+    such a core sector left under another colony, the game kept it for a
+    month beside the capital's own sector.
+- The rest an edit leaves to the game. I played saves with 20 to 30
+  deletes each for a day and a month, and one for six months, in 4.6.2.
+  - Gone on load: a country's `location`, the `source` of a ship's `auras`
+    and the `home_base` of a fleet template.
+  - Gone within a day: the starbase a construction item or an order names,
+    the planet an order or `auto_move_target` names, the fleet, the system
+    or the colony an order is aimed at, and `ai.last_diplo_actions`. The
+    fleet stays and gets a new order, or goes on to the next in its queue.
+  - Gone within a day, in a fight: the deleted fleet in `in_combat_with`
+    and the deleted ship in a `targeting_module`. The other fleet fights on
+    against what is left. With nobody left it stops fighting.
+  - Gone within a day, with the row: a project whose `species` names a
+    removed colony, even one in progress.
+  - Gone within a day, with the row: a contract whose `location` is a deleted
+    system. It ends as it does after the game's own delete, and the operator's
+    event chain with it. A contract type that looks into the system, such as
+    `contract_clear_blockers`, logs `Wrong scope for trigger` once on load.
+  - Gone within a month: a special project nobody has begun.
+  - Kept, without harm: `rim_galactic_objects`, `restricted_systems`, a
+    cluster's `position`, a debris field's `coordinate`, a fleet's
+    `mia_from` and the `coordinate` of its combat until it is back, the
+    `battles` of a war, a situation's `target`, a planet's `delayed_event`,
+    the planet and the fleet a queued order names, a country's `astral_rifts`,
+    `detection_intel` and `decloaked_nonallied_fleets`, the `capital` of a
+    country that doesn't own the colony, and the `scope` of a mission, a
+    special project, a fleet's action, an astral rift's events or a first
+    contact. `last_created_army`, `last_created_fleet`,
+    `last_created_leader`, `last_created_ship` and `last_created_system`
+    stay until the next one is made.
+  - Kept, with a mark: the `orbital_line` of a deleted system. The game's own
+    delete adds `killed=yes` to it. An edit leaves it as it is, and the game
+    played on for a year without harm.
+- The game never hands out a deleted id again. The next thing made in the
+  slot of an `<id>=none` row gets the id plus 16777216, systems included.
+
+## Content the game doesn't have
+
+What 4.6.2 does on load with a key from a mod that is no longer there. Each
+was tested in an added system, in a save of its own, played for a month:
+
+- A deposit type or a modifier: the game drops it, with a planet feature
+  the same way, and logs it (`Repaired savegame, cleared 1 invalid
+  deposits!`, `Invalid timed modifier found`).
+- A planet class: the body stays in its place with no class and no model,
+  so it can't be seen. The game's own save writes it back without a class.
+  A star's body goes the same way, and its light with it.
+- A star class: the system becomes `sc_t`. Its star keeps its own model,
+  but the galaxy map shows a brown dwarf.
+- An asteroid belt type: the belt shows as a rocky one, and is saved with
+  `type=""`.
 
 ## 4.5 (Cygnus)
 
 These are the shape changes seen in the 4.5 sample save
-(`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads only `station` among them. The save loads, validates and round-trips
-byte-identically with no change to the reader.
+(`testdata/4.5-day-one.sav`), besides the flag colours above. The save
+loads, validates and round-trips byte-identically with no change to the
+reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
   of the sample's 601 systems have it. It comes after `hyperlane` and
@@ -2314,6 +2684,34 @@ byte-identically with no change to the reader.
   `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
   `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
+
+## 4.6 (Willpower)
+
+These are the shape changes in the 4.6 sample save
+(`testdata/4.6-day-one.sav`).
+
+- A district lists `zone_slots` in place of `zones`, and the slots are a
+  new top-level table. See the colony notes under [Galaxy](#galaxy).
+- 39 of the sample's 101 districts hold only `type`, `level` and `killed`,
+  and no colony lists them.
+- Most coordinates end with `randomized=no`. In 4.4 and 4.5 the key is only
+  on those that say `yes`.
+- A planet lists its structures in `megastructures={ }` in place of
+  `megastructure=<id>`.
+- A starbase has `design_required_components=<n>`.
+- A leader has `background_stratum`.
+- `ideologies={ ideologies={ } }` is a new top-level table, empty on day
+  one. Its rows name their leaders in `advocates`. The `galaxy` block has
+  `ideologies_enabled` and `ideology_reach_scaling`.
+
+The game reads some keys wherever they stand in their entry. With
+`megastructures`, `colonies` and `timed_modifier` moved to the end of every
+system, and `moons` and `deposits` to the end of every planet, a late save
+read the same, and the game wrote each key back in its usual place (4.6.2).
+Keys that repeat, such as `planet`, were not tried.
+
+Two systems 4 units apart load and play for a month. Their names overlap on
+the map and both can be clicked (4.6.2).
 
 ## Save locations
 

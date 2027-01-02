@@ -33,14 +33,6 @@ fn heights_are_rewritten_in_place_and_zero_is_written_as_the_least_height() {
         applied.entry.description.to_string(),
         "Set the height of 3 systems"
     );
-    assert_eq!(
-        applied.inverse,
-        heights(&[
-            (0, Some(3.65056)),
-            (408, Some(3.65056)),
-            (593, Some(5.11847))
-        ])
-    );
     assert_eq!(session.graph().systems[&0].height, Some(12.5));
     assert_eq!(session.graph().systems[&408].height, Some(0.00001));
     assert_eq!(session.graph().systems[&593].height, Some(-2.25));
@@ -60,21 +52,22 @@ fn one_system_is_described_by_name_with_the_height_it_had() {
 }
 
 /// A 3.4 save writes no `visual_height` in a system's coordinate: the op adds it as the
-/// block's last key, and its inverse takes it out again.
+/// block's last key, and setting it to nothing takes it out again.
 #[test]
-fn a_3_4_system_gets_the_height_it_lacked_and_the_inverse_takes_it_out() {
+fn a_3_4_system_gets_the_height_it_lacked_and_loses_it_when_cleared() {
     let mut session = open_3_4();
     assert_eq!(session.graph().systems[&0].height, None);
     assert_eq!(session.graph().systems[&1].height, None);
 
     let op = heights(&[(0, Some(7.5)), (1, Some(-3.0))]);
-    let applied = snapshot_step(&mut session, "set_system_heights_3_4", op);
-    assert_eq!(applied.inverse, heights(&[(0, None), (1, None)]));
+    snapshot_step(&mut session, "set_system_heights_3_4", op);
     assert_eq!(session.graph().systems[&0].height, Some(7.5));
     assert_eq!(session.graph().systems[&1].height, Some(-3.0));
 
     let name = session.graph().systems[&0].display_name();
-    let undone = session.apply(applied.inverse).expect("apply the inverse");
+    let undone = session
+        .apply(heights(&[(0, None), (1, None)]))
+        .expect("clear them");
     assert_eq!(
         undone.entry.description.to_string(),
         "Set the height of 2 systems"
@@ -89,7 +82,7 @@ fn a_3_4_system_gets_the_height_it_lacked_and_the_inverse_takes_it_out() {
         added.entry.description.to_string(),
         format!("Set the height of {name} #0 to 1")
     );
-    let cleared = session.apply(added.inverse).expect("take it out");
+    let cleared = session.apply(heights(&[(0, None)])).expect("take it out");
     assert_eq!(
         cleared.entry.description.to_string(),
         format!("Cleared the height of {name} #0")
@@ -112,10 +105,9 @@ fn an_added_system_stands_at_the_generated_height() {
     );
 }
 
-/// Dorellion, added as 791, comes back from a spec: the removal's inverse puts back the
-/// height it was given.
+/// Dorellion, added as 791, comes back with the height it was given when its removal is undone.
 #[test]
-fn removing_an_added_system_inverts_to_the_height_it_was_given() {
+fn undoing_the_removal_of_an_added_system_puts_back_the_height_it_was_given() {
     let mut session = open();
     session
         .apply(Op::AddSystemFromSpec {
@@ -125,10 +117,10 @@ fn removing_an_added_system_inverts_to_the_height_it_was_given() {
     session
         .apply(heights(&[(791, Some(20.0))]))
         .expect("set its height");
-    let removed = session
+    session
         .apply(Op::RemoveSystem { system: 791 })
         .expect("remove it");
-    session.apply(removed.inverse).expect("add it back");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(session.graph().systems[&791].height, Some(20.0));
 }
 

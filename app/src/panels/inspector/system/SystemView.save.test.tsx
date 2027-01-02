@@ -1,21 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { detailOf, editResult, name } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { StarbaseSummary } from "../../../generated/StarbaseSummary";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
-import { NO_MEGASTRUCTURES } from "../../../lib/details/placedRows";
+import { NO_MEGASTRUCTURES } from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
+import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useGeneratorStore, type FiledClass } from "../../../store/generatorStore";
+import { useGeneratorStore, type FiledClass } from "../../../store/gameData/generatorStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import {
@@ -36,6 +35,7 @@ import { arrangement, detail, starbaseLevelView, starType } from "../../../test/
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { until } from "../../../test/wait";
 import { msg } from "../../../lib/i18n";
+import { ready } from "../../../lib/read";
 
 bindStores();
 
@@ -59,11 +59,13 @@ describe("a save system's overview", () => {
       "Hyperlanes · 4",
       "Bypasses · 0",
       "Planets · 1",
+      "Belts · 0",
       "Megastructures · 0",
       "Initializer",
     ]);
     expect(html.indexOf('role="group" aria-label="Flags"')).toBeGreaterThan(-1);
-    expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Hyperlanes · 4"));
+    expect(html.indexOf('aria-label="Flags"')).toBeGreaterThan(html.indexOf("Megastructures · 0"));
+    expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Initializer</span>"));
     expect(html).toContain(t(NO_MEGASTRUCTURES));
     expect(html).toContain('role="group" aria-label="Position"');
     expect(html).toContain("System total");
@@ -77,19 +79,19 @@ describe("a save system's overview", () => {
       details({
         starbase: {
           level: "starbase_level_starport",
-          kind: "starbase_starport",
+          kind: "sshipyard",
           name: name("Bastion"),
           name_key: "Bastion",
           owner: null,
-          modules: [],
-          buildings: [],
-          id: 0,
-          hull: 0,
-          max_hull: 0,
+          modules: ["shipyard", "trading_hub"],
+          buildings: ["crew_quarters"],
+          id: 40,
+          hull: 10000,
+          max_hull: 10000,
           at: null,
           planet: null,
-          culture: null,
-          shipyard: false,
+          culture: "humanoid_01",
+          shipyard: true,
         },
         megastructures: [
           { id: 5, kind: "ring_world_ruined", owner: null, planet: null, at: null, culture: null },
@@ -104,11 +106,14 @@ describe("a save system's overview", () => {
 
     const html = overview();
     expect(html).toContain('aria-label="Focus Bastion on the map"');
+    expect(html).toContain("2 modules · 1 building");
     expect(html).toContain('aria-label="Focus Ring World on the map"');
     expect(html).toContain('aria-label="Focus Home Fleet on the map"');
-    expect(html).toContain("15 ships · power 8,019");
-    expect(html).toContain("15 ships · ☠");
-    expect(html).toContain("15 ships · disabled");
+    expect(html).toContain("15 ships");
+    const powers = [...html.matchAll(/<span class="fleet-power"[^>]*>(.*?)<\/span>(?=<)/g)];
+    expect(powers.map(([, shown]) => shown.replace(/<[^>]*>/g, ""))).toEqual(
+      expect.arrayContaining(["⚔8,019", "☠", "disabled"]),
+    );
   });
 
   it("heads its Initializer section with the key, and lists the countries in the system", async () => {
@@ -153,6 +158,23 @@ describe("a save system's overview", () => {
     );
     expect(html).not.toContain("Change…");
     expect(html).not.toContain("ins-group");
+  });
+
+  it("says under its name that a system the save came with keeps it, and not on one added", async () => {
+    const kept = "You can&#x27;t rename a system that was already in the save.";
+    await open("save");
+    const html = overview();
+    const underName = html.slice(html.indexOf("</div>"));
+    expect(underName.startsWith(`</div><div class="ins-sub muted">${kept}`)).toBe(true);
+    mockedIpc.getSystem.mockResolvedValue({
+      ...detailOf(SYSTEM),
+      system: { ...detailOf(SYSTEM).system, added: true },
+    });
+    await useEditorStore.getState().select(SYSTEM);
+    expect(overview()).not.toContain(kept);
+
+    await open("scenario");
+    expect(overview()).not.toContain(kept);
   });
 
   it("says it is still reading until the record arrives", async () => {
@@ -290,15 +312,15 @@ function starbase(level: string, kind: string): StarbaseSummary {
     name: name("Bastion"),
     name_key: "Bastion",
     owner: null,
-    modules: [],
-    buildings: [],
+    modules: ["shipyard", "trading_hub"],
+    buildings: ["crew_quarters"],
     id: 0,
-    hull: 0,
-    max_hull: 0,
+    hull: 10000,
+    max_hull: 10000,
     at: null,
     planet: null,
-    culture: null,
-    shipyard: false,
+    culture: "humanoid_01",
+    shipyard: true,
   };
 }
 
@@ -320,7 +342,7 @@ describe("a wayline network", () => {
     const html = overview();
     expect(html).toContain("Wayport");
     expect(html).toContain("research · Wayline network 2 · 3 waystations");
-    expect(html).not.toContain("0 modules · 0 buildings");
+    expect(html).not.toContain("2 modules · 1 building");
   });
 
   it("leaves a regular starbase's name, level and counts alone", async () => {
@@ -330,7 +352,7 @@ describe("a wayline network", () => {
     const html = overview();
     expect(html).toContain("Bastion");
     expect(html).toContain(">Starport<");
-    expect(html).toContain("0 modules · 0 buildings");
+    expect(html).toContain("2 modules · 1 building");
     expect(html).not.toContain("Wayline network");
   });
 
@@ -346,6 +368,7 @@ describe("a wayline network", () => {
     );
     const level = starbaseLevelView("starbase_level_waystation_2", {
       ship_size: "starbase_waystation_2",
+      waystation: true,
     });
     useGameDataStore.setState({
       starbaseLevels: new Map([[level.key, level]]),
@@ -397,11 +420,11 @@ describe("a system added this session", () => {
       const detail = detailOf(id);
       return { ...detail, system: { ...detail.system, star_class: "sc_m", added: true } };
     });
-    useGeneratorStore.setState({
-      starClasses: [
+    useGameDataStore.setState({
+      rolledStarClasses: ready([
         { key: "sc_g", label: "Yellow star", odds: 1, randomOdds: 1 },
         { key: "sc_m", label: "Red star", odds: 1, randomOdds: 1 },
-      ],
+      ]),
     });
   });
 
@@ -439,15 +462,15 @@ describe("a system added this session", () => {
       return { ...detail, system: { ...detail.system, ...added } };
     });
     armStarClasses({ sc_m: ["pc_m_star"], sc_black_hole: ["pc_black_hole"] }, {}, ["pc_barren"]);
-    useGeneratorStore.setState({
-      arrangements: [
+    useGameDataStore.setState({
+      arrangements: ready([
         arrangement("binary_1", 2, "Close pair", 0.6),
         arrangement("binary_2", 2, "Distant companion", 0.4, { shape: "distant_companion" }),
         arrangement("trinary_1", 3, "Close trio", 1),
-      ],
-      starTypes: ["pc_black_hole", "pc_m_star", "pc_k_star"].map((key) => starType(key)),
-      filed: new Map(filed),
+      ]),
+      starTypes: ready(["pc_black_hole", "pc_m_star", "pc_k_star"].map((key) => starType(key))),
     });
+    useGeneratorStore.setState({ filed: new Map(filed) });
     await open("save");
     useGalaxyStore.getState().applyDelta({
       systems: [{ ...useGalaxyStore.getState().systems.get(SYSTEM)!, ...added }],

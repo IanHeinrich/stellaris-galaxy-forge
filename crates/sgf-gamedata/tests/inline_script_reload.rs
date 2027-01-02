@@ -23,7 +23,7 @@ fn classes(gd: &GameData) -> Vec<String> {
 }
 
 fn entity(gd: &GameData) -> Option<String> {
-    gd.megastructures.get("inl_mega")?.entity.clone()
+    gd.structures.megastructures.get("inl_mega")?.entity.clone()
 }
 
 #[test]

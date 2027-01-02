@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set Test Empire #0's a_mod_resource from 0 to 1
-inverse: SetStoredResource { country: 0, resource: "a_mod_resource", amount: 0.0, after: [] }
 
 --- gamestate
 +++ gamestate

@@ -3,20 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Halvam #50 and 2 lanes, with 1 starbase and 1 megastructure
-inverse: RestoreEntities "Restored Halvam #50 and 2 lanes"
-  System 50 (963 bytes)
-  System 56 (941 bytes)
-  System 81 (748 bytes)
-  Planet 837 (447 bytes)
-  Planet 838 (622 bytes)
-  Country 234881046 (18343 bytes)
-  Starbase 44 (318 bytes)
-  Fleet 173 (1739 bytes)
-  Ship 1033 (4428 bytes)
-  ConstructionQueue 86 (121 bytes)
-  ConstructionQueue 87 (118 bytes)
-  Megastructure 4 (278 bytes)
-  Clusters 0 (5538 bytes)
 
 --- gamestate
 +++ gamestate

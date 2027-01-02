@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use sgf_core::format::save::ring_world::RingWorldTypes;
 use sgf_core::message::Message;
-use sgf_core::ops::{NewRingWorld, RingFlags, RingQuadrant, RingRow, RingSegment, RingVariable};
+use sgf_core::ops::{NewRingWorld, RingFlags, RingQuadrant, RingRow, RingSegment, ScriptVariable};
 use sgf_core::views::OrbitPlacement;
 use ts_rs::TS;
 
@@ -114,13 +114,29 @@ pub fn quadrants(gd: &GameData, key: &str) -> Option<usize> {
         .max()
 }
 
-/// The install's word on which megastructure types make up a ring world, for the session:
-/// every type it defines, with the registry's [`MegastructureDef::ring_world`].
+/// The install's word on megastructure types, for the session: every type it defines, with the
+/// registry's [`MegastructureDef::ring_world`], those whose construction
+/// [`reaches its system`](crate::construction::Construction::reaches_system), and the bypass
+/// types that are gateways, with where each leads.
 pub fn ring_world_types(gd: &GameData) -> RingWorldTypes {
     RingWorldTypes::new(
-        gd.megastructures
+        gd.structures
+            .megastructures
             .iter()
             .map(|def| (def.key.clone(), def.ring_world)),
+    )
+    .with_system_wide(
+        gd.structures
+            .megastructures
+            .iter()
+            .filter(|def| def.construction.reaches_system())
+            .map(|def| def.key.clone()),
+    )
+    .with_gateways(
+        gd.structures
+            .bypasses
+            .iter()
+            .filter_map(|def| Some((def.key.clone(), def.gateway?))),
     )
 }
 
@@ -130,18 +146,24 @@ impl GameData {
     /// chain is laid out once, nearest the star first, on a system holding the section flags
     /// the rings before it took, as when a ring is built beside the base game's.
     pub fn ring_flags(&self) -> &[RingFlags] {
-        self.ring_flags.get_or_init(|| lay_out_rings(self))
+        self.structures
+            .ring_flags
+            .get_or_init(|| lay_out_rings(self))
     }
 }
 
-fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
-    let finished = |key: &str, held: &[String]| {
-        let count = quadrants(gd, key).unwrap_or(4);
-        ring_world(gd, key, &vec![RingStage::Finished; count], None, held).ok()
-    };
+/// The ring of `key`'s chain with every quadrant finished, as [`ring_world`] gives it.
+fn finished(gd: &GameData, key: &str, held: &[String]) -> Option<NewRingWorld> {
+    let count = quadrants(gd, key).unwrap_or(4);
+    ring_world(gd, key, &vec![RingStage::Finished; count], None, held).ok()
+}
+
+/// A type of each ring world chain the install has, nearest the star first, with the radius its
+/// ring is laid out at.
+pub(super) fn chains(gd: &GameData) -> Vec<(f64, &str)> {
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     let mut chains: Vec<(f64, &str)> = Vec::new();
-    for def in gd.megastructures.iter() {
+    for def in gd.structures.megastructures.iter() {
         let ring_type = matches!(
             def.placement,
             Placement::Unsupported {
@@ -151,21 +173,25 @@ fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
         if !ring_type || seen.contains(def.key.as_str()) {
             continue;
         }
-        let Some(radius) = finished(&def.key, &[]).as_ref().and_then(radius) else {
+        let Some(radius) = finished(gd, &def.key, &[]).as_ref().and_then(radius) else {
             continue;
         };
         seen.extend(joined(gd, &def.key).into_iter().map(|d| d.key.as_str()));
         chains.push((radius, &def.key));
     }
     chains.sort_by(|a, b| a.0.total_cmp(&b.0));
+    chains
+}
+
+fn lay_out_rings(gd: &GameData) -> Vec<RingFlags> {
     let mut held: Vec<String> = Vec::new();
     let mut rings = Vec::new();
-    for (radius, key) in chains {
-        let Some(ring) = finished(key, &held) else {
+    for (radius, key) in chains(gd) {
+        let Some(ring) = finished(gd, key, &held) else {
             continue;
         };
         let holding_it: Vec<String> = held.iter().chain(&ring.system_flags).cloned().collect();
-        let next = finished(key, &holding_it).map(|next| next.system_flags);
+        let next = finished(gd, key, &holding_it).map(|next| next.system_flags);
         let taken: Vec<String> = ring
             .system_flags
             .iter()
@@ -197,7 +223,7 @@ fn radius(ring: &NewRingWorld) -> Option<f64> {
 }
 
 /// `flag` less the digits it ends with, when it ends with some: `ring_` of `ring_05`.
-fn section_prefix(flag: &str) -> Option<&str> {
+pub(super) fn section_prefix(flag: &str) -> Option<&str> {
     let prefix = flag.trim_end_matches(|c: char| c.is_ascii_digit());
     (prefix.len() < flag.len() && !prefix.is_empty()).then_some(prefix)
 }
@@ -207,7 +233,7 @@ fn section_prefix(flag: &str) -> Option<&str> {
 /// the registry marks [`MegastructureDef::ring_world`], whose segments are the game's ring
 /// world classes: a mod's ring can be made of classes of its own.
 fn joined<'g>(gd: &'g GameData, key: &str) -> Vec<&'g MegastructureDef> {
-    let types = &gd.megastructures;
+    let types = &gd.structures.megastructures;
     let Some(own) = types.get(key) else {
         return Vec::new();
     };
@@ -313,7 +339,7 @@ fn of_layout(
         system_variables: laid
             .system_variables
             .iter()
-            .map(|(name, value)| RingVariable {
+            .map(|(name, value)| ScriptVariable {
                 name: name.clone(),
                 value: *value,
             })
@@ -323,6 +349,7 @@ fn of_layout(
             .iter()
             .map(|flag| flag.flag.clone())
             .collect(),
+        sections: Vec::new(),
     })
 }
 

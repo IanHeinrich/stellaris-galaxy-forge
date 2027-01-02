@@ -1,0 +1,163 @@
+.empire-own {
+  padding: 5px 2px 4px;
+  color: var(--fg-muted);
+}
+
+.empire-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  margin-top: 5px;
+  padding-left: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--empire);
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--empire) 34%, var(--bg-panel)),
+    var(--bg-elevated) 70%
+  );
+}
+
+.empire-banner:has(.empire-banner-name:not(:disabled)) {
+  cursor: pointer;
+}
+
+.empire-banner:has(.empire-banner-name:not(:disabled)):hover {
+  border-color: var(--empire);
+}
+
+.empire-banner .emblem,
+.empire-banner > .swatch {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.empire-banner-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 0;
+}
+
+.empire-banner-name {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* The name's button covers the strip, so its tooltip and focus ring do too. */
+.empire-banner-name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.empire-banner-name:disabled {
+  opacity: 1;
+}
+
+.empire-banner-name:focus-visible {
+  outline: none;
+}
+
+.empire-banner-name:focus-visible::after {
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.empire-banner-sub {
+  color: var(--fg-muted);
+  font-size: var(--text-hint);
+}
+
+.empire-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.empire-banner-art {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Above the name's button, so each icon keeps its tooltip. */
+.empire-banner-ethics {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.empire-banner-ethics img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.empire-banner-ruler {
+  position: relative;
+  align-self: stretch;
+  width: 60px;
+  overflow: hidden;
+}
+
+.empire-banner-ruler img {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 70px;
+}
+
+.empire-banner-actions {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-panel) 85%, transparent);
+  opacity: 0;
+}
+
+.empire-banner:hover .empire-banner-actions,
+.empire-banner:focus-within .empire-banner-actions,
+.hidden-empire .empire-banner-actions {
+  opacity: 1;
+}
+
+.empire-banner-actions button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg-muted);
+  line-height: 18px;
+  text-align: center;
+}
+
+.empire-banner-actions button:hover,
+.empire-banner-actions .browser-eye[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.hidden-empire > :not(.empire-banner-actions) {
+  opacity: 0.45;
+}

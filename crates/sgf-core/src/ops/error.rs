@@ -2,21 +2,32 @@
 
 use std::fmt;
 
-use crate::date::GameDate;
+use crate::cst;
 use crate::document;
-use crate::format::save::write::planet_modifier::MAX_MODIFIER_COPIES;
 use crate::message::Message;
-use crate::ops::SavedTable;
 use crate::ops::switches::KnownProblem;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::ProjectionError;
+use crate::validate::links::Table;
+use crate::validate::unread;
 use crate::views::{DocumentKind, ErrorKind};
+
+mod megastructure;
+mod text;
+
+pub(crate) use megastructure::MegastructureEdit;
+pub use megastructure::{MegastructureRefusal, RefusedStructure, RingPart};
+pub use text::TextFault;
 
 #[derive(Debug, thiserror::Error)]
 pub enum OpError {
+    /// An edit turned away for a reason nothing else needs to tell from another, `message`
+    /// saying it whole.
+    Refused {
+        kind: ErrorKind,
+        message: Message,
+    },
     UnknownSystem(u32),
-    SystemExists(u32),
-    NullSystemId(u32),
     /// `what` is the key of the message that names what the text is.
     EmptyText {
         what: &'static str,
@@ -25,64 +36,18 @@ pub enum OpError {
     InvalidText {
         what: &'static str,
         text: String,
-    },
-    /// Its own variant only because `InvalidText`'s wording can't say "listed twice".
-    ListedTwice {
-        what: &'static str,
-        text: String,
-    },
-    OnBody {
-        body: u32,
-        error: Box<OpError>,
+        fault: TextFault,
     },
     UnknownNebula(usize),
-    SelfLane(u32),
-    LaneExists(u32, u32),
-    NoSuchLane(u32, u32),
-    LaneEndsDisagree(u32, u32),
-    PreventExists(u32, u32),
-    PreventLinked(u32, u32),
-    NotPrevented(u32, u32),
-    NoLanes(u32),
+    /// Each system of these four is named as [`crate::ops::rules::named`] names it.
+    SelfLane(Message),
+    LaneExists(Message, Message),
+    NoSuchLane(Message, Message),
+    WormholeSelf(Message),
     NotFinite,
-    InvalidLength {
-        length: f64,
-        reason: Message,
-    },
-    InvalidRadius {
-        radius: f64,
-        reason: Message,
-    },
-    InvalidWeight {
-        weight: f64,
-        reason: Message,
-    },
-    DateRefused {
-        date: GameDate,
-        reason: Message,
-    },
-    ScriptedSpawn(u32),
-    WeightAndScript,
-    InvalidSeatName(String),
-    EnabledSeatPlayer,
-    FeZoneBlocked {
-        anchor: String,
-        blocker: String,
-    },
-    FeZoneOffMap {
-        anchor: String,
-    },
-    WormholeSelf(u32),
-    WormholePairInUse(u32),
-    FeLinkNoZone(u32),
-    FeLinkSelf(u32),
-    FeLinkIdsExhausted,
-    FeLinkIdOutOfRange(u8, u8),
-    RandomValueOutOfRange(u8, u8),
     NoEntries,
     AlreadyNormal,
     EmptyBatch,
-    NoPlanets,
     NestedBatch,
     DuplicateSystem(u32),
     DuplicateLane(u32, u32),
@@ -101,40 +66,15 @@ pub enum OpError {
     },
     NoFlags,
     NoSettings,
-    NoLGate,
-    LGateOpened,
     UnknownPlanet(u32),
-    NoStarBodies,
     NotABody {
         body: u32,
         system: u32,
     },
-    DuplicatePlanet(u32),
     ZeroPlanetSize,
     ZeroLeaderLevel,
-    LeaderKept {
-        leader: u32,
-        reason: Message,
-    },
-    NoOwnedLeaders(u32),
-    NoEventModule(u32),
     UnknownSpecies(u32),
-    NoEthics,
-    ModifierPresent(u32, String),
-    ModifierAbsent(u32, String),
-    ModifierDays,
-    ModifierCopies(u32),
-    AnomalyPresent(u32, String),
-    AnomalyAbsent(u32),
     UnknownCountry(u32),
-    NoMapColors(u32),
-    NoStoredResources(u32),
-    NoEthos(u32),
-    NoGovernment(u32),
-    NotPreFtl(u32),
-    CivicPresent(u32, String),
-    CivicAbsent(u32, String),
-    StandardSeat(String),
     VersionTooOld(String),
     VersionBefore {
         needed: (u32, u32),
@@ -146,9 +86,10 @@ pub enum OpError {
         last: u32,
         count: usize,
     },
-    TooClose {
+    /// `name` is what system `id` is called, or none for one the same edit adds.
+    SamePoint {
         id: u32,
-        distance: f64,
+        name: Option<Message>,
     },
     TooManySystems {
         count: usize,
@@ -163,146 +104,45 @@ pub enum OpError {
     /// Each of these names its subject by a message key, as [`Self::EmptyText`] does.
     MoonsNotAllowed(&'static str),
     AsteroidNotAllowed(&'static str),
-    FixedNameNotAllowed(&'static str),
-    /// The star's body takes the star's name, so it has none of its own to fix.
-    FixedStarName,
     RingNotAllowed(&'static str),
-    CappedMismatch {
-        initializer: String,
-        other: u32,
-        capped: bool,
-    },
+    /// `name` is what entity `id` is called.
     NotAdded {
         kind: AddedKind,
         id: u32,
+        name: Message,
     },
     UnknownDeposit(u32),
     DepositNotOnPlanet(u32),
-    DigSitePresent {
-        body: u32,
-        site: u32,
-    },
-    UnknownDigSite(u32),
     UnknownAmbientObject(u32),
-    DigSiteNotOnPlanet(u32),
-    UnknownEventTarget(String),
-    NoSpecBody {
-        system: Message,
-        body: Message,
-    },
-    InvalidCloudType(String),
-    AmbientSlotTaken(u32),
-    AtCentre(u32),
-    ParentMissing {
-        body: u32,
-        parent: u32,
-    },
-    UnknownWormhole(u32),
-    NotAWormhole {
-        wormhole: u32,
-        kind: String,
-    },
-    HasNaturalWormhole {
-        system: u32,
-        kind: String,
-    },
     MegastructureRefused {
         kind: RefusedStructure,
         reason: Box<MegastructureRefusal>,
     },
-    NotAWormholePair(u32, u32),
-    WormholeEndMissing {
-        system: u32,
-        partner: u32,
-    },
-    HoldsWormhole(u32),
-    InvalidParent {
-        reason: Message,
-    },
-    HasMoons(u32),
-    FixedPlanetClass(String),
-    ColonyPlanetClass {
-        body: u32,
-        class: String,
-    },
-    PlanetClassMismatch {
-        body: u32,
-        class: String,
-        from: String,
-    },
+    /// This and the next two name the system or the body as a description does.
     UnknownBelt {
-        system: u32,
+        system: Message,
         index: usize,
     },
-    InnerRadiusTooSmall {
-        least: f64,
-    },
-    AlreadyInSystem {
-        body: u32,
-        system: u32,
-    },
-    NoBodies(u32),
-    HoldsBody {
-        system: u32,
-        body: u32,
-    },
-    HoldsFleet {
-        system: u32,
-        fleet: u32,
-    },
-    FleetKept {
-        fleet: u32,
-        reason: Message,
-    },
-    MegastructurePlanet(u32),
-    RingSegment(u32),
-    MegastructureClass(u32),
-    PlanetModelIndex {
-        body: u32,
-        entity: u32,
-        class: String,
-        models: u32,
-    },
-    BodyHasMoons(u32),
-    PlanetOccupied {
-        body: u32,
-        owner: u32,
-        controller: u32,
-    },
-    NoColony(u32),
-    SystemKept {
-        system: u32,
-        reason: Message,
-    },
-    SystemOwnerKept {
-        system: Message,
-        reason: Message,
-    },
-    SystemHasColony(Message),
+    NoBodies(Message),
+    MegastructurePlanet(Message),
     NoOutpostDesign {
         empire: Message,
         system: Message,
     },
-    HoldsOutpost(Message),
+    /// `name` is what body `body` is called.
     PlanetKept {
         body: u32,
+        name: Message,
         reason: Message,
     },
+    /// As [`Self::PlanetKept`].
     ColonyKept {
         body: u32,
-        reason: Message,
-    },
-    MegastructureKept {
-        megastructure: u32,
-        edit: MegastructureEdit,
+        name: Message,
         reason: Message,
     },
     UnknownEntity {
-        table: SavedTable,
-        id: u32,
-    },
-    EntityMismatch {
-        table: SavedTable,
+        table: Table,
         id: u32,
     },
     PrecursorProgressed {
@@ -310,15 +150,7 @@ pub enum OpError {
         name: Message,
         progress: Message,
     },
-    NoPrecursorRegion(String),
-    PrecursorPlacesNothing(String),
-    PrecursorNeedsPlanet(String),
-    /// `refusal` says who has it.
-    PrecursorTaken {
-        holder: PrecursorTaker,
-        refusal: Message,
-    },
-    InverseOnly(&'static str),
+    PrecursorNeedsPlanet(Message),
     TurnedOff(Box<KnownProblem>),
     /// `op` is not for a document of kind `kind`: an op's name, or what was asked of it.
     Unsupported {
@@ -335,15 +167,13 @@ impl OpError {
     /// could not read, or an edit refused.
     pub fn kind(&self) -> ErrorKind {
         match self {
+            Self::Refused { kind, .. } => *kind,
             Self::UnknownSystem { .. }
             | Self::UnknownNebula { .. }
             | Self::UnknownPlanet { .. }
             | Self::UnknownCountry { .. }
             | Self::UnknownDeposit { .. }
-            | Self::UnknownDigSite { .. }
             | Self::UnknownAmbientObject { .. }
-            | Self::UnknownEventTarget { .. }
-            | Self::UnknownWormhole { .. }
             | Self::UnknownBelt { .. }
             | Self::UnknownSpecies { .. }
             | Self::UnknownEntity { .. } => ErrorKind::NotFound,
@@ -351,42 +181,16 @@ impl OpError {
             | Self::Overlay { .. }
             | Self::Projection { .. }
             | Self::Document { .. } => ErrorKind::Format,
-            Self::SystemExists { .. }
-            | Self::NullSystemId { .. }
-            | Self::EmptyText { .. }
+            Self::EmptyText { .. }
             | Self::InvalidText { .. }
-            | Self::ListedTwice { .. }
-            | Self::OnBody { .. }
             | Self::SelfLane { .. }
             | Self::LaneExists { .. }
             | Self::NoSuchLane { .. }
-            | Self::LaneEndsDisagree { .. }
-            | Self::PreventExists { .. }
-            | Self::PreventLinked { .. }
-            | Self::NotPrevented { .. }
-            | Self::NoLanes { .. }
             | Self::NotFinite { .. }
-            | Self::InvalidLength { .. }
-            | Self::InvalidRadius { .. }
-            | Self::InvalidWeight { .. }
-            | Self::DateRefused { .. }
-            | Self::ScriptedSpawn { .. }
-            | Self::WeightAndScript { .. }
-            | Self::InvalidSeatName { .. }
-            | Self::EnabledSeatPlayer { .. }
-            | Self::FeZoneBlocked { .. }
-            | Self::FeZoneOffMap { .. }
             | Self::WormholeSelf { .. }
-            | Self::WormholePairInUse { .. }
-            | Self::FeLinkNoZone { .. }
-            | Self::FeLinkSelf { .. }
-            | Self::FeLinkIdsExhausted { .. }
-            | Self::FeLinkIdOutOfRange { .. }
-            | Self::RandomValueOutOfRange { .. }
             | Self::NoEntries { .. }
             | Self::AlreadyNormal { .. }
             | Self::EmptyBatch { .. }
-            | Self::NoPlanets { .. }
             | Self::NestedBatch { .. }
             | Self::DuplicateSystem { .. }
             | Self::DuplicateLane { .. }
@@ -394,93 +198,30 @@ impl OpError {
             | Self::StarRefused { .. }
             | Self::NoFlags { .. }
             | Self::NoSettings { .. }
-            | Self::NoLGate { .. }
-            | Self::LGateOpened { .. }
-            | Self::NoStarBodies { .. }
             | Self::NotABody { .. }
-            | Self::DuplicatePlanet { .. }
             | Self::ZeroPlanetSize { .. }
             | Self::ZeroLeaderLevel { .. }
-            | Self::LeaderKept { .. }
-            | Self::NoOwnedLeaders { .. }
-            | Self::NoEventModule { .. }
-            | Self::NoEthics
-            | Self::ModifierPresent { .. }
-            | Self::ModifierAbsent { .. }
-            | Self::ModifierDays { .. }
-            | Self::ModifierCopies { .. }
-            | Self::AnomalyPresent { .. }
-            | Self::AnomalyAbsent { .. }
-            | Self::NoMapColors { .. }
-            | Self::NoStoredResources { .. }
-            | Self::NoEthos { .. }
-            | Self::NoGovernment { .. }
-            | Self::NotPreFtl { .. }
-            | Self::CivicPresent { .. }
-            | Self::CivicAbsent { .. }
-            | Self::StandardSeat { .. }
             | Self::VersionTooOld { .. }
             | Self::VersionBefore { .. }
             | Self::UnknownVersion { .. }
             | Self::MissingKey { .. }
             | Self::SystemIdsNotDense { .. }
-            | Self::TooClose { .. }
+            | Self::SamePoint { .. }
             | Self::TooManySystems { .. }
             | Self::OutsideGalaxy { .. }
             | Self::MoonsNotAllowed { .. }
             | Self::AsteroidNotAllowed { .. }
-            | Self::FixedNameNotAllowed { .. }
-            | Self::FixedStarName
             | Self::RingNotAllowed { .. }
-            | Self::CappedMismatch { .. }
             | Self::NotAdded { .. }
             | Self::DepositNotOnPlanet { .. }
-            | Self::DigSitePresent { .. }
-            | Self::DigSiteNotOnPlanet { .. }
-            | Self::NoSpecBody { .. }
-            | Self::InvalidCloudType { .. }
-            | Self::AmbientSlotTaken { .. }
-            | Self::AtCentre { .. }
-            | Self::ParentMissing { .. }
-            | Self::NotAWormhole { .. }
-            | Self::HasNaturalWormhole { .. }
             | Self::MegastructureRefused { .. }
-            | Self::NotAWormholePair { .. }
-            | Self::WormholeEndMissing { .. }
-            | Self::HoldsWormhole { .. }
-            | Self::InvalidParent { .. }
-            | Self::HasMoons { .. }
-            | Self::FixedPlanetClass { .. }
-            | Self::ColonyPlanetClass { .. }
-            | Self::PlanetClassMismatch { .. }
-            | Self::InnerRadiusTooSmall { .. }
-            | Self::AlreadyInSystem { .. }
             | Self::NoBodies { .. }
-            | Self::HoldsBody { .. }
-            | Self::HoldsFleet { .. }
-            | Self::FleetKept { .. }
             | Self::MegastructurePlanet { .. }
-            | Self::RingSegment { .. }
-            | Self::MegastructureClass { .. }
-            | Self::PlanetModelIndex { .. }
-            | Self::BodyHasMoons { .. }
-            | Self::PlanetOccupied { .. }
-            | Self::NoColony { .. }
-            | Self::SystemKept { .. }
-            | Self::SystemOwnerKept { .. }
-            | Self::SystemHasColony { .. }
             | Self::NoOutpostDesign { .. }
-            | Self::HoldsOutpost { .. }
             | Self::PlanetKept { .. }
             | Self::ColonyKept { .. }
-            | Self::MegastructureKept { .. }
-            | Self::EntityMismatch { .. }
             | Self::PrecursorProgressed { .. }
-            | Self::NoPrecursorRegion { .. }
-            | Self::PrecursorPlacesNothing { .. }
             | Self::PrecursorNeedsPlanet { .. }
-            | Self::PrecursorTaken { .. }
-            | Self::InverseOnly { .. }
             | Self::TurnedOff(_)
             | Self::Unsupported { .. } => ErrorKind::Op,
         }
@@ -495,6 +236,22 @@ impl OpError {
         }
     }
 
+    /// An edit turned away, `message` saying why.
+    pub(crate) fn refused(message: Message) -> Self {
+        Self::Refused {
+            kind: ErrorKind::Op,
+            message,
+        }
+    }
+
+    /// An edit of something the document does not hold, `message` naming it.
+    pub(crate) fn not_found(message: Message) -> Self {
+        Self::Refused {
+            kind: ErrorKind::NotFound,
+            message,
+        }
+    }
+
     /// An edit that would leave something as it is, `message` saying how it already stands.
     pub(crate) fn unchanged(message: Message) -> Self {
         Self::Unchanged(message)
@@ -504,104 +261,31 @@ impl OpError {
     pub fn message(&self) -> Message {
         let id = |id: &u32| id.to_string();
         match self {
+            Self::Refused { message, .. } | Self::Unchanged(message) => message.clone(),
             Self::UnknownSystem(system) => {
                 Message::new("errors.op.unknown_system").arg("system", id(system))
-            }
-            Self::SystemExists(system) => {
-                Message::new("errors.op.system_exists").arg("system", id(system))
-            }
-            Self::NullSystemId(system) => {
-                Message::new("errors.op.null_system_id").arg("id", id(system))
             }
             Self::EmptyText { what } => {
                 Message::new("errors.op.empty_text").arg("what", Message::new(what))
             }
-            Self::InvalidText { what, text } => Message::new("errors.op.invalid_text")
-                .arg("text", format!("{text:?}"))
-                .arg("what", Message::new(what)),
-            Self::ListedTwice { what, text } => Message::new("errors.op.listed_twice")
-                .arg("text", format!("{text:?}"))
-                .arg("what", Message::new(what)),
-            Self::OnBody { body, error } => Message::new("errors.op.on_body")
-                .arg("body", id(body))
-                .arg("error", error.message()),
+            Self::InvalidText { what, text, fault } => fault.message(what, text),
             Self::UnknownNebula(nebula) => {
                 Message::new("errors.op.unknown_nebula").arg("nebula", nebula.to_string())
             }
-            Self::SelfLane(system) => Message::new("errors.op.self_lane").arg("system", id(system)),
+            Self::SelfLane(system) => Message::new("errors.op.self_lane").arg("system", system),
             Self::LaneExists(a, b) => Message::new("errors.op.lane_exists")
-                .arg("a", id(a))
-                .arg("b", id(b)),
+                .arg("a", a)
+                .arg("b", b),
             Self::NoSuchLane(a, b) => Message::new("errors.op.no_such_lane")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::LaneEndsDisagree(a, b) => Message::new("errors.op.lane_ends_disagree")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::PreventExists(a, b) => Message::new("errors.op.prevent_exists")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::PreventLinked(a, b) => Message::new("errors.op.prevent_linked")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::NotPrevented(a, b) => Message::new("errors.op.not_prevented")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::NoLanes(system) => Message::new("validation.isolated").arg("system", id(system)),
+                .arg("a", a)
+                .arg("b", b),
             Self::NotFinite => Message::new("errors.op.not_finite"),
-            Self::InvalidLength { length, reason } => Message::new("errors.op.invalid_length")
-                .arg("length", length.to_string())
-                .arg("reason", reason.clone()),
-            Self::InvalidRadius { radius, reason } => Message::new("errors.op.invalid_radius")
-                .arg("radius", radius.to_string())
-                .arg("reason", reason.clone()),
-            Self::InvalidWeight { weight, reason } => Message::new("errors.op.invalid_weight")
-                .arg("weight", weight.to_string())
-                .arg("reason", reason.clone()),
-            Self::DateRefused { date, reason } => Message::new("errors.op.date_refused")
-                .arg("date", date.to_string())
-                .arg("reason", reason.clone()),
-            Self::ScriptedSpawn(system) => {
-                Message::new("errors.op.scripted_spawn").arg("system", id(system))
-            }
-            Self::WeightAndScript => Message::new("errors.op.weight_and_script"),
-            Self::InvalidSeatName(name) => {
-                Message::new("errors.op.invalid_seat_name").arg("name", format!("{name:?}"))
-            }
-            Self::EnabledSeatPlayer => Message::new("errors.op.enabled_seat_player"),
-            Self::FeZoneBlocked { anchor, blocker } => Message::new("errors.op.fe_zone_blocked")
-                .arg("anchor", anchor)
-                .arg("blocker", blocker),
-            Self::FeZoneOffMap { anchor } => {
-                Message::new("errors.op.fe_zone_off_map").arg("anchor", anchor)
-            }
             Self::WormholeSelf(system) => {
-                Message::new("errors.op.wormhole_self").arg("system", id(system))
-            }
-            Self::WormholePairInUse(pair) => {
-                Message::new("errors.op.wormhole_pair_in_use").arg("pair", id(pair))
-            }
-            Self::FeLinkNoZone(system) => {
-                Message::new("errors.op.fe_link_no_zone").arg("system", id(system))
-            }
-            Self::FeLinkSelf(system) => {
-                Message::new("errors.op.fe_link_self").arg("system", id(system))
-            }
-            Self::FeLinkIdsExhausted => Message::new("errors.op.fe_link_ids_exhausted"),
-            Self::FeLinkIdOutOfRange(link, most) => {
-                Message::new("errors.op.fe_link_id_out_of_range")
-                    .arg("id", link.to_string())
-                    .arg("most", most.to_string())
-            }
-            Self::RandomValueOutOfRange(value, most) => {
-                Message::new("errors.op.random_value_out_of_range")
-                    .arg("value", value.to_string())
-                    .arg("most", most.to_string())
+                Message::new("errors.op.wormhole_self").arg("system", system)
             }
             Self::NoEntries => Message::new("errors.op.no_entries"),
             Self::AlreadyNormal => Message::new("errors.op.already_normal"),
             Self::EmptyBatch => Message::new("errors.op.empty_batch"),
-            Self::NoPlanets => Message::new("errors.op.no_planets"),
             Self::NestedBatch => Message::new("errors.op.nested_batch"),
             Self::DuplicateSystem(system) => {
                 Message::new("errors.op.duplicate_system").arg("system", id(system))
@@ -609,11 +293,15 @@ impl OpError {
             Self::DuplicateLane(a, b) => Message::new("errors.op.duplicate_lane")
                 .arg("a", id(a))
                 .arg("b", id(b)),
-            Self::Parse { at, offset, reason } => Message::new("errors.op.parse")
-                .arg("at", at.message())
-                .arg("reason", reason)
-                .arg("offset", offset.to_string()),
-            Self::Unchanged(message) => message.clone(),
+            Self::Parse { at, offset, reason } => match cst::past_limit(reason) {
+                Some(why) => Message::new("errors.entity.parse")
+                    .arg("addr", at.message())
+                    .arg("error", why),
+                None => Message::new("errors.op.parse")
+                    .arg("at", at.message())
+                    .arg("reason", reason)
+                    .arg("offset", offset.to_string()),
+            },
             Self::StarRefused { name, edit, .. } => {
                 let key = match edit {
                     StarEdit::Modifier => "errors.op.star_refused.modifier",
@@ -629,74 +317,20 @@ impl OpError {
             }
             Self::NoFlags => Message::new("errors.op.no_flags"),
             Self::NoSettings => Message::new("errors.op.no_settings"),
-            Self::NoLGate => Message::new("errors.op.no_l_gate"),
-            Self::LGateOpened => Message::new("errors.op.l_gate_opened"),
             Self::UnknownPlanet(body) => {
                 Message::new("errors.op.unknown_planet").arg("body", id(body))
             }
-            Self::NoStarBodies => Message::new("errors.op.no_star_bodies"),
             Self::NotABody { body, system } => Message::new("errors.op.not_a_body")
                 .arg("body", id(body))
                 .arg("system", id(system)),
-            Self::DuplicatePlanet(body) => {
-                Message::new("errors.op.duplicate_planet").arg("body", id(body))
-            }
             Self::ZeroPlanetSize => Message::new("errors.op.zero_planet_size"),
             Self::ZeroLeaderLevel => Message::new("errors.op.zero_leader_level"),
-            Self::LeaderKept { leader, reason } => Message::new("errors.op.leader_kept")
-                .arg("leader", id(leader))
-                .arg("reason", reason.clone()),
-            Self::NoOwnedLeaders(country) => {
-                Message::new("errors.op.no_owned_leaders").arg("country", id(country))
-            }
-            Self::NoEventModule(country) => {
-                Message::new("errors.op.no_event_module").arg("country", id(country))
-            }
             Self::UnknownSpecies(species) => {
                 Message::new("errors.op.unknown_species").arg("species", id(species))
-            }
-            Self::NoEthics => Message::new("errors.op.no_ethics"),
-            Self::ModifierPresent(body, modifier) => Message::new("errors.op.modifier_present")
-                .arg("body", id(body))
-                .arg("modifier", modifier),
-            Self::ModifierAbsent(body, modifier) => Message::new("errors.op.modifier_absent")
-                .arg("body", id(body))
-                .arg("modifier", modifier),
-            Self::ModifierDays => Message::new("errors.op.modifier_days"),
-            Self::ModifierCopies(copies) => Message::new("errors.op.modifier_copies")
-                .arg("n", *copies)
-                .arg("max", MAX_MODIFIER_COPIES),
-            Self::AnomalyPresent(body, anomaly) => Message::new("errors.op.anomaly_present")
-                .arg("body", id(body))
-                .arg("anomaly", anomaly),
-            Self::AnomalyAbsent(body) => {
-                Message::new("errors.op.anomaly_absent").arg("body", id(body))
             }
             Self::UnknownCountry(country) => {
                 Message::new("errors.op.unknown_country").arg("country", id(country))
             }
-            Self::NoMapColors(country) => {
-                Message::new("errors.op.no_map_colors").arg("country", id(country))
-            }
-            Self::NoStoredResources(country) => {
-                Message::new("errors.op.no_stored_resources").arg("country", id(country))
-            }
-            Self::NoEthos(country) => {
-                Message::new("errors.op.no_ethos").arg("country", id(country))
-            }
-            Self::NoGovernment(country) => {
-                Message::new("errors.op.no_government").arg("country", id(country))
-            }
-            Self::NotPreFtl(country) => {
-                Message::new("errors.op.not_pre_ftl").arg("country", id(country))
-            }
-            Self::CivicPresent(country, civic) => Message::new("errors.op.civic_present")
-                .arg("country", id(country))
-                .arg("civic", civic),
-            Self::CivicAbsent(country, civic) => Message::new("errors.op.civic_absent")
-                .arg("country", id(country))
-                .arg("civic", civic),
-            Self::StandardSeat(seat) => Message::new("errors.op.standard_seat").arg("seat", seat),
             Self::VersionTooOld(version) => {
                 Message::new("errors.op.version_too_old").arg("version", version)
             }
@@ -712,12 +346,10 @@ impl OpError {
                     .count(*count)
                     .arg("last", id(last))
             }
-            Self::TooClose {
-                id: system,
-                distance,
-            } => Message::new("errors.op.too_close")
-                .arg("system", id(system))
-                .arg("distance", format!("{distance:.2}")),
+            Self::SamePoint { name, .. } => match name {
+                Some(name) => Message::new("errors.op.same_point").arg("system", name),
+                None => Message::new("errors.op.same_point_together"),
+            },
             Self::TooManySystems { count, cap } => Message::new("errors.op.too_many_systems")
                 .count(*count)
                 .arg("cap", *cap),
@@ -737,30 +369,15 @@ impl OpError {
             Self::AsteroidNotAllowed(what) => {
                 Message::new("errors.op.asteroid_not_allowed").arg("what", Message::new(what))
             }
-            Self::FixedNameNotAllowed(what) => {
-                Message::new("errors.op.fixed_name_not_allowed").arg("what", Message::new(what))
-            }
-            Self::FixedStarName => Message::new("errors.op.fixed_name_not_allowed.star"),
             Self::RingNotAllowed(what) => {
                 Message::new("errors.op.ring_not_allowed").arg("what", Message::new(what))
             }
-            Self::CappedMismatch {
-                initializer,
-                other,
-                capped,
-            } => Message::new(match capped {
-                true => "errors.op.capped_mismatch.capped",
-                false => "errors.op.capped_mismatch.uncapped",
-            })
-            .arg("system", id(other))
-            .arg("initializer", initializer),
-            Self::NotAdded { kind, id: entity } => {
+            Self::NotAdded { kind, name, .. } => {
                 let key = match kind {
                     AddedKind::System => "errors.op.not_added.system",
-                    AddedKind::Planet => "errors.op.not_added.planet",
                     AddedKind::Megastructure => "errors.op.not_added.megastructure",
                 };
-                Message::new(key).arg("id", id(entity))
+                Message::new(key).arg("name", name)
             }
             Self::UnknownDeposit(deposit) => {
                 Message::new("errors.op.unknown_deposit").arg("deposit", id(deposit))
@@ -768,177 +385,40 @@ impl OpError {
             Self::DepositNotOnPlanet(deposit) => {
                 Message::new("errors.op.deposit_not_on_planet").arg("deposit", id(deposit))
             }
-            Self::DigSitePresent { body, site } => Message::new("errors.op.dig_site_present")
-                .arg("body", id(body))
-                .arg("site", id(site)),
-            Self::UnknownDigSite(site) => {
-                Message::new("errors.op.unknown_dig_site").arg("site", id(site))
-            }
             Self::UnknownAmbientObject(object) => {
                 Message::new("errors.op.unknown_ambient_object").arg("object", id(object))
-            }
-            Self::DigSiteNotOnPlanet(site) => {
-                Message::new("errors.op.dig_site_not_on_planet").arg("site", id(site))
-            }
-            Self::UnknownEventTarget(target) => {
-                Message::new("errors.op.unknown_event_target").arg("target", format!("{target:?}"))
-            }
-            Self::NoSpecBody { system, body } => Message::new("errors.op.no_spec_body")
-                .arg("system", system.clone())
-                .arg("body", body.clone()),
-            Self::InvalidCloudType(kind) => {
-                Message::new("errors.op.invalid_cloud_type").arg("kind", format!("{kind:?}"))
-            }
-            Self::AmbientSlotTaken(object) => {
-                Message::new("errors.op.ambient_slot_taken").arg("object", id(object))
-            }
-            Self::AtCentre(body) => Message::new("errors.op.at_centre").arg("body", id(body)),
-            Self::ParentMissing { body, parent } => Message::new("errors.op.parent_missing")
-                .arg("body", id(body))
-                .arg("parent", id(parent)),
-            Self::UnknownWormhole(wormhole) => {
-                Message::new("errors.op.unknown_wormhole").arg("wormhole", id(wormhole))
-            }
-            Self::NotAWormhole { wormhole, kind } => Message::new("errors.op.not_a_wormhole")
-                .arg("wormhole", id(wormhole))
-                .arg("kind", kind),
-            Self::HasNaturalWormhole { system, kind } => {
-                Message::new("errors.op.has_natural_wormhole")
-                    .arg("system", id(system))
-                    .arg("kind", kind)
             }
             Self::MegastructureRefused { kind, reason } => {
                 kind.refusal().arg("reason", reason.message())
             }
-            Self::NotAWormholePair(a, b) => Message::new("errors.op.not_a_wormhole_pair")
-                .arg("a", id(a))
-                .arg("b", id(b)),
-            Self::WormholeEndMissing { system, partner } => {
-                Message::new("errors.op.wormhole_end_missing")
-                    .arg("system", id(system))
-                    .arg("partner", id(partner))
-            }
-            Self::HoldsWormhole(system) => {
-                Message::new("errors.op.holds_wormhole").arg("system", id(system))
-            }
-            Self::InvalidParent { reason } => reason.clone(),
-            Self::HasMoons(body) => Message::new("errors.op.has_moons").arg("body", id(body)),
-            Self::FixedPlanetClass(class) => {
-                Message::new("errors.op.fixed_planet_class").arg("class", class)
-            }
-            Self::ColonyPlanetClass { body, class } => {
-                Message::new("errors.op.colony_planet_class")
-                    .arg("body", id(body))
-                    .arg("class", class)
-            }
-            Self::PlanetClassMismatch { body, class, from } => {
-                Message::new("errors.op.planet_class_mismatch")
-                    .arg("body", id(body))
-                    .arg("class", class)
-                    .arg("from", from)
-            }
             Self::UnknownBelt { system, index } => Message::new("errors.op.unknown_belt")
-                .arg("system", id(system))
+                .arg("system", system)
                 .arg("index", index.to_string()),
-            Self::InnerRadiusTooSmall { least } => {
-                Message::new("errors.op.inner_radius_too_small").arg("least", format!("{least:.2}"))
-            }
-            Self::AlreadyInSystem { body, system } => Message::new("errors.op.already_in_system")
-                .arg("body", id(body))
-                .arg("system", id(system)),
-            Self::NoBodies(system) => Message::new("errors.op.no_bodies").arg("system", id(system)),
-            Self::HoldsBody { system, body } => Message::new("errors.op.holds_body")
-                .arg("system", id(system))
-                .arg("body", id(body)),
-            Self::HoldsFleet { system, fleet } => Message::new("errors.op.holds_fleet")
-                .arg("system", id(system))
-                .arg("fleet", id(fleet)),
-            Self::FleetKept { fleet, reason } => Message::new("errors.op.fleet_kept")
-                .arg("fleet", id(fleet))
-                .arg("reason", reason.clone()),
+            Self::NoBodies(system) => Message::new("errors.op.no_bodies").arg("system", system),
             Self::MegastructurePlanet(body) => {
-                Message::new("errors.op.megastructure_planet").arg("body", id(body))
-            }
-            Self::RingSegment(body) => Message::new("errors.op.ring_segment").arg("body", id(body)),
-            Self::MegastructureClass(body) => {
-                Message::new("errors.op.megastructure_class").arg("body", id(body))
-            }
-            Self::PlanetModelIndex {
-                body,
-                entity,
-                class,
-                models,
-            } => Message::new("errors.op.planet_model_index")
-                .arg("n", *models)
-                .arg("class", class)
-                .arg("body", id(body))
-                .arg("entity", id(entity)),
-            Self::BodyHasMoons(body) => {
-                Message::new("errors.op.body_has_moons").arg("body", id(body))
-            }
-            Self::PlanetOccupied {
-                body,
-                owner,
-                controller,
-            } => Message::new("errors.op.planet_occupied")
-                .arg("body", id(body))
-                .arg("owner", id(owner))
-                .arg("controller", id(controller)),
-            Self::NoColony(body) => Message::new("errors.op.no_colony").arg("body", id(body)),
-            Self::SystemKept { system, reason } => Message::new("errors.op.system_kept")
-                .arg("system", id(system))
-                .arg("reason", reason.clone()),
-            Self::SystemOwnerKept { system, reason } => Message::new("errors.op.system_owner_kept")
-                .arg("system", system.clone())
-                .arg("reason", reason.clone()),
-            Self::SystemHasColony(system) => {
-                Message::new("errors.op.system_has_colony").arg("system", system.clone())
+                Message::new("errors.op.megastructure_planet").arg("body", body)
             }
             Self::NoOutpostDesign { empire, system } => Message::new("errors.op.no_outpost_design")
                 .arg("empire", empire.clone())
                 .arg("system", system.clone()),
-            Self::HoldsOutpost(system) => {
-                Message::new("errors.op.holds_outpost").arg("system", system.clone())
-            }
-            Self::PlanetKept { body, reason } => Message::new("errors.op.planet_kept")
-                .arg("body", id(body))
-                .arg("reason", reason.clone()),
-            Self::ColonyKept { body, reason } => Message::new("errors.op.colony_kept")
-                .arg("body", id(body))
-                .arg("reason", reason.clone()),
-            Self::MegastructureKept {
-                megastructure,
-                edit,
-                reason,
-            } => Message::new(match edit {
-                MegastructureEdit::Delete => "errors.op.megastructure_kept.delete",
-                MegastructureEdit::Move => "errors.op.megastructure_kept.move",
-                MegastructureEdit::SetType => "errors.op.megastructure_kept.set_type",
-            })
-            .arg("megastructure", id(megastructure))
-            .arg("reason", reason.clone()),
+            Self::PlanetKept { name, reason, .. } => Message::new("errors.op.planet_kept")
+                .arg("body", name)
+                .arg("reason", reason),
+            Self::ColonyKept { name, reason, .. } => Message::new("errors.op.colony_kept")
+                .arg("body", name)
+                .arg("reason", reason),
             Self::UnknownEntity { table, id: entity } => {
-                Message::new("errors.op.unknown_entity").arg("entity", table.message(*entity))
-            }
-            Self::EntityMismatch { table, id: entity } => {
-                Message::new("errors.op.entity_mismatch").arg("entity", table.message(*entity))
+                let entry = unread::kind_and_id(*table, *entity);
+                Message::new("errors.op.unknown_entity").arg("entity", entry)
             }
             Self::PrecursorProgressed { name, progress, .. } => {
                 Message::new("errors.op.precursor_progressed")
                     .arg("name", name.clone())
                     .arg("progress", progress.clone())
             }
-            Self::NoPrecursorRegion(flag) => {
-                Message::new("errors.op.no_precursor_region").arg("flag", flag)
-            }
-            Self::PrecursorPlacesNothing(precursor) => {
-                Message::new("errors.op.precursor_places_nothing").arg("precursor", precursor)
-            }
             Self::PrecursorNeedsPlanet(precursor) => {
                 Message::new("errors.op.precursor_needs_planet").arg("precursor", precursor)
             }
-            Self::PrecursorTaken { refusal, .. } => refusal.clone(),
-            Self::InverseOnly(op) => Message::new("errors.op.inverse_only").arg("op", *op),
             Self::TurnedOff(problem) => problem.message.clone(),
             Self::Unsupported { op, kind } => kind.unsupported().arg("op", op),
             Self::Overlay(e) => e.message(),
@@ -958,149 +438,7 @@ impl fmt::Display for OpError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AddedKind {
     System,
-    Planet,
     Megastructure,
-}
-
-/// What [`OpError::MegastructureRefused`] turns away.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RefusedStructure {
-    Habitat,
-    RingWorld,
-    /// The planet [`crate::ops::Op::AddSpawnedPlanet`] writes back.
-    Planet,
-    /// A megastructure of this type.
-    Type(String),
-}
-
-impl RefusedStructure {
-    /// The refusal of adding it, for its argument `reason`.
-    fn refusal(&self) -> Message {
-        match self {
-            Self::Habitat => Message::new("errors.op.megastructure_refused.habitat"),
-            Self::RingWorld => Message::new("errors.op.megastructure_refused.ring_world"),
-            Self::Planet => Message::new("errors.op.megastructure_refused.planet"),
-            Self::Type(kind) => {
-                Message::new("errors.op.megastructure_refused.type").arg("kind", kind)
-            }
-        }
-    }
-}
-
-/// Why an add of a megastructure, a habitat or a ring world is refused. Each reason names
-/// what the caller needs to word it for the player; [`Self::message`] gives the core's own text.
-#[derive(Debug, Clone, PartialEq)]
-pub enum MegastructureRefusal {
-    /// The system, named `place`, already has a bypass of type `kind`.
-    BypassPresent { place: Message, kind: String },
-    /// Planet `body`, named `planet`, has megastructure row `row`, or with none, the flag the
-    /// game sets on a body a megastructure was built at.
-    HoldsMegastructure {
-        body: u32,
-        planet: Message,
-        row: Option<u32>,
-    },
-    /// Planet `body`, named `planet`, has the flag `has_orbital` the game sets on a body an
-    /// orbital stands at, and the game keeps one orbital to a body.
-    HoldsOrbital { body: u32, planet: Message },
-    /// Planet `body`, named `planet`, orbits planet `parent`, named `orbits`, and no habitat
-    /// or other spawned planet goes round a body that does.
-    RoundSatellite {
-        body: u32,
-        planet: Message,
-        parent: u32,
-        orbits: Message,
-    },
-    /// The system, named `place`, has no star for a ring world to stand round.
-    NoStar { place: Message },
-    /// The system, named `place`, has `count` stars, and a ring world stands round one.
-    ManyStars { place: Message, count: usize },
-    /// `part` of the system named `place` is part of a ring world at `orbit`, within the slack
-    /// of a radius the new ring stands at.
-    RingOverlap {
-        place: Message,
-        part: RingPart,
-        orbit: f64,
-    },
-    /// Any other reason, as the core words it.
-    Other(Message),
-}
-
-/// What part of a ring world stands in a new ring's way.
-#[derive(Debug, Clone, PartialEq)]
-pub enum RingPart {
-    /// Planet `planet`, named `name`.
-    Segment {
-        planet: u32,
-        name: Message,
-    },
-    Row {
-        megastructure: u32,
-        kind: String,
-    },
-}
-
-impl MegastructureRefusal {
-    /// The reason as the player reads it.
-    pub fn message(&self) -> Message {
-        match self {
-            Self::BypassPresent { place, kind } => Message::new("errors.refusal.bypass_present")
-                .arg("place", place.clone())
-                .arg("kind", kind),
-            Self::HoldsMegastructure {
-                planet,
-                row: Some(row),
-                ..
-            } => Message::new("errors.refusal.holds_megastructure")
-                .arg("planet", planet.clone())
-                .arg("row", row.to_string()),
-            Self::HoldsMegastructure {
-                planet, row: None, ..
-            } => Message::new("errors.refusal.megastructure_built").arg("planet", planet.clone()),
-            Self::HoldsOrbital { planet, .. } => {
-                Message::new("errors.refusal.holds_orbital").arg("planet", planet.clone())
-            }
-            Self::RoundSatellite { planet, orbits, .. } => {
-                Message::new("errors.refusal.round_satellite")
-                    .arg("planet", planet.clone())
-                    .arg("orbits", orbits.clone())
-            }
-            Self::NoStar { place } => {
-                Message::new("errors.refusal.no_star").arg("place", place.clone())
-            }
-            Self::ManyStars { place, count } => Message::new("errors.refusal.many_stars")
-                .arg("place", place.clone())
-                .count(*count),
-            Self::RingOverlap {
-                place,
-                part: RingPart::Segment { name, .. },
-                orbit,
-            } => Message::new("errors.refusal.ring_segment")
-                .arg("name", name.clone())
-                .arg("place", place.clone())
-                .arg("orbit", crate::number(*orbit)),
-            Self::RingOverlap {
-                place,
-                part:
-                    RingPart::Row {
-                        megastructure,
-                        kind,
-                    },
-                orbit,
-            } => Message::new("errors.refusal.ring_row")
-                .arg("megastructure", megastructure.to_string())
-                .arg("kind", kind)
-                .arg("place", place.clone())
-                .arg("orbit", crate::number(*orbit)),
-            Self::Other(reason) => reason.clone(),
-        }
-    }
-}
-
-impl fmt::Display for MegastructureRefusal {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.message().fmt(f)
-    }
 }
 
 /// Where text an op could not read stands.
@@ -1139,26 +477,6 @@ impl fmt::Display for ParseAt {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.message().fmt(f)
     }
-}
-
-/// Who has a precursor whose global flag, which keeps it to one empire of a galaxy, the
-/// galaxy holds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PrecursorTaker {
-    /// The empire holding its intro flag.
-    Given(u32),
-    /// The empire whose origin chose it before the survey, which the intro still goes to.
-    Reserved(u32),
-    /// No empire shows it.
-    Unknown,
-}
-
-/// The edit [`OpError::MegastructureKept`] turns away from a megastructure.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MegastructureEdit {
-    Delete,
-    Move,
-    SetType,
 }
 
 /// The edit [`OpError::StarRefused`] turns away from a star.

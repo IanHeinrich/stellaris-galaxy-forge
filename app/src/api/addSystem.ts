@@ -3,30 +3,50 @@
  * Command and argument names match `app/src-tauri/src/commands/add_system.rs`.
  */
 import { invoke } from "./invoke";
-import type { MessageRef } from "../generated/MessageRef";
 import type { AddSystemPicks } from "../generated/AddSystemPicks";
 import type { Arrangement } from "../generated/Arrangement";
+import type { ClusterPick } from "../generated/ClusterPick";
+import type { ClusterRoll } from "../generated/ClusterRoll";
 import type { EditResult } from "../generated/EditResult";
 import type { LaneEnd } from "../generated/LaneEnd";
+import type { MessageRef } from "../generated/MessageRef";
+import type { PlacedSystem } from "../generated/PlacedSystem";
+import type { Placing } from "../generated/Placing";
+import type { SpecialPick } from "../generated/SpecialPick";
 import type { StarClassPick } from "../generated/StarClassPick";
 import type { StarType } from "../generated/StarType";
 import type { SystemAsk } from "../generated/SystemAsk";
 import type { SystemPick } from "../generated/SystemPick";
 
 /**
- * Calls `add_random_system`: roll a system at (x, y) from `seed` as `pick` says. The command's
- * doc says what it refuses.
+ * Calls `add_random_system`: roll a system at (x, y) from `seed` as `pick` says, joined by a lane
+ * to each system of `links`. The command's doc says what it refuses.
  */
 export function addRandomSystem(
   seed: number,
   x: number,
   y: number,
   pick: SystemPick,
+  links: number[],
 ): Promise<EditResult> {
-  return invoke<EditResult>("add_random_system", { seed, x, y, pick });
+  return invoke<EditResult>("add_random_system", { seed, x, y, pick, links });
 }
 
-/** What `addRandomSystems` sends: each system's place and star class, and the lanes between them. */
+/**
+ * Calls `show_new_systems`: the systems `placing` adds at (x, y) from `seed`, as the edit would
+ * leave them, a cluster's home first. Nothing is written.
+ */
+export function showNewSystems(
+  seed: number,
+  x: number,
+  y: number,
+  placing: Placing,
+  extras: boolean,
+): Promise<PlacedSystem[]> {
+  return invoke<PlacedSystem[]>("show_new_systems", { seed, x, y, placing, extras });
+}
+
+/** What `addRandomSystems` sends: each system's place and pick, and the lanes between them. */
 export interface RandomSystems {
   seed: number;
   systems: SystemAsk[];
@@ -35,7 +55,7 @@ export interface RandomSystems {
 }
 
 /**
- * Calls `add_random_systems`: roll a system at each of `systems` around its star class, all from
+ * Calls `add_random_systems`: roll a system at each of `systems` as its pick says, all from
  * `seed`, and add them with `lanes` as one edit. The command's doc says what it refuses.
  */
 export function addRandomSystems({
@@ -133,4 +153,44 @@ export function getStarTypes(): Promise<StarType[]> {
 /** Calls `file_star_class`: the star class a system of `stars`, in slot order, is filed under. */
 export function fileStarClass(stars: string[]): Promise<string> {
   return invoke<string>("file_star_class", { stars });
+}
+
+/**
+ * Calls `roll_special_cluster`: the Special menu's cluster `cluster` rolled from `seed` with its
+ * home at (x, y), as `addSpecialCluster` adds it from the same arguments. Nothing is written.
+ */
+export function rollSpecialCluster(
+  seed: number,
+  x: number,
+  y: number,
+  cluster: string,
+): Promise<ClusterRoll> {
+  return invoke<ClusterRoll>("roll_special_cluster", { seed, x, y, cluster });
+}
+
+/**
+ * Calls `add_special_cluster`: add the cluster `rollSpecialCluster` previews from the same
+ * arguments as one edit, with its anomalies, dig sites and megastructures when `extras` (saves
+ * only), and a lane for each of `links`: a member's index in the roll and an existing system's
+ * id. The command's doc says what it refuses.
+ */
+export function addSpecialCluster(
+  seed: number,
+  x: number,
+  y: number,
+  cluster: string,
+  extras: boolean,
+  links: Array<[number, number]>,
+): Promise<EditResult> {
+  return invoke<EditResult>("add_special_cluster", { seed, x, y, cluster, extras, links });
+}
+
+/** Calls `get_special_layouts`: the Special menu's layouts with their cards, in a save or a scenario. */
+export function getSpecialLayouts(): Promise<SpecialPick[]> {
+  return invoke<SpecialPick[]>("get_special_layouts");
+}
+
+/** Calls `get_special_clusters`: the Special menu's clusters with their cards, in a save or a scenario. */
+export function getSpecialClusters(): Promise<ClusterPick[]> {
+  return invoke<ClusterPick[]>("get_special_clusters");
 }

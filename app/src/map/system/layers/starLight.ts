@@ -4,7 +4,9 @@
  * beams and the haze swirling round it, a neutron star's jets and a few curling wisps.
  */
 
+import { mixColor } from "../../../lib/visual/color";
 import type { StarFlare } from "../../../lib/visual/starGlyphs";
+import type { LentLook } from "../look";
 import { smoothstep } from "./ease";
 import { field, once } from "./texels";
 import type { SceneTextures } from "./textures";
@@ -334,7 +336,34 @@ const STAR_FLARES: Record<StarFlare, readonly FlarePart[]> = {
   ],
 };
 
-/** The lights round a shining star of `flare`: a bloom on its limb alone for an ordinary star. */
-export function flareParts(flare: StarFlare | null): readonly FlarePart[] {
-  return flare ? STAR_FLARES[flare] : [STAR_HALO];
+/** The `tint` of a light a star is `lent`, halfway to the star's own light, as the game tints it. */
+export function lentTint(tint: number, { light }: LentLook): number {
+  return light === null ? tint : mixColor(tint, light, 0.5);
+}
+
+/**
+ * The lights round a shining star of `flare`: a bloom on its limb alone for an ordinary star. A
+ * star whose flare is `lent` by another's model tints it, and has no wash over its own surface.
+ */
+export function flareParts(
+  flare: StarFlare | null,
+  lent: LentLook | null = null,
+): readonly FlarePart[] {
+  if (flare === null) return [STAR_HALO];
+  if (lent === null) return STAR_FLARES[flare];
+  return STAR_FLARES[flare]
+    .filter((part) => part !== WASHED)
+    .map((part) => ({ ...part, tint: part.tint === null ? null : lentTint(part.tint, lent) }));
+}
+
+/** A black hole's swirl, in disc diameters. */
+export const HOLE_ART_SCALE = 2.6;
+
+/** How far from its centre a star of `flare` is seen, with its art and its lights, in disc radii. */
+export function lightReach(flare: StarFlare | null, blackHole = false): number {
+  if (blackHole) return HOLE_ART_SCALE;
+  return Math.max(
+    STAR_ART[flare ?? "star"].scale,
+    ...flareParts(flare).map(({ shape }) => shape.length),
+  );
 }

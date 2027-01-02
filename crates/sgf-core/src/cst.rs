@@ -4,11 +4,16 @@
 //! needs text takes the source explicitly. Structure comes from brace
 //! counting only; indentation is never consulted.
 
+mod lines;
+mod maths;
+
 use std::borrow::Cow;
 
 use crate::lexer::{self, Mode, Token, TokenKind};
 use crate::message::Message;
 use crate::span::Span;
+pub use lines::{eol_at, eol_in, indent_of, line_end, line_start, with_eol};
+pub use maths::{continuation, statement_span, written, written_key};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Node {
@@ -38,9 +43,11 @@ pub struct CstError {
 impl CstError {
     /// Text that could not be read, as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
-        Message::new("errors.at_byte")
-            .arg("reason", self.reason)
-            .arg("offset", self.offset.to_string())
+        past_limit(self.reason).unwrap_or_else(|| {
+            Message::new("errors.at_byte")
+                .arg("reason", self.reason)
+                .arg("offset", self.offset.to_string())
+        })
     }
 }
 
@@ -52,6 +59,28 @@ impl std::fmt::Display for CstError {
 
 /// The reason of the error raised when the input ends inside an open block.
 const UNCLOSED: &str = "unclosed '{'";
+
+/// The most nodes one tree may hold, at 80 to 200 bytes each. The most seen in one entity of a
+/// save is 1.4 million.
+const MOST_NODES: usize = 16_000_000;
+
+/// The deepest blocks may nest. A tree is dropped, cloned and read by recursion, and one about
+/// 10,000 deep overflows the stack. The deepest a save has been seen to nest is 1,562.
+const MOST_DEPTH: usize = 4_000;
+
+/// The reasons of the errors raised past [`MOST_NODES`] and [`MOST_DEPTH`].
+const TOO_MANY: &str = "too many statements";
+const TOO_DEEP: &str = "nested too deeply";
+
+/// What the player reads when an error's `reason` is that a text went past a limit, where the
+/// offset says nothing; `None` for any other reason.
+pub(crate) fn past_limit(reason: &str) -> Option<Message> {
+    match reason {
+        TOO_MANY => Some(Message::new("errors.too_many_statements")),
+        TOO_DEEP => Some(Message::new("errors.nested_too_deeply")),
+        _ => None,
+    }
+}
 
 impl CstError {
     /// Whether the input ended inside a block it never closed.
@@ -67,7 +96,12 @@ impl CstError {
 /// whose children are the top-level statements. Input wrapped in its own
 /// braces therefore yields a root with one anonymous block child.
 pub fn parse(bytes: &[u8], base: usize) -> Result<Node, CstError> {
-    parse_with(bytes, base, Mode::Save)
+    parse_within(bytes, base, MOST_NODES)
+}
+
+/// [`parse`], refusing `bytes` once the tree would hold more than `most` nodes.
+pub fn parse_within(bytes: &[u8], base: usize, most: usize) -> Result<Node, CstError> {
+    parse_with(bytes, base, Mode::Save, most)
 }
 
 /// Parse a Paradox script file (`common/**/*.txt`, `interface/*.gfx`,
@@ -80,10 +114,20 @@ pub fn parse(bytes: &[u8], base: usize) -> Result<Node, CstError> {
 /// of `key = `, the result is `key = { <that node> }` with a synthetic
 /// (empty) outer block span, matching how the game reads it.
 pub fn parse_script(bytes: &[u8], base: usize) -> Result<Node, CstError> {
-    parse_with(bytes, base, Mode::Script)
+    parse_with(bytes, base, Mode::Script, MOST_NODES)
 }
 
-fn parse_with(bytes: &[u8], base: usize, mode: Mode) -> Result<Node, CstError> {
+/// Whether [`parse`] can read `bytes`, found out without building the tree.
+pub(crate) fn reads(bytes: &[u8]) -> bool {
+    walk(bytes, 0, Mode::Save, MOST_NODES, false).is_ok()
+}
+
+fn parse_with(bytes: &[u8], base: usize, mode: Mode, most: usize) -> Result<Node, CstError> {
+    walk(bytes, base, mode, most, true)
+}
+
+/// Read `bytes`, and keep the nodes only with `keep`.
+fn walk(bytes: &[u8], base: usize, mode: Mode, most: usize, keep: bool) -> Result<Node, CstError> {
     let mut parser = Parser {
         stack: vec![Frame {
             key: None,
@@ -93,12 +137,17 @@ fn parse_with(bytes: &[u8], base: usize, mode: Mode) -> Result<Node, CstError> {
         }],
         pending: Pending::None,
         mode,
+        nodes: 0,
+        most,
+        keep,
     };
     for token in lexer::tokens_with(bytes, base, mode) {
         parser.push(token)?;
+        parser.check_size(token.span.start)?;
     }
     let end = base + bytes.len();
     parser.flush_pending();
+    parser.check_size(end)?;
     if parser.stack.len() > 1 {
         let open = parser.stack.last().map_or(base, |f| f.open.start);
         return Err(CstError {
@@ -155,11 +204,30 @@ struct Parser {
     stack: Vec<Frame>,
     pending: Pending,
     mode: Mode,
+    /// How many nodes were made, and how many may be.
+    nodes: usize,
+    most: usize,
+    /// Whether the nodes are kept, or only counted.
+    keep: bool,
 }
 
 impl Parser {
+    /// Refuse a tree past the limits, as of the token at `offset`.
+    fn check_size(&self, offset: usize) -> Result<(), CstError> {
+        let blocks_open = self.stack.len() - 1;
+        let reason = if self.nodes > self.most {
+            TOO_MANY
+        } else if blocks_open > MOST_DEPTH {
+            TOO_DEEP
+        } else {
+            return Ok(());
+        };
+        Err(CstError { offset, reason })
+    }
+
     fn emit(&mut self, node: Node) {
-        if let Some(frame) = self.stack.last_mut() {
+        self.nodes += 1;
+        if let Some(frame) = self.stack.last_mut().filter(|_| self.keep) {
             frame.children.push(node);
         }
     }
@@ -405,119 +473,9 @@ impl Node {
     }
 }
 
-/// The text of `children[at]`'s scalar value. Inline maths written with spaces, `@[ 4 * x ]`, parses as
-/// `@[` and then one list item per word up to `]`, so those items are joined back onto it.
-pub fn written<'a>(children: &[Node], at: usize, src: &'a [u8]) -> Option<Cow<'a, str>> {
-    let first = children.get(at)?.scalar_str(src)?;
-    let words = continuation(children, at, src);
-    if words == 0 {
-        return children[at].text(src);
-    }
-    let mut text = first.to_owned();
-    for item in &children[at + 1..=at + words] {
-        text.push(' ');
-        text.push_str(item.scalar_str(src).unwrap_or_default());
-    }
-    Some(Cow::Owned(text))
-}
-
-/// The scalar value of the first child of `node` named `key`, as [`written`] reads it.
-pub fn written_key<'a>(node: &Node, key: &str, src: &'a [u8]) -> Option<Cow<'a, str>> {
-    let children = node.children();
-    let at = children
-        .iter()
-        .position(|child| child.key_str(src) == Some(key))?;
-    written(children, at, src)
-}
-
-/// How many keyless statements after `children[at]` are the rest of its inline maths written
-/// with spaces, up to the word that ends in `]`; none when it is not one or never closes.
-pub fn continuation(children: &[Node], at: usize, src: &[u8]) -> usize {
-    let Some(first) = children.get(at).and_then(|child| child.scalar_str(src)) else {
-        return 0;
-    };
-    if !first.starts_with("@[") || first.ends_with(']') {
-        return 0;
-    }
-    for (n, item) in children[at + 1..].iter().enumerate() {
-        let Some(word) = item.key.map_or_else(|| item.scalar_str(src), |_| None) else {
-            return 0;
-        };
-        if word.ends_with(']') {
-            return n + 1;
-        }
-    }
-    0
-}
-
-/// `children[at]` as written: the statement itself, and the rest of its inline maths when it
-/// is written with spaces.
-pub fn statement_span(children: &[Node], at: usize, src: &[u8]) -> Span {
-    let last = at + continuation(children, at, src);
-    Span::new(children[at].span().start, children[last].span().end)
-}
-
 fn unquote(bytes: &[u8]) -> &[u8] {
     match bytes {
         [b'"', inner @ .., b'"'] => inner,
         _ => bytes,
     }
-}
-
-/// Offset of the first byte of the line containing `offset`.
-pub fn line_start(src: &[u8], offset: usize) -> usize {
-    let offset = offset.min(src.len());
-    memchr::memrchr(b'\n', &src[..offset]).map_or(0, |i| i + 1)
-}
-
-/// Offset just past the next `\n` at or after `offset`, or `src.len()`.
-pub fn line_end(src: &[u8], offset: usize) -> usize {
-    let offset = offset.min(src.len());
-    memchr::memchr(b'\n', &src[offset..]).map_or(src.len(), |i| offset + i + 1)
-}
-
-/// The line ending of the line containing `offset`: `\r\n` when it ends that way, else
-/// `\n`. Past the last line end of `src` the line before gives it, and text with no line
-/// end at all is read as LF.
-pub fn eol_at(src: &[u8], offset: usize) -> &'static [u8] {
-    eol_in(src, offset).unwrap_or(b"\n")
-}
-
-/// [`eol_at`], or `None` when `src` holds no line end to read it from.
-pub fn eol_in(src: &[u8], offset: usize) -> Option<&'static [u8]> {
-    let offset = offset.min(src.len());
-    let at = memchr::memchr(b'\n', &src[offset..])
-        .map(|i| offset + i)
-        .or_else(|| memchr::memrchr(b'\n', &src[..offset]))?;
-    Some(if at > 0 && src[at - 1] == b'\r' {
-        b"\r\n"
-    } else {
-        b"\n"
-    })
-}
-
-/// `text` with every `\n` that no `\r` precedes written as `eol`.
-pub fn with_eol(text: &[u8], eol: &[u8]) -> Vec<u8> {
-    if eol == b"\n" {
-        return text.to_vec();
-    }
-    let mut out = Vec::with_capacity(text.len() + text.len() / 16);
-    for (i, &b) in text.iter().enumerate() {
-        if b == b'\n' && (i == 0 || text[i - 1] != b'\r') {
-            out.extend_from_slice(eol);
-        } else {
-            out.push(b);
-        }
-    }
-    out
-}
-
-/// The run of tabs and spaces at the start of the line containing `offset`.
-pub fn indent_of(src: &[u8], offset: usize) -> &[u8] {
-    let start = line_start(src, offset);
-    let len = src[start..]
-        .iter()
-        .take_while(|&&b| b == b'\t' || b == b' ')
-        .count();
-    &src[start..start + len]
 }

@@ -4,16 +4,17 @@
 use sgf_core::message::Message;
 use sgf_core::ops::{LaneEnd, Op};
 use sgf_core::views::{EditResult, ErrorKind, SgfError};
+use sgf_gamedata::generate::multi_star::{self, Arrangement, StarType};
+use sgf_gamedata::generate::picks::StarClassPick;
+use sgf_gamedata::generate::summary::{self, AddSystemPicks, ClusterPick, SpecialPick};
 use sgf_gamedata::generate::{
-    self, BuiltSystem, ClusterRoll, ForSaveError, Pick, SystemAsk, SystemPick,
+    self, BuiltSystem, ClusterRoll, ForSaveError, Pick, PlacedSystem, Placing, SystemAsk,
+    SystemPick,
 };
-use sgf_gamedata::multi_star::{self, Arrangement, StarType};
-use sgf_gamedata::picks::StarClassPick;
-use sgf_gamedata::summary::{self, AddSystemPicks, ClusterPick, SpecialPick};
 use tauri::{AppHandle, Runtime, State};
 
-use super::{game_data, require, with_session};
-use crate::state::GameDataState;
+use super::{applied, blocking, game_data, listed, require, with_capable, with_session};
+use crate::state::game_data::GameDataState;
 
 const ADD_A_SYSTEM: &str = "errors.action.add_system";
 const NO_ROLLS: &str = "errors.app.no_rolls";
@@ -24,7 +25,8 @@ const NONE_ADDED: &str = "errors.app.none_added";
 const NO_BUILT: &str = "errors.app.no_built";
 
 /// Roll a system at (`x`, `y`) from `seed` as `pick` asks, named from the save's pool of unused
-/// star names, and add it to the open save as one `AddSystemFromSpec`.
+/// star names, and add it to the open save in one step, joined by a lane to each of `links`,
+/// systems the save holds. An id naming no system refuses the add with nothing applied.
 #[tauri::command]
 pub async fn add_random_system<R: Runtime>(
     app: AppHandle<R>,
@@ -32,21 +34,51 @@ pub async fn add_random_system<R: Runtime>(
     x: f64,
     y: f64,
     pick: SystemPick,
+    links: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
-        let pick = pick.for_add()?;
-        let spec = generate::for_save(&gd, &session, seed, (x, y), &pick)?;
-        let result = session.apply(Op::AddSystemFromSpec { spec })?;
-        Ok(session.edit_result(result))
+    with_capable(
+        app,
+        |c| c.added_systems,
+        NO_ROLLS,
+        move |mut session| {
+            let placing = Placing::System { pick };
+            let op = placing.op(&gd, &session, seed, (x, y), false, &of_one(links))?;
+            applied(&mut session, op)
+        },
+    )
+    .await
+}
+
+/// `links` as lanes from the one system an add makes.
+fn of_one(links: Vec<u32>) -> Vec<(usize, u32)> {
+    links.into_iter().map(|system| (0, system)).collect()
+}
+
+/// The systems the Add a system window's choice `placing` adds at (`x`, `y`) from `seed`, a
+/// cluster's home first, as the document shows each once they are added: what
+/// `add_random_system`, `add_special_system` and `add_special_cluster` add from the same
+/// arguments. Nothing is written.
+#[tauri::command]
+pub async fn show_new_systems<R: Runtime>(
+    app: AppHandle<R>,
+    seed: u64,
+    x: f64,
+    y: f64,
+    placing: Placing,
+    extras: bool,
+) -> Result<Vec<PlacedSystem>, SgfError> {
+    let gd = game_data(&app, ADD_A_SYSTEM)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+        Ok(placing.shown(&gd, session, seed, (x, y), extras)?)
     })
     .await
 }
 
-/// Roll a system at each of `systems` around its star class, all from `seed`, named from one
-/// draw so no two share a name, and add them with `lanes` to the open save as one `Batch`
-/// described as `description`.
+/// Roll a system at each of `systems` as its pick asks, all from `seed`, named from one draw so
+/// no two share a name, and add them with `lanes` to the open save as one `Batch` described as
+/// `description`. The first is the system `add_random_system` rolls from the same seed.
 #[tauri::command]
 pub async fn add_random_systems<R: Runtime>(
     app: AppHandle<R>,
@@ -56,12 +88,15 @@ pub async fn add_random_systems<R: Runtime>(
     description: Message,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_BULK_ADD)?;
-        let op = generate::systems_op(&gd, &session, seed, &systems, &lanes, description)?;
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
-    })
+    with_capable(
+        app,
+        |c| c.bulk_add_systems,
+        NO_BULK_ADD,
+        move |mut session| {
+            let op = generate::systems_op(&gd, &session, seed, &systems, &lanes, description)?;
+            applied(&mut session, op)
+        },
+    )
     .await
 }
 
@@ -84,12 +119,17 @@ pub async fn add_special_system<R: Runtime>(
     links: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
-        let op = generate::special_op(&gd, &session, seed, (x, y), &layout, extras, &links)?;
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
-    })
+    with_capable(
+        app,
+        |c| c.bulk_add_systems,
+        NO_SPECIAL,
+        move |mut session| {
+            let pick = SystemPick::Layout { layout };
+            let placing = Placing::System { pick };
+            let op = placing.op(&gd, &session, seed, (x, y), extras, &of_one(links))?;
+            applied(&mut session, op)
+        },
+    )
     .await
 }
 
@@ -132,12 +172,16 @@ pub async fn add_special_cluster<R: Runtime>(
     links: Vec<(usize, u32)>,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
-        let op = generate::cluster_op(&gd, &session, seed, (x, y), &cluster, extras, &links)?;
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
-    })
+    with_capable(
+        app,
+        |c| c.bulk_add_systems,
+        NO_SPECIAL,
+        move |mut session| {
+            let placing = Placing::Cluster { cluster };
+            let op = placing.op(&gd, &session, seed, (x, y), extras, &links)?;
+            applied(&mut session, op)
+        },
+    )
     .await
 }
 
@@ -179,12 +223,24 @@ pub async fn reroll_system<R: Runtime>(
     pick: SystemPick,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
-        let pick = pick.for_reroll(&gd, &session, system)?;
-        let spec = generate::reroll(&gd, &session, seed, system, &pick)?;
-        let result = session.apply(Op::ReplaceSystemFromSpec { system, spec })?;
-        Ok(session.edit_result(result))
+    with_capable(
+        app,
+        |c| c.added_systems,
+        NO_ROLLS,
+        move |mut session| {
+            let pick = pick.for_reroll(&gd, &session, system)?;
+            let spec = generate::reroll(&gd, &session, seed, system, &pick)?;
+            applied(&mut session, Op::ReplaceSystemFromSpec { system, spec })
+        },
+    )
+    .await
+}
+
+/// Refuses a document that takes no built systems. The session is free again after it, so what
+/// only the game data answers holds nothing up.
+async fn takes_built<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
+    with_session(app, |guard| {
+        require(guard.as_ref(), |c| c.added_systems, NO_BUILT).map(drop)
     })
     .await
 }
@@ -196,22 +252,16 @@ pub async fn get_star_arrangements<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Vec<Arrangement>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
-        Ok(multi_star::arrangements(&gd))
-    })
-    .await
+    takes_built(app).await?;
+    blocking(move || multi_star::arrangements(&gd)).await
 }
 
 /// Every star type a slot of the builder offers, the ones a galaxy draws first.
 #[tauri::command]
 pub async fn get_star_types<R: Runtime>(app: AppHandle<R>) -> Result<Vec<StarType>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
-        Ok(multi_star::star_types(&gd))
-    })
-    .await
+    takes_built(app).await?;
+    blocking(move || multi_star::star_types(&gd)).await
 }
 
 /// The star class a system of `stars`, in slot order, is filed under. Refused for no stars and
@@ -222,13 +272,13 @@ pub async fn file_star_class<R: Runtime>(
     stars: Vec<String>,
 ) -> Result<String, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
+    takes_built(app).await?;
+    blocking(move || {
         let filed = multi_star::file_star_class(&gd, &stars, None)
             .map_err(|e| SgfError::from(ForSaveError::from(e)))?;
         Ok(filed.class)
     })
-    .await
+    .await?
 }
 
 /// Build a system at (`x`, `y`) from `seed` in the plain layout `layout` with the planet
@@ -252,18 +302,21 @@ pub async fn add_built_system<R: Runtime>(
     links: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
-        let pick = Pick::Built(BuiltSystem {
-            layout,
-            stars,
-            star_class,
-            planets,
-        });
-        let op = generate::joined_op(&gd, &session, seed, (x, y), &pick, false, &links)?;
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
-    })
+    with_capable(
+        app,
+        |c| c.added_systems,
+        NO_BUILT,
+        move |mut session| {
+            let pick = Pick::Built(BuiltSystem {
+                layout,
+                stars,
+                star_class,
+                planets,
+            });
+            let op = generate::joined_op(&gd, &session, seed, (x, y), &pick, false, &links)?;
+            applied(&mut session, op)
+        },
+    )
     .await
 }
 
@@ -274,15 +327,18 @@ pub async fn remove_added_systems<R: Runtime>(
     app: AppHandle<R>,
     ids: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
-    with_session(app, move |mut guard| {
-        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ADDED)?;
-        let added = generate::added_among(&session, ids);
-        if added.is_empty() {
-            return Err(SgfError::new(ErrorKind::Op, Message::new(NONE_ADDED)));
-        }
-        let result = session.apply(Op::RemoveSystems { systems: added })?;
-        Ok(session.edit_result(result))
-    })
+    with_capable(
+        app,
+        |c| c.added_systems,
+        NO_ADDED,
+        move |mut session| {
+            let added = generate::added_among(&session, ids);
+            if added.is_empty() {
+                return Err(SgfError::new(ErrorKind::Op, Message::new(NONE_ADDED)));
+            }
+            applied(&mut session, Op::RemoveSystems { systems: added })
+        },
+    )
     .await
 }
 
@@ -304,7 +360,5 @@ pub async fn get_add_system_picks<R: Runtime>(
 /// install's layouts name them; empty without game data.
 #[tauri::command(async)]
 pub fn get_generator_star_classes(game_data: State<'_, GameDataState>) -> Vec<StarClassPick> {
-    game_data
-        .loaded()
-        .map_or_else(Vec::new, |gd| gd.star_class_picks())
+    listed(&game_data, |gd| gd.star_class_picks())
 }

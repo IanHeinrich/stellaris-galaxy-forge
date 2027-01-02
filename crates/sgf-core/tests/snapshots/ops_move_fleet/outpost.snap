@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved fleet #15 from Yillion #402 to Kehines #465
-inverse: RestoreEntities "Undid: Moved fleet #15 from Yillion #402 to Kehines #465"
-  System 402 (843 bytes)
-  System 465 (912 bytes)
-  Fleet 15 (2020 bytes)
-  Ship 48 (1289 bytes)
-  Ship 49 (2240 bytes)
-  Ship 50 (2240 bytes)
 
 --- gamestate
 +++ gamestate

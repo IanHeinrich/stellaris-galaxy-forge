@@ -3,9 +3,17 @@
     "text": "Aucun flag.",
     "from": "54be7d1b"
   },
+  "flags.block.none_held": {
+    "text": "Aucun",
+    "from": "dc937b59"
+  },
   "flags.block.title": {
     "text": "Flags",
     "from": "f38d9950"
+  },
+  "flags.block.script_title": {
+    "text": "Flags de script",
+    "from": "90583970"
   },
   "flags.block.title_count": {
     "text": "Flags · {n}",
@@ -30,6 +38,14 @@
   "flags.picker.chips_name": {
     "text": "Groupes de flags",
     "from": "11d0c6c7"
+  },
+  "flags.picker.map_picture": {
+    "text": {
+      "one": "Carte de la galaxie avec {n} système marqué",
+      "many": "Carte de la galaxie avec {n} de systèmes marqués",
+      "other": "Carte de la galaxie avec {n} systèmes marqués"
+    },
+    "from": "130c80a7"
   },
   "flags.picker.name": {
     "text": "Ajouter un flag",
@@ -56,12 +72,12 @@
     "from": "2b35b00f"
   },
   "flags.picker.paint_name": {
-    "text": "Choisir un flag à peindre",
-    "from": "c603abe9"
+    "text": "Choisir un flag",
+    "from": "77e47f59"
   },
   "flags.picker.paint_new": {
-    "text": "Peindre « {name} »",
-    "from": "20fe9005"
+    "text": "Utiliser « {name} »",
+    "from": "64ba7ca5"
   },
   "flags.picker.paint_opener_label": {
     "text": "Autre flag…",
@@ -86,6 +102,14 @@
   "flags.picker.search_name": {
     "text": "Rechercher des flags",
     "from": "8bcf6fb2"
+  },
+  "flags.picker.title": {
+    "text": "Ajouter un flag à {name}",
+    "from": "7c3b50b2"
+  },
+  "flags.picker.use": {
+    "text": "Utiliser ce flag",
+    "from": "9f7b6f9f"
   },
   "flags.precursors.give_title": {
     "text": "Ouvre le bloc Précurseurs de l'empire avec ce précurseur choisi",
@@ -138,14 +162,6 @@
   "flags.select.title": {
     "text": "Sélectionner tous les systèmes avec ce flag",
     "from": "9838ffdd"
-  },
-  "flags.show_all": {
-    "text": "Tout afficher ({n})",
-    "from": "5dc0c2bc"
-  },
-  "flags.show_fewer": {
-    "text": "Afficher moins",
-    "from": "255beb65"
   },
   "flags.spread.add_body": {
     "text": "Ajouter {name} à chaque planète qui ne l'a pas",

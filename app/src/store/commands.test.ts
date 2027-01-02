@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { SAVE_Y_SIGN } from "../lib/geometry/geometry";
 import { mockedIpc } from "../test/ipc";
 import { nudgeHasTarget, nudgeSelected, pressKey, run, type CommandEffects } from "./commands";
@@ -13,9 +10,10 @@ import { useEditorStore } from "./editorStore";
 import { editResult, OPEN_RESULT, orbitClasses, orbitSystem } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useGalaxyStore } from "./galaxyStore";
-import { useInitializerBrowserStore } from "./initializerBrowserStore";
+import { useMapPlacementStore } from "./pickers/mapPlacementStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { bodyEntry, useInspectorStore, type Entry } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { useSceneStore } from "./sceneStore";
 import { resetStores } from "./storeFixture";
@@ -58,11 +56,18 @@ describe("a key press the window hears", () => {
   };
   afterEach(() => vi.unstubAllGlobals());
 
-  it("toggles the dock on Tab from the map", () => {
+  it("toggles the dock on Ctrl+B", () => {
     page(false);
     useLayoutStore.setState({ collapsed: false });
-    expect(pressKey(press("Tab"), effects)).toBe(true);
+    expect(pressKey({ ...press("b"), ctrlKey: true }, effects)).toBe(true);
     expect(useLayoutStore.getState().collapsed).toBe(true);
+  });
+
+  it("leaves Tab to move focus", () => {
+    page(false);
+    useLayoutStore.setState({ collapsed: false });
+    expect(pressKey(press("Tab"), effects)).toBe(false);
+    expect(useLayoutStore.getState().collapsed).toBe(false);
   });
 
   it("runs no shortcut while a modal dialog is open", () => {
@@ -70,10 +75,59 @@ describe("a key press the window hears", () => {
     useLayoutStore.setState({ collapsed: false });
     const focusSearch = vi.fn();
     const held = { ...effects, focusSearch };
-    expect(pressKey(press("Tab"), held)).toBe(false);
+    expect(pressKey({ ...press("b"), ctrlKey: true }, held)).toBe(false);
     expect(pressKey(press("/"), held)).toBe(false);
     expect(useLayoutStore.getState().collapsed).toBe(false);
     expect(focusSearch).not.toHaveBeenCalled();
+  });
+
+  /** A control with the focus, of the type an input has. */
+  function control(tagName: string, type = "text"): EventTarget {
+    class Control {
+      tagName = tagName;
+      type = type;
+      isContentEditable = false;
+      closest = () => null;
+    }
+    vi.stubGlobal("HTMLElement", Control);
+    return new Control() as unknown as EventTarget;
+  }
+
+  it.each([
+    ["a checkbox", "INPUT", "checkbox", 1],
+    ["a radio button", "INPUT", "radio", 1],
+    ["a slider", "INPUT", "range", 1],
+    ["a colour", "INPUT", "color", 1],
+    ["a list of choices", "SELECT", "select-one", 1],
+    ["a text field", "INPUT", "text", 0],
+    ["a number", "INPUT", "number", 0],
+    ["a text box", "TEXTAREA", "textarea", 0],
+  ])(
+    "undoes on Ctrl+Z with the focus on %s, unless it is typed in",
+    async (_, tag, type, calls) => {
+      await openFixtureSave();
+      page(false);
+      mockedIpc.undo.mockClear();
+      mockedIpc.undo.mockResolvedValue(editResult());
+      const undo = { ...press("z"), ctrlKey: true, target: control(tag, type) };
+      expect(pressKey(undo, effects)).toBe(calls === 1);
+      await until(() => expect(mockedIpc.undo).toHaveBeenCalledTimes(calls));
+    },
+  );
+
+  it("leaves Space to tick a checkbox, and a control the keys that move it", async () => {
+    await openFixtureSave();
+    page(false);
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    useEditorStore.setState({ selection: [1] });
+    expect(pressKey({ ...press(" "), target: control("INPUT", "checkbox") }, effects)).toBe(false);
+    const shifted = { ...press("ArrowRight"), shiftKey: true };
+    for (const type of ["range", "radio"]) {
+      expect(pressKey({ ...shifted, target: control("INPUT", type) }, effects)).toBe(false);
+    }
+    // A list of choices goes to the one whose name starts with the letter.
+    expect(pressKey({ ...press("f"), target: control("SELECT") }, effects)).toBe(false);
+    expect(pressKey({ ...shifted, target: control("INPUT", "checkbox") }, effects)).toBe(true);
   });
 });
 
@@ -112,6 +166,20 @@ describe("clearSelection", () => {
 
     esc();
     await until(() => expect(useEditorStore.getState().selection).toEqual([]));
+  });
+
+  it("drops a planet waiting for its place before anything else in the system view", () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    useSceneStore.getState().enterSystem(1);
+    useInspectorStore.getState().setRoot(SOL);
+    useInspectorStore.getState().open(EARTH);
+    useMapPlacementStore.setState({ waiting: { system: 1 } as never });
+    esc();
+    expect(useMapPlacementStore.getState().waiting).toBeNull();
+    expect(useInspectorStore.getState().stack.map((e) => e.label)).toEqual(["Sol", "Earth"]);
+    expect(mockedIpc.addBody).not.toHaveBeenCalled();
+    esc();
+    expect(useInspectorStore.getState().stack.map((e) => e.label)).toEqual(["Sol"]);
   });
 
   it("clears the rings a star type left on the map before the selection", async () => {

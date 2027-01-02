@@ -1,0 +1,114 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the class of Khor I #4881 from pc_shattered_ring_habitable to pc_ringworld_habitable, removing 1 district and 2 buildings
+
+--- gamestate
++++ gamestate
+@@ -63724,7 +63724,7 @@
+ 		kill_pop=		"0.01.01"
+ 		districts=
+ 		{
+-			98 
++			
+ 		}
+ 		last_building_changed="building_colony_shelter"
+ 		army_build_queue=99
+@@ -63759,7 +63759,7 @@
+ 		}
+ 		buildings_cache=
+ 		{
+-			194 193 
++			
+ 		}
+ 		last_month_growth_data=
+ 		{
+@@ -316994,7 +316994,7 @@
+ 		4881=
+ 		{
+ 			colony=19
+-			planet_class="pc_shattered_ring_habitable"
++			planet_class="pc_ringworld_habitable"
+ 			planet_size=25
+ 			colonize_date=			"2200.01.01"
+ 			original_owner=234881060
+@@ -1039363,16 +1039363,8 @@
+ 		type="building_urban_dwellings"
+ 		position=5
+ 	}
+-	193=
+-	{
+-		type="building_primitive_dwellings"
+-		position=1
+-	}
+-	194=
+-	{
+-		type="building_stone_palace"
+-		position=0
+-	}
++	193=none
++	194=none
+ 	195=
+ 	{
+ 		type="building_primitive_farm"
+@@ -1040192,19 +1040184,11 @@
+ 		zone_slots=
+ 		{
+ 			106 107 108 
+-		}
+-		type="district_city"
+-		level=1
+-	}
+-	98=
+-	{
+-		zone_slots=
+-		{
+-			109 110 111 
+ 		}
+ 		type="district_city"
+ 		level=1
+ 	}
++	98=none
+ 	99=
+ 	{
+ 		zone_slots=
+@@ -1040746,19 +1040730,9 @@
+ 	{
+ 		zone_slot="slot_city_02"
+ 	}
+-	109=
+-	{
+-		zone_slot="slot_city_government"
+-		zone=123
+-	}
+-	110=
+-	{
+-		zone_slot="slot_city_01"
+-	}
+-	111=
+-	{
+-		zone_slot="slot_city_02"
+-	}
++	109=none
++	110=none
++	111=none
+ 	112=
+ 	{
+ 		zone_slot="slot_city_government"
+@@ -1041647,14 +1041621,7 @@
+ 			191 187 188 189 190 192 
+ 		}
+ 	}
+-	123=
+-	{
+-		type="zone_default"
+-		buildings=
+-		{
+-			194 193 
+-		}
+-	}
++	123=none
+ 	124=
+ 	{
+ 		type="zone_default"

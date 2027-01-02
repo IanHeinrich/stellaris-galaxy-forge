@@ -2,8 +2,8 @@ import { shortcutLabel } from "../../lib/keys";
 import { backToGalaxy, fitAll, fitSelected, rollAgain } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useT } from "../../store/app/languageStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import {
   canEnterSystem,

@@ -246,20 +246,19 @@ fn a_system_given_left_and_given_again() {
     }
 }
 
-/// The inverse is applied as an edit of its own, and so is the one it returns.
 #[test]
-fn the_inverse_takes_the_outpost_out_and_puts_it_back() {
+fn undo_takes_the_outpost_out_and_redo_puts_it_back() {
     let mut session = open_4_6();
     let loaded = current(&session);
-    let given = session.apply(hand(0, 0)).expect("give");
+    session.apply(hand(0, 0)).expect("give");
     let edited = text(&session);
-    let undone = session.apply_inverse(given.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &loaded));
     assert_eq!(owner(&session, 0), None);
-    session.apply_inverse(undone.inverse).expect("its inverse");
+    session.redo().expect("redo").expect("an edit");
     assert_eq!(text(&session), edited);
     assert_eq!(owner(&session, 0), Some(0));
-    assert_fresh(&session, "the inverse of the inverse");
+    assert_fresh(&session, "the redo");
 }
 
 #[test]
@@ -310,15 +309,18 @@ fn what_cannot_be_written_is_refused() {
     assert_refusals(
         &mut session,
         [
-            (leave(0), "Haftorang #0 already has no owner"),
-            (leave(9999), "system 9999 does not exist"),
+            (
+                leave(0),
+                "No need to make Haftorang #0 unowned, because nobody owns it.",
+            ),
+            (leave(9999), "System #9999 doesn't exist."),
             (
                 hand(0, 1),
-                "empire #1 can't be given Haftorang #0: it has no design to build an outpost from",
+                "Can't give Haftorang #0 to empire #1, because the empire has no design to build an outpost from.",
             ),
             (
                 leave(196),
-                "Jor Mon Dir #196 can't be made unowned: it has a colony",
+                "Can't make Jor Mon Dir #196 unowned while it has a colony.",
             ),
         ],
     );
@@ -327,7 +329,7 @@ fn what_cannot_be_written_is_refused() {
         &mut session,
         [(
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         )],
     );
 }
@@ -350,7 +352,7 @@ fn a_system_with_an_occupied_colony_is_kept() {
         &mut session,
         [(
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         )],
     );
 }
@@ -450,7 +452,7 @@ fn a_system_with_a_capital_arkship_is_not_left() {
         &mut session,
         [(
             leave(402),
-            "Yillion #402 can't change hands: it holds an empire's capital",
+            "Can't change the owner of Yillion #402, because it holds an empire's capital.",
         )],
     );
 }
@@ -463,12 +465,18 @@ fn a_payload_without_a_country_is_refused() {
     assert_eq!(read(unowned).expect("a null country"), leave(5));
     let owned = r#"{"type":"SetSystemOwner","system":5,"country":3}"#;
     assert_eq!(read(owned).expect("a country"), hand(5, 3));
-    for missing in [
-        r#"{"type":"SetSystemOwner","system":5}"#,
-        r#"{"type":"SetSystemOwner","system":5,"contry":3}"#,
+    for (json, reason) in [
+        (
+            r#"{"type":"SetSystemOwner","system":5}"#,
+            "missing field `country`",
+        ),
+        (
+            r#"{"type":"SetSystemOwner","system":5,"contry":3}"#,
+            "unknown field `contry`",
+        ),
     ] {
-        let error = read(missing).expect_err(missing).to_string();
-        assert!(error.contains("missing field `country`"), "{error}");
+        let error = read(json).expect_err(json).to_string();
+        assert!(error.contains(reason), "{error}");
     }
 }
 
@@ -531,7 +539,7 @@ fn an_added_system_with_an_outpost_is_neither_rolled_again_nor_removed() {
     let added = Op::AddSystemFromSpec { spec: spec.clone() };
     session.apply(added).expect("add");
     consistent_step(&mut session, "an added system", hand(NEXT, OWNER));
-    let held = "Harbour #600 has an empire's outpost: make it unowned first";
+    let held = "Make Harbour #600 unowned first, because it has an empire's outpost.";
     let refused = || {
         let spec = spec.clone();
         [

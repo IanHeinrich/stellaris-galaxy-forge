@@ -4,8 +4,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::date::GameDate;
-use crate::projections::name::NameTemplate;
-use crate::views::leaders::{LeaderDesign, LeaderView};
+use crate::views::leaders::LeaderView;
+
+#[cfg(doc)]
+use crate::ops::NewLeader;
+use crate::ops::NewParagon;
 
 /// The leaders an empire may hire, as its pool lists them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
@@ -16,126 +19,6 @@ pub struct LeaderCandidates {
     /// does not hold the day of the next roll, which the game's `LEADER_POOL_REFRESH_TIME`
     /// counts from this one.
     pub rolled: Option<GameDate>,
-}
-
-/// The leader [`Op::AddLeader`](crate::ops::Op::AddLeader) writes. Classes, traits and the like
-/// are the game's keys, written as given.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct NewLeader {
-    pub class: String,
-    /// The id of a row of `species_db`.
-    pub species: u32,
-    pub portrait: String,
-    /// A typed name is `literal`; a two-part one from a name list has the key `%LEADER_2%` and
-    /// the variables `1` and `2`.
-    pub name: NameTemplate,
-    /// The age on the save's date.
-    pub age: u32,
-    pub level: u32,
-    /// `None` for a species without genders.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub gender: Option<String>,
-    /// `None` for `leader_tier_default`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub tier: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub traits: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub ethic: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub job: Option<String>,
-    /// The stratum of `job`, which a save has from 4.6: see [`NewLeaderDefaults::stratum`].
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub background_stratum: Option<String>,
-    /// `None` for the null planet, which a paragon has.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub background: Option<LeaderBackground>,
-    /// Leader flags, each dated the save's date.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub flags: Vec<String>,
-    /// The key of a paragon's biography.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub custom_description: Option<String>,
-    /// The key of what a paragon says.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub custom_catch_phrase: Option<String>,
-    /// The exact look, when `portrait` alone leaves the game to pick one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub design: Option<LeaderDesign>,
-}
-
-/// The paragon [`Op::AddParagon`](crate::ops::Op::AddParagon) writes: a leader the game's scripts
-/// make once, with the species made for them. Keys are the game's, written as given.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct NewParagon {
-    pub class: String,
-    pub tier: String,
-    pub portrait: String,
-    pub name: NameTemplate,
-    /// The age on the save's date.
-    pub age: u32,
-    pub level: u32,
-    /// `None` when the script leaves it to the game.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub gender: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub traits: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub ethic: Option<String>,
-    pub species: ParagonSpecies,
-    /// The key of their biography.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub custom_description: Option<String>,
-    /// The key of what they say.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub custom_catch_phrase: Option<String>,
-    /// Never dies of age, and `hide_age` keeps their age from the player.
-    #[serde(default)]
-    pub immortal: bool,
-    /// They never lead a faction or win an election.
-    #[serde(default)]
-    pub event_leader: bool,
-    #[serde(default)]
-    pub hide_age: bool,
-    /// Flags on the leader, which start their stories.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub flags: Vec<String>,
-    /// The global `saved_event_target` that names them.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub event_target: Option<String>,
-    /// Global flags the script sets, so that the game does not offer them again.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub global_flags: Vec<String>,
-    /// Flags set on the empire: those that keep the game from starting a story about them by
-    /// halves, and the one the hire sets beside one of `events`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<String>>")]
-    pub country_flags: Vec<String>,
-    /// Events left waiting on the empire, which start their story.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<PendingEvent>>")]
-    pub events: Vec<PendingEvent>,
 }
 
 /// An event left waiting on an empire, which the game fires itself once its days have passed.
@@ -160,10 +43,27 @@ pub enum ParagonStory {
     Seralune,
 }
 
+/// The species of a paragon.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ParagonSpecies {
+    /// One made for them.
+    New(NewSpecies),
+    /// Row `species` of the save's `species_db`.
+    Held { species: u32 },
+}
+
+impl Default for ParagonSpecies {
+    fn default() -> Self {
+        Self::New(NewSpecies::default())
+    }
+}
+
 /// The row of `species_db` made for a paragon.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct ParagonSpecies {
+pub struct NewSpecies {
     pub class: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -174,8 +74,9 @@ pub struct ParagonSpecies {
 }
 
 /// What tells a paragon from other leaders in a save, for
-/// [`get_paragon_presence`](crate::entity::get_paragon_presence): the same fields of their
-/// [`NewParagon`].
+/// [`get_paragon_presence`](crate::entity::get_paragon_presence). Those read from the
+/// scripts leave out an `event_target` of their [`NewParagon`] that the game saves on the template
+/// it copies them from, because in its saves that names someone else.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ParagonHints {

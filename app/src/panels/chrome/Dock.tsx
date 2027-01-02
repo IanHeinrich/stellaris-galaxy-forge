@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { documentCapabilities } from "../../lib/capabilities";
 import { shortcutLabel } from "../../lib/keys";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useEmpireCount, usePointCount } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useLayoutStore, type DockTab } from "../../store/layoutStore";
+import { useLayoutStore, type DockTab } from "../../store/app/layoutStore";
 import { useFreshIssues } from "../../store/issuesStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import { AreaBoundary } from "../Boundary";
 import { DOCK_TAB_REGISTRY, dockTabsFor } from "./dockTabs";
 

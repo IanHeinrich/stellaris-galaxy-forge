@@ -11,7 +11,7 @@ use sgf_core::ops::{
 };
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::empire_precursor::{PrecursorPlaces, TakenBy};
+use sgf_gamedata::empires::empire_precursor::{PrecursorPlaces, TakenBy};
 
 /// Precursor `precursor_1`, whose intro `fx.1` runs `immediate` and `option`, with a dig site
 /// type and an anomaly category whose finishing events begin a chain.
@@ -105,6 +105,7 @@ fn a_dig_site_deposit_and_flags_named_by_scope_are_placed_and_research_is_left_o
             dig_site: Some(PrecursorSite {
                 site_type: "fx_digsite".to_owned(),
                 difficulty: 3,
+                days: None,
             }),
             deposit: Some("d_fx".to_owned()),
             anomaly: None,
@@ -178,7 +179,6 @@ fn flagged(flags: &[(Option<u32>, &str)]) -> sgf_core::session::Session {
             .apply(Op::AddFlag {
                 holder,
                 name: name.to_owned(),
-                value: None,
             })
             .expect("the flag");
     }
@@ -275,7 +275,6 @@ fn region_round_capital() -> (Session, u32) {
             .apply(Op::AddFlag {
                 holder: FlagHolder::System { system },
                 name: "precursor_1".to_owned(),
-                value: None,
             })
             .expect("the region flag");
     }
@@ -338,7 +337,6 @@ fn the_planets_of_a_region_are_listed_nearest_first_with_what_the_add_refuses() 
         .apply(Op::AddAnomaly {
             body: free.body,
             category: "FX_OTHER".to_owned(),
-            found_by: None,
         })
         .expect("an anomaly");
     let after = gd
@@ -378,6 +376,7 @@ fn a_dig_site_start_refuses_a_planet_holding_a_site() {
             body: free.body,
             site_type: "fx_other_site".to_owned(),
             difficulty: 1,
+            days: None,
         })
         .expect("a site");
     let after = gd

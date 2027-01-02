@@ -2,12 +2,13 @@
 //! diff, where the bodies read back, the colony lists, byte-exact undo, and what is refused.
 
 use sgf_core::format::save::details::RawPlanet;
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::{Op, OpError, Subject};
 use sgf_core::session::Session;
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
 use common::diff::{round_trip, snapshot_step};
+use common::edit::planet_text;
 use common::spec::mura;
 use common::{findings, open, open_4_5, open_edited_sample, planet_ids, planets};
 
@@ -48,21 +49,6 @@ fn a_neutral_planet_with_moons_moves_to_an_unowned_system() {
         result.entry.description.to_string(),
         "Moved planet #99 and its 2 moons from Tharbarite system #140 to Kazam system #216, at orbit 246; \
          set the inner radius of Kazam system #216 from 230 to 291.02"
-    );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    assert!(
-        matches!(
-            ops[0],
-            Op::MoveBodyToSystem {
-                body: 99,
-                to: 140,
-                at: Some(_)
-            }
-        ),
-        "{:?}",
-        ops[0]
     );
     assert_eq!(result.details_stale, [140, 216]);
 
@@ -115,31 +101,27 @@ fn a_colony_moves_between_two_colonised_systems() {
 fn moves_are_refused() {
     let mut session = open_4_5();
     let refusals = [
-        (move_planet(99_999, 216), "planet 99999 does not exist"),
-        (move_planet(99, 99_999), "system 99999 does not exist"),
+        (move_planet(99_999, 216), "Planet #99999 doesn't exist."),
+        (move_planet(99, 99_999), "System #99999 doesn't exist."),
         (
             move_planet(99, 140),
-            "planet 99 is already a body of system 140",
+            "Can't move planet #99 to Tharbarite system #140, because it's already there.",
         ),
         (
             move_planet(86, 216),
-            "Trenacca #86 is a star: only a planet can move to another system",
+            "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(807, 216),
-            "Scorom #807 is a star: only a planet can move to another system",
-        ),
-        (
-            move_planet(936, 216),
-            "planet 936 has a megastructure, so it cannot be moved or copied",
+            "Can't move Scorom #807 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(619, 216),
-            "Tuzhik #619 is a star: only a planet can move to another system",
+            "Can't move Tuzhik #619 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(1140, 216),
-            "Subspace Rupture 1 #1140 is a star: only a planet can move to another system",
+            "Can't move Subspace Rupture 1 #1140 to another system, because it's a star. Only a planet can be moved.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -159,17 +141,25 @@ fn a_colony_moves_to_any_system() {
     round_trip(session, move_planet(402, 174));
 }
 
+/// Colony 402 of country 16777226 as country 11 occupies it. Both keys stay as they are in a
+/// system of its owner, its occupier, another country or nobody.
 #[test]
-fn an_occupied_planet_is_refused() {
-    let mut session = with_planet(402, |entity| {
-        entity.replace("controller=16777226", "controller=11")
-    });
-    let error = session.apply(move_planet(402, 378)).expect_err("occupied");
-    assert!(matches!(error, OpError::PlanetOccupied { .. }), "{error:?}");
-    assert_eq!(
-        error.to_string(),
-        "planet 402 is owned by country 16777226 but controlled by country 11"
-    );
+fn an_occupied_planet_moves_and_stays_occupied() {
+    let occupied = || {
+        with_planet(402, |entity| {
+            entity.replace("controller=16777226", "controller=11")
+        })
+    };
+    for to in [378, 174, 169, 216] {
+        round_trip(occupied(), move_planet(402, to));
+        let mut session = occupied();
+        session.apply(move_planet(402, to)).expect("the move");
+        let planet = planet_text(&session, 402);
+        for key in ["\t\t\towner=16777226\n", "\t\t\tcontroller=11\n"] {
+            assert_eq!(planet.matches(key).count(), 1, "{to}: {planet}");
+        }
+        assert!(planet_ids(&session, to).contains(&402));
+    }
 }
 
 /// Gas giant 59 of the 4.4 sample's system 189 has no owner, but its moon 61 is colony 3
@@ -195,6 +185,27 @@ fn a_colonised_moon_moves_outside_its_owners_systems() {
     round_trip(open(), move_planet(59, 0));
 }
 
+/// Moon 61 holds the capital of country 3, in system 189.
+#[test]
+fn an_empires_capital_system_follows_the_planet_it_is_on() {
+    let mut session = open();
+    let capital = |session: &Session| {
+        let countries = &session.graph().countries;
+        let country = countries.iter().find(|country| country.id == 3);
+        country.expect("country 3").capital_system
+    };
+    assert_eq!(capital(&session), Some(189));
+
+    let moved = session.apply(move_planet(59, 0)).expect("move planet 59");
+    assert_eq!(capital(&session), Some(0), "the move");
+    assert!(moved.subjects.contains(&Subject::Country(3)), "{moved:?}");
+
+    session.undo().expect("undo").expect("a move to undo");
+    assert_eq!(capital(&session), Some(189), "the undo");
+    session.redo().expect("redo").expect("a move to redo");
+    assert_eq!(capital(&session), Some(0), "the redo");
+}
+
 /// System 216 of the 4.5 sample with its `planet=` lines taken out.
 #[test]
 fn a_system_without_bodies_is_refused() {
@@ -212,7 +223,7 @@ fn a_system_without_bodies_is_refused() {
     let error = session.apply(move_planet(99, 216)).expect_err("no bodies");
     assert_eq!(
         error.to_string(),
-        "system 216 lists no bodies, so a planet cannot join it"
+        "Can't put a planet in Kazam system #216, because the save lists nothing there."
     );
 }
 
@@ -231,7 +242,7 @@ fn an_added_system_holding_a_planet_from_the_save_is_not_removed() {
         let error = session.apply(op).expect_err("it holds 99");
         assert_eq!(
             error.to_string(),
-            "system 601 holds planet 99 from the save; move it out first"
+            "Move planet #99 out of Mura #601 first. It was in the save when you opened it, and an added system can only be removed or rerolled once nothing from the save is in it."
         );
     }
     assert_eq!(session.history().undo.len(), 2);
@@ -313,6 +324,7 @@ fn a_planet_goes_where_it_is_placed() {
     };
     let mut session = open_4_5();
     let old = point_of(&session, 140, 99);
+    let stood = common::orbit_of(&session, 140, 99, None);
     let offsets = |session: &Session, system, from: (f64, f64)| {
         [100, 101].map(|moon| {
             let at = point_of(session, system, moon);
@@ -334,25 +346,19 @@ fn a_planet_goes_where_it_is_placed() {
         assert_near(moved, was);
     }
 
-    assert!(
-        matches!(
-            result.inverse,
-            Op::MoveBodyToSystem {
-                body: 99,
-                to: 140,
-                at: Some(_)
-            }
-        ),
-        "{:?}",
-        result.inverse
-    );
-    session.apply(result.inverse).expect("the inverse applies");
+    session
+        .apply(Op::MoveBodyToSystem {
+            body: 99,
+            to: 140,
+            at: Some(stood),
+        })
+        .expect("move it back");
     assert_near(point_of(&session, 140, 99), old);
     round_trip(open_4_5(), place(120.0, -45.0));
 
     let mut session = open_4_5();
     let error = session.apply(place(0.0, 90.0)).expect_err("radius 0");
-    assert!(matches!(error, OpError::InvalidRadius { .. }), "{error:?}");
+    assert_eq!(error.message(), "Use a number above 0 for a body's orbit.");
     let error = session.apply(place(120.0, f64::NAN)).expect_err("no angle");
     assert!(matches!(error, OpError::NotFinite), "{error:?}");
 }

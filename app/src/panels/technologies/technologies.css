@@ -1,0 +1,378 @@
+/* The technologies window: its filters, rows, details and edits. */
+.tech,
+.empire-research {
+  --physics: #6db3f2;
+  --society: #6fcf97;
+  --engineering: #f2a65a;
+}
+
+/* Wide enough for "Missing prerequisites" with its sign and count on a line. */
+.tech .browse-cols {
+  --groups: 244px;
+}
+
+.tech .browse-hint {
+  font-family: inherit;
+  font-size: var(--text-control);
+}
+
+.tech-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tech-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px;
+}
+
+.tech-icon {
+  display: inline-flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.tech-icon.large {
+  width: 52px;
+  height: 52px;
+}
+
+.tech-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tech-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tech-name,
+.tech-line {
+  overflow-wrap: anywhere;
+}
+
+.tech-line,
+.tech-tier,
+.tech-status {
+  font-size: var(--text-note);
+}
+
+.tech-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--fg-soft);
+}
+
+.tech-mark {
+  flex: none;
+}
+
+.tech-stands {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech .browse-group .tech-status {
+  align-self: center;
+}
+
+.tech-status.researched,
+.tech-check.met > :first-child {
+  color: var(--allowed);
+}
+
+.tech-status.on_offer,
+.tech-status.kept_on_offer,
+.tech-status.researching {
+  color: var(--accent);
+}
+
+.tech-check.unmet > :first-child,
+.tech-status.cant_be_offered {
+  color: var(--warn);
+}
+
+.tech-check.unknown > :first-child {
+  color: var(--fg-muted);
+}
+
+.tech-slots.physics,
+.tech-area.physics {
+  color: var(--physics);
+}
+
+.tech-slots.society,
+.tech-area.society {
+  color: var(--society);
+}
+
+.tech-slots.engineering,
+.tech-area.engineering {
+  color: var(--engineering);
+}
+
+.tech-clear {
+  margin: 0 12px;
+}
+
+.tech-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tech-side > .browse-detail {
+  flex: 1;
+}
+
+.tech-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tech-head > .browse-close {
+  align-self: flex-start;
+}
+
+.tech-text {
+  margin: 8px 0;
+  color: var(--fg-soft);
+}
+
+.tech-heading {
+  margin: 12px 0 4px;
+  color: var(--fg-muted);
+  font-size: var(--text-hint);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tech-now > .tech-heading,
+.tech-edits > .tech-heading {
+  margin-top: 0;
+}
+
+.tech-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1px 0;
+}
+
+.tech-fact > :last-child {
+  text-align: right;
+}
+
+.tech-fact > .dp-card {
+  text-align: left;
+}
+
+.tech-check {
+  display: flex;
+  gap: 8px;
+  padding: 1px 0;
+}
+
+.tech-check > :first-child {
+  flex: none;
+  width: 12px;
+}
+
+.tech-edits {
+  flex: none;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.tech-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tech-buttons > button {
+  white-space: normal;
+}
+
+/* Of an odd number the first stands alone over the pairs. */
+.tech-buttons > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tech-now {
+  font-size: var(--text-note);
+}
+
+.tech-now-area {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 0;
+}
+
+.tech-now-area + .tech-now-area {
+  border-top: 1px solid var(--border);
+}
+
+.tech-now-head,
+.tech-now-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tech-now-head > .tech-names {
+  flex: 1;
+}
+
+.tech-now-fields {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.tech-now-field {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-soft);
+}
+
+.tech-now-field .edit-text {
+  flex: 1;
+  width: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+}
+
+.tech-now-field .edit-field-icon {
+  display: none;
+}
+
+.tech-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.tech-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.tech-bar.physics > span {
+  background: var(--physics);
+}
+
+.tech-bar.society > span {
+  background: var(--society);
+}
+
+.tech-bar.engineering > span {
+  background: var(--engineering);
+}
+
+.tech-now-area button.link {
+  text-align: left;
+}
+
+.tech-now .tech-area {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tech-check > :last-child {
+  flex: 1;
+}
+
+.tech-gate {
+  display: block;
+}
+
+.tech-slots {
+  display: flex;
+  gap: 3px;
+  margin: 3px 0;
+}
+
+.tech-slots > span {
+  flex: 0 1 26px;
+  height: 7px;
+  border: 1px solid var(--fg-muted);
+  border-radius: 2px;
+}
+
+.tech-slots > .filled {
+  background: currentColor;
+  border-color: currentColor;
+}
+
+.tech-given {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.tech-category {
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+}
+
+.tech-gift {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-soft);
+  width: 24px;
+  height: 24px;
+}
+
+.tech-gift.large {
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.tech-gift img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tech-wiki {
+  margin-left: 8px;
+}
+
+.tech-views {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tech-views > [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft, rgb(255 209 102 / 12%));
+}
+
+.tech-edits .edit-field {
+  justify-content: center;
+}

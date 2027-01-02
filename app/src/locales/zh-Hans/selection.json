@@ -23,6 +23,10 @@
     "text": "部分所选恒星系已不在星系中",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "先驱者和标记",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "为全部{count}个设置",
     "from": "a5829a5c"
@@ -77,17 +81,13 @@
     "text": "超空间航道",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "移除航道",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "长度",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "添加航道",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "现有航道",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "连接",
@@ -235,17 +235,9 @@
     "text": "行星",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "显示全部{count}个",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "收起",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "另有{count}个",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "无法读取这些天体可移至何处：{message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "操作",
@@ -254,6 +246,22 @@
   "selection.bodies.cancel_move": {
     "text": "取消移动",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "舰队",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "打开舰队页面",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "输入以查找这些舰队要移往的恒星系",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "移动它们会取消其命令和巡逻。",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "更改每个所选天体的规模。",

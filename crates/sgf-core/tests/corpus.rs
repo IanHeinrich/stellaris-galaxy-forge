@@ -115,7 +115,13 @@ fn corpus_round_trips_within_budget() {
         let validate_ms = t.elapsed().as_millis();
 
         let refs_ms = assert_holds_every_reference(&name, &raw.gamestate);
-        assert_eq!(session.unfamiliar(), [""; 0], "{name}: a shape we know");
+        let old =
+            "it is from before 4.0: its colonies, moons, rings and military fleets are not read";
+        let told: &[&str] = match Capabilities::of(session.doc()).colonies {
+            true => &[],
+            false => &[old],
+        };
+        assert_eq!(session.unfamiliar(), told, "{name}: a shape we know");
 
         let t = Instant::now();
         session.details().expect("details");
@@ -183,15 +189,15 @@ fn corpus_round_trips_within_budget() {
     );
 }
 
-/// Move the save's date a century on: its undo gives back the bytes as opened, and so does its
-/// inverse applied. Returns how long the move and the undo took, in ms.
+/// Move the save's date a century on: its undo gives back the bytes as opened, and so does the
+/// move back. Returns how long the move and the undo took, in ms.
 fn move_the_date(session: &mut Session, name: &str) -> (u128, u128) {
     let meta = archive::parse_meta(session.doc().meta()).expect("read meta");
     let from: GameDate = meta.date.parse().expect("a date");
     let date = from.add_years(100).expect("a century on");
     let original = session.doc().original().to_vec();
     let t = Instant::now();
-    let moved = session
+    session
         .apply(Op::SetDate { date })
         .unwrap_or_else(|e| panic!("{name}: move the date: {e}"));
     let date_ms = t.elapsed().as_millis();
@@ -204,7 +210,7 @@ fn move_the_date(session: &mut Session, name: &str) -> (u128, u128) {
     );
     session.redo().expect("redo the move").expect("the move");
     session
-        .apply(moved.inverse)
+        .apply(Op::SetDate { date: from })
         .unwrap_or_else(|e| panic!("{name}: move the date back: {e}"));
     assert!(
         common::holds(session, &original),
@@ -231,7 +237,8 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
         return None;
     }
     let id = session.next_system_ids(1).expect("an id")[0];
-    let home = &session.graph().systems[&0];
+    let systems = session.graph().systems.values();
+    let home = systems.min_by_key(|s| s.id).expect("a system");
     let (x0, y0) = (home.x, home.y);
     let spots = (1..=8).flat_map(|ring| {
         (0..12).map(move |turn| {
@@ -278,7 +285,7 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
                 );
                 return Some((add_ms, remove_ms));
             }
-            Err(OpError::TooClose { .. } | OpError::OutsideGalaxy { .. }) => {}
+            Err(OpError::SamePoint { .. } | OpError::OutsideGalaxy { .. }) => {}
             Err(e) => panic!("{name}: add: {e}"),
         }
     }
@@ -330,7 +337,7 @@ fn corpus_paint_exports_read_back_and_hold_together() {
         let doc = Document::from_scenario_bytes(text).expect("the export reads back");
         let reopened = Session::from_document(None, doc).expect("project the export");
         let typed = assert_paint_export_holds_together(save.graph(), &reopened, &report);
-        let missing = left_out(save.graph(), reopened.graph());
+        let missing = left_out(save.graph(), reopened.graph(), &report);
 
         let fallen: Vec<&sgf_core::projections::galaxy::CountryNode> = save
             .graph()

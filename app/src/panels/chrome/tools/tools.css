@@ -1,0 +1,293 @@
+/* The tool rail, its options and the panels of the tools. Loaded after chrome.css, whose rules it adds to. */
+
+/* A sibling of the map area, so the canvas and everything anchored in map-area pixels start after it. */
+.tool-rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 38px;
+  padding: 4px 0;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+}
+
+.tool-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tool-rail-symmetry {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.symmetry-control {
+  position: relative;
+}
+
+.tool-rail button.symmetry-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.symmetry-badge {
+  font-size: var(--text-micro);
+  line-height: 1;
+}
+
+.symmetry-menu {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
+}
+
+/* Beside Off, where a row of its own would be nearly empty. */
+.symmetry-menu > .help-link {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+}
+
+.symmetry-row {
+  align-items: center;
+  font-size: var(--text-control);
+  white-space: nowrap;
+}
+
+.symmetry-row-label {
+  min-width: 48px;
+}
+
+.symmetry-row.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 24px;
+  padding: 2px 6px;
+}
+
+.tool-rail-foot {
+  margin-top: auto;
+}
+
+.tool-rail button.icon {
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.tool-rail button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--bg-elevated);
+  border-color: var(--accent-dim);
+}
+
+.rail-icon {
+  display: block;
+}
+
+.tool-options {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+}
+
+.tool-options.pop-surface {
+  background: var(--bg-panel);
+}
+
+.scene-crumb {
+  gap: 6px;
+  font-size: var(--text-control);
+}
+
+.scene-crumb .sep {
+  color: var(--fg-muted);
+}
+
+.scene-crumb .here {
+  color: var(--fg);
+}
+
+.tool-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-control);
+  white-space: nowrap;
+}
+
+/* A swatch is an inline span, so its button lays it out to give it its size. */
+.flag-choices button {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 5px;
+}
+
+.tool-option input[type="range"] {
+  width: 80px;
+}
+
+/* The dense end a large brush may not reach is hatched over the track. */
+.density-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.density-blocked {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: var(--reach);
+  right: 0;
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, rgba(255, 92, 77, 0.45) 0 3px, transparent 3px 6px);
+}
+
+.density-limit {
+  color: var(--warn);
+}
+
+.density-slider {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The field and its note are laid out by the row they are in, so the field keeps its place there. */
+.number-field {
+  display: contents;
+}
+
+/* --chars is the widest value the field takes. */
+.number-field .edit-text input {
+  flex: none;
+  width: calc(var(--chars, 4) * 1ch + 2px);
+}
+
+/* Under the whole row, wrapping in the width the row has without it. */
+.number-field-note {
+  grid-column: 1 / -1;
+  order: 1;
+  width: 0;
+  min-width: 100%;
+  font-size: var(--text-note);
+  white-space: normal;
+  scroll-margin-top: 32px;
+}
+
+.tool-option:has(.number-field-note) {
+  flex-wrap: wrap;
+}
+
+.tool-options:has(.number-field-note) {
+  align-items: flex-start;
+}
+
+.edit-select {
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* The list opens outside the field, where the field's tint would show what is behind it. */
+.edit-select option {
+  color: var(--fg);
+  background: var(--bg-elevated);
+}
+
+.tool-value {
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ripple-profile {
+  display: block;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.ripple-profile path {
+  fill: none;
+}
+
+.ripple-axis {
+  stroke: var(--border);
+}
+
+.ripple-fade {
+  stroke: var(--fg-muted);
+  stroke-dasharray: 3 2;
+}
+
+.ripple-curve {
+  stroke-width: 1.5;
+}
+
+/* After the help link, so that stays on the row of the options. */
+.tool-hint {
+  flex-basis: 100%;
+  order: 1;
+  font-size: var(--text-note);
+}
+
+/* A joined bar: the buttons share their borders, and the chosen one is filled. */
+.segmented.joined {
+  gap: 0;
+}
+
+.segmented.joined button {
+  flex: 1 1 auto;
+  border-radius: 0;
+}
+
+.segmented.joined button + button {
+  margin-left: -1px;
+}
+
+.segmented.joined button:first-child {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.segmented.joined button:last-child {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.segmented.joined button:hover:not(:disabled) {
+  position: relative;
+  z-index: 2;
+}
+
+.segmented.joined button[aria-checked="true"] {
+  position: relative;
+  z-index: 1;
+  background: var(--accent-bg-strong);
+}

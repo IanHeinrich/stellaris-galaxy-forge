@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use sgf_core::format::scenario::SEAT_INITIALIZERS;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::layouts::plain_initializers;
 use sgf_gamedata::initializers::{InitPlanet, Initializer};
-use sgf_gamedata::layouts::plain_initializers;
 
 use crate::common;
 use crate::common::prepare::samples;
@@ -87,7 +87,7 @@ fn facts(gd: &GameData) -> String {
         writeln!(out, "class {key}").unwrap();
     }
     for key in planet_classes {
-        let class = gd.planet_classes.get(&key);
+        let class = gd.bodies.planet_classes.get(&key);
         let (star, asteroid) = (
             class.is_some_and(|c| c.star),
             class.is_some_and(|c| c.asteroid),

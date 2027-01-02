@@ -2,7 +2,8 @@
 
 /**
  * What tells a paragon from other leaders in a save, for
- * [`get_paragon_presence`](crate::entity::get_paragon_presence): the same fields of their
- * [`NewParagon`].
+ * [`get_paragon_presence`](crate::entity::get_paragon_presence). Those read from the
+ * scripts leave out an `event_target` of their [`NewParagon`] that the game saves on the template
+ * it copies them from, because in its saves that names someone else.
  */
 export type ParagonHints = { event_target?: string, flags?: Array<string>, custom_description?: string, };

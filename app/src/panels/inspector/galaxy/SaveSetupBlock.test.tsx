@@ -4,8 +4,6 @@ import type { GalaxySetting } from "../../../generated/GalaxySetting";
 import type { GalaxySettings } from "../../../generated/GalaxySettings";
 import type { SaveMeta } from "../../../generated/SaveMeta";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { SETTING_WORDS } from "../../../generated/constants";

@@ -1,12 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Capabilities } from "../generated/Capabilities";
 import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editor/editorEdits";
 import { useEditorStore } from "./editorStore";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
@@ -14,13 +12,14 @@ import { laneCount, useGalaxyStore } from "./galaxyStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useIssuesStore } from "./issuesStore";
-import { useLGateStore } from "./lgateStore";
-import { usePaintModStore } from "./paintModStore";
-import { useRecentsStore } from "./recentsStore";
+import { useLGateStore } from "./galaxy/lgateStore";
+import { usePaintModStore } from "./file/paintModStore";
+import { useRecentsStore } from "./file/recentsStore";
 import { edit, listen, resetSession, session } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { backupRow, detail, systemDetails } from "../test/builders";
+import { questions } from "../test/questions";
 
 beforeEach(resetSession);
 
@@ -172,7 +171,7 @@ describe("openSave", () => {
     mockedIpc.open.mockResolvedValueOnce(null);
     await session().pickAndOpen(undefined, undefined, null);
     expect(mockedIpc.openDocument).not.toHaveBeenCalled();
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
 
     mockedIpc.open.mockResolvedValueOnce("C:/saves/picked.sav");
     await session().pickAndOpen(undefined, undefined, null);
@@ -287,7 +286,7 @@ describe("reload", () => {
     await edit();
     expect(session().dirty).toBe(true);
 
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     await session().reload();
     expect(mockedIpc.openDocument).toHaveBeenCalledTimes(1);
     expect(session().dirty).toBe(true);
@@ -305,16 +304,16 @@ describe("close", () => {
 
   it.each([
     ["clean, drops the session and the galaxy", null, true],
-    ["dirty with the discard declined, leaves the session open", false, false],
-    ["dirty with the discard confirmed, closes", true, true],
-  ])("%s", async (_case, discard, closed) => {
-    if (discard !== null) {
+    ["dirty and kept open, leaves the session open", { answer: null }, false],
+    ["dirty and closed without saving, closes", { answer: "discard" }, true],
+  ])("%s", async (_case, reply, closed) => {
+    if (reply !== null) {
       await edit();
-      mockedIpc.confirm.mockResolvedValueOnce(discard);
+      questions.mockReturnValueOnce(reply.answer);
     }
     await session().close();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(discard === null ? 0 : 1);
+    expect(questions).toHaveBeenCalledTimes(reply === null ? 0 : 1);
     expect(mockedIpc.closeDocument).toHaveBeenCalledTimes(closed ? 1 : 0);
     expect(session().status).toBe(closed ? "empty" : "ready");
     expect(useGalaxyStore.getState().galaxy === null).toBe(closed);
@@ -334,14 +333,14 @@ describe("an edit the shell has yet to answer", () => {
   ])("is asked about by %s", async (_case, leave) => {
     let answer: (result: EditResult) => void = () => undefined;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     const op: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
-    const editing = useEditorStore.getState().applyOp(op);
+    const editing = applyOp(op);
     const leaving = leave();
     answer(editResult());
     await Promise.all([editing, leaving]);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
     expect(session()).toMatchObject({ status: "ready", path: OPEN_RESULT.path, dirty: true });
   });
 });

@@ -7,14 +7,14 @@ import { t } from "../lib/i18n";
 import type { AppIssue, NoteCode } from "../lib/issues";
 import { stubPrefs } from "../test/prefs";
 import { bindStores } from "./bindStores";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editor/editorEdits";
 import {
   useFileSessionStore,
   type SaveAnywayPrompt,
   type SaveIssuesAnswer,
 } from "./fileSessionStore";
 import { useIssuesStore } from "./issuesStore";
-import { usePaintModStore } from "./paintModStore";
+import { usePaintModStore } from "./file/paintModStore";
 import { editResult } from "./fixture";
 import { armSession, resetStores } from "./storeFixture";
 import { mockedIpc } from "../test/ipc";
@@ -71,7 +71,7 @@ bindStores();
 /** One applied edit, so the session is dirty. */
 export async function edit(): Promise<void> {
   mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-  await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+  await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
 }
 
 /** What the launcher says of the Paint a Galaxy mod, taken the way the store asks the shell. */

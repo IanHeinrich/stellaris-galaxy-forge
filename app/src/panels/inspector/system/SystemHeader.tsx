@@ -3,27 +3,32 @@ import type { SystemNode } from "../../../generated/SystemNode";
 import { addedChipTitle } from "../../../lib/addSystem";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { planetCountValue, starValue } from "../../../lib/details/scenarioValues";
+import { badgedKinds } from "../../../lib/empires/countryKinds";
 import { capabilityFor } from "../../../lib/entities";
 import { nodeName } from "../../../lib/names";
 import { kindLabel } from "../../../lib/special";
+import { applyOp, applySymmetric } from "../../../store/editor/editorEdits";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { deletableSystems, useEditorStore } from "../../../store/editorStore";
+import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useCountryName, useSystemName } from "../../../store/browserRows";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { RemovalAction } from "../entity/PlanetRemoval";
+import { RemovalAction } from "../entity/RemovalAction";
 import { useOpenEntity } from "../entity/useEntity";
-import { ASSUMED_CLAIM_TITLE } from "../../../lib/ownership";
-import { useOwnership } from "../../../store/ownership";
+import { ASSUMED_CLAIM_TITLE } from "../../../lib/empires/ownership";
+import { useOwnership } from "../../../store/empires/ownership";
+import { deletableSystems } from "../../../store/editor/removalEdits";
 import { EditBlock, EditRow, TextField } from "../../EditField";
-import { useApplyOp, useApplySymmetricOp } from "../../useApplyOp";
 import { Chip, SourceChip } from "../../parts";
+import { HeadClose, PageHead } from "../PageHead";
 import { DrillLink, Swatch } from "../parts";
 import { StateValue } from "../states";
+import { AddMenuButton } from "./AddButtons";
 import { AddedSystemBlock } from "./AddedSystemBlock";
 import { kindHover } from "./sections/kindHover";
+import { SaveSystemButton } from "./SaveSystemButton";
 import { StarMismatchNote } from "./StarClassLine";
 import { HeightRow } from "./SystemHeight";
 import { OwnerBlock } from "./SystemOwner";
@@ -35,8 +40,8 @@ import { shortcutLabel } from "../../../lib/keys";
 
 function PositionBlock({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
-  const move = (x: number, y: number) => applyOp({ type: "MoveSystem", system: system.id, x, y });
+  const move = (x: number, y: number) =>
+    applySymmetric({ type: "MoveSystem", system: system.id, x, y });
   return (
     <EditBlock title={t("system.head.position")}>
       <EditRow label="x">
@@ -72,21 +77,12 @@ function NameText({ system }: { system: SystemNode }) {
 }
 
 /**
- * The name at the head: a field that writes it as the file states it, a literal, or the key a
- * plain system has none of. A document that cannot name a system shows text.
+ * The name at the head as a field that writes it as the file states it, a literal, or the key a
+ * plain system has none of.
  */
-function HeadName({ system }: { system: SystemNode }) {
+function NameField({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplyOp();
-  const editable = useCanEdit("rename_systems");
   const unnamed = system.name.key === "";
-  if (!editable) {
-    return (
-      <span className="name">
-        <NameText system={system} />
-      </span>
-    );
-  }
   return (
     <TextField
       kind="text"
@@ -137,6 +133,7 @@ export function Header({ detail }: { detail: SystemDetail }) {
   const scripted = useCanEdit("scripts");
   const rolled = useCanEdit("rolled_layout");
   const deletesHeld = useCanEdit("delete_systems");
+  const renames = useCanEdit("rename_systems");
   const details = useDetailsStore((s) => s.details.get(system.id));
   const capital = details?.planets.some((p) => p.capital && p.owner === system.owner) ?? false;
   const countPlanets = usePlanetCounter();
@@ -144,20 +141,25 @@ export function Header({ detail }: { detail: SystemDetail }) {
   const starClass = names.get(system.star_class) ?? system.star_class;
   const multiple = useStarClassLabel(system, starClass);
   const starLabel = rolled ? starClass : multiple;
-  const kinds = special?.kinds ?? [];
+  const holder = useGalaxyStore((s) => (ownerId === null ? undefined : s.countries.get(ownerId)));
+  const countryTypes = useGameDataStore((s) => s.countryTypes);
+  const kinds = badgedKinds(special?.kinds ?? [], holder, countryTypes);
   return (
     <>
-      <div className="ins-head">
-        <HeadName key={system.id} system={system} />
-        <span className="muted mono">#{system.id}</span>
-        <button
-          className="link ins-close"
-          onClick={() => void select(null)}
-          title={t("system.head.clear_title", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          ×
-        </button>
-      </div>
+      <PageHead
+        name={<NameText system={system} />}
+        field={renames ? <NameField key={system.id} system={system} /> : undefined}
+        id={system.id}
+        action={
+          <HeadClose
+            title={t("system.head.clear_title", { shortcut: shortcutLabel("clearSelection") })}
+            onClose={() => void select(null)}
+          />
+        }
+      />
+      {!renames && !system.added && (
+        <div className="ins-sub muted">{t("system.head.name_kept")}</div>
+      )}
       {system.name.key === "" && (
         <div className="ins-sub muted">{t("system.head.random_name_note")}</div>
       )}
@@ -222,6 +224,7 @@ export function Header({ detail }: { detail: SystemDetail }) {
           ))}
         </div>
       )}
+      <AddMenuButton system={system.id} />
     </>
   );
 }
@@ -235,8 +238,9 @@ function HeldSystemRemoval({ system }: { system: number }) {
   return <RemovalAction target={{ kind: "system", system, id: system, name }} />;
 }
 
-/** What every overview opens with: what the system is, where it sits, and its removal from a save. */
+/** What every overview opens with: what the system is, where it sits, and what is done with it whole. */
 export function OverviewHead({ detail }: { detail: SystemDetail }) {
+  const canSave = useCanEdit("added_systems");
   return (
     <>
       <Header detail={detail} />
@@ -244,6 +248,11 @@ export function OverviewHead({ detail }: { detail: SystemDetail }) {
       <OwnerBlock key={`owner-${detail.system.id}`} system={detail.system} />
       <PositionBlock system={detail.system} />
       <SurveyBlock systems={[detail.system.id]} />
+      {!detail.system.added && canSave && (
+        <div className="pl-remove">
+          <SaveSystemButton system={detail.system.id} />
+        </div>
+      )}
       <HeldSystemRemoval system={detail.system.id} />
     </>
   );

@@ -1,12 +1,13 @@
 //! Adding the special layouts to a save, on the 4.5 and the 4.4 sample: a black hole, a
 //! system whose star is named by its class, fixed body names, modifiers, a model named by
 //! entity, a ring, an off-centre star and star classes as bodies. Each is written as the
-//! game writes the layout it copies, undoes byte for byte, and reads back exactly for a
-//! removal's and a reroll's inverse. The spec builders here serve the other
+//! game writes the layout it copies, undoes byte for byte, and comes back exactly when a
+//! removal or a reroll is undone. The spec builders here serve the other
 //! `ops_add_special_system_*` files.
 
 use sgf_core::ops::{
-    BeltSpec, BodyKind, BodySpec, Op, PrimaryName, SystemSpec, initializer_counts,
+    BeltSpec, BodyKind, BodySpec, GivenName, NewModifier, Op, PrimaryName, SystemSpec,
+    initializer_counts,
 };
 use sgf_core::session::Session;
 
@@ -27,7 +28,7 @@ pub(crate) fn add(spec: SystemSpec) -> Op {
 
 pub(crate) fn named(name: &str, body: BodySpec) -> BodySpec {
     BodySpec {
-        name: Some(name.to_owned()),
+        name: Some(GivenName::fixed(name)),
         ..body
     }
 }
@@ -61,7 +62,7 @@ pub(crate) fn black_hole(at: &SystemSpec) -> SystemSpec {
 /// system's fixed name, and two terraforming candidates.
 pub(crate) fn trappist(at: &SystemSpec) -> SystemSpec {
     let candidate = |body: BodySpec| BodySpec {
-        modifiers: vec!["terraforming_candidate".to_owned()],
+        modifiers: vec![NewModifier::permanent("terraforming_candidate")],
         ..body
     };
     SystemSpec {
@@ -90,7 +91,7 @@ pub(crate) fn terraformed(at: &SystemSpec) -> SystemSpec {
     let world = BodySpec {
         ring: true,
         entity_name: Some("previously_terraformed_planet_entity".to_owned()),
-        modifiers: vec!["previously_terraformed_planet".to_owned()],
+        modifiers: vec![NewModifier::permanent("previously_terraformed_planet")],
         ..body("pc_continental", 21, 160.0, 1.0, 0)
     };
     let mut barren = body("pc_barren", 12, 180.0, 130.0, 1);
@@ -201,7 +202,7 @@ fn great_wound(at: &SystemSpec) -> SystemSpec {
 /// and no ring.
 pub(crate) fn wenkwort(at: &SystemSpec) -> SystemSpec {
     let mut prime = BodySpec {
-        modifiers: vec!["pm_wenkwort_gardens".to_owned()],
+        modifiers: vec![NewModifier::permanent("pm_wenkwort_gardens")],
         ..body("pc_tropical", 18, 80.0, 60.0, 1)
     };
     prime.moons = vec![
@@ -277,19 +278,23 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
         let (mut session, at, id) = opened(sample);
         let spots = free_spots(&session, &at, SPECIALS.len());
         let mut ids = Vec::new();
+        let mut specs = Vec::new();
         for ((label, special), (x, y)) in SPECIALS.into_iter().zip(spots) {
             let mut spec = special(&at);
             (spec.x, spec.y) = (x, y);
-            consistent_step(&mut session, label, add(spec));
+            consistent_step(&mut session, label, add(spec.clone()));
+            specs.push(spec);
             ids.push(id + ids.len() as u32);
         }
-        let result = consistent_step(
+        consistent_step(
             &mut session,
             "remove all",
             Op::RemoveSystems { systems: ids },
         );
         assert_eq!(current(&session), session.doc().original(), "{id}");
-        session.apply(result.inverse).expect("add them back");
+        for spec in specs {
+            session.apply(add(spec)).expect("add it back");
+        }
         for (i, (label, special)) in SPECIALS.into_iter().enumerate() {
             let back = session.system(id + i as u32).expect("the system");
             assert_eq!(back.initializer, special(&at).initializer, "{label}");
@@ -297,10 +302,10 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
     }
 }
 
-/// Each layout, on both samples, added, rolled plain and back by the inverse, rolled as
-/// itself and removed: each inverse reads the spec back exactly and writes the text back.
+/// Each layout, on both samples, added, rolled plain and back from its spec, rolled as itself and
+/// removed: each roll back writes the text back, and the removal leaves the save as it was.
 #[test]
-fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
+fn each_special_layout_is_rolled_back_from_its_spec_and_removed() {
     for (label, special) in SPECIALS {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
@@ -312,7 +317,7 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = consistent_step(
+            consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
@@ -320,21 +325,15 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                     spec: plain,
                 },
             );
-            let Op::ReplaceSystemFromSpec { spec: back, .. } = &result.inverse else {
-                panic!("{:?}", result.inverse);
+            let again = Op::ReplaceSystemFromSpec {
+                system: id,
+                spec: spec.clone(),
             };
-            assert_eq!(
-                back,
-                &SystemSpec {
-                    lanes: back.lanes.clone(),
-                    ..spec.clone()
-                }
-            );
-            consistent_step(&mut session, "reroll back", result.inverse);
+            consistent_step(&mut session, "reroll back", again);
             assert_eq!(
                 current(&session),
                 added,
-                "{}: the inverse",
+                "{}: rolled back",
                 spec.initializer
             );
 
@@ -354,13 +353,12 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                 counted,
                 "{label} on {id}"
             );
-            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),
                 "{label} on {id}"
             );
-            assert_eq!(result.inverse, add(special(&at)), "{label} on {id}");
         }
     }
 }

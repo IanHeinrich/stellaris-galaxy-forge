@@ -25,7 +25,7 @@ export const LGATE_OPENED_TITLE: MessageKey = "edits.lgate.opened_title";
 
 export const LGATE_TEMPEST_NOTE: MessageKey = "edits.lgate.tempest_note";
 
-/** How many mods a `LGateModWarnings` list names before it folds the rest into "and N more". */
+/** How many mods an `lgateModWarnings` list names before it folds the rest into "and N more". */
 export const LGATE_MOD_WARNING_LIMIT = 3;
 
 /** What one touch does, in plain words, with the definition or flag it names. */

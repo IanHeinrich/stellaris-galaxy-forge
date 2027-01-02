@@ -1,11 +1,9 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 212
 expression: value
 ---
 Set Phantom Streak Miasma radius to 15 (was 30); 6 systems left
 touched: [108, 140, 164, 181, 348, 463]
-inverse: Batch { description: "Undo of \"Set Phantom Streak Miasma radius to 15 (was 30); 6 systems left\"", ops: [SetNebulaRadius { index: 0, radius: 30.0 }, SetNebulaFootprints { footprints: [NebulaFootprint { system: 108, cloud: Some(NebulaCloud { id: 1055, kind: "nebula_4" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 140, cloud: Some(NebulaCloud { id: 1051, kind: "nebula_1" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 164, cloud: Some(NebulaCloud { id: 1049, kind: "nebula_4" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 181, cloud: Some(NebulaCloud { id: 1048, kind: "turbulent_nebula_2" }), cloaking: true, turbulent: true }, NebulaFootprint { system: 348, cloud: Some(NebulaCloud { id: 1042, kind: "turbulent_nebula_2" }), cloaking: true, turbulent: true }, NebulaFootprint { system: 463, cloud: Some(NebulaCloud { id: 1035, kind: "rare_nebula_2" }), cloaking: true, turbulent: false }] }] }
 … and 3 other issues
 
 --- nebula

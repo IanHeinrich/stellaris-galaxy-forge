@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed Nomadic from species #2868903937
-inverse: RestoreEntities "Undid: Removed Nomadic from species #2868903937"
-  Species 2868903937 (492 bytes)
 
 --- gamestate
 +++ gamestate

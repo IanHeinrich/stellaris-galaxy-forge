@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added modifier terraforming_candidate to planet #1
-inverse: RemoveBodyModifier { body: 1, modifier: "terraforming_candidate", feature: None, flags: [PlanetFlag { flag: "candidate_marker", date: None }] }
 
 --- gamestate
 +++ gamestate

@@ -2,19 +2,21 @@
 import type { PlanetMoveWarningKind } from "./PlanetMoveWarningKind";
 
 /**
- * A colony or station that a move takes into a system another country owns, which the
- * game then hands to that country.
+ * A colony, station or megastructure that a move takes into a system another country owns,
+ * which the game then hands to that country. A megastructure in a system nobody owns loses its
+ * owner.
  */
 export type PlanetMoveWarning = { 
 /**
- * The moved body with the colony or station.
+ * The moved body with the colony, station or megastructure.
  */
 planet: number, kind: PlanetMoveWarningKind, 
 /**
- * The colony's owner, or the country that controls the body through its station.
+ * The owner of the colony or megastructure, or the country that controls the body through its
+ * station.
  */
 owner: number, 
 /**
- * The owner of the system it moves to.
+ * The owner of the system it moves to; `None` when nobody owns it.
  */
-new_owner: number, };
+new_owner: number | null, };

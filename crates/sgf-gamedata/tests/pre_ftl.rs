@@ -5,7 +5,7 @@
 use sgf_core::ops::{EmpireFlag, Op, PreFtlAgeStart, PreFtlGovernment, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::pre_ftl::PreFtlEdit;
+use sgf_gamedata::empires::pre_ftl::PreFtlEdit;
 
 use crate::common;
 use common::{open_4_5, open_4_5_edited};

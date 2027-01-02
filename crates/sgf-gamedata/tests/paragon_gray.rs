@@ -4,7 +4,7 @@
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonState};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonRefusal, ParagonState};
 
 use crate::common;
 use crate::paragons::{install_with, only};

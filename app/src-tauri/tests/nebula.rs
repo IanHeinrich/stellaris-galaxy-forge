@@ -75,10 +75,11 @@ fn with_game_data_a_save_names_the_nebula_from_its_pool() {
     let result = place(&w, 42);
     let name = placed(&result);
     assert!(pool.contains(&name), "{name} is not in the pool");
+    // The game's name for it, not the pool's key.
+    let said = result.entry.description.to_string();
     assert!(
-        result.entry.description.to_string().contains(&name),
-        "{}",
-        result.entry.description
+        said.starts_with("Added ") && !said.contains(&name),
+        "{said}"
     );
     let again = place(&w, 42);
     assert_ne!(placed(&again), name, "a name taken is not drawn twice");

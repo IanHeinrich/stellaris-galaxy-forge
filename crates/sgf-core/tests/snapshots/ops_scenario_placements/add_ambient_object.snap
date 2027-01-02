@@ -4,7 +4,6 @@ expression: value
 ---
 Added ambient object derelict_ship_object in Vel #3
 touched: [3]
-inverse: RemoveAmbientObject { ambient_object: 2013266112 }
 … and 5 other issues
 
 --- scenario

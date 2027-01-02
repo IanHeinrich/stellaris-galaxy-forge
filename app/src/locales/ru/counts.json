@@ -8,6 +8,15 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "one": "{n} объект окружения",
+      "few": "{n} объекта окружения",
+      "many": "{n} объектов окружения",
+      "other": "{n} объекта окружения"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "one": "{n} аномалия",
@@ -34,6 +43,15 @@
       "other": "{n} астероида"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "one": "{n} астральный разлом",
+      "few": "{n} астральных разлома",
+      "many": "{n} астральных разломов",
+      "other": "{n} астрального разлома"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -215,6 +233,15 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "one": "все районы ({n})",
+      "few": "все районы ({n})",
+      "many": "все районы ({n})",
+      "other": "все районы ({n})"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "one": "{n} угасшая империя",
@@ -260,6 +287,15 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "one": "{n} флотилия или станция",
+      "few": "{n} флотилии и станции",
+      "many": "{n} флотилий и станций",
+      "other": "{n} флотилии и станции"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "one": "{n} папка",
@@ -295,6 +331,15 @@
       "other": "врата ({n})"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "one": "{n} орбитальное поселение",
+      "few": "{n} орбитальных поселения",
+      "many": "{n} орбитальных поселений",
+      "other": "{n} орбитального поселения"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -376,6 +421,15 @@
       "other": "{n} длины гиперкоридора"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "one": "{n} лидер",
+      "few": "{n} лидера",
+      "many": "{n} лидеров",
+      "other": "{n} лидера"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -521,6 +575,15 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "one": "{n} секция мира-кольца",
+      "few": "{n} секции мира-кольца",
+      "many": "{n} секций мира-кольца",
+      "other": "{n} секции мира-кольца"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "one": "{n} разрушенная секция",
@@ -556,6 +619,15 @@
       "other": "{n} секции"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "one": "{n} корабль",
+      "few": "{n} корабля",
+      "many": "{n} кораблей",
+      "other": "{n} корабля"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -620,6 +692,15 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "one": "{n} подраса",
+      "few": "{n} подрасы",
+      "many": "{n} подрас",
+      "other": "{n} подрасы"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "one": "{n} система",
@@ -628,6 +709,15 @@
       "other": "{n} системы"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "one": "{n} модификатор системы",
+      "few": "{n} модификатора системы",
+      "many": "{n} модификаторов системы",
+      "other": "{n} модификатора системы"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -664,6 +754,15 @@
       "other": "{n} пары червоточин"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "one": "{n} червоточина",
+      "few": "{n} червоточины",
+      "many": "{n} червоточин",
+      "other": "{n} червоточины"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

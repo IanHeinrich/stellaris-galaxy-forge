@@ -7,7 +7,7 @@ import {
   feZoneCentre,
   feZoneOffMap,
   snapFeZone,
-} from "../lib/feZone";
+} from "../lib/scenario/feZone";
 import type { Systems } from "./RenderContext";
 
 /** One position on the mod's 8 × 18 grid around an anchor: where it sits, and whether it is free. */

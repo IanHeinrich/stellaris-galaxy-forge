@@ -11,10 +11,10 @@ In a Stellaris 4.x save, select planets in the
 [planet page's](planet-pages.md) fields change all of them at once.
 
 <Annotated :marks="[
-  { n: 1, box: [8, 87, 330, 80], label: 'The selected planets' },
-  { n: 2, box: [8, 200, 330, 56], label: 'Cut or copy them all' },
-  { n: 3, box: [8, 295, 330, 155], label: 'Fields that change every selected planet' },
-  { n: 4, box: [8, 468, 330, 380], label: 'Deposits, with Add to the other and Remove from' }
+  { n: 1, box: [8, 82, 322, 88], label: 'The selected planets' },
+  { n: 2, box: [8, 180, 322, 96], label: 'Cut or copy them all' },
+  { n: 3, box: [8, 286, 322, 170], label: 'Fields that change every selected planet' },
+  { n: 4, box: [8, 465, 322, 398], label: 'Deposits, with Add to the other and Remove from' }
 ]">
 
 ![The Inspector with 3 planets selected, showing their shared Size, Class and Ring fields and the deposits they have](../images/system/edit-several-planets.png)
@@ -36,12 +36,12 @@ In a Stellaris 4.x save, select planets in the
 
 ## Change their deposits and modifiers
 
-Deposits and Modifiers list one row for each type any selected planet
-has, and say which planets have it. Add to the other N gives it to the
-planets without it. Remove from N removes one from each planet that
-has it. Add deposit, Add blocker and Add modifier work as on a planet's
-page, for every selected planet. A star takes deposits but not
-modifiers.
+The Deposits and blockers section and the Modifiers section list one row
+for each type any selected planet has, and say which planets have it. Add
+to the other N gives it to the planets without it. Remove from N removes
+one from each planet that has it. Add deposit or blocker and Add modifier
+work as on a planet's page, for every selected planet. A star takes
+deposits but not modifiers.
 
 ## Change their flags
 

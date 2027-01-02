@@ -7,11 +7,12 @@ use crate::common;
 
 use sgf_core::ops::{EventTargetOf, Op};
 use sgf_core::session::Session;
-use sgf_gamedata::body_effects::LeftOut;
-use sgf_gamedata::generate::{SystemAsk, special_op, systems_op};
-use sgf_gamedata::summary::{Planting, PlantingKind, layout_summary};
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::summary::{Planting, PlantingKind, StoryKept, layout_summary};
+use sgf_gamedata::generate::{SystemAsk, SystemPick, special_op, systems_op};
 
 use common::generate::FILES;
+use common::layouts::fixed_key;
 use common::prepare::current;
 use common::{
     SPOT, hand_written, members, names, open_4_5, open_4_5_edited, sample_install, written,
@@ -72,7 +73,7 @@ fn without_extras_seddom_keeps_its_flags_and_leaves_its_anomaly() {
     let ariph = spec
         .planets
         .iter()
-        .find(|p| p.name.as_deref() == Some("NAME_Ariph"));
+        .find(|p| fixed_key(p) == Some("NAME_Ariph"));
     assert_eq!(
         ariph.expect("Ariph").flags,
         ["planet_Ariph", "suppress_archaeological_sites"]
@@ -148,7 +149,7 @@ fn the_card_says_what_each_comes_with_and_without() {
         [LeftOut::SpawnedPlanets, LeftOut::AmbientObjects],
         "Huanghun is spawned by the system's script"
     );
-    assert!(!seddom.story_kept_by_existing);
+    assert_eq!(seddom.story_kept, None);
 
     let tiyun_ort = layout_summary(gd, TIYUN_ORT, &session).expect("Tiyun Ort's card");
     assert_eq!(
@@ -162,8 +163,9 @@ fn the_card_says_what_each_comes_with_and_without() {
         tiyun_ort.comes_without,
         [LeftOut::Fleets, LeftOut::AmbientObjects]
     );
-    assert!(
-        tiyun_ort.story_kept_by_existing,
+    assert_eq!(
+        tiyun_ort.story_kept,
+        Some(StoryKept { system: Some(46) }),
         "the sample's own Tiyun Ort holds {GRAVEYARD}"
     );
 }
@@ -248,6 +250,48 @@ fn a_planet_flag_written_from_a_scope_at_run_time_is_not_written() {
     assert_eq!(flags, ["fx_kept"]);
 }
 
+#[test]
+fn a_dig_site_waits_the_days_the_install_sets() {
+    let mut files = FILES.to_vec();
+    files.push((
+        SCOPES,
+        "fx_dug_system = {
+	class = rl_single
+	usage = misc_system_init
+	usage_odds = 5
+	max_instances = 1
+	planet = { count = 1 class = star orbit_distance = 0 }
+	change_orbit = 40
+	planet = {
+		count = 1
+		orbit_distance = 40
+		init_effect = { create_archaeological_site = site_fx }
+	}
+}
+",
+    ));
+    files.push((
+        "common/archaeological_site_types/fx.txt",
+        "site_fx = { stages = 1 stage = { difficulty = 2 icon = GFX_fx event = fx.1 } }\n",
+    ));
+    files.push((
+        "common/defines/01_fx.txt",
+        "NGameplay = { ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS = 45 }\n",
+    ));
+    let (_dir, gd) = hand_written(&files);
+    let session = open_4_5();
+    let op = special_op(&gd, &session, 1, SPOT, "fx_dug_system", true, &[]).expect("the op");
+    let dug: Vec<_> = (members(&op).iter())
+        .filter_map(|op| match op {
+            Op::AddDigSite {
+                difficulty, days, ..
+            } => Some((*difficulty, *days)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(dug, [(2, Some(45))]);
+}
+
 /// Random and Shape adds draw from the plain layouts, so they write a body's planet flags and
 /// nothing a layout's script plants: no anomaly, dig site or event target.
 #[test]
@@ -256,7 +300,7 @@ fn random_and_shape_adds_plant_nothing() {
     let session = open_4_5();
     let star_class = "sc_sun".to_owned();
     let asks = [SystemAsk {
-        star_class,
+        pick: SystemPick::Class { star_class },
         x: SPOT.0,
         y: SPOT.1,
     }];

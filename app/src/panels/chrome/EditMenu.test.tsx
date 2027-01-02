@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../../store/editor/removalEdits", { spy: true });
 import { historyEntry as entry } from "../../test/builders";
 import { menuItem } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import { deleteSelection } from "../../store/editor/removalEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -65,8 +66,8 @@ describe("the Edit menu", () => {
     expect(html("Delete")).not.toContain("disabled=");
     useEditorStore.setState({ selection: [] });
 
-    const deleteSelection = vi.fn(async () => undefined);
-    useEditorStore.setState({ selectedLane: { a: 1, b: 2 }, deleteSelection });
+    vi.mocked(deleteSelection).mockReset().mockResolvedValue(true);
+    useEditorStore.setState({ selectedLane: { a: 1, b: 2 } });
     expect(html("Delete")).not.toContain("disabled=");
 
     item("Delete").props.onClick();

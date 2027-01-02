@@ -23,6 +23,10 @@
     "text": "選択した星系の一部が銀河にありません",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "先駆種族とフラグ",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "{count}個すべてに設定",
     "from": "a5829a5c"
@@ -77,17 +81,13 @@
     "text": "ハイパーレーン",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "レーンを削除",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "長さ",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "レーンを追加",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "既存のレーン",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "リンク",
@@ -235,17 +235,9 @@
     "text": "惑星",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "{count}個すべてを表示",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "表示を減らす",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "ほか{count}個",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "これらの移動先を読み取れませんでした：{message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "操作",
@@ -254,6 +246,22 @@
   "selection.bodies.cancel_move": {
     "text": "移動をキャンセル",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "艦隊",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "艦隊のページを開く",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "入力して、これらの艦隊の移動先の星系を検索",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "移動すると、命令と哨戒は取り消されます。",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "選択した天体すべての規模を変更します。",

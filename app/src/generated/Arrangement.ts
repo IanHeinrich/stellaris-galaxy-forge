@@ -24,6 +24,9 @@ odds: number,
  */
 share: number, 
 /**
- * The fewest and most planets a roll gives about all its stars, asteroids and moons aside.
+ * The fewest and most planets a roll gives about all its stars, as [`PickSummary::planets`]
+ * counts them.
+ *
+ * [`PickSummary::planets`]: super::summary::PickSummary::planets
  */
 planets: Span, diagram: LayoutDiagram, };

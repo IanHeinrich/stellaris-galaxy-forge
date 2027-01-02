@@ -7,6 +7,14 @@
     },
     "from": "5779031d"
   },
+  "counts.ambient_object": {
+    "text": {
+      "one": "{n} objeto ambiente",
+      "many": "{n} de objetos ambientes",
+      "other": "{n} objetos ambientes"
+    },
+    "from": "80253b8a"
+  },
   "counts.anomaly": {
     "text": {
       "one": "{n} anomalia",
@@ -30,6 +38,14 @@
       "other": "{n} asteroides"
     },
     "from": "39e40306"
+  },
+  "counts.astral_rift": {
+    "text": {
+      "one": "{n} fenda astral",
+      "many": "{n} de fendas astrais",
+      "other": "{n} fendas astrais"
+    },
+    "from": "06e65c35"
   },
   "counts.belt": {
     "text": {
@@ -191,6 +207,14 @@
     },
     "from": "a8092db1"
   },
+  "counts.every_district": {
+    "text": {
+      "one": "{n} distrito (o único)",
+      "many": "todos os {n} de distritos",
+      "other": "todos os {n} distritos"
+    },
+    "from": "0f0358a7"
+  },
   "counts.fallen_empire": {
     "text": {
       "one": "{n} império caído",
@@ -231,6 +255,14 @@
     },
     "from": "e0121e41"
   },
+  "counts.fleet_or_station": {
+    "text": {
+      "one": "{n} frota ou estação",
+      "many": "{n} de frotas e estações",
+      "other": "{n} frotas e estações"
+    },
+    "from": "cf8cc28a"
+  },
   "counts.folder": {
     "text": {
       "one": "{n} pasta",
@@ -262,6 +294,14 @@
       "other": "{n} portais"
     },
     "from": "1adc2860"
+  },
+  "counts.habitat": {
+    "text": {
+      "one": "{n} habitat",
+      "many": "{n} de habitats",
+      "other": "{n} habitats"
+    },
+    "from": "7587d12c"
   },
   "counts.header_key": {
     "text": {
@@ -334,6 +374,14 @@
       "other": "{n} comprimentos de hiperestrada"
     },
     "from": "e749b564"
+  },
+  "counts.leader": {
+    "text": {
+      "one": "{n} líder",
+      "many": "{n} de líderes",
+      "other": "{n} líderes"
+    },
+    "from": "dd8f33d6"
   },
   "counts.line": {
     "text": {
@@ -463,6 +511,14 @@
     },
     "from": "8f81b08a"
   },
+  "counts.ring_world_section": {
+    "text": {
+      "one": "{n} seção de mundo-anel",
+      "many": "{n} de seções de mundo-anel",
+      "other": "{n} seções de mundo-anel"
+    },
+    "from": "575d9ff5"
+  },
   "counts.ruined_section": {
     "text": {
       "one": "{n} seção em ruínas",
@@ -494,6 +550,14 @@
       "other": "{n} seções"
     },
     "from": "a4d68bb4"
+  },
+  "counts.ship": {
+    "text": {
+      "one": "{n} nave",
+      "many": "{n} de naves",
+      "other": "{n} naves"
+    },
+    "from": "cb11b483"
   },
   "counts.shroud_tunnel": {
     "text": {
@@ -551,6 +615,14 @@
     },
     "from": "86eea581"
   },
+  "counts.subspecies": {
+    "text": {
+      "one": "{n} subespécie",
+      "many": "{n} de subespécies",
+      "other": "{n} subespécies"
+    },
+    "from": "9bbaeff6"
+  },
   "counts.system": {
     "text": {
       "one": "{n} sistema",
@@ -558,6 +630,14 @@
       "other": "{n} sistemas"
     },
     "from": "2e3686dc"
+  },
+  "counts.system_modifier": {
+    "text": {
+      "one": "{n} modificador de sistema",
+      "many": "{n} de modificadores de sistema",
+      "other": "{n} modificadores de sistema"
+    },
+    "from": "b97aa3c2"
   },
   "counts.time": {
     "text": {
@@ -590,6 +670,14 @@
       "other": "{n} pares de buracos de minhoca"
     },
     "from": "bb8ed565"
+  },
+  "counts.wormhole": {
+    "text": {
+      "one": "{n} buraco de minhoca",
+      "many": "{n} de buracos de minhoca",
+      "other": "{n} buracos de minhoca"
+    },
+    "from": "d550829e"
   },
   "counts.zone": {
     "text": {

@@ -17,7 +17,7 @@ key: string,
  */
 label: MessageRef, 
 /**
- * Its `flags` set [`UNIQUE_SYSTEM`], or its [`crate::layouts::Converted`] entry says
+ * Its `flags` set [`UNIQUE_SYSTEM`], or its [`crate::generate::layouts::Converted`] entry says
  * so: one of the game's unique systems, which the menu lists apart from its other
  * special systems.
  */
@@ -35,7 +35,7 @@ in_galaxy: number,
  */
 dlc: DlcNeed | null, 
 /**
- * For a mod's layout no galaxy places, [`crate::layouts::unplaced`]: the name of the
+ * For a mod's layout no galaxy places, [`crate::generate::layouts::unplaced`]: the name of the
  * mod that defines it. The menu lists these under that name, apart from the unique and
  * other special systems.
  */

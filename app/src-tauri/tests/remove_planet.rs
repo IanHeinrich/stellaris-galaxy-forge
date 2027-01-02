@@ -5,7 +5,7 @@ use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::views::{EditResult, ErrorKind};
 
-use crate::common::{SAMPLE_45, SAMPLE_46, invoke, kind, opened};
+use crate::common::{SAMPLE_45, SAMPLE_46, invoke, opened};
 
 /// Gas giant 99 of system 140 has two bare moons; 0 is a star; colony 18 on planet 517 is
 /// a fallen empire's; 2445 is a ring world segment. The dry run answers the core's refusal
@@ -39,26 +39,9 @@ fn deletes_are_checked_and_applied() {
     );
 }
 
-/// The inverse a delete records writes whole entities, so the app may not send it, and a
-/// batch cannot be dry-run.
 #[test]
-fn a_restore_and_a_batch_are_refused() {
+fn a_batch_cannot_be_dry_run() {
     let w = opened(SAMPLE_45);
-    let restore = Op::RestoreEntities {
-        description: Message::new("ops.restored").arg("what", "planet #23"),
-        entities: Vec::new(),
-    };
-    let applied: Result<EditResult, _> = invoke(&w, "apply_op", json!({ "op": restore }));
-    assert_eq!(kind(applied), ErrorKind::Op);
-    let batch = Op::Batch {
-        description: Message::new("ops.restored").arg("what", "planet #23"),
-        ops: vec![restore.clone()],
-    };
-    let applied: Result<EditResult, _> = invoke(&w, "apply_op", json!({ "op": batch }));
-    assert_eq!(kind(applied), ErrorKind::Op);
-    let checked: Result<Option<Message>, _> = invoke(&w, "check_op", json!({ "op": restore }));
-    assert_eq!(kind(checked), ErrorKind::Op);
-
     let batch = Op::Batch {
         description: Message::new("ops.deleted").arg("what", "two planets"),
         ops: vec![Op::DeleteBody { body: 23 }, Op::DeleteBody { body: 99 }],

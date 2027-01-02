@@ -1,13 +1,13 @@
 //! Hiring, adding, dismissing and moving leaders on the sample saves: the diff each writes is
-//! snapshotted, the lists read as changed, the inverse writes the original bytes back, and no
+//! snapshotted, the lists read as changed, undo writes the original bytes back, and no
 //! reference is broken that was not before.
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leader_candidates, get_leaders, get_new_leader_defaults};
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{LeaderBackground, NewLeader};
+use sgf_core::views::leader_roster::LeaderBackground;
 use sgf_core::views::leaders::{LeaderDesign, LeaderView};
 
 use crate::common;
@@ -145,14 +145,13 @@ fn last_made(session: &Session) -> u32 {
     line.expect("the counter").parse().expect("an id")
 }
 
-/// [`snapshot_step`] `op` on `session`, and check that its inverse, `restores` whole entities or
-/// not, writes the original bytes. Returns the session as edited.
+/// [`snapshot_step`] `op` on `session`, and check that undo writes the original bytes. Returns the
+/// session as edited.
 #[track_caller]
-fn step(mut session: Session, op: Op, restores: bool, snapshot: &str) -> Session {
-    let inverse = snapshot_step(&mut session, snapshot, op).inverse;
-    assert_eq!(matches!(inverse, Op::RestoreEntities { .. }), restores);
+fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
+    snapshot_step(&mut session, snapshot, op);
     let edited = session.clone();
-    session.apply_inverse(inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
     edited
 }
@@ -171,7 +170,7 @@ fn a_hired_candidate_leaves_the_pool_and_the_last_takes_their_place() {
     let today = "2206.11.16".parse().expect("a date");
     let was = pool(&open(), PLAYER);
     assert_eq!((was[4], was[11]), (CANDIDATE, LAST_CANDIDATE));
-    let mut session = step(open(), recruit(CANDIDATE), true, "recruited_4_4");
+    let mut session = step(open(), recruit(CANDIDATE), "recruited_4_4");
     let hired = owned(&session, PLAYER);
     let hired = hired.iter().find(|l| l.id == CANDIDATE).expect("hired");
     assert_eq!(hired.hired, Some(today));
@@ -199,18 +198,14 @@ fn a_hired_candidate_leaves_the_pool_and_the_last_takes_their_place() {
         (open_4_5(), pool(&open_4_5(), PLAYER)[1], "recruited_4_5"),
         (open_4_6(), pool(&open_4_6(), PLAYER)[1], "recruited_4_6"),
     ] {
-        assert!(owns(
-            &step(session, recruit(leader), true, name),
-            PLAYER,
-            leader
-        ));
+        assert!(owns(&step(session, recruit(leader), name), PLAYER, leader));
     }
 }
 
 #[test]
 fn a_new_leader_takes_a_dead_slot_first_and_reads_as_given() {
     let new = scientist(&open(), PLAYER);
-    let session = step(open(), add(PLAYER, new.clone()), false, "added_4_4");
+    let session = step(open(), add(PLAYER, new.clone()), "added_4_4");
     assert_eq!(last_made(&session), REUSED);
     let leaders = owned(&session, PLAYER);
     let added = leaders.iter().find(|l| l.id == REUSED).expect("added");
@@ -223,13 +218,13 @@ fn a_new_leader_takes_a_dead_slot_first_and_reads_as_given() {
     // No leader of the 4.6 sample is dead, and its version writes a stratum.
     let new = scientist(&open_4_6(), PLAYER);
     assert!(new.background_stratum.is_some());
-    let session = step(open_4_6(), add(PLAYER, new), false, "added_4_6");
+    let session = step(open_4_6(), add(PLAYER, new), "added_4_6");
     assert!(owns(&session, PLAYER, 113));
     assert_eq!(last_made(&session), 113);
 
     let session = open_4_5();
     let new = paragon(&session, PLAYER);
-    let session = step(session, add(PLAYER, new), false, "added_paragon_4_5");
+    let session = step(session, add(PLAYER, new), "added_paragon_4_5");
     let id = last_made(&session);
     let leaders = owned(&session, PLAYER);
     let added = leaders.iter().find(|l| l.id == id).expect("added");
@@ -250,10 +245,10 @@ fn an_added_leader_dismissed_gives_the_slot_back() {
         }
         for &id in ids.iter().rev() {
             let added = states.pop().expect("a state");
-            let result = session.apply(dismiss(id)).expect("dismissed");
+            session.apply(dismiss(id)).expect("dismissed");
             assert!(holds(&session, states.last().expect("the one before")));
-            session.apply_inverse(result.inverse).expect("added again");
-            assert!(holds(&session, &added), "{id}: the inverse of a dismissal");
+            session.undo().expect("undo").expect("the dismissal");
+            assert!(holds(&session, &added), "{id}: a dismissal undone");
             session.undo().expect("undo").expect("the add");
         }
     }
@@ -276,12 +271,13 @@ fn a_new_leader_may_take_the_slot_of_one_dismissed() {
         leader,
         level: 3,
         offer: Vec::new(),
+        top_level: None,
     };
     assert_refusals(
         &mut session,
         [
-            (level(gone), "leader 85 does not exist"),
-            (dismiss(gone), "leader 85 does not exist"),
+            (level(gone), "There's no leader 85."),
+            (dismiss(gone), "There's no leader 85."),
         ],
     );
     session.apply(level(id)).expect("the new one is edited");
@@ -299,21 +295,15 @@ fn a_dismissed_leader_leaves_only_their_tombstone() {
         (CONTACT_ENVOY, OTHER, "dismissed_envoy_at_a_first_contact"),
     ] {
         assert!(naming(&open(), leader).len() > 2, "{leader}");
-        let session = step(open(), dismiss(leader), true, snapshot);
+        let session = step(open(), dismiss(leader), snapshot);
         assert_eq!(naming(&session, leader), [format!("{leader}=none")]);
         assert!(!owns(&session, country, leader));
     }
     // These ids are other tables' too, so the snapshots show what named the leader.
-    step(
-        open(),
-        dismiss(HEIR),
-        true,
-        "dismissed_heir_at_a_federation",
-    );
+    step(open(), dismiss(HEIR), "dismissed_heir_at_a_federation");
     step(
         open(),
         dismiss(EMBASSY_ENVOY),
-        true,
         "dismissed_envoy_at_an_empire",
     );
 }
@@ -331,7 +321,7 @@ fn a_moved_leader_leaves_their_posts_and_joins_the_other_empire() {
             "moved_envoy_at_a_first_contact",
         ),
     ] {
-        let session = step(open(), move_to(leader, to), true, snapshot);
+        let session = step(open(), move_to(leader, to), snapshot);
         assert!(!owns(&session, from, leader));
         let leaders = owned(&session, to);
         let moved = leaders.iter().find(|l| l.id == leader).expect("moved");
@@ -392,7 +382,6 @@ fn a_leader_leaves_the_posts_only_a_later_save_has() {
     let edited = step(
         session.clone(),
         dismiss(envoy),
-        true,
         "dismissed_from_later_posts",
     );
     // The finished rift and the event target keep them, as the game leaves both.
@@ -404,7 +393,7 @@ fn a_leader_leaves_the_posts_only_a_later_save_has() {
             format!("{envoy}=none"),
         ]
     );
-    step(session, move_to(envoy, 1), true, "moved_from_later_posts");
+    step(session, move_to(envoy, 1), "moved_from_later_posts");
 }
 
 /// The first of the 4.5 player's envoys with no post, whose id no other table has.
@@ -432,7 +421,6 @@ fn a_finished_first_contact_keeps_its_leader() {
     let edited = step(
         session,
         dismiss(CONTACT_ENVOY),
-        true,
         "dismissed_after_the_contact",
     );
     assert!(naming(&edited, CONTACT_ENVOY).contains(&line));
@@ -457,51 +445,60 @@ fn what_the_save_cannot_take_is_refused() {
         add(PLAYER, new)
     };
     let none = 18;
-    let no_leaders = "country 18 has no leaders of its own, so it takes none";
+    let no_leaders = "Can't give Placid Leviathans #18 a leader, because it has none of its own.";
     let defaults = get_new_leader_defaults(session.doc(), none);
     assert_eq!(defaults.expect("the country"), None);
     assert_refusals(
         &mut session,
         [
-            (recruit(DEAD), "leader 178 does not exist"),
-            (recruit(999_999), "leader 999999 does not exist"),
+            (recruit(DEAD), "There's no leader 178."),
+            (recruit(999_999), "There's no leader 999999."),
             (
                 recruit(RULER),
-                "leader 671088662 cannot change: no empire has them as a candidate",
+                "Can't change leader #671088662, because no empire has them as a candidate.",
             ),
-            (dismiss(DEAD), "leader 178 does not exist"),
+            (dismiss(DEAD), "There's no leader 178."),
             (
                 dismiss(CANDIDATE),
-                "leader 16777268 cannot change: no empire has them as a leader",
+                "Can't change leader #16777268, because no empire has them as a leader.",
             ),
-            (move_to(DEAD, OTHER), "leader 178 does not exist"),
+            (move_to(DEAD, OTHER), "There's no leader 178."),
             (
                 move_to(CANDIDATE, OTHER),
-                "leader 16777268 cannot change: no empire has them as a leader",
+                "Can't change leader #16777268, because no empire has them as a leader.",
             ),
-            (move_to(SCIENTIST, 999_999), "country 999999 does not exist"),
+            (
+                move_to(SCIENTIST, 999_999),
+                "Country #999999 doesn't exist.",
+            ),
             (move_to(SCIENTIST, none), no_leaders),
             (
                 move_to(SCIENTIST, PLAYER),
-                "leader #687865873 is already empire #0's",
+                "No need to move leader #687865873, who already serves empire #0.",
             ),
-            (add(999_999, new.clone()), "country 999999 does not exist"),
+            (add(999_999, new.clone()), "Country #999999 doesn't exist."),
             (add(none, new.clone()), no_leaders),
-            (with(|l| l.level = 0), "a leader's level may not be zero"),
+            (with(|l| l.level = 0), "A leader's level can't be zero."),
             (
                 with(|l| l.species = 999_999),
-                "species 999999 does not exist",
+                "Species #999999 doesn't exist.",
             ),
             (
                 with(|l| l.background = Some(LeaderBackground::Planet { planet: 999_999 })),
-                "planet 999999 does not exist",
+                "Planet #999999 doesn't exist.",
             ),
             (
                 with(|l| l.background = Some(LeaderBackground::Ship { ship: 999_999 })),
-                "ship 999999 does not exist",
+                "There's no ship 999999.",
             ),
-            (with(|l| l.class.clear()), "empty text for: a leader class"),
-            (with(|l| l.name.key.clear()), "empty text for: a name"),
+            (
+                with(|l| l.class.clear()),
+                "Nothing was entered for a leader class.",
+            ),
+            (
+                with(|l| l.name.key.clear()),
+                "Nothing was entered for a name.",
+            ),
         ],
     );
 }
@@ -513,7 +510,7 @@ fn a_leader_kept_as_dead_is_refused() {
         let died = format!("{head}\t\tdeath_date=\t\t\"2206.01.01\"\n");
         *gamestate = gamestate.replacen(&head, &died, 1);
     });
-    let gone = "leader 687865873 does not exist";
+    let gone = "There's no leader 687865873.";
     assert_refusals(
         &mut session,
         [
@@ -541,22 +538,4 @@ fn a_saved_roster_reads_back() {
         assert_eq!(owned(&reopened, country), owned(&session, country));
         assert_eq!(pool(&reopened, country), pool(&session, country));
     }
-}
-
-#[test]
-fn a_restore_names_a_leaders_posts_by_their_tables() {
-    let mut session = open();
-    let inverse = session.apply(dismiss(HEIR)).expect("dismissed").inverse;
-    let Op::RestoreEntities { entities, .. } = inverse else {
-        panic!("not a restore");
-    };
-    let tables: Vec<SavedTable> = entities.iter().map(|entity| entity.table).collect();
-    assert_eq!(
-        tables,
-        [
-            SavedTable::Country,
-            SavedTable::Leader,
-            SavedTable::Federation
-        ]
-    );
 }

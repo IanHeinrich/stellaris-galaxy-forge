@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set difficulty to cadet
-inverse: RestoreGalaxySetting { description: "Set difficulty to cadet", key: "difficulty", text: Some("commodore") }
 
 --- gamestate
 +++ gamestate

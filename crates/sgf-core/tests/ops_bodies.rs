@@ -4,7 +4,7 @@
 use sgf_core::entity::EntityKind;
 use sgf_core::format::save::details::{HeuristicResolver, RawPlanet};
 use sgf_core::ops::Parent;
-use sgf_core::ops::{Op, OpError, Subject, SystemRadii};
+use sgf_core::ops::{Op, Subject, SystemRadii};
 use sgf_core::projections::geometry::{Body, system_reach};
 use sgf_core::session::Session;
 use sgf_core::views::details::Bounds;
@@ -98,19 +98,8 @@ fn a_planet_moved_along_its_ring_takes_its_moon_with_it() {
     );
     assert_eq!(
         result.entry.description.to_string(),
-        "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur I a #586"
+        "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur Ia #586"
     );
-    let Op::MoveBody {
-        system: 1,
-        body: 585,
-        radius: back,
-        angle,
-    } = result.inverse
-    else {
-        panic!("a move back, not {:?}", result.inverse);
-    };
-    assert!((back - radius).abs() < 1e-9, "{back}");
-    assert!((angle - 28.198).abs() < 0.001, "{angle}");
     assert_eq!(result.details_stale, [1]);
     assert_near(offset(&session, 1, 586, 585), moon, "the moon's step");
     assert_eq!(planet(&session, 1, 586).orbit, Some(15.0));
@@ -130,21 +119,7 @@ fn a_planet_moved_past_the_inner_radius_grows_it() {
     assert_eq!(
         result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its \
-         moon Xu Nur I a #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
-    );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    assert!(
-        matches!(ops[..], [Op::MoveBody { body: 585, .. }, _]),
-        "{ops:?}"
-    );
-    assert_eq!(
-        ops[1],
-        Op::SetInnerRadius {
-            system: 1,
-            radius: 186.71
-        }
+         moon Xu Nur Ia #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
     );
     assert!(result.subjects.contains(&Subject::System(1)));
     let details = session.details().expect("details");
@@ -237,11 +212,14 @@ fn a_planet_with_a_moon_moved_round_its_ring_leaves_the_inner_radius() {
 fn a_move_along_the_ring_keeps_the_stored_orbit() {
     let mut session = open_4_5();
     let radius = drawn(&session, 1, 585);
-    let result = session
+    let stood = common::orbit_of(&session, 1, 585, None);
+    session
         .apply(move_body(1, 585, radius, 100.0))
         .expect("move 585 along its ring");
     assert!(common::entity_text(&session, EntityKind::Planet, 585).contains("\t\t\torbit=65\n"));
-    session.apply(result.inverse).expect("move it back");
+    session
+        .apply(move_body(1, 585, stood.radius, stood.angle))
+        .expect("move it back");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -260,7 +238,10 @@ fn a_move_to_where_the_body_stands_is_refused() {
     let error = session
         .apply(move_body(1, 585, 70.0, 400.0))
         .expect_err("already there");
-    assert_eq!(error.to_string(), "Xu Nur I #585 already stands there");
+    assert_eq!(
+        error.to_string(),
+        "No need to move Xu Nur I #585, because it's already there."
+    );
     assert_eq!(session.history().undo.len(), 1);
 }
 
@@ -270,67 +251,61 @@ fn body_edits_are_refused() {
     let refusals = [
         (
             move_body(1, 584, 10.0, 0.0),
-            "planet 584 stands at the system's centre",
+            "Can't move star Xu Nur #584, because it stands at the centre of its system.",
         ),
         (
             set_parent(1, 584, None, 10.0, 0.0),
-            "planet 584 stands at the system's centre",
+            "Can't move star Xu Nur #584, because it stands at the centre of its system.",
         ),
         (
             move_body(2, 585, 70.0, 40.0),
-            "planet 585 is not a body of system 2",
+            "Planet #585 isn't in system #2.",
         ),
         (
             move_body(1, 99_999, 70.0, 40.0),
-            "planet 99999 does not exist",
+            "Planet #99999 doesn't exist.",
         ),
         (
             move_body(1, 585, 0.0, 40.0),
-            "radius 0 is invalid: a body's orbit must be greater than zero",
+            "Use a number above 0 for a body's orbit.",
         ),
-        (
-            move_body(1, 585, f64::NAN, 40.0),
-            "value is not a finite number",
-        ),
-        (
-            move_body(1, 585, 70.0, f64::NAN),
-            "value is not a finite number",
-        ),
+        (move_body(1, 585, f64::NAN, 40.0), "Use a finite number."),
+        (move_body(1, 585, 70.0, f64::NAN), "Use a finite number."),
         (
             set_parent(1, 588, Some(52), 20.0, 0.0),
-            "planet 52 is not a body of system 1",
+            "Planet #52 isn't in system #1.",
         ),
         (
             set_parent(1, 588, Some(588), 20.0, 0.0),
-            "planet 588 cannot orbit itself",
+            "Can't make Xu Nur III #588 orbit itself.",
         ),
         (
             set_parent(26, 807, Some(810), 20.0, 0.0),
-            "planet 810 is one of planet 807's moons, so it cannot be its parent",
+            "Can't make star Scorom #807 orbit Scorom IIa #810, because that is one of its own moons.",
         ),
         (
             set_parent(1, 588, Some(586), 20.0, 0.0),
-            "planet 586 is a moon, and a moon cannot have moons",
+            "Can't make Xu Nur III #588 orbit Xu Nur Ia #586, because a moon can't have moons.",
         ),
         (
             set_parent(1, 588, Some(584), 20.0, 0.0),
-            "planet 584 is the system's primary body: to make planet 588 a planet, give it no parent",
+            "Can't make Xu Nur III #588 a moon of star Xu Nur #584, which the whole system orbits. Make it a planet instead.",
         ),
         (
             set_parent(1, 585, Some(589), 20.0, 0.0),
-            "planet 585 has moons, so it cannot become a moon",
+            "Can't make Xu Nur I #585 a moon, because it has moons of its own.",
         ),
         (
             set_parent(1, 590, Some(589), 20.0, 0.0),
-            "planet 590 already has that parent",
+            "No need to change what Xu Nur IVa #590 orbits, because it's already that way.",
         ),
         (
             set_parent(1, 588, None, 20.0, 0.0),
-            "planet 588 already has that parent",
+            "No need to change what Xu Nur III #588 orbits, because it's already that way.",
         ),
         (
             orbit_star(1, 588, 584, 20.0, 0.0),
-            "planet 584 is the system's primary body: to make planet 588 a planet, give it no parent",
+            "Can't make Xu Nur III #588 a moon of star Xu Nur #584, which the whole system orbits. Make it a planet instead.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -419,8 +394,8 @@ fn a_session_with_other_radii_sizes_systems_by_them() {
             radius: 165.0,
         })
         .expect_err("below the session's minimum");
-    assert!(
-        matches!(error, OpError::InnerRadiusTooSmall { least } if least == 170.0),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "The inner radius can't go below 170.00, because the system's planets and belts reach that far."
     );
 }

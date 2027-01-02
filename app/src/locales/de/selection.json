@@ -25,6 +25,10 @@
     "text": "einige ausgewählte Systeme sind nicht mehr in der Galaxie",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "Vorläufer und Flags",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "Für alle {count} festlegen",
     "from": "a5829a5c"
@@ -80,17 +84,13 @@
     "text": "Hyperraumrouten",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "Routen entfernen",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "Längen",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "Routen hinzufügen",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "Vorhandene Routen",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "Verbinden",
@@ -239,17 +239,9 @@
     "text": "Planeten",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "Alle {count} anzeigen",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "Weniger anzeigen",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "und {count} weitere",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "Wohin diese verschoben werden können, konnte nicht gelesen werden: {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "Aktionen",
@@ -258,6 +250,22 @@
   "selection.bodies.cancel_move": {
     "text": "Verschieben abbrechen",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "Flotten",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Seite der Flotte öffnen",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Tippe, um ein System zu finden, in das diese Flotten verschoben werden",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Beim Verschieben gehen Befehle und Patrouillen verloren.",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "Ändert die Größe aller ausgewählten Himmelskörper.",

@@ -4,9 +4,7 @@
 
 use crate::common;
 
-use sgf_core::ops::{
-    HabitatOrbital, HabitatPlacement, NewHabitat, NewPlanet, RingQuadrant, RingRow, TimedModifier,
-};
+use sgf_core::ops::{HabitatOrbital, NewHabitat, NewPlanet, RingQuadrant, RingRow, TimedModifier};
 use sgf_core::views::OrbitPlacement;
 use sgf_gamedata::construction::habitat::habitat;
 use sgf_gamedata::construction::layout::{Plan, lay_out};
@@ -47,7 +45,6 @@ fn the_complex_and_its_restored_version_are_added_as_a_habitat() {
                         },
                         name: "HABITAT_PLANET_NAME".to_owned(),
                         model: Some("avian_01_habitat_phase_03_entity".to_owned()),
-                        picture: None,
                         flags: ["megastructure", "habitat", "habitat_level_1"]
                             .map(str::to_owned)
                             .to_vec(),
@@ -55,7 +52,7 @@ fn the_complex_and_its_restored_version_are_added_as_a_habitat() {
                     },
                     system_name: Some("prev.solar_system.GetName".to_owned()),
                     orbital: orbital.clone(),
-                    placed: HabitatPlacement::AwayFromHabitats,
+                    kept: None,
                 },
                 "{key}"
             );
@@ -491,7 +488,14 @@ fz_built = {
 }
 "#,
     )]);
-    let placement = |key: &str| gd.megastructures.get(key).expect(key).placement.clone();
+    let placement = |key: &str| {
+        gd.structures
+            .megastructures
+            .get(key)
+            .expect(key)
+            .placement
+            .clone()
+    };
     assert_eq!(placement("fxring_0"), Placement::Body { star_only: false });
     for key in [
         "fxring_1",
@@ -518,7 +522,8 @@ fz_built = {
         "a chain whose planets are no ring world segments stays a whole structure"
     );
     assert_eq!(
-        gd.megastructures
+        gd.structures
+            .megastructures
             .get("fx_ring_ruined")
             .expect("the ruin")
             .variant_of
@@ -612,7 +617,11 @@ mod_halo_section = { }
 mod_halo_ruined = { }
 ",
     )]);
-    let ruin = gd.megastructures.get("mod_halo_ruined").expect("the ruin");
+    let ruin = gd
+        .structures
+        .megastructures
+        .get("mod_halo_ruined")
+        .expect("the ruin");
     assert_eq!(ruin.variant_of.as_deref(), Some("mod_halo_aa"));
     let ring = added::ring_world(&gd, "mod_halo_frame", &[Frame, Ruined], None, &[])
         .expect("a frame and a ruin");

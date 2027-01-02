@@ -14,23 +14,23 @@ import { shapePath } from "../../lib/placement/rules";
 import { shapeStatus } from "../../lib/shapes/shapeCopy";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { diskChangeShown } from "../../store/fileSessionStore.refresh";
+import { diskChangeShown } from "../../store/file/fileSessionStore.refresh";
 import { useGalaxyVersion, useSystemNames } from "../../store/browserRows";
 import { useDetailsStore } from "../../store/detailsStore";
 import { galaxyLaneCount, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useFreshIssues } from "../../store/issuesStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useSceneStore, useSceneSystem } from "../../store/sceneStore";
-import { useShapePreview } from "../../store/shapePreview";
-import { useSystemGeometry } from "../../store/systemGeometry";
+import { pickedIn, useSceneStore, useSceneSystem } from "../../store/sceneStore";
+import { useShapePreview } from "../../store/editor/shapePreview";
+import { useSystemGeometry } from "../../store/galaxy/systemGeometry";
 import { useToolStore } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
 import { useGivenNames } from "../useBodyName";
-import { useClipboard, type Clipboard } from "../useCut";
+import { useClipboard, useWaiting, type Clipboard } from "../useCut";
 import { GameDataPanel } from "./GameDataPanel";
 
 const DOCUMENT_KIND: Record<DocumentKind, MessageKey> = {
@@ -289,8 +289,8 @@ function bodyReadout(
 }
 
 /**
- * The system view's hint: what the scene says (a clicked lane, a drag), else how to paste while
- * planets are cut, else the page's body where it is one of the system's, with how to move it
+ * The system view's hint: what the scene says (a clicked lane, a drag), else how to place the
+ * planet that waits for a click, else how to paste while planets are cut, else the page's body where it is one of the system's, with how to move it
  * where it can move, else the way out.
  */
 function SceneHint({ system }: { system: number }) {
@@ -304,15 +304,25 @@ function SceneHint({ system }: { system: number }) {
   const given = useGivenNames(details);
   const sceneHint = useMapChromeStore((s) => s.sceneHint);
   const { layout, editing } = useSystemGeometry(system);
+  const waiting = useWaiting();
   const clipboard = useClipboard();
   const selected = useSceneStore((s) =>
-    s.bodySelection !== null && s.bodySelection.system === system ? s.bodySelection.ids.length : 0,
+    pickedIn(s)?.system === system ? (pickedIn(s)?.ids.length ?? 0) : 0,
   );
+  const ofFleets = useSceneStore((s) => s.fleetSelection !== null);
   if (reading) return <span className="muted">{t("chrome.status.reading_system")}</span>;
   if (sceneHint !== null) return <span className="muted">{sceneHint}</span>;
+  if (waiting !== null) {
+    const key = shortcutLabel("clearSelection");
+    return <span className="muted">{t(waiting.line, { what: waiting.what, key })}</span>;
+  }
   if (clipboard !== null) return <ClipboardHint clipboard={clipboard} />;
   if (selected > 1) {
-    return <span className="muted">{selectedHint(selected, shortcutLabel("clearSelection"))}</span>;
+    return (
+      <span className="muted">
+        {selectedHint(selected, ofFleets, shortcutLabel("clearSelection"))}
+      </span>
+    );
   }
   const id = details ? inspectedBody(layout, system, top?.ref ?? null) : null;
   const body = details && id !== null ? bodyReadout(details, layout, id, given, names) : null;
@@ -378,11 +388,22 @@ function Hint() {
   return <span className="muted">{idleHint()}</span>;
 }
 
+/** A failure, read out as it appears. */
+function Failure({ text }: { text: string | null }) {
+  if (text === null) return null;
+  return (
+    <span className="warn" role="alert" title={text}>
+      {text}
+    </span>
+  );
+}
+
 /** Save counts and issues on the left, the selection and its gesture hint in the centre, the file's state and the game data on the right. */
 export function StatusBar() {
   const t = useT();
   const status = useFileSessionStore((s) => s.status);
   const error = useFileSessionStore((s) => s.error);
+  const saveError = useFileSessionStore((s) => s.saveError);
   const notice = useFileSessionStore((s) => s.notice);
   const dirty = useFileSessionStore((s) => s.dirty);
   const lastSave = useFileSessionStore((s) => s.lastSave);
@@ -399,6 +420,7 @@ export function StatusBar() {
         <span className="muted">
           {t(status === "loading" ? "chrome.status.opening" : "chrome.status.no_save")}
         </span>
+        <Failure text={error} />
         <AutoReloadBadge />
         <span className="spacer" />
         <span className="muted status-hint">{idleHint()}</span>
@@ -413,7 +435,8 @@ export function StatusBar() {
       <IssueBadge />
       <AutoReloadBadge />
       <DiskChangeBadge />
-      {error && <span className="warn">{error}</span>}
+      <Failure text={saveError && t("status.save.failed", { why: saveError })} />
+      <Failure text={error} />
       {!error && notice && <span className="muted">{notice}</span>}
       <span className="spacer" />
       <HeldRings />

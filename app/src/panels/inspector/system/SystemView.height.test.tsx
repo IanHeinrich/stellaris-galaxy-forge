@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { t } from "../../../lib/i18n";
 import { detailOf } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -12,7 +10,7 @@ import { DEFAULT_SYSTEM_HEIGHT } from "../../../generated/constants";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
+import { useHeightPreviewStore } from "../../../store/editor/heightPreviewStore";
 import { open, overview, resetStores, SYSTEM } from "../inspectorFixture";
 import { mockedIpc } from "../../../test/ipc";
 import { heightToSlider } from "../../../lib/height";

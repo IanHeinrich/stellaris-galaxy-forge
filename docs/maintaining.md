@@ -10,7 +10,8 @@ rules every change follows are in [engineering-rules.md](engineering-rules.md).
   tests run in parallel. A new test file is declared in that crate's
   `tests/main.rs`, and a test there fails if one is missing.
 - sgf-core's `corpus.rs` and `scenario_corpus.rs` are binaries of their
-  own, so their timings run alone.
+  own, so their timings run alone. `sample_counts.rs` is one too, because
+  counting a late game would slow every test beside it.
 - In sgf-core, open a sample save with `common::open()`, `open_4_5()` or
   `open_3_4()`. Each reads and indexes its save once per binary and hands
   every test a copy. Call `Session::open` on a path only when the test is
@@ -18,8 +19,11 @@ rules every change follows are in [engineering-rules.md](engineering-rules.md).
 - In sgf-gamedata, a test that needs the real install reads
   `common::INSTALL`, which loads it once.
 - Keep sgf-core's tests single-threaded, because the harness already gives
-  every core a test. In sgf-gamedata, where the other tests finish early,
-  splitting a slow test across threads helps.
+  every core a test. `sample_counts.rs` is the exception: little runs
+  beside it, and one late game takes far longer than the other samples, so
+  it reads its samples and their species pages on threads. In sgf-gamedata,
+  where the other tests finish early, splitting a slow test across threads
+  helps.
 - A test that takes more than a few seconds in a debug build gets a look
   before more cases are added to it.
 - The dev profile builds dependencies with `opt-level = 2`. The tests run
@@ -37,6 +41,15 @@ Each of these is skipped when its variable is unset.
   save and removes it, and exports each save for Paint a Galaxy.
   `scenario_corpus` round-trips the scenario scripts in
   `SGF_SCENARIO_DIR`. Run them in release after touching the load path.
+- `SGF_SEQUENCES=500 cargo test -p sgf-core --test integration
+  op_sequences -- --nocapture` runs that many random sequences of up to
+  twenty edits on each of the 4.5 and 4.6 samples, where the usual run does
+  13. `SGF_SEQUENCES_SEED=<number>` picks other ones. Run it with a seed
+  not tried before after adding an op or changing what an add, a removal
+  or an undo writes. It takes about four minutes and prints how often each op
+  was applied, and a failure lists the shortest edits that show it. It
+  also fails when a kind of edit was tried often enough to judge and
+  never applied.
 - `sgf gamedata --report` lists what the install and the enabled mods
   define that the editor cannot show: planet classes with no name, disc
   or `planet_size`, star classes with no map icon or with other than one
@@ -52,6 +65,12 @@ Each of these is skipped when its variable is unset.
   own over the base game. It resolves every initializer as the scenario
   view does, fails on a panic, a parse error or an unreadable file, and
   prints one line per source.
+- `SGF_PATCH_DAY_SAVE=<save> SGF_PATCH_DAY_OUT=<empty folder> cargo test
+  -p sgf-app patch_day -- --nocapture` makes one edit of every kind on that
+  save, with the installed game's own definitions. The folder gets a save
+  for each edit, saves that hold about ten edits each, and `edits.json`,
+  which lists what each save holds and what could not be made. The save
+  itself is only read.
 
 ## CI
 
@@ -71,38 +90,72 @@ Each of these is skipped when its variable is unset.
 - The `Test` jobs compile through sccache. A job whose workspace library
   sources match an earlier run on `main` or on the same PR reuses those
   libraries.
+- The jobs take the sample saves from GitHub's cache through
+  `.github/actions/samples`, because every Git LFS download counts towards
+  a monthly limit.
 - Vitest keeps its transformed modules in `app/node_modules/.vitest-cache`
   between runs, and the `Lint` job restores the cache the last run on
   `main` saved. Tests read file lists at run time through `test/files`, not
   `import.meta.glob`, because a glob expanded into a cached module goes
   stale when a file it matched moves.
 - A change that touches only documentation (the list is in
-  `scripts/docs-only.sh`) skips the build, and `ci-docs.yml` reports the
-  required checks as passed for it. For any other change it reports
-  nothing.
-- `workshop/uploader` is its own Cargo package outside the workspace, so
-  CI never builds it.
+  `scripts/docs-only.sh`) skips the `Lint` and `Test` jobs, and the
+  required `Checks` jobs pass without them.
+- `workshop/uploader` is its own Cargo package outside the workspace. The
+  `Workshop uploader` workflow checks it when `workshop/` or
+  `CHANGELOG.md` changes.
 
 ## When the game updates
 
 1. Save a day-one game on the new version and run `bash
-   scripts/game-update.sh <save>`. It builds `sgf`, checks the install
-   parses, and checks the save loads, validates, round-trips byte for
-   byte and exports. Then it runs the workspace tests with the install
-   required.
-2. Read the shape diff it prints for the sections the core reads.
+   scripts/game-update.sh <save> --late <late save>`, with a late-game
+   save of the new version too. To get one, load the last version's late
+   save (`testdata/*-late.sav`) in the new game, play a day and save it
+   under a new name. `SGF_LATE_SAVE` can name it in place of `--late`, and
+   without one the script says so and skips those checks. It builds
+   `sgf`, checks the install parses, and checks each save loads, passes
+   `sgf check`, round-trips byte for byte and exports. `sgf check` also
+   lists what of a save the editor doesn't know, such as a key every save
+   should have.
+   Then the script runs the workspace tests with the install required.
+   A save's check step says `LOOK` instead of `PASS` when it has warnings
+   or something unfamiliar, and the script then exits 3.
+2. Read what it prints for each save. The key paths are the ones no 4.x
+   sample has, and the ones every sample has that the save lacks, each at
+   the highest point where it differs. A second list holds what the newest
+   sample of its kind, late game or not, has and the save lacks. Look
+   there for the sections the core reads. The days and hours are the
+   numbers that read as a date: one that `SetDate` doesn't move may be a
+   new dated field.
    `crates/sgf-core/src/keys.rs` names every key and
-   `docs/format-notes.md` records the shape. The key-presence test in
-   `keys.rs` fails naming any key the game no longer writes.
-3. Compare the start event `game_start.50` and the define
-   `SPAWN_SYSTEM_BUFFER_DISTANCE` with the copies in
-   `crates/sgf-core/src/format/save/write/game_tables.rs`
-   (`docs/game-data-notes.md` lists what they hold). The tests don't read
-   them from the install, so a change there fails nothing.
+   `docs/format-notes.md` records the shape.
+   `crates/sgf-core/src/keys/paths.rs` lists where a save holds each key
+   and from which version until which. Once the new save is a sample
+   (step 4), its tests name every path the save lacks. Give such a row an
+   `until`, or make it `rare` with the reason, and add a row for a key's
+   new place. The snapshot beside them lists the `rare` paths the newest
+   sample lacks: read what it gains before accepting it. A test in
+   `crates/sgf-cli/tests/shape.rs` names each path new in the newest
+   sample that nothing reads: read it, or list it there with the reason.
+3. What the editor copies by hand from the game's files is compared with
+   the install by `crates/sgf-gamedata/tests/copied_from_game*.rs`, which
+   step 1 runs. Fix what they name.
 4. Add a save from a new major or minor version to `testdata/` under LFS,
    so the tests cover it from then on.
-5. Run the in-game checks in `.github/pull_request_template.md`.
-6. Update the version claims in `README.md`,
+5. Make one edit of every kind on the day-one save and on the late one,
+   with the `patch_day` run above. Load the group saves in the
+   game, and the single ones where a group crashes, logs an error or has
+   lost an edit. Look for the edits themselves too, because the game skips
+   a key it no longer knows, often without an error. Turn a broken edit off
+   as `compat/README.md` says.
+6. Check in the game what step 5 can't see, using the lines of
+   `.github/pull_request_template.md` for each:
+   - an edited scenario, started as a new game;
+   - how things are drawn: stars, planet sizes and looks, nebulae, flags,
+     borders and map colours;
+   - what a player does next with an edit, such as surveying, colonising
+     or building at an added body, or flying through an added wormhole.
+7. Update the version claims in `README.md`,
    `guide/reference/versions.md` and `docs/game-data-notes.md`.
 
 ## The version
@@ -153,10 +206,14 @@ releases nothing. To rebuild a release for an existing tag, run the
 
 To release a patch without what `main` holds since the last tag, push a
 branch `release-<x.y.z>` cut from that tag and open the fix and the
-version bump as a PR into it. Merging that PR releases as a merge to
-`main` does. Then merge the same fix and changelog section into `main`
-only once the new tag exists, or `main` would release that version
-itself. GitHub Pages takes deployments from `main` alone, so the guide
+version bump as a PR into it. Make the branch's `.github/workflows` and
+`.github/actions` match `main`'s first (`git restore --source=origin/main
+--staged --worktree -- .github/workflows .github/actions`), because
+GitHub refuses a tag whose workflow files differ from `main`'s, and the
+`Version` job stops the release when they do. Merging that PR releases as
+a merge to `main` does. Then merge the same fix and changelog section
+into `main` only once the new tag exists, or `main` would release that
+version itself. GitHub Pages takes deployments from `main` alone, so the guide
 step of that release fails. Run the `Guide` workflow from `main` with no
 tag to publish the new release's guide.
 

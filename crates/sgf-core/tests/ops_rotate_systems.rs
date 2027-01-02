@@ -104,9 +104,11 @@ fn rotating_a_selection_with_its_nebula_decides_membership_on_the_moved_systems(
     assert_eq!(session.graph().nebulae[0], before);
 
     session.redo().unwrap().expect("redo");
-    session.apply(result.inverse).unwrap();
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(session.graph().nebulae[0], before);
+    // Turned back rather than undone, the same systems are its members.
+    session
+        .apply(rotate(&SELECTION, pivot, 90.0, true))
+        .unwrap();
+    assert_eq!(session.graph().nebulae[0].systems, before.systems);
 }
 
 #[test]
@@ -180,7 +182,9 @@ fn rotating_a_scenario_selection_with_its_nebula_rebuilds_membership_on_the_move
     assert_eq!(session.graph().nebulae[0], before);
 
     session.redo().unwrap().expect("redo");
-    session.apply(result.inverse).unwrap();
+    session
+        .apply(rotate(&[1, 2, 16], (0.0, -56.0), 90.0, true))
+        .unwrap();
     assert_eq!(current(&session), fixture);
     assert_eq!(session.graph().nebulae[0], before);
 }
@@ -263,7 +267,7 @@ fn a_rotation_refuses_a_bad_selection_a_non_finite_turn_and_a_whole_number_of_tu
     let whole = rotate(&[1, 2], pivot, 360.0, true);
     assert_eq!(
         session.check_op(&whole).map(|m| m.to_string()).as_deref(),
-        Some("a turn of 360° about (0, -56) leaves 2 systems where they stand")
+        Some("A turn of 360° about (0, -56) leaves 2 systems where they stand.")
     );
     assert_eq!(session.check_op(&rotate(&[1, 2], pivot, 90.0, true)), None);
     assert_eq!(current(&session), GRAMMAR.bytes());

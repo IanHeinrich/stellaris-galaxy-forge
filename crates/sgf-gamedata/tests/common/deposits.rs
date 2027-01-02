@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use sgf_gamedata::GameData;
-use sgf_gamedata::deposit_roll::{Kind, RollBody, roll_deposits};
+use sgf_gamedata::generate::deposit_roll::{Kind, RollBody, roll_deposits};
 use sgf_gamedata::rng::Rng;
 
 use super::hand_written as install_of;

@@ -1,7 +1,7 @@
-import { MAP_PREVIEW_NOTE, OUTCOME_LABELS, type Outcome } from "../../lib/prepareCopy";
+import { MAP_PREVIEW_NOTE, OUTCOME_LABELS, type Outcome } from "../../lib/scenario/prepareCopy";
 import { toCss } from "../../lib/visual/color";
 import { OUTCOME_COLORS, OUTCOME_STROKE } from "../../lib/visual/outcomeColors";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { shownProjection, systemOutcomes, usePrepareStore } from "../../store/prepareStore";
 import "./chrome.css";
 import "../panels.css";
@@ -9,7 +9,7 @@ import "../panels.css";
 const OUTCOMES: readonly Outcome[] = ["seat", "zone"];
 
 /**
- * What the map's rings mean, at its bottom left, with how many systems have each, while the map
+ * What the map's rings mean, at its bottom right, with how many systems have each, while the map
  * shows at least one new starting position or fallen empire zone; and a note while the map shows
  * the galaxy as the choices leave it.
  */

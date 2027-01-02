@@ -262,7 +262,8 @@ YAML**.
   `a_star`, has a pulsar lit as `pulsar`.
 - A star class whose planet class says `star_gfx = no` is not drawn
   with the star shader. In vanilla that is `pc_t_star` (the brown
-  dwarf), `pc_rift_star` and `pc_protostar`.
+  dwarf), `pc_rift_star` and `pc_protostar`. `pc_rift_star` also says
+  `astral_rift_gfx = yes` and has a drawing of its own.
 - The brown dwarf is drawn as a planet is. Its entity,
   `t_star_class_star_entity`, is in
   `gfx/models/planets/distant_stars_planets/_distant_stars_star_entities.asset`
@@ -751,11 +752,23 @@ less.
   and 0.82 zoomed out, about a world unit apart, so the editor keeps one
   level. The border shader's `vMid` of 0.47 to 0.53 times the 1.88 reach
   would give 0.88 to 1.0, which the screenshots do not show.
-- The fill deepens as the camera pulls back. Measured against the `map`
-  rgb, it is about 0.27 opaque close up and 0.64 zoomed right out. The
-  band widens in world units the same way, from about 2.3 to 5.4, so it
-  is about 16 px wide close up and 7 px zoomed out. The shader blends
-  both by camera distance over 1600.
+- The fill deepens as the camera pulls back. The band widens in world
+  units the same way, from about 2.3 to 5.4, so it is about 16 px wide
+  close up and 7 px zoomed out. The shader blends both by camera distance
+  over 1600.
+- The map takes the `map` rgb as light. On screen a channel is
+  255 · (k · a · c / 255 + h) ^ (1 / 2.2), with k 0.455, 0.495 and 0.545
+  for red, green and blue. So `black` (27) reads about 64 and `white`
+  about 185, and vivid colours look greyer than their rgb. The opacity a
+  is 1 for a band at every distance. For a fill it climbs from about 0.15
+  close up to 1 at 0.57 of the shader's distance, on a smoothstep. The
+  haze h is light from the dust clouds over a territory. It is about 0.03
+  at 0.61 of the distance and close to 0 at both ends. This was fitted to
+  all 72 colours of `flags/colors.txt`, most on two empires or more, in
+  screenshots of 4.6.2 at five distances. It lands within about 6 in rgb
+  distance on average. The clouds themselves move a spot by about 6,
+  and the glow of the galactic core brightens everything within 150 units
+  of the centre.
 - `flags/colors.txt` names the `flag`, `map` and `ship` rgb of each
   empire colour, and the map uses the `map` rgb. The map outlines a
   territory in the country's first flag colour. It fills it with the
@@ -788,14 +801,15 @@ less.
   star sits off-centre. The holes, the enclaves of one empire inside
   another, the rounded one-system pockets and the corridors along lanes
   all come out of the influence field. None of them is a special case.
-- The bands show no tint of the fill under them, so they are close to
-  opaque, but they are not their `map` rgb. Chimm's `black` (27) band
-  reads 59 and Hissman's `dark_grey` (62) reads 86. Chinorr's
-  `red_orange` (224 64 64) reads about 190 115 118, and Sirgogg's
-  `green` (46 102 41) about 38 70 41. Coloured bands lose about 40% of
-  their saturation. No one rule fits every empire, which may come from
-  `COUNTRY_BORDER_COLOR_RANDOM_SATURATION_OFFSETS` and `_VALUE_OFFSETS`
-  in `NGraphics`.
+- The bands show no tint of the fill under them, so they are opaque.
+- A border in a flag colour is sometimes shifted in saturation and value,
+  by steps from `COUNTRY_BORDER_COLOR_RANDOM_SATURATION_OFFSETS` and
+  `_VALUE_OFFSETS` in `NGraphics`. On a 4.6.2 save where 45 empires had a
+  first flag colour each, 14 borders were shifted. They included all eight
+  whose colour was also the first of a hidden country, such as an enclave,
+  `black` aside. What picks the other six and the steps is unknown. No
+  fill was shifted, and neither was any border with `use_map_color=yes`,
+  even with 47 empires in one colour.
 - The fill colour's line along the inside of the band is a hairline,
   1 px at every zoom. Over Chimm's fill it reads about half way between
   the fill and the `map` rgb.
@@ -804,7 +818,8 @@ less.
   the camera distance over 1600, capped at 1. So the band widens in
   world units as the camera rises and stops widening at 1600. The
   shader also darkens the outer quarter of the band by up to a quarter,
-  more so the further out the camera is.
+  more so the further out the camera is. On screen that quarter is about
+  14% darker than the rest of the band.
 - The band's inner edge comes from the influence field too. Take φ as
   the owner's influence less the nearest other owner's, or less the
   0.80 edge, whichever is larger, so φ is 0 on the outline and negative
@@ -828,6 +843,11 @@ less.
   two empires and an unowned system meet. A tighter radius read as a
   point beside the game's zoomed-out band. Two neighbours both near the
   edge of their influence then leave a hairline gap between them.
+- Where three empires meet, the game leaves a soft dark spot. On a 4.6.2
+  save with 75 empires, mostly in `black` borders, its darkest point reads
+  about 37 and the border 64. The editor's rounder corners leave a larger
+  gap, so it draws a rim of the darkened border colour under every
+  territory to fill it.
 - A sparse ring of one empire's systems can leave the band's inner
   edge closing round a patch that is still territory. The editor drops
   any such band piece unless it surrounds a real hole, as the game
@@ -862,58 +882,47 @@ less.
   `MAPNAME_BORDER_OFFSET_MUL = 0.75`, `MAPNAME_BORDER_OFFSET_ADD = 4.0`,
   `MAPNAME_NEBULA_SCALE = 0.8` and `MAPNAME_SECTOR_SCALE = 3`.
   `BORDER_MIN_SIZE_FOR_SYMBOL = 16` is commented "the border blob must
-  be able to fit a square of x pixels" to show a symbol. The defines
-  don't say what unit `MAPNAME_BORDER_MIN_SIZE` is in. Side by side
-  with the editor at the same zoom, the game writes the names on
-  one-system pockets about half as wide as 100 world units: "Chimm
-  Enterprises" about 150 px against 280 px, "Caravansary Caravan
-  Coalition" about 140 px against 280 px. So the editor writes a name
-  at least half of `MAPNAME_BORDER_MIN_SIZE` wide, in world units.
-  `GALAXY_SPACE_SCALE_MULT = 2.0` in `NCamera` may be why, but that is
-  a guess. Large names already matched: "Qix'Lufran Combine" is about
-  560 px in the game and 585 px in the editor. Nothing in the defines
-  sets the emblem's colour or alpha.
+  be able to fit a square of x pixels" to show a symbol. What they do is
+  worked out below. The editor reads only `MAPNAME_BORDER_MIN_SIZE`; the
+  rest it holds at vanilla's values.
 - `NCamera` shows star names from `GALAXY_SHOW_STARNAME_ZOOM = 800`
   and fades empire names at 600, so empire names last until the camera
   is a third closer than where star names appear.
-- From top-down screenshots of one save (a 4.5.1 game in 2330) in game
-  and in the editor: every separate piece of an empire's territory gets
-  its own emblem and name, however small. A vassal is labelled as its
-  own country. The label is a T: a wide, short name, with the emblem
-  centred on top of it.
-- The name sits halfway down its piece, under the piece's centre of
-  area. It is as wide as the piece's width at that row allows, so a
-  narrow middle gets a small name even when a wider part of the piece
-  lies elsewhere. If the centre is nearer one edge, the name slides
-  away from it just far enough to use the whole width. An end of the
-  name may reach over the border by about half a letter: the "H" of
-  "Hissman Consciousness" and the "T" of "Test Empire" both do, by
-  about 1–2% of the name's length. The game moves a label off that row
-  only when the row doesn't reach the centre's x, or the room there is
-  below the narrowest name.
-- The table compares candidate rows for the name with the game's, each
-  measured as a share of the territory's height from the top. The game's
-  rows come from top-down screenshots of a 4.5.1 game in 2330. The
-  candidates come from the editor's territories for the same save.
-  "+ label" centres the whole emblem-and-name label on the point
-  instead of the name.
+- `border.shader` draws the emblem at 0.65 of its art's alpha. How white
+  it ends up depends on the picture around it: nearly white in an ordinary
+  galaxy, a third to a half as strong in one filled edge to edge with
+  bright territories. The editor's 0.7 lies between.
 
-  | Territory | Game | Box middle | Centre of area | + label | Pole | + label | Hull centre | + label |
-  |---|---|---|---|---|---|---|---|---|
-  | Hissman Consciousness | 0.49 | 0.50 | 0.54 | 0.59 | 0.80 | 0.85 | 0.53 | 0.58 |
-  | Test Empire | 0.56 | 0.50 | 0.54 | 0.56 | 0.83 | 0.85 | 0.53 | 0.55 |
-  | The Chosen, north-west piece | 0.68 | 0.50 | 0.38 | 0.44 | 0.53 | 0.60 | 0.38 | 0.45 |
+### Where a label goes
 
-  The box middle has the smallest total miss, and it is what the editor
-  uses. None of the candidates explains The Chosen. Chinorr Combine is
-  left out because the game leaves holes in its territory for unclaimed
-  systems, which the editor's territories don't have yet.
-- A piece too small for the narrowest name, such as a one-system Chimm
-  Enterprises pocket, has its emblem on its centre with the name hanging
-  below it, overflowing onto the next territory. No two empires' labels
-  overlap. The emblem is flat white and partly see-through, about three
-  to four times the name's cap height. Names are in world units, so
-  they grow and shrink with the zoom.
+Measured on 2026-12-30 in 4.6.2, from top-down pictures of three galaxies
+made of plain shapes (squares, bars, a T, an L, a ring and so on), each
+photographed with and without its labels. Every separate piece of an
+empire's territory gets a label of its own. A vassal is labelled as its
+own country.
+
+- The emblem's middle is the middle of the largest upright square that
+  fits in the piece, holes and other empires' land kept out. Of squares as
+  large, the game takes the topmost, then the rightmost on screen.
+- The game looks for the square on a grid of 6 world units, so it can sit
+  a few units off the true one. Where a piece holds several squares within
+  6 units of the largest, it may take another of them. The grid's origin
+  changes from galaxy to galaxy and isn't known. The editor uses a finer
+  grid of its own.
+- The emblem is 0.6 of the square's side (`BORDER_FLAG_SCALE`). A square
+  under 16 units (`BORDER_MIN_SIZE_FOR_SYMBOL`) has a name but no emblem.
+- The name is centred on the emblem's x. Its line ends 0.375 of the side
+  below the emblem's middle, plus a unit or two. 0.375 is half of
+  `MAPNAME_BORDER_OFFSET_MUL`.
+- The name is as wide as the piece on that row, measured from the emblem's
+  x to the nearer edge and doubled. So a wide piece with a small square,
+  such as a T, has large letters that reach up over its emblem.
+- A name is never narrower than half of `MAPNAME_BORDER_MIN_SIZE`, 50
+  units, and runs over the borders of a smaller piece.
+- A name of fewer than 10 letters is narrower by its share of 10: "Oba"
+  takes 3/10 of the width and "Testing" 7/10.
+- Labels may overlap each other. Names are in world units, so they grow
+  and shrink with the zoom.
 
 ## System radii
 
@@ -957,24 +966,13 @@ Ancient Relics, and Inetian and adAkkaria behind Cosmic Storms. The `precursor_s
 anomaly sets it. Scenarios carry no system flags, so the Precursors
 layer is for saves only.
 
-## Copies of 4.5 the core keeps
+## What the editor copies from the game
 
-Two things the save ops need are copied from Stellaris 4.5 into
-`sgf-core` instead of being read from the install, all in
-`crates/sgf-core/src/format/save/write/game_tables.rs`. They are a
-check on every game update:
-
-- The nebula dressing of the start event `game_start.50`
-  (`events/game_start.txt`): the calm cloud types each star class
-  weighs, the class A stars an `ocean_paradise_nebula` flag gives
-  `rare_nebula_1`, the turbulent type each calm type pairs with, the
-  cloud's offset beside its star (`0.33 * size` plus 4.7 and 8.7), and
-  that `nebula_cloaking` comes with First Contact. A new star class, or
-  a changed table, gets no cloud or the wrong one until it is copied
-  here.
-- `SPAWN_SYSTEM_BUFFER_DISTANCE = 10` from
-  `common/defines/00_defines.txt`, how close an added system may stand
-  to another.
+Some ids, names, defines and tables are copied by hand instead of read
+from the install, such as the clouds of the start event `game_start.50`
+in `crates/sgf-core/src/format/save/write/game_tables.rs`.
+`crates/sgf-gamedata/tests/copied_from_game*.rs` compares the copies with
+the install, so a game update that changes one fails a test.
 
 ## Scenario files
 

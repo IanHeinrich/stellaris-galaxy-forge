@@ -4,8 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { historyEntry as entry, said } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useEditorStore } from "../../store/editorStore";
@@ -128,11 +126,11 @@ describe("the tool rail", () => {
     expect(button("Symmetry")).toContain('<span class="symmetry-badge">6</span>');
   });
 
-  it("hides the symmetry control on a save, since symmetry only applies to a scenario", () => {
-    useFileSessionStore.setState({ capabilities: SCENARIO_CAPABILITIES });
-    expect(rail()).toContain('aria-label="Symmetry"');
-    useFileSessionStore.setState({ capabilities: OPEN_RESULT.capabilities });
-    expect(rail()).not.toContain('aria-label="Symmetry"');
+  it("carries the symmetry button on a save as on a scenario", () => {
+    for (const capabilities of [OPEN_RESULT.capabilities, SCENARIO_CAPABILITIES]) {
+      useFileSessionStore.setState({ capabilities });
+      expect(rail()).toContain('aria-label="Symmetry"');
+    }
   });
 
   it("opens the symmetry flyout from its button, marking the setting in force", () => {
@@ -146,6 +144,8 @@ describe("the tool rail", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain('role="menu" aria-label="Symmetry"');
     expect(html).toMatch(/>Off<.*Mirror.*>↔<.*>↕<.*Rotate.*>2<.*>3<.*>4<.*>6<.*>8</);
+    const dots = (label: string) => button(label).match(/<circle/g)?.length;
+    expect(["Off", "Mirror left–right", "3-fold rotation"].map(dots)).toEqual([1, 2, 3]);
     expect(button("4-fold rotation")).toContain('aria-checked="true"');
     expect(button("Off")).toContain('aria-checked="false"');
   });
@@ -214,8 +214,8 @@ describe("the brush options", () => {
     expect(html).toContain('aria-label="Brush size" value="60"');
     // Dense is small spacing, so the density slider runs against it, log-mapped for fine control.
     expect(html).toMatch(/aria-label="Density" value="592"/);
-    expect(html).toContain(
-      'aria-label="Spacing between painted systems in game units" title="Distance between painted systems, in game units" style="--chars:5" value="20"',
+    expect(html).toMatch(
+      /title="Distance between painted systems, in game units"><input[^>]*aria-label="Spacing between painted systems in game units" style="--chars:5" value="20"/,
     );
     expect(html).toContain('<option value="new" selected="">Among new</option>');
     expect(html).toMatch(/<input type="range"[^>]*aria-label="Lane density"/);
@@ -237,7 +237,9 @@ describe("the brush options", () => {
     useToolStore.setState({ spacing: 10 });
     const cut = options();
     expect(cut).toContain("limited by brush size");
-    expect(cut).toMatch(/title="Distance between painted systems, in game units"[^>]*value="38.3"/);
+    expect(cut).toMatch(
+      /title="Distance between painted systems, in game units"><input[^>]*value="38.3"/,
+    );
   });
 
   it("give the connect brush its size and lane density, and the cut brush its size", () => {
@@ -309,12 +311,12 @@ describe("the height brush", () => {
     useToolStore.getState().pickRipplePreset("waves");
     const html = options();
     expect(html).toMatch(/>Ripples<.*>Waves<.*>Dome<.*>Crater</);
-    expect(html).toMatch(/aria-pressed="true" title="[^"]*">Waves</);
+    expect(html).toMatch(/role="radio" aria-checked="true" title="[^"]*">Waves</);
     expect(html).toContain('class="ripple-profile"');
     expect(html).toMatch(/aria-label="Wave spacing" value="90"/);
     expect(html).toMatch(/aria-label="Fade out" value="250"/);
 
     useToolStore.getState().setRipple({ height: 30 });
-    expect(options()).not.toContain('aria-pressed="true"');
+    expect(options()).not.toMatch(/aria-checked="true" title="[^"]*">Waves</);
   });
 });

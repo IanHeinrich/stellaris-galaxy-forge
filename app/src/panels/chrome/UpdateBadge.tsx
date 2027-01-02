@@ -1,6 +1,6 @@
 import { releaseHeadline } from "../../lib/releaseNotes";
-import { useT } from "../../store/languageStore";
-import { updateReady, useUpdateStore } from "../../store/updateStore";
+import { useT } from "../../store/app/languageStore";
+import { updateReady, useUpdateStore } from "../../store/app/updateStore";
 import "./chrome.css";
 
 /** The only nudge a found update gets in the top bar; the dialog behind it has the rest. */

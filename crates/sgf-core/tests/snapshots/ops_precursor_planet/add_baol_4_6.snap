@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the Baol precursor to Red Giant Empire #0, on Biham II #62
-inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some("Baol"), body: Some(62), start: PrecursorStart { country_flags: ["baol_intro"], global_flags: ["baol_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_baol_1_selected"], progress_chains: ["baol_chain"], planet: PrecursorPlanet { dig_site: Some(PrecursorSite { site_type: "grunur_digsite_1", difficulty: 2 }), deposit: None, anomaly: None, prevent_anomaly: false, flags: [PrecursorFlag { holder: System, name: "first_grunur_site", suffix: Some(Country) }] } }, marked: Some(PrecursorMarked { surveyed: true, listed: false, survey_listed: true, prevent_anomaly: None }) }
 
 --- gamestate
 +++ gamestate

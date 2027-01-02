@@ -40,15 +40,17 @@ fn a_zone_whose_ring_holds_a_system_or_lies_off_the_map_is_refused() {
     let error = session
         .apply(set_zone(11, Some(over_sol.clone())))
         .expect_err("Sol stands in the ring");
-    assert!(matches!(error, OpError::FeZoneBlocked { .. }), "{error}");
     assert_eq!(
         error.to_string(),
-        "Fallen empire zone from #11 is blocked by Sol: the mod needs the ring empty"
+        "The fallen empire zone from #11 is blocked by Sol. The mod needs the ring empty."
     );
     let error = session
         .apply(fe_zones(vec![(9, None), (11, Some(over_sol))]))
         .expect_err("one refused entry refuses the op");
-    assert!(matches!(error, OpError::FeZoneBlocked { .. }), "{error}");
+    assert_eq!(
+        error.message(),
+        "The fallen empire zone from #11 is blocked by Sol. The mod needs the ring empty."
+    );
     assert!(!session.is_dirty());
 
     session
@@ -60,10 +62,9 @@ fn a_zone_whose_ring_holds_a_system_or_lies_off_the_map_is_refused() {
             Some(zone(FeDirection::W, FeKind::Random, 200, true)),
         ))
         .expect_err("the centre lies past the edge");
-    assert!(matches!(error, OpError::FeZoneOffMap { .. }), "{error}");
     assert_eq!(
         error.to_string(),
-        "Fallen empire zone from Void is off the map"
+        "The fallen empire zone from Void is off the map."
     );
     session
         .apply(set_zone(

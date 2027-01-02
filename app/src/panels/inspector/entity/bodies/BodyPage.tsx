@@ -1,0 +1,433 @@
+import { type ComponentType, type ReactNode } from "react";
+import type { Bounds } from "../../../../generated/Bounds";
+import { NULL_ID } from "../../../../generated/constants";
+import type { DocumentKind } from "../../../../generated/DocumentKind";
+import type { ClassLoss } from "../../../../generated/ClassLoss";
+import type { PlanetSummary } from "../../../../generated/PlanetSummary";
+import { bodyClassName, bodyName } from "../../../../lib/details/labels";
+import type { PlanetEditAdapter, PlanetLook } from "../../../../lib/details/picker";
+import { overviewParts } from "../../../../lib/details/planetOffers";
+import { ringValue } from "../../../../lib/details/scenarioValues";
+import { neverSpawns } from "../../../../lib/details/spawnFacts";
+import { COLONY_SIZE } from "../../../../lib/details/planetEdits";
+import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
+import type { Read } from "../../../../lib/read";
+import { bodyOrbit } from "../../../../lib/details/orbitIntent";
+import { hasLineOrbit } from "../../../../lib/details/orbitLines";
+import { useFileSessionStore } from "../../../../store/fileSessionStore";
+import { useGalaxyStore } from "../../../../store/galaxyStore";
+import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import { canEnterSystem, useBodyShown, useSceneStore } from "../../../../store/sceneStore";
+import { useT } from "../../../../store/app/languageStore";
+import { usePage } from "../../../../store/pages/usePage";
+import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
+import { Chip } from "../../../parts";
+import { EditBlock, EditKey, EditRow, TextField } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
+import { useNamed } from "../../../useNamed";
+import { PageHead } from "../../PageHead";
+import { Empty, Properties, PropertyRow } from "../../parts";
+import { StarRowIcon } from "../../../StarIcon";
+import { NeverPlaced, StateValue } from "../../states";
+import { LookField } from "../../../overlays/builders/LookField";
+import { READING_STARS } from "../../system/StarClassLine";
+import { PlanetIcon } from "../../PlanetIcon";
+import { PlanetSize } from "../../system/sections/bodies";
+import { BodyChips } from "./BodyChips";
+import { lookOf, useBodyOffers, useIsStar } from "./bodyOffers";
+import { BODY_SOURCES, type BodyRead } from "./bodySources";
+import { EntityView } from "../EntityView";
+import { InitializerSource } from "../InitializerSource";
+import { OrbitBlock } from "./orbit/OrbitBlock";
+import { OrbitLineBlock } from "./orbit/OrbitLineBlock";
+import { PlanetAbout } from "./PlanetAbout";
+import { SurveyedBy } from "./SurveyedBy";
+import { bodySize, rangeText } from "./bodyFields";
+import { PlanetAnomaly } from "./sites/PlanetAnomaly";
+import { PlanetColony } from "./PlanetColony";
+import { PlanetDigSite } from "./sites/PlanetDigSite";
+import { PlanetFlags } from "./PlanetFlags";
+import { PlanetDeposits } from "./deposits/PlanetDeposits";
+import { PlanetClassField } from "./class/PlanetClassField";
+import { PlanetModifiers } from "./modifiers/PlanetModifiers";
+import { PlanetMoons } from "./orbit/PlanetMoons";
+import { RemovalAction } from "../RemovalAction";
+import { SystemContentsLine } from "../SystemContentsLine";
+import type { PlanetSectionProps } from "./planetSection";
+import { PlanetSystemField } from "./orbit/PlanetSystemField";
+import {
+  BodyFlags,
+  BodyInitializer,
+  ClassDependent,
+  SpawnHeadNotes,
+  SpawnProperties,
+} from "./rolls/SpawnRows";
+import { SizeField } from "./class/SizeField";
+import { StarBlock } from "./class/StarBlock";
+import { usePlanetData } from "./usePlanetData";
+import { useListed } from "./useListed";
+import { useClassPreview } from "./class/useClassPreview";
+import "../entity.css";
+
+/** Asks for the game data the page shows: its deposits, modifiers, designations, anomaly, dig site and class names. */
+function usePageData(read: BodyRead): void {
+  usePlanetData(read.dataKeys);
+  const moons = read.details.planets.filter((p) => p.parent === read.summary.id);
+  useNamed([read.summary.class, ...moons.map((m) => m.class)]);
+}
+
+/** Opens the system view on body `body` of `system`, unless it can't open or already shows the body selected. */
+function ShowInSystemView({ system, body }: { system: number; body: number }) {
+  const enterable = useFileSessionStore(canEnterSystem);
+  const shown = useBodyShown(system, body);
+  const goToBody = useSceneStore((s) => s.goToBody);
+  const t = useT();
+  if (!enterable || shown) return null;
+  return (
+    <button type="button" className="link ins-head-action" onClick={() => goToBody(system, body)}>
+      {t("entity.body_page.show_in_system_view")}
+    </button>
+  );
+}
+
+/**
+ * The body's icon, name and the chips that say who lives there; a save's entity id beside them,
+ * and `action` at the end of the line.
+ */
+function Head({
+  name,
+  body,
+  id,
+  action,
+}: {
+  name: string;
+  body: PlanetSummary | null;
+  id: number | null;
+  action?: ReactNode;
+}) {
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  const starClasses = useGameDataStore((s) => s.starClasses);
+  const own = body?.star_class === undefined ? undefined : starClasses.get(body.star_class);
+  const star = useIsStar(body);
+  const t = useT();
+  return (
+    <PageHead
+      className={star ? "ins-star-head" : "pl-head"}
+      icon={
+        body !== null &&
+        (star ? (
+          own && <StarRowIcon view={own} />
+        ) : (
+          <PlanetIcon
+            planetClass={body.class}
+            sprite={planetClasses.get(body.class)?.icon_sprite}
+            seed={body.id}
+          />
+        ))
+      }
+      name={name}
+      id={id}
+      badges={
+        <>
+          {body?.colonised && <Chip>{t("entity.body_page.colonised")}</Chip>}
+          {body !== null && <BodyChips body={body} />}
+          {neverSpawns(body?.spawn) && <NeverPlaced />}
+        </>
+      }
+      action={action}
+    />
+  );
+}
+
+/** What the fields of a planet's block show; each is `null` where the page does not offer it. */
+interface PlanetFields {
+  /** The body's name as the page heads it. */
+  name: string | null;
+  /** The body's size, and the Size field's hover text on a colony. */
+  size: { value: Bounds | null; title?: string } | null;
+  /** Its class, whether a colony or a moon narrows the classes it may take, and what each takes. */
+  planetClass: {
+    current: string;
+    colonised: boolean;
+    moon: boolean;
+    losses: readonly ClassLoss[];
+  } | null;
+  /** The system and class its Look row reads, and how it looks. */
+  look: { system: number; planetClass: string; current: PlanetLook } | null;
+  /** The system it moves from. */
+  system: number | null;
+}
+
+/** Whether a planet's block has any field to show. */
+function hasFields(fields: PlanetFields): boolean {
+  return Object.values(fields).some((field) => field !== null);
+}
+
+/** Planet `id`'s fields, each sent to `edits`. */
+function PlanetBlock({
+  id,
+  edits,
+  fields: { name, size, planetClass, look, system },
+}: {
+  id: number;
+  edits: PlanetEditAdapter;
+  fields: PlanetFields;
+}) {
+  const t = useT();
+  return (
+    <EditBlock title={t("entity.body_page.planet")}>
+      {name !== null && (
+        <EditRow label={t("core.field.name")}>
+          <TextField
+            kind="text"
+            label={t("core.field.name")}
+            title={t("entity.body_page.rename_hint")}
+            value={name}
+            onCommit={(text) => void edits.rename(text, name)}
+          />
+        </EditRow>
+      )}
+      {size !== null && (
+        <EditRow label={t("core.field.size")}>
+          <SizeField edits={edits} size={size.value} title={size.title} />
+        </EditRow>
+      )}
+      {planetClass !== null && (
+        <PlanetClassField
+          bodies={[
+            {
+              id,
+              name: name ?? "",
+              class: planetClass.current,
+              colonised: planetClass.colonised,
+              moon: planetClass.moon,
+            },
+          ]}
+          edits={edits}
+          losses={planetClass.losses}
+        />
+      )}
+      {look !== null && <LookField body={id} {...look} />}
+      {system !== null && <PlanetSystemField id={id} system={system} />}
+    </EditBlock>
+  );
+}
+
+/** The page's Delete, where the page offers removal. */
+function DeleteSection({ read, offers }: PlanetSectionProps) {
+  const names = useGameDataStore((s) => s.names);
+  if (!offers.pageRemoval) return null;
+  return (
+    <RemovalAction
+      target={{
+        kind: "planet",
+        system: read.details.id,
+        id: read.summary.id,
+        name: bodyName(read.summary, names),
+        body: read.summary.moon ? "moon" : "planet",
+        class: read.summary.class,
+      }}
+    />
+  );
+}
+
+/**
+ * What the page lists below its fields, in order; each leaves itself out where it has nothing to
+ * show. Those that `pooled` list what the body rolls, which the class picked decides.
+ */
+const SECTIONS: readonly {
+  id: string;
+  Component: ComponentType<PlanetSectionProps>;
+  pooled?: true;
+}[] = [
+  { id: "deposits", Component: PlanetDeposits, pooled: true },
+  { id: "modifiers", Component: PlanetModifiers, pooled: true },
+  { id: "anomaly", Component: PlanetAnomaly },
+  { id: "digSite", Component: PlanetDigSite },
+  { id: "surveyors", Component: SurveyedBy },
+  { id: "planetFlags", Component: PlanetFlags },
+  { id: "colony", Component: PlanetColony },
+  { id: "about", Component: PlanetAbout },
+  { id: "moons", Component: PlanetMoons },
+  { id: "flags", Component: BodyFlags },
+  { id: "initializer", Component: BodyInitializer },
+  { id: "delete", Component: DeleteSection },
+];
+
+/**
+ * A body's Overview: a star's own fields first, then what the body is, holds and carries, who
+ * lives there, where it is and the moons around it.
+ */
+function BodyOverview({ read: listedRead }: { read: BodyRead }) {
+  const preview = useClassPreview(listedRead);
+  const read = preview.read;
+  usePageData(read);
+  const t = useT();
+  const names = useGameDataStore((s) => s.names);
+  const { details, summary, target } = read;
+  const system = useGalaxyStore((s) => s.systems.get(details.id));
+  const { name, star, offers } = useBodyOffers(read);
+  const size = bodySize(summary);
+  const parts = overviewParts(offers, {
+    star,
+    listed: read.listed,
+    sized: size !== null,
+    systemRead: system !== undefined,
+  });
+  const look = lookOf(read, offers);
+  const fields: PlanetFields = {
+    name: offers.planetFields ? name : null,
+    size: offers.planetFields
+      ? { value: size, title: summary.colonised ? t(COLONY_SIZE) : undefined }
+      : null,
+    planetClass: offers.planetClass
+      ? {
+          current: summary.class,
+          colonised: summary.colonised,
+          moon: summary.moon,
+          losses: read.page?.class_losses ?? [],
+        }
+      : null,
+    look: star
+      ? null
+      : look && { system: details.id, planetClass: summary.class, current: look.current },
+    system: offers.move && details.id !== NULL_ID ? details.id : null,
+  };
+  const editsAny =
+    offers.deposits ||
+    offers.modifiers ||
+    offers.digSite ||
+    offers.anomaly ||
+    offers.orbitLine ||
+    (offers.surveys && read.page !== null);
+  const { layout, editing } = useSystemGeometry(details.id);
+  const own = editing.bodies.get(summary.id);
+  const orbitEdited =
+    (bodyOrbit(layout, summary.id) !== null && own?.move === true) || own?.detachOnly === true;
+  return (
+    <>
+      <Head
+        name={name}
+        body={summary}
+        id={read.page === null ? null : summary.id}
+        action={read.listed && <ShowInSystemView system={details.id} body={summary.id} />}
+      />
+      {hasFields(fields) && <PlanetBlock id={summary.id} edits={target.edits} fields={fields} />}
+      {parts.starBlock && system !== undefined && (
+        <StarBlock
+          planet={summary}
+          system={system}
+          look={look?.current ?? null}
+          edits={target.edits}
+        />
+      )}
+      {parts.starWait && <Empty>{t(READING_STARS)}</Empty>}
+      <SpawnHeadNotes read={read} />
+      <OrbitBlock system={details.id} body={summary.id} />
+      {offers.orbitLine && read.listed && hasLineOrbit(summary) && (
+        <OrbitLineBlock body={summary} edits={target.edits} />
+      )}
+      {summary.spawn !== undefined && (
+        <SpawnProperties read={read} spawn={summary.spawn} star={star} preview={preview} />
+      )}
+      {summary.spawn === undefined && (parts.classRow || parts.sizeRow || parts.ringRow) && (
+        <Properties>
+          {parts.classRow && (
+            <PropertyRow label={t("core.field.class")}>
+              {summary.drawn ? t("entity.body_fields.random") : bodyClassName(summary.class, names)}
+            </PropertyRow>
+          )}
+          {parts.sizeRow && size !== null && (
+            <PropertyRow label={t("core.field.size")}>
+              <PlanetSize size={rangeText(size)} />
+            </PropertyRow>
+          )}
+          {parts.ringRow && (
+            <PropertyRow label={t("entity.common.ring")}>
+              <StateValue value={ringValue(undefined, summary.ring)} />
+            </PropertyRow>
+          )}
+        </Properties>
+      )}
+      {SECTIONS.map(({ id, Component, pooled }) => (
+        <ClassDependent key={id} busy={pooled === true && preview.busy}>
+          <Component read={read} offers={offers} orbitEdited={orbitEdited} />
+        </ClassDependent>
+      ))}
+      {(parts.starBlock || hasFields(fields) || editsAny || orbitEdited) && <EditKey />}
+    </>
+  );
+}
+
+/** The generic entity view of a save body whose page couldn't be read, under why it couldn't. */
+function RefusedBody({
+  entry,
+  id,
+  refused,
+  retry,
+}: {
+  entry: Entry;
+  id: number;
+  refused: Read<unknown>;
+  retry: () => void;
+}) {
+  const t = useT();
+  const view = usePage("view", { addr: { kind: "planet", id }, path: [] });
+  // The view says so itself where it couldn't be read either.
+  const line = view.kind !== "failed" && (
+    <ReadLine
+      read={refused}
+      waiting=""
+      failed={(error) => t(ENTITY_MESSAGES.unreadable.planet, { error })}
+      className="muted ins-empty"
+      onRetry={retry}
+    />
+  );
+  return <EntityView entry={entry} fields={line} />;
+}
+
+/**
+ * A body's page, read through the source of the open document's kind. Its Source tab, where the
+ * generic entity view has none, is its system's initializer with the body's block marked.
+ */
+export function BodyPage({
+  entry,
+  kind,
+  system,
+  id,
+}: {
+  entry: Entry;
+  kind: DocumentKind;
+  system: number;
+  id: number;
+}) {
+  const tab = useInspectorStore((s) => s.tab);
+  const listed = useListed(system, id);
+  const source = BODY_SOURCES[kind];
+  const answer = source.useRead(system, id, listed);
+  if ("generic" in answer) return <EntityView entry={entry} />;
+  if ("refused" in answer) return <RefusedBody entry={entry} id={id} {...answer} />;
+  if ("waiting" in answer || "unread" in answer) {
+    return (
+      <>
+        <Head name={entry.label} body={null} id={source.entityTabs ? id : null} />
+        {"waiting" in answer ? (
+          <Empty>{answer.waiting}</Empty>
+        ) : (
+          <SystemContentsLine system={system} read={answer.unread} />
+        )}
+      </>
+    );
+  }
+  if (tab === "source") {
+    const { summary } = answer.read;
+    return (
+      <>
+        <Head name={entry.label} body={summary} id={null} />
+        <InitializerSource system={system} spawn={summary.spawn} />
+      </>
+    );
+  }
+  return <BodyOverview read={answer.read} />;
+}

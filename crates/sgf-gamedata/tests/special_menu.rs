@@ -5,14 +5,14 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use sgf_gamedata::body_effects::LeftOut;
-use sgf_gamedata::generate::{GenerateError, generate};
-use sgf_gamedata::layouts::{DlcNeed, special_initializers};
-use sgf_gamedata::menu::special_layouts;
-use sgf_gamedata::special::{SpecialKind, classify};
-use sgf_gamedata::summary::{
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{DlcNeed, special_initializers};
+use sgf_gamedata::generate::menu::special_layouts;
+use sgf_gamedata::generate::summary::{
     Feature, Presence, Span, add_system_picks, layout_summary, random_summary, star_pick_summary,
 };
+use sgf_gamedata::generate::{GenerateError, generate};
+use sgf_gamedata::special::{SpecialKind, classify};
 
 use common::layouts::{self, FILES};
 use common::{ABUNDANCE, INSTALL};
@@ -397,8 +397,8 @@ fn a_hand_written_install_summarises_each_pick_from_its_layouts() {
     assert_eq!(haven.star_classes[0].name, "Sun");
     assert_eq!(
         haven.planets,
-        Span { min: 5, max: 5 },
-        "the black hole body counts"
+        Span { min: 4, max: 4 },
+        "the black hole among them is a star"
     );
     assert_eq!((haven.max_moons, haven.moons), (1, Presence::Every));
     assert_eq!(haven.belts, Span { min: 1, max: 1 });

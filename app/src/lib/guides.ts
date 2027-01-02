@@ -51,6 +51,15 @@ export function insideExtent(extent: MapExtent, p: Pt): boolean {
     : Math.abs(p.x) <= extent.half && Math.abs(p.y) <= extent.half;
 }
 
+/** Where a point may stand along one axis inside `extent`, with `other` its place along the other. */
+export function rangeInside(extent: MapExtent, other: number): { min: number; max: number } {
+  const max =
+    extent.shape === "circle"
+      ? Math.floor(Math.sqrt(Math.max(0, extent.radius ** 2 - other ** 2)))
+      : extent.half;
+  return { min: -max, max };
+}
+
 /** How far from the origin the map reaches: its circle's radius, or out to its square's corners. */
 export function mapReach(kind: DocumentKind | null, radius: number): number {
   const extent = mapExtent(kind, radius) ?? SCENARIO_SQUARE;

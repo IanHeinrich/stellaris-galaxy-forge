@@ -1,7 +1,8 @@
 //! What the editor knows of particular mods that their files do not say, one file per mod,
 //! each written as facts any mod could have: which megastructure families the add dialog
-//! holds back, how a shader draws, and the Workshop items the app links to. Mod content is
-//! otherwise detected by what its data does, and only this module names a mod.
+//! holds back, how a shader draws, the Workshop items the app links to and the event that
+//! joins a painted galaxy's wormholes. Mod content is otherwise detected by what its data
+//! does, and only this module names a mod.
 
 pub mod giga;
 pub mod paint_a_galaxy;
@@ -9,7 +10,7 @@ pub mod vanilla;
 
 /// What a mod's keys start with, which the mod-name test looks for in string literals outside
 /// this module. A new mod's file adds its prefixes here.
-pub const MOD_PREFIXES: [&str; 7] = [
+pub const MOD_PREFIXES: [&str; 8] = [
     "giga_",
     "ehof_",
     "frameworld_",
@@ -17,6 +18,7 @@ pub const MOD_PREFIXES: [&str; 7] = [
     "pc_pd_",
     "pdengine",
     "nsc_",
+    "painted_galaxy_wormhole.",
 ];
 
 /// A megastructure family the add dialog leaves out for now: its first stage's key, and why.

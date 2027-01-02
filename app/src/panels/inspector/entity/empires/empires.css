@@ -1,0 +1,46 @@
+.ins-emblem {
+  display: inline-flex;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.ins-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The empire's flag at the size the game draws it, in the empire's colour until it is read. */
+.ins-flag {
+  width: 64px;
+  height: 64px;
+  border-radius: 4px;
+}
+
+.ins-flag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A precursor the empire holds: its swatch and name, then Remove or the lock at the row's end. */
+.precursor-held-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.precursor-held-row > .link {
+  flex: none;
+}
+
+.precursor-held-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}

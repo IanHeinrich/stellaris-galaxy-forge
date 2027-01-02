@@ -23,6 +23,10 @@
     "text": "Brückenroute {a} <-> {b} hinzugefügt (Länge {length})",
     "from": "436a1d48"
   },
+  "ops.added_civic": {
+    "text": "Staatselement {civic} zu {empire} hinzugefügt",
+    "from": "60a7eb8e"
+  },
   "ops.added_damaged_ring_world": {
     "text": "Beschädigte Ringwelt um {system} hinzugefügt",
     "from": "d8b71e21"
@@ -47,6 +51,10 @@
     "text": "Flag {flag} an {holder} hinzugefügt",
     "from": "4be67260"
   },
+  "ops.added_gray": {
+    "text": "Grau zu {empire} hinzugefügt, trifft nach einem Tag im Spiel ein",
+    "from": "5369c1b5"
+  },
   "ops.added_header": {
     "text": "Kopfdaten {key} = {value} hinzugefügt",
     "from": "00b77c8a"
@@ -58,6 +66,10 @@
   "ops.added_lanes": {
     "text": "{lanes} hinzugefügt",
     "from": "26b7bb9f"
+  },
+  "ops.added_leader": {
+    "text": "{leader} zu {empire} hinzugefügt",
+    "from": "c6880515"
   },
   "ops.added_marauder_clan": {
     "text": "Marodeur-Klan {clan} hinzugefügt",
@@ -80,8 +92,8 @@
     "from": "06beae5c"
   },
   "ops.added_named_nebula": {
-    "text": "Nebel „{name}“ bei ({x}, {y}) hinzugefügt, Radius {radius}",
-    "from": "0f141c46"
+    "text": "{name} bei ({x}, {y}) hinzugefügt, Radius {radius}",
+    "from": "a0597b68"
   },
   "ops.added_nebula": {
     "text": "Nebel bei ({x}, {y}) hinzugefügt, Radius {radius}",
@@ -94,6 +106,10 @@
   "ops.added_orbit_line_around": {
     "text": "Orbitlinie bei Orbit {orbit} um {body} hinzugefügt",
     "from": "a8b251d9"
+  },
+  "ops.added_paragon": {
+    "text": "Vorbild {leader} zu {empire} hinzugefügt",
+    "from": "ed0d81f2"
   },
   "ops.added_planet": {
     "text": "{planet} in {system} hinzugefügt ({class}, Größe {size}), Orbit {radius} bei {angle}°",
@@ -114,6 +130,10 @@
   "ops.added_precursor_on": {
     "text": "{precursor} für {empire} hinzugefügt, auf {planet}",
     "from": "35347b76"
+  },
+  "ops.added_relic": {
+    "text": "{relic} zu {empire} hinzugefügt",
+    "from": "1dc46297"
   },
   "ops.added_ring_to": {
     "text": "Ring hinzugefügt: {bodies}",
@@ -157,6 +177,17 @@
       "other": "{n} Systeme hinzugefügt"
     },
     "from": "e4e20a2b"
+  },
+  "ops.added_technologies": {
+    "text": "{technologies} an {empire} hinzugefügt",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "{technology} und {n} weitere Technologie an {empire} hinzugefügt",
+      "other": "{technology} und {n} weitere Technologien an {empire} hinzugefügt"
+    },
+    "from": "33cba05e"
   },
   "ops.added_what_to": {
     "text": "{what} hinzugefügt für {holders}",
@@ -204,10 +235,6 @@
     "text": "{edit}, dazu die Orbitlinie",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}, Initialisierer entfernt",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, {what} zurückgenommen",
     "from": "6cda0158"
@@ -228,13 +255,32 @@
     "text": "Umgehung {bypass}",
     "from": "eb29dd84"
   },
+  "ops.changed_empire_flag_and_colours": {
+    "text": "Flagge und Kartenfarben von {empire} geändert",
+    "from": "aafa778c"
+  },
   "ops.changed_fe_zone": {
     "text": "Zone Gefallener Reiche von {system} geändert",
     "from": "b224e11d"
   },
+  "ops.changed_look": {
+    "text": "Aussehen von {body} geändert",
+    "from": "4364cf62"
+  },
   "ops.changed_megastructure_type": {
     "text": "Megastruktur #{id} in {system} geändert: {old} → {new}",
     "from": "b4ed159e"
+  },
+  "ops.changed_owners": {
+    "text": "Besitzer geändert: {systems}",
+    "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "{n} Technologie von {empire} geändert",
+      "other": "{n} Technologien von {empire} geändert"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "{bodies} auf {to} geändert",
@@ -397,6 +443,10 @@
     "text": "Ringwelt bei Orbit {orbit} in {system} gelöscht",
     "from": "7f9f94ce"
   },
+  "ops.dismissed_leader": {
+    "text": "{leader} aus {empire} entlassen",
+    "from": "8eb7b7dd"
+  },
   "ops.done_in": {
     "text": "{edit} ({place})",
     "from": "64fb3c14"
@@ -407,6 +457,26 @@
       "other": "Reiche {ids}"
     },
     "from": "6c1d14f1"
+  },
+  "ops.ended_war": {
+    "text": "Krieg zwischen {attacker} und {defender} beendet",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Krieg zwischen {attacker} und {defender} beendet, mit Waffenstillstand",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "{country} aus dem Krieg zwischen {attacker} und {defender} genommen",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "{country} aus dem Krieg zwischen {attacker} und {defender} genommen, mit Waffenstillstand",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Waffenstillstand zwischen {country} und {other} beendet",
+    "from": "6fd0d976"
   },
   "ops.erased": {
     "text": "{systems} radiert",
@@ -427,9 +497,145 @@
     "text": "{edit}, gefunden von {empires}",
     "from": "a05be73a"
   },
+  "ops.freed_subject": {
+    "text": "{subject} von {from} befreit",
+    "from": "f182f70a"
+  },
+  "ops.galaxy_setting.aggressiveness": {
+    "text": "KI-Aggressivität",
+    "from": "99e03a0d"
+  },
+  "ops.galaxy_setting.command_limit": {
+    "text": "Befehlslimit",
+    "from": "65bce8f3"
+  },
+  "ops.galaxy_setting.crises": {
+    "text": "Krisenstärke",
+    "from": "930ecfc9"
+  },
+  "ops.galaxy_setting.crisis_type": {
+    "text": "Krisentyp",
+    "from": "9ad72022"
+  },
+  "ops.galaxy_setting.cutholoids_scaling": {
+    "text": "Cutholoid-Skalierung",
+    "from": "208c9ce1"
+  },
+  "ops.galaxy_setting.difficulty": {
+    "text": "Schwierigkeit",
+    "from": "b129ae42"
+  },
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": {
+    "text": "KI-Modifikatoren nach Schwierigkeit",
+    "from": "965fcb22"
+  },
+  "ops.galaxy_setting.end_game_start": {
+    "text": "Anfangsjahr des Endgames",
+    "from": "6c39e19b"
+  },
+  "ops.galaxy_setting.fallen_empire_strength": {
+    "text": "Stärke der Gefallenen Reiche",
+    "from": "99cd1f30"
+  },
+  "ops.galaxy_setting.fleet_upkeep": {
+    "text": "Logistikkosten für Flottenunterhalt",
+    "from": "028fe4b2"
+  },
+  "ops.galaxy_setting.growth_scale": {
+    "text": "Wachstumsskalierung",
+    "from": "23687f0b"
+  },
+  "ops.galaxy_setting.ideology_reach": {
+    "text": "Skalierung der Ideologiereichweite",
+    "from": "9f64f739"
+  },
+  "ops.galaxy_setting.logistic_ceiling": {
+    "text": "Logistische Wachstumsobergrenze",
+    "from": "ed297c2f"
+  },
+  "ops.galaxy_setting.mid_game_start": {
+    "text": "Anfangsjahr des Midgames",
+    "from": "24f128ca"
+  },
+  "ops.galaxy_setting.naval_capacity": {
+    "text": "Flottenkapazität",
+    "from": "af46b8c9"
+  },
+  "ops.galaxy_setting.planet_deficit": {
+    "text": "Logistikkosten für Planetendefizite",
+    "from": "473ac8c4"
+  },
+  "ops.galaxy_setting.scaling": {
+    "text": "Skalierte Schwierigkeit",
+    "from": "ce5f7a85"
+  },
+  "ops.galaxy_setting.storm_cap_early": {
+    "text": "Obergrenze Kosmischer Stürme (frühes Spiel)",
+    "from": "9fc3f4dc"
+  },
+  "ops.galaxy_setting.storm_cap_late": {
+    "text": "Obergrenze Kosmischer Stürme (Endgame)",
+    "from": "82e0cdaa"
+  },
+  "ops.galaxy_setting.storm_cap_mid": {
+    "text": "Obergrenze Kosmischer Stürme (Midgame)",
+    "from": "6b542e9f"
+  },
+  "ops.galaxy_setting.storm_chance_early": {
+    "text": "Wahrscheinlichkeit Kosmischer Stürme (frühes Spiel)",
+    "from": "9f0eb60b"
+  },
+  "ops.galaxy_setting.storm_chance_late": {
+    "text": "Wahrscheinlichkeit Kosmischer Stürme (Endgame)",
+    "from": "03ef7967"
+  },
+  "ops.galaxy_setting.storm_chance_mid": {
+    "text": "Wahrscheinlichkeit Kosmischer Stürme (Midgame)",
+    "from": "473b5b22"
+  },
+  "ops.galaxy_setting.storm_cooldown": {
+    "text": "Abklingzeit Kosmischer Stürme",
+    "from": "13d965ef"
+  },
+  "ops.galaxy_setting.storm_devastation": {
+    "text": "Verwüstung durch Kosmische Stürme",
+    "from": "542d9bb2"
+  },
+  "ops.galaxy_setting.technology": {
+    "text": "Technologiekosten",
+    "from": "f87a53b9"
+  },
+  "ops.galaxy_setting.technology_difficulty_scale": {
+    "text": "Technologiekosten nach Schwierigkeit",
+    "from": "529a2504"
+  },
+  "ops.galaxy_setting.traditions": {
+    "text": "Traditionskosten",
+    "from": "94ee6e2e"
+  },
+  "ops.galaxy_setting.victory_year": {
+    "text": "Siegesjahr",
+    "from": "12c18e80"
+  },
+  "ops.galaxy_setting.voidworms_scaling": {
+    "text": "Leerenwurm-Skalierung",
+    "from": "b90ba791"
+  },
   "ops.gathered": {
     "text": "{systems} zusammengezogen",
     "from": "70cecf33"
+  },
+  "ops.gave_landscape": {
+    "text": "Landschaft {landscape} an {body} vergeben",
+    "from": "f5d5171e"
+  },
+  "ops.gave_leader_trait": {
+    "text": "{trait} an {leader} vergeben",
+    "from": "1fb2a522"
+  },
+  "ops.gave_leader_trait_replacing": {
+    "text": "{trait} statt {replaced} an {leader} vergeben",
+    "from": "e2c5ee49"
   },
   "ops.gave_model": {
     "text": "Modell {model} für {body} festgelegt",
@@ -438,6 +644,26 @@
   "ops.gave_ring": {
     "text": "Ring an {body} hinzugefügt",
     "from": "8b2502df"
+  },
+  "ops.gave_species_trait": {
+    "text": "{trait} an {species} vergeben",
+    "from": "6fbf27a9"
+  },
+  "ops.gave_system": {
+    "text": "{system} mit neuem Außenposten an {to} übergeben",
+    "from": "3506360b"
+  },
+  "ops.gave_systems": {
+    "text": "{systems} an {to} übergeben",
+    "from": "22cbf1b8"
+  },
+  "ops.handed_system": {
+    "text": "{system} übergeben: {from} → {to}",
+    "from": "d9b39649"
+  },
+  "ops.in_orbit_of": {
+    "text": "{edit}, im Orbit um {body}",
+    "from": "4e6f20d0"
   },
   "ops.isolated": {
     "text": "{what} isoliert",
@@ -471,6 +697,10 @@
     "text": "Linie am Orbit beibehalten: {bodies}",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "{technology} zu den Forschungsoptionen von {empire} hinzugefügt",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} von {from} nach {to}",
     "from": "a3de5d9e"
@@ -495,6 +725,10 @@
     "text": "{edit}, verknüpft mit {system}",
     "from": "975394a4"
   },
+  "ops.lowered_leader": {
+    "text": "Stufe von {leader} gesenkt: {old} → {new}",
+    "from": "2585a83a"
+  },
   "ops.made_class": {
     "text": "{edit}, Klasse auf {class} geändert",
     "from": "fd59b1dd"
@@ -502,6 +736,26 @@
   "ops.made_class_and_size": {
     "text": "{edit}, Klasse auf {class} und Größe auf {size} geändert",
     "from": "14b8baf6"
+  },
+  "ops.made_leader_immortal": {
+    "text": "{leader} unsterblich gemacht",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "{leader} zu einem legendären Vorbild gemacht",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "{leader} sterblich gemacht",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "{leader} zu einem gewöhnlichen Anführer gemacht",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "{leader} zu einem berühmten Vorbild gemacht",
+    "from": "293919da"
   },
   "ops.made_moon_of": {
     "text": "{body} zum Mond von {parent} gemacht",
@@ -541,6 +795,10 @@
     "text": "{system} zum PaG-Startpunkt ({seat}) gemacht",
     "from": "ea6dba92"
   },
+  "ops.made_unowned": {
+    "text": "Besitzer entfernt: {systems}",
+    "from": "c87edf7e"
+  },
   "ops.marked_home_system": {
     "text": "{system} als Heimatsystem eines Reichs markiert",
     "from": "ba011dd4"
@@ -560,6 +818,26 @@
   "ops.moved_body_in_system": {
     "text": "{body} verschoben: {from} → Orbit {radius} bei {angle}°",
     "from": "90258404"
+  },
+  "ops.moved_date": {
+    "text": "Datum verschoben: {from} → {to}",
+    "from": "2b161359"
+  },
+  "ops.moved_fleet": {
+    "text": "{fleet} von {from} nach {to} verschoben",
+    "from": "afef89ac"
+  },
+  "ops.moved_fleet_from_hyperspace": {
+    "text": "{fleet} aus dem Hyperraum nach {to} verschoben",
+    "from": "5606acc6"
+  },
+  "ops.moved_fleet_in_system": {
+    "text": "{fleet} in {system} verschoben: {from} → {to}",
+    "from": "a0f486bf"
+  },
+  "ops.moved_leader": {
+    "text": "{leader} von {from} zu {to} verschoben",
+    "from": "b7ef7ed2"
   },
   "ops.moved_megastructure": {
     "text": "Megastruktur #{id} ({kind}) in {system} verschoben: {from} → {to}",
@@ -592,13 +870,25 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "{relic} von {from} zu {to} verschoben",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Megastruktur {kind} in {system} verschoben: {from} → {to}",
     "from": "0f54d31f"
   },
+  "ops.moved_subject": {
+    "text": "{subject} zum Untertanen von {to} gemacht, vorher von {from}",
+    "from": "84937674"
+  },
   "ops.moved_system": {
     "text": "{system} von ({from_x}, {from_y}) nach ({x}, {y}) verschoben",
     "from": "4d63cd10"
+  },
+  "ops.placed_system": {
+    "text": "{system} nach ({x}, {y}) verschoben",
+    "from": "8ef2b4f5"
   },
   "ops.moved_wormhole": {
     "text": "Wurmloch in {system} verschoben: {from_radius} bei {from_angle}° → {radius} bei {angle}°",
@@ -628,6 +918,18 @@
     "text": "{systems} gemalt",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "{fleets} nach {to} verschoben",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "{fleets} in {system} verschoben",
+    "from": "8ee2456d"
+  },
+  "ops.parked_fleet": {
+    "text": "{fleet} in {system} geparkt",
+    "from": "85100914"
+  },
   "ops.pasted_planets": {
     "text": {
       "one": "{n} Planet in {system} eingefügt",
@@ -655,13 +957,17 @@
     "text": "{lanes} gesperrt",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Name von {body} wiederhergestellt",
-    "from": "316e27b5"
+  "ops.raised_leader": {
+    "text": "Stufe von {leader} erhöht: {old} → {new}",
+    "from": "4df01882"
   },
   "ops.recomputed_fe_zones": {
     "text": "Automatische Zonen Gefallener Reiche neu berechnet",
     "from": "728d23e6"
+  },
+  "ops.recruited_leader": {
+    "text": "{leader} für {empire} rekrutiert",
+    "from": "8698c486"
   },
   "ops.removed": {
     "text": "{what} entfernt",
@@ -679,9 +985,13 @@
     "text": "Gürtel bei Radius {radius} aus {system} entfernt",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{body} aus {system} entfernt",
-    "from": "1d2b5dc3"
+  "ops.removed_civic": {
+    "text": "Staatselement {civic} von {empire} entfernt",
+    "from": "a16ea2e3"
+  },
+  "ops.removed_civic_and_seat": {
+    "text": "Staatselement {civic} samt Ratssitz von {empire} entfernt",
+    "from": "96bcb174"
   },
   "ops.removed_colony": {
     "text": "Kolonie #{colony} von {planet} entfernt",
@@ -699,10 +1009,6 @@
     "text": "{what} entfernt ({entries})",
     "from": "9375101d"
   },
-  "ops.removed_event_target": {
-    "text": "Ereignisziel {name} entfernt",
-    "from": "e94e094f"
-  },
   "ops.removed_fe_zone": {
     "text": "Zone Gefallener Reiche aus {system} entfernt",
     "from": "3141bf4b"
@@ -719,6 +1025,10 @@
     "text": "Route {a} <-> {b} entfernt ({entries})",
     "from": "4fa039d3"
   },
+  "ops.removed_leader_trait": {
+    "text": "{trait} von {leader} entfernt",
+    "from": "20b71541"
+  },
   "ops.removed_megastructure": {
     "text": "Megastruktur #{id} ({kind}) aus {system} entfernt",
     "from": "73536f4c"
@@ -727,13 +1037,9 @@
     "text": "Modifikator {modifier} von {body} entfernt",
     "from": "812e75fd"
   },
-  "ops.removed_moon": {
-    "text": "{moon} von {planet} aus {system} entfernt",
-    "from": "fc0a0116"
-  },
   "ops.removed_nebula": {
-    "text": "Nebel „{name}“ entfernt ({detail})",
-    "from": "06ca531b"
+    "text": "{name} entfernt ({detail})",
+    "from": "ef88886a"
   },
   "ops.removed_orbit_line": {
     "text": "Orbitlinie bei Orbit {orbit} aus {system} entfernt",
@@ -751,6 +1057,14 @@
     "text": "Planetenmerkmal {feature} ({modifier}) von {body} entfernt",
     "from": "cb99b094"
   },
+  "ops.removed_pre_ftl.planet": {
+    "text": "{empire} entfernt",
+    "from": "bedefa34"
+  },
+  "ops.removed_pre_ftl.tomb_world": {
+    "text": "{empire} entfernt, Tote Welt hinterlassen",
+    "from": "5d1161e0"
+  },
   "ops.removed_precursor": {
     "text": "{precursor} von {empire} entfernt",
     "from": "0d62dfeb"
@@ -759,13 +1073,13 @@
     "text": "{precursor} von {empire} entfernt, auf {planet}",
     "from": "6af162e8"
   },
+  "ops.removed_relic": {
+    "text": "{relic} von {empire} entfernt",
+    "from": "29c21da4"
+  },
   "ops.removed_ring_from": {
     "text": "Ring entfernt: {bodies}",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Ringwelt aus {system} entfernt",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Megastruktur {kind} aus {system} entfernt",
@@ -775,6 +1089,10 @@
     "text": "Route {a} <-> {b} entfernt ({statements})",
     "from": "51ea156b"
   },
+  "ops.removed_species_trait": {
+    "text": "{trait} von {species} entfernt",
+    "from": "9284f7c5"
+  },
   "ops.removed_statements": {
     "text": "{what} entfernt ({statements})",
     "from": "6f2418ab"
@@ -782,6 +1100,17 @@
   "ops.removed_systems": {
     "text": "{what} entfernt ({lanes})",
     "from": "eb4a9d05"
+  },
+  "ops.removed_technologies": {
+    "text": "{technologies} von {empire} entfernt",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "{technology} und {n} weitere Technologie von {empire} entfernt",
+      "other": "{technology} und {n} weitere Technologien von {empire} entfernt"
+    },
+    "from": "9ad6349d"
   },
   "ops.removed_what_from": {
     "text": "{what} entfernt für {holders}",
@@ -814,9 +1143,13 @@
     "text": "{old} in {new} umbenannt",
     "from": "788c3130"
   },
+  "ops.renamed_empire_and_changed_look": {
+    "text": "{empire} in {name} umbenannt, Aussehen geändert",
+    "from": "1972ecb5"
+  },
   "ops.renamed_nebula": {
-    "text": "Nebel {index} von „{old}“ in „{new}“ umbenannt",
-    "from": "de9b2ac7"
+    "text": "{old} in {new} umbenannt",
+    "from": "788c3130"
   },
   "ops.renumbered_to": {
     "text": "{old} → {new}",
@@ -826,25 +1159,9 @@
     "text": "Wurmloch zwischen {a} und {b} neu nummeriert",
     "from": "d0df5f18"
   },
-  "ops.restored": {
-    "text": "{what} wiederhergestellt",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Kolonie #{colony} auf {planet} wiederhergestellt",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Megastruktur #{id} ({kind}) wiederhergestellt",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Ringwelt in {system} wiederhergestellt",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Ringwelt bei Orbit {orbit} in {system} wiederhergestellt",
-    "from": "9610527a"
+  "ops.revealed": {
+    "text": "{system} für {empire} aufgedeckt",
+    "from": "974d2d70"
   },
   "ops.rolled_again": {
     "text": "{system} neu ausgewürfelt, dazu {bodies}",
@@ -902,6 +1219,10 @@
     "text": "Flagge von {empire} festgelegt",
     "from": "232b8d6b"
   },
+  "ops.set_ethics": {
+    "text": "Ethiken von {empire} geändert: {old} → {new}",
+    "from": "18c5158b"
+  },
   "ops.set_fe_links": {
     "text": "Verbindungen zu Gefallenen Reichen festgelegt: {systems}",
     "from": "5ffb3ca5"
@@ -909,6 +1230,10 @@
   "ops.set_flag_colours_on_map": {
     "text": "Flaggenfarben auf der Karte für {empire} festgelegt",
     "from": "f6d20d3d"
+  },
+  "ops.set_galaxy_setting": {
+    "text": "{setting} auf {value} gesetzt",
+    "from": "a50aff03"
   },
   "ops.set_header": {
     "text": "Kopfdaten {key} auf {value} gesetzt",
@@ -951,9 +1276,13 @@
     "text": "Innerer Radius von {system} geändert: {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Länge von Route {a} <-> {b} geändert: {old} → {new} ({entries})",
-    "from": "e3851bbe"
+  "ops.set_leader_age": {
+    "text": "Alter von {leader} geändert: {old} → {new}",
+    "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Seltenheit von {leader} geändert",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Ergebnis des L-Tors auf {outcome} gesetzt",
@@ -963,13 +1292,59 @@
     "text": "Kartenfarben von {empire} auf {border} und {fill} gesetzt",
     "from": "e9527a34"
   },
-  "ops.set_nebula_footprints": {
-    "text": "Nebelwolken und Modifikatoren festgelegt: {systems}",
-    "from": "c54b98d2"
-  },
   "ops.set_nebula_radius": {
     "text": "Radius von {nebula} auf {radius} gesetzt (vorher {before})",
     "from": "1e8426ad"
+  },
+  "ops.set_research": {
+    "text": "Forschung von {empire} auf {technology} gesetzt",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Fortschritt von {empire} bei {technology} geändert: {old} → {new}",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Gelagerte Ingenieur-Forschung von {empire} geändert: {old} → {new}",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Gelagerte Physik-Forschung von {empire} geändert: {old} → {new}",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Gelagerte Sozial-Forschung von {empire} geändert: {old} → {new}",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "{technology} von {empire} auf Stufe {level} gesetzt",
+    "from": "2a749409"
+  },
+  "ops.set_unread_nebula_radius": {
+    "text": "Radius von {nebula} auf {radius} gesetzt",
+    "from": "e032afcc"
+  },
+  "ops.set_pre_ftl_age.key": {
+    "text": "Zeitalter von {empire} auf {age} gesetzt",
+    "from": "bd6915dc"
+  },
+  "ops.set_pre_ftl_age.named": {
+    "text": "Zeitalter von {empire} auf {age} gesetzt",
+    "from": "947ea4b0"
+  },
+  "ops.set_pre_ftl_ages.key": {
+    "text": {
+      "one": "Zeitalter von {n} Zivilisation ohne ÜL-Technologie auf {age} gesetzt",
+      "other": "Zeitalter von {n} Zivilisationen ohne ÜL-Technologie auf {age} gesetzt"
+    },
+    "from": "0b78d43b"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "text": {
+      "one": "Zeitalter von {n} Zivilisation ohne ÜL-Technologie auf {age} gesetzt",
+      "other": "Zeitalter von {n} Zivilisationen ohne ÜL-Technologie auf {age} gesetzt"
+    },
+    "from": "dbad015f"
   },
   "ops.set_seat_of": {
     "text": {
@@ -1008,6 +1383,10 @@
     "text": "Sternenklasse auf {class} gesetzt: {systems}",
     "from": "24ac46c1"
   },
+  "ops.set_stored_resource": {
+    "text": "{resource} von {empire} geändert: {old} → {new}",
+    "from": "2c29f62b"
+  },
   "ops.set_wormhole_pairs": {
     "text": "Wurmlochpaar festgelegt: {systems}",
     "from": "abe1c454"
@@ -1020,13 +1399,25 @@
     "text": "{edit}, bei {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Erforschung von {technology} bei {empire} beendet",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject} samt Orbitlinie",
     "from": "57c270c2"
   },
+  "ops.surveyed": {
+    "text": "{body} für {empire} erkundet",
+    "from": "983aed52"
+  },
   "ops.swapped_systems": {
     "text": "{system} und {with} getauscht",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Forschung von {empire} geändert: {old} → {technology}",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1036,6 +1427,10 @@
     "text": "Kolonie auf {planet}",
     "from": "d7f0fb35"
   },
+  "ops.took_landscape_off": {
+    "text": "Landschaft {landscape} von {body} entfernt",
+    "from": "3dd46d4e"
+  },
   "ops.took_model_off": {
     "text": "Modell {model} von {body} entfernt",
     "from": "d3e93cd0"
@@ -1044,13 +1439,13 @@
     "text": "Ring von {body} entfernt",
     "from": "303281e9"
   },
-  "ops.undid": {
-    "text": "Rückgängig gemacht: {edit}",
-    "from": "5ea581f8"
+  "ops.took_system": {
+    "text": "{system} von {from} genommen, {what} gelöscht",
+    "from": "939e6fc0"
   },
-  "ops.undo_of": {
-    "text": "Rücknahme von „{edit}“",
-    "from": "950e4d2d"
+  "ops.unkept_technology": {
+    "text": "{technology} aus den Forschungsoptionen von {empire} entfernt",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Markierung als Heimatsystem von {system} entfernt",
@@ -1059,6 +1454,10 @@
   "ops.unprevented_lane": {
     "text": "Route {a} <-> {b} freigegeben ({statements})",
     "from": "cc17b831"
+  },
+  "ops.unsurveyed": {
+    "text": "Erkundung von {body} für {empire} zurückgenommen",
+    "from": "cbf88efe"
   },
   "ops.updated_empire_counts": {
     "text": "Anzahlen der Reiche aktualisiert",
@@ -1095,5 +1494,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, dazu die Orbitlinie",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "{country} zu einer Föderation hinzugefügt",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "{country} aus der Föderation entfernt",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "{country} zum Präsidenten der Föderation gemacht",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Himmelskrieg zwischen {first} und {rival} vorbereitet",
+    "from": "4768ddaa"
   }
 }

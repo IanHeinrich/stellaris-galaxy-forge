@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ Hinzufügen…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "Zu diesem System hinzufügen",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ Planet hinzufügen…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ Mond hinzufügen…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ Gürtel hinzufügen…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "Gürtelarten",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ Megastruktur hinzufügen…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ Umgebungsobjekt hinzufügen…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "Planet oder Mond…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "Gürtel",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "Megastruktur…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "Umgebungsobjekt…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "Modifikator…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "Anordnung",
     "from": "5f33ce3f"
@@ -299,12 +351,9 @@
     "text": "Flags",
     "from": "f38d9950"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "one": "{n} Schiff · {power}",
-      "other": "{n} Schiffe · {power}"
-    },
-    "from": "5aa0f5ec"
+  "system.fleets.filter": {
+    "text": "Nach Name oder Besitzer filtern",
+    "from": "dbe02b7b"
   },
   "system.head.added": {
     "text": "+ in dieser Sitzung hinzugefügt",
@@ -333,6 +382,10 @@
   "system.head.day_one_title": {
     "text": "Ein Ereignis gibt dem Reich dieses System am ersten Tag des Spiels.",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "Ein System, das schon im Spielstand war, kannst du nicht umbenennen.",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "Systemname",
@@ -493,10 +546,6 @@
     "text": "Mond",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "Planeten · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "Ring",
     "from": "16b97458"
@@ -564,10 +613,6 @@
   "system.lanes.wayline_title": {
     "text": "Ein Abschnitt eines Weglinien-Netzwerks",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "im Reiter „Routen“",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "Fehlende Außenposten hinzufügen",
@@ -688,6 +733,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "bewohnbar, unbeansprucht",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "Der Initialisierer bestimmt die Planeten dieses Systems.",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "Mond",
@@ -847,30 +896,6 @@
     "text": "Ereignisziel",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "Ereignisse",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "Initialisierer",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "On-Actions",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "Szenario-Effekte",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "Skript-Effekte",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "ausgelöste Initialisierer",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "Skripte · {count}",
     "from": "9ed55120"
@@ -1017,6 +1042,33 @@
   "system.station.wayline_network": {
     "text": "Weglinien-Netzwerk {network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "Erkunden und aufdecken",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "Erkunden",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "Erkundung zurücknehmen",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "Aufdecken",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "{empire} besitzt dieses System, daher zählt für das Spiel jeder Himmelskörper hier als von diesem Reich erkundet.",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "one": "{empire} besitzt {n} dieser Systeme, und für das Spiel zählt jeder Himmelskörper darin als von diesem Reich erkundet.",
+      "other": "{empire} besitzt {n} dieser Systeme, und für das Spiel zählt jeder Himmelskörper darin als von diesem Reich erkundet."
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "Der Inhalt konnte nicht gelesen werden: {error}",

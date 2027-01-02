@@ -10,16 +10,17 @@ import type { PrepareRow } from "../generated/PrepareRow";
 import type { HistoryEntry } from "../generated/HistoryEntry";
 import type { RowChoice } from "../generated/RowChoice";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
-import type { Outcome } from "../lib/prepareCopy";
+import type { Outcome } from "../lib/scenario/prepareCopy";
 import { newSeed } from "../lib/random";
+import { runAnswered } from "./editor/editorEdits";
 import { useEditorStore } from "./editorStore";
 import { documentCapabilities } from "../lib/capabilities";
 import { getPaintLayer, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
-import { PREF_KEYS } from "./prefKeys";
-import { isBoolean, prefField } from "./prefs";
+import { useLayoutStore } from "./app/layoutStore";
+import { PREF_KEYS } from "./app/prefKeys";
+import { isBoolean, prefField } from "./app/prefs";
 import { latest } from "./reads";
 
 /** The Galaxy page's section key, which the inspector keeps open or closed. */
@@ -86,7 +87,7 @@ export interface PrepareState {
   setRowsOpen(open: boolean): void;
   /** Leaves the setup screen for the whole Galaxy page, with the section closed. */
   dismiss(): void;
-  /** Shows the outcome or not; shown after a read that did not ask for the map, it reads again. */
+  /** Shows the outcome or not; shown with no preview standing for the document, it reads one. */
   showOutcome(shown: boolean): void;
   /**
    * Follows an edit, undo or redo: the preview no longer counts the document, and its map goes
@@ -98,9 +99,11 @@ export interface PrepareState {
   followHistory(undo: readonly HistoryEntry[]): void;
   /**
    * Reads the preview again, for an open scenario with game data loaded; else drops it. While
-   * Apply runs it reads nothing: Apply reads it once its edit has landed.
+   * Apply runs it reads nothing.
    */
   refresh(): Promise<void>;
+  /** Marks the preview as out of date, so the section reads it when it is next open. */
+  outdate(): void;
   /** Writes the choices as one edit and closes the section; false when nothing was written. */
   apply(): Promise<boolean>;
   /** Shows the Galaxy page with the section open, the map selection cleared. */
@@ -178,13 +181,14 @@ export function shownProjection(
 }
 
 /**
- * The count the closed section names as pending: none while the choices are the ones the last
- * Apply wrote, so it names what Apply changed rather than what another Apply would.
+ * The count the closed section names as pending: none until it is read for the choices as they
+ * stand, and none while they are the ones the last Apply wrote, so it names what Apply changed
+ * rather than what another Apply would.
  */
 export function pendingChanges(
-  state: Pick<PrepareState, "preview" | "applied" | "choicesApplied">,
+  state: Pick<PrepareState, "preview" | "current" | "applied" | "choicesApplied">,
 ): number | null {
-  if (state.applied !== null && state.choicesApplied) return null;
+  if (!state.current || (state.applied !== null && state.choicesApplied)) return null;
   return state.preview?.changes ?? null;
 }
 
@@ -222,7 +226,7 @@ function prepares(session: Pick<FileSessionState, "status" | "capabilities">): b
 }
 
 /** The Galaxy page is in view: the inspector's tab, in an open dock, on the galaxy itself. */
-export function galaxyShown(): boolean {
+function galaxyShown(): boolean {
   const { tab, collapsed } = useLayoutStore.getState();
   const { stack } = useInspectorStore.getState();
   return tab === "inspector" && !collapsed && stack.length === 1 && stack[0].ref.kind === "galaxy";
@@ -359,7 +363,7 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
   showOutcome(shown) {
     if (get().outcomeShown === shown) return;
     set({ outcomeShown: shown });
-    if (shown && !mapAsked && previewable()) void get().refresh();
+    if (shown && (!mapAsked || !get().current) && previewable()) void get().refresh();
   },
 
   followHistory(undo) {
@@ -389,6 +393,7 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
       set({ preview: null, current: false, error: null });
       return;
     }
+    if (get().error !== null) set({ error: null });
     try {
       const { choices, options, outcomeShown } = get();
       mapAsked = outcomeShown;
@@ -399,14 +404,22 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
     }
   },
 
+  outdate() {
+    asks.next();
+    if (!previewable()) set({ preview: null, current: false, error: null });
+    else if (get().current) set({ current: false });
+  },
+
   async apply() {
     const { choices, preview, current, applying } = get();
     if (applying || !current || preview === null || preview.changes === 0) return false;
     set({ applying: true });
     let done: { seq: number; changes: number } | null = null;
     try {
-      done = await useEditorStore.getState().prepareForNewGame(rowChoices(choices), get().options);
-      if (done === null) return false;
+      const { options } = get();
+      const prepared = await runAnswered(() => ipc.prepareApply(rowChoices(choices), options));
+      if (prepared === null) return false;
+      done = { seq: prepared.edit.entry.seq, changes: prepared.changes };
       set({
         applied: {
           preset: presetOf(choices, currentProfile()),
@@ -423,7 +436,6 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
       set({ applying: false });
       const held = get().preview;
       if (done !== null && held?.map) set({ preview: unmapped(held) });
-      if (done !== null) void get().refresh();
     }
   },
 

@@ -1,4 +1,56 @@
 {
+  "system.add.open": {
+    "text": "+ 添加…",
+    "from": "05b1d1d9"
+  },
+  "system.add.menu": {
+    "text": "添加到此恒星系",
+    "from": "4cf62858"
+  },
+  "system.add.planet": {
+    "text": "+ 添加行星…",
+    "from": "26c5c0da"
+  },
+  "system.add.moon": {
+    "text": "+ 添加卫星…",
+    "from": "c95592bc"
+  },
+  "system.add.belt": {
+    "text": "+ 添加小行星带…",
+    "from": "39e7864a"
+  },
+  "system.add.belt_kinds": {
+    "text": "小行星带种类",
+    "from": "b405940e"
+  },
+  "system.add.megastructure": {
+    "text": "+ 添加巨型结构…",
+    "from": "36a9c148"
+  },
+  "system.add.ambient": {
+    "text": "+ 添加环境物体…",
+    "from": "9d8b6dfb"
+  },
+  "system.add.menu_planet": {
+    "text": "行星或卫星…",
+    "from": "884cd6ff"
+  },
+  "system.add.menu_belt": {
+    "text": "小行星带",
+    "from": "eeebd533"
+  },
+  "system.add.menu_megastructure": {
+    "text": "巨型结构…",
+    "from": "080c9fd6"
+  },
+  "system.add.menu_ambient": {
+    "text": "环境物体…",
+    "from": "546e39e5"
+  },
+  "system.add.menu_modifier": {
+    "text": "修正…",
+    "from": "389920f6"
+  },
   "system.added.arrangement": {
     "text": "排布",
     "from": "5f33ce3f"
@@ -299,11 +351,9 @@
     "text": "标记",
     "from": "f38d9950"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "other": "{n}艘舰船 · {power}"
-    },
-    "from": "5aa0f5ec"
+  "system.fleets.filter": {
+    "text": "按名称或所有者筛选",
+    "from": "dbe02b7b"
   },
   "system.head.added": {
     "text": "+ 本次新增",
@@ -332,6 +382,10 @@
   "system.head.day_one_title": {
     "text": "游戏第一天，一个事件会把这个恒星系交给该帝国。",
     "from": "8dd76a61"
+  },
+  "system.head.name_kept": {
+    "text": "无法重命名存档中原有的恒星系。",
+    "from": "10f0f2c9"
   },
   "system.head.name_label": {
     "text": "恒星系名称",
@@ -491,10 +545,6 @@
     "text": "卫星",
     "from": "9e78b43e"
   },
-  "system.initializer_spawn.planets": {
-    "text": "行星 · {n}",
-    "from": "7f8ca85f"
-  },
   "system.initializer_spawn.ring": {
     "text": "行星环",
     "from": "16b97458"
@@ -562,10 +612,6 @@
   "system.lanes.wayline_title": {
     "text": "驿道网络的一段",
     "from": "07914868"
-  },
-  "system.lanes.where_more": {
-    "text": "在“航道”页",
-    "from": "34220529"
   },
   "system.marauder.add_bases": {
     "text": "添加缺少的哨站",
@@ -686,6 +732,10 @@
   "system.planets.habitable_unclaimed": {
     "text": "宜居，无人宣称",
     "from": "0ae7cfaa"
+  },
+  "system.planets.initializer_hint": {
+    "text": "此恒星系的行星由初始化器决定。",
+    "from": "e2ce19c8"
   },
   "system.planets.moon": {
     "text": "卫星",
@@ -843,30 +893,6 @@
     "text": "事件目标",
     "from": "23ed8bb1"
   },
-  "system.scripts.where_event": {
-    "text": "事件",
-    "from": "862417b9"
-  },
-  "system.scripts.where_initializer": {
-    "text": "初始化器",
-    "from": "f9d7a792"
-  },
-  "system.scripts.where_on_action": {
-    "text": "on_action",
-    "from": "578812ba"
-  },
-  "system.scripts.where_scenario_effect": {
-    "text": "场景效果",
-    "from": "901a1e8a"
-  },
-  "system.scripts.where_scripted_effect": {
-    "text": "脚本效果",
-    "from": "ae6bfb34"
-  },
-  "system.scripts.where_spawned_initializer": {
-    "text": "生成的初始化器",
-    "from": "6f5078e2"
-  },
   "system.scripts_row.title": {
     "text": "脚本 · {count}",
     "from": "9ed55120"
@@ -1012,6 +1038,32 @@
   "system.station.wayline_network": {
     "text": "驿道网络{network}",
     "from": "0ce0e200"
+  },
+  "system.surveys.title": {
+    "text": "调查与揭示",
+    "from": "a3f952b4"
+  },
+  "system.surveys.survey": {
+    "text": "调查",
+    "from": "211bb3de"
+  },
+  "system.surveys.unsurvey": {
+    "text": "撤回调查",
+    "from": "336794b7"
+  },
+  "system.surveys.reveal": {
+    "text": "揭示",
+    "from": "36b830bd"
+  },
+  "system.surveys.owned": {
+    "text": "{empire}拥有此恒星系，因此游戏将这里的所有天体都视为已由其调查。",
+    "from": "c237997a"
+  },
+  "system.surveys.owned_some": {
+    "text": {
+      "other": "{empire}拥有其中{n}个恒星系，游戏将其中的所有天体都视为已由该帝国调查。"
+    },
+    "from": "6516865f"
   },
   "system.tabs.contents_failed": {
     "text": "无法读取内容：{error}",

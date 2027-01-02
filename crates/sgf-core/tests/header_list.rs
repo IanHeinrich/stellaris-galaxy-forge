@@ -79,10 +79,9 @@ fn a_key_the_header_lacks_is_inserted_before_the_first_system() {
     let mut session = PAINTED.open();
     session.apply(shapes(&[])).expect("clear the shapes");
     let cleared = current(&session);
-    let result = session
+    session
         .apply(shapes(&["ring", "spoked"]))
         .expect("list the shapes again");
-    assert_eq!(result.inverse, shapes(&[]));
     assert_eq!(
         values(&session, "supports_shape"),
         owned(&["ring", "spoked"])

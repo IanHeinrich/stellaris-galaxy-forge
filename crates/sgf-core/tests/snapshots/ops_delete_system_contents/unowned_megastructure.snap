@@ -3,30 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Trabano #17 and 4 lanes, with 1 megastructure
-inverse: RestoreEntities "Restored Trabano #17 and 4 lanes"
-  System 17 (1025 bytes)
-  System 268 (789 bytes)
-  System 338 (985 bytes)
-  System 474 (729 bytes)
-  System 512 (746 bytes)
-  Planet 511 (506 bytes)
-  Planet 512 (480 bytes)
-  Planet 513 (478 bytes)
-  Planet 514 (586 bytes)
-  Planet 515 (1025 bytes)
-  Planet 516 (712 bytes)
-  Planet 517 (555 bytes)
-  Planet 518 (638 bytes)
-  Planet 519 (909 bytes)
-  Planet 520 (614 bytes)
-  Planet 521 (876 bytes)
-  Planet 522 (574 bytes)
-  Planet 523 (584 bytes)
-  Planet 524 (874 bytes)
-  Planet 525 (579 bytes)
-  Planet 526 (608 bytes)
-  Megastructure 1 (235 bytes)
-  Clusters 0 (5538 bytes)
 
 --- gamestate
 +++ gamestate

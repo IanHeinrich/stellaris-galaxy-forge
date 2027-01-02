@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed the civic civic_fanatic_purifiers and its council seat from The Chosen #53
-inverse: RestoreEntities "Undid: Removed the civic civic_fanatic_purifiers and its council seat from The Chosen #53"
-  Country 53 (79131 bytes)
-  Leader 139 (942 bytes)
-  CouncilPosition 33554452 (83 bytes)
 
 --- gamestate
 +++ gamestate

@@ -2,9 +2,10 @@ import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { useSystemBodyNamer } from "../../../useBodyName";
 import { removeLineOp, strayLines } from "../../../../lib/details/orbitLines";
 import { rounded } from "../../../../lib/details/orbits";
-import { useEditorStore } from "../../../../store/editorStore";
-import { useT } from "../../../../store/languageStore";
+import { applyOp } from "../../../../store/editor/editorEdits";
+import { useT } from "../../../../store/app/languageStore";
 import { EditRow } from "../../../EditField";
+import { RemoveButton } from "../../entity/RowParts";
 import { Section } from "../../parts";
 
 /**
@@ -14,7 +15,6 @@ import { Section } from "../../parts";
 export function OrbitLineSection({ details }: { details: SystemDetails }) {
   const t = useT();
   const nameOf = useSystemBodyNamer(details.id);
-  const applyOp = useEditorStore((s) => s.applyOp);
   const lines = strayLines(details);
   if (lines.length === 0) return null;
   return (
@@ -32,15 +32,13 @@ export function OrbitLineSection({ details }: { details: SystemDetails }) {
                         name: nameOf(line.around) ?? `#${line.around}`,
                       })}
                 </span>
-                <button
-                  type="button"
-                  className="link"
-                  title={t("system.orbit_lines.remove_title")}
-                  aria-label={t("system.orbit_lines.remove_label", { orbit })}
-                  onClick={() => void applyOp(removeLineOp(details.id, line.id))}
-                >
-                  ×
-                </button>
+                <RemoveButton
+                  remove={{
+                    title: t("system.orbit_lines.remove_title"),
+                    label: t("system.orbit_lines.remove_label", { orbit }),
+                    run: () => void applyOp(removeLineOp(details.id, line.id)),
+                  }}
+                />
               </span>
             </EditRow>
           );

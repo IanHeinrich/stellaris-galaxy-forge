@@ -3,13 +3,13 @@
 
 use crate::common;
 
-use sgf_core::ops::{BodyKind, SystemSpec};
+use sgf_core::ops::{BodyKind, NewModifier, SystemSpec};
 use sgf_gamedata::generate::generate_layout_for;
+use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::initializers::InitPlanet;
 use sgf_gamedata::install::script::Range;
-use sgf_gamedata::layouts::SaveFacts;
 
-use common::layouts::{self, by_name};
+use common::layouts::{self, by_name, fixed_key};
 use common::{ABUNDANCE, INSTALL, SPOT};
 
 /// A body whose class the install makes a star is marked a star, as the system's own star
@@ -137,8 +137,8 @@ fn each_moon_turns_on_from_the_moon_before() {
                 let block = init
                     .planets
                     .iter()
-                    .find(|b| match &planet.name {
-                        Some(name) => b.name.as_ref() == Some(name),
+                    .find(|b| match fixed_key(planet) {
+                        Some(name) => b.name.as_deref() == Some(name),
                         None => b.class.written() == planet.class,
                     })
                     .unwrap_or_else(|| panic!("{layout}: no block for {}", planet.class));
@@ -240,7 +240,11 @@ fn a_bodys_blockers_class_model_and_dlc_branches_run_in_order() {
         (rock.class.as_str(), rock.entity_name.as_deref()),
         ("pc_rock", None)
     );
-    assert_eq!(rock.modifiers, ["fx_mod"], "the else arm");
+    assert_eq!(
+        rock.modifiers,
+        [NewModifier::permanent("fx_mod")],
+        "the else arm"
+    );
 }
 
 #[test]
@@ -252,7 +256,7 @@ fn the_real_installs_effect_layouts_come_out_as_their_scripts_say() {
     let relic = |spec: &SystemSpec| {
         spec.planets
             .iter()
-            .find(|p| p.name.as_deref() == Some("NAME_Unique_System_2_Planet"))
+            .find(|p| fixed_key(p) == Some("NAME_Unique_System_2_Planet"))
             .cloned()
             .expect("Larionessi's world")
     };
@@ -296,7 +300,10 @@ fn the_real_installs_effect_layouts_come_out_as_their_scripts_say() {
     let planet = collided
         .planets
         .iter()
-        .find(|p| p.modifiers.contains(&"collided_planet".to_owned()))
+        .find(|p| {
+            p.modifiers
+                .contains(&NewModifier::permanent("collided_planet"))
+        })
         .expect("the collided planet");
     for blocker in ["d_former_battlefield", "d_crater", "d_ruined_district"] {
         assert!(planet.deposits.contains(&blocker.to_owned()), "{blocker}");

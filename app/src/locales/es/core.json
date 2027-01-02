@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "asteroide #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "asteroide {name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "hábitat #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "Sol y sus vecinos ya están en esta galaxia, así que su cadena de eventos sigue con ellos.",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "Los archivos del juego no dan ningún valor para {keys}, así que se usa el habitual del juego base",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file}: {ignored}, así que se lee la carpeta de usuario predeterminada",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "flota {id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "líder {id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "megaestructura {id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "nave {id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "especie {id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "base estelar {id}",
@@ -179,6 +199,10 @@
     "text": "flota #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "líder #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "megaestructura #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "nave #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "especie #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "base estelar #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "precursor {name}",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "Deshecho: {edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "En el hiperespacio",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "sí",

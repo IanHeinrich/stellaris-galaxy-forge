@@ -121,38 +121,21 @@
     "text": "Показать: {classes}",
     "from": "097de9c4"
   },
-  "fields.tile_picker.group_label": {
-    "text": "Группа: {label}",
-    "from": "1e72d67a"
-  },
-  "fields.initializers.random_label": {
-    "text": "Случайный (без инициализатора)",
-    "from": "47a1d032"
-  },
-  "fields.initializers.used_title": {
-    "text": {
-      "one": "Систем в этом документе, использующих его: {n}",
-      "few": "Систем в этом документе, использующих его: {n}",
-      "many": "Систем в этом документе, использующих его: {n}",
-      "other": "Систем в этом документе, использующих его: {n}"
-    },
-    "from": "f36a13df"
-  },
-  "fields.initializers.bodies_badge": {
-    "text": "{n}п",
-    "from": "233c86dc"
+  "fields.initializers.on_map": {
+    "text": "{count} на этой карте",
+    "from": "3e0525ba"
   },
   "fields.initializers.needs_game_data": {
     "text": "Загрузите данные игры, чтобы выбирать из инициализаторов установленной игры и ее модов.",
     "from": "a9c8db6a"
   },
   "fields.initializers.default": {
-    "text": "по умолчанию",
-    "from": "37a8eec1"
+    "text": "По умолчанию",
+    "from": "21b111cb"
   },
   "fields.initializers.current": {
-    "text": "текущий",
-    "from": "97b05602"
+    "text": "Текущий",
+    "from": "e0d1b682"
   },
   "fields.initializers.unpin_named": {
     "text": "Открепить: {name}",
@@ -170,25 +153,9 @@
     "text": "Закрепить (Ctrl+D)",
     "from": "533119c0"
   },
-  "fields.initializers.spawn_weight": {
-    "text": "Появление государства — записывает {code}",
-    "from": "d6ac6906"
-  },
-  "fields.initializers.spawn_weight_label": {
-    "text": "Вес появления",
-    "from": "f3d222bc"
-  },
-  "fields.initializers.random": {
-    "text": "Случайный",
-    "from": "67bc4844"
-  },
-  "fields.initializers.no_initializer": {
-    "text": "без инициализатора",
-    "from": "f5ebb338"
-  },
-  "fields.initializers.random_note": {
-    "text": "Игра выбирает содержимое системы при создании галактики.",
-    "from": "0577738d"
+  "fields.initializers.example": {
+    "text": "Это пример. При создании галактики игра сгенерирует свой вариант.",
+    "from": "2c9e3f9e"
   },
   "fields.initializers.resources": {
     "text": "Ресурсы",
@@ -214,79 +181,34 @@
     "text": "Соседи",
     "from": "24be7e7c"
   },
-  "fields.initializers.source": {
-    "text": "Источник",
-    "from": "0e570ca6"
-  },
   "fields.initializers.in_use": {
-    "text": "Используется",
-    "from": "750af77a"
+    "text": "На этой карте",
+    "from": "0ee95496"
   },
-  "fields.initializers.unused": {
-    "text": "Ни одна система в этом документе его не использует",
-    "from": "0ff9ad36"
+  "fields.initializers.change": {
+    "text": "Изменить: {name}",
+    "from": "0363a167"
   },
-  "fields.initializers.used": {
+  "fields.initializers.change_many": {
     "text": {
-      "one": "Используется в этом документе: {n} система",
-      "few": "Используется в этом документе: {n} системы",
-      "many": "Используется в этом документе: {n} систем",
-      "other": "Используется в этом документе: {n} системы"
+      "one": "Изменить: {n} система",
+      "few": "Изменить: {n} системы",
+      "many": "Изменить: {n} систем",
+      "other": "Изменить: {n} системы"
     },
-    "from": "f36a13df"
-  },
-  "fields.initializers.new_system_at": {
-    "text": "Новая система: {at}",
-    "from": "5c42ef8c"
-  },
-  "fields.initializers.assign_to": {
-    "text": "Назначить: {name}",
-    "from": "f1c3dcb6"
-  },
-  "fields.initializers.assign_to_many": {
-    "text": {
-      "one": "Назначить системам: {n}",
-      "few": "Назначить системам: {n}",
-      "many": "Назначить системам: {n}",
-      "other": "Назначить системам: {n}"
-    },
-    "from": "01b77c6e"
-  },
-  "fields.initializers.dialog_label": {
-    "text": "Выбор инициализатора",
-    "from": "6a275dbd"
+    "from": "50212f78"
   },
   "fields.initializers.search": {
-    "text": "Поиск инициализаторов",
-    "from": "01bd72c1"
+    "text": "Поиск по названию, планете, имени в скрипте или файлу",
+    "from": "d0c22f98"
   },
   "fields.initializers.help_topic": {
-    "text": "Инициализаторы",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.groups": {
-    "text": "Группы инициализаторов",
-    "from": "c0778c6f"
-  },
-  "fields.initializers.list": {
-    "text": "Инициализаторы",
-    "from": "cfe0ff28"
-  },
-  "fields.initializers.reading": {
-    "text": "Чтение инициализаторов…",
-    "from": "9dec831c"
-  },
-  "fields.initializers.hints_create": {
-    "text": "Вверх/вниз — выбор · Enter — создать · Shift+Enter — создать и не закрывать · Ctrl+D — закрепить · Esc — закрыть",
-    "from": "e66b39c8"
-  },
-  "fields.initializers.hints_assign": {
-    "text": "Вверх/вниз — выбор · Enter — назначить · Shift+Enter — назначить и не закрывать · Ctrl+D — закрепить · Esc — закрыть",
-    "from": "1f45676f"
+    "text": "Что можно искать",
+    "from": "ddeec2fa"
   },
   "fields.initializers.default_title": {
-    "text": "Инициализатор, из которого новая система создается без запроса",
-    "from": "ea000bbd"
+    "text": "Показывает его первым, когда вы щелкаете правой кнопкой мыши пустое место",
+    "from": "e30f34d8"
   },
   "fields.initializers.clear_default": {
     "text": "Сбросить по умолчанию",
@@ -304,17 +226,13 @@
     "text": "☆ Закрепить",
     "from": "dab38bf9"
   },
-  "fields.initializers.create": {
-    "text": "Создать",
-    "from": "4759498a"
-  },
-  "fields.initializers.assign": {
-    "text": "Назначить",
-    "from": "8ece895c"
+  "fields.initializers.use": {
+    "text": "Выбрать эту систему",
+    "from": "ee180bf3"
   },
   "fields.special_picker.in_galaxy": {
-    "text": "Уже есть в этой галактике",
-    "from": "99ae4ad2"
+    "text": "В этой галактике",
+    "from": "e7adff01"
   },
   "fields.special_picker.extras": {
     "text": "Добавить аномалии, места раскопок и мегасооружения",
@@ -327,22 +245,6 @@
   "fields.special_picker.needs_dlc": {
     "text": "Требуется {dlc}, которого нет в этом сохранении",
     "from": "95f6076c"
-  },
-  "fields.special_picker.unpin_named": {
-    "text": "Открепить: {name}",
-    "from": "55a598ec"
-  },
-  "fields.special_picker.pin_named": {
-    "text": "Закрепить: {name}",
-    "from": "f71c261d"
-  },
-  "fields.special_picker.unpin_titled": {
-    "text": "Открепить (Ctrl+D)",
-    "from": "1971cef9"
-  },
-  "fields.special_picker.pin_titled": {
-    "text": "Закрепить (Ctrl+D)",
-    "from": "533119c0"
   },
   "fields.special_picker.refused": {
     "text": "{name}: {reason}",
@@ -360,26 +262,6 @@
     "text": "Системы",
     "from": "d9148b16"
   },
-  "fields.special_picker.dialog_label": {
-    "text": "Добавление особой системы",
-    "from": "561369d2"
-  },
-  "fields.special_picker.search": {
-    "text": "Поиск особых систем",
-    "from": "796233b8"
-  },
-  "fields.special_picker.groups": {
-    "text": "Группы особых систем",
-    "from": "615ba0b6"
-  },
-  "fields.special_picker.list": {
-    "text": "Особые системы",
-    "from": "e50d755a"
-  },
-  "fields.special_picker.reading": {
-    "text": "Чтение особых систем…",
-    "from": "eb8086a9"
-  },
   "fields.special_picker.new_systems_around": {
     "text": {
       "one": "Новые системы вокруг точки {spot}: {n}",
@@ -393,18 +275,6 @@
     "text": "Новая система: {spot}",
     "from": "8b598b13"
   },
-  "fields.special_picker.hints": {
-    "text": "Вверх/вниз — выбор · Enter — разместить · Ctrl+D — закрепить · Esc — закрыть",
-    "from": "fc883d83"
-  },
-  "fields.special_picker.unpin_button": {
-    "text": "★ Открепить",
-    "from": "47a05121"
-  },
-  "fields.special_picker.pin_button": {
-    "text": "☆ Закрепить",
-    "from": "dab38bf9"
-  },
   "fields.special_picker.shuffle": {
     "text": "Перемешать",
     "from": "317cb3a7"
@@ -412,6 +282,177 @@
   "fields.special_picker.place": {
     "text": "Разместить",
     "from": "e9463dcc"
+  },
+  "fields.add_system.title": {
+    "text": "Добавление системы",
+    "from": "a8f79de9"
+  },
+  "fields.add_system.search": {
+    "text": "Поиск по звезде, названию, планете или содержимому",
+    "from": "10401b30"
+  },
+  "fields.add_system.groups": {
+    "text": "Группы систем",
+    "from": "812d4a89"
+  },
+  "fields.add_system.list": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "fields.add_system.nothing_found": {
+    "text": "Ничего не найдено.",
+    "from": "eb1fa112"
+  },
+  "fields.add_system.reading": {
+    "text": "Чтение систем…",
+    "from": "c481c9b8"
+  },
+  "fields.add_system.unique": {
+    "text": "Уникальная",
+    "from": "3a727530"
+  },
+  "fields.add_system.picture": {
+    "text": "Внешний вид: {name}",
+    "from": "bf7eac3f"
+  },
+  "fields.add_system.map_picture": {
+    "text": "Место на карте галактики",
+    "from": "56d55392"
+  },
+  "fields.add_system.random_planets": {
+    "text": "Случайные планеты",
+    "from": "d208cf76"
+  },
+  "fields.add_system.no_planets": {
+    "text": "Без планет",
+    "from": "4852e93c"
+  },
+  "fields.add_system.planets_between": {
+    "text": {
+      "one": "{min}–{n} планета",
+      "few": "{min}–{n} планеты",
+      "many": "{min}–{n} планет",
+      "other": "{min}–{n} планеты"
+    },
+    "from": "7178e0da"
+  },
+  "fields.add_system.planets_rolled": {
+    "text": "{count}, возможно от {min} до {max}",
+    "from": "6e513c5e"
+  },
+  "fields.add_system.in_this_galaxy": {
+    "text": "В этой галактике",
+    "from": "e7adff01"
+  },
+  "fields.saved_system.save_title": {
+    "text": "Сохранить в Мои системы",
+    "from": "d35a9871"
+  },
+  "fields.saved_system.reading": {
+    "text": "Чтение системы…",
+    "from": "9cbfc4c9"
+  },
+  "fields.saved_system.name": {
+    "text": "Название",
+    "from": "dcd1d522"
+  },
+  "fields.saved_system.planets_and_moons": {
+    "text": "{planets} и {moons}",
+    "from": "f48e11ea"
+  },
+  "fields.saved_system.stays_behind": {
+    "text": "Не войдет",
+    "from": "75a19c70"
+  },
+  "fields.saved_system.taken": {
+    "text": "У вас уже есть система с названием {name}, сохранено: {day}.",
+    "from": "d111e074"
+  },
+  "fields.saved_system.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "fields.saved_system.save": {
+    "text": "Сохранить",
+    "from": "1509f561"
+  },
+  "fields.saved_system.keep_both": {
+    "text": "Оставить обе",
+    "from": "93672212"
+  },
+  "fields.saved_system.replace": {
+    "text": "Заменить",
+    "from": "95e15439"
+  },
+  "fields.saved_system.none": {
+    "text": "Сохраненных систем пока нет. Щелкните систему на карте правой кнопкой мыши и выберите «Сохранить в Мои системы…» или импортируйте систему из файла.",
+    "from": "d4a7b3d0"
+  },
+  "fields.saved_system.saved": {
+    "text": "Сохранено",
+    "from": "b5c120b3"
+  },
+  "fields.saved_system.needs": {
+    "text": "Требуется",
+    "from": "5f9bbdd1"
+  },
+  "fields.saved_system.missing_mod": {
+    "text": "Нет мода",
+    "from": "3218605d"
+  },
+  "fields.saved_system.rename": {
+    "text": "Переименовать",
+    "from": "3064d79a"
+  },
+  "fields.saved_system.rename_title": {
+    "text": "Переименовать: {name}",
+    "from": "e84e258e"
+  },
+  "fields.saved_system.export": {
+    "text": "Экспорт…",
+    "from": "4a4c59c5"
+  },
+  "fields.saved_system.delete": {
+    "text": "Удалить",
+    "from": "e2d0a549"
+  },
+  "fields.saved_system.import": {
+    "text": "Импорт…",
+    "from": "ea94509e"
+  },
+  "fields.saved_system.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "fields.add_system.symmetry_adds": {
+    "text": {
+      "one": "Всего симметрия размещает {n} систему, каждая генерируется отдельно.",
+      "few": "Всего симметрия размещает {n} системы, каждая генерируется отдельно.",
+      "many": "Всего симметрия размещает {n} систем, каждая генерируется отдельно.",
+      "other": "Всего симметрия размещает {n} системы, каждая генерируется отдельно."
+    },
+    "from": "b64aab81"
+  },
+  "fields.add_system.symmetry_left_out": {
+    "text": {
+      "one": "Пропущено из-за нехватки места: {n} копия.",
+      "few": "Пропущено из-за нехватки места: {n} копии.",
+      "many": "Пропущено из-за нехватки места: {n} копий.",
+      "other": "Пропущено из-за нехватки места: {n} копии."
+    },
+    "from": "7f553e32"
+  },
+  "fields.add_system.symmetry_saved": {
+    "text": "Симметрия не копирует сохраненные системы.",
+    "from": "a6b4454b"
+  },
+  "fields.add_system.symmetry_special": {
+    "text": "Симметрия не копирует особые системы.",
+    "from": "964c5a73"
+  },
+  "fields.add_system.symmetry_cluster": {
+    "text": "Симметрия не копирует кластеры.",
+    "from": "703681df"
   },
   "fields.star_picker.more": {
     "text": "Другие звезды… ({count})",
@@ -421,21 +462,25 @@
     "text": "Выберите из всех звезд, включая двойные, тройные и добавленные модами.",
     "from": "b8d83d79"
   },
-  "fields.star_picker.title_add": {
-    "text": "Выбор звезды для новой системы",
-    "from": "0c055586"
-  },
-  "fields.star_picker.place": {
-    "text": "Разместить",
-    "from": "e9463dcc"
-  },
   "fields.star_picker.title_one": {
     "text": "Выбор звезды",
     "from": "d4176867"
   },
+  "fields.star_picker.title_class": {
+    "text": "Выбор класса звезды",
+    "from": "7767d000"
+  },
+  "fields.star_picker.title_set": {
+    "text": "Выбор набора звезд",
+    "from": "1c7d9859"
+  },
   "fields.star_picker.title_mix": {
     "text": "Выбор звезд для смеси",
     "from": "94d44ac4"
+  },
+  "fields.star_picker.reading": {
+    "text": "Чтение классов звезд…",
+    "from": "3f6dfb1f"
   },
   "fields.star_picker.search": {
     "text": "Поиск звезд",
@@ -474,6 +519,26 @@
     "text": "Выбрать эту звезду",
     "from": "3af5b5c7"
   },
+  "fields.star_picker.use_class": {
+    "text": "Выбрать этот класс",
+    "from": "b57bb187"
+  },
+  "fields.star_picker.use_set": {
+    "text": "Выбрать этот набор",
+    "from": "04c35668"
+  },
+  "fields.star_picker.for": {
+    "text": "Для: {name}",
+    "from": "8d8ddbc6"
+  },
+  "fields.star_picker.back": {
+    "text": "Назад",
+    "from": "76900f1b"
+  },
+  "fields.star_picker.systems": {
+    "text": "Системы с этой звездой",
+    "from": "e336fb83"
+  },
   "fields.star_builder.reading": {
     "text": "Чтение вариантов расположения…",
     "from": "a4c9d044"
@@ -482,9 +547,9 @@
     "text": "Сборка системы с несколькими звездами",
     "from": "daeb6dd9"
   },
-  "fields.star_builder.cancel": {
-    "text": "Отмена",
-    "from": "19766ed6"
+  "fields.star_builder.how_many": {
+    "text": "Сколько звезд",
+    "from": "a3e61ebb"
   },
   "fields.star_builder.place": {
     "text": "Разместить",
@@ -506,13 +571,25 @@
     "text": "Звезда {n}",
     "from": "19442dfc"
   },
-  "fields.star_builder.unused_slot": {
-    "text": "В этом расположении нет третьей звезды",
-    "from": "91c79c83"
+  "fields.star_builder.game_sets": {
+    "text": "Или возьмите набор из игры",
+    "from": "c9a3355a"
+  },
+  "fields.star_builder.more_sets": {
+    "text": "Другие наборы… ({count})",
+    "from": "160bae15"
   },
   "fields.star_builder.map_icon": {
     "text": "Значок на карте галактики",
     "from": "7d998450"
+  },
+  "fields.star_builder.own_stars": {
+    "text": "Как ее собственные звезды",
+    "from": "60e9252b"
+  },
+  "fields.star_builder.closest": {
+    "text": "Ближайший: {name}",
+    "from": "2e0c8830"
   },
   "fields.star_builder.no_planets": {
     "text": "Без планет",
@@ -521,10 +598,6 @@
   "fields.star_builder.join": {
     "text": "Соединить с ближайшими системами",
     "from": "f416b164"
-  },
-  "fields.star_builder.planets_note": {
-    "text": "Планеты создаются под выбранные звезды.",
-    "from": "bbd3747d"
   },
   "fields.spawn.flag": {
     "text": "флаг: {flag}",

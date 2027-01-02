@@ -6,17 +6,17 @@ use std::collections::BTreeSet;
 use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
-use crate::entity::facts::species::species_row;
+use crate::entity::facts::species::{species_row, species_traits};
 use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::format::save::write::flags::today;
-use crate::format::save::write::restore::{Found, live};
+use crate::format::save::read::dates::today;
+use crate::format::save::read::table_rows::{Found, live};
 use crate::keys;
-use crate::ops::SavedTable;
 use crate::ops::rules::shown_name;
 use crate::projections::galaxy::LocalisedNames;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::leaders::{LeaderDesign, LeaderEmpire, LeaderPosting, LeaderView};
 
 pub(crate) const ENVOY: &str = "envoy";
@@ -128,7 +128,7 @@ fn design(node: &Node, src: &[u8]) -> Option<LeaderDesign> {
 /// The type of the council seat the leader's `council_location` names.
 fn council_seat(doc: &Document, node: &Node, src: &[u8]) -> Option<String> {
     let id = reference(node.find(keys::COUNCIL_LOCATION, src)?, keys::ID, src)?;
-    let seat = row(doc, SavedTable::CouncilPosition, id)?;
+    let seat = row(doc, Table::CouncilPosition, id)?;
     owned_text(&seat.node, keys::TYPE, seat.src)
 }
 
@@ -171,7 +171,7 @@ fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
         PLANET => named(EntityKind::Planet),
         "empire" => named(EntityKind::Country),
         "army" => id
-            .and_then(|id| row(doc, SavedTable::Army, id))
+            .and_then(|id| row(doc, Table::Army, id))
             .map(|army| read::name(&army.node, army.src)),
         _ => None,
     };
@@ -179,7 +179,7 @@ fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
 }
 
 /// The living row `id` of `table`; `None` for one that will not parse too.
-pub(crate) fn row(doc: &Document, table: SavedTable, id: u32) -> Option<Found<'_>> {
+pub(crate) fn row(doc: &Document, table: Table, id: u32) -> Option<Found<'_>> {
     live(doc, table, id).ok().flatten()
 }
 
@@ -200,7 +200,7 @@ pub(crate) fn of_country(
     let mut leaders: Vec<LeaderView> = read::ids(node, keys::OWNED_LEADERS, src)
         .into_iter()
         .filter_map(|id| {
-            let found = row(doc, SavedTable::Leader, id).filter(|l| !died(&l.node, l.src))?;
+            let found = row(doc, Table::Leader, id).filter(|l| !died(&l.node, l.src))?;
             Some(LeaderView {
                 ruler: ruler == Some(id),
                 heir: heir == Some(id),
@@ -233,22 +233,27 @@ pub(crate) fn empire(
 ) -> LeaderEmpire {
     let government = node.find(keys::GOVERNMENT, src);
     let text = |key| owned_text(government?, key, src);
-    let class = |id: u32| {
+    let species: BTreeSet<u32> = leaders.iter().filter_map(|leader| leader.species).collect();
+    let class = |&id: &u32| {
         let (species, src) = species_row(doc, id)?;
         Some((id, owned_text(&species, keys::CLASS, src)?))
+    };
+    let traits = |&id: &u32| {
+        let (species, src) = species_row(doc, id)?;
+        Some((id, species_traits(&species, src)))
     };
     LeaderEmpire {
         government: text(keys::TYPE),
         authority: text(keys::AUTHORITY),
-        species_classes: leaders
-            .iter()
-            .filter_map(|leader| leader.species)
-            .collect::<BTreeSet<u32>>()
-            .into_iter()
-            .filter_map(class)
-            .collect(),
+        species_classes: species.iter().filter_map(class).collect(),
+        species_traits: species.iter().filter_map(traits).collect(),
     }
 }
+
+/// The `leader_flags` of a leader without the line.
+pub(crate) const DEFAULT_FLAGS: u32 = 448;
+/// The bit of `leader_flags` for a leader who never dies of old age.
+pub(crate) const IMMORTAL: u32 = 2;
 
 /// Leader `id`, whose entity is `node`, whatever office its country gives it.
 pub(crate) fn view(
@@ -267,6 +272,9 @@ pub(crate) fn view(
         level: read::scalar_u32(node, keys::LEVEL, src).unwrap_or_default(),
         experience: read::scalar_f64(node, keys::EXPERIENCE, src).unwrap_or_default(),
         age: u32::try_from(real_age(node, src, today)).unwrap_or_default(),
+        immortal: read::scalar_u32(node, keys::LEADER_FLAGS, src)
+            .is_some_and(|flags| flags & IMMORTAL != 0),
+        immortal_trait: None,
         hired: date(node, keys::RECRUITMENT_DATE, src),
         traits: traits(node, &class, src),
         trait_picks: trait_picks(node, src),

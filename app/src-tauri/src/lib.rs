@@ -3,9 +3,11 @@
 pub mod bug_report;
 pub mod commands;
 pub mod editors;
+pub mod events;
 pub mod game;
 pub mod known_problems;
 pub mod link;
+pub mod links;
 pub mod log;
 pub mod shared_folder;
 pub mod state;
@@ -20,13 +22,14 @@ use tauri::{AppHandle, Builder, Env, Manager, RunEvent, Runtime};
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
         .manage(log::Log::default())
-        .manage(state::AppState::default())
-        .manage(state::GameDataState::default())
-        .manage(state::BackupRecords::default())
-        .manage(state::TextureState(Textures::new(None)))
+        .manage(state::document::AppState::default())
+        .manage(state::game_data::GameDataState::default())
+        .manage(state::backups::BackupRecords::default())
+        .manage(state::saved_systems::SavedSystems::default())
+        .manage(state::game_data::TextureState(Textures::new(None)))
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
-        .manage(state::UpdateState::default())
+        .manage(commands::UpdateState::default())
         .manage(known_problems::KnownProblemsState::default())
         .manage(bug_report::BugReportState::default())
         .manage(link::LinkState::default())
@@ -62,6 +65,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_megastructure_type_choices,
             commands::add_random_system,
             commands::add_random_systems,
+            commands::show_new_systems,
             commands::add_special_system,
             commands::roll_special_cluster,
             commands::add_special_cluster,
@@ -73,7 +77,17 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::file_star_class,
             commands::add_built_system,
             commands::remove_added_systems,
+            commands::get_saved_systems,
+            commands::preview_saved_system,
+            commands::save_system,
+            commands::rename_saved_system,
+            commands::delete_saved_system,
+            commands::export_saved_system,
+            commands::import_saved_systems,
+            commands::show_saved_system,
+            commands::add_saved_system,
             commands::add_body,
+            commands::show_new_body,
             commands::get_body_classes,
             commands::add_megastructure,
             commands::add_habitat,
@@ -122,6 +136,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_species_face,
             commands::get_empire_species,
             commands::get_government,
+            commands::get_research,
             commands::leader_level_op,
             commands::get_map_knowledge,
             commands::survey_op,
@@ -191,6 +206,14 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_ship_sizes,
             commands::get_country_types,
             commands::get_strategic_resources,
+            commands::get_relic_defs,
+            commands::get_relics,
+            commands::get_diplomacy,
+            commands::get_powers,
+            commands::get_standings,
+            commands::get_war_in_heaven,
+            commands::get_war,
+            commands::get_federation,
             commands::get_leader_classes,
             commands::get_leader_traits,
             commands::get_species_traits,
@@ -199,6 +222,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_ethics,
             commands::get_authorities,
             commands::get_civics,
+            commands::get_technologies,
             commands::get_resource_icons,
             commands::get_lgate_outcome_mods,
             commands::get_textures,
@@ -207,6 +231,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_system_roll,
             commands::get_class_rolls,
             commands::check_for_update,
+            commands::download_update,
             commands::install_update,
             commands::allow_known_problems,
             commands::log_failure,
@@ -255,8 +280,12 @@ pub fn run() {
         bug_reports.copy_to(dir.join("bug-report"));
     }
     if let Ok(dir) = app.path().app_local_data_dir() {
-        app.state::<state::BackupRecords>()
+        app.state::<state::backups::BackupRecords>()
             .keep_in(dir.join("backup-records.json"));
+    }
+    if let Ok(dir) = app.path().app_data_dir() {
+        app.state::<state::saved_systems::SavedSystems>()
+            .keep_in(dir.join("my-systems"));
     }
     if let Some(link) = link {
         link::open(app.handle(), link);
@@ -265,7 +294,9 @@ pub fn run() {
         link::take_over_from(app.handle(), folder);
     }
     app.run(|app, event| match event {
-        RunEvent::Exit => closing(app),
+        RunEvent::Exit => {
+            closing(app);
+        }
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => {
             for link in urls
@@ -279,8 +310,9 @@ pub fn run() {
     });
 }
 
-/// What the app does last, whether it exits or an installer ends it.
-pub fn closing<R: Runtime>(app: &AppHandle<R>) {
-    app.state::<state::BackupRecords>().flushed();
-    app.state::<log::Log>().close();
+/// What the app does last, whether it exits or an installer ends it. Returns whether this run had
+/// crashed, for [`log::Log::reopen`] when it goes on after all.
+pub fn closing<R: Runtime>(app: &AppHandle<R>) -> bool {
+    app.state::<state::backups::BackupRecords>().flushed();
+    app.state::<log::Log>().close()
 }

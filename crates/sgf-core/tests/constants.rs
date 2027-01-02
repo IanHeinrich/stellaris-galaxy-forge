@@ -10,14 +10,13 @@ use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
 use sgf_core::format::save::{
-    BYPASS_KINDS, OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR,
-    WHOLE_ENTRIES_FROM_MAJOR,
+    OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR, WHOLE_ENTRIES_FROM_MAJOR,
 };
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
     DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FE_ZONE_EXTENT, FE_ZONE_RADIUS,
 };
-use sgf_core::format::scenario::paint::RESERVED_SEAT_NAMES;
+use sgf_core::format::scenario::paint::script::RESERVED_SEAT_NAMES;
 use sgf_core::format::scenario::placed::STAR_BODY;
 use sgf_core::guides::L_CLUSTER;
 use sgf_core::ops::rules::{FURNACE_ENTITY, GALAXY_REACH, RELAY_RADIUS_FACTOR, TOP_LEADER_LEVEL};
@@ -25,7 +24,9 @@ use sgf_core::ops::{
     BELT_SCATTER, BULK_ADD_CAP, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, SPAWN_BUFFER,
     STORED_ORBIT_SLACK, SystemRadii,
 };
+use sgf_core::planet_art;
 use sgf_core::prepare::{PrepareChoice, PreparePreset, PrepareRow};
+use sgf_core::saved_system::ASTEROID_CLASS_PREFIX;
 use sgf_core::views::Capabilities;
 
 use crate::common;
@@ -88,6 +89,11 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "What an L-Cluster system's initializer, or one of its star flags, starts with.",
         "LCLUSTER_PREFIX",
         format!("{LCLUSTER_PREFIX:?}"),
+    );
+    constant(
+        "What an asteroid's planet class starts with, to tell one the install lacks.",
+        "ASTEROID_CLASS_PREFIX",
+        format!("{ASTEROID_CLASS_PREFIX:?}"),
     );
     constant(
         "How close the game lets a system it spawns stand to another.",
@@ -186,12 +192,6 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "OLD_SCALING_OFF",
         format!("{OLD_SCALING_OFF:?}"),
     );
-    let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
-    constant(
-        "The bypass types a megastructure the editor adds or moves may stand for.",
-        "MEGASTRUCTURE_BYPASS_KINDS",
-        format!("[{}] as const", bypass_kinds.join(", ")),
-    );
     constant(
         "The first major version whose saves take an added system.",
         "ADDED_SYSTEMS_FROM_MAJOR",
@@ -258,6 +258,28 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "How far out, as a share of its system's inner radius, a megastructure built outside the gravity well stands.",
         "RELAY_RADIUS_FACTOR",
         RELAY_RADIUS_FACTOR.to_string(),
+    );
+    constant(
+        "A planet's ring about its disc: its outer half width in radii of the disc, its half height as a share of that, its inner edge as a share of its outer one, and its turn on screen in radians.",
+        "RING_ART",
+        format!(
+            "{{ major: {}, flattening: {}, inner: {}, tilt: {} }} as const",
+            planet_art::RING_MAJOR,
+            planet_art::RING_FLATTENING,
+            planet_art::RING_INNER,
+            planet_art::RING_TILT
+        ),
+    );
+    constant(
+        "The light a planet's atmosphere adds about its limb: its reach in radii of the disc for each unit of the class's width, its strength for each unit of the class's intensity, the circles it fades out over, and how far inside the limb it starts as a share of its reach.",
+        "HAZE_ART",
+        format!(
+            "{{ width: {}, alpha: {}, steps: {}, inset: {} }} as const",
+            planet_art::HAZE_WIDTH,
+            planet_art::HAZE_ALPHA,
+            planet_art::HAZE_STEPS,
+            planet_art::HAZE_INSET
+        ),
     );
     constant(
         "The model the game swaps an Arc Furnace's planet to, which hides it inside the furnace.",

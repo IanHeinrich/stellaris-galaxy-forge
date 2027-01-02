@@ -4,8 +4,8 @@ import type { ScenarioProfile } from "../../generated/ScenarioProfile";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { standingProfile } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { standingProfile } from "../../store/file/paintModStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { HelpLink } from "../HelpLink";
 import {

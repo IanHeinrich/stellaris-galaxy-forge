@@ -29,12 +29,8 @@ fn two_capped_systems_of_one_layout_each_count_and_uncount_one() {
         }
         let count = |session: &Session| initializer_counts(session.doc())["trappist_initializer"];
         assert_eq!(count(&session), before + 2);
-        let result = round_trip_step(&mut session, "remove one", Op::RemoveSystem { system: id });
+        round_trip_step(&mut session, "remove one", Op::RemoveSystem { system: id });
         assert_eq!(count(&session), before + 1);
-        let Op::AddSystemFromSpec { spec } = &result.inverse else {
-            panic!("{:?}", result.inverse);
-        };
-        assert!(spec.capped);
         round_trip_step(
             &mut session,
             "remove the other",

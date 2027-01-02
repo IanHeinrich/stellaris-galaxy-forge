@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use sgf_core::message::Message;
-use sgf_core::ops::{NewName, Op};
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
 
 use crate::common;
@@ -43,15 +43,9 @@ fn one_by_one(open: Open, ops: impl IntoIterator<Item = Op>) -> (Vec<Op>, Sessio
 
 /// A batch of those of `ops` that are taken leaves the save, and tells the app, what they do one
 /// after another. The details of every system are as built afresh when it is applied, undone and
-/// redone. Returns how many ops the batch was sent and how many its inverse holds: members
-/// written together have one between them.
+/// redone.
 #[track_caller]
-fn assert_same_as_one_by_one(
-    name: &str,
-    open: Open,
-    ops: Vec<Op>,
-    at_least: usize,
-) -> (usize, usize) {
+fn assert_same_as_one_by_one(name: &str, open: Open, ops: Vec<Op>, at_least: usize) {
     let (ops, singly, touched) = one_by_one(open, ops);
     let sent = ops.len();
     assert!(sent >= at_least, "{name}: {sent} of the ops");
@@ -75,15 +69,6 @@ fn assert_same_as_one_by_one(
     assert!(holds(&session, &written), "{name}: redo wrote other bytes");
     assert_eq!(redone.touched, result.touched, "{name}");
     assert_fresh(&session, name);
-
-    let Op::Batch { ops: inverse, .. } = &result.inverse else {
-        panic!("{name}: {:?}", result.inverse);
-    };
-    let steps = inverse.len();
-    session.apply_inverse(result.inverse).expect(name);
-    assert!(holds(&session, &loaded), "{name}: the inverse");
-    assert_fresh(&session, name);
-    (sent, steps)
 }
 
 /// Each sample, with two empires that can build outposts in it.
@@ -107,8 +92,7 @@ fn many_systems_handed_over() {
     for (name, open, [to, _]) in SAMPLES {
         let owned = systems(&open()).into_iter().filter(|(_, o)| o.is_some());
         let ops = owned.map(|(system, _)| hand(system, to)).collect();
-        let (sent, steps) = assert_same_as_one_by_one(name, open, ops, 15);
-        assert!(steps < sent, "{name}: no two of {sent} written together");
+        assert_same_as_one_by_one(name, open, ops, 15);
     }
 }
 
@@ -118,8 +102,7 @@ fn many_unowned_systems_given() {
         let unowned = systems(&open()).into_iter().filter(|(_, o)| o.is_none());
         let ops = unowned.step_by(12).zip(to.into_iter().cycle());
         let ops = ops.map(|((system, _), to)| hand(system, to)).collect();
-        let (sent, steps) = assert_same_as_one_by_one(name, open, ops, 15);
-        assert!(steps < sent, "{name}: no two of {sent} written together");
+        assert_same_as_one_by_one(name, open, ops, 15);
     }
 }
 
@@ -128,8 +111,7 @@ fn many_systems_left() {
     for (name, open, _) in SAMPLES {
         let owned = systems(&open()).into_iter().filter(|(_, o)| o.is_some());
         let ops = owned.map(|(system, _)| leave(system)).collect();
-        let (sent, steps) = assert_same_as_one_by_one(name, open, ops, 15);
-        assert!(steps < sent, "{name}: no two of {sent} written together");
+        assert_same_as_one_by_one(name, open, ops, 15);
     }
 }
 
@@ -177,8 +159,7 @@ fn an_occupier_loses_and_gains_in_one_batch() {
     let others = others.filter(|&(id, owner)| owner == Some(1) && ![99, 137].contains(&id));
     let mut ops = vec![hand(137, 0)];
     ops.extend(others.take(2).map(|(system, _)| hand(system, 3)));
-    let counts = assert_same_as_one_by_one("occupied", occupied, ops, 3);
-    assert_eq!(counts, (3, 2));
+    assert_same_as_one_by_one("occupied", occupied, ops, 3);
 }
 
 /// A rename of the receiver, which writes its country and stales no details, and one of a body in
@@ -198,15 +179,13 @@ fn an_op_of_another_kind_between_changes_of_owner() {
             Op::RenameEmpire {
                 country: 1,
                 name: name.clone(),
-                value: None,
-                custom_name: true,
             },
         ),
         (
             "a body renamed",
             Op::RenameBody {
                 body: *bodies.last().expect("a body"),
-                name: NewName::Literal(name),
+                name,
             },
         ),
     ] {
@@ -217,8 +196,7 @@ fn an_op_of_another_kind_between_changes_of_owner() {
             hand(owned[2], 1),
             hand(3, 1),
         ];
-        let counts = assert_same_as_one_by_one(label, open, ops, 5);
-        assert_eq!(counts, (5, 3), "{label}");
+        assert_same_as_one_by_one(label, open, ops, 5);
     }
 }
 
@@ -251,13 +229,16 @@ fn a_fleet_another_system_lists_changes_hands_there() {
 #[test]
 fn a_batch_with_a_refused_member_writes_nothing() {
     let refused = [
-        (hand(9999, 1), "system 9999 does not exist"),
-        (hand(718, 9999), "country 9999 does not exist"),
+        (hand(9999, 1), "System #9999 doesn't exist."),
+        (hand(718, 9999), "Country #9999 doesn't exist."),
         (
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         ),
-        (hand(718, 3), "Roschon #718 is already empire #3's"),
+        (
+            hand(718, 3),
+            "No need to give Roschon #718 to empire #3, which already owns it.",
+        ),
     ];
     let mut session = warm(open());
     let graph = session.graph().clone();
@@ -283,7 +264,7 @@ fn a_batch_leaves_no_system_with_a_capital_arkship() {
             "\t\t\ttype=\"sarkship_capital\"\n",
         );
     });
-    let message = "Yillion #402 can't change hands: it holds an empire's capital";
+    let message = "Can't change the owner of Yillion #402, because it holds an empire's capital.";
     for ops in [[leave(67), leave(402)], [leave(402), leave(67)]] {
         assert_refusals(&mut session, [(batch(ops.into()), message)]);
     }

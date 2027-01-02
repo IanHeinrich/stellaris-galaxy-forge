@@ -15,6 +15,7 @@ import type { Op } from "../generated/Op";
 import type { SystemNode } from "../generated/SystemNode";
 import { FLAG_DATES } from "../generated/constants";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
+import type { Read } from "./read";
 import { doneIn, oneStep } from "./systemsBatch";
 
 /** Who holds a flag, as the ops name it. */
@@ -177,6 +178,17 @@ export function systemsWithFlag(systems: Iterable<SystemNode>, name: string): nu
   return ids;
 }
 
+/** How many of `systems` have each flag any of them has. */
+export function systemsPerFlag(systems: Iterable<SystemNode>): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const system of systems) {
+    for (const name of new Set(system.flags.map((flag) => flag.name))) {
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 const { origin: FLAG_ORIGIN, month_days: MONTH_DAYS, year_days: YEAR_DAYS } = FLAG_DATES;
 const DAY_HOURS = 24;
 
@@ -278,6 +290,18 @@ function lasts(sites: readonly FlagSiteView[]): string | null {
 
 export const NOTHING_SETS_IT: MessageKey = "edits.flag_card.nothing_sets_it";
 const ONLY_TESTED: MessageKey = "edits.flag_card.only_tested";
+
+/** `flagCard` for a flag as it was `read`: one that couldn't be says why. */
+export function flagReadCard(
+  name: string,
+  read: Read<FlagView | null>,
+  template: string | null = null,
+): CardItem {
+  if (read.kind === "ready") return flagCard(name, read.value, template);
+  const note =
+    read.kind === "failed" ? t("edits.flag_card.unread", { message: read.message }) : undefined;
+  return { label: name, effects: [], note };
+}
 
 /**
  * A flag's hover card from what the catalogue read of it: its name and label, then what its tests

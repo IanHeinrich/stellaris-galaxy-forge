@@ -3,6 +3,10 @@
     "text": "거주지 추가",
     "from": "0133fd0a"
   },
+  "errors.action.add_leader": {
+    "text": "지도자 추가",
+    "from": "4ab2569b"
+  },
   "errors.action.add_megastructure": {
     "text": "거대 구조물 추가",
     "from": "dd32de6b"
@@ -31,6 +35,10 @@
     "text": "제국에 선구자 부여",
     "from": "92f3c282"
   },
+  "errors.action.leave_tomb_world": {
+    "text": "죽은 행성으로 남기기",
+    "from": "3429f6a4"
+  },
   "errors.action.list_precursor_planets": {
     "text": "선구자를 둘 수 있는 행성 목록 보기",
     "from": "8af79e91"
@@ -42,6 +50,10 @@
   "errors.action.prepare": {
     "text": "새 게임을 위한 시나리오 준비",
     "from": "5c69929a"
+  },
+  "errors.action.set_pre_ftl_age": {
+    "text": "초광속 이전 문명의 시대 변경",
+    "from": "b8a519e0"
   },
   "errors.action.show_art": {
     "text": "게임 아트 표시",
@@ -59,105 +71,133 @@
     "text": "제국에서 선구자 제거",
     "from": "b9367624"
   },
+  "errors.app.crashed": {
+    "text": "Galaxy Forge 내부에서 문제가 발생했습니다.",
+    "from": "3b67fa45"
+  },
   "errors.app.no_added": {
-    "text": "이 문서에는 이번 세션에 추가한 성계가 없습니다",
-    "from": "1f96b40f"
+    "text": "이 문서에는 파일을 연 뒤에 추가한 성계가 없습니다.",
+    "from": "4ee5c275"
   },
   "errors.app.no_added_bodies": {
-    "text": "이 문서에는 행성을 추가할 수 없습니다",
-    "from": "9fe84003"
+    "text": "이 문서에는 행성을 추가할 수 없습니다.",
+    "from": "cd6bc223"
   },
   "errors.app.no_ambient_objects": {
-    "text": "이 문서에는 배경 물체를 추가할 수 없습니다",
-    "from": "e96dad17"
+    "text": "이 문서에는 배경 물체를 추가할 수 없습니다.",
+    "from": "ff4bcc5f"
   },
   "errors.app.no_built": {
-    "text": "이 문서에는 쌍성이나 삼중성 성계를 만들어 추가할 수 없습니다",
-    "from": "71a23cab"
+    "text": "이 문서에는 쌍성이나 삼중성 성계를 만들어 추가할 수 없습니다.",
+    "from": "5d6469e6"
   },
   "errors.app.no_bulk_add": {
-    "text": "이 문서에는 성계를 한꺼번에 추가할 수 없습니다",
-    "from": "2cd9f7d2"
+    "text": "이 문서에는 성계를 한꺼번에 추가할 수 없습니다.",
+    "from": "7fe71d9d"
   },
   "errors.app.no_counts": {
-    "text": "제국 수는 시나리오에만 있습니다",
-    "from": "5d9f554b"
+    "text": "제국 수는 시나리오에만 있습니다.",
+    "from": "bddf12bb"
   },
   "errors.app.no_export": {
-    "text": "이 문서는 시나리오로 내보낼 수 없습니다",
-    "from": "503f1bb0"
+    "text": "이 문서는 시나리오로 내보낼 수 없습니다.",
+    "from": "3d7b9b64"
   },
   "errors.app.no_file": {
-    "text": "다시 읽을 파일이 문서에 없습니다",
-    "from": "1dbd7bf3"
+    "text": "다시 읽을 파일이 문서에 없습니다.",
+    "from": "5d9309ca"
   },
   "errors.app.no_habitats": {
-    "text": "이 문서에는 거주지를 추가할 수 없습니다",
-    "from": "94841335"
+    "text": "이 문서에는 거주지를 추가할 수 없습니다.",
+    "from": "5b0077c3"
   },
   "errors.app.no_initializer": {
-    "text": "게임 데이터에 이니셜라이저가 없습니다: {name}",
-    "from": "556c6118"
+    "text": "게임 데이터에 {name} 이니셜라이저가 없습니다.",
+    "from": "c703dddc"
   },
   "errors.app.no_megastructures": {
-    "text": "이 문서에는 거대 구조물을 추가할 수 없습니다",
-    "from": "cd987976"
+    "text": "이 문서에는 거대 구조물을 추가할 수 없습니다.",
+    "from": "f05fe302"
   },
   "errors.app.no_program_picked": {
-    "text": "먼저 '기타...'에서 프로그램을 고르십시오",
-    "from": "6d2b49c8"
+    "text": "먼저 '기타...'에서 프로그램을 고르십시오.",
+    "from": "949e5445"
   },
   "errors.app.no_ring_worlds": {
-    "text": "이 문서에는 링 월드를 추가할 수 없습니다",
-    "from": "1e641167"
+    "text": "이 문서에는 링 월드를 추가할 수 없습니다.",
+    "from": "78850fcb"
   },
   "errors.app.no_rolls": {
-    "text": "이 문서에는 무작위로 뽑은 성계를 추가할 수 없습니다",
-    "from": "5b3f9d02"
+    "text": "이 문서에는 무작위로 뽑은 성계를 추가할 수 없습니다.",
+    "from": "48d9c9fd"
+  },
+  "errors.app.no_saved_systems": {
+    "text": "이 문서에는 저장한 성계를 추가할 수 없습니다.",
+    "from": "0145febb"
   },
   "errors.app.no_settings_folder": {
-    "text": "앱에 설정 폴더가 없습니다",
-    "from": "206ceb9e"
+    "text": "앱에 설정 폴더가 없습니다.",
+    "from": "1bc4d9a4"
   },
   "errors.app.no_special": {
-    "text": "이 문서에는 특수 성계를 추가할 수 없습니다",
-    "from": "8a32a54f"
+    "text": "이 문서에는 특수 성계를 추가할 수 없습니다.",
+    "from": "eeca18a6"
+  },
+  "errors.app.no_federation": {
+    "text": "그 연방은 더 이상 저장 게임에 없습니다.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "그 전쟁은 이미 끝났습니다.",
+    "from": "fc9732fd"
   },
   "errors.app.no_update": {
-    "text": "확인한 업데이트가 없습니다",
-    "from": "4c056ab2"
+    "text": "먼저 업데이트를 확인하십시오.",
+    "from": "8d2f30c4"
   },
   "errors.app.no_zones": {
-    "text": "몰락한 제국 영역은 시나리오에만 있습니다",
-    "from": "6a3c88a6"
+    "text": "몰락한 제국 영역은 시나리오에만 있습니다.",
+    "from": "984138a4"
   },
   "errors.app.none_added": {
-    "text": "이 성계는 이번 세션에 추가한 것이 아닙니다",
-    "from": "4104e335"
+    "text": "이 성계 중에는 저장 게임을 연 뒤에 추가한 것이 없습니다.",
+    "from": "90a05e56"
   },
   "errors.app.not_a_game_file": {
-    "text": "불러온 게임 데이터나 열린 시나리오의 파일이 아님: {path}",
-    "from": "3b860bcc"
+    "text": "{path} 파일은 불러온 게임 데이터나 열린 시나리오의 파일이 아니므로 열 수 없습니다.",
+    "from": "aac4548e"
   },
   "errors.app.not_a_script": {
-    "text": "스크립트 파일이 아님: {path}",
-    "from": "2b5e9113"
+    "text": "{path} 파일은 스크립트 파일이 아니므로 열 수 없습니다.",
+    "from": "f9865961"
   },
   "errors.app.not_our_link": {
-    "text": "이 앱에서 열 수 없는 링크: {url}",
-    "from": "d9a8d08b"
+    "text": "{url} 링크는 이 앱에서 여는 링크가 아니므로 열 수 없습니다.",
+    "from": "649a7f7a"
   },
   "errors.app.not_prepared": {
-    "text": "이 문서는 새 게임용으로 준비되지 않았습니다",
-    "from": "dc2c7bdd"
+    "text": "이 문서는 새 게임용으로 준비되지 않았습니다.",
+    "from": "39f338ca"
   },
   "errors.app.not_rolled": {
-    "text": "이 문서의 천체는 무작위로 정해지지 않았습니다",
-    "from": "745e3219"
+    "text": "이 문서의 천체는 무작위로 정해지지 않았습니다.",
+    "from": "515ec36c"
   },
   "errors.app.unsaved_changes": {
-    "text": "문서에 저장하지 않은 변경 사항이 있습니다",
-    "from": "573f2274"
+    "text": "문서에 저장하지 않은 변경 사항이 있습니다.",
+    "from": "f7ab818b"
+  },
+  "errors.app.update_no_answer": {
+    "text": "업데이트 서버가 응답을 멈췄습니다. 인터넷 연결을 확인하고 다시 시도하십시오.",
+    "from": "953a4523"
+  },
+  "errors.archive.damaged": {
+    "text": "{path} 파일이 손상되었거나 불완전합니다.",
+    "from": "26c110ab"
+  },
+  "errors.archive.empty": {
+    "text": "gamestate가 비어 있음",
+    "from": "ca2d996d"
   },
   "errors.archive.galaxy": {
     "text": "{path}: `galaxy` 블록: {error}",
@@ -166,6 +206,22 @@
   "errors.archive.io": {
     "text": "{path}: {detail}",
     "from": "b48bb6dc"
+  },
+  "errors.archive.left.edits": {
+    "text": "편집한 내용은 그대로 열려 있습니다.",
+    "from": "a05172cc"
+  },
+  "errors.archive.left.file": {
+    "text": "파일은 원래 그대로입니다.",
+    "from": "3a024cdf"
+  },
+  "errors.archive.left.file_and_edits": {
+    "text": "파일은 원래 그대로이며 편집한 내용도 열려 있습니다.",
+    "from": "f0cfb23c"
+  },
+  "errors.archive.left.nothing": {
+    "text": "파일에 아무것도 기록되지 않았습니다.",
+    "from": "1dbf7f40"
   },
   "errors.archive.meta": {
     "text": "meta: {error}",
@@ -179,45 +235,85 @@
     "text": "{path}: 아카이브에 `{member}` 항목이 없습니다",
     "from": "0af98e13"
   },
-  "errors.archive.stranded": {
-    "text": "{path}: 새 저장 게임을 쓰지 못했습니다({detail}), 원본 위치: {backup}",
-    "from": "b7820a39"
+  "errors.archive.not_saved.changed": {
+    "text": "동시에 다른 프로그램이 변경하여 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "1f9faee4"
   },
-  "errors.archive.zip": {
-    "text": "{path}: {detail}",
-    "from": "b48bb6dc"
+  "errors.archive.not_saved.folder_missing": {
+    "text": "폴더가 없어 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "db880151"
+  },
+  "errors.archive.not_saved.in_use": {
+    "text": "다른 프로그램이 사용 중이어서 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "8bd092a8"
+  },
+  "errors.archive.not_saved.new_file_in_use": {
+    "text": "백신 같은 다른 프로그램이 새 파일을 사용 중이어서 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "3a31030e"
+  },
+  "errors.archive.not_saved.no_room": {
+    "text": "디스크가 가득 차서 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "e8756ebd"
+  },
+  "errors.archive.not_saved.other": {
+    "text": "{path} 파일을 저장하지 못했습니다({detail}). {left}",
+    "from": "d480c26b"
+  },
+  "errors.archive.not_saved.read_only": {
+    "text": "읽기 전용이어서 {path} 파일을 저장하지 못했습니다. {left}",
+    "from": "77b58c55"
+  },
+  "errors.archive.read_back": {
+    "text": "다시 읽은 내용이 기록한 내용과 다름",
+    "from": "8a94a2f4"
+  },
+  "errors.archive.too_large": {
+    "text": "{path} 파일은 압축을 풀면 Stellaris 저장 게임보다 데이터가 훨씬 많으므로, 손상되었거나 앱을 비정상 종료시키려고 만든 파일일 수 있습니다.",
+    "from": "aa44c7bd"
+  },
+  "errors.archive.unverified": {
+    "text": "새 파일이 검사를 통과하지 못해 {path} 파일을 저장하지 않았습니다({detail}). 기존 파일은 변경되지 않았습니다. 이 문제를 신고해 주십시오.",
+    "from": "308840f5"
   },
   "errors.at.flags": {
     "text": "전역 플래그",
-    "from": "3fc31b69"
+    "from": "5b0c2ed4"
   },
   "errors.at.header": {
     "text": "시나리오 헤더",
-    "from": "7450529a"
+    "from": "70dd4005"
   },
   "errors.at.meta": {
-    "text": "저장 게임 meta",
-    "from": "227bab08"
+    "text": "저장 게임의 meta 파일",
+    "from": "d8dd2e96"
   },
   "errors.at.nebula": {
     "text": "성운 {id}",
     "from": "3fd3ad88"
   },
   "errors.at.record": {
-    "text": "저장 게임 구문",
-    "from": "5b6bd703"
+    "text": "저장 게임의 일부",
+    "from": "93bae90b"
+  },
+  "errors.at.settings": {
+    "text": "은하 설정",
+    "from": "b2cd7989"
   },
   "errors.at_byte": {
     "text": "{reason}(바이트 {offset})",
     "from": "bd4578da"
   },
+  "errors.batch_one_at_a_time": {
+    "text": "이 편집은 하나씩 적용하십시오. 게임 데이터에서 값을 가져오는 편집은 일괄 작업의 맨 앞에 있어야 합니다.",
+    "from": "ec42a2ea"
+  },
   "errors.check.batch": {
-    "text": "일괄 작업은 검사할 수 없음: 각 작업을 따로 검사하십시오",
-    "from": "7ebdfa49"
+    "text": "일괄 작업은 검사할 수 없습니다. 각 작업을 따로 검사하십시오.",
+    "from": "72006059"
   },
   "errors.check.follow_up": {
-    "text": "{op} 검사 불가: 두 번째 단계에 첫 번째 단계 적용이 필요함",
-    "from": "fbe95b1e"
+    "text": "{op} 작업은 첫 번째 단계를 적용해야 두 번째 단계를 확인할 수 있어 검사할 수 없습니다.",
+    "from": "e36441d6"
   },
   "errors.class_rolls.no_body": {
     "text": "존재하지 않는 천체: {body}",
@@ -235,13 +331,45 @@
     "text": "천체 {body}(이)가 될 수 있는 유형은 게임을 시작하기 전에는 알 수 없습니다",
     "from": "1fcdfaf6"
   },
+  "errors.document.backup_name": {
+    "text": "{path}: 백업에 쓰는 이름입니다. 다른 이름을 고르십시오.",
+    "from": "a0a8f3b8"
+  },
+  "errors.document.backup_name_taken": {
+    "text": "이름이 {name}인 백업이 이미 있어 아무것도 변경하지 않았습니다.",
+    "from": "2602bc74"
+  },
+  "errors.document.backup_unreadable": {
+    "text": "{backup} 백업을 읽을 수 없어 아무것도 변경하지 않았습니다. {detail}",
+    "from": "9068a180"
+  },
   "errors.document.changed_on_disk": {
     "text": "{path}: 열거나 마지막으로 저장한 뒤 디스크에서 변경됨",
     "from": "71718ced"
   },
+  "errors.document.copy_over_original": {
+    "text": "{path} 파일은 현재 열려 있으므로 사본으로 바꿀 수 없습니다. 다른 이름을 고르십시오.",
+    "from": "5574cbd8"
+  },
+  "errors.document.links_broken": {
+    "text": "편집 뒤에 Stellaris를 충돌시키거나 웜홀을 망가뜨릴 수 있는 끊어진 연결이 남아 {path} 파일을 저장하지 않았습니다. 기존 파일은 변경되지 않았습니다. 이 문제를 신고해 주십시오.",
+    "from": "d7e1c885"
+  },
+  "errors.document.links_disagree": {
+    "text": "편집 뒤에 서로 맞지 않는 연결이 남아 {path} 파일을 저장하지 않았습니다. 기존 파일은 변경되지 않았습니다. 이 문제를 신고해 주십시오.",
+    "from": "96008db3"
+  },
+  "errors.document.no_backup": {
+    "text": "{path} 파일은 백업이 아니므로 아무것도 변경하지 않았습니다.",
+    "from": "562f2ac4"
+  },
   "errors.document.no_path": {
     "text": "문서를 저장한 적이 없어 저장할 경로가 없습니다",
     "from": "e4bdc036"
+  },
+  "errors.document.not_a_backup": {
+    "text": "{backup} 파일은 {path}의 백업이 아닙니다. 아무것도 변경하지 않았습니다.",
+    "from": "4d56cf9a"
   },
   "errors.document.scan": {
     "text": "gamestate: {error}",
@@ -275,6 +403,10 @@
     "text": "거대 구조물 유형 변경",
     "from": "da09ebbc"
   },
+  "errors.doing.change_pre_ftl": {
+    "text": "초광속 이전 문명 변경",
+    "from": "cec858f5"
+  },
   "errors.doing.clear_for_ring_world": {
     "text": "링 월드를 위한 성계 비우기",
     "from": "81a2f329"
@@ -282,6 +414,10 @@
   "errors.doing.copy_planets": {
     "text": "행성 복사",
     "from": "d5936b59"
+  },
+  "errors.doing.keep_system": {
+    "text": "성계 저장",
+    "from": "3a6c9705"
   },
   "errors.doing.list_megastructure_types": {
     "text": "거대 구조물이 될 수 있는 유형 목록 보기",
@@ -328,90 +464,90 @@
     "from": "7963e612"
   },
   "errors.for_save.no_names": {
-    "text": "저장 게임과 설치 폴더에 남은 미사용 항성 이름이 없습니다",
-    "from": "2a5bb5a4"
+    "text": "저장 게임과 설치 폴더에 남은 미사용 항성 이름이 없습니다.",
+    "from": "72038eaa"
   },
   "errors.for_save.same_for_new": {
-    "text": "새 성계는 그대로 다시 뽑을 수 없으며, 추가한 뒤 다시 뽑은 성계만 가능합니다",
-    "from": "7de2b043"
+    "text": "새 성계는 그대로 다시 뽑을 수 없습니다. 추가한 성계만 다시 뽑을 수 있습니다.",
+    "from": "5dc52fc2"
   },
   "errors.for_save.unknown_cluster": {
-    "text": "'특수 성계...' 메뉴에 없는 성단: {cluster}",
-    "from": "e66b90bf"
+    "text": "특수 성계 메뉴에 {cluster} 성단이 없습니다.",
+    "from": "f7abb10a"
   },
   "errors.generate.no_arrangement": {
     "text": {
-      "other": "항성 {n}개를 배치하는 일반 {usage} 이니셜라이저가 설치 폴더에 없습니다"
+      "other": "항성 {n}개를 배치하는 일반 {usage} 이니셜라이저가 설치 폴더에 없습니다."
     },
-    "from": "27050bfe"
+    "from": "1b9263f4"
   },
   "errors.generate.no_class_for": {
     "text": {
-      "other": "항성 {n}개를 분류할 항성 유형이 설치 폴더에 없습니다"
+      "other": "항성이 {n}개인 성계에 쓸 항성 유형이 설치 폴더에 없습니다."
     },
-    "from": "0ff4659b"
+    "from": "3ce53bcf"
   },
   "errors.generate.no_initializer": {
-    "text": "성계를 뽑을 일반 {usage} 이니셜라이저가 설치 폴더에 없습니다",
-    "from": "c7a73b4a"
+    "text": "성계를 뽑을 일반 {usage} 이니셜라이저가 설치 폴더에 없습니다.",
+    "from": "2709acba"
   },
   "errors.generate.no_layout_for": {
-    "text": "항성 유형 {class}의 성계를 만들 수 있는 {usage} 이니셜라이저가 설치 폴더에 없습니다",
-    "from": "d01e5090"
+    "text": "항성 유형 {class}의 성계를 만들 수 있는 {usage} 이니셜라이저가 설치 폴더에 없습니다.",
+    "from": "389a0c02"
   },
   "errors.generate.no_planet_class": {
-    "text": "궤도 {orbit}에서 생성될 수 있는 행성 유형이 없습니다",
-    "from": "1bf18d7a"
+    "text": "궤도 {orbit}에서 생성될 수 있는 행성 유형이 없습니다.",
+    "from": "9eeaa412"
   },
   "errors.generate.no_size": {
-    "text": "크기를 뽑을 수 없는 유형: {class}",
-    "from": "b4221914"
+    "text": "{class} 유형에는 뽑을 크기가 없어 천체를 만들 수 없습니다.",
+    "from": "cb698879"
   },
   "errors.generate.no_star": {
-    "text": "{list}에서 생성될 수 있는 항성 유형이 없습니다",
-    "from": "45a7d16a"
+    "text": "{list}에서 생성될 수 있는 항성 유형이 없습니다.",
+    "from": "c0980756"
   },
   "errors.generate.no_star_body": {
-    "text": "항성의 행성 유형이 지정되지 않은 유형: {class}",
-    "from": "553f15e0"
+    "text": "항성 유형 {class}에는 항성의 행성 유형이 지정되어 있지 않아 성계를 만들 수 없습니다.",
+    "from": "4c08b137"
   },
   "errors.generate.no_stars": {
-    "text": "항성을 선택하지 않았습니다",
-    "from": "a2c2e173"
+    "text": "먼저 항성을 선택하십시오.",
+    "from": "46d014f2"
   },
   "errors.generate.not_a_star": {
-    "text": "항성이 아님: {class}",
-    "from": "6c3bb926"
+    "text": "{class} 유형은 항성이 아니므로 항성으로 쓸 수 없습니다.",
+    "from": "ee061c90"
   },
   "errors.generate.not_fileable": {
-    "text": "성계를 분류할 수 있는 항성 유형이 아님: {class}",
-    "from": "89d62968"
+    "text": "항성 유형 {class}의 성계는 만들 수 없습니다.",
+    "from": "5454deb2"
   },
   "errors.generate.not_plain": {
-    "text": "빌더가 항성을 배열하는 일반 배치가 아님: {layout}",
-    "from": "dab68ec2"
+    "text": "{layout} 배치는 일반 배치가 아니므로 항성을 배열할 수 없습니다.",
+    "from": "7a3047f5"
   },
   "errors.generate.star_count": {
     "text": {
-      "other": "{layout}: 항성 {stars}개가 아니라 {n}개를 배치함"
+      "other": "{layout} 배치는 항성을 {stars}개가 아니라 {n}개 배치합니다."
     },
-    "from": "349b4281"
+    "from": "ab2f90a2"
   },
   "errors.generate.unknown_layout": {
-    "text": "설치 폴더에 없는 성계 이니셜라이저: {layout}",
-    "from": "df8229d3"
+    "text": "설치 폴더에 {layout} 성계 이니셜라이저가 없습니다.",
+    "from": "47871baa"
   },
   "errors.generate.unknown_planet_class": {
-    "text": "행성 유형이 아님: {class}",
-    "from": "57becf94"
+    "text": "설치 폴더에 {class} 행성 유형이 없습니다.",
+    "from": "9d326a29"
   },
   "errors.generate.unknown_star": {
-    "text": "항성 목록도 항성 유형도 아님: {star}",
-    "from": "e75be747"
+    "text": "설치 폴더에 {star} 항성 유형이나 항성 목록이 없습니다.",
+    "from": "73e03dc3"
   },
   "errors.generate.unsupported": {
-    "text": "{layout} 생성 불가: {why}",
-    "from": "d1f40a0c"
+    "text": "{layout} 배치로 성계를 만들 수 없습니다: {why}.",
+    "from": "a66bfbc6"
   },
   "errors.intro.many": {
     "text": {
@@ -599,585 +735,829 @@
     "text": "Galaxy Forge는 아직 이 거대 구조물 추가를 지원하지 않습니다. 건설하면 다른 행성이나 구획도 생기기 때문입니다.",
     "from": "e7d269d4"
   },
+  "errors.nested_too_deeply": {
+    "text": "블록이 게임에서 쓰는 것보다 훨씬 깊게 중첩되어 있어, 손상되었거나 앱을 비정상 종료시키려고 만든 파일일 수 있음",
+    "from": "acedc9af"
+  },
   "errors.no_game_data": {
-    "text": "{action} 작업에는 게임 데이터가 필요합니다",
-    "from": "69ce8e95"
+    "text": "{action} 작업을 하려면 게임 데이터를 불러오십시오.",
+    "from": "952c790f"
   },
   "errors.no_install": {
     "text": "Stellaris 설치 폴더를 찾지 못했습니다. 검색한 위치: {searched}",
     "from": "ce14a816"
   },
+  "errors.no_install_no_steam": {
+    "text": "Stellaris 설치 폴더를 찾지 못했고, 검색할 Steam 폴더도 없습니다",
+    "from": "c654b813"
+  },
   "errors.no_planet_class": {
-    "text": "설치 폴더에 없는 행성 유형: {class}",
-    "from": "1bda3f2b"
+    "text": "설치 폴더에 {class} 행성 유형이 없습니다.",
+    "from": "9d326a29"
   },
   "errors.no_session": {
-    "text": "열린 저장 게임이 없습니다",
-    "from": "dbe8cee2"
+    "text": "열린 저장 게임이 없습니다.",
+    "from": "20eb8df7"
+  },
+  "errors.not_a_date": {
+    "text": "2200.01.01 형식의 날짜가 아님: {text}",
+    "from": "92a0afb7"
   },
   "errors.not_found": {
-    "text": "찾지 못함: {what}",
-    "from": "693a222a"
+    "text": "찾을 수 없습니다: {what}.",
+    "from": "9874d320"
   },
   "errors.op.already_in_system": {
-    "text": "행성 {body}(은)는 이미 성계 {system}의 천체입니다",
-    "from": "40e81bc3"
+    "text": "{body}(은)는 이미 {system}에 있으므로 이동할 수 없습니다.",
+    "from": "813611c3"
   },
   "errors.op.already_normal": {
-    "text": "모든 항로가 이미 게임이 쓰는 길이입니다",
-    "from": "c636641b"
-  },
-  "errors.op.ambient_slot_taken": {
-    "text": "배경 물체 {object}(을)를 되돌려 쓸 수 없음: 자리가 이미 차 있음",
-    "from": "dd554e47"
+    "text": "모든 항로가 이미 게임이 쓰는 길이입니다.",
+    "from": "e8b6fe86"
   },
   "errors.op.anomaly_absent": {
-    "text": "행성 {body}에 이상 현상이 없습니다",
-    "from": "d5163e14"
+    "text": "{body}에 이상 현상이 없습니다.",
+    "from": "b89f12bc"
   },
   "errors.op.anomaly_present": {
-    "text": "행성 {body}에 이미 이상 현상 {anomaly}(이)가 있습니다",
-    "from": "4f7fc7f1"
+    "text": "{body}에 이미 이상 현상이 있습니다({anomaly}). 다른 것을 추가하려면 먼저 제거하십시오.",
+    "from": "6badbe4d"
   },
   "errors.op.asteroid_not_allowed": {
-    "text": "소행성이 될 수 없는 대상: {what}",
-    "from": "884249c2"
+    "text": "소행성은 {what}(이)가 될 수 없습니다.",
+    "from": "e43b9eb6"
   },
   "errors.op.at_centre": {
-    "text": "행성 {body}(은)는 성계 중심에 있습니다",
-    "from": "6a8388e2"
+    "text": "{body}(은)는 성계의 중심에 있으므로 이동할 수 없습니다.",
+    "from": "7aa80a00"
   },
   "errors.op.body_has_moons": {
-    "text": "행성 {body}에 위성이 있으므로 먼저 위성을 빼십시오",
-    "from": "6208669e"
+    "text": "{body}에 위성이 있어 아직 삭제할 수 없습니다. 먼저 위성을 삭제하십시오.",
+    "from": "4ec08d4f"
+  },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country}(은)는 지배국이 될 수 없습니다.",
+    "from": "9362041c"
   },
   "errors.op.capped_mismatch.capped": {
-    "text": "파일을 연 뒤 추가한 성계 {system}의 배치 {initializer}(은)는 capped가 true입니다. 같은 배치의 성계는 이와 일치해야 합니다",
-    "from": "fd08a2d4"
+    "text": "{system}(이)가 capped이므로 {initializer} 배치의 성계도 capped여야 합니다.",
+    "from": "0505afc0"
   },
   "errors.op.capped_mismatch.uncapped": {
-    "text": "파일을 연 뒤 추가한 성계 {system}의 배치 {initializer}(은)는 capped가 false입니다. 같은 배치의 성계는 이와 일치해야 합니다",
-    "from": "c86ad3d7"
+    "text": "{system}(이)가 capped가 아니므로 {initializer} 배치의 성계도 capped일 수 없습니다.",
+    "from": "d735cb27"
+  },
+  "errors.op.civic_absent": {
+    "text": "{country}에는 사회 제도 {civic}(이)가 없으므로 제거할 수 없습니다.",
+    "from": "05a6f916"
+  },
+  "errors.op.civic_present": {
+    "text": "{country}에는 이미 사회 제도 {civic}(이)가 있으므로 추가할 수 없습니다.",
+    "from": "6dc9ac91"
   },
   "errors.op.colony_kept": {
-    "text": "행성 {body}의 식민지를 제거할 수 없습니다: {reason}",
-    "from": "cf10065f"
+    "text": "{body}의 식민지를 제거할 수 없습니다: {reason}.",
+    "from": "b9ab62ad"
   },
   "errors.op.colony_planet_class": {
-    "text": "행성 {body}(은)는 식민지이며, 식민지의 유형은 {class}(으)로 바꾸거나 {class}에서 바꿀 수 없습니다",
-    "from": "ea17c2a4"
+    "text": "{body}에 식민지가 있는 동안에는 {class} 유형으로 바꾸거나 {class} 유형에서 바꿀 수 없습니다.",
+    "from": "2f1a9e47"
+  },
+  "errors.op.date_refused": {
+    "text": "날짜를 {date}(으)로 옮길 수 없습니다: {reason}.",
+    "from": "7c7d1ea3"
   },
   "errors.op.deposit_not_on_planet": {
-    "text": "행성에 속하지 않은 매장지: {deposit}",
-    "from": "e6338753"
+    "text": "매장지 #{deposit}(은)는 행성에 있지 않습니다.",
+    "from": "a7067b4b"
   },
   "errors.op.dig_site_not_on_planet": {
-    "text": "행성에 있지 않은 고고학 현장: {site}",
-    "from": "ff99a1b9"
+    "text": "고고학 현장 #{site}(은)는 행성에 있지 않습니다.",
+    "from": "96f91da4"
   },
   "errors.op.dig_site_present": {
-    "text": "행성 {body}에 이미 고고학 현장 {site}(이)가 있습니다",
-    "from": "6356c634"
+    "text": "{body}에 이미 고고학 현장이 있습니다({site}). 다른 것을 추가하려면 먼저 제거하십시오.",
+    "from": "ac839b97"
   },
   "errors.op.duplicate_lane": {
-    "text": "항로 {a} <-> {b}(이)가 두 번 이상 나옴",
-    "from": "9b38011e"
+    "text": "성계 #{a} 및 #{b} 사이의 항로가 두 번 이상 나옵니다.",
+    "from": "3dab83fb"
   },
   "errors.op.duplicate_planet": {
-    "text": "행성 {body}(이)가 두 번 이상 나옴",
-    "from": "8079aeaf"
+    "text": "행성 #{body}(이)가 두 번 이상 나옵니다.",
+    "from": "4cf30c59"
   },
   "errors.op.duplicate_system": {
-    "text": "성계 {system}(이)가 두 번 이상 나옴",
-    "from": "63a1b950"
+    "text": "성계 #{system}(이)가 두 번 이상 나옵니다.",
+    "from": "8b24abfd"
   },
   "errors.op.empty_batch": {
-    "text": "내용이 없는 일괄 작업",
-    "from": "946b0fa9"
+    "text": "이 편집에는 적용할 내용이 없습니다.",
+    "from": "75dd9277"
   },
   "errors.op.empty_text": {
-    "text": "비어 있는 텍스트: {what}",
-    "from": "06457400"
+    "text": "입력한 내용이 없습니다: {what}.",
+    "from": "91539bd1"
   },
   "errors.op.enabled_seat_player": {
-    "text": "공용 자리에는 플레이어 자리로 만드는 표식이 없습니다. 1번 플레이어, 태양계 또는 예약 자리를 고르십시오",
-    "from": "4917a335"
-  },
-  "errors.op.entity_mismatch": {
-    "text": "{entity}의 텍스트가 해당 ID의 엔티티 하나가 아님",
-    "from": "1bf87639"
+    "text": "공용 자리는 플레이어의 자리가 될 수 없습니다. 1번 플레이어, 태양계 또는 예약 자리를 고르십시오.",
+    "from": "9fa24b22"
   },
   "errors.op.fe_link_id_out_of_range": {
-    "text": "몰락한 제국 연결 ID {id}(이)가 모드가 읽는 범위({most})를 벗어남",
-    "from": "ec826714"
+    "text": "몰락한 제국 연결 ID {id}(이)가 너무 큽니다. 모드는 {most} 미만의 ID를 읽습니다.",
+    "from": "7bdf2e01"
   },
   "errors.op.fe_link_ids_exhausted": {
-    "text": "몰락한 제국 연결 ID를 모두 사용 중",
-    "from": "6b5187d5"
+    "text": "몰락한 제국 연결 ID를 모두 사용 중입니다. 새로 연결하려면 기존 연결을 제거하십시오.",
+    "from": "3be78f0a"
   },
   "errors.op.fe_link_no_zone": {
-    "text": "몰락한 제국 영역의 기준 성계가 아님: {system}",
-    "from": "62ea0761"
+    "text": "{system}에는 연결할 몰락한 제국 영역이 없습니다.",
+    "from": "c473b674"
   },
   "errors.op.fe_link_self": {
-    "text": "성계 {system}(을)를 자신의 몰락한 제국 영역에 연결할 수 없음",
-    "from": "1ec9b5e3"
+    "text": "{system}의 몰락한 제국 영역을 {system} 자신에게 연결할 수 없습니다.",
+    "from": "3f135c10"
   },
   "errors.op.fe_zone_blocked": {
-    "text": "{anchor}의 몰락한 제국 영역이 {blocker}에 막힘: 모드는 고리 안이 비어 있어야 함",
-    "from": "d1ab4439"
+    "text": "{anchor}의 몰락한 제국 영역이 {blocker}에 막혀 있습니다. 모드에는 빈 고리가 필요합니다.",
+    "from": "6201a86f"
   },
   "errors.op.fe_zone_off_map": {
-    "text": "{anchor}의 몰락한 제국 영역이 지도 밖에 있음",
-    "from": "6f4577f1"
+    "text": "{anchor}의 몰락한 제국 영역이 지도 밖에 있습니다.",
+    "from": "1138d308"
   },
   "errors.op.fixed_name_not_allowed": {
-    "text": "{what}에는 고정 이름을 지정할 수 없습니다",
-    "from": "d914907f"
+    "text": "{what}에는 고정 이름을 지정할 수 없습니다.",
+    "from": "04925cd2"
   },
   "errors.op.fixed_name_not_allowed.star": {
-    "text": "항성의 천체는 항성의 이름을 쓰므로 고정 이름을 지정할 수 없습니다",
-    "from": "0ae5cef0"
+    "text": "항성의 천체는 항성의 이름을 쓰므로 고정 이름을 지정할 수 없습니다.",
+    "from": "696a041b"
   },
   "errors.op.fixed_planet_class": {
-    "text": "다른 유형에서 바꾸거나 다른 유형으로 바꿀 수 없는 유형: {class}",
-    "from": "259775b3"
+    "text": "어떤 행성도 {class} 유형으로 바꾸거나 {class} 유형에서 바꿀 수 없습니다.",
+    "from": "ab50fe07"
+  },
+  "errors.op.fleet_kept": {
+    "text": "{fleet}(을)를 삭제할 수 없습니다: {reason}.",
+    "from": "12ee815b"
   },
   "errors.op.has_moons": {
-    "text": "행성 {body}에 위성이 있어 위성이 될 수 없습니다",
-    "from": "9b212d69"
+    "text": "{body}에 위성이 있어 위성으로 만들 수 없습니다.",
+    "from": "53f756f8"
   },
   "errors.op.has_natural_wormhole": {
-    "text": "성계 {system}에 이미 우회로 유형 \"{kind}\"의 자연 웜홀이 있으며, 성계에는 하나만 둘 수 있습니다",
-    "from": "264d0380"
+    "text": "{system}에 이미 자연 웜홀이나 장막 터널이 있으며, 성계에는 하나만 둘 수 있습니다.",
+    "from": "1d620c07"
   },
   "errors.op.holds_body": {
-    "text": "성계 {system}에 저장 게임의 행성 {body}(이)가 있으므로 먼저 옮기십시오",
-    "from": "068c7db2"
+    "text": "먼저 {body}(을)를 {system} 밖으로 옮기십시오. 저장 게임을 열 때부터 있던 것이며, 추가한 성계는 저장 게임에 원래 있던 것이 없어야 제거하거나 다시 뽑을 수 있습니다.",
+    "from": "84b7950c"
+  },
+  "errors.op.holds_fleet": {
+    "text": "먼저 {fleet}(을)를 {system} 밖으로 옮기거나 삭제하십시오.",
+    "from": "625c665a"
+  },
+  "errors.op.holds_outpost": {
+    "text": "{system}에 제국의 전초 기지가 있으므로 먼저 소유자를 없애십시오.",
+    "from": "f1b3c95e"
   },
   "errors.op.holds_wormhole": {
-    "text": "성계 {system}에 웜홀이 있으므로 먼저 웜홀 쌍을 제거하십시오",
-    "from": "f3d04e8f"
+    "text": "먼저 {system}의 웜홀 쌍을 제거하십시오.",
+    "from": "b4782ff4"
   },
   "errors.op.inner_radius_too_small": {
-    "text": "안쪽 반경은 성계의 천체와 소행성대가 닿는 {least} 아래로 내릴 수 없습니다",
-    "from": "f055a3da"
-  },
-  "errors.op.invalid_cloud_type": {
-    "text": "성운 구름 유형이 아님: {kind}",
-    "from": "1caef6b6"
-  },
-  "errors.op.invalid_length": {
-    "text": "길이 {length}(이)가 올바르지 않음: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "반경 {radius}(이)가 올바르지 않음: {reason}",
-    "from": "23080570"
+    "text": "성계의 행성과 소행성대가 {least}까지 닿으므로 안쪽 반경을 그 아래로 내릴 수 없습니다.",
+    "from": "30c94aa9"
   },
   "errors.op.invalid_seat_name": {
-    "text": "예약 자리 이름은 a~z 문자 또는 alpha~omega 그리스 문자여야 합니다: {name}",
-    "from": "e97d632e"
+    "text": "예약 자리 이름은 a~z 문자 또는 alpha~omega 그리스 문자여야 합니다. 사용할 수 없는 이름: {name}.",
+    "from": "5b6045d0"
   },
-  "errors.op.invalid_text": {
-    "text": "{what}(으)로 쓸 수 없는 텍스트: {text}",
-    "from": "f5b8908d"
+  "errors.op.invalid_text.bare": {
+    "text": "{what}에 {text}(을)를 쓸 수 없습니다. 공백, 따옴표, 중괄호, 역슬래시, =, # 기호와 영문자, 숫자, 일반 기호가 아닌 문자를 모두 빼십시오.",
+    "from": "df9dc29c"
   },
-  "errors.op.invalid_weight": {
-    "text": "시작 가중치 {weight}(이)가 올바르지 않음: {reason}",
-    "from": "e836f1a4"
+  "errors.op.invalid_text.number": {
+    "text": "게임은 {most}보다 큰 수를 저장할 수 없으므로 {what}에 {text}(을)를 쓸 수 없습니다.",
+    "from": "2257bdc8"
   },
-  "errors.op.inverse_only": {
-    "text": "{op}(은)는 실행 취소 전용입니다. 실행 취소로 되돌려 씁니다",
-    "from": "f32a98fc"
+  "errors.op.invalid_text.quoted": {
+    "text": "{what}에 {text}(을)를 쓸 수 없습니다. 따옴표, 역슬래시, 줄 바꿈을 모두 빼십시오.",
+    "from": "8d2a860a"
+  },
+  "errors.op.is_overlord": {
+    "text": "{country}(은)는 이미 {other}의 지배국입니다.",
+    "from": "e727fe63"
+  },
+  "errors.op.keep_no_bodies": {
+    "text": "{system}에는 항성이나 행성이 없으므로 저장할 수 없습니다.",
+    "from": "dd003539"
+  },
+  "errors.op.keep_primary": {
+    "text": "성계 중심의 {body}(은)는 거대 구조물이 만든 것이므로 성계를 저장할 수 없습니다.",
+    "from": "8d02b16f"
+  },
+  "errors.op.keep_too_large": {
+    "text": "{system}의 파일이 너무 커지므로 저장할 수 없습니다.",
+    "from": "37d13d53"
   },
   "errors.op.l_gate_opened": {
-    "text": "게이트가 열렸습니다: 결과가 이미 생성됨",
-    "from": "a3060761"
+    "text": "게이트가 열려 결과가 이미 생성되었으므로 L-게이트 결과를 변경할 수 없습니다.",
+    "from": "b160ac40"
   },
   "errors.op.lane_ends_disagree": {
-    "text": "항로 {a} <-> {b}의 양 끝 길이가 서로 다름",
-    "from": "94f0de28"
+    "text": "{a} 및 {b} 사이의 항로는 양 끝의 길이가 서로 다릅니다.",
+    "from": "16ac0458"
   },
   "errors.op.lane_exists": {
-    "text": "{a}(과)와 {b}(은)는 이미 연결되어 있습니다",
-    "from": "8fb2c748"
+    "text": "{a} 및 {b} 사이에 이미 항로가 있습니다.",
+    "from": "26af828a"
+  },
+  "errors.op.leader_kept": {
+    "text": "{leader}(을)를 변경할 수 없습니다: {reason}.",
+    "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "{country}(은)는 자기 편의 주도국이므로 {attacker} 대 {defender} 전쟁에서 제외할 수 없습니다.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
-    "text": "{what}(으)로 두 번 나온 텍스트: {text}",
-    "from": "50ed3b50"
+    "text": "{what}에 {text}(을)를 두 번 쓸 수 없습니다.",
+    "from": "68d48777"
   },
   "errors.op.megastructure_class": {
-    "text": "행성 {body}에 거대 구조물이 있으므로 유형이 유지됩니다",
-    "from": "a4b331b6"
+    "text": "{body}에 거대 구조물이 있는 동안에는 유형을 변경할 수 없습니다.",
+    "from": "13274131"
   },
   "errors.op.megastructure_kept.delete": {
-    "text": "거대 구조물 {megastructure}(을)를 삭제할 수 없습니다: {reason}",
-    "from": "14b22e67"
+    "text": "{megastructure}(을)를 삭제할 수 없습니다: {reason}.",
+    "from": "b3f0cfe3"
   },
   "errors.op.megastructure_kept.move": {
-    "text": "거대 구조물 {megastructure}(을)를 이동할 수 없습니다: {reason}",
-    "from": "1bc5bea0"
+    "text": "{megastructure}(을)를 이동할 수 없습니다: {reason}.",
+    "from": "58255c68"
   },
   "errors.op.megastructure_kept.set_type": {
-    "text": "거대 구조물 {megastructure}(을)를 변경할 수 없습니다: {reason}",
-    "from": "1232b6d6"
+    "text": "{megastructure}(을)를 변경할 수 없습니다: {reason}.",
+    "from": "b234b708"
   },
   "errors.op.megastructure_planet": {
-    "text": "행성 {body}에 거대 구조물이 있으므로 이동하거나 복사할 수 없습니다",
-    "from": "af1a700f"
+    "text": "{body}에 거대 구조물이 있으므로 복사할 수 없습니다.",
+    "from": "7fe26309"
   },
   "errors.op.megastructure_refused.habitat": {
-    "text": "그곳에 거주지를 추가할 수 없습니다: {reason}",
-    "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "그곳에 행성을 추가할 수 없습니다: {reason}",
-    "from": "bb2c630c"
+    "text": "그곳에 거주지를 추가할 수 없습니다: {reason}.",
+    "from": "eb72af58"
   },
   "errors.op.megastructure_refused.ring_world": {
-    "text": "그곳에 링 월드를 추가할 수 없습니다: {reason}",
-    "from": "b43346e0"
+    "text": "그곳에 링 월드를 추가할 수 없습니다: {reason}.",
+    "from": "034596be"
   },
   "errors.op.megastructure_refused.type": {
-    "text": "그곳에 {kind}(을)를 추가할 수 없습니다: {reason}",
-    "from": "c6d30fb4"
+    "text": "그곳에 {kind}(을)를 추가할 수 없습니다: {reason}.",
+    "from": "3558278b"
   },
   "errors.op.missing_key": {
-    "text": "저장 게임에 `{key}` 키가 없습니다",
-    "from": "4edc51c1"
+    "text": "저장 게임에 `{key}` 키가 없어 이 편집을 적용할 수 없습니다.",
+    "from": "5bb6d6fa"
   },
   "errors.op.modifier_absent": {
-    "text": "행성 {body}에 보정치 {modifier}(이)가 없습니다",
-    "from": "ccadd663"
+    "text": "{body}에 보정치 {modifier}(이)가 없습니다.",
+    "from": "200b9c2e"
   },
   "errors.op.modifier_copies": {
-    "text": {
-      "other": "보정치 사본 {n}개: 한 번에 1~{max}개를 추가하거나 복원할 수 있음"
-    },
-    "from": "a6ce4305"
+    "text": "한 번에 추가할 수 있는 보정치 사본은 {n}개가 아니라 1~{max}개입니다.",
+    "from": "41de9c96"
   },
   "errors.op.modifier_days": {
-    "text": "보정치 기간은 0일일 수 없고 저장 게임이 담을 수 있는 값을 넘을 수 없습니다. -1은 영구 유지입니다",
-    "from": "1de72db4"
+    "text": "보정치 기간은 0일일 수 없고 저장 게임이 담을 수 있는 값을 넘을 수 없습니다. 끝나지 않게 하려면 -1을 쓰십시오.",
+    "from": "ac0f8394"
+  },
+  "errors.op.modifier_multiplier": {
+    "text": "보정치의 배율은 -{max}에서 {max} 사이여야 합니다.",
+    "from": "f03b6cce"
   },
   "errors.op.modifier_present": {
-    "text": "행성 {body}에 이미 보정치 {modifier}(이)가 있습니다",
-    "from": "8b63bdfa"
+    "text": "{body}에 이미 보정치 {modifier}(이)가 있습니다.",
+    "from": "eb146282"
   },
   "errors.op.moons_not_allowed": {
-    "text": "{what}에는 위성을 둘 수 없습니다",
-    "from": "89bcff84"
+    "text": "{what}에는 위성을 둘 수 없습니다.",
+    "from": "6cbccde6"
+  },
+  "errors.op.negative_research": {
+    "text": "연구 포인트는 0보다 작을 수 없습니다.",
+    "from": "e03f997a"
   },
   "errors.op.nested_batch": {
-    "text": "일괄 작업 안에 다른 일괄 작업을 넣을 수 없습니다",
-    "from": "a1e2d694"
+    "text": "일괄 작업 안에 다른 일괄 작업을 넣을 수 없습니다.",
+    "from": "348311d3"
   },
   "errors.op.no_bodies": {
-    "text": "성계 {system}에 천체 목록이 없어 행성을 넣을 수 없습니다",
-    "from": "faa9cb8d"
+    "text": "저장 게임에 {system}의 천체 목록이 없어 행성을 넣을 수 없습니다.",
+    "from": "b4510a0a"
   },
   "errors.op.no_colony": {
-    "text": "행성 {body}에 식민지가 없습니다",
-    "from": "5261217d"
+    "text": "{body}에 식민지가 없습니다.",
+    "from": "19c2affa"
   },
   "errors.op.no_entries": {
-    "text": "항목이 없습니다",
-    "from": "d3a45c87"
+    "text": "편집할 항목을 선택하지 않았습니다.",
+    "from": "59d7c7da"
+  },
+  "errors.op.no_ethics": {
+    "text": "제국에는 윤리관이 하나 이상 있어야 합니다.",
+    "from": "641c3b35"
+  },
+  "errors.op.no_ethos": {
+    "text": "{country}에는 윤리관이 없으므로 윤리관을 변경할 수 없습니다.",
+    "from": "900b37d9"
+  },
+  "errors.op.no_event_module": {
+    "text": "{country}에는 자체 이벤트가 없으므로 대기 중인 이벤트를 남길 수 없습니다.",
+    "from": "7ff7b1c9"
   },
   "errors.op.no_flags": {
-    "text": "문서에 전역 플래그가 없습니다",
-    "from": "d3de40bc"
+    "text": "파일에 전역 플래그가 없습니다.",
+    "from": "e9f40523"
+  },
+  "errors.op.no_government": {
+    "text": "{country}에는 정부가 없으므로 사회 제도를 변경할 수 없습니다.",
+    "from": "9699948c"
   },
   "errors.op.no_l_gate": {
-    "text": "은하에 L-게이트가 없습니다",
-    "from": "c7282294"
+    "text": "은하에 L-게이트가 없습니다.",
+    "from": "5619178d"
+  },
+  "errors.op.no_lanes": {
+    "text": "{system}에는 끊을 항로가 없습니다.",
+    "from": "ea02fad7"
   },
   "errors.op.no_map_colors": {
-    "text": "국가 {country}에 지도 색상이 없음: 지도 색상은 Stellaris 4.5 저장 게임이 필요합니다",
-    "from": "04d4f06a"
+    "text": "{country}의 지도 색상을 설정할 수 없습니다. 지도 색상에는 Stellaris 4.5 이상의 저장 게임이 필요합니다.",
+    "from": "581bd46a"
+  },
+  "errors.op.no_outpost_design": {
+    "text": "{empire}에는 전초 기지를 만들 설계가 없으므로 {system}(을)를 넘겨줄 수 없습니다.",
+    "from": "080dd95d"
+  },
+  "errors.op.no_owned_leaders": {
+    "text": "{country}에는 자체 지도자가 없으므로 지도자를 추가할 수 없습니다.",
+    "from": "23bc3f78"
   },
   "errors.op.no_planets": {
-    "text": "이동할 행성이 없습니다",
-    "from": "df0ad42a"
+    "text": "이동할 행성이 없습니다.",
+    "from": "89cb63e3"
   },
   "errors.op.no_precursor_region": {
-    "text": "은하의 어느 성계에도 {flag} 플래그가 없어 이곳에는 해당 선구자 지역이 없습니다",
-    "from": "6ed6883e"
+    "text": "은하의 어느 성계에도 {flag} 플래그가 없어 {precursor}(을)를 추가할 수 없습니다.",
+    "from": "09fd8558"
+  },
+  "errors.op.no_relics": {
+    "text": "{country}에는 유물을 추가할 수 없습니다. 제국이 아닙니다.",
+    "from": "d0f46eca"
+  },
+  "errors.op.no_settings": {
+    "text": "파일에 은하 설정이 없습니다.",
+    "from": "64d2aa30"
   },
   "errors.op.no_spec_body": {
-    "text": "성계 {system}에 배치가 두려는 {body}(이)가 없습니다",
-    "from": "76a63e16"
+    "text": "배치에 따라 {body}에 두어야 할 것이 있지만 {system}에 그 천체가 없습니다.",
+    "from": "0ce9829f"
   },
   "errors.op.no_star_bodies": {
-    "text": "항성 천체가 지정되지 않았습니다",
-    "from": "bc7abb4b"
+    "text": "변경할 항성이 지정되지 않았습니다.",
+    "from": "38682688"
+  },
+  "errors.op.no_stored_resources": {
+    "text": "{country}(은)는 자원을 비축하지 않으므로 자원을 설정할 수 없습니다.",
+    "from": "58b2d3da"
   },
   "errors.op.no_such_lane": {
-    "text": "{a}(과)와 {b} 사이에 항로가 없습니다",
-    "from": "f19c5c73"
+    "text": "{a} 및 {b} 사이에 항로가 없습니다.",
+    "from": "287ccd8c"
+  },
+  "errors.op.no_technologies": {
+    "text": "{country}에는 연구가 없으므로 기술을 변경할 수 없습니다.",
+    "from": "8d0b94c4"
+  },
+  "errors.op.no_truce": {
+    "text": "{country} 및 {other} 사이에 휴전이 없습니다.",
+    "from": "1cddead9"
   },
   "errors.op.not_a_body": {
-    "text": "행성 {body}(은)는 성계 {system}의 천체가 아닙니다",
-    "from": "c81db206"
+    "text": "행성 #{body}(은)는 성계 #{system}에 없습니다.",
+    "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country}(은)는 {attacker} 대 {defender} 전쟁에 참여하고 있지 않습니다.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country}에는 지배국이 없습니다.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
-    "text": "자연 웜홀 {wormhole}의 우회로 유형은 \"{kind}\"입니다. 웜홀만 이동할 수 있습니다",
-    "from": "05eba2ad"
+    "text": "{system}에 있는 {kind}(은)는 이동할 수 없습니다. 웜홀만 이동할 수 있습니다.",
+    "from": "254cf9ae"
   },
   "errors.op.not_a_wormhole_pair": {
-    "text": "{a}(과)와 {b}(은)는 웜홀의 양쪽 입구가 아닙니다",
-    "from": "a7f2587d"
+    "text": "{a} 및 {b} 사이에 웜홀이 없습니다.",
+    "from": "d62ab5f0"
   },
   "errors.op.not_added.megastructure": {
-    "text": "거대 구조물 {id}(은)는 저장 게임을 열 때 있던 것입니다. 이후 추가한 거대 구조물만 제거하거나 변경할 수 있습니다",
-    "from": "c2890a78"
-  },
-  "errors.op.not_added.planet": {
-    "text": "행성 {id}(은)는 저장 게임을 열 때 있던 것입니다. 이후 추가한 행성만 제거하거나 변경할 수 있습니다",
-    "from": "9491d148"
+    "text": "{name}(은)는 저장 게임을 열 때부터 있었으므로 이 방법으로 제거할 수 없습니다.",
+    "from": "82abd58f"
   },
   "errors.op.not_added.system": {
-    "text": "성계 {id}(은)는 저장 게임을 열 때 있던 것입니다. 이후 추가한 성계만 제거하거나 변경할 수 있습니다",
-    "from": "f4b78087"
+    "text": "{name}(은)는 저장 게임을 열 때부터 있었으므로 이 방법으로 변경하거나 제거할 수 없습니다.",
+    "from": "8f145556"
   },
   "errors.op.not_finite": {
-    "text": "유한한 숫자가 아닌 값",
-    "from": "c184ab6d"
+    "text": "유한한 숫자를 쓰십시오.",
+    "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country} 및 {other}(은)는 아직 만나지 않았습니다.",
+    "from": "811e7558"
+  },
+  "errors.op.not_pre_ftl": {
+    "text": "{country}(은)는 초광속 이전 문명이 아니므로 제거할 수 없습니다.",
+    "from": "4e45bd70"
   },
   "errors.op.not_prevented": {
-    "text": "금지되지 않은 항로: {a} <-> {b}",
-    "from": "bc37b579"
+    "text": "{a} 및 {b} 사이의 항로는 금지되어 있지 않습니다.",
+    "from": "8da7b86d"
   },
   "errors.op.null_system_id": {
-    "text": "{id}(은)는 어떤 성계도 쓸 수 없는 null ID입니다",
-    "from": "dd55ab88"
+    "text": "게임은 ID {id}(을)를 성계 없음으로 읽으므로 어떤 성계도 이 ID를 쓸 수 없습니다.",
+    "from": "c1a532d4"
   },
   "errors.op.on_body": {
-    "text": "행성 {body}: {error}",
-    "from": "1247d4ba"
+    "text": "{body}: {error}",
+    "from": "7cd9d14c"
+  },
+  "errors.op.orbit_too_far": {
+    "text": "궤도나 소행성대는 {max}보다 멀리 둘 수 없습니다.",
+    "from": "7c32e6a5"
   },
   "errors.op.outside_galaxy": {
-    "text": "({x}, {y})(은)는 은하에서 너무 멉니다: 성계는 중심에서 {limit}까지 배치할 수 있고 은하 반경은 {radius}입니다",
-    "from": "812af22e"
+    "text": "지점 ({x}, {y})(은)는 은하에서 너무 멉니다. 성계는 중심에서 {limit}까지 배치할 수 있고 은하 반경은 {radius}입니다.",
+    "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country}(은)는 자신도 종속국이므로 지배국이 될 수 없습니다.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
-    "text": "행성 {body}(은)는 저장 게임에 없는 행성 {parent}의 위성입니다. 먼저 행성으로 바꾸십시오",
-    "from": "9239d015"
+    "text": "{body}(이)가 공전하는 행성 #{parent}(이)가 저장 게임에 없어 이 위성을 이동할 수 없습니다. 먼저 행성으로 바꾸십시오.",
+    "from": "7e30f76b"
   },
   "errors.op.parse": {
-    "text": "{at}: {reason}(바이트 {offset})",
-    "from": "e679c971"
+    "text": "읽을 수 없습니다: {at}, {reason}(바이트 {offset}).",
+    "from": "d8917b6d"
   },
   "errors.op.planet_class_mismatch": {
-    "text": "행성 {body}의 유형이 {from}(이)가 아니라 {class}입니다",
-    "from": "50027b8d"
+    "text": "{body}의 유형은 {class}이므로 {from}에서 바꿀 수 없습니다.",
+    "from": "c10205cf"
   },
   "errors.op.planet_kept": {
-    "text": "행성 {body}(을)를 삭제할 수 없습니다: {reason}",
-    "from": "d35dc858"
+    "text": "{body}(을)를 삭제할 수 없습니다: {reason}.",
+    "from": "78da02de"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "other": "{class}에는 모델이 {n}개 있어 행성 {body}에 모델 {entity}(을)를 쓸 수 없습니다"
-    },
-    "from": "802bce90"
+  "errors.op.planet_kept_by_bypass": {
+    "text": "{body}에 있는 {megastructure}(이)가 이 성계를 다른 성계와 연결하므로 이 천체를 다른 성계로 이동할 수 없습니다.",
+    "from": "9b630176"
   },
-  "errors.op.planet_occupied": {
-    "text": "행성 {body}의 소유자는 국가 {owner}이고 통제자는 국가 {controller}입니다",
-    "from": "2284a0a2"
+  "errors.op.planet_kept_by_ring_world": {
+    "text": "{body}에 있는 {megastructure}(은)는 링 월드의 일부이므로 이 천체를 다른 성계로 이동할 수 없습니다.",
+    "from": "e7198599"
+  },
+  "errors.op.planet_kept_by_system_megastructure": {
+    "text": "{body}에 있는 {megastructure}(은)는 성계 전체에 작용하므로 이 천체를 다른 성계로 이동할 수 없습니다.",
+    "from": "579aaf5e"
+  },
+  "errors.op.position_unread": {
+    "text": "{system}의 위치가 손상되었습니다. 먼저 새로운 곳으로 옮기십시오.",
+    "from": "2327825b"
   },
   "errors.op.precursor_needs_planet": {
-    "text": "{precursor}의 도입부는 행성에서 시작하므로 행성이 필요합니다",
-    "from": "d68a8892"
+    "text": "{precursor}의 이야기는 행성에서 시작하므로 행성을 고르십시오.",
+    "from": "e36d15b8"
+  },
+  "errors.op.precursor_planet_unknown": {
+    "text": "저장 게임에 {precursor}(이)가 시작된 행성이 나와 있지 않으므로 그 행성을 고르십시오.",
+    "from": "6c32be05"
   },
   "errors.op.precursor_places_nothing": {
-    "text": "{precursor}의 도입부는 행성에 아무것도 두지 않으므로 행성이 필요하지 않습니다",
-    "from": "3165b90e"
+    "text": "{precursor}의 이야기는 행성에서 시작하지 않으므로 행성에 둘 수 없습니다.",
+    "from": "ff636649"
   },
   "errors.op.precursor_progressed": {
-    "text": "{name}의 선구자 연쇄가 진행되었으므로({progress}) 선구자는 그대로 유지됩니다",
-    "from": "d9cc90cd"
+    "text": "{name}의 선구자 이야기가 이미 진행되어 선구자를 제거할 수 없습니다: {progress}.",
+    "from": "af8f91c7"
   },
   "errors.op.precursor_taken.given": {
-    "text": "{precursor}(은)는 이미 {empire}의 선구자입니다. 은하에서 한 제국만 가질 수 있습니다",
-    "from": "61e08fa1"
+    "text": "{precursor}(은)는 은하에서 한 제국만 가질 수 있으며, 이미 {empire}에게 있습니다.",
+    "from": "04e965c5"
   },
   "errors.op.precursor_taken.reserved": {
-    "text": "{precursor}(은)는 이미 {empire}에게 예약되어 있습니다. 은하에서 한 제국만 가질 수 있습니다",
-    "from": "3703394f"
+    "text": "{precursor}(은)는 은하에서 한 제국만 가질 수 있으며, {empire}에게 예약되어 있습니다.",
+    "from": "b5758d20"
   },
   "errors.op.precursor_taken.unknown": {
-    "text": "{precursor}(은)는 이미 다른 제국이 가졌습니다. 은하에서 한 제국만 가질 수 있습니다",
-    "from": "94a5dcf7"
+    "text": "{precursor}(은)는 은하에서 한 제국만 가질 수 있으며, 이미 다른 제국이 가졌습니다.",
+    "from": "d4f97a58"
   },
   "errors.op.prevent_exists": {
-    "text": "이미 금지된 항로: {a} <-> {b}",
-    "from": "f2dcff74"
+    "text": "{a} 및 {b} 사이의 항로는 이미 금지되어 있습니다.",
+    "from": "96961c96"
   },
   "errors.op.prevent_linked": {
-    "text": "{a}(과)와 {b} 사이에 이미 초공간 항로가 있으므로 먼저 제거한 뒤 금지하십시오",
-    "from": "7db206a6"
+    "text": "{a} 및 {b} 사이에 항로가 있습니다. 먼저 제거한 뒤 금지하십시오.",
+    "from": "fc8fa06f"
   },
   "errors.op.random_value_out_of_range": {
-    "text": "무작위 값 {value}(이)가 Paint a Galaxy 자리를 뽑는 범위({most})를 벗어남",
-    "from": "e06d1819"
+    "text": "무작위 값 {value}(이)가 너무 큽니다. Paint a Galaxy 자리에는 {most} 미만의 값을 씁니다.",
+    "from": "50c3023f"
+  },
+  "errors.op.relic_held": {
+    "text": "{country}에 이미 {relic}(이)가 있습니다.",
+    "from": "54fba475"
+  },
+  "errors.op.relic_not_held": {
+    "text": "{country}에 {relic}(이)가 없습니다.",
+    "from": "1e9fef38"
+  },
+  "errors.op.relies_on_unread": {
+    "text": "{entry}(이)가 손상되어 이 작업을 할 수 없습니다. '문제'를 확인하십시오.",
+    "from": "f0af0ffd"
   },
   "errors.op.ring_not_allowed": {
-    "text": "{what}에는 고리를 둘 수 없습니다",
-    "from": "3d0577c8"
+    "text": "{what}에는 고리를 둘 수 없습니다.",
+    "from": "5fe21990"
   },
   "errors.op.ring_segment": {
-    "text": "행성 {body}(은)는 링 월드의 일부이므로 단독으로 이동하거나 복사할 수 없습니다",
-    "from": "cef97689"
+    "text": "{body}(은)는 링 월드의 일부이므로 단독으로 이동하거나 복사할 수 없습니다.",
+    "from": "8084e27f"
   },
   "errors.op.scripted_spawn": {
-    "text": "성계 {system}의 시작 가중치가 스크립트입니다. 대신 시작 종류를 변경하십시오",
-    "from": "4a96a693"
+    "text": "{system}의 시작 가중치는 스크립트가 정하므로 숫자로 설정할 수 없습니다. 대신 시작 종류를 변경하십시오.",
+    "from": "5ec38b99"
+  },
+  "errors.op.spawn_modifiers": {
+    "text": "{system}의 스크립트에 앱이 고쳐 쓸 수 없는 보정치가 있어 시작 가중치를 변경할 수 없습니다. 블록을 직접 편집하십시오.",
+    "from": "398e66cd"
   },
   "errors.op.self_lane": {
-    "text": "성계 {system}에서 자기 자신으로 가는 항로는 만들 수 없습니다",
-    "from": "fe87411e"
+    "text": "{system}에서 자기 자신으로 가는 항로는 만들 수 없습니다.",
+    "from": "0e8b98f1"
+  },
+  "errors.op.standard_seat": {
+    "text": "{seat}(은)는 사회 제도로 생긴 평의회 의석이 아니므로 제거할 수 없습니다.",
+    "from": "1df4b2a7"
+  },
+  "errors.op.star_letter": {
+    "text": "이곳에는 성계의 항성 {n}개 중 {k}번째가 될 수 있는 항성이 없습니다.",
+    "from": "2b211f5f"
   },
   "errors.op.star_refused.class": {
-    "text": "{name}(은)는 항성입니다. 항성 종류는 항성 페이지에서 변경합니다",
-    "from": "7f7b909c"
+    "text": "{name}(은)는 항성이므로 행성 유형을 변경할 수 없습니다. 항성 종류는 항성 페이지에서 변경하십시오.",
+    "from": "c62adaf3"
   },
   "errors.op.star_refused.copy": {
-    "text": "{name}(은)는 항성입니다. 행성이나 위성만 복사할 수 있습니다",
-    "from": "29a1daa9"
+    "text": "{name}(은)는 항성이므로 복사할 수 없습니다. 행성이나 위성만 복사할 수 있습니다.",
+    "from": "088fc8f0"
   },
   "errors.op.star_refused.delete": {
-    "text": "{name}(은)는 항성입니다. 행성이나 위성만 삭제할 수 있습니다",
-    "from": "3a97477d"
+    "text": "{name}(은)는 항성이므로 삭제할 수 없습니다. 행성이나 위성만 삭제할 수 있습니다.",
+    "from": "17f1ffc7"
   },
   "errors.op.star_refused.dig_site": {
-    "text": "{name}(은)는 항성이므로 고고학 현장을 둘 수 없습니다",
-    "from": "fb17a9ba"
+    "text": "{name}(은)는 항성이므로 고고학 현장을 추가할 수 없습니다.",
+    "from": "287f5e83"
   },
   "errors.op.star_refused.model": {
-    "text": "{name}(은)는 항성이므로 행성 모델을 쓸 수 없습니다",
-    "from": "29522ee6"
+    "text": "{name}(은)는 항성이므로 행성 모델을 쓸 수 없습니다.",
+    "from": "c8213438"
   },
   "errors.op.star_refused.modifier": {
-    "text": "{name}(은)는 성계의 항성이므로 행성 보정치를 둘 수 없습니다",
-    "from": "335c1c29"
+    "text": "{name}(은)는 항성이므로 행성 보정치를 변경할 수 없습니다.",
+    "from": "c1de0da9"
   },
   "errors.op.star_refused.move": {
-    "text": "{name}(은)는 항성입니다. 행성만 다른 성계로 이동할 수 있습니다",
-    "from": "9b83092c"
+    "text": "{name}(은)는 항성이므로 다른 성계로 이동할 수 없습니다. 행성만 이동할 수 있습니다.",
+    "from": "7ebc3f6f"
   },
   "errors.op.star_refused.rename": {
-    "text": "{name}(은)는 항성입니다. 행성이나 위성만 이름을 바꿀 수 있습니다",
-    "from": "9e4ebaf0"
+    "text": "{name}(은)는 항성이므로 이름을 바꿀 수 없습니다. 행성이나 위성만 이름을 바꿀 수 있습니다.",
+    "from": "5cd782ce"
+  },
+  "errors.op.structure_shape": {
+    "text": "{class} 유형을 {to} 유형으로 바꿀 수 없습니다. 건설된 천체는 같은 모양의 유형으로만 바꿀 수 있습니다.",
+    "from": "5fa6336a"
   },
   "errors.op.system_exists": {
-    "text": "이미 있는 성계: {system}",
-    "from": "92a2c556"
+    "text": "성계 #{system}(이)가 이미 있습니다.",
+    "from": "34457602"
+  },
+  "errors.op.system_has_colony": {
+    "text": "{system}에 식민지가 있는 동안에는 소유자를 없앨 수 없습니다.",
+    "from": "4f35164b"
   },
   "errors.op.system_ids_not_dense": {
     "text": {
-      "other": "이 저장 게임에는 성계가 {n}개 있고 ID가 0부터 {last}까지 빠짐없이 이어지지 않아 새 성계가 쓸 ID가 없습니다"
+      "other": "이 저장 게임에는 성계가 {n}개 있고 ID가 0부터 {last}까지 빠짐없이 이어지지 않아 성계를 추가할 수 없습니다."
     },
-    "from": "74623d23"
+    "from": "614e5aec"
   },
   "errors.op.system_kept": {
-    "text": "성계 {system}(을)를 삭제할 수 없습니다: {reason}",
-    "from": "437f5e6f"
+    "text": "{system}(을)를 삭제할 수 없습니다: {reason}.",
+    "from": "be2fda48"
   },
-  "errors.op.too_close": {
-    "text": "성계 {system}까지 거리가 {distance}입니다. 새 성계는 사이가 10 이상 떨어져야 합니다",
-    "from": "a88d0251"
+  "errors.op.system_owner_kept": {
+    "text": "{system}의 소유자를 변경할 수 없습니다: {reason}.",
+    "from": "3a78301c"
+  },
+  "errors.op.same_point": {
+    "text": "그 지점에 이미 {system}(이)가 있어 성계를 둘 수 없습니다.",
+    "from": "72d0987c"
+  },
+  "errors.op.same_point_together": {
+    "text": "새 성계 두 개가 같은 지점에 있습니다.",
+    "from": "0a3d1eef"
+  },
+  "errors.op.technology_kept": {
+    "text": "{technology}: 이미 항상 {country}의 연구 선택지입니다.",
+    "from": "16812b79"
+  },
+  "errors.op.technology_not_kept": {
+    "text": "{technology}: {country}의 연구 선택지에 추가되지 않아 제거할 수 없습니다.",
+    "from": "5a28b2d2"
   },
   "errors.op.too_many_systems": {
     "text": {
-      "other": "성계 {n}개는 한 번의 추가로 저장 게임에 쓸 수 있는 {cap}개를 넘습니다"
+      "other": "성계 {n}개를 한 번에 추가할 수 없습니다. 최대 {cap}개입니다."
     },
-    "from": "4abe28e4"
+    "from": "88032aa5"
+  },
+  "errors.op.turned_off.crash.app": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집을 하면 저장 게임을 불러올 때 충돌할 수 있습니다.",
+    "from": "c8fc0572"
+  },
+  "errors.op.turned_off.crash.app_update": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집을 하면 저장 게임을 불러올 때 충돌할 수 있습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "01033944"
+  },
+  "errors.op.turned_off.crash.game": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집을 하면 저장 게임을 불러올 때 충돌할 수 있습니다.",
+    "from": "1a5ed52c"
+  },
+  "errors.op.turned_off.crash.game_update": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집을 하면 저장 게임을 불러올 때 충돌할 수 있습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "c14a2fbc"
+  },
+  "errors.op.turned_off.lost.app": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집은 제거하면 안 되는 것까지 제거할 수 있습니다.",
+    "from": "2c7c7eff"
+  },
+  "errors.op.turned_off.lost.app_update": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집은 제거하면 안 되는 것까지 제거할 수 있습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "11ad7c92"
+  },
+  "errors.op.turned_off.lost.game": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집은 제거하면 안 되는 것까지 제거할 수 있습니다.",
+    "from": "e534e387"
+  },
+  "errors.op.turned_off.lost.game_update": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집은 제거하면 안 되는 것까지 제거할 수 있습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "c5b5bbd2"
+  },
+  "errors.op.turned_off.unchecked": {
+    "text": "Stellaris {version}에서 확인될 때까지 꺼져 있습니다.",
+    "from": "625b4a09"
+  },
+  "errors.op.turned_off.wrong.app": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집은 게임에서 제대로 작동하지 않습니다.",
+    "from": "892301e2"
+  },
+  "errors.op.turned_off.wrong.app_update": {
+    "text": "이 버전의 Galaxy Forge에서는 꺼져 있습니다. 이 편집은 게임에서 제대로 작동하지 않습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "599e5597"
+  },
+  "errors.op.turned_off.wrong.game": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집은 게임에서 제대로 작동하지 않습니다.",
+    "from": "5c1932da"
+  },
+  "errors.op.turned_off.wrong.game_update": {
+    "text": "Stellaris {version}에서는 꺼져 있습니다. 이 편집은 게임에서 제대로 작동하지 않습니다. 사용하려면 Galaxy Forge를 업데이트하십시오.",
+    "from": "b1b1474e"
   },
   "errors.op.unknown_ambient_object": {
-    "text": "존재하지 않는 배경 물체: {object}",
-    "from": "5776fc63"
+    "text": "배경 물체 #{object}(은)는 존재하지 않습니다.",
+    "from": "dc0744d4"
   },
   "errors.op.unknown_belt": {
-    "text": "성계 {system}에 소행성대 {index}(이)가 없습니다",
-    "from": "bdce6856"
+    "text": "{system}에 소행성대 {index}(이)가 없습니다.",
+    "from": "fe7dd91d"
   },
   "errors.op.unknown_country": {
-    "text": "존재하지 않는 국가: {country}",
-    "from": "2c67a537"
+    "text": "국가 #{country}(은)는 존재하지 않습니다.",
+    "from": "ffc9a2a6"
   },
   "errors.op.unknown_deposit": {
-    "text": "존재하지 않는 매장지: {deposit}",
-    "from": "a2fd0b85"
+    "text": "매장지 #{deposit}(은)는 존재하지 않습니다.",
+    "from": "10271146"
   },
   "errors.op.unknown_dig_site": {
-    "text": "존재하지 않는 고고학 현장: {site}",
-    "from": "1a9a3686"
+    "text": "고고학 현장 #{site}(은)는 존재하지 않습니다.",
+    "from": "3ee40a58"
   },
   "errors.op.unknown_entity": {
-    "text": "존재하지 않는 엔티티: {entity}",
-    "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "저장 게임에 없는 이벤트 대상: {target}",
-    "from": "fede31cc"
+    "text": "{entity}(은)는 존재하지 않습니다.",
+    "from": "5c26a9c5"
   },
   "errors.op.unknown_nebula": {
-    "text": "존재하지 않는 성운: {nebula}",
-    "from": "8c2c566f"
+    "text": "성운 {nebula}(은)는 존재하지 않습니다.",
+    "from": "62d4a9be"
   },
   "errors.op.unknown_planet": {
-    "text": "존재하지 않는 행성: {body}",
-    "from": "58f35351"
+    "text": "행성 #{body}(은)는 존재하지 않습니다.",
+    "from": "d8139ed2"
+  },
+  "errors.op.unknown_species": {
+    "text": "종족 #{species}(은)는 존재하지 않습니다.",
+    "from": "3260f087"
   },
   "errors.op.unknown_system": {
-    "text": "존재하지 않는 성계: {system}",
-    "from": "9eb48c71"
+    "text": "성계 #{system}(은)는 존재하지 않습니다.",
+    "from": "efdce47e"
   },
   "errors.op.unknown_version": {
-    "text": "저장 게임의 버전 {version}에서 주 버전을 알 수 없어 이 편집을 적용할 수 없습니다",
-    "from": "caf7ae20"
+    "text": "저장 게임의 버전 {version}(으)로는 어느 Stellaris의 것인지 알 수 없어 이 편집을 적용할 수 없습니다.",
+    "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "전쟁 #{war}(은)는 존재하지 않습니다.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
-    "text": "존재하지 않는 자연 웜홀: {wormhole}",
-    "from": "8c4846e0"
+    "text": "자연 웜홀 #{wormhole}(은)는 존재하지 않습니다.",
+    "from": "3d59e3cd"
   },
   "errors.op.unsupported.save": {
-    "text": "저장 게임에서 지원하지 않는 작업: {op}",
-    "from": "b8184208"
+    "text": "저장 게임에서 지원하지 않는 작업: {op}.",
+    "from": "e3d8f507"
   },
   "errors.op.unsupported.scenario": {
-    "text": "시나리오에서 지원하지 않는 작업: {op}",
-    "from": "6cf447ae"
+    "text": "시나리오에서 지원하지 않는 작업: {op}.",
+    "from": "68a2aae4"
   },
   "errors.op.version_before": {
-    "text": "이 편집에는 Stellaris {needed} 이상의 저장 게임이 필요합니다. 현재 버전: {version}",
-    "from": "29b65890"
+    "text": "이 편집에는 Stellaris {needed} 이상의 저장 게임이 필요합니다. 이 저장 게임의 버전은 {version}입니다.",
+    "from": "b80adf82"
   },
   "errors.op.version_too_old": {
-    "text": "이 편집에는 Stellaris 4.0 이상의 저장 게임이 필요합니다. 현재 버전: {version}",
-    "from": "ebc337dd"
+    "text": "이 편집에는 Stellaris 4.0 이상의 저장 게임이 필요합니다. 이 저장 게임의 버전은 {version}입니다.",
+    "from": "82a9abe3"
+  },
+  "errors.op.warned.app": {
+    "text": "이 편집은 이 버전의 Galaxy Forge에서 제대로 작동하지 않을 수 있습니다.",
+    "from": "51533398"
+  },
+  "errors.op.warned.game": {
+    "text": "이 편집은 Stellaris {version}에서 제대로 작동하지 않을 수 있습니다.",
+    "from": "9d30e657"
+  },
+  "errors.op.warned.unchecked": {
+    "text": "이 편집은 아직 Stellaris {version}에서 확인되지 않았습니다.",
+    "from": "a0e9321e"
   },
   "errors.op.weight_and_script": {
-    "text": "성계에는 시작 가중치와 시작 스크립트 중 하나만 지정할 수 있습니다",
-    "from": "ec44157c"
+    "text": "성계에는 시작 가중치와 시작 스크립트 중 하나만 지정할 수 있습니다.",
+    "from": "139b19ce"
   },
   "errors.op.wormhole_end_missing": {
-    "text": "성계 {system}의 웜홀은 성계 {partner}에 연결되어 있지만 그곳에 짝이 되는 자연 웜홀이 없습니다",
-    "from": "6eaf526a"
+    "text": "{system}의 웜홀은 {partner}에 연결되어 있지만 그곳에 짝이 되는 웜홀이 없습니다.",
+    "from": "536e095c"
   },
   "errors.op.wormhole_pair_in_use": {
-    "text": "이미 사용 중인 웜홀 쌍: {pair}",
-    "from": "2740d586"
+    "text": "웜홀 쌍 {pair}(은)는 이미 사용 중입니다.",
+    "from": "81849004"
   },
   "errors.op.wormhole_self": {
-    "text": "성계 {system}(을)를 자기 자신과 쌍으로 만들 수 없습니다",
-    "from": "95cf79c8"
+    "text": "{system}(을)를 자기 자신과 쌍으로 만들 수 없습니다.",
+    "from": "f7f611cb"
+  },
+  "errors.op.zero_leader_level": {
+    "text": "지도자의 레벨은 0일 수 없습니다.",
+    "from": "c0707ff8"
   },
   "errors.op.zero_planet_size": {
-    "text": "행성 크기는 0일 수 없습니다",
-    "from": "b0ea96d6"
+    "text": "행성의 크기는 0일 수 없습니다.",
+    "from": "69cd19da"
   },
   "errors.prepare.no_plain_layouts": {
     "text": "일반 성계를 뽑을 일반 배치가 없습니다",
@@ -1257,6 +1637,14 @@
     "text": "저장 게임에 없는 식민지 #{colony}",
     "from": "796e72e2"
   },
+  "errors.reason.date_never": {
+    "text": "저장 게임의 날짜 하나가 {never}(이)가 되며, 게임은 이를 '한 번도 없음'으로 읽음",
+    "from": "68973d02"
+  },
+  "errors.reason.date_out_of_range": {
+    "text": "저장 게임의 날짜 하나가 편집기가 쓸 수 있는 연도를 넘게 됨",
+    "from": "58d7d73a"
+  },
   "errors.reason.delete_untested": {
     "text": "게임에서 삭제를 테스트하지 않음",
     "from": "69300c79"
@@ -1274,28 +1662,32 @@
     "from": "46a54a4b"
   },
   "errors.reason.empty_quadrant": {
-    "text": "행성이 없는 사분면",
-    "from": "8f8b8e23"
+    "text": "사분면 하나에 행성이 없음",
+    "from": "50b8a6a8"
   },
   "errors.reason.flags_unknown_source": {
-    "text": "{body}에 거대 구조물 {other}도 있으며, 게임 데이터가 없으면 Galaxy Forge가 어느 플래그가 어느 구조물의 것인지 알 수 없음",
-    "from": "cf1ac6f5"
+    "text": "{body}에 {megastructure}도 있으며, 게임 데이터가 없으면 Galaxy Forge가 어느 플래그가 어느 구조물의 것인지 알 수 없음",
+    "from": "6aaf3cfe"
   },
   "errors.reason.flags_unknown_target": {
-    "text": "{body}에 이미 거대 구조물 {other}(이)가 있으며, 게임 데이터가 없으면 Galaxy Forge가 어느 플래그가 어느 구조물의 것인지 알 수 없음",
-    "from": "cde6d625"
+    "text": "{body}에 이미 {megastructure}(이)가 있으며, 게임 데이터가 없으면 Galaxy Forge가 어느 플래그가 어느 구조물의 것인지 알 수 없음",
+    "from": "d2b63d00"
   },
   "errors.reason.furnace_only": {
     "text": "아크 용광로의 플래그 없이 {hidden}(을)를 숨기는데, 아크 용광로만 {star} 같은 항성에 놓을 수 있음",
     "from": "478160f2"
   },
+  "errors.reason.habitat_round_moon": {
+    "text": "{body}(을)를 공전하는데, Galaxy Forge는 위성 주위에 거주지를 둘 수 없음",
+    "from": "86ab5167"
+  },
   "errors.reason.holds_added_megastructure": {
     "text": "파일을 연 뒤 추가한 거대 구조물이 있으므로 먼저 제거해야 함",
-    "from": "ff4451af"
+    "from": "0b5057ef"
   },
   "errors.reason.holds_added_wormhole": {
     "text": "파일을 연 뒤 추가한 웜홀이 있으므로 먼저 웜홀을 제거해야 함",
-    "from": "a4bb5bd1"
+    "from": "86d5ff74"
   },
   "errors.reason.holds_capital": {
     "text": "제국의 수도가 있음",
@@ -1303,7 +1695,7 @@
   },
   "errors.reason.holds_megastructure": {
     "text": "거대 구조물이 있으므로 먼저 거대 구조물을 삭제해야 함",
-    "from": "df2ed018"
+    "from": "38fd381e"
   },
   "errors.reason.holds_progress_flag": {
     "text": "플래그 {flag}(이)가 있음",
@@ -1314,40 +1706,48 @@
     "from": "9bca4831"
   },
   "errors.reason.length_too_long": {
-    "text": "길이는 {most} 이하여야 함",
-    "from": "e6424313"
+    "text": "항로의 길이는 {most}(을)를 넘을 수 없습니다.",
+    "from": "1b2221f1"
   },
   "errors.reason.moon_round_moon": {
-    "text": "{body}(은)는 위성이며, 위성에는 위성을 둘 수 없음",
-    "from": "f105cea5"
+    "text": "{body}(은)는 위성이므로 위성을 추가할 수 없습니다.",
+    "from": "950f0eb7"
   },
   "errors.reason.moon_round_star": {
-    "text": "{body}(은)는 항성이며, 위성은 공전할 행성이 필요함",
-    "from": "7756d899"
+    "text": "{body}(은)는 항성이므로 위성을 추가할 수 없습니다. 위성에는 공전할 행성이 필요합니다.",
+    "from": "913b8883"
   },
   "errors.reason.move_untested": {
     "text": "게임에서 이동을 테스트하지 않음",
     "from": "6d677d20"
   },
+  "errors.reason.named_after_nothing": {
+    "text": "자신이 있는 천체의 이름을 따르는데, 어느 천체에도 있지 않음",
+    "from": "796c7e9f"
+  },
   "errors.reason.nebula_radius": {
-    "text": "성운 반경은 0보다 커야 함",
-    "from": "87d32d1d"
+    "text": "성운의 반경은 0보다 커야 합니다.",
+    "from": "3e341507"
   },
   "errors.reason.nebula_radius_too_large": {
-    "text": "성운 반경은 {most}(을)를 넘을 수 없음",
-    "from": "725fd143"
+    "text": "성운의 반경은 {most}(을)를 넘을 수 없습니다.",
+    "from": "d546856e"
   },
   "errors.reason.negative_length": {
-    "text": "길이는 0 이상이어야 함",
-    "from": "3ea01eb3"
+    "text": "항로의 길이는 0보다 작을 수 없습니다.",
+    "from": "dd3cc2c2"
   },
   "errors.reason.negative_weight": {
-    "text": "시작 가중치는 음수일 수 없음",
-    "from": "0ee1b5b4"
+    "text": "시작 가중치는 0보다 작을 수 없습니다.",
+    "from": "b85a69d5"
   },
-  "errors.reason.no_dead_megastructure_table": {
-    "text": "저장 게임에 기록할 dead_mega_structure 표가 없음",
-    "from": "5713184b"
+  "errors.reason.no_candidate": {
+    "text": "이 지도자를 후보로 둔 제국이 없음",
+    "from": "555b9039"
+  },
+  "errors.reason.no_leaders_empire": {
+    "text": "이 지도자를 둔 제국이 없음",
+    "from": "59356828"
   },
   "errors.reason.no_owner": {
     "text": "행성에 소유자가 없음",
@@ -1357,57 +1757,69 @@
     "text": "사분면이 없음",
     "from": "fde01718"
   },
+  "errors.reason.not_a_habitat_class": {
+    "text": "{class}(은)는 거주지의 유형이 아님",
+    "from": "cdcc90f4"
+  },
+  "errors.reason.not_a_habitat_flag": {
+    "text": "{flag}(은)는 거주지에 있는 행성 플래그가 아님",
+    "from": "664657a5"
+  },
   "errors.reason.not_a_megastructure_flag": {
     "text": "{flag}(은)는 거대 구조물이 남기는 행성 플래그가 아님",
     "from": "5899be05"
+  },
+  "errors.reason.not_a_ring_section_class": {
+    "text": "{class}(은)는 링 월드 구획의 유형이 아님",
+    "from": "acf07a9c"
   },
   "errors.reason.not_a_stage": {
     "text": "{kind}(은)는 {of}의 건설 연쇄 또는 연결된 연쇄의 단계가 아님",
     "from": "f21e31fc"
   },
   "errors.reason.orbits_a_moon": {
-    "text": "행성 {parent}(은)는 위성이며, 위성에는 위성을 둘 수 없음",
-    "from": "2a34c6e4"
+    "text": "위성에는 위성을 둘 수 없으므로 {body}(이)가 {parent}(을)를 공전하게 할 수 없습니다.",
+    "from": "aeb19b35"
   },
   "errors.reason.orbits_centre": {
-    "text": "행성 {parent}(은)는 성계 중심에 있음: 행성 {body}(이)가 그 주위를 돌게 하려면 부모를 지정하지 마십시오",
-    "from": "016d86d1"
+    "text": "{parent}(은)는 성계의 중심에 있으므로 {body}(을)를 그 위성으로 만들 수 없습니다. 대신 행성으로 만드십시오.",
+    "from": "3d462771"
   },
   "errors.reason.orbits_itself": {
-    "text": "행성 {body}(은)는 자기 자신을 공전할 수 없음",
-    "from": "f968ee44"
+    "text": "{body}(은)는 자기 자신을 공전할 수 없습니다.",
+    "from": "d43d7834"
   },
   "errors.reason.orbits_own_moon": {
-    "text": "행성 {parent}(은)는 행성 {body}의 위성이므로 부모가 될 수 없음",
-    "from": "1941760f"
+    "text": "{parent}(은)는 {body}의 위성이므로 {body}(이)가 공전하게 할 수 없습니다.",
+    "from": "7e636d7a"
   },
   "errors.reason.orbits_primary": {
-    "text": "행성 {parent}(은)는 성계의 주 천체임: 행성 {body}(을)를 행성으로 만들려면 부모를 지정하지 마십시오",
-    "from": "00e26ed6"
+    "text": "성계 전체가 {parent}(을)를 공전하므로 {body}(을)를 그 위성으로 만들 수 없습니다. 대신 행성으로 만드십시오.",
+    "from": "4dd1e968"
   },
   "errors.reason.planet_has_modifier": {
-    "text": "행성 {body}에 이미 보정치 {modifier}(이)가 있음",
-    "from": "acaefaf5"
+    "text": "{body}에 이미 보정치 {modifier}(이)가 있음",
+    "from": "504ae49b"
   },
   "errors.reason.precursor_reserved": {
     "text": "{empire}에게 예약됨",
     "from": "ca34b31c"
   },
   "errors.reason.primary_orbits_nothing": {
-    "text": "행성 {body}(은)는 성계의 주 천체이므로 다른 천체를 공전하지 않음",
-    "from": "6cbf468b"
+    "text": "성계 전체가 {body}(을)를 공전하므로 다른 천체를 공전하게 할 수 없습니다.",
+    "from": "c8ef760c"
   },
   "errors.reason.radius_positive": {
-    "text": "{what}(은)는 0보다 커야 함",
-    "from": "12ece1e2"
+    "text": "{what}에는 0보다 큰 숫자를 쓰십시오.",
+    "from": "2d34d081"
   },
   "errors.reason.raised_by_zero": {
     "text": "변수 {variable}(을)를 0만큼 올림",
     "from": "b4ee10dd"
   },
   "errors.reason.ring_radius": {
-    "text": "고리의 반경은 0보다 큰 숫자여야 함",
-    "from": "7fdc8505"
+    "text": "링 월드의 반경에는 0보다 큰 숫자를 쓰십시오.",
+    "from": "7869c383"
   },
   "errors.reason.ring_row_changes_whole": {
     "text": "링 월드의 일부이며, 구획이 함께 변경됨",
@@ -1415,7 +1827,7 @@
   },
   "errors.reason.ring_row_goes_whole": {
     "text": "링 월드의 일부이므로 대신 링 월드 전체를 삭제해야 함",
-    "from": "97b9b5c3"
+    "from": "0a2a39d4"
   },
   "errors.reason.ring_row_stays": {
     "text": "링 월드의 일부이며, 링 월드는 제자리에 있음",
@@ -1440,10 +1852,6 @@
   "errors.reason.ruin_name": {
     "text": "시나리오의 폐허에는 이름을 붙일 수 없음",
     "from": "23040ac8"
-  },
-  "errors.reason.ruin_no_construction": {
-    "text": "시나리오의 폐허에는 되돌릴 건설이 없음",
-    "from": "092a2fc3"
   },
   "errors.reason.ruin_owner": {
     "text": "시나리오의 폐허에는 소유자가 없음",
@@ -1477,11 +1885,11 @@
   },
   "errors.reason.segment_goes_whole": {
     "text": "링 월드 구획이므로 대신 링 월드 전체를 삭제해야 함",
-    "from": "371a19ab"
+    "from": "2a3d41f9"
   },
   "errors.reason.shape_kept": {
-    "text": "편집기가 쓰지 않는 형태로 기록되어 있어 기록된 그대로 유지됨",
-    "from": "bc6ed3d0"
+    "text": "시나리오에 편집기가 변경할 수 없는 형태로 기록되어 있음",
+    "from": "62b245db"
   },
   "errors.reason.spawns_round_nothing": {
     "text": "자신이 있는 천체 주위에 행성을 생성하는데, 있는 천체가 없음",
@@ -1496,20 +1904,16 @@
     "from": "55c32eb4"
   },
   "errors.reason.star_round_star": {
-    "text": "항성은 항성이나 항성의 행성을 공전할 수 없음",
-    "from": "9148b751"
+    "text": "항성은 항성이나 항성의 행성을 공전할 수 없습니다.",
+    "from": "4d8ae89d"
   },
   "errors.reason.starbase_in_the_way": {
-    "text": "항성 기지가 행성 {body}(을)를 공전하는데, {system}(을)를 비우면 그 행성이 삭제됨. 행성을 그대로 두고 고리를 추가하십시오",
-    "from": "35f0baa3"
+    "text": "항성 기지가 {body}(을)를 공전하는데, {system}(을)를 비우면 {body}(이)가 삭제됨. 행성을 그대로 두고 링 월드를 추가하십시오",
+    "from": "60dee9a6"
   },
   "errors.reason.starbase_orbits": {
     "text": "항성 기지가 공전 중",
     "from": "947b3032"
-  },
-  "errors.reason.starting_system": {
-    "text": "제국의 시작 성계임",
-    "from": "93605c1e"
   },
   "errors.reason.stays_at_a_body": {
     "text": "{body}에 건설되므로 행성이나 항성에 있어야 함",
@@ -1525,19 +1929,15 @@
   },
   "errors.reason.system_has_modifier": {
     "text": "성계에 이미 보정치 {modifier}(이)가 있음",
-    "from": "d40f136c"
+    "from": "14ce037c"
   },
   "errors.reason.type_undefined": {
     "text": "게임 데이터에 {kind} 정의가 없어 Galaxy Forge가 어떤 유형이 될 수 있는지 알 수 없음",
-    "from": "f9ad289c"
+    "from": "6c5b393e"
   },
   "errors.reason.types_need_game_data": {
     "text": "게임 데이터가 없으면 Galaxy Forge가 어떤 유형이 될 수 있는지 알 수 없음",
-    "from": "3514b169"
-  },
-  "errors.reason.untested": {
-    "text": "{reason}, 게임에서 테스트하지 않음",
-    "from": "32faf5ad"
+    "from": "da1113bb"
   },
   "errors.reason.variable_needs_owner": {
     "text": "변수 {variable}(을)를 세려면 소유자가 필요함",
@@ -1548,8 +1948,8 @@
     "from": "4514409f"
   },
   "errors.refusal.holds_megastructure": {
-    "text": "{planet}에 이미 거대 구조물 {row}(이)가 있습니다",
-    "from": "e3f0a16b"
+    "text": "{planet}에 이미 {megastructure}(이)가 있습니다",
+    "from": "237f5bbf"
   },
   "errors.refusal.holds_orbital": {
     "text": "{planet}에 이미 궤도 시설이 있습니다",
@@ -1570,8 +1970,8 @@
     "from": "2a69dd83"
   },
   "errors.refusal.ring_row": {
-    "text": "{place}의 거대 구조물 {megastructure}({kind})(은)는 궤도 {orbit}의 링 월드의 일부입니다",
-    "from": "148e82c0"
+    "text": "{place}의 {megastructure}(은)는 궤도 {orbit}의 링 월드의 일부입니다",
+    "from": "d0ce19c7"
   },
   "errors.refusal.ring_segment": {
     "text": "{place}의 {name}(은)는 궤도 {orbit}의 링 월드의 구획입니다",
@@ -1627,6 +2027,66 @@
     "text": "항성에 ID가 붙은 플래그 {flag}(을)를 주는데, Galaxy Forge는 이를 기록하지 않음",
     "from": "4987a77d"
   },
+  "errors.saved_system.contents": {
+    "text": "\"{file}\" 파일을 사용할 수 없습니다. {reason}",
+    "from": "9d47ff52"
+  },
+  "errors.saved_system.folder": {
+    "text": "저장한 성계를 읽을 수 없습니다. {detail}",
+    "from": "5c24e04d"
+  },
+  "errors.saved_system.gone": {
+    "text": "이 성계는 더 이상 '내 성계'에 없습니다.",
+    "from": "c9502897"
+  },
+  "errors.saved_system.name_length": {
+    "text": "이름은 {max}자를 넘을 수 없습니다.",
+    "from": "ab3d3a4c"
+  },
+  "errors.saved_system.name_taken": {
+    "text": "이름이 {name}인 성계가 이미 있습니다.",
+    "from": "e231df54"
+  },
+  "errors.saved_system.newer": {
+    "text": "\"{file}\" 파일은 더 새로운 버전의 Galaxy Forge에서 저장되었습니다. 사용하려면 앱을 업데이트하십시오.",
+    "from": "0d43fe26"
+  },
+  "errors.saved_system.no_body": {
+    "text": "파일에 따라 {body}에 두어야 할 것이 있지만 이 성계에 그 천체가 없습니다.",
+    "from": "a936fed0"
+  },
+  "errors.saved_system.not_a_system": {
+    "text": "\"{file}\" 파일은 Galaxy Forge 성계가 아닙니다.",
+    "from": "b0aebeb7"
+  },
+  "errors.saved_system.not_carried": {
+    "text": "행성으로 등록된 링 월드 구획이나 거주지, 또는 항성에 있는 고고학 현장이 있습니다. 이런 것은 성계와 함께 저장할 수 없습니다.",
+    "from": "7c799278"
+  },
+  "errors.saved_system.not_deleted": {
+    "text": "\"{file}\" 파일을 삭제할 수 없습니다. {detail}",
+    "from": "355146a4"
+  },
+  "errors.saved_system.not_written": {
+    "text": "\"{file}\" 파일을 저장할 수 없습니다. {detail}",
+    "from": "8648fb7c"
+  },
+  "errors.saved_system.own_folder": {
+    "text": "이 폴더는 Galaxy Forge가 '내 성계'를 보관하는 곳입니다. 다른 폴더를 고르십시오.",
+    "from": "d2fed5da"
+  },
+  "errors.saved_system.too_large": {
+    "text": "\"{file}\" 파일은 Galaxy Forge 성계로 보기에 너무 큽니다.",
+    "from": "a421a09f"
+  },
+  "errors.saved_system.too_much": {
+    "text": "저장한 성계에 담을 수 있는 것보다 내용이 많습니다.",
+    "from": "b2ca848d"
+  },
+  "errors.saved_system.unreadable": {
+    "text": "\"{file}\" 파일을 열 수 없습니다. {detail}",
+    "from": "2da71d8c"
+  },
   "errors.scenario.dynamic": {
     "text": "`setup_scenario`는 동적 형태 시나리오라 이 편집기에서 열 수 없음: `static_galaxy_scenario` 파일만 지원함",
     "from": "8513787c"
@@ -1681,207 +2141,323 @@
     "text": "항성",
     "from": "525eca1d"
   },
+  "errors.too_many_statements": {
+    "text": "게임이 쓰는 것보다 내용이 훨씬 많아, 손상되었거나 앱을 비정상 종료시키려고 만든 파일일 수 있음",
+    "from": "c88fe295"
+  },
   "errors.unchanged.ambient_object_shape": {
-    "text": "배경 물체 #{id}(은)는 편집기가 쓰지 않는 형태로 기록되어 있어 기록된 그대로 유지됨",
-    "from": "1260abc4"
+    "text": "배경 물체 #{id}(은)는 시나리오에 편집기가 변경할 수 없는 형태로 기록되어 있어 변경할 수 없습니다.",
+    "from": "bb01108e"
   },
   "errors.unchanged.ambient_object_there": {
-    "text": "{system}의 배경 물체 {kind}(이)가 이미 그곳에 있음",
-    "from": "1d34aa2f"
+    "text": "{system}의 배경 물체 {kind}(은)는 이미 그곳에 있습니다.",
+    "from": "8015e452"
   },
   "errors.unchanged.ambient_objects_full": {
-    "text": "{system}의 배경 물체가 {most}개로, 편집기가 다룰 수 있는 최대치임",
-    "from": "de2dbea6"
+    "text": "{system}에 이미 배경 물체가 {most}개 있어 더 추가할 수 없습니다. 편집기가 다룰 수 있는 최대치입니다.",
+    "from": "7c045512"
   },
   "errors.unchanged.ambient_objects_unaddressed": {
-    "text": "{system}의 배경 물체는 다룰 수 없음: 편집기는 ID가 {below} 미만인 성계의 것만 다룸",
-    "from": "7b7205ce"
+    "text": "편집기는 ID가 {below} 미만인 성계에만 배경 물체를 추가하므로 {system}에는 추가할 수 없습니다.",
+    "from": "1af38780"
   },
   "errors.unchanged.belt": {
-    "text": "성계 {system}의 소행성대 {index}(은)는 이미 그 상태임",
-    "from": "d9ab5747"
+    "text": "{system}의 소행성대 {index}(은)는 이미 그 상태입니다.",
+    "from": "c6297411"
   },
   "errors.unchanged.body_stands_there": {
-    "text": "{body}(은)는 이미 그곳에 있음",
-    "from": "8e02f2b9"
+    "text": "{body}(은)는 이미 그곳에 있으므로 이동할 필요가 없습니다.",
+    "from": "cb173463"
+  },
+  "errors.unchanged.date": {
+    "text": "날짜가 이미 {date}입니다.",
+    "from": "62f6d2f2"
   },
   "errors.unchanged.empire_flag": {
-    "text": "국가 {country}의 깃발이 이미 그렇게 설정되어 있음",
-    "from": "1cfe5de6"
+    "text": "{country}의 깃발은 이미 그렇게 설정되어 있습니다.",
+    "from": "f4d90d11"
   },
   "errors.unchanged.empire_name": {
-    "text": "국가 {country}의 이름이 이미 그러함",
-    "from": "411a6acb"
+    "text": "이미 {country}의 이름입니다.",
+    "from": "ec6d2dc0"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "이벤트 대상 {name}(은)는 파일을 열 때 있던 것이며, 추가한 것만 제거할 수 있음",
-    "from": "bb896e0e"
+  "errors.unchanged.ethics": {
+    "text": "이미 {country}의 윤리관입니다.",
+    "from": "541c5c9e"
   },
   "errors.unchanged.event_target_saved": {
-    "text": "이벤트 대상 {name}(은)는 이미 저장됨",
-    "from": "c10408fe"
+    "text": "이벤트 대상 {name}(은)는 이미 저장되어 있습니다.",
+    "from": "20ef207a"
   },
   "errors.unchanged.flag_not_on": {
-    "text": "플래그 {flag}(이)가 {holder}에 없음",
-    "from": "daa3204f"
+    "text": "{holder}에 플래그 {flag}(이)가 없습니다.",
+    "from": "69b70ba4"
   },
   "errors.unchanged.flag_on": {
-    "text": "플래그 {flag}(이)가 이미 {holder}에 있음",
-    "from": "d9cec054"
+    "text": "{holder}에 이미 플래그 {flag}(이)가 있습니다.",
+    "from": "2e4d1331"
+  },
+  "errors.unchanged.fleet_there": {
+    "text": "{fleet}(은)는 이미 그곳에 있으므로 이동할 필요가 없습니다.",
+    "from": "b107973b"
+  },
+  "errors.unchanged.galaxy_setting": {
+    "text": "{setting}: 이미 {value}입니다.",
+    "from": "fcee388b"
+  },
+  "errors.unchanged.gray_joined": {
+    "text": "그레이는 이미 {empire}에 합류했습니다.",
+    "from": "7f8b28ad"
+  },
+  "errors.unchanged.gray_on_the_way": {
+    "text": "그레이는 이미 {empire}에게 오는 중입니다.",
+    "from": "a984275a"
+  },
+  "errors.unchanged.gray_present": {
+    "text": "저장 게임에 이미 그레이가 있습니다.",
+    "from": "1b4cb7d8"
   },
   "errors.unchanged.home_system": {
-    "text": "{system}(은)는 이미 제국의 모성계임",
-    "from": "6aa18d25"
+    "text": "{system}(은)는 이미 제국의 모성계이므로 지정할 필요가 없습니다.",
+    "from": "63a9512b"
   },
   "errors.unchanged.inner_radius": {
-    "text": "성계 {system}의 안쪽 반경이 이미 그 값임",
-    "from": "293bafa9"
+    "text": "{system}의 안쪽 반경이 이미 그 값입니다.",
+    "from": "09760b43"
   },
   "errors.unchanged.l_gate_outcome": {
-    "text": "L-게이트 결과가 이미 {outcome}임",
-    "from": "8fca9edd"
+    "text": "L-게이트 결과가 이미 {outcome}입니다.",
+    "from": "3f402773"
+  },
+  "errors.unchanged.landscape": {
+    "text": "{body}의 풍경이 이미 {landscape}입니다.",
+    "from": "b164877a"
+  },
+  "errors.unchanged.leader_age": {
+    "text": "{leader}의 나이가 이미 {age}입니다.",
+    "from": "e5a0b118"
+  },
+  "errors.unchanged.leader_immortal": {
+    "text": "{leader}(은)는 이미 불멸입니다.",
+    "from": "6d99cdc9"
+  },
+  "errors.unchanged.leader_mortal": {
+    "text": "{leader}(은)는 이미 불멸이 아닙니다.",
+    "from": "48fd9dc9"
+  },
+  "errors.unchanged.leader_tier": {
+    "text": "{leader}의 희귀도가 이미 선택한 것과 같습니다.",
+    "from": "0737b92c"
+  },
+  "errors.unchanged.leader_empire": {
+    "text": "{leader}(은)는 이미 {empire} 소속이므로 이동할 필요가 없습니다.",
+    "from": "90e99a82"
+  },
+  "errors.unchanged.leader_level": {
+    "text": "{leader}의 레벨이 이미 {level}입니다.",
+    "from": "82876372"
+  },
+  "errors.unchanged.leader_name": {
+    "text": "이미 {leader}의 이름입니다.",
+    "from": "7d144365"
+  },
+  "errors.unchanged.leader_trait_absent": {
+    "text": "{leader}에게 {trait}(이)가 없으므로 제거할 수 없습니다.",
+    "from": "8604e1f0"
+  },
+  "errors.unchanged.leader_trait_present": {
+    "text": "{leader}에게 이미 {trait}(이)가 있으므로 추가할 수 없습니다.",
+    "from": "2dff53c6"
   },
   "errors.unchanged.map_colours": {
-    "text": "국가 {country}의 지도 색상이 이미 그렇게 설정되어 있음",
-    "from": "3c47f3c4"
+    "text": "{country}의 지도 색상은 이미 그렇게 설정되어 있습니다.",
+    "from": "0e8f1fcf"
   },
   "errors.unchanged.megastructure_stands_at": {
-    "text": "거대 구조물 {id}(은)는 이미 {body}에 있음",
-    "from": "5f5fe877"
+    "text": "{megastructure}(은)는 이미 {body}에 있습니다.",
+    "from": "cc669e64"
   },
   "errors.unchanged.megastructure_stands_there": {
-    "text": "거대 구조물 {id}(은)는 이미 그곳에 있음",
-    "from": "baf82d65"
+    "text": "{megastructure}(은)는 이미 그곳에 있습니다.",
+    "from": "e2b1577e"
   },
   "errors.unchanged.megastructure_type": {
-    "text": "거대 구조물 {id}(은)는 이미 {kind}임",
-    "from": "7f734b16"
+    "text": "{megastructure}(은)는 이미 그 유형입니다.",
+    "from": "7e7775b9"
   },
   "errors.unchanged.nebula_calm": {
-    "text": "{nebula}의 모든 성계가 이미 잔잔함",
-    "from": "2234cdf8"
+    "text": "{nebula}의 모든 성계가 이미 잔잔합니다.",
+    "from": "c600556d"
   },
   "errors.unchanged.nebula_turbulent": {
-    "text": "{nebula}의 모든 성계가 이미 격동함",
-    "from": "6c338838"
+    "text": "{nebula}의 모든 성계가 이미 격동합니다.",
+    "from": "1b1a3a27"
+  },
+  "errors.unchanged.no_landscape": {
+    "text": "{body}에는 고유 풍경이 없으므로 제거할 수 없습니다.",
+    "from": "2c6a1588"
   },
   "errors.unchanged.no_orbit_line": {
-    "text": "{system}에 궤도선 {line}(이)가 없음",
-    "from": "e5ac5856"
+    "text": "{system}에 궤도선 {line}(이)가 없습니다.",
+    "from": "523df65b"
   },
   "errors.unchanged.no_planet_model": {
-    "text": "{body}에는 고유 모델이 없음",
-    "from": "53538cf4"
+    "text": "{body}에는 고유 모델이 없으므로 제거할 수 없습니다.",
+    "from": "010ed57b"
   },
   "errors.unchanged.no_planet_ring": {
-    "text": "{body}에 고리가 없음",
-    "from": "7f730dda"
+    "text": "{body}에 고리가 없습니다.",
+    "from": "8298c1f5"
   },
   "errors.unchanged.no_ring_world": {
-    "text": "성계 {system}에 링 월드가 없음",
-    "from": "627e7fff"
+    "text": "{system}에 링 월드가 없습니다.",
+    "from": "d01b257e"
   },
   "errors.unchanged.no_ring_world_at": {
-    "text": "성계 {system}의 궤도 {orbit}에 링 월드가 없음",
-    "from": "f78b144f"
+    "text": "{system}의 궤도 {orbit}에 링 월드가 없습니다.",
+    "from": "d5443f28"
   },
   "errors.unchanged.not_home_system": {
-    "text": "{system}(은)는 어느 제국의 모성계도 아님",
-    "from": "6c584535"
+    "text": "{system}(은)는 어느 제국의 모성계도 아니므로 지정을 해제할 필요가 없습니다.",
+    "from": "a0dc54e4"
+  },
+  "errors.unchanged.not_surveyed": {
+    "text": "{empire}(은)는 {body}(을)를 탐사하지 않았으므로 탐사를 취소할 수 없습니다.",
+    "from": "3ffebb2b"
   },
   "errors.unchanged.orbit_line_at": {
-    "text": "{centre}에 이미 궤도 {orbit}의 궤도선이 있음",
-    "from": "3f73d4cd"
+    "text": "{centre} 주위의 궤도 {orbit}에 이미 궤도선이 있습니다.",
+    "from": "88c7b6b9"
   },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "궤도선 {id}(이)가 이미 표에 있음",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "궤도선 {id}(을)를 되돌려 쓸 표의 자리가 없음",
-    "from": "6a3fc2c7"
+  "errors.unchanged.paragon_alive": {
+    "text": "{leader}(은)는 이미 {empire} 소속이므로 추가할 수 없습니다.",
+    "from": "8b92907a"
   },
   "errors.unchanged.parent": {
-    "text": "행성 {body}의 부모가 이미 그것임",
-    "from": "d0c4062a"
+    "text": "{body}의 공전 대상은 이미 그렇게 되어 있으므로 변경할 필요가 없습니다.",
+    "from": "7232cdbd"
   },
   "errors.unchanged.planet_class": {
-    "text": "{body}의 유형이 이미 {class}임",
-    "from": "39aec42e"
+    "text": "{body}의 유형이 이미 {class}입니다.",
+    "from": "2f5c4dcd"
   },
   "errors.unchanged.planet_model": {
-    "text": "{body}의 모델이 이미 {model}임",
-    "from": "c0424679"
+    "text": "{body}의 모델이 이미 {model}입니다.",
+    "from": "f1691db3"
   },
   "errors.unchanged.planet_name": {
-    "text": "{body}의 이름이 이미 {name}임",
-    "from": "307b7ee5"
+    "text": "이미 {body}의 이름입니다.",
+    "from": "fc1896df"
   },
   "errors.unchanged.planet_ring": {
-    "text": "{body}에 이미 고리가 있음",
-    "from": "afc974d9"
+    "text": "{body}에 이미 고리가 있습니다.",
+    "from": "9fa197b7"
   },
   "errors.unchanged.planet_size": {
-    "text": "{body}의 크기가 이미 {size}임",
-    "from": "e0045327"
+    "text": "{body}의 크기가 이미 {size}입니다.",
+    "from": "538badb7"
+  },
+  "errors.unchanged.pre_ftl_age": {
+    "text": "{empire}의 시대가 이미 {age}입니다.",
+    "from": "226b71c9"
   },
   "errors.unchanged.precursor_held.chain": {
-    "text": "{empire}(은)는 이벤트 연쇄 {chain}(을)를 가지고 있으므로 이미 선구자 {precursor}(을)를 보유함",
-    "from": "99e1e140"
+    "text": "{empire}에게 이미 {precursor} 및 이벤트 연쇄 {chain}(이)가 있으므로 추가할 수 없습니다.",
+    "from": "199fe190"
   },
   "errors.unchanged.precursor_held.completed_chain": {
-    "text": "{empire}(은)는 완료된 이벤트 연쇄 {chain}(을)를 가지고 있으므로 이미 선구자 {precursor}(을)를 보유함",
-    "from": "b165d4b2"
+    "text": "{empire}에게 이미 {precursor}(이)가 있고 이벤트 연쇄 {chain}(을)를 완료했으므로 추가할 수 없습니다.",
+    "from": "25955daf"
   },
   "errors.unchanged.precursor_held.flag": {
-    "text": "{empire}(은)는 플래그 {flag}(을)를 가지고 있으므로 이미 선구자 {precursor}(을)를 보유함",
-    "from": "4ceca5d0"
+    "text": "{empire}에게 이미 {precursor} 및 플래그 {flag}(이)가 있으므로 추가할 수 없습니다.",
+    "from": "c9ffe5c3"
   },
   "errors.unchanged.precursor_not_held": {
-    "text": "선구자 {precursor}(은)는 {empire}의 것이 아님",
-    "from": "aa385d78"
+    "text": "{empire}에게 {precursor}(이)가 없으므로 제거할 수 없습니다.",
+    "from": "748c86e3"
+  },
+  "errors.unchanged.research": {
+    "text": "{country}의 연구는 이미 그 상태입니다.",
+    "from": "f544a3c3"
   },
   "errors.unchanged.rotation": {
     "text": {
-      "other": "({x}, {y}) 기준 {degrees}° 회전으로는 성계 {n}개의 위치가 바뀌지 않음"
+      "other": "({x}, {y}) 기준으로 {degrees}° 회전해도 성계 {n}개의 위치가 바뀌지 않습니다."
     },
-    "from": "4432ceae"
+    "from": "a8a0a5ee"
   },
   "errors.unchanged.ruin_on_star": {
-    "text": "{system}의 거대 구조물 {kind}(이)가 이미 항성 위에 있음",
-    "from": "70534a92"
+    "text": "{system}의 거대 구조물 {kind}(은)는 이미 항성 위에 있습니다.",
+    "from": "6a0b840a"
   },
   "errors.unchanged.ruin_there": {
-    "text": "{system}의 거대 구조물 {kind}(이)가 이미 그곳에 있음",
-    "from": "a9a599ef"
+    "text": "{system}의 거대 구조물 {kind}(은)는 이미 그곳에 있습니다.",
+    "from": "f8c3488d"
+  },
+  "errors.unchanged.species_trait_absent": {
+    "text": "{species}에 {trait}(이)가 없으므로 제거할 수 없습니다.",
+    "from": "0b6eec29"
+  },
+  "errors.unchanged.species_trait_present": {
+    "text": "{species}에 이미 {trait}(이)가 있으므로 추가할 수 없습니다.",
+    "from": "ca59ba00"
   },
   "errors.unchanged.star_class": {
-    "text": "성계 {system}의 유형이 이미 {class}이며 항성 천체도 같음",
-    "from": "28ddbee0"
+    "text": "{system}의 항성 종류가 이미 {class}이며 항성 천체도 같습니다.",
+    "from": "5b3b3bc7"
+  },
+  "errors.unchanged.stored_research": {
+    "text": "{country}의 연구 비축은 이미 그 값입니다.",
+    "from": "9f918e9f"
+  },
+  "errors.unchanged.stored_resource": {
+    "text": "{country}의 {resource} 양이 이미 그 값입니다.",
+    "from": "63a01b86"
+  },
+  "errors.unchanged.surveyed": {
+    "text": "{empire}(은)는 {body}(을)를 이미 탐사했으므로 탐사할 필요가 없습니다.",
+    "from": "d25f5868"
   },
   "errors.unchanged.system_modifier_absent": {
-    "text": "{system}에 추가된 보정치 {modifier}(이)가 없음",
-    "from": "0ce8202e"
+    "text": "{system}에 추가된 보정치 {modifier}(이)가 없으므로 제거할 수 없습니다.",
+    "from": "c2ea2b56"
   },
   "errors.unchanged.system_modifier_added": {
-    "text": "{system}에 보정치 {modifier}(이)가 이미 추가됨",
-    "from": "b05f4b96"
+    "text": "{system}에 보정치 {modifier}(이)가 이미 추가되어 있습니다.",
+    "from": "c078b2df"
   },
   "errors.unchanged.system_modifier_shape": {
-    "text": "{system}의 보정치 {modifier}(은)는 편집기가 쓰지 않는 형태로 기록되어 있어 기록된 그대로 유지됨",
-    "from": "ec35f51e"
+    "text": "{system}의 보정치 {modifier}(은)는 시나리오에 편집기가 변경할 수 없는 형태로 기록되어 있어 제거할 수 없습니다.",
+    "from": "95f980e9"
   },
   "errors.unchanged.system_name": {
-    "text": "성계 {system}의 이름이 이미 {name}임",
-    "from": "1499376a"
+    "text": "이미 {system}의 이름입니다.",
+    "from": "85dbbbd0"
+  },
+  "errors.unchanged.system_owner": {
+    "text": "{system}의 소유자가 이미 {empire}이므로 넘겨줄 필요가 없습니다.",
+    "from": "19d72525"
+  },
+  "errors.unchanged.system_unowned": {
+    "text": "{system}에는 소유자가 없으므로 소유자를 없앨 필요가 없습니다.",
+    "from": "6445d2a5"
+  },
+  "errors.unchanged.technologies": {
+    "text": "{country}의 기술은 이미 그 상태이므로 변경할 필요가 없습니다.",
+    "from": "28eee7e8"
+  },
+  "errors.unchanged.visited": {
+    "text": "{empire}(은)는 {system}에 이미 가 본 적이 있으므로 공개할 필요가 없습니다.",
+    "from": "341a8927"
   },
   "errors.unchanged.wormhole_ids": {
-    "text": "{a}(과)와 {b} 사이 웜홀의 ID가 이미 게임의 다른 항목과 겹치지 않음",
-    "from": "333d59a0"
+    "text": "{a} 및 {b} 사이 웜홀의 ID는 이미 게임의 다른 항목과 겹치지 않습니다.",
+    "from": "09b91599"
   },
   "errors.unchanged.wormhole_stands_there": {
-    "text": "웜홀 {wormhole}(은)는 이미 그곳에 있음",
-    "from": "c866f14b"
+    "text": "{system}의 웜홀은 이미 그곳에 있습니다.",
+    "from": "7fd09efa"
   },
   "errors.what.ambient_object_type": {
     "text": "배경 물체 유형",
@@ -1895,6 +2471,10 @@
     "text": "소행성",
     "from": "1d4a1a3f"
   },
+  "errors.what.authority": {
+    "text": "정부 체제",
+    "from": "3e61c966"
+  },
   "errors.what.belt_inner_radius": {
     "text": "소행성대의 안쪽 반경",
     "from": "a5b726bf"
@@ -1907,9 +2487,17 @@
     "text": "천체의 궤도",
     "from": "78574909"
   },
+  "errors.what.civic": {
+    "text": "사회 제도",
+    "from": "3c5142a0"
+  },
   "errors.what.colour_name": {
     "text": "색상 이름",
     "from": "d7c7adcd"
+  },
+  "errors.what.council_seat": {
+    "text": "평의회 의석",
+    "from": "2c0f588f"
   },
   "errors.what.deposit_type": {
     "text": "매장지 유형",
@@ -1919,13 +2507,29 @@
     "text": "고고학 현장 유형",
     "from": "47ed23d0"
   },
+  "errors.what.district_type": {
+    "text": "행성 지구 유형",
+    "from": "97ec96e2"
+  },
   "errors.what.entity_name": {
     "text": "엔티티 이름",
     "from": "20c0dd08"
   },
+  "errors.what.ethic": {
+    "text": "윤리관",
+    "from": "f27f329d"
+  },
+  "errors.what.event": {
+    "text": "이벤트",
+    "from": "f2ee906a"
+  },
   "errors.what.event_chain": {
     "text": "이벤트 연쇄",
     "from": "eab0b512"
+  },
+  "errors.what.event_days": {
+    "text": "이벤트 대기 일수",
+    "from": "2d04353c"
   },
   "errors.what.event_target_name": {
     "text": "이벤트 대상 이름",
@@ -1943,9 +2547,13 @@
     "text": "깃발 파일",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "플래그 값",
-    "from": "90bab418"
+  "errors.what.galaxy_setting": {
+    "text": "은하 설정",
+    "from": "b02b16e4"
+  },
+  "errors.what.government": {
+    "text": "정부 유형",
+    "from": "fbc9bd40"
   },
   "errors.what.graphical_culture": {
     "text": "그래픽 문화",
@@ -1958,6 +2566,46 @@
   "errors.what.initializer": {
     "text": "이니셜라이저",
     "from": "58255518"
+  },
+  "errors.what.landscape": {
+    "text": "풍경",
+    "from": "ccdd5c52"
+  },
+  "errors.what.leader_age": {
+    "text": "지도자의 나이",
+    "from": "286b6016"
+  },
+  "errors.what.leader_class": {
+    "text": "지도자 등급",
+    "from": "d98d9768"
+  },
+  "errors.what.leader_description": {
+    "text": "지도자의 설명",
+    "from": "3c31becd"
+  },
+  "errors.what.leader_ethic": {
+    "text": "지도자의 윤리관",
+    "from": "bb2eedd2"
+  },
+  "errors.what.leader_gender": {
+    "text": "지도자의 성별",
+    "from": "893addac"
+  },
+  "errors.what.leader_job": {
+    "text": "지도자의 직업",
+    "from": "a01f3468"
+  },
+  "errors.what.leader_level": {
+    "text": "지도자의 레벨",
+    "from": "9e350e8a"
+  },
+  "errors.what.leader_tier": {
+    "text": "지도자 단계",
+    "from": "5131b304"
+  },
+  "errors.what.leader_trait": {
+    "text": "지도자의 특성",
+    "from": "4e922b19"
   },
   "errors.what.megastructure_type": {
     "text": "거대 구조물 유형",
@@ -1979,17 +2627,9 @@
     "text": "이름",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "이름 블록",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "이름 키",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "이름 값",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "이름 변수",
@@ -2019,9 +2659,37 @@
     "text": "이름 풀에서 가져온 이름의 소행성",
     "from": "86dad904"
   },
+  "errors.what.portrait": {
+    "text": "초상",
+    "from": "afd4124d"
+  },
+  "errors.what.pre_ftl_age": {
+    "text": "초광속 이전 시대",
+    "from": "1ba776cf"
+  },
   "errors.what.precursor": {
     "text": "선구자",
     "from": "d3a6c39d"
+  },
+  "errors.what.relic": {
+    "text": "유물",
+    "from": "b0f6cf0b"
+  },
+  "errors.what.resource": {
+    "text": "자원",
+    "from": "8e7ac107"
+  },
+  "errors.what.species_class": {
+    "text": "종족 분류",
+    "from": "8a44185c"
+  },
+  "errors.what.species_name_list": {
+    "text": "종족의 이름 목록",
+    "from": "576c9cba"
+  },
+  "errors.what.species_trait": {
+    "text": "종족의 특성",
+    "from": "9882e05b"
   },
   "errors.what.star_class": {
     "text": "항성 유형",
@@ -2038,6 +2706,10 @@
   "errors.what.system_inner_radius": {
     "text": "성계의 안쪽 반경",
     "from": "ffe1b9b0"
+  },
+  "errors.what.technology": {
+    "text": "기술",
+    "from": "19471b58"
   },
   "errors.what.the_star": {
     "text": "항성",
@@ -2059,8 +2731,84 @@
     "text": "이니셜라이저 {initializer}",
     "from": "c4473d49"
   },
-  "errors.what_found.table_entry": {
-    "text": "{table}의 항목 {id}",
-    "from": "1ea41178"
+  "errors.op.unknown_federation": {
+    "text": "연방 #{federation}(은)는 존재하지 않습니다.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country}(은)는 이 연방의 회원국이 아닙니다.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country}(은)는 연방의 의장입니다. 먼저 다른 의장을 고르십시오.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country}(은)는 이미 의장입니다.",
+    "from": "4eda6119"
+  },
+  "errors.op.fallen_member": {
+    "text": "몰락한 제국들이 서로의 행성에 둔 지상군을 게임이 삭제하게 되므로 {country}(은)는 탈퇴할 수 없습니다.",
+    "from": "9a5e5fab"
+  },
+  "errors.op.last_members": {
+    "text": "연방에는 회원국이 적어도 둘 필요하므로 {country}(은)는 탈퇴할 수 없습니다.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country}(은)는 연방에 가입할 수 없습니다.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country}(은)는 이미 연방에 속해 있습니다.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country}(은)는 이 연방의 회원국인 {other}(과)와 전쟁 중입니다.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "천상의 전쟁에는 Leviathans DLC가 필요하지만, 이 저장 게임은 그 DLC 없이 플레이했음",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "이 저장 게임에는 이미 천상의 전쟁이 다가오고 있음",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "이 저장 게임에서는 천상의 전쟁이 이미 일어났음",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "천상의 전쟁에는 몰락한 제국 둘이 필요함",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country}(은)는 몰락한 제국이 아님",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "가장 강한 군체 의식 제국이 각성하면 {country}(은)는 그 제국에 합쳐지므로 가장 강한 제국을 골라야 함",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country}(은)는 전쟁 중이며, 게임은 평화 상태인 두 제국 사이에서만 천상의 전쟁을 시작함",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "천상의 전쟁을 하려면 {country}의 함대 전력이 60,000을 넘어야 함",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "{country}(은)는 이미 각성했으므로 먼저 각성하는 쪽이어야 함",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "{country}(은)는 이미 각성했으며, 상대 제국은 잠든 상태여야 함",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country}(은)는 기계 제국이므로 먼저 각성할 수만 있음",
+    "from": "8e1c554e"
   }
 }

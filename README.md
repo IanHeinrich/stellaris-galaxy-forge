@@ -47,19 +47,20 @@ to continue the same campaign.
   you can reroll it, choose its star, or rename it. The Shape tool adds
   a whole shape of systems at once (see
   [Shapes, brushes and symmetry](#shapes-brushes-and-symmetry)).
-- **Add binary and trinary systems.** In the same menu, "Binary or
-  trinary" adds a random binary or trinary. "Build one…" lets you pick
-  the stars and one of the game's four arrangements.
-- **Add special systems.** "Special…" in the same menu opens a searchable
-  list of the game's unique and special systems, such as Zevox or
-  Federation's End, with their anomalies, dig sites and ruined
-  megastructures. Clusters such as Sol and its neighbours are placed as
-  one edit.
+- **Add binary and trinary systems.** In the same menu, "More systems…"
+  opens a list of every star, with a random binary and a random trinary.
+  "Build a multi-star system…" lets you pick the stars and one of the
+  game's four arrangements.
+- **Add special systems.** "Special systems…" in the same menu lists the
+  game's unique and special systems, such as Zevox or Federation's End,
+  with their anomalies, dig sites and ruined megastructures. You see a
+  picture of each before you place it. Clusters such as Sol and its
+  neighbours are placed as one edit.
 - **Delete systems.** Delete systems you added, one by one or as a
   selection. In a save from Stellaris 4.6 or later, you can also delete
   systems the save already had, one at a time, along with their
-  colonies, starbases, fleets and megastructures. A capital or an
-  empire's starting system can't be deleted.
+  colonies, starbases, fleets and megastructures. An empire's capital
+  system can't be deleted.
 - **Raise and sink systems.** Set a system's height above or below the
   galaxy plane, or paint heights with the Height brush (H). The Tilt
   slider tilts the map so you can see them, and the Heights layer marks
@@ -72,16 +73,28 @@ to continue the same campaign.
   Turbulent checkbox on a nebula's page makes it turbulent or calm.
 - **Edit wormholes.** Select two systems and right-click to link them as
   a wormhole pair, or unlink a pair.
-- **Edit empires.** Rename an empire and change its flag. On a save from
-  Stellaris 4.5 or later, also change its border and fill colours.
+- **Edit empires.** Change any empire's name, flag, ethics, civics, stored
+  resources and species traits. On a save from Stellaris 4.5 or later,
+  also change its border and fill colours.
+- **Give systems to another empire.** Use the Territory tool (T) for
+  several at once. Colonies, stations and armies go with them.
+- **Edit technologies and relics.** Add, remove or set any empire's
+  technologies and research, and see why one isn't a research option.
+  Add and remove relics, or move one from another empire.
+- **Edit leaders.** Hire, dismiss or move leaders, and change their name,
+  level, age, rarity and traits. Paragons can be added too.
+- **Edit diplomacy.** End a war or a truce, free a subject or give it to
+  another overlord, and change a federation's members and president. You
+  can also set up a War in Heaven. See what empires think of each other in
+  a graph or a table, or colour the map by it.
 - **Edit the L-Gate outcome.** See which outcome the save rolled and
   change it until a gate opens.
 
 ![Dragging the rotate handle to turn a selection of systems a quarter turn](docs/media/rotate.gif)
 
-![The Special list with Federation's End selected, showing its star, planets and what it comes without](docs/media/special-picker.png)
+![The Add a system window with Seddom picked: its groups and systems, and the system's picture, place on the map, planets and what comes with it](docs/media/special-picker.png)
 
-![Build a binary or trinary: the four arrangements, a star for each slot and the game's trios](docs/media/star-builder.png)
+![Building a multi-star system: the number of stars, an arrangement and a star for each slot on the left, and the system they make on the right](docs/media/star-builder.png)
 
 ![The Height brush on a tilted map, raising one group of systems above the galaxy plane and sinking another below it](docs/media/heights.gif)
 
@@ -100,8 +113,9 @@ view.
   new orbits. Add, move and remove asteroid belts, and give a planet a
   ring or take it away.
 - **Add and delete planets.** Right-click empty space to add a planet, or
-  right-click a planet to add a moon or delete it. A new planet gets its
-  size and deposits from the game's rules. Stars can't be deleted.
+  right-click a planet to add a moon or delete it. See each class before
+  you place it, and choose its size, ring and look. Stars can't be
+  deleted.
 - **Copy and move planets.** Cut planets, then paste them into another
   system. A planet takes its moons and its own mining or research station
   with it. Copy and paste planets to add new ones, in the same save or
@@ -132,7 +146,7 @@ lowered cap. [System view](https://ianheinrich.github.io/stellaris-galaxy-forge/
 [Planet pages](https://ianheinrich.github.io/stellaris-galaxy-forge/system/planet-pages)
 in the user guide go through each of these.
 
-![A Gaia World's page with its name, size, class, orbit and deposits, beside an empire's page with the emblem picker open](docs/media/planet-empire.png)
+![A Gaia World's page with its name, size, class, orbit and deposits, beside an empire's page with its flag, stored resources and leaders](docs/media/planet-empire.png)
 
 ## Making a galaxy for a new game
 
@@ -151,13 +165,13 @@ unchanged.
 Systems, hyperlanes and nebulae work the same way as they do when editing
 a save. Scenarios also let you:
 
-- Add systems by right-clicking. "New special system…" opens the same
-  Special list as in a save, clusters included.
+- Add systems by right-clicking. "More systems…" lists every system, and
+  "Special systems…" the special ones, clusters included.
 - See in the system view what each system's initializer places and what
   the game can roll for its planets.
 - Choose what each system spawns using the initializer browser. It lists
   everything defined by your Stellaris installation and enabled mods, and
-  shows what each initializer places.
+  shows an example of each system.
 - Add ruined megastructures, ambient objects such as derelict ships, and
   system modifiers to a system. Drag a ruin or an ambient object to move
   it, or type its Distance and Angle.
@@ -203,7 +217,7 @@ using the size and density you choose. Erase removes them again.
 Connect brushes. New lanes then form small clusters of systems with a
 few lanes between them, as the game's galaxies do.
 
-In a scenario, with symmetry enabled, every system, hyperlane and brush
+With symmetry enabled, every system you add or move, hyperlane and brush
 stroke is mirrored around the centre of the galaxy or repeated 2 to 8
 times around it.
 
@@ -281,8 +295,8 @@ keys.
 | System positions | editable | editable |
 | Hyperlanes: add, cut, isolate | editable | editable |
 | Lane lengths | editable | not in the file |
-| Systems: add, rename, remove | add, then reroll, rename or delete the ones you added until you reopen the file. On a save from 4.6 or later, delete ones it already had, apart from capitals and empires' starting systems | editable |
-| The game's unique and special systems and clusters | add, with their anomalies, dig sites and ruins | add from the Special list, or set as a system's initializer |
+| Systems: add, rename, remove | add, then reroll, rename or delete the ones you added until you reopen the file. On a save from 4.6 or later, delete ones it already had, apart from empires' capitals | editable |
+| The game's unique and special systems and clusters | add, with their anomalies, dig sites and ruins | add from the "Add a system" window, or set as a system's initializer |
 | Binary and trinary systems | add, rolled or built from the stars you choose | from the initializer |
 | System heights | editable | not in the file |
 | Stars: type and size | editable | from the initializer |
@@ -293,23 +307,32 @@ keys.
 | Megastructures, ring worlds included: add, move, delete | editable, at any construction stage or ruined | shown in the system view, from the initializer. Ruins can be added, moved and deleted |
 | Deposits, blockers, modifiers | editable on any planet, colonies included, and rolled for the systems and planets you add | shown, from the initializer |
 | Anomalies, dig sites | editable | not in the file |
-| Colonies | shown, with their pops, and a colony can be removed | shown, from the initializer |
+| Colonies | shown, with their pops. A colony can be removed, or go to another empire with its system | shown, from the initializer |
 | Nebulae: add, move, resize, rename, remove | editable | editable |
 | Turbulent nebulae | editable | not in the file |
 | Empire names and flags | editable | not in the file |
 | Empire border and fill colours | editable on saves from 4.5 or later | not in the file |
-| Leaders: name, level, age, traits | editable, traits on saves from 4.0 or later | not in the file |
+| Empire ethics, civics and stored resources | editable | not in the file |
+| Technologies and research | editable | not in the file |
+| Relics: add, remove, move | editable | not in the file |
+| Species traits | editable | not in the file |
+| Leaders: name, level, age, rarity, traits, immortality | editable, the last three on saves from 4.0 or later | not in the file |
+| Leaders: hire, add, dismiss, move to another empire | editable on saves from 4.0 or later | not in the file |
+| Pre-FTL civilisations | shown. Their age can be changed, or they can be removed | from the initializer |
+| Surveyed planets and revealed systems | editable for any empire | not in the file |
+| Date, difficulty, crisis and other game settings | editable | not in the file |
 | L-Gate outcome | editable | not in the file |
 | Spawn points, weights, seat kinds | not in the file | editable |
 | Marauder clans | shown | editable |
 | Wormhole pairs | editable, and natural wormholes can be moved | editable on a map for Paint a Galaxy |
 | Fallen empire zones | fallen empires shown | editable on a map for Paint a Galaxy |
 | Prevented lanes, header keys, new-game counts | not in the file | editable |
-| Fleets, starbases, waystations | shown | not in the file |
-| Empires and territories | shown | shown, from scripts, best guess |
-| Bypasses: wormholes, gateways, L-Gates | shown | shown, from initializers and scripts, best guess |
-| Flags | shown | shown |
-| Techs, diplomacy | not shown | not in the file |
+| Fleets | shown, and can be moved or deleted | not in the file |
+| Starbases, waystations | shown | starbases shown, from the initializer |
+| Which empire owns a system | editable | shown, from scripts, best guess |
+| Bypasses: wormholes, gateways, L-Gates | editable | shown, from initializers and scripts, best guess |
+| Flags | editable on the galaxy, systems, planets and empires | shown |
+| Wars, truces, subjects and federations | shown. Wars and truces can be ended, subjects freed or given to another overlord, and federation members and presidents changed | not in the file |
 
 ## Keeping your save safe
 
@@ -321,8 +344,8 @@ scenario is identical, and a save's `gamestate` and `meta` are identical
 inside a freshly written zip.
 
 - Each save produces a timestamped backup of the previous file, with up
-  to eight backups kept per file. The first backup is the file you
-  originally opened.
+  to eight backups kept per file, plus any you mark "Never delete". The
+  first backup is the file you originally opened.
 - When Stellaris or another program changes the file you have open, the
   change shows in the app. A save always asks what to do. A scenario
   reloads by itself, or asks first if you have unsaved changes.
@@ -337,9 +360,9 @@ restore the original.
 
 ## Limits
 
-Galaxy Forge edits the galaxy map, the systems and planets in it, their
-megastructures, and empires' names, flags, colours and leaders. Fleets,
-pops and techs can't be changed.
+In a save, Galaxy Forge edits the galaxy map, the systems and planets in
+it, and the empires. The table above lists what you can change. Pops and
+ship designs can't be changed, and fleets can only be moved or deleted.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 

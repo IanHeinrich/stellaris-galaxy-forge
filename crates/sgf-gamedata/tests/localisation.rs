@@ -579,6 +579,8 @@ fn inflected() -> (tempfile::TempDir, sgf_gamedata::GameData) {
  fleet: \"$ORD$ Flotte\"
  fleet_masc: \"$ORD&masc$ Trupp\"
  wing: \"$ORD0$ Wing\"
+ home: \"[prev.solar_system.GetName] Dom\"
+ host: \"Dom [prev.solar_system.GetName&gen]\"
  plot: \"We found [From.GetName::a <1> plot|||vowel:an <1> plot] by [Root.GetLeaderName&gen].\"
 ",
         ),
@@ -621,6 +623,15 @@ fn a_composed_name_takes_the_variants_its_parts_ask_for() {
         )),
         "Holya Realma of Orda"
     );
+}
+
+#[test]
+fn a_name_the_game_wrote_from_a_scope_goes_where_the_text_has_it() {
+    let (_dir, gd) = inflected();
+    for (key, expected) in [("home", "Sonn Dom"), ("host", "Dom Sonna")] {
+        let name = template(key, vec![("prev.solar_system.GetName", plain("sun"))]);
+        assert_eq!(gd.loc.resolve_template(&name), expected);
+    }
 }
 
 #[test]

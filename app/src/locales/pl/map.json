@@ -215,6 +215,10 @@
     "text": "Punkt startowy · waga {weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "r {radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "Pas · {kind} · r {radius}",
     "from": "1ba91362"
@@ -235,9 +239,21 @@
     "text": "Poziom",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "i jeszcze {count}",
+    "from": "1a261270"
+  },
+  "map.system.spread_fleets": {
+    "text": "Kliknij, aby je rozdzielić",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Podstawowa produkcja, przed modyfikatorami imperium",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "Sieć {network} · {stations}",

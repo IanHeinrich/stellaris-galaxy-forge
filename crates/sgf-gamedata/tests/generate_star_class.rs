@@ -7,10 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::ops::BodyKind;
 use sgf_gamedata::GameData;
-use sgf_gamedata::generate::{GenerateError, generate, star_classes};
-use sgf_gamedata::layouts::{
+use sgf_gamedata::generate::layouts::{
     Eligibility, Unsupported, eligibility, ordinary, plain_initializers, special_initializers,
 };
+use sgf_gamedata::generate::{GenerateError, generate, star_classes};
 
 use common::generate::{SEEDS, hand_written, specs};
 use common::scripts::install_with_mod;
@@ -27,7 +27,15 @@ fn star_classes_come_up_about_as_often_as_their_layouts_and_odds_give_them() {
     let mut drawn: BTreeMap<String, f64> = BTreeMap::new();
     let mut several = 0.0;
     for spec in specs(gd) {
-        if gd.star_classes.get(&spec.star_class).unwrap().planets.len() > 1 {
+        if gd
+            .bodies
+            .star_classes
+            .get(&spec.star_class)
+            .unwrap()
+            .planets
+            .len()
+            > 1
+        {
             several += 1.0 / SEEDS as f64;
         }
         *drawn.entry(spec.star_class).or_default() += 1.0 / SEEDS as f64;
@@ -39,8 +47,12 @@ fn star_classes_come_up_about_as_often_as_their_layouts_and_odds_give_them() {
     let total: f64 = layouts.iter().filter_map(|i| i.usage_odds).sum();
     let mut weighted: BTreeMap<String, f64> = BTreeMap::new();
     for init in &layouts {
-        let list = gd.star_lists.get(init.class.as_deref().unwrap()).unwrap();
-        let odds = |key: &String| gd.star_classes.get(key).unwrap().spawn_odds;
+        let list = gd
+            .bodies
+            .star_lists
+            .get(init.class.as_deref().unwrap())
+            .unwrap();
+        let odds = |key: &String| gd.bodies.star_classes.get(key).unwrap().spawn_odds;
         let list_total: f64 = list.stars.iter().map(odds).sum();
         for key in &list.stars {
             *weighted.entry(key.clone()).or_default() +=
@@ -129,7 +141,7 @@ fn the_real_install_rolls_each_class_it_lists_and_refuses_the_others() {
         return;
     };
     let classes = star_classes(gd);
-    let list = |key: &str| gd.star_lists.get(key).unwrap().stars.clone();
+    let list = |key: &str| gd.bodies.star_lists.get(key).unwrap().stars.clone();
     let (plain, special) = classes.split_at(classes.len() - 3);
     assert_eq!(
         plain,
@@ -147,7 +159,7 @@ fn the_real_install_rolls_each_class_it_lists_and_refuses_the_others() {
         .map(|i| i.name.clone())
         .collect();
     for class in &classes {
-        let star = gd.star_classes.get(class).unwrap();
+        let star = gd.bodies.star_classes.get(class).unwrap();
         for seed in 0..40 {
             let spec = generate(gd, seed, "Gen", SPOT, Some(class), ABUNDANCE).expect("a system");
             assert_eq!(spec.star_class, *class, "seed {seed}");
@@ -189,7 +201,7 @@ fn the_real_install_rolls_each_class_it_lists_and_refuses_the_others() {
 #[test]
 fn the_regular_stars_are_the_base_games_ones_a_galaxy_rolls() {
     let regular = |gd: &GameData| -> BTreeSet<String> {
-        let classes = gd.star_classes.iter();
+        let classes = gd.bodies.star_classes.iter();
         classes
             .filter(|class| class.regular())
             .map(|class| class.key.clone())
@@ -209,7 +221,7 @@ fn the_regular_stars_are_the_base_games_ones_a_galaxy_rolls() {
             "sc_neutron_star",
             "sc_pulsar",
         ];
-        let several = |key: &String| gd.star_classes.get(key).unwrap().planets.len() > 1;
+        let several = |key: &String| gd.bodies.star_classes.get(key).unwrap().planets.len() > 1;
         let (sets, singles): (BTreeSet<_>, BTreeSet<_>) =
             regular(gd).into_iter().partition(several);
         assert_eq!(singles, expected.map(str::to_owned).into());

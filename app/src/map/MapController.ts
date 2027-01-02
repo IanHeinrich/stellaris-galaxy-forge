@@ -1,5 +1,5 @@
 import type { Application } from "pixi.js";
-import { isEditableTarget, isMenuTarget, modalDialogOpen } from "../lib/keys";
+import { isMenuTarget, modalDialogOpen, takesKey } from "../lib/keys";
 import { nudgeHasTarget } from "../store/commands";
 import { useEditorStore } from "../store/editorStore";
 import { useSceneStore, type SceneState } from "../store/sceneStore";
@@ -120,6 +120,7 @@ export class MapController {
     const { cam } = this.scene;
     const { width, height } = this.app.renderer;
     cam.setViewport(width, height);
+    this.scene.panKeys?.(this.heldKeys.size > 0);
     if (this.heldKeys.size > 0) {
       let dx = 0;
       let dy = 0;
@@ -162,7 +163,7 @@ export class MapController {
     const down = (e: KeyboardEvent) => {
       this.fast = e.shiftKey;
       if (!(e.code in PAN_KEYS) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (isEditableTarget(e.target) || isMenuTarget(e.target) || modalDialogOpen()) return;
+      if (takesKey(e.target, e) || isMenuTarget(e.target) || modalDialogOpen()) return;
       // Shift+Arrow nudges whatever it would move, which App's own listener does.
       if (e.shiftKey && ARROW_KEYS.has(e.code) && nudgeHasTarget()) {
         this.heldKeys.delete(e.code);

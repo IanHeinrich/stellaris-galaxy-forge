@@ -644,14 +644,29 @@
   margin: 3px 0 0;
 }
 
-.dialog-body .setup-check {
+.paint-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.dialog-body .paint-choice {
   margin: 10px 0;
+}
+
+.paint-choice-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .setup-check > span {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .setup-why {
@@ -671,8 +686,9 @@
 
 .setup-install {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   margin-left: 24px;
 }
 
@@ -682,11 +698,16 @@
 }
 
 .setup-path {
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--text-note);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.setup-path .muted {
+  font-family: var(--font-ui);
 }
 
 .never-warn {
@@ -735,6 +756,27 @@
   min-width: 0;
 }
 
+.scenario-field > span:first-child {
+  flex: none;
+  width: auto;
+  min-width: 72px;
+}
+
+.scenario-field > .edit-field {
+  flex: 1;
+  width: auto;
+}
+
+.scenario-field > :is(.edit-field, .number-field) {
+  color: var(--fg);
+}
+
+/* Room under the field for the note of a number it can't take. */
+.scenario-field:has(> .number-field) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
 .export-report {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -751,35 +793,6 @@
 .export-report dd {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-.mode-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-  margin: 10px 0;
-  padding: 10px 12px;
-  text-align: left;
-  line-height: 1.45;
-}
-
-/* The scenario choice and the option that only applies to it, boxed as one. */
-.mode-group {
-  margin: 10px 0;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-.mode-group .mode-choice {
-  margin: 0;
-}
-
-.mode-option {
-  padding: 6px 12px 8px;
-  border-top: 1px dashed var(--border);
 }
 
 .mode-name {

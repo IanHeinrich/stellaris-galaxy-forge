@@ -17,6 +17,8 @@ pub(crate) struct EventTarget {
     pub target: Option<EventTargetOf>,
     /// The leader it names, when it names one, as those of paragons do.
     pub leader: Option<u32>,
+    /// The species it names, when it names one.
+    pub species: Option<u32>,
 }
 
 /// Whether `bytes` open a `saved_event_target=` statement, which is how a save tells the
@@ -30,7 +32,7 @@ fn opens_target(bytes: &[u8]) -> bool {
 
 /// The statement of every target the save now holds, in file order: each one loaded that no op
 /// took out, and each one an op wrote.
-pub(crate) fn statements(doc: &Document) -> Vec<Anchor> {
+fn statements(doc: &Document) -> Vec<Anchor> {
     let original = doc.original();
     let overlay = doc.overlay();
     let mut anchors: Vec<Anchor> = doc
@@ -67,10 +69,12 @@ pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
                 _ => None,
             };
             let leader = id.filter(|_| kind == Some(keys::LEADER));
+            let species = id.filter(|_| kind == Some(keys::SPECIES));
             let found = EventTarget {
                 name,
                 target,
                 leader,
+                species,
             };
             Some((anchor, found))
         })

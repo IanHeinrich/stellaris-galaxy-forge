@@ -11,11 +11,11 @@ import {
   offeredFiles,
   useBugReportStore,
   type BugReportStage,
-} from "../../store/bugReportStore";
-import { useT } from "../../store/languageStore";
+} from "../../store/app/bugReportStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { dropRepeat } from "../keys";
-import "./loading.css";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import "./overlays.css";
 import { RadioChoice } from "./RadioChoice";
 
@@ -67,6 +67,7 @@ function ReportForm({ stopped }: Pick<Extract<BugReportStage, { at: "form" }>, "
   const send = useBugReportStore((s) => s.send);
   const close = useBugReportStore((s) => s.closeReport);
   const incomplete = useBugReportStore((s) => s.incomplete);
+  const openFileUnread = useBugReportStore((s) => s.openFileUnread);
   const missing = missingAnswer({ form });
   const what = useRef<HTMLTextAreaElement>(null);
   const place = useRef<HTMLDivElement>(null);
@@ -148,6 +149,7 @@ function ReportForm({ stopped }: Pick<Extract<BugReportStage, { at: "form" }>, "
         <span className="muted">{t("chrome.report.contact_use")}</span>
       </Field>
       <FileList />
+      {openFileUnread && <p className="warn">{t("chrome.report.open_file_unread")}</p>}
       <details>
         <summary>{t("chrome.report.text")}</summary>
         <textarea
@@ -260,8 +262,7 @@ function Sending({ phase, cancelling }: { phase: BugReportPhase; cancelling: boo
   const t = useT();
   const cancel = useBugReportStore((s) => s.cancelSend);
   const text = phaseText(phase);
-  const done =
-    phase.phase === "sending" ? Math.round((phase.sent / Math.max(phase.total, 1)) * 100) : null;
+  const done = phase.phase === "sending" ? phase.sent / Math.max(phase.total, 1) : null;
   return (
     <DialogFrame
       title={t("chrome.report.open")}
@@ -279,14 +280,7 @@ function Sending({ phase, cancelling }: { phase: BugReportPhase; cancelling: boo
         </button>
       }
     >
-      <div
-        className={done === null ? "progress-bar indeterminate" : "progress-bar"}
-        role="progressbar"
-        aria-label={text}
-        aria-valuenow={done ?? undefined}
-      >
-        <div className="progress-fill" style={done === null ? undefined : { width: `${done}%` }} />
-      </div>
+      <ProgressBar label={text} fraction={done} />
       <p>{text}</p>
     </DialogFrame>
   );

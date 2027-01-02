@@ -47,7 +47,7 @@ fn a_ruined_orbital_ring_leaves_its_planet_free() {
     assert_eq!(
         refused.as_deref(),
         Some(
-            "planet 936 cannot be deleted: it has a megastructure, so delete the megastructure first"
+            "Can't delete Sargas II #936, because it has a megastructure. Delete the megastructure first."
         )
     );
     snapshot_step(&mut session, "orbital_ring_ruined", delete(4));
@@ -96,6 +96,19 @@ fn a_row_saved_on_death_is_logged_in_the_dead_table() {
 fn an_empty_dead_table_gets_both_blocks() {
     let mut session = open_edited_sample(SAMPLE, |gamestate, _| save_on_death(gamestate, 11));
     snapshot_step(&mut session, "logged_in_an_empty_table", delete(11));
+}
+
+/// Row 2, which the game would log, in a 4.5 sample without the table the log goes to.
+#[test]
+fn a_save_without_a_dead_table_loses_the_row_without_a_log() {
+    let mut session = open_4_5_edited(|text| {
+        save_on_death(text, 2);
+        let start = text.find("\ndead_mega_structure=\n").expect("the table") + 1;
+        let end = start + text[start..].find("\n}\n").expect("its end") + 3;
+        text.replace_range(start..end, "");
+    });
+    consistent_step(&mut session, "the delete", delete(2));
+    assert!(text(&session).contains("\n\t2=none\n"));
 }
 
 /// The 4.5 sample with row 16 of type `kind` at planet 517, a colony made `class` with the
@@ -237,7 +250,7 @@ fn a_hall_whose_planet_another_row_names_leaves_its_flags_for_that_row() {
     assert!(!planet.contains("megastructure"), "{planet}");
 }
 
-/// What 0.27.8 left of a Hall it deleted: an add there writes neither flag, so its inverse
+/// What 0.27.8 left of a Hall it deleted: an add there writes neither flag, so its removal
 /// takes neither, and once saved its row takes both.
 #[test]
 fn an_added_row_leaves_a_halls_flags() {
@@ -265,11 +278,13 @@ fn an_added_row_leaves_a_halls_flags() {
     round_trip(left(), add.clone());
     let mut session = left();
     let opened = current(&session);
-    let added = session.apply(add.clone()).expect("the Nexus");
-    session.apply_inverse(added.inverse).expect("its inverse");
+    session.apply(add.clone()).expect("the Nexus");
+    session
+        .apply(Op::RemoveMegastructure { megastructure: 16 })
+        .expect("its removal");
     assert!(
         holds(&session, &opened),
-        "the inverse took the Hall's flags"
+        "the removal took the Hall's flags"
     );
     session.apply(add).expect("the Nexus");
     let mut session = reopened(&mut session);
@@ -290,8 +305,8 @@ fn what_is_refused() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (delete(14), "megastructure 14 does not exist"),
-            (delete(999), "megastructure 999 does not exist"),
+            (delete(14), "There's no megastructure 14."),
+            (delete(999), "There's no megastructure 999."),
         ],
     );
 }
@@ -314,7 +329,7 @@ fn a_ring_world_quadrant_is_refused() {
         &mut session,
         [(
             delete(4),
-            "megastructure 4 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
+            "Can't delete Ring world ruined #4, because it is part of a ring world. Delete the whole ring world instead.",
         )],
     );
 }
@@ -575,15 +590,6 @@ fn an_arc_furnace_takes_back_its_modifiers_deposits_and_counter() {
         result.entry.description.to_string(),
         "Deleted megastructure #16 (orbital_arc_furnace_4) in Vinh #174, and took back 3 modifiers, 2 deposits and 1 counter"
     );
-    let edited = current(&session);
-    let restored = session.apply_inverse(result.inverse).expect("restore");
-    session
-        .apply_inverse(restored.inverse)
-        .expect("delete again");
-    assert!(
-        holds(&session, &edited),
-        "the inverse's inverse deletes again"
-    );
     round_trip(furnace_system(), delete_furnace());
 }
 
@@ -632,14 +638,13 @@ fn a_dismantle_names_identifiers() {
                 }),
                 marks: Default::default(),
             },
-            "\"two words\" cannot be written as a modifier",
+            "Can't use \"two words\" as a modifier. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         )],
     );
 }
 
 /// A habitat orbital the file held, made here from row 1 at star 631 with `has_orbital` on
-/// the star: deleting it takes the flag, its block with it, and undo, which applies the
-/// inverse, puts it back.
+/// the star: deleting it takes the flag, its block with it, and undo puts it back.
 #[test]
 fn a_habitat_orbital_takes_its_bodys_flag() {
     let mut session = open_4_5_edited(|gamestate| {

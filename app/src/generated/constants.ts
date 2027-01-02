@@ -12,6 +12,9 @@ export const L_CLUSTER = { x: -392.4, y: -392.4, radius: 90 } as const;
 /** What an L-Cluster system's initializer, or one of its star flags, starts with. */
 export const LCLUSTER_PREFIX = "lcluster";
 
+/** What an asteroid's planet class starts with, to tell one the install lacks. */
+export const ASTEROID_CLASS_PREFIX = "pc_asteroid";
+
 /** How close the game lets a system it spawns stand to another. */
 export const SPAWN_BUFFER = 10;
 
@@ -63,9 +66,6 @@ export const SETTING_WORDS_SINCE = { civilian: "3.5", all: "3.5", synth_queen: "
 /** How a 3.4 save writes `scaling` when it is off. */
 export const OLD_SCALING_OFF = "no";
 
-/** The bypass types a megastructure the editor adds or moves may stand for. */
-export const MEGASTRUCTURE_BYPASS_KINDS = ["gateway", "relay_bypass", "lgate"] as const;
-
 /** The first major version whose saves take an added system. */
 export const ADDED_SYSTEMS_FROM_MAJOR = 4;
 
@@ -101,6 +101,12 @@ export const STORED_ORBIT_SLACK = 0.01;
 
 /** How far out, as a share of its system's inner radius, a megastructure built outside the gravity well stands. */
 export const RELAY_RADIUS_FACTOR = 1.05;
+
+/** A planet's ring about its disc: its outer half width in radii of the disc, its half height as a share of that, its inner edge as a share of its outer one, and its turn on screen in radians. */
+export const RING_ART = { major: 2.12, flattening: 0.75, inner: 0.6556603773584905, tilt: -0.08 } as const;
+
+/** The light a planet's atmosphere adds about its limb: its reach in radii of the disc for each unit of the class's width, its strength for each unit of the class's intensity, the circles it fades out over, and how far inside the limb it starts as a share of its reach. */
+export const HAZE_ART = { width: 0.3, alpha: 0.45, steps: 12, inset: 0.25 } as const;
 
 /** The model the game swaps an Arc Furnace's planet to, which hides it inside the furnace. */
 export const FURNACE_ENTITY = "invisible_turret_entity";
@@ -150,6 +156,7 @@ export const SEAT_START: Record<ScenarioProfile, string> = { plain: "file.export
 export const SAVE_CAPABILITIES: Capabilities = {
   empires: true,
   details: true,
+  colonies: true,
   lane_lengths: true,
   nebulae: true,
   nebula_turbulence: true,
@@ -172,7 +179,6 @@ export const SAVE_CAPABILITIES: Capabilities = {
   geometry: true,
   map_colors: true,
   lgate: true,
-  symmetry: false,
   wormhole_pairs: true,
   system_heights: true,
   planet_moves: true,
@@ -215,6 +221,7 @@ export const SAVE_CAPABILITIES: Capabilities = {
 export const SCENARIO_CAPABILITIES: Capabilities = {
   empires: true,
   details: false,
+  colonies: false,
   lane_lengths: false,
   nebulae: true,
   nebula_turbulence: false,
@@ -237,7 +244,6 @@ export const SCENARIO_CAPABILITIES: Capabilities = {
   geometry: false,
   map_colors: false,
   lgate: false,
-  symmetry: true,
   wormhole_pairs: false,
   system_heights: false,
   planet_moves: false,

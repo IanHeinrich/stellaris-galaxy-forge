@@ -49,8 +49,8 @@ import {
   type SystemLayout,
 } from "./orbits";
 import { moveFleetOp } from "./fleetMoves";
-import { moveMegastructureOp } from "./megastructureMoves";
-import { isRingSegment as isSegmentClass } from "./ringWorldRemoval";
+import { moveMegastructureOp } from "../megastructures/megastructureMoves";
+import { isRingSegment as isSegmentClass } from "../megastructures/ringWorldRemoval";
 
 type Belt = { kind: string; radius: number };
 
@@ -260,7 +260,11 @@ export function layoutPreview(intent: GeometryIntent, frame: GeometryFrame): Lay
     case "moveAmbientObject":
       return { ambientObjects: new Map([[intent.ambientObject, { x: intent.x, y: intent.y }]]) };
     case "moveFleet":
-      return { fleets: new Map([[intent.fleet, { x: intent.x, y: intent.y }]]) };
+      return {
+        fleets: new Map(
+          [intent, ...(intent.along ?? [])].map(({ fleet, x, y }) => [fleet, { x, y }]),
+        ),
+      };
   }
 }
 
@@ -415,7 +419,7 @@ function finite(intent: FixedIntent): boolean {
 }
 
 function fleetOp(
-  { system, fleet, x, y, body }: Extract<GeometryIntent, { kind: "moveFleet" }>,
+  { system, fleet, x, y, body, along = [] }: Extract<GeometryIntent, { kind: "moveFleet" }>,
   frame: GeometryFrame,
 ): GeometryOp {
   const held = frame.details?.fleets_present.find((f) => f.id === fleet);
@@ -424,7 +428,12 @@ function fleetOp(
     return { refused: t(GEOMETRY_REASONS.notANumber) };
   }
   if (near(held.at[0], x) && near(held.at[1], y) && held.orbits === body) return null;
-  return { op: moveFleetOp(fleet, system, { x, y }, body) };
+  const op = moveFleetOp(fleet, system, { x, y }, body);
+  if (along.length === 0) return { op };
+  const ops = [op, ...along.map((other) => moveFleetOp(other.fleet, system, other))];
+  const fleets = msg("counts.fleet", { n: ops.length });
+  const where = { fleets, system: frame.systemLabel ?? systemLabel("", system, false) };
+  return { op: { type: "Batch", description: msg("ops.moved_fleets_in_system", where), ops } };
 }
 
 function saveOp(asked: GeometryIntent, frame: GeometryFrame): GeometryOp {

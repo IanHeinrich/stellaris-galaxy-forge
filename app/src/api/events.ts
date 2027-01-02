@@ -8,6 +8,7 @@ import type { UpdateProgress } from "../generated/UpdateProgress";
 import {
   BUG_REPORT_EVENT,
   CRASHED_EVENT,
+  DAMAGE_FOUND_EVENT,
   DOCUMENT_CHANGED_EVENT,
   GAME_DATA_CHANGED_EVENT,
   KNOWN_PROBLEMS_CHANGED_EVENT,
@@ -33,6 +34,11 @@ export function onDocumentChanged(
   handler: (changed: DocumentChanged) => void,
 ): Promise<UnlistenFn> {
   return listen<DocumentChanged>(DOCUMENT_CHANGED_EVENT, (e) => handler(e.payload));
+}
+
+/** Subscribe to more of the open save turning out to be damaged than its issues say. */
+export function onDamageFound(handler: () => void): Promise<UnlistenFn> {
+  return listen(DAMAGE_FOUND_EVENT, () => handler());
 }
 
 /** Subscribe to the edits known to be broken changing, after which any edit may be refused anew. */

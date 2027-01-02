@@ -84,9 +84,6 @@ impl Session {
         if let Err(error) = op.check_kind(self.kind()) {
             return Some(error.message());
         }
-        if let Err(error) = op.check_sendable() {
-            return Some(error.message());
-        }
         if let Some(error) = self.turned_off(op) {
             return Some(error.message());
         }
@@ -148,20 +145,21 @@ impl Session {
 
     /// The description `op` would be given, planned against the session as it is, or the
     /// error the format refuses it with. Nothing is written. An op made of others is refused
-    /// for its own reasons or for the first of its ops'.
+    /// for its own reasons, for what they do together or for the first of its ops'.
     fn planned(&self, op: &Op) -> Result<Message, OpError> {
         match ops::composed(&self.graph, op) {
-            Some(Ok((description, members))) => {
+            Some(composed) => {
+                ops::check_read(self, op)?;
+                let (description, members) = composed?;
+                if ops::plan_whole(&mut Plan::new(), self, &members)? {
+                    return Ok(description);
+                }
                 match members.iter().find_map(|member| self.refusal(member)) {
                     Some(error) => Err(error),
                     None => Ok(description),
                 }
             }
-            Some(Err(error)) => Err(error),
-            None => self
-                .format()
-                .write(&mut Plan::new(), self, op)
-                .map(|planned| planned.description),
+            None => ops::plan_one(&mut Plan::new(), self, op),
         }
     }
 }

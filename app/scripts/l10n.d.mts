@@ -8,4 +8,5 @@ export function main(
   out?: Writer,
   err?: Writer,
   env?: Record<string, string | undefined>,
+  format?: (paths: string[]) => void,
 ): number;

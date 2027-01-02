@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -26,9 +24,10 @@ import {
   resetStores,
   SYSTEM,
 } from "../inspectorFixture";
-import { useInitializerDefinitions } from "../../../store/initializerDefinitionStore";
-import { answerPage, render } from "./bodyPageFixture";
+import { holdPage, refusePage } from "../../../store/pages/pageFixture";
+import { answerPage, render } from "./bodies/bodyPageFixture";
 import { name, planetPage } from "../../../store/fixture";
+import { ready } from "../../../lib/read";
 
 bindStores();
 
@@ -58,10 +57,7 @@ const DEFINITION: InitializerDefinition = {
 };
 
 function landDefinition(definition: InitializerDefinition = DEFINITION): void {
-  useInitializerDefinitions.setState({
-    version: useGameDataStore.getState().version,
-    reads: new Map([["basic_init_01", { definition }]]),
-  });
+  holdPage("definition", "basic_init_01", definition);
 }
 
 function rememberVsCode(): void {
@@ -84,9 +80,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetStores();
   useScriptEditorStore.setState({ ...useScriptEditorStore.getInitialState() });
-  useInitializerDefinitions.setState({ ...useInitializerDefinitions.getInitialState() });
   useGameDataStore.setState({
-    initializers: [initializerView({ name: "basic_init_01", source: FILE })],
+    initializers: ready([initializerView({ name: "basic_init_01", source: FILE })]),
   });
 });
 
@@ -148,13 +143,11 @@ describe("a system's Source tab", () => {
 
   it("says so in one line when the definition can't be read", async () => {
     await open("scenario");
-    useInitializerDefinitions.setState({
-      reads: new Map([["basic_init_01", { error: "no initializer basic_init_01" }]]),
-    });
+    refusePage("definition", "basic_init_01", "no initializer basic_init_01");
     useInspectorStore.setState({ tab: "source" });
 
     expect(overview()).toContain(
-      '<div class="muted ins-hint">The initializer basic_init_01&#x27;s definition could not be read: no initializer basic_init_01</div>',
+      '<div class="muted ins-hint" role="status">The initializer basic_init_01&#x27;s definition could not be read: no initializer basic_init_01 <button type="button" class="link in-text">Try again</button></div>',
     );
   });
 

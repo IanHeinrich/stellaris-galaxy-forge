@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved Ether Drake #170 in Sorcimax #35 from 22.54 at 192.17° to 50 at 0°
-inverse: RestoreEntities "Undid: Moved Ether Drake #170 in Sorcimax #35 from 22.54 at 192.17° to 50 at 0°"
-  Fleet 170 (4550 bytes)
-  Ship 1028 (2630 bytes)
 
 --- gamestate
 +++ gamestate

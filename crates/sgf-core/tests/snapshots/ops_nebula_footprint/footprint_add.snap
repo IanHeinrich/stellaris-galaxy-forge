@@ -4,7 +4,6 @@ expression: value
 ---
 Added nebula at (-362.33, -136.56) radius 30; 4 systems joined
 touched: [20, 397, 408, 459]
-inverse: RemoveNebula { index: 9 }
 … and 3 other issues
 
 --- gamestate

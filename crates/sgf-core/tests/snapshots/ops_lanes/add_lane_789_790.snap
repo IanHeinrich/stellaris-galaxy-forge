@@ -4,7 +4,6 @@ expression: value
 ---
 Added lane Gidzerak #789 <-> Ultima Vigilis #790 (length 794)
 touched: [789, 790]
-inverse: RemoveLane { a: 789, b: 790 }
 … and 2 other issues
 
 --- gamestate

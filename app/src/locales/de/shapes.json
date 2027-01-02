@@ -83,14 +83,6 @@
     "text": "Legt fest, wie viele Systeme am Umriss liegen.",
     "from": "a014c82c"
   },
-  "shapes.option.selected.label": {
-    "text": "Ausgewählt",
-    "from": "57fd7a0c"
-  },
-  "shapes.option.selected.hint": {
-    "text": "Die Systeme, die „Anordnen“ auf die Form verschiebt.",
-    "from": "b73c9b80"
-  },
   "shapes.option.density.label": {
     "text": "Systemdichte",
     "from": "8741b899"
@@ -152,8 +144,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Wählt die Sternenklasse der neuen Systeme. „Zufall wie im Spiel“ würfelt gewöhnliche Sterne so oft wie Stellaris.",
-    "from": "d9dc0d0c"
+    "text": "Wählt die Sternenklasse der neuen Systeme. „Zufällige Sterne“ würfelt gewöhnliche Sterne so oft aus wie das Spiel.",
+    "from": "b3f72ca2"
   },
   "shapes.option.shuffle.label": {
     "text": "Neu mischen",
@@ -179,6 +171,14 @@
     "text": "Verschiebt das Zentrum der Form auf diese Koordinaten.",
     "from": "177b0d0c"
   },
+  "shapes.option.together.label": {
+    "text": "Verbundene Systeme und Reiche zusammenhalten",
+    "from": "905278d3"
+  },
+  "shapes.option.together.hint": {
+    "text": "Setzt durch Routen verbundene Systeme nah beieinander und hält das Territorium jedes Reichs möglichst in einem Stück. Ist dies aus, kommt jedes System auf den nächsten freien Punkt.",
+    "from": "3de1d881"
+  },
   "shapes.option.also_outer.label": {
     "text": "Auch Routen zu anderen Systemen entfernen",
     "from": "d92a6bac"
@@ -186,6 +186,14 @@
   "shapes.option.also_outer.hint": {
     "text": "Entfernt auch die Routen von den ausgewählten Systemen zum Rest der Karte.",
     "from": "0fd4d3f0"
+  },
+  "shapes.option.swap.label": {
+    "text": "Kreuzende Routen ersetzen",
+    "from": "883e56c9"
+  },
+  "shapes.option.swap.hint": {
+    "text": "Ersetzt nur die Routen, die eine andere Route oder einen leeren Teil der Form kreuzen würden, durch neue in der Nähe. Die übrigen bleiben.",
+    "from": "aade229c"
   },
   "shapes.option.galaxy_form.label": {
     "text": "Galaxietyp",

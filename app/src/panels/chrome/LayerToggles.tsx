@@ -17,7 +17,7 @@ import {
   type Group,
   type Source,
 } from "../../lib/visual/layerGroups";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";

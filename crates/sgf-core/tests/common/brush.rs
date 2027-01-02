@@ -1,4 +1,4 @@
-//! The ops the map's brushes send, shaped as `app/src/store/editorStore.brush.ts` builds
+//! The ops the map's brushes send, shaped as `app/src/store/editor/brushEdits.ts` builds
 //! them: each a `Batch`, so one stroke is one undo step.
 use sgf_core::message::Message;
 use sgf_core::ops::{LanePair, NewSystem, Op};
@@ -12,7 +12,6 @@ pub fn new_system(id: u32, x: f64, y: f64) -> NewSystem {
         initializer: None,
         spawn_weight: None,
         spawn_script: None,
-        statement: None,
     }
 }
 

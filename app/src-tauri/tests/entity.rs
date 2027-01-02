@@ -2,17 +2,17 @@
 //! through the mock runtime on the real sample saves.
 use serde_json::json;
 use sgf_core::entity::PlanetPage;
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
-use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
+use sgf_core::views::leader_roster::LeaderCandidates;
 use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
-use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
-use sgf_gamedata::views::{CivicFit, GovernmentView};
+use sgf_gamedata::empires::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
+use sgf_gamedata::views::{CivicFit, GovernmentView, ResearchView};
 
 use crate::common;
-use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview};
+use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview, with_game_data};
 
 /// Any entity of the save reads one level at a time; an op names the entities it touched.
 #[test]
@@ -96,6 +96,25 @@ fn a_planet_page_reads_a_save_body_and_is_not_found_elsewhere() {
     );
 }
 
+/// With game data loaded, a built world's page says what its colony loses in another shape:
+/// planet 177 is a shattered ring with nine levels of districts a segment has no place for.
+#[test]
+fn a_planet_page_says_what_a_class_change_takes() {
+    let losses = |w| {
+        let page: PlanetPage = invoke(w, "get_planet_page", json!({ "id": 177 })).expect("a page");
+        page.class_losses
+    };
+    let w = opened(SAMPLE);
+    assert!(losses(&w).is_empty(), "no game data");
+    let Some((w, _)) = with_game_data(SAMPLE) else {
+        return;
+    };
+    let lost = losses(&w);
+    assert_eq!(lost.len(), 1);
+    assert_eq!(lost[0].class, "pc_ringworld_habitable");
+    assert_eq!(lost[0].lost.districts, 9);
+}
+
 /// An empire's stored resources follow an edit; a pre-FTL civilisation keeps none, and a
 /// scenario holds no empires.
 #[test]
@@ -115,6 +134,29 @@ fn stored_resources_read_as_an_edit_left_them() {
     );
     assert_eq!(energy(read(0).expect("the player")), 5.0);
     assert!(read(34).expect("a pre-FTL civilisation").is_none());
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// What an empire has researched follows an edit, and without game data nothing is said of how the
+/// other technologies stand; a scenario holds no empires.
+#[test]
+fn research_reads_as_an_edit_left_it() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| invoke::<Option<ResearchView>>(&w, "get_research", json!({ "id": id }));
+    let held = |key: &str| {
+        let view = read(0).expect("the player").expect("one that researches");
+        assert!(view.standings.is_empty());
+        (view.held.technologies.iter()).any(|each| each.technology == key)
+    };
+    assert!(!held("tech_battleships"));
+    let op = json!({
+        "type": "SetTechnologies", "country": 0,
+        "technologies": [{ "technology": "tech_battleships", "level": 1 }],
+    });
+    let _: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("set");
+    assert!(held("tech_battleships"));
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
@@ -598,7 +640,7 @@ fn a_wormhole_pair_the_game_numbered_is_not_renumbered() {
         .expect_err("ids of its own");
     assert_eq!(
         refused.message,
-        "the wormhole between Ferragon #489 and Aulderaan #152 already has ids the game does not share"
+        "The wormhole between Ferragon #489 and Aulderaan #152 already has ids the game doesn't share."
     );
     let w = opened(SCENARIO);
     let refused = invoke::<Op>(&w, "renumber_wormhole_op", json!({ "a": 0, "b": 1 }))

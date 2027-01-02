@@ -6,7 +6,7 @@ use sgf_core::ops::Op;
 use sgf_core::views::{PlanetMoveTargets, PlanetMoveWarning, PlanetMoveWarningKind};
 
 use crate::common;
-use crate::ops_move_planet::{body, fleets};
+use crate::ops_move_planet::{body, fleets, with_planet};
 use common::diff::snapshot_step;
 use common::{current, findings, open, open_4_5, planets};
 
@@ -68,20 +68,20 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
     let refused = session
         .save("errors.doing.move_planets")
         .expect("a save")
-        .planet_move_targets(&[86, 936, 99, 99_999]);
-    assert_eq!(refused.planets, [86, 936, 99, 99_999]);
+        .planet_move_targets(&[86, 619, 99, 99_999]);
+    assert_eq!(refused.planets, [86, 619, 99, 99_999]);
     assert_eq!(
         refusals(&refused),
         [
             (
                 86,
-                "Trenacca #86 is a star: only a planet can move to another system"
+                "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved."
             ),
             (
-                936,
-                "planet 936 has a megastructure, so it cannot be moved or copied"
+                619,
+                "Can't move Tuzhik #619 to another system, because it's a star. Only a planet can be moved."
             ),
-            (99_999, "planet 99999 does not exist"),
+            (99_999, "Planet #99999 doesn't exist."),
         ]
         .map(|(planet, reason)| (planet, reason.to_owned()))
     );
@@ -188,7 +188,7 @@ fn a_batch_with_a_refused_planet_changes_nothing() {
     let original = current(&session);
     let systems = [2, 169].map(|id| session.system(id).cloned());
     let set = [8, 10, 14, 86];
-    let refusal = "Trenacca #86 is a star: only a planet can move to another system";
+    let refusal = "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved.";
     assert_eq!(
         session
             .save("errors.doing.move_planets")
@@ -221,7 +221,7 @@ fn a_move_into_another_countrys_system_warns() {
         planet,
         kind,
         owner,
-        new_owner,
+        new_owner: Some(new_owner),
     };
     let colony = session
         .save("errors.doing.move_planets")
@@ -263,6 +263,30 @@ fn a_move_into_another_countrys_system_warns() {
     assert!(into(216).warnings.is_empty());
 }
 
+/// Colony 402 of country 16777226 with country 11 in control warns of a third country's system,
+/// which takes it, and not of its owner's, its occupier's or nobody's.
+#[test]
+fn an_occupied_colony_warns_of_a_third_countrys_system() {
+    let session = with_planet(402, |entity| {
+        entity.replace("controller=16777226", "controller=11")
+    });
+    let save = session.save("errors.doing.move_planets").expect("a save");
+    for (to, new_owner) in [(169, Some(0)), (378, None), (174, None), (216, None)] {
+        let check = save.planet_move_check(&[402], to, None);
+        assert_eq!(check.refusal, None, "{to}");
+        let expected: Vec<_> = new_owner
+            .map(|new_owner| PlanetMoveWarning {
+                planet: 402,
+                kind: PlanetMoveWarningKind::Colony,
+                owner: 16_777_226,
+                new_owner: Some(new_owner),
+            })
+            .into_iter()
+            .collect();
+        assert_eq!(check.warnings, expected, "{to}");
+    }
+}
+
 #[test]
 fn an_empty_set_is_refused() {
     let session = open_4_5();
@@ -270,13 +294,16 @@ fn an_empty_set_is_refused() {
         .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_check(&[], 216, None);
-    assert_eq!(check.refusal.expect("a refusal"), "no planets to move");
+    assert_eq!(
+        check.refusal.expect("a refusal"),
+        "There are no planets to move."
+    );
     let error = session
         .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&[], 216, None)
         .expect_err("no planets");
-    assert_eq!(error.to_string(), "no planets to move");
+    assert_eq!(error.to_string(), "There are no planets to move.");
 }
 
 /// Moons 11 and 12 of gas giant 10 in system 169 leave for system 216 in one batch; 10

@@ -76,3 +76,8 @@ export function sublineKeys(
     .flatMap((hit) => [hit.planet_class, hit.matched_on])
     .filter((key): key is string => key !== null);
 }
+
+/** The id of the palette's row `index`, counting the pinned searches first. */
+export function paletteRowId(index: number): string {
+  return `search-palette-row-${index}`;
+}

@@ -1,4 +1,12 @@
 {
+  "core.body.asteroid": {
+    "text": "소행성 #{id}",
+    "from": "f7ef702a"
+  },
+  "core.body.asteroid_named": {
+    "text": "소행성 {name} #{id}",
+    "from": "5c69bdfc"
+  },
   "core.body.habitat": {
     "text": "거주지 #{id}",
     "from": "90208781"
@@ -71,6 +79,10 @@
     "text": "태양계와 인근 성계가 이미 이 은하에 있으므로 이벤트 연쇄는 기존 것을 따릅니다.",
     "from": "a10b8450"
   },
+  "core.diagnostic.defines_missing": {
+    "text": "게임 파일에 {keys} 값이 없어 기본 게임의 일반적인 값을 사용합니다",
+    "from": "54f7c9cf"
+  },
   "core.diagnostic.game_data_path_ignored": {
     "text": "{file}: {ignored}, 기본 사용자 폴더를 읽습니다",
     "from": "ea532252"
@@ -131,6 +143,10 @@
     "text": "함대 {id}",
     "from": "e85a1c6a"
   },
+  "core.entity.leader": {
+    "text": "지도자 {id}",
+    "from": "8862a5fd"
+  },
   "core.entity.megastructure": {
     "text": "거대 구조물 {id}",
     "from": "e6061de4"
@@ -150,6 +166,10 @@
   "core.entity.ship": {
     "text": "함선 {id}",
     "from": "21383c6d"
+  },
+  "core.entity.species": {
+    "text": "종족 {id}",
+    "from": "4b3c3bca"
   },
   "core.entity.starbase": {
     "text": "항성 기지 {id}",
@@ -179,6 +199,10 @@
     "text": "함대 #{id}",
     "from": "491d6d1f"
   },
+  "core.entity_hash.leader": {
+    "text": "지도자 #{id}",
+    "from": "b292bf3f"
+  },
   "core.entity_hash.megastructure": {
     "text": "거대 구조물 #{id}",
     "from": "eae6f29f"
@@ -198,6 +222,10 @@
   "core.entity_hash.ship": {
     "text": "함선 #{id}",
     "from": "8f7acb0c"
+  },
+  "core.entity_hash.species": {
+    "text": "종족 #{id}",
+    "from": "57d96eb9"
   },
   "core.entity_hash.starbase": {
     "text": "항성 기지 #{id}",
@@ -518,6 +546,14 @@
   "core.the_precursor": {
     "text": "{name} 선구자",
     "from": "bfecc281"
+  },
+  "core.undid": {
+    "text": "실행 취소함: {edit}",
+    "from": "5ea581f8"
+  },
+  "core.value.hyperspace": {
+    "text": "초공간 이동 중",
+    "from": "7db6b2cf"
   },
   "core.value.yes": {
     "text": "예",

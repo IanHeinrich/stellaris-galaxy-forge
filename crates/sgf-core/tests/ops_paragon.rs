@@ -1,18 +1,18 @@
 //! Adding a paragon to an empire of the sample saves, and telling the ones a save has: the diff
-//! an add writes is snapshotted, its inverse writes the original bytes back, and one who is gone
+//! an add writes is snapshotted, undo writes the original bytes back, and one who is gone
 //! is added again.
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leader_empire, get_leaders, get_paragon_presence};
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewParagon, Op};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonPresence};
+use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence};
 
 use crate::common;
 use common::diff::snapshot_step;
 use common::fixture::GRAMMAR;
 use common::{
-    assert_refusals, current, holds, jariden, new_leader, open, open_4_5, open_4_6, text,
+    assert_refusals, current, holds, jariden, made_for, new_leader, open, open_4_5, open_4_6, text,
 };
 
 const PLAYER: u32 = 0;
@@ -59,18 +59,11 @@ fn with_leaders(leaders: &[(u32, &str)]) -> Session {
     })
 }
 
-/// [`snapshot_step`] `op` on `session`, and check that its inverse writes the original bytes and
-/// the inverse of that the edited ones. Returns the session as edited.
+/// [`snapshot_step`] `op` on `session`, which undoes and redoes it. Returns the session as edited.
 #[track_caller]
 pub(crate) fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
-    let inverse = snapshot_step(&mut session, snapshot, op).inverse;
-    assert!(matches!(inverse, Op::RestoreEntities { .. }));
-    let edited = session.clone();
-    let inverse = session.apply_inverse(inverse).expect("the inverse").inverse;
-    assert!(holds(&session, session.doc().original()), "{snapshot}");
-    session.apply_inverse(inverse).expect("the add again");
-    assert!(holds(&session, &current(&edited)), "{snapshot}: again");
-    edited
+    snapshot_step(&mut session, snapshot, op);
+    session
 }
 
 #[test]
@@ -489,47 +482,56 @@ fn what_the_save_cannot_take_is_refused() {
     assert_refusals(
         &mut session,
         [
-            (add(999_999, jariden()), "country 999999 does not exist"),
+            (add(999_999, jariden()), "Country #999999 doesn't exist."),
             (
                 add(18, jariden()),
-                "country 18 has no leaders of its own, so it takes none",
+                "Can't give Placid Leviathans #18 a leader, because it has none of its own.",
             ),
-            (with(|p| p.level = 0), "a leader's level may not be zero"),
-            (with(|p| p.class.clear()), "empty text for: a leader class"),
-            (with(|p| p.tier.clear()), "empty text for: a leader tier"),
-            (with(|p| p.name.key.clear()), "empty text for: a name"),
+            (with(|p| p.level = 0), "A leader's level can't be zero."),
             (
-                with(|p| p.species.class.clear()),
-                "empty text for: a species class",
+                with(|p| p.class.clear()),
+                "Nothing was entered for a leader class.",
             ),
             (
-                with(|p| p.species.name_list = Some(String::new())),
-                "empty text for: a species' name list",
+                with(|p| p.tier.clear()),
+                "Nothing was entered for a leader tier.",
             ),
             (
-                with(|p| p.species.traits.push(String::new())),
-                "empty text for: a species' trait",
+                with(|p| p.name.key.clear()),
+                "Nothing was entered for a name.",
+            ),
+            (
+                with(|p| made_for(p).class.clear()),
+                "Nothing was entered for a species class.",
+            ),
+            (
+                with(|p| made_for(p).name_list = Some(String::new())),
+                "Nothing was entered for a species' name list.",
+            ),
+            (
+                with(|p| made_for(p).traits.push(String::new())),
+                "Nothing was entered for a species' trait.",
             ),
             (
                 with(|p| p.event_target = Some(String::new())),
-                "empty text for: an event target name",
+                "Nothing was entered for an event target name.",
             ),
             (
                 with(|p| p.global_flags.push(String::new())),
-                "empty text for: a flag",
+                "Nothing was entered for a flag.",
             ),
             (
                 with(|p| p.country_flags.push(String::new())),
-                "empty text for: a flag",
+                "Nothing was entered for a flag.",
             ),
         ],
     );
     for (unsafe_text, shown) in [("a\"b", "a\"b"), ("a}b", "a}b"), ("a\nb", "a\nb")] {
         let owned = || unsafe_text.to_owned();
         let mut class = jariden();
-        class.species.class = owned();
+        made_for(&mut class).class = owned();
         let mut species_trait = jariden();
-        species_trait.species.traits.push(owned());
+        made_for(&mut species_trait).traits.push(owned());
         let mut target = jariden();
         target.event_target = Some(owned());
         let mut flag = jariden();
@@ -543,7 +545,9 @@ fn what_the_save_cannot_take_is_refused() {
             (flag, "a flag"),
             (country_flag, "a flag"),
         ] {
-            let message = format!("{shown:?} cannot be written as {what}");
+            let message = format!(
+                "Can't use {shown:?} as {what}. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol."
+            );
             assert_refusals(&mut session, [(add(PLAYER, paragon), &*message)]);
         }
     }
@@ -555,7 +559,7 @@ fn what_the_save_cannot_take_is_refused() {
         .and_then(|rest| rest.split(" to ").next())
         .expect("who was added");
     let empire = name.split(" to ").nth(1).expect("to whom");
-    let refusal = format!("{named} already serves {empire}");
+    let refusal = format!("Can't add {named}, who already serves {empire}.");
     assert_refusals(&mut session, [(add(PLAYER, jariden()), &*refusal)]);
 
     // Every save the game writes has global flags.
@@ -566,7 +570,7 @@ fn what_the_save_cannot_take_is_refused() {
     });
     assert_refusals(
         &mut session,
-        [(add(PLAYER, jariden()), "the document has no global flags")],
+        [(add(PLAYER, jariden()), "The file has no global flags.")],
     );
     let no_flags = NewParagon {
         global_flags: Vec::new(),

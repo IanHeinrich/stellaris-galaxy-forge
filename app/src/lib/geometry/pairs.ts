@@ -56,6 +56,13 @@ export class PairSet extends PairMap<Pair> {
   }
 }
 
+/** `pairs`, each once. */
+export function pairSet(pairs: Iterable<Pair>): PairSet {
+  const set = new PairSet();
+  for (const [a, b] of pairs) set.add(a, b);
+  return set;
+}
+
 /** One string per unordered pair of ids, however round the pair is given. */
 export function pairKey(a: number, b: number): string {
   return a < b ? `${a},${b}` : `${b},${a}`;

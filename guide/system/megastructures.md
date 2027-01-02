@@ -13,7 +13,7 @@ data loaded.
 
 In the [system view](system-view.md), each megastructure looks as it does
 in the game. A system with no megastructures still shows the
-Megastructures section in the Inspector, with a line on how to add one.
+Megastructures section in the Inspector, with the button that adds one.
 
 ![A system with a Dyson Sphere, as it looks in the game](../images/system/megastructures.png)
 
@@ -21,6 +21,20 @@ Megastructures section in the Inspector, with a line on how to add one.
 
 You can add any stage of the megastructures in the base game and your
 enabled mods, ruins included.
+
+From the system's page:
+
+1. Click "+ Add megastructure…" under the megastructures.
+2. Pick a megastructure from the list. Each says at the right whether it
+   goes around a star, around a planet or in empty space. The groups on the
+   left list only one of those, or only ruins.
+3. Click a stage, then choose the star, planet or empty space in Where.
+   Where lists only the places that take that stage.
+4. Click the Add button. For empty space it says "Place on the map". Click
+   where the megastructure goes in the system view, or press
+   <kbd>Esc</kbd> to cancel.
+
+From the system view:
 
 1. Open the system in the system view.
 2. Right-click where the megastructure goes:
@@ -30,24 +44,24 @@ enabled mods, ruins included.
    - For a Hyper Relay, a Gateway or an L-Gate, right-click empty space
      and select Add megastructure here.
 3. Pick a megastructure from the list. Type in the box above the list to
-   filter it.
+   filter it, or click a group on the left, such as a mod's.
 4. Click a stage in the tiles beside the list.
 5. Click the Add button.
 
 <Annotated :marks="[
-  { n: 1, box: [10, 108, 228, 610], label: 'The megastructures, with a filter above' },
-  { n: 2, box: [244, 108, 512, 603], label: 'Its stages, ruins included' },
-  { n: 3, box: [761, 108, 268, 603], label: 'The picked stage' },
-  { n: 4, box: [812, 756, 216, 36], label: 'Add' }
+  { n: 1, box: [4, 70, 452, 520], label: 'The megastructures, with a filter above' },
+  { n: 2, box: [474, 69, 432, 130], label: 'The picked stage as the game shows it' },
+  { n: 3, box: [474, 205, 432, 424], label: 'Its stages, ruins included, with where it goes and its owner under them' },
+  { n: 4, box: [690, 734, 216, 29], label: 'Add' }
 ]">
 
 ![The Add megastructure dialog on the star Xraneax, with the Dyson Sphere's finished stage picked](../images/system/add-megastructure-dialog.png)
 
 </Annotated>
 
-The details beside the tiles show the stage as the game's construction
-menu does, with its picture, description, monthly output and empire
-effects. They also list the modifiers and deposits it adds.
+The stage's picture is above the tiles. Its description, monthly output
+and empire effects are under them, as in the game's construction menu,
+with the modifiers and deposits it adds.
 
 The new megastructure's page opens in the Inspector. Press
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> to take it out again, with everything it
@@ -77,8 +91,12 @@ right-clicked.
 | Hyper Relay, Gateway, L-Gate | Empty space, one of each per system |
 
 A Hyper Relay links to the relays in the next systems, and a Gateway to
-every other gateway. An L-Gate is added closed and links to the
-L-Cluster when the L-Gates open.
+every other gateway. Gateway has a second row called Ness, which the
+game uses for the Treasure Hunters origin. A Ness gateway links to
+nothing until an event in the game links it, and it can share a system
+with an ordinary one. Gateways that a mod adds link to the others of
+their kind if the mod lets them lead anywhere. An L-Gate is added
+closed and links to the L-Cluster when the L-Gates open.
 
 A planet, moon or star can hold several megastructures, as in the game,
 such as an orbital beside a Dyson Swarm or an Arc Furnace. It holds one
@@ -121,7 +139,7 @@ planet's moons, so on a planet with moons the dialog has a Moons choice:
 - Remove its moons, as the game does. The dialog opens with this picked.
 - Keep its moons leaves the moons where they are.
 
-![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's 2 moons](../images/system/add-equatorial-shipyard.png)
+![The Add megastructure dialog on the Equatorial Shipyard, with the Moons choice set to remove the planet's moon](../images/system/add-equatorial-shipyard.png)
 
 Undo brings back any moons it removed.
 
@@ -175,14 +193,13 @@ colonies. The dialog opens with Keep picked.
 4. Pick a stage for each quadrant, A to D, or give them all one stage
    with Set all.
 5. Under Planets, pick Keep or Clear system. With Clear system, the line
-   above the button lists what goes.
+   beside the button lists what goes.
 6. Click Add Ring World.
 
 <Annotated :marks="[
-  { n: 2, box: [374, 116, 126, 116], label: 'The Ring tile' },
-  { n: 3, box: [248, 504, 504, 26], label: 'Size' },
-  { n: 4, box: [248, 530, 504, 150], label: 'A stage for each quadrant' },
-  { n: 5, box: [248, 682, 240, 26], label: 'Keep or Clear system' }
+  { n: 2, box: [622, 212, 136, 108], label: 'The Ring tile' },
+  { n: 4, box: [479, 340, 422, 140], label: 'A stage for each quadrant' },
+  { n: 5, box: [481, 486, 212, 22], label: 'Keep or Clear system' }
 ]">
 
 ![The Add megastructure dialog on Ring World, with a stage for each quadrant and Clear system picked](../images/system/add-ring-world.png)
@@ -224,6 +241,9 @@ Distance box or its angle in degrees in the Angle box.
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
 
 ![A Science Nexus dragged over the star Xraneax, which is ringed in red, with the reason beside it](../images/system/megastructure-drag.png)
+
+To take a megastructure to another system, [move its
+planet](copy-and-move-planets.md#move-planets-to-another-system).
 
 The modifiers and deposits it added stay where they were. Ring world
 sections, Quantum Catapults, parts of a larger structure and a finished
@@ -278,6 +298,9 @@ and delete it. The game places it in the system when a new game starts.
 The list holds the ruins the game's initializers place with no owner,
 such as a ruined Gateway, and the ones your enabled mods place.
 
+From the system's page, click "+ Add megastructure…" and follow the steps
+in [Add a megastructure](#add-a-megastructure). From the system view:
+
 1. Open the system in the system view.
 2. Right-click where the ruin goes:
    - For a ruin round a star, right-click the system's star and select
@@ -286,6 +309,9 @@ such as a ruined Gateway, and the ones your enabled mods place.
      empty space and select Add megastructure here.
 3. Pick a ruin from the list.
 4. Click the Add button.
+
+Disabled Gateway has two versions. Ruined is the ordinary gateway, and
+Ness is the one the game uses for the Treasure Hunters origin.
 
 The ruin's page opens in the Inspector. A ruin has no owner, so the
 dialog has no Owner row. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to take it

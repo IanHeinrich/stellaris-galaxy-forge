@@ -1,7 +1,7 @@
 ---
 title: Search
 description: Find systems, empires, planets, fleets and nebulae by name or by what is in them, find every star of a type, and pin searches you use often.
-aliases: [find, find system, find planet, lookup, filter, pin search, pinned searches, gaia, guardian, guardians, leviathan, ctrl k, star type, pulsar, black hole]
+aliases: [find, find system, find planet, lookup, filter, pin search, pinned searches, gaia, guardian, guardians, leviathan, ctrl k, relics, leaders, technologies, star type, pulsar, black hole]
 ---
 # Search <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -35,6 +35,13 @@ systems to the selection instead.
 The rings stay until your next search. To clear them sooner, press
 <kbd>Esc</kbd> on the galaxy map, or click × beside them in the status
 bar.
+
+## Open an empire's relics, leaders or technologies
+
+In a save, search "relics", "leaders" or "technologies" and press
+<kbd>Enter</kbd> to open them for your own empire. The largest empires
+are listed below yours. To open another empire's, type its name as well,
+such as "relics blorg".
 
 ## Search one kind of thing
 

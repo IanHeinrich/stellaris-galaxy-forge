@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fleetSummary, planetSummary, systemDetails } from "../../../test/builders";
+import { fleetSummary, planetSummary, shipSizeView, systemDetails } from "../../../test/builders";
 import { systemIcons } from "../../../lib/details/nameIcons";
 import { mapContext } from "../contextFixture";
 import type { Textures } from "./cell";
@@ -16,10 +16,10 @@ describe("the icons right of a name", () => {
       sites: [{ id: 1, kind: "site_fumongus_dig", planet: 4 }],
     });
     const sizes = new Map([
-      ["ether_drake", { key: "ether_drake", icon: "ship_size_space_monster" }],
+      ["ether_drake", shipSizeView("ether_drake", { icon: "ship_size_space_monster" })],
     ]);
     const icons = (d: typeof details) =>
-      nameIcons(mapContext([], {}), BARE, systemIcons(d, [], sizes));
+      nameIcons(mapContext([], {}), BARE, systemIcons(d, new Map(), [], sizes));
     const [first, second] = icons(details);
     expect(first).toMatchObject({
       kind: "guardians",
@@ -50,6 +50,7 @@ describe("the icons right of a name", () => {
             { id: 2, kind: "site_fumongus_dig", planet: 4 },
           ],
         }),
+        new Map(),
       ),
     );
     const value = ctx.templateName(world);

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added habitat Alari system #6375 round planet #4 in Alari system #169
-inverse: RemoveBody { body: 6375 }
 
 --- gamestate
 +++ gamestate

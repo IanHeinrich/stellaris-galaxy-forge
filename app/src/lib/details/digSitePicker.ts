@@ -1,11 +1,13 @@
 /**
  * The dig site picker on a planet's page: one row per site type the game data offers, the chips
- * that tell the types a survey can find from those only an event creates, and the search by name.
+ * that tell the types a survey can find from those only an event creates, and the search by name
+ * and description.
  * Also how the page words the site a planet has.
  */
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { PlanetPageDigSite } from "../../generated/PlanetPageDigSite";
-import { msg, t } from "../i18n";
+import { plainGameText } from "../gameText";
+import { t } from "../i18n";
 import {
   byLabel,
   messageChip,
@@ -21,7 +23,7 @@ export type DigSiteChip = "All" | "Surveys" | "Events";
 export const DIG_SITE_CHIPS: readonly ChipItem<DigSiteChip>[] = [
   messageChip("All", "details.dig_site.chip_all"),
   messageChip("Surveys", "details.dig_site.chip_surveys"),
-  messageChip("Events", "details.dig_site.chip_events"),
+  messageChip("Events", "details.dig_site.event_only"),
 ];
 
 /** One site type the picker offers. */
@@ -29,17 +31,12 @@ export interface DigSitePickRow {
   choice: DigSiteChoice;
   key: string;
   label: string;
-  /** How long it is and how a game finds it, as one line: "3 stages · found by surveys". */
+  /** How long it is and how hard it starts: "3 stages", "Difficulty 2". */
   effects: string[];
   /** Never listed first: no type is more usual than another on a planet. */
   usual: false;
-  /** What the search matches, lower case: its name and key. */
+  /** What the search matches, lower case: its name, description and key. */
   search: string;
-}
-
-/** How a type is found, as its row says it. */
-function foundBy(choice: DigSiteChoice): string {
-  return t(choice.rolled ? "details.dig_site.found_by_surveys" : "details.dig_site.event_only");
 }
 
 /** The picker's rows, by name: the types it offers. */
@@ -52,13 +49,11 @@ export function digSitePickRows(choices: readonly DigSiteChoice[]): DigSitePickR
         key: choice.key,
         label: choice.name,
         effects: [
-          t("details.dig_site.effect", {
-            stages: msg("counts.stage", { n: choice.stages }),
-            found: foundBy(choice),
-          }),
+          t("counts.stage", { n: choice.stages }),
+          t("details.dig_site.difficulty", { difficulty: String(choice.difficulty) }),
         ],
         usual: false,
-        search: searchText([choice.name, choice.key]),
+        search: searchText([choice.name, plainGameText(choice.description ?? ""), choice.key]),
       })),
   );
 }

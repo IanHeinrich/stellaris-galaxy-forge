@@ -28,7 +28,7 @@ impl GameData {
             format!("GFX_{short}"),
         ]
         .into_iter()
-        .find(|name| self.sprites.get(name).is_some())
+        .find(|name| self.drawing.sprites.get(name).is_some())
     }
 
     /// The texture key of `resource`'s icon: the sprite [`Self::resource_icon`] finds, else the
@@ -44,6 +44,7 @@ impl GameData {
     /// resources with no sprite are left out.
     pub fn resource_icons(&self) -> Vec<ResourceIcon> {
         let resources: BTreeSet<&str> = self
+            .bodies
             .deposits
             .iter()
             .flat_map(|d| d.produces.iter().map(|(resource, _)| resource.as_str()))

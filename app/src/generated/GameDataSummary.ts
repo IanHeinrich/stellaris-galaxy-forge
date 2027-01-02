@@ -20,6 +20,10 @@ user_dir: UserDir | null, version: string | null, language: string, language_fel
  */
 system_radii: SystemRadii, 
 /**
+ * The highest level the game gives a leader, from `NGameplay`.
+ */
+top_leader_level: number, 
+/**
  * What the game's setup screen offers for each galaxy setting with a slider, by the key a
  * save writes, from `NGameplay`.
  */

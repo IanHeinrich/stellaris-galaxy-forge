@@ -176,7 +176,7 @@ fn gigas_larger_rings_are_added_whole() {
     ] {
         let site = format!("ringworld_{size}_0");
         let frame = format!("ringworld_{}_3x_segment", &size[..1]);
-        let mega = |key: &str| gd.megastructures.get(key).expect(key);
+        let mega = |key: &str| gd.structures.megastructures.get(key).expect(key);
         let (view_radius, refused) = ring_view(&format!("ringworld_{size}_1"));
         assert!(
             view_radius.is_some_and(|r| (r - radius).abs() < 1.0),
@@ -405,7 +405,7 @@ fn gigas_equatorial_shipyard_is_added_with_its_ring() {
     let Some(gd) = common::giga() else {
         return;
     };
-    let mega = |key: &str| gd.megastructures.get(key).expect(key);
+    let mega = |key: &str| gd.structures.megastructures.get(key).expect(key);
     for key in ["eq_shipyard_0", "eq_shipyard_1", "eq_shipyard_2"] {
         assert_eq!(
             mega(key).placement,
@@ -484,7 +484,6 @@ fn gigas_equatorial_shipyard_is_added_with_its_ring() {
             },
             name: "Processing Ring".to_owned(),
             model: Some("mammalian_01_planetary_ring_game_01_entity".to_owned()),
-            picture: None,
             flags: [
                 "forbid_guillis_planet_modifiers",
                 "megastructure",

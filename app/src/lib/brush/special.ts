@@ -1,7 +1,7 @@
 import type { CountryNode } from "../../generated/CountryNode";
 import type { SystemNode } from "../../generated/SystemNode";
 import { isLClusterSystem } from "../guides";
-import { isSpawnPoint } from "../spawn";
+import { isSpawnPoint } from "../scenario/spawn";
 
 /**
  * Whether an eraser should leave `system` alone unless told otherwise: it has an initializer

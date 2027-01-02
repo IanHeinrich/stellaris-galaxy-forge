@@ -9,7 +9,8 @@ use sgf_core::ops::{ClassChange, Op, OpError, PlanetClassRule};
 use sgf_core::session::{SaveConsent, Session};
 use sgf_core::validate::Issue;
 
-use sgf_gamedata::{GameData, LoadOptions, naming};
+use sgf_gamedata::generate::naming;
+use sgf_gamedata::{GameData, LoadOptions};
 
 use super::{Outcome, Run, game_data, issue_line, print_issues, tally};
 
@@ -68,9 +69,10 @@ pub fn planet_class(
     class: &str,
     opts: &LoadOptions,
 ) -> Run {
-    let session = Session::open(sav)?;
+    let mut session = Session::open(sav)?;
     let held = get_planet_page(session.doc(), planet)?.class;
     let gd = game_data(opts)?;
+    GameData::fit(Some(&gd), &mut session);
     let named = |class: &str| PlanetClassRule {
         class: class.to_owned(),
         change: ClassChange::Never,
@@ -80,9 +82,10 @@ pub fn planet_class(
         body: planet,
         from: named(&held),
         to: named(class),
-        look: None,
+        districts: Vec::new(),
+        model: None,
     };
-    let op = GameData::with_class_rules(Some(&gd), op)?;
+    let op = GameData::complete(Some(&gd), &session, op)?;
     apply_all(session, out, vec![op])
 }
 
@@ -96,7 +99,7 @@ pub fn add_nebula(
     name: Option<String>,
     opts: &LoadOptions,
 ) -> Run {
-    let session = Session::open(sav)?;
+    let mut session = Session::open(sav)?;
     let name = match name {
         Some(name) => name,
         None => {
@@ -104,6 +107,7 @@ pub fn add_nebula(
                 Some(_) => Some(game_data(opts)?),
                 None => game_data(opts).ok(),
             };
+            GameData::fit(gd.as_ref(), &mut session);
             naming::nebula_name(&session, gd.as_ref(), NEBULA_SEED)
         }
     };

@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useGameDataStore } from "../../store/gameDataStore";
@@ -16,6 +14,11 @@ const card = () => shown(markup());
 
 beforeEach(() => {
   useGameDataStore.setState({ ...useGameDataStore.getInitialState() });
+});
+
+it("has one yellow button, which goes on", () => {
+  expect(markup().match(/class="primary"[^>]*>[^<]*/g)).toEqual(['class="primary">Continue']);
+  expect(markup()).not.toContain('class="link"');
 });
 
 describe("Setup mods and saves row", () => {

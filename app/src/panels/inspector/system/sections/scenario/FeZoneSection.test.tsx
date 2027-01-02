@@ -1,14 +1,12 @@
 import { t } from "../../../../../lib/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../../../api/ipc");
-vi.mock("../../../../../api/events");
 vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { FeLinkFlags } from "../../../../../generated/FeLinkFlags";
 import type { FeZone } from "../../../../../generated/FeZone";
-import { newFeZone } from "../../../../../lib/feZone";
+import { newFeZone } from "../../../../../lib/scenario/feZone";
 import { bindStores } from "../../../../../store/bindStores";
 import { detailOf, SYSTEMS } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
@@ -109,9 +107,10 @@ describe("a scenario system's fallen empire zone", () => {
       systems.set(s.id, s);
     });
     useGalaxyStore.setState({ systems });
-    const button = overview().match(/<button[^>]*>Add zone<\/button>/)![0];
+    const html = overview();
+    const button = html.match(/<button[^>]*>Add zone<\/button>/)![0];
     expect(button).toContain("disabled=");
-    expect(button).toContain("No clear space for a ring at distance 40");
+    expect(html).toContain(">No clear space for a ring at distance 40<");
   });
 
   it("shows the zone's type, direction, distance and fallback, each with its hint", async () => {
@@ -143,7 +142,7 @@ describe("a scenario system's fallen empire zone", () => {
     expect(hintOf("Fallback")).toBe(
       "If no fallen empire is placed here, the mod creates a few ordinary systems in the ring instead.",
     );
-    const labels = html.match(/<label>[\s\S]*?<\/label>/g) ?? [];
+    const labels = html.match(/<label[^>]*>[\s\S]*?<\/label>/g) ?? [];
     expect(labels.length).toBeGreaterThanOrEqual(4);
     for (const label of labels) expect(label).not.toContain("tabindex");
     expect(html).not.toContain(t(AUTOMATIC_NOTE));
@@ -166,7 +165,7 @@ describe("a scenario system's fallen empire zone", () => {
     const html = overview();
     expect(html).not.toContain(t(NEAREST_NOTE));
     expect(html).toMatch(
-      /<button[^>]*>Sol<\/button><button[^>]*aria-label="Unlink Sol"[^>]*>×<\/button>/,
+      /<button[^>]*>Sol<\/button><button[^>]*aria-label="Unlink Sol"[^>]*>✕<\/button>/,
     );
     expect(html).toMatch(/<button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink Sirius"/);
     expect(html.indexOf(">Sol</button>")).toBeLessThan(html.indexOf(">Sirius</button>"));

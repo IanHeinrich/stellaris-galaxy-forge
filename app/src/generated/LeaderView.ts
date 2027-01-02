@@ -31,6 +31,16 @@ experience: number,
  */
 age: number, 
 /**
+ * Whether the leader by themselves never dies of old age, which
+ * [`Op::SetLeaderImmortal`](crate::ops::Op::SetLeaderImmortal) sets.
+ */
+immortal: boolean, 
+/**
+ * The trait of the leader or their species that makes them immortal whatever `immortal` says,
+ * which sgf-gamedata resolves from the install; `None` without game data.
+ */
+immortal_trait?: string, 
+/**
  * `None` in a 3.4 save, which keeps no `recruitment_date`.
  */
 hired: GameDate | null, 

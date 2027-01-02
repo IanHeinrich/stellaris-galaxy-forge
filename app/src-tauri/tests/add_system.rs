@@ -5,11 +5,11 @@ use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::views::details::SystemDetails;
 use sgf_core::views::{EditResult, ErrorKind, GalaxyView, SystemDetail};
 use sgf_gamedata::generate::ClusterRoll;
-use sgf_gamedata::summary::{AddSystemPicks, ClusterPick, SpecialPick};
+use sgf_gamedata::generate::summary::{AddSystemPicks, ClusterPick, SpecialPick};
 
 use crate::common;
 use common::{SAMPLE, SAMPLE_34, SAMPLE_45, SCENARIO, invoke, kind, open, webview, with_game_data};
-use sgf_gamedata::picks::StarClassPick;
+use sgf_gamedata::generate::picks::StarClassPick;
 
 /// A point inside the galaxy at least `clear` from every system.
 fn free_spot(galaxy: &GalaxyView, clear: f64) -> (f64, f64) {
@@ -53,7 +53,7 @@ fn added(result: &EditResult) -> &SystemNode {
 #[test]
 fn adding_a_system_needs_game_data_and_a_save() {
     let w = webview();
-    let args = json!({ "seed": 7, "x": 0.0, "y": 0.0, "pick": { "kind": "random" } });
+    let args = json!({ "seed": 7, "x": 0.0, "y": 0.0, "pick": { "kind": "random" }, "links": [] });
     let classes: Vec<StarClassPick> =
         invoke(&w, "get_generator_star_classes", json!({})).expect("star classes");
     assert!(classes.is_empty(), "no game data, no classes: {classes:?}");
@@ -99,7 +99,7 @@ fn add_reroll_rename_delete_and_undo() {
     let result: EditResult = invoke(
         &w,
         "add_random_system",
-        json!({ "seed": 42, "x": x, "y": y, "pick": { "kind": "class", "star_class": "sc_g" } }),
+        json!({ "seed": 42, "x": x, "y": y, "pick": { "kind": "class", "star_class": "sc_g" }, "links": [] }),
     )
     .expect("add a system");
     let system = added(&result).clone();
@@ -186,7 +186,7 @@ fn deleting_added_systems_in_bulk_skips_the_files_own_and_undoes_in_one_step() {
         let result: EditResult = invoke(
             &w,
             "add_random_system",
-            json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" } }),
+            json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" }, "links": [] }),
         )
         .expect("add a system");
         ids.push(added(&result).id);
@@ -270,7 +270,7 @@ fn a_scenario_takes_no_rolled_system() {
     let added = invoke::<EditResult>(
         &w,
         "add_random_system",
-        json!({ "seed": 1, "x": 0.0, "y": 0.0, "pick": { "kind": "random" } }),
+        json!({ "seed": 1, "x": 0.0, "y": 0.0, "pick": { "kind": "random" }, "links": [] }),
     )
     .expect_err("a scenario is refused");
     let rolled = invoke::<EditResult>(
@@ -283,14 +283,17 @@ fn a_scenario_takes_no_rolled_system() {
         .expect_err("a scenario has no picks");
     for refused in [added, rolled, picks] {
         assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
-        assert_eq!(refused.message, "this document takes no rolled system");
+        assert_eq!(
+            refused.message,
+            "Systems can't be rolled for this document."
+        );
     }
     let removed = invoke::<EditResult>(&w, "remove_added_systems", json!({ "ids": [0] }))
         .expect_err("a scenario has no added systems");
     assert_eq!(removed.kind, ErrorKind::Op);
     assert_eq!(
         removed.message,
-        "this document has no systems added this session"
+        "This document has no systems added since you opened it."
     );
 }
 
@@ -397,7 +400,10 @@ fn the_special_commands_refuse_a_document_that_takes_no_special_systems() {
     for refused in refusals {
         let refused = refused.expect_err("a 3.4 save is refused");
         assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
-        assert_eq!(refused.message, "this document takes no special systems");
+        assert_eq!(
+            refused.message,
+            "Special systems can't be added to this document."
+        );
     }
 }
 
@@ -598,7 +604,7 @@ fn adding_systems_together_names_them_apart_and_undoes_in_one_step() {
     for class in ["sc_g", "sc_m", "sc_k"] {
         let (x, y) = free_spot_beside(&opened.galaxy, 12.0, &taken);
         taken.push((x, y));
-        asks.push(json!({ "x": x, "y": y, "star_class": class }));
+        asks.push(json!({ "x": x, "y": y, "pick": { "kind": "class", "star_class": class } }));
     }
     let (x, y) = taken[0];
     let (near, _) = opened
@@ -655,7 +661,7 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     let w = webview();
     let args = json!({
         "seed": 1,
-        "systems": [{ "x": 0.0, "y": 0.0, "star_class": "sc_g" }],
+        "systems": [{ "x": 0.0, "y": 0.0, "pick": { "kind": "class", "star_class": "sc_g" } }],
         "lanes": [],
         "description": { "key": "ops.added_systems", "args": { "n": 1 } },
     });
@@ -680,6 +686,6 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
     assert_eq!(
         refused.message,
-        "not supported for a scenario document: adding systems"
+        "A scenario doesn't support this: adding systems."
     );
 }

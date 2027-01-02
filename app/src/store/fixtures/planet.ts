@@ -1,5 +1,6 @@
 import type { ColonyTypeView } from "../../generated/ColonyTypeView";
 import type { DepositTypeView } from "../../generated/DepositTypeView";
+import type { DistrictCap } from "../../generated/DistrictCap";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
 import type { ModifierLineView } from "../../generated/ModifierLineView";
 import type { ModifierView } from "../../generated/ModifierView";
@@ -33,9 +34,28 @@ export function depositTypeView(key: string, over: Partial<DepositTypeView> = {}
     effects: [],
     side_effects: [],
     clearing: null,
+    district_caps: [],
+    needed_by: [],
     ...over,
   };
 }
+
+/** The cap `district` has of its own, which it and the districts of `sharing` count against. */
+export function districtCap(
+  district: string,
+  sharing: readonly string[] = [],
+  uncapped: string[] = [],
+): DistrictCap {
+  return { key: `${district}_max_add`, district, counts: [district, ...sharing], uncapped };
+}
+
+/** The cap on a planet's districts of every kind together. */
+export const ALL_DISTRICTS: DistrictCap = {
+  key: "planet_max_districts_add",
+  district: null,
+  counts: [],
+  uncapped: [],
+};
 
 export function modifierView(key: string, over: Partial<ModifierView> = {}): ModifierView {
   return {

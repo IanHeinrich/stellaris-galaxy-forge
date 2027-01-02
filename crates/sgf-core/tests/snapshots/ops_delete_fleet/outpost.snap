@@ -3,16 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted fleet #15, with 1 starbase and 3 ships
-inverse: RestoreEntities "Restored fleet #15"
-  System 402 (843 bytes)
-  Planet 82 (570 bytes)
-  Country 251658242 (91834 bytes)
-  Starbase 3 (264 bytes)
-  Fleet 15 (2020 bytes)
-  Ship 48 (1289 bytes)
-  Ship 49 (2240 bytes)
-  Ship 50 (2240 bytes)
-  ConstructionQueue 12 (119 bytes)
 
 --- gamestate
 +++ gamestate

@@ -10,6 +10,6 @@ export type NeighbourView = { id: number, name_key: string,
 length: number, bridge: boolean, 
 /**
  * Euclidean distance between the two systems now, for comparison with `length`;
- * `None` when the endpoint does not exist.
+ * `None` when the endpoint does not exist or the place of either can't be read.
  */
 distance: number | null, };

@@ -1,26 +1,29 @@
 import { Fragment, useState } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
 import { DOCUMENT_KINDS } from "../../../lib/documentKinds";
-import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/paint";
+import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/scenario/paint";
 import { t as text } from "../../../lib/i18n";
 import { fileName } from "../../../lib/paths";
-import { randomBypassLine } from "../../../lib/scenarioBypasses";
-import { useShownBypasses } from "../../../store/bypassSelectors";
+import { randomBypassLine } from "../../../lib/scenario/scenarioBypasses";
+import { joinIslands } from "../../../store/editor/brushEdits";
+import { useShownBypasses } from "../../../store/galaxy/bypassSelectors";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useGalaxyVersion } from "../../../store/browserRows";
 import { galaxyIslandCount, galaxyLaneCount, useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useIssuesStore } from "../../../store/issuesStore";
 import { useSetupScreen } from "../../../store/prepareStore";
-import { useApplyOp } from "../../useApplyOp";
 import { FlagsBlock } from "../flags/FlagsBlock";
 import { editsFlags } from "../../../lib/gameFlags";
-import { documentCapabilities } from "../../../lib/capabilities";
+import { documentCapabilities, supports } from "../../../lib/capabilities";
+import { capabilityFor } from "../../../lib/entities";
 import { DateBlock } from "./DateBlock";
 import { GameSetupSection } from "./GameSetupSection";
 import { LGateBlock } from "./LGateBlock";
+import { PowersSection } from "./PowersSection";
 import { PrepareSection } from "./PrepareSection";
 import { SaveSetupBlock } from "./SaveSetupBlock";
 import { KALEIDOSCOPE_TITLE, KALEIDOSCOPE_VALUE } from "./saveSetup";
@@ -39,14 +42,15 @@ import {
   setScenarioName,
 } from "./header";
 import { TextField } from "../../EditField";
+import { PageHead } from "../PageHead";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
 import "./galaxy.css";
+import { RemoveButton } from "../entity/RowParts";
 import { listed } from "../../../lib/text";
 
 /** One header statement as the file writes it: its key, its raw text, and the way to drop it. */
 function HeaderRow({ field }: { field: HeaderField }) {
   const t = useT();
-  const applyOp = useApplyOp();
   return (
     <div className="ins-header-row">
       <span className="k mono">{field.key}</span>
@@ -57,15 +61,13 @@ function HeaderRow({ field }: { field: HeaderField }) {
         value={field.value}
         onCommit={(value) => applyOp(setHeaderField(field.key, value))}
       />
-      <button
-        type="button"
-        className="link"
-        title={t("galaxy.header.remove_label", { key: field.key })}
-        aria-label={t("galaxy.header.remove_label", { key: field.key })}
-        onClick={() => applyOp(removeHeaderField(field.key))}
-      >
-        ×
-      </button>
+      <RemoveButton
+        remove={{
+          title: t("galaxy.header.remove_label", { key: field.key }),
+          label: t("galaxy.header.remove_label", { key: field.key }),
+          run: () => applyOp(removeHeaderField(field.key)),
+        }}
+      />
     </div>
   );
 }
@@ -83,7 +85,6 @@ function RepeatedRow({ field }: { field: HeaderField }) {
 
 function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
   const taken = key.trim() !== "" && hasHeaderKey(header, key);
@@ -135,7 +136,6 @@ function seatSummaryLine({ seats, preferred, reserved, sol, safeAi }: SeatSummar
 /** The name the game lists the scenario under, at the top of its Galaxy page. */
 function NameField({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   return (
     <>
       <div className="ins-map-name">
@@ -199,7 +199,6 @@ export function GalaxyView() {
     (s) => s.issues.find((issue) => issue.code === "header_empire_count") ?? null,
   );
   const requestFit = useEditorStore((s) => s.requestFit);
-  const joinIslands = useEditorStore((s) => s.joinIslands);
   const galaxy = useGalaxyStore((s) => s.galaxy);
   const header = useGalaxyStore((s) => s.header);
   const systems = useGalaxyStore((s) => s.systems);
@@ -208,7 +207,11 @@ export function GalaxyView() {
   const lgate = useGalaxyStore((s) => s.lgate);
   const settings = useGalaxyStore((s) => s.settings);
   const globalFlags = useGalaxyStore((s) => s.globalFlags);
+  const kaleidoscope = useGalaxyStore((s) => s.kaleidoscope);
   const globalEditable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "galaxy"));
+  const warring = useFileSessionStore((s) =>
+    supports(documentCapabilities(s), capabilityFor("country")),
+  );
   const bypasses = useShownBypasses().length;
   const placed = useGameDataStore((s) => s.scenarioBypasses);
   const paint = usePaintLayer();
@@ -219,30 +222,27 @@ export function GalaxyView() {
   const seatsLine = paint ? seatSummaryLine(seatSummary(systems.values())) : null;
   const components = galaxyIslandCount(systems);
   if (galaxy === null) return <Empty>{t("galaxy.view.open_a_save")}</Empty>;
-  const head = (
-    <div className="ins-head">
-      <span className="name">{title ?? t("galaxy.view.default_title")}</span>
-    </div>
-  );
+  const name = title ?? t("galaxy.view.default_title");
   if (setup) {
     return (
       <div className="prep-setup">
-        {head}
+        <PageHead name={name} />
         <PrepareSection setup />
       </div>
     );
   }
   return (
     <>
-      {head}
-      <div className="ins-sub muted">
-        {meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
-      </div>
+      <PageHead
+        name={name}
+        sub={meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
+      />
       {ownHeader && <NameField header={header} />}
       {datable && meta !== null && <DateBlock date={meta.date} />}
       {settings !== null && <SaveSetupBlock settings={settings} />}
       {prepares && <PrepareSection />}
       {lgateEditable && lgate !== null && <LGateBlock lgate={lgate} />}
+      {warring && <PowersSection />}
       {globalEditable && (
         <FlagsBlock holder={{ kind: "galaxy" }} flags={globalFlags} system={null} />
       )}
@@ -272,7 +272,7 @@ export function GalaxyView() {
             )}
           </PropertyRow>
           <PropertyRow label={t("galaxy.counts.radius")}>{galaxy.galaxy_radius}</PropertyRow>
-          {galaxy.kaleidoscope && (
+          {kaleidoscope && (
             <PropertyRow label={t("galaxy.counts.kaleidoscope")} title={t(KALEIDOSCOPE_TITLE)}>
               {t(KALEIDOSCOPE_VALUE)}
             </PropertyRow>

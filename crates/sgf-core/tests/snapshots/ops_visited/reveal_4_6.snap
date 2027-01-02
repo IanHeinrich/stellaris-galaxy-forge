@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Revealed Kunides #12 to Red Giant Empire #0
-inverse: RemoveVisitedSystem { country: 0, system: 12 }
 
 --- gamestate
 +++ gamestate

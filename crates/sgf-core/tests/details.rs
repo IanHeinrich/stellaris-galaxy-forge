@@ -137,8 +137,8 @@ fn fleets_carry_their_ships_orders_owner_and_power() {
         .count();
     assert_eq!(with_military, 94);
     let power: f64 = military.clone().map(|f| f.military_power).sum();
-    eprintln!("military power over the whole save: {power}");
-    assert!(power > 0.0);
+    // What the save's text sums to over the fleets of the two military classes.
+    assert!((power - 2_453_434.866_75).abs() < 1e-5, "{power}");
     assert!(military.clone().all(|f| f.owner.is_some()));
     // Every ship resolves a size, so the counted sizes account for the whole fleet.
     let counted = |f: &FleetSummary| f.ship_sizes.iter().map(|s| s.count).sum::<u32>();

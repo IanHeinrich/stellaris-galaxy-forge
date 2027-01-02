@@ -1,27 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import type { EditResult } from "../generated/EditResult";
 import type { PreparePreview } from "../generated/PreparePreview";
 import type { PreparedMap } from "../generated/PreparedMap";
 import type { PrepareRow } from "../generated/PrepareRow";
 import type { SpecialSystems } from "../generated/SpecialSystems";
 import { PREPARE_PRESETS } from "../generated/constants";
-import { summaryLine } from "../lib/prepareCopy";
+import { summaryLine } from "../lib/scenario/prepareCopy";
 import { stubPrefs } from "../test/prefs";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { PREPARE_SETTLE_MS } from "./bindStores";
+import { PREPARE_SETTLE_MS } from "./follow/prepare";
+import { applyOp } from "./editor/editorEdits";
 import { deferred, editor, openFixtureScenario } from "./editorFixture";
 import { editResult, historyEntry, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { GALAXY_ENTRY, useInspectorStore } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
-import { PREF_KEYS } from "./prefKeys";
+import { useLayoutStore } from "./app/layoutStore";
+import { PREF_KEYS } from "./app/prefKeys";
 import { mapDetails, mapInputs } from "./preparedMap";
 import {
   cutOffSeats,
@@ -82,6 +80,7 @@ beforeEach(async () => {
   mockedIpc.preparePreview.mockResolvedValue(previewOf(0));
   mockedIpc.getInitializers.mockResolvedValue([]);
   useGameDataStore.setState({ status: "ready" });
+  useInspectorStore.getState().showGalaxy(PREPARE_SECTION);
   await until(() => expect(prepare().preview).not.toBeNull());
   mockedIpc.preparePreview.mockClear();
 });
@@ -121,7 +120,7 @@ describe("the Prepare choices", () => {
 
     mockedIpc.preparePreview.mockResolvedValue(previewOf(2));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().current).toBe(false);
     await until(() => expect(prepare().preview?.changes).toBe(2));
     expect(prepare().current).toBe(true);
@@ -132,16 +131,48 @@ describe("the Prepare choices", () => {
     await until(() => expect(prepare().preview?.changes).toBe(3));
   });
 
-  it("are read again only once the Galaxy page is in view", async () => {
+  it("are read again only once the section can be seen", async () => {
     useLayoutStore.getState().setTab("issues");
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
     vi.useFakeTimers();
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     await settled();
     expect(mockedIpc.preparePreview).not.toHaveBeenCalled();
 
     useLayoutStore.getState().setTab("inspector");
     await until(() => expect(mockedIpc.preparePreview).toHaveBeenCalledTimes(1));
+  });
+
+  it("are read once the section opens, for the document as it is then", async () => {
+    vi.useFakeTimers();
+    useInspectorStore.getState().closeSection(PREPARE_SECTION);
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await settled();
+    expect(mockedIpc.preparePreview).not.toHaveBeenCalled();
+    expect(pendingChanges(prepare()), "a count of the galaxy before the edit").toBeNull();
+
+    mockedIpc.preparePreview.mockResolvedValue(previewOf(7));
+    useInspectorStore.getState().showGalaxy(PREPARE_SECTION);
+    await until(() => expect(pendingChanges(prepare())).toBe(7));
+    expect(mockedIpc.preparePreview).toHaveBeenCalledTimes(1);
+
+    useInspectorStore.getState().closeSection(PREPARE_SECTION);
+    useInspectorStore.getState().showGalaxy(PREPARE_SECTION);
+    expect(mockedIpc.preparePreview, "nothing has changed since").toHaveBeenCalledTimes(1);
+  });
+
+  it("are read again on opening the section after a read that failed", async () => {
+    mockedIpc.preparePreview.mockRejectedValueOnce(new Error("busy"));
+    await prepare().refresh();
+    expect(prepare().error).toBe("busy");
+    void prepare().refresh();
+    expect(prepare().error, "it is counting again").toBeNull();
+    useInspectorStore.getState().closeSection(PREPARE_SECTION);
+    useInspectorStore.getState().showGalaxy(PREPARE_SECTION);
+    await until(() => expect(prepare().current).toBe(true));
+    expect(prepare().error).toBeNull();
   });
 
   it("are previewed only on a document that takes Prepare, whatever its kind", async () => {
@@ -152,7 +183,7 @@ describe("the Prepare choices", () => {
     await prepare().refresh();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
     vi.useFakeTimers();
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     await settled();
     expect(mockedIpc.preparePreview).not.toHaveBeenCalled();
     expect(prepare().preview).toBeNull();
@@ -274,7 +305,7 @@ describe("Apply", () => {
     await until(() => expect(prepare().current).toBe(true));
     expect(summaryLine("fresh_start", 5, null)).toBe("Keep the galaxy · changes 5 systems");
 
-    mockedIpc.preparePreview.mockResolvedValue(previewOf(0));
+    mockedIpc.preparePreview.mockClear();
     // The edit's own count, which a document edited since the preview may have moved.
     mockedIpc.prepareApply.mockResolvedValueOnce(prepared(1, 6));
     expect(await prepare().apply()).toBe(true);
@@ -282,12 +313,12 @@ describe("Apply", () => {
     expect(mockedIpc.prepareApply.mock.calls[0][0]).toHaveLength(PREPARE_ROWS.length);
     expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(true);
     expect(prepare().applied).toEqual({ preset: "fresh_start", changed: 6, seq: 1 });
-    await until(() => expect(prepare().preview?.changes).toBe(0));
     expect(useFileSessionStore.getState().dirty).toBe(true);
-    const { choices, preview, applied } = prepare();
-    expect(summaryLine(presetOf(choices, "plain"), preview?.changes ?? null, applied)).toBe(
+    const { choices, applied } = prepare();
+    expect(summaryLine(presetOf(choices, "plain"), pendingChanges(prepare()), applied)).toBe(
       "Keep the galaxy · 6 systems changed",
     );
+    expect(mockedIpc.preparePreview, "the closed section reads nothing").not.toHaveBeenCalled();
   });
 
   it("names what it changed in the header until a choice changes", async () => {
@@ -304,7 +335,6 @@ describe("Apply", () => {
     mockedIpc.preparePreview.mockResolvedValue(previewOf(123));
     mockedIpc.prepareApply.mockResolvedValueOnce(prepared(1, 6));
     expect(await prepare().apply()).toBe(true);
-    await until(() => expect(prepare().preview?.changes).toBe(123));
     expect(header()).toBe("Keep the galaxy · 6 systems changed");
 
     prepare().reroll();
@@ -337,6 +367,15 @@ describe("Apply", () => {
     expect(await prepare().apply()).toBe(true);
   });
 
+  it("waits for the preview read again after the game data changes", async () => {
+    await previewed(6);
+    mockedIpc.preparePreview.mockReturnValue(new Promise(() => undefined));
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    expect(prepare().current).toBe(false);
+    expect(await prepare().apply()).toBe(false);
+    expect(mockedIpc.prepareApply).not.toHaveBeenCalled();
+  });
+
   it("is forgotten once undo takes its edit back", async () => {
     await previewed(5);
     mockedIpc.prepareApply.mockResolvedValueOnce(prepared(1, 5));
@@ -350,7 +389,7 @@ describe("Apply", () => {
         history: { undo: [historyEntry(1, said("x")), moved], redo: [] },
       }),
     );
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().applied?.seq).toBe(1);
 
     mockedIpc.undo.mockResolvedValueOnce(
@@ -612,7 +651,7 @@ describe("the map while the outcome shows", () => {
     await shownWith(projection());
     mockedIpc.preparePreview.mockReturnValue(new Promise(() => undefined));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().preview?.map).toBeUndefined();
     expect(mapInputs().changed.size).toBe(0);
   });

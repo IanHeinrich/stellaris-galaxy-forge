@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set empire #234881050 to the Industrial Age
-inverse: RestoreEntities "Undid: Set empire #234881050 to the Industrial Age"
-  Country 234881050 (18612 bytes)
-  Situation 1 (344 bytes)
 
 --- gamestate
 +++ gamestate

@@ -12,9 +12,10 @@ use ts_rs::TS;
 
 use sgf_core::cst::Node;
 
-use crate::construction::{Construction, PlanetChange};
+use crate::Meter;
+use crate::construction::{Construction, PlanetChange, dismantle};
 use crate::scripts::ScriptIndex;
-use crate::{Meter, dismantle};
+use crate::scripts::scope::{FlagVerb, planet_flag};
 
 use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::{Layout, VANILLA};
@@ -22,7 +23,8 @@ use crate::install::script::{self, Def};
 use crate::install::walk::{self, CONDITIONAL, Scan, Script, Statement};
 use crate::registries::megastructure_families::Resolved;
 use crate::registries::megastructure_offers::{Build, Offer, always_removes_row};
-use crate::registries::megastructure_swaps::{self, Swap, removes_row};
+use crate::registries::megastructure_rows::{Progress, Row, Variant};
+use crate::registries::megastructure_swaps::{self, ROW, Swap, removes_row};
 use crate::registries::registry::Registry;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 
@@ -107,6 +109,13 @@ pub struct MegastructureDef {
     /// For a ruined, restored, destroyed or derelict variant, the working type it belongs
     /// to, as the files or their keys link them.
     pub variant_of: Option<String>,
+    /// The state its key says it is in; `None` for a working type.
+    pub variant: Option<Variant>,
+    /// How far built a row of it is.
+    pub progress: Progress,
+    /// Where it stands in its megastructure; `None` for a type the game makes only by swapping
+    /// a finished row, and for the ruins of a star class's.
+    pub row: Option<Row>,
     /// A stage, row or variant of a ring world's chain, its site included: a chain one of
     /// whose stages spawns rows round the system that a stage built over them turns into
     /// ring world segments.
@@ -135,7 +144,13 @@ impl MegastructureDef {
     pub const DIR: &'static str = "common/megastructures";
 
     /// The type `read` reads, as [`placed`] resolved it and with the add dialog's `offer`.
-    pub(crate) fn resolved(read: &MegastructureRead, resolved: Resolved, offer: Offer) -> Self {
+    pub(crate) fn resolved(
+        read: &MegastructureRead,
+        resolved: Resolved,
+        offer: Offer,
+        row: Option<Row>,
+        progress: Progress,
+    ) -> Self {
         Self {
             key: read.key.clone(),
             entity: read.entity.clone(),
@@ -170,6 +185,9 @@ impl MegastructureDef {
                 .family
                 .as_ref()
                 .map(|family| family.working.clone()),
+            variant: Variant::of_key(&read.key).map(|(_, variant)| variant),
+            progress,
+            row,
             ring_world: resolved.ring_world,
             construction: resolved.construction,
             family: resolved.family.filter(|_| resolved.takes_placement),
@@ -396,9 +414,6 @@ fn in_body_orbit(planet: &Node, src: &[u8]) -> bool {
         && field("location").is_some_and(|at| !at.eq_ignore_ascii_case(ROW))
 }
 
-/// The scope a megastructure's own effects name its row by.
-const ROW: &str = "fromfrom";
-
 /// Whether `node` holds a `change_pc` or `set_planet_size`.
 fn converts(node: &Node, src: &[u8]) -> bool {
     CONVERTS.iter().any(|key| {
@@ -469,7 +484,7 @@ fn replacements(block: &Node, script: &Script<'_>) -> Vec<String> {
     let spawns_of = |node: &Node, out: &mut Vec<String>| {
         if node.scalar_span().is_none() && removes_row(node, script) {
             for kept in script.children(node) {
-                if script.key(kept.node).as_deref() == Some("spawn_megastructure") {
+                if script.kept_key(&kept).as_deref() == Some("spawn_megastructure") {
                     out.extend(script.field(kept.node, "type"));
                 }
             }
@@ -505,7 +520,7 @@ pub enum Placement {
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[ts(export, rename = "MegastructureUnsupported")]
 pub enum Unsupported {
-    /// It stands for a bypass other than a gateway, a relay or an L-Gate.
+    /// It stands for a bypass that is no gateway, relay or L-Gate.
     Bypass { bypass: String },
     /// A ring world past its site, which the game writes as several rows and planets.
     RingWorld,
@@ -526,7 +541,8 @@ pub enum Unsupported {
 /// The bypass type a relay stands for.
 pub const RELAY_BYPASS: &str = "relay_bypass";
 
-/// The bypass types a row the editor adds may stand for, as the core adds them.
+/// The bypass types a row the editor adds may stand for whatever the install says of them, as
+/// the core adds them.
 pub use sgf_core::format::save::BYPASS_KINDS as ADDED_BYPASSES;
 
 /// Where a type is placed when it is built: `build_type`, or `outside_gravity_well` for the
@@ -582,13 +598,20 @@ fn sets_furnace_model(host: &Node, src: &[u8]) -> bool {
     })
 }
 
+/// The statements below `node` that set a planet flag, in file order.
+fn flag_setters<'n>(node: &'n Node, src: &[u8], out: &mut Vec<&'n Node>) {
+    for child in node.children() {
+        if child.key_str(src).and_then(planet_flag) == Some(FlagVerb::Set) {
+            out.push(child);
+        }
+        flag_setters(child, src, out);
+    }
+}
+
 /// The planet and carrier flags `host`, a `fromfrom.planet` block, sets, in file order.
 fn set_flags(host: &Node, src: &[u8]) -> Vec<String> {
     let mut flags = Vec::new();
-    for key in FLAG_SETTERS {
-        script::find_deep(host, key, src, &mut flags);
-    }
-    flags.sort_by_key(|flag| flag.span().start);
+    flag_setters(host, src, &mut flags);
     flags
         .iter()
         .filter_map(|flag| flag.scalar_str(src))
@@ -606,9 +629,7 @@ fn sets_has_megastructure(def: &Def) -> bool {
 /// The planet and carrier flag setters below `node` set `has_megastructure`.
 fn sets_flag_below(node: &Node, src: &[u8]) -> bool {
     let mut found = Vec::new();
-    for key in FLAG_SETTERS {
-        script::find_deep(node, key, src, &mut found);
-    }
+    flag_setters(node, src, &mut found);
     found
         .iter()
         .any(|flag| flag.scalar_str(src) == Some(HAS_MEGASTRUCTURE))
@@ -617,10 +638,9 @@ fn sets_flag_below(node: &Node, src: &[u8]) -> bool {
 /// The statement sets the planet flag `has_megastructure`, as Gigastructural Engineering's
 /// `giga_set_has_mega_flag` does on a stage's body.
 pub(crate) fn flags_megastructure(statement: &Statement<'_>) -> bool {
-    FLAG_SETTERS.contains(&statement.key) && statement.value == Some(HAS_MEGASTRUCTURE)
+    planet_flag(statement.key) == Some(FlagVerb::Set) && statement.value == Some(HAS_MEGASTRUCTURE)
 }
 
-const FLAG_SETTERS: [&str; 2] = ["set_planet_flag", "set_carrier_flag"];
 const HAS_MEGASTRUCTURE: &str = "has_megastructure";
 /// The planet flag of a body that has an orbital, which the orbital's own completion sets.
 pub(crate) const ORBITAL_FLAG: &str = "has_orbital";

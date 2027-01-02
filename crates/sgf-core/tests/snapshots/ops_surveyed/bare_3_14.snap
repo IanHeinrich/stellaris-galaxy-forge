@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Surveyed Body 3 #3 for Empire 0 #0
-inverse: SetSurveyed { country: 0, body: 3, surveyed: false, marks: Some(SurveyMarks { named: true, binary_flags: None, line: true, index: Some(0) }) }
 
 --- gamestate
 +++ gamestate

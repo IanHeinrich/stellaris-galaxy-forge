@@ -137,17 +137,15 @@ fn each_edit_is_written_as_the_game_writes_it() {
 }
 
 #[test]
-fn the_ids_the_edits_take_and_their_inverses() {
+fn the_ids_the_edits_take() {
     let mut session = open_4_5();
     let added = session.apply(add(3, "d_minerals_3")).expect("add");
-    assert_eq!(added.inverse, remove(GENERATION));
     assert_eq!(
         added.entry.description.to_string(),
         "Added d_minerals_3 (#16777216) to planet #3"
     );
     assert_eq!(page(&session, 3), [(GENERATION, "d_minerals_3".to_owned())]);
     let removed = session.apply(remove(257)).expect("remove");
-    assert_eq!(removed.inverse, add(135, "d_prosperous_mesa"));
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed d_prosperous_mesa (#257) from Meissa I #135"
@@ -217,7 +215,7 @@ fn undo_puts_back_the_bytes_and_redo_writes_them_again() {
 #[test]
 fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
     let mut session = without_dead_deposits();
-    let result = round_trip_step(
+    round_trip_step(
         &mut session,
         "the batch",
         Op::Batch {
@@ -228,13 +226,6 @@ fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
     let reused = 26 + GENERATION;
     assert_eq!(page(&session, 2), [(reused, "d_minerals_3".to_owned())]);
     assert!(page(&session, 5).is_empty());
-    assert_eq!(
-        result.inverse,
-        Op::Batch {
-            description: sgf_core::message::Message::new("ops.moved").arg("what", "a deposit"),
-            ops: vec![remove(reused), add(5, "d_minerals_3")],
-        }
-    );
     session.undo().expect("undo").expect("the batch");
     assert_eq!(current(&session), session.doc().original());
 }
@@ -287,18 +278,18 @@ fn refused(session: &mut Session, op: Op) -> OpError {
 fn what_the_ops_refuse() {
     let mut session = open_4_5();
     let cases: Vec<(Op, &str)> = vec![
-        (add(99_999, "d_minerals_3"), "planet 99999 does not exist"),
-        (remove(999_999), "deposit 999999 does not exist"),
-        (remove(0), "deposit 0 does not exist"),
-        (remove(96), "deposit 96 is not held by a planet"),
-        (add(3, ""), "empty text for: a deposit type"),
+        (add(99_999, "d_minerals_3"), "Planet #99999 doesn't exist."),
+        (remove(999_999), "Deposit #999999 doesn't exist."),
+        (remove(0), "Deposit #0 doesn't exist."),
+        (remove(96), "Deposit #96 isn't on a planet."),
+        (add(3, ""), "Nothing was entered for a deposit type."),
         (
             add(3, "d minerals"),
-            "\"d minerals\" cannot be written as a deposit type",
+            "Can't use \"d minerals\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(3, "d_\"x"),
-            "\"d_\\\"x\" cannot be written as a deposit type",
+            "Can't use \"d_\\\"x\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
     ];
     common::assert_refusals(&mut session, cases);

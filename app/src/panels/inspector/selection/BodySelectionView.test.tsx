@@ -1,18 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { PlanetMoveTargets } from "../../../generated/PlanetMoveTargets";
-import { bindStores, summaryStep } from "../../../store/bindStores";
+import { bindStores } from "../../../store/bindStores";
+import { summaryStep } from "../../../store/follow/pages";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { countryNode, systemDetails } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { GALAXY_ENTRY, useInspectorStore, type Entry } from "../../../store/inspectorStore";
-import { usePlanetMoveStore } from "../../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { drawnBy, drawnButton } from "../../../test/drawn";
 import { escaped, shown } from "../../../test/elements";

@@ -1,4 +1,8 @@
 {
+  "common.time.day_and_time": {
+    "text": "{day} {time}",
+    "from": "6602a889"
+  },
   "common.time.just_now": {
     "text": "방금",
     "from": "7ddb44d8"
@@ -34,5 +38,9 @@
   "common.percent": {
     "text": "{percent}%",
     "from": "02a35530"
+  },
+  "common.read.failed": {
+    "text": "이 목록을 읽지 못했습니다: {message}",
+    "from": "82599cf0"
   }
 }

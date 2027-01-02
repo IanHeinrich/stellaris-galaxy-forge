@@ -13,11 +13,12 @@ use crate::export::policy::Category;
 use crate::export::{
     Draft, ExportReport, FallenEmpireReport, SpawnDraft, SystemDraft, name_of, report,
 };
-use crate::format::scenario::fe_link::{self, FeLinkFlags, LINK_REACH, MOST_IDS, TO_PREFIX};
+use crate::format::scenario::fe_link::{self, LINK_REACH, MOST_IDS, TO_PREFIX};
 use crate::format::scenario::fe_zone::{
     self, DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FeDirection, FeKind, FeZone, Site,
 };
 use crate::format::scenario::paint::{AUTOMATIC_INITIALIZER_FLAG, RL_BASIC};
+use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::search::NameResolver;
 
@@ -31,7 +32,7 @@ const ANCHOR_CLEARANCE: f64 = 20.0;
 const FALLBACK_REACH: f64 = 200.0;
 /// The mod's own table (`events/painted_galaxy_fe.txt`): a capital's initializer prefix
 /// names the fallen empire's kind.
-const FE_KINDS: [(&str, FeKind); 6] = [
+pub const FE_KINDS: [(&str, FeKind); 6] = [
     ("fallen_machine", FeKind::Machine),
     ("fallen_hive", FeKind::Hive),
     ("fallen_1", FeKind::Materialist),
@@ -76,11 +77,7 @@ fn fallen_empires(
     resolve: NameResolver<'_>,
 ) -> Vec<FallenEmpire> {
     let categories = report::categories(graph);
-    let positions: HashMap<u32, (f64, f64)> = draft
-        .systems
-        .iter()
-        .map(|system| (system.id, (system.x, system.y)))
-        .collect();
+    let positions = positions(draft);
     let mut countries: Vec<_> = graph
         .countries
         .iter()
@@ -130,6 +127,15 @@ fn fallen_empires(
         });
     }
     empires
+}
+
+/// Where each system of the draft stands, by its id.
+fn positions(draft: &Draft) -> HashMap<u32, (f64, f64)> {
+    draft
+        .systems
+        .iter()
+        .map(|system| (system.id, (system.x, system.y)))
+        .collect()
 }
 
 /// The kind the mod's own table gives a capital's initializer, `Random` for one it does
@@ -197,18 +203,20 @@ pub(super) fn place_fallen_empires(
                 typed.insert(id, zone);
                 Some((id, true))
             }
-            None => fallback_zone(draft, &empire, &typed, &centres).map(|(id, zone)| {
-                let index = draft
-                    .systems
-                    .iter()
-                    .position(|system| system.id == id)
-                    .expect("the fallback anchor is in the draft");
-                let anchor = &mut draft.systems[index];
-                centres.push(fe_zone::centre((anchor.x, anchor.y), &zone));
-                add_flags(anchor, fe_zone::flags(&zone));
-                typed.insert(id, zone);
-                (id, false)
-            }),
+            None => {
+                fallback_zone(draft, &empire, &clustered, &typed, &centres).map(|(id, zone)| {
+                    let index = draft
+                        .systems
+                        .iter()
+                        .position(|system| system.id == id)
+                        .expect("the fallback anchor is in the draft");
+                    let anchor = &mut draft.systems[index];
+                    centres.push(fe_zone::centre((anchor.x, anchor.y), &zone));
+                    add_flags(anchor, fe_zone::flags(&zone));
+                    typed.insert(id, zone);
+                    (id, false)
+                })
+            }
         };
         let links = match placed {
             Some((anchor, _)) if !neighbours.is_empty() && next_link < MOST_IDS => {
@@ -261,13 +269,8 @@ fn cluster_neighbours(
 /// so a lane to the far side of the old cluster would cross empty space and other lanes,
 /// which the game's own generator never lays.
 fn within_reach(draft: &Draft, neighbours: &BTreeSet<u32>, centre: (f64, f64)) -> BTreeSet<u32> {
-    let at = |id: u32| {
-        draft
-            .systems
-            .iter()
-            .find(|system| system.id == id)
-            .map(|system| (system.x, system.y))
-    };
+    let positions = positions(draft);
+    let at = |id: u32| positions.get(&id).copied();
     let mut by_distance: Vec<(f64, u32, (f64, f64))> = neighbours
         .iter()
         .filter_map(|&id| at(id).map(|point| (fe_zone::distance(point, centre), id, point)))
@@ -408,10 +411,12 @@ fn anchor_position(
 }
 
 /// The zone nearest the old capital over the existing systems within
-/// [`FALLBACK_REACH`] of it, when its own spot is not clear.
+/// [`FALLBACK_REACH`] of it, when its own spot is not clear. A system of any cluster anchors
+/// none, because it is left out of the file, if not yet then with a later empire.
 fn fallback_zone(
     draft: &Draft,
     empire: &FallenEmpire,
+    clustered: &HashSet<u32>,
     typed: &BTreeMap<u32, FeZone>,
     placed: &[(f64, f64)],
 ) -> Option<(u32, FeZone)> {
@@ -428,6 +433,7 @@ fn fallback_zone(
         .collect();
     let anchors: Vec<Site<'_>> = sites
         .iter()
+        .filter(|site| !clustered.contains(&site.id))
         .filter(|site| fe_zone::distance((site.x, site.y), empire.capital) <= FALLBACK_REACH)
         .copied()
         .collect();

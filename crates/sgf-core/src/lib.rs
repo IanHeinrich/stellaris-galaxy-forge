@@ -21,9 +21,11 @@ pub mod ops;
 pub mod overlay;
 pub mod paths;
 pub mod placements;
+pub mod planet_art;
 pub mod prepare;
 pub mod projections;
 pub mod rng;
+pub mod saved_system;
 pub mod scan;
 pub mod search;
 pub mod session;
@@ -32,6 +34,7 @@ pub mod span;
 pub mod synth;
 pub mod validate;
 pub mod views;
+pub mod whole_file;
 
 pub use span::Span;
 

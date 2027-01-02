@@ -20,6 +20,20 @@ export function keyWords(key: string): string {
   return titleCase(key.split("_"));
 }
 
+const ACCENTS = /[\u0300-\u036f]/g;
+const APOSTROPHES = /['\u2018\u2019\u02bc`]/g;
+
+/** A text, or the several of a row, as a search compares it: no capitals, accents or apostrophes. */
+export function searchText(text: string | readonly string[]): string {
+  const all = typeof text === "string" ? text : text.join(" ");
+  return all.normalize("NFD").replace(ACCENTS, "").replace(APOSTROPHES, "").toLowerCase();
+}
+
+/** `infernal_03` → `Infernal 3`: a key's words, its numbers without the zeros they start with. */
+export function numberedWords(key: string): string {
+  return keyWords(key.replace(/_0+(?=\d)/g, "_"));
+}
+
 /** The number typed as `text`, or null for blank text or text that is no number. */
 export function typedNumber(text: string): number | null {
   const n = Number(text);
@@ -75,6 +89,22 @@ function shortDate(when: Date): string {
     day: "numeric",
     month: "short",
     year: sameYear ? undefined : "numeric",
+  });
+}
+
+/**
+ * "12 December" or "12 December 2026": the day a `YYYY-MM-DD` names, with its year unless it is this
+ * one and `year` is left to that. Text that names no day stands as it is.
+ */
+export function dayText(day: string, year: "always" | "past"): string {
+  const [y, m, d] = day.split("-").map(Number);
+  // Read by its parts, since `new Date(day)` is midnight in Greenwich and can show the day before.
+  const when = new Date(y, m - 1, d);
+  if (Number.isNaN(when.getTime())) return day;
+  return when.toLocaleDateString(intlLocale(undefined), {
+    day: "numeric",
+    month: "long",
+    year: year === "past" && y === new Date().getFullYear() ? undefined : "numeric",
   });
 }
 

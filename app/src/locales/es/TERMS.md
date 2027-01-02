@@ -63,24 +63,23 @@ Every `ops.*` edit line is **action noun + de + object**, capitalised only at th
 | ---------------- | ---------------------- | -------------------- | ------------------------------- |
 | Added            | Adición de             | Set, Changed         | Cambio de                       |
 | Removed, Deleted | Eliminación de         | Renamed              | Cambio de nombre: {old} → {new} |
-| Moved            | Traslado de            | Restored, Put back   | Restauración de                 |
-| Pasted           | Pegado de              | Placed               | Colocación de                   |
-| Painted          | Pintado de             | Erased               | Borrado de                      |
-| Connected        | Conexión de            | Cut                  | Corte de                        |
-| Joined           | Unión de               | Linked               | Vinculación de                  |
-| Prevented        | Bloqueo de             | Allowed, Unprevented | Desbloqueo de                   |
-| Isolated         | Aislamiento de         | Swapped              | Intercambio de                  |
-| Rotated          | Giro de                | Arranged             | Distribución de                 |
-| Spread           | Separación de          | Gathered             | Agrupación de                   |
-| Rolled again     | Regeneración de        | Renumbered           | Renumeración de                 |
-| Normalised       | Normalización de       | Cleared              | Borrado de                      |
-| Prepared         | Preparación de         | Updated, Recomputed  | Actualización de                |
-| Made X a Y       | Conversión de {x} en … | Marked, Unmarked     | Marcado de, Desmarcado de       |
+| Moved            | Traslado de            | Placed               | Colocación de                   |
+| Pasted           | Pegado de              | Erased               | Borrado de                      |
+| Painted          | Pintado de             | Cut                  | Corte de                        |
+| Connected        | Conexión de            | Linked               | Vinculación de                  |
+| Joined           | Unión de               | Allowed, Unprevented | Desbloqueo de                   |
+| Prevented        | Bloqueo de             | Swapped              | Intercambio de                  |
+| Isolated         | Aislamiento de         | Arranged             | Distribución de                 |
+| Rotated          | Giro de                | Gathered             | Agrupación de                   |
+| Spread           | Separación de          | Renumbered           | Renumeración de                 |
+| Rolled again     | Regeneración de        | Cleared              | Borrado de                      |
+| Normalised       | Normalización de       | Updated, Recomputed  | Actualización de                |
+| Prepared         | Preparación de         | Marked, Unmarked     | Marcado de, Desmarcado de       |
+| Made X a Y       | Conversión de {x} en … |                      |                                 |
 
 - "Removed X from Y" is "Eliminación de X en Y", so two "de" don't clash. "Added X to Y" is "Adición de X a Y"; "Added X in Y" is "Adición de X en Y".
 - Clauses after a comma or semicolon use the same nouns in lower case: "corte de {lanes}", "entrada en {nebula}", "salida de {nebula}". Add-ons use "con": "{edit}, con su colonia".
 - The exceptions are question pieces: `ops.delete` is the infinitive "Eliminar {what}", because it is put into `ops.delete_question` = "¿{what}?".
-- `ops.undid` = "Se deshizo: {edit}". `ops.undo_of` = "Reversión de “{edit}”".
 - `ops.article.a` and `ops.article.an` = "{noun}": the noun comes from the game, so its gender is unknown.
 
 ### Worked examples
@@ -172,7 +171,16 @@ Masculine: planeta, asteroide, sistema, depósito, yacimiento, agujero de gusano
 | hull; hit points; shipyard; build queue; fleet power; military power         | casco; puntos de casco; astillero; cola de construcción; potencia de flota; poder militar              | `FLEET_POWER`                                                                                                                       |
 | flag (empire); emblem; background; independent map colour                    | bandera; emblema; fondo; color independiente del mapa                                                  | `EMPIRE_FLAG`, `BACKGROUND`, `USE_MAP_COLOR`                                                                                        |
 | species, trait, origin; Lost Colony, Broken Shackles                         | especie, rasgo, origen; Colonia perdida, Grilletes rotos                                               | `origin_*`                                                                                                                          |
+| species page: base species, subspecies, climate preference                   | especie base, subespecie, preferencia de clima                                                         |                                                                                                                                     |
+| leader; ruler, heir, envoy; paragon                                          | líder; gobernante, heredero, enviado; parangón                                                         | `LEADER`, `HEIR`                                                                                                                    |
+| hire, dismiss (a leader); posting; trait pick                                | contratar, cesar; cometido; selección de rasgo                                                         | `DISMISS`, `ASSIGNMENT`                                                                                                             |
+| destiny trait; veteran trait, veteran class                                  | rasgo de destino; rasgo veterano, clase veterano                                                       | `veteran_class`                                                                                                                     |
+| ethic, ethics; civic; authority; council seat                                | ética, éticas; principio; autoridad; puesto en el Consejo                                              | `concept_civic`. A seat numbered or named: "puesto del Consejo"                                                                     |
+| hive mind, machine intelligence, Wilderness                                  | mente colmena, inteligencia mecánica, Natura                                                           | `origin_wilderness`                                                                                                                 |
+| pre-FTL age; tomb world                                                      | edad pre-UL; mundo tumba                                                                               | `stone_age`, `pc_nuked`                                                                                                             |
 | galaxy; galaxy shape; size; hyperlane density; crisis strength; victory year | galaxia; forma de la galaxia; tamaño; densidad de hipervías; potencia de la crisis; año de la victoria | `GALAXY_SHAPE`, `NUM_HYPERLANES`, `FE_*`. For a setting use the exact wording of the new-game screen                                |
+| costs in the galaxy settings                                                 | Coste de…, Costes logísticos de…                                                                       | The game's own setting names, so "coste" is right there                                                                             |
+| astral rift; hyperspace                                                      | grieta astral; hiperespacio                                                                            | `ASTRAL_RIFT`                                                                                                                       |
 | mid-game, end-game; scaling                                                  | mitad de juego, fin de juego; progresión                                                               | `FE_MID_GAME`, `FE_END_GAME`, `FE_SCALING_DIFFICULTY`                                                                               |
 | mod; playset; DLC                                                            | mod (m.), mods; lote de juego; DLC (m., pl. los DLC)                                                   | Paradox launcher, where the player manages it ("Lotes de juego")                                                                    |
 | Ironman                                                                      | modo De hierro                                                                                         | `FE_IRONMAN`. "partida en modo De hierro"; narrow label: "De hierro"                                                                |
@@ -220,6 +228,13 @@ Masculine: planeta, asteroide, sistema, depósito, yacimiento, agujero de gusano
 | edit (noun); editing                                                         | cambio; edición                                                                            |                                                                                                                |
 | issue; error, warning, info; validator                                       | problema; error, advertencia, información; validador                                       |                                                                                                                |
 | snapshot, backup; user guide; preview                                        | copia de seguridad; guía del usuario; vista previa                                         |                                                                                                                |
+| look; landscape (planet screen)                                              | aspecto; paisaje                                                                           |                                                                                                                |
+| My systems; saved system                                                     | Mis sistemas; sistema guardado                                                             |                                                                                                                |
+| survey, unsurvey; reveal                                                     | sondear, quitar sondeo; revelar                                                            |                                                                                                                |
+| report a bug; report; log                                                    | informar de un error; informe; registro                                                    | The author speaks here as "I": "Solo lo uso para…"                                                             |
+| edit turned off; known problem                                               | cambio desactivado; problema conocido                                                      | In the list of what the app can do: función de edición                                                         |
+| give systems away; make unowned; marked                                      | entregar; dejar sin dueño; con marca                                                       | "Con marca: {systems}", no agreement                                                                           |
+| damaged (part of a save)                                                     | tiene daños                                                                                | no agreement with {entry}                                                                                      |
 | system view; galaxy map; points of interest                                  | vista del sistema; mapa de la galaxia; puntos de interés                                   |                                                                                                                |
 | pin, unpin; pinned searches                                                  | fijar, dejar de fijar; búsquedas fijadas                                                   |                                                                                                                |
 | lock to, unlock (a body's position); anchor (of a zone)                      | anclar a, desanclar; sistema ancla                                                         | a locked precursor is "bloqueado"                                                                              |

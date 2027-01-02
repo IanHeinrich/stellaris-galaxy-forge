@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Op } from "../../../generated/Op";
 import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { ENTER, ESCAPE } from "../../keys";
 import {
   CLEAR_KEY_TITLE,

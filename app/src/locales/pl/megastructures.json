@@ -48,12 +48,8 @@
     "from": "48927985"
   },
   "megastructures.habitat_owner_note": {
-    "text": "Stacja mieszkalna jest dodawana bez właściciela.",
-    "from": "e4f357ee"
-  },
-  "megastructures.habitat_orbital_owner_note": {
-    "text": "Jej duży orbital trafia do imperium, do którego należy układ.",
-    "from": "064c2fe8"
+    "text": "(stacje mieszkalne są dodawane bez właściciela)",
+    "from": "9eeefde6"
   },
   "megastructures.habitat_orbital_host_taken": {
     "text": "Planeta lub gwiazda, wokół której krąży, ma już orbital, więc duży orbital nie jest dodawany.",
@@ -95,6 +91,10 @@
     "text": "Etap {index} z {count}: {short}",
     "from": "6c428ae7"
   },
+  "megastructures.stage_place": {
+    "text": "Etap {index} z {count}",
+    "from": "f3ff25e2"
+  },
   "megastructures.add_label": {
     "text": "Dodaj: {name}",
     "from": "2cc06c85"
@@ -104,20 +104,20 @@
     "from": "1dc69730"
   },
   "megastructures.owner_note": {
-    "text": "Trafia do imperium, do którego należy układ.",
-    "from": "a9747467"
+    "text": "(właściciel układu)",
+    "from": "8b921d31"
   },
   "megastructures.no_owner": {
     "text": "Bez właściciela",
     "from": "4339bb43"
   },
   "megastructures.no_owner_note": {
-    "text": "Układ nie ma właściciela, więc superkonstrukcja też go nie ma.",
-    "from": "e08a6c80"
+    "text": "(układ nie ma właściciela)",
+    "from": "2c506f32"
   },
   "megastructures.habitat_owner_orbital_note": {
-    "text": "Stacja mieszkalna jest dodawana bez właściciela. Jej duży orbital trafia do imperium, do którego należy układ.",
-    "from": "97e25c45"
+    "text": "(duży orbital stacji trafia do właściciela układu)",
+    "from": "39d094c9"
   },
   "megastructures.empire_fallback": {
     "text": "Imperium #{id}",
@@ -173,21 +173,33 @@
     "text": "Położenie: {orbit}",
     "from": "82bba617"
   },
+  "megastructures.in_space": {
+    "text": "W pustej przestrzeni",
+    "from": "7894dde5"
+  },
+  "megastructures.group_star": {
+    "text": "Wokół gwiazdy",
+    "from": "c1fd2d0d"
+  },
+  "megastructures.group_planet": {
+    "text": "Wokół planety",
+    "from": "8f394c04"
+  },
+  "megastructures.around_either": {
+    "text": "Wokół gwiazdy lub planety",
+    "from": "826f1ed5"
+  },
+  "megastructures.group_ruins": {
+    "text": "Ruiny",
+    "from": "9f377c66"
+  },
   "megastructures.type_choice": {
     "text": "{entry} – {stage}",
     "from": "b2519dcc"
   },
-  "megastructures.star_class.star": {
-    "text": "gwiazda klasy {letter}",
-    "from": "952f51aa"
-  },
-  "megastructures.star_class.giant_star": {
-    "text": "gwiazda olbrzymia klasy {letter}",
-    "from": "8d43937d"
-  },
-  "megastructures.star_class.other": {
-    "text": "{star} klasy {letter}",
-    "from": "50902551"
+  "megastructures.type_group_other": {
+    "text": "Inne",
+    "from": "f97e9da0"
   },
   "megastructures.standard": {
     "text": "Standardowa",
@@ -196,10 +208,6 @@
   "megastructures.stage_number": {
     "text": "Etap {n}",
     "from": "c2b33190"
-  },
-  "megastructures.tag_state": {
-    "text": "{tag}, {state}",
-    "from": "f8c33648"
   },
   "megastructures.variant.ruined": {
     "text": "Zniszczona",

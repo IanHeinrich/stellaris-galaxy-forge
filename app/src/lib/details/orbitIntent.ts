@@ -21,7 +21,6 @@ import {
   polar,
   polarAbout,
   rounded,
-  SAME,
   wrapDegrees,
   type BodyOrbit,
   type LayoutOverride,
@@ -65,7 +64,16 @@ export type GeometryIntent =
   /** An ambient object to `x`, `y` about the system's centre, as the scene draws it. */
   | { kind: "moveAmbientObject"; system: number; ambientObject: number; x: number; y: number }
   /** A fleet to `x`, `y` about the system's centre, in orbit of `body` where it is given. */
-  | { kind: "moveFleet"; system: number; fleet: number; x: number; y: number; body?: number };
+  | {
+      kind: "moveFleet";
+      system: number;
+      fleet: number;
+      x: number;
+      y: number;
+      body?: number;
+      /** The fleets moved with it, and where each goes. */
+      along?: readonly { fleet: number; x: number; y: number }[];
+    };
 
 /** Why a body may not move, host or be given another parent; `GEOMETRY_REASONS` has the words. */
 export type BodyRefusal =
@@ -358,11 +366,17 @@ export function inspectedBody(
   return layout.bodies.some((b) => b.id === ref.id) ? ref.id : null;
 }
 
+/**
+ * How near a whole number a value must be to stand on it for a step. A save keeps a place to five
+ * decimals, so an angle read back from one is off by up to a thousandth of a degree near the centre.
+ */
+const ON_WHOLE = 1e-3;
+
 /** `value` moved `by` whole steps, landing on a whole number: 45.3 up one is 46, down one 45. */
 function stepWhole(value: number, by: number): number {
   if (by === 0) return value;
   const near = Math.round(value);
-  const start = Math.abs(value - near) < SAME ? near : value;
+  const start = Math.abs(value - near) < ON_WHOLE ? near : value;
   return by > 0 ? Math.floor(start) + by : Math.ceil(start) + by;
 }
 

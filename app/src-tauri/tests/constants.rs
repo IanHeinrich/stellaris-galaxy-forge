@@ -4,10 +4,13 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use sgf_app_lib::commands::{
-    BUG_REPORT_EVENT, BUG_REPORTS_URL, CRASHED_EVENT, DOCUMENT_CHANGED_EVENT,
-    GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL, KNOWN_PROBLEMS_CHANGED_EVENT, LINK_EVENT,
-    LOCALES_URL, PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
+use sgf_app_lib::events::{
+    BUG_REPORT_EVENT, CRASHED_EVENT, DAMAGE_FOUND_EVENT, DOCUMENT_CHANGED_EVENT,
+    GAME_DATA_CHANGED_EVENT, KNOWN_PROBLEMS_CHANGED_EVENT, LINK_EVENT, PROGRESS_EVENT,
+    UPDATE_PROGRESS_EVENT,
+};
+use sgf_app_lib::links::{
+    BUG_REPORTS_URL, GUIDE_URL, ISSUES_URL, LOCALES_URL, RELEASES_URL, WIKI_URL, WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -37,6 +40,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "Emitted when the open document's file changes on disk, other than by the app's own save.",
             "DOCUMENT_CHANGED_EVENT",
             DOCUMENT_CHANGED_EVENT,
+        ),
+        (
+            "Emitted when more of the open save turns out to be damaged than was known.",
+            "DAMAGE_FOUND_EVENT",
+            DAMAGE_FOUND_EVENT,
         ),
         (
             "Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting.",
@@ -92,6 +100,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "The issues on GitHub, where a known problem is reported; an issue's number follows it.",
             "ISSUES_URL",
             ISSUES_URL,
+        ),
+        (
+            "The Stellaris wiki, where the pages on ship parts give their numbers.",
+            "WIKI_URL",
+            WIKI_URL,
         ),
     ] {
         writeln!(out, "/** {doc} */\nexport const {name} = {value:?};\n").unwrap();

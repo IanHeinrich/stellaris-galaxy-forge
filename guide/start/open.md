@@ -17,9 +17,9 @@ the filter. On the All tab, Recent leaves that save out.
 ## Pick a save or scenario
 
 Double-click a row, or select it and press <kbd>Enter</kbd>. For a save,
-then choose "Edit as save" or "Edit as scenario". "Edit as scenario"
-starts a new scenario from the save's galaxy and leaves the save
-unchanged.
+then choose "Edit as save" or "Edit as scenario" and click Open. "Edit
+as scenario" starts a new scenario from the save's galaxy and leaves the
+save unchanged.
 
 The list holds your saves by campaign, newest first, and the scenarios
 in your install and your mods. Saves come from the game's save folder
@@ -29,23 +29,26 @@ the Saves tab, a save shows the name you gave it in the game, with its
 date underneath.
 
 <Annotated :marks="[
-  { n: 1, box: [19, 55, 1010, 36], label: 'Filter the list by empire, campaign, file, scenario or mod' },
-  { n: 2, box: [11, 109, 115, 125], label: 'All, Recent, Saves and Scenarios tabs' },
-  { n: 3, box: [143, 112, 610, 600], label: 'Saves grouped by campaign, newest first' },
-  { n: 4, box: [766, 112, 270, 600], label: 'Details of the selected save' },
-  { n: 5, box: [18, 724, 195, 30], label: 'New scenario… and Browse…' },
-  { n: 6, box: [843, 724, 190, 30], label: 'Open as scenario, or Open' }
+  { n: 1, box: [15, 52, 1010, 37], label: 'Filter the list by empire, campaign, file, scenario or mod' },
+  { n: 2, box: [7, 106, 115, 125], label: 'All, Recent, Saves and Scenarios tabs' },
+  { n: 3, box: [143, 104, 610, 606], label: 'Saves grouped by campaign, newest first' },
+  { n: 4, box: [766, 104, 264, 606], label: 'Details of the selected save' },
+  { n: 5, box: [15, 721, 207, 29], label: 'New scenario… and Browse…' },
+  { n: 6, box: [834, 721, 191, 29], label: 'Open as scenario, or Open' }
 ]">
 
 ![The Open screen on the All tab, with Recent and Saves lists and the selected save's details on the right](../images/start/open-screen.png)
 
 </Annotated>
 
-![The dialog a save opens with, offering Edit as save or Edit as scenario, with the Paint a Galaxy checkbox ticked](../images/start/open-mode.png)
+![The dialog a save opens with, offering Edit as save or Edit as scenario, with the Paint a Galaxy checkbox under it](../images/start/open-mode.png)
 
 The details also list the file's backups, once it has any. See
 [Restore a backup](../safety/saving.md#restore-a-backup). In a narrow
 window, click Details to see them.
+
+If a file doesn't open, the Open screen says why and offers its backups.
+See [A save or scenario won't open](../reference/troubleshooting.md#a-save-or-scenario-won-t-open).
 
 ## Reopen a recent file
 

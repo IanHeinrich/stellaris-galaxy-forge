@@ -4,113 +4,30 @@
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
 //! entity in its slot. Like a scenario's id map, it is read again from the bytes each slot
-//! holds after every edit, undo and redo, never kept as a running tally. The one thing the
-//! bytes cannot say, the construction an added megastructure row was written with, is kept
-//! beside its slot.
+//! holds after every edit, undo and redo, never kept as a running tally. Two things the
+//! bytes cannot say are kept beside them: the construction an added megastructure row was
+//! written with, by its slot, and the [`Marks`] adds left on other things.
 
 use std::collections::BTreeMap;
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::address;
 use crate::entity::views::EntityKind;
-use crate::format::save::alloc::{Appended, read_appended};
-use crate::format::save::{entity_at, entity_in};
-use crate::keys;
-use crate::ops::{MegastructureConstruction, Op};
+use crate::format::save::alloc::{Appended, entity_id, read_appended};
+use crate::format::save::entity_at;
+use crate::format::save::marks::Marks;
+use crate::format::save::searched;
+use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
-use crate::projections::galaxy::ProjectionError;
+use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::scan::{self, Index};
+use crate::validate::links::Table;
 
-/// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
-/// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
-/// of `construction.queue_mgr.queues`, which the inspector does not address.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum Table {
-    Entity(EntityKind),
-    AmbientObject,
-    DigSite,
-    Bypass,
-    OrbitalLine,
-    ConstructionQueue,
-}
-
-impl Table {
-    const ALL: [Self; 15] = [
-        Self::Entity(EntityKind::System),
-        Self::Entity(EntityKind::Planet),
-        Self::Entity(EntityKind::Deposit),
-        Self::Entity(EntityKind::Wormhole),
-        Self::Entity(EntityKind::Megastructure),
-        Self::Entity(EntityKind::Fleet),
-        Self::Entity(EntityKind::Ship),
-        Self::Entity(EntityKind::Starbase),
-        Self::Entity(EntityKind::Leader),
-        Self::Entity(EntityKind::Species),
-        Self::AmbientObject,
-        Self::DigSite,
-        Self::Bypass,
-        Self::OrbitalLine,
-        Self::ConstructionQueue,
-    ];
-
-    /// The top-level section the table's entities stand in.
-    pub(crate) fn section(self) -> &'static str {
-        match self {
-            Self::Entity(kind) => address(kind).section,
-            Self::AmbientObject => keys::AMBIENT_OBJECT,
-            Self::DigSite => keys::ARCHAEOLOGICAL_SITES,
-            Self::Bypass => keys::BYPASSES,
-            Self::OrbitalLine => keys::ORBITAL_LINE,
-            Self::ConstructionQueue => keys::CONSTRUCTION,
-        }
-    }
-
-    /// The section [`Document::index`] or [`Document::inner_index`] knows the rows by, and the
-    /// key they stand under inside it when the section is only their container.
-    fn path(self) -> (&'static str, Option<&'static str>) {
-        match self {
-            Self::Entity(kind) => {
-                let address = address(kind);
-                (address.section, address.inner)
-            }
-            Self::DigSite => (keys::ARCHAEOLOGICAL_SITES, Some(keys::SITES)),
-            Self::ConstructionQueue => (keys::QUEUE_MGR, Some(keys::QUEUES)),
-            Self::AmbientObject | Self::Bypass | Self::OrbitalLine => (self.section(), None),
-        }
-    }
-
-    /// The index the rows the file was opened with stand in, and the key they stand under;
-    /// `None` when the save has no such section.
-    pub(crate) fn loaded(
-        self,
-        doc: &Document,
-    ) -> Result<Option<(&Index, &'static str)>, ProjectionError> {
-        Ok(match self.path() {
-            (section, None) => Some((doc.index(), section)),
-            (section, Some(key)) => doc.inner_index(section)?.map(|index| (index, key)),
-        })
-    }
-
-    /// The table a top-level section holds, if it is one of these.
-    fn of_section(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|table| table.section() == key)
-    }
-}
-
-impl From<EntityKind> for Table {
-    fn from(kind: EntityKind) -> Self {
-        Self::Entity(kind)
-    }
-}
-
-/// What the add that wrote a megastructure row gave it: its construction, and how many of
-/// the construction's effects it left out.
+/// What the add that wrote a megastructure row gave it: its construction and the planet flags
+/// it wrote on its body.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Written {
     pub construction: Option<MegastructureConstruction>,
-    pub left_out: u32,
-    /// The planet flags it wrote on its body.
     pub body_flags: Option<Vec<String>>,
 }
 
@@ -122,6 +39,7 @@ pub(crate) struct Added {
     /// or redo puts the same row back in the same slot, and no later row takes that slot: a
     /// megastructure is only ever appended, and an inserted slot is never reused.
     written: BTreeMap<Anchor, Written>,
+    marks: Marks,
     /// Each inserted slot of a slot table holding an entry, with its id and whether it is
     /// a tombstone, so the allocator does not parse every added entry on each read.
     appended: BTreeMap<Anchor, (u32, bool)>,
@@ -133,6 +51,7 @@ impl Added {
             by_slot: BTreeMap::new(),
             by_id: BTreeMap::new(),
             written: BTreeMap::new(),
+            marks: Marks::new(),
             appended: BTreeMap::new(),
         }
     }
@@ -152,28 +71,31 @@ impl Added {
         self.written.get(&slot)
     }
 
-    /// Keep what each megastructure row an op just added was written with, as `inverse`,
-    /// the op's inverse, names it in the [`Op::RemoveMegastructure`] that takes it out.
-    pub fn keep_written(&mut self, inverse: &Op) {
-        match inverse {
-            Op::Batch { ops, .. } => ops.iter().for_each(|op| self.keep_written(op)),
-            Op::RemoveMegastructure {
-                megastructure,
-                construction,
-                left_out,
-                body_flags,
-            } => {
-                if let Some(slot) = self.get(EntityKind::Megastructure, *megastructure) {
-                    let written = Written {
-                        construction: construction.clone(),
-                        left_out: *left_out,
-                        body_flags: body_flags.clone(),
-                    };
-                    self.written.insert(slot, written);
-                }
-            }
-            _ => {}
+    /// Keep what megastructure row `id`, which an op just added, was written with.
+    pub fn keep_written(&mut self, id: u32, written: Written) {
+        if let Some(slot) = self.get(EntityKind::Megastructure, id) {
+            self.written.insert(slot, written);
         }
+    }
+
+    /// The constructions that name body `body`, each by its row's slot. A row since removed is
+    /// among them, since an undo can put it back.
+    pub fn constructions_on(&self, body: u32) -> impl Iterator<Item = Anchor> + '_ {
+        let written = self.written.iter();
+        written
+            .filter(move |(_, written)| {
+                (written.construction.as_ref()).is_some_and(|built| built.names(body))
+            })
+            .map(|(&slot, _)| slot)
+    }
+
+    pub fn marks(&self) -> &Marks {
+        &self.marks
+    }
+
+    /// Make `marks` the marks, as an op, an undo or a redo leaves them.
+    pub fn set_marks(&mut self, marks: Marks) {
+        self.marks = marks;
     }
 
     /// The slot standing for entity `id` of `table`, when an op wrote it.
@@ -220,7 +142,7 @@ impl Added {
             }
             // A system is only ever inserted: none is written over another's slot. So is a
             // queue, and what else stands in `construction` is an item.
-            let inserted = [Table::Entity(EntityKind::System), Table::ConstructionQueue];
+            let inserted = [Table::System, Table::Queue];
             if inserted.contains(&table) && !slot.is_inserted() {
                 continue;
             }
@@ -243,12 +165,7 @@ fn table_at(original: &[u8], index: &Index, at: usize) -> Option<Table> {
     let sections = index.sections();
     let i = sections.partition_point(|s| s.stmt.end <= at);
     let section = sections.get(i).filter(|s| s.stmt.start <= at)?;
-    Table::of_section(&scan::key_name(original, section))
-}
-
-/// The id of the `<id>={ … }` entity `bytes` hold; `None` for a tombstone or anything else.
-fn entity_id(bytes: &[u8]) -> Option<u32> {
-    entity_in(bytes).ok()??.key_str(bytes)?.parse().ok()
+    Table::in_section(&scan::key_name(original, section))
 }
 
 /// One row of a keyed table as the bytes now standing for it hold it.
@@ -281,6 +198,7 @@ pub(crate) fn rows_where(
     table: Table,
     keep: impl Fn(&[u8]) -> bool,
 ) -> Result<Vec<Row<'_>>, ProjectionError> {
+    searched::note(table);
     let mut rows = Vec::new();
     for (id, anchor) in statements(doc, table)? {
         if doc.current(anchor).is_ok_and(|bytes| !keep(bytes)) {
@@ -289,6 +207,33 @@ pub(crate) fn rows_where(
         rows.extend(row_at(doc, table, id, anchor)?);
     }
     Ok(rows)
+}
+
+/// Hand `read` each of [`rows`] that can be read, with the list `skipped` the others go in. One
+/// row is parsed at a time: all of a table's trees together can take many times the memory of the
+/// save.
+pub(crate) fn each_row<'d>(
+    doc: &'d Document,
+    table: Table,
+    skipped: &mut Skipped,
+    mut read: impl FnMut(Row<'d>, &mut Skipped),
+) {
+    for (id, anchor) in skipped.keep(statements(doc, table)).unwrap_or_default() {
+        if let Some(row) = skipped.keep(row_at(doc, table, id, anchor)).flatten() {
+            read(row, skipped);
+        }
+    }
+}
+
+/// The [`rows`] that can be read; the others are listed in `skipped`.
+pub(crate) fn readable_rows<'d>(
+    doc: &'d Document,
+    table: Table,
+    skipped: &mut Skipped,
+) -> Vec<Row<'d>> {
+    let mut rows = Vec::new();
+    each_row(doc, table, skipped, |row, _| rows.push(row));
+    rows
 }
 
 /// The id and anchor of each statement of `table` in file order, unparsed: each one loaded
@@ -319,22 +264,30 @@ pub(crate) fn row(
     table: Table,
     id: u32,
 ) -> Result<Option<Row<'_>>, ProjectionError> {
-    let anchor = match doc.added().get(table, id) {
-        Some(anchor) => Some(anchor),
-        None => table
-            .loaded(doc)?
-            .and_then(|(index, key)| index.entity(key, u64::from(id)))
-            .map(|entity| Anchor::Original(entity.stmt))
-            .filter(|&anchor| !doc.overlay().removed(anchor, doc.original())),
-    };
-    match anchor {
+    match row_anchor(doc, table, id)? {
         Some(anchor) => row_at(doc, table, id, anchor),
         None => Ok(None),
     }
 }
 
+/// Where row `id` of `table` stands now, whether or not it can be read; `None` as [`row`] says.
+pub(crate) fn row_anchor(
+    doc: &Document,
+    table: Table,
+    id: u32,
+) -> Result<Option<Anchor>, ProjectionError> {
+    if let Some(anchor) = doc.added().get(table, id) {
+        return Ok(Some(anchor));
+    }
+    let loaded = table.loaded(doc)?;
+    Ok(loaded
+        .and_then(|(index, key)| index.entity(key, u64::from(id)))
+        .map(|entity| Anchor::Original(entity.stmt))
+        .filter(|&anchor| !doc.overlay().removed(anchor, doc.original())))
+}
+
 /// The entity `anchor` holds, when it is row `id` of `table`.
-fn row_at(
+pub(crate) fn row_at(
     doc: &Document,
     table: Table,
     id: u32,

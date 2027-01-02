@@ -51,6 +51,10 @@
     "text": "ディスクから再読み込み",
     "from": "d4288839"
   },
+  "chrome.file.backups": {
+    "text": "バックアップ…",
+    "from": "f0e800ed"
+  },
   "chrome.file.save": {
     "text": "保存",
     "from": "1509f561"
@@ -211,6 +215,18 @@
     "text": "疑似言語 (開発用)",
     "from": "74f7bcae"
   },
+  "chrome.copy.what": {
+    "text": "{when}に置き換えられた版のコピーです。保存時に新しいファイル名を指定します。",
+    "from": "6a11c047"
+  },
+  "chrome.copy.restore": {
+    "text": "この版に戻す…",
+    "from": "91f47015"
+  },
+  "chrome.copy.close": {
+    "text": "コピーを閉じる",
+    "from": "3d3da1f8"
+  },
   "chrome.cut_bar.copy_line": {
     "text": "{what} · 星系を右クリックして貼り付け · {key}で解除",
     "from": "093d5e9f"
@@ -218,6 +234,18 @@
   "chrome.cut_bar.cut_line": {
     "text": "{what} · 星系を右クリックして貼り付け · {key}でキャンセル",
     "from": "9feb4d03"
+  },
+  "chrome.cut_bar.place_line": {
+    "text": "{what} · 置く位置をクリック · {key}でキャンセル",
+    "from": "bd4a7bae"
+  },
+  "chrome.cut_bar.place_belt_line": {
+    "text": "{what} · 小惑星帯を置く位置をクリック · {key}でキャンセル",
+    "from": "7608e643"
+  },
+  "chrome.cut_bar.centre_line": {
+    "text": "{what} · 中心に近すぎます。もっと外側をクリック · {key}でキャンセル",
+    "from": "ee5edbed"
   },
   "chrome.disk_change.drops_edits": {
     "text": "{what}再読み込みすると、未保存の変更とその元に戻す履歴は破棄されます。",
@@ -238,6 +266,350 @@
   "chrome.paint_notice.not_for_me": {
     "text": "不要",
     "from": "d81123b5"
+  },
+  "chrome.known_problems.off_game": {
+    "text": {
+      "other": "Stellaris {version}では、編集{n}件が無効になっています。"
+    },
+    "from": "6661089d"
+  },
+  "chrome.known_problems.off_app": {
+    "text": {
+      "other": "このバージョンのGalaxy Forgeでは、編集{n}件が無効になっています。"
+    },
+    "from": "4bd80598"
+  },
+  "chrome.known_problems.warn_game": {
+    "text": {
+      "other": "Stellaris {version}では、編集{n}件が正しく機能しない可能性があります。"
+    },
+    "from": "1b09fa4e"
+  },
+  "chrome.known_problems.warn_app": {
+    "text": {
+      "other": "このバージョンのGalaxy Forgeでは、編集{n}件が正しく機能しない可能性があります。"
+    },
+    "from": "600b111d"
+  },
+  "chrome.known_problems.ok": {
+    "text": "OK",
+    "from": "565339bc"
+  },
+  "chrome.known_problems.see": {
+    "text": "問題を見る",
+    "from": "31837213"
+  },
+  "chrome.known_problems.see_which": {
+    "text": "対象を表示",
+    "from": "323444dd"
+  },
+  "chrome.known_problems.list_title": {
+    "text": "既知の問題がある編集",
+    "from": "d109578b"
+  },
+  "chrome.known_problems.see_label": {
+    "text": "GitHubで問題を見る：{title}",
+    "from": "c8279111"
+  },
+  "chrome.known_problems.unchecked_game": {
+    "text": "Galaxy ForgeはStellaris {version}ではまだ検証されていません。それでも編集は機能する可能性があります。",
+    "from": "fc049f5f"
+  },
+  "chrome.known_problems.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "chrome.damaged_save.text": {
+    "text": "このセーブデータには破損した部分があり、地図とページには表示されません。",
+    "from": "8549cce8"
+  },
+  "chrome.damaged_save.view": {
+    "text": "問題を表示",
+    "from": "f186073b"
+  },
+  "chrome.damaged_save.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "chrome.unfamiliar_save.text": {
+    "text": "このセーブデータには、Galaxy Forgeが認識できない部分があります。プレイを続ける前に、編集した内容をゲーム内で確認してください。",
+    "from": "4beba008"
+  },
+  "chrome.unfamiliar_save.before_4_0": {
+    "text": "このセーブデータは、ゲームのバージョン4.0より前のものです。地図は編集できますが、植民地、環、惑星と艦隊の一部の詳細は表示されません。",
+    "from": "14f0a0b6"
+  },
+  "chrome.unfamiliar_save.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "chrome.report.open": {
+    "text": "バグを報告",
+    "from": "f75e0bd8"
+  },
+  "chrome.report.nothing_sent": {
+    "text": "「送信」を押すまで、何も送信されません。",
+    "from": "dfc1b2ce"
+  },
+  "chrome.report.need_what": {
+    "text": "何が起きたかを入力してください。",
+    "from": "fe15be86"
+  },
+  "chrome.report.need_place": {
+    "text": "問題が起きた場所を選んでください。",
+    "from": "8e36d53c"
+  },
+  "chrome.report.optional": {
+    "text": "(任意)",
+    "from": "0059798b"
+  },
+  "chrome.report.what": {
+    "text": "何が起きましたか？",
+    "from": "3f5cd5dd"
+  },
+  "chrome.report.before": {
+    "text": "その直前に何をしましたか？",
+    "from": "155f9847"
+  },
+  "chrome.report.place": {
+    "text": "どこで問題が起きましたか？",
+    "from": "ad6627f4"
+  },
+  "chrome.report.in_app": {
+    "text": "Galaxy Forge内",
+    "from": "52222f73"
+  },
+  "chrome.report.in_game": {
+    "text": "その後のStellaris内",
+    "from": "4b3429b5"
+  },
+  "chrome.report.contact": {
+    "text": "連絡先を教えてください",
+    "from": "0b2b53c6"
+  },
+  "chrome.report.contact_example": {
+    "text": "メール、Reddit、Steamの名前など",
+    "from": "66303d5b"
+  },
+  "chrome.report.contact_use": {
+    "text": "このバグについて返信するためだけに使います。",
+    "from": "4b2e9f1c"
+  },
+  "chrome.report.files": {
+    "text": "送信するファイル",
+    "from": "d302111b"
+  },
+  "chrome.report.file.log": {
+    "text": "Galaxy Forge起動後のログ",
+    "from": "1d430e12"
+  },
+  "chrome.report.file.previous_log": {
+    "text": "前回起動したときのログ",
+    "from": "84a568ea"
+  },
+  "chrome.report.file.document": {
+    "text": "開いているファイル (最後に保存した状態)",
+    "from": "b039ba3e"
+  },
+  "chrome.report.file.backup": {
+    "text": "編集前のバックアップ",
+    "from": "192ecfcc"
+  },
+  "chrome.report.file.game_log": {
+    "text": "Stellarisのエラーログ",
+    "from": "21f06b1f"
+  },
+  "chrome.report.open_file_unread": {
+    "text": "現在、Galaxy Forgeで開いているファイルを読み取れないため、このファイルは送信されません。",
+    "from": "d1687f3a"
+  },
+  "chrome.report.text": {
+    "text": "必ず送信される内容：各バージョン、使用中のMOD、ログの末尾",
+    "from": "44a3b987"
+  },
+  "chrome.report.reading": {
+    "text": "報告を準備中……",
+    "from": "3deada03"
+  },
+  "chrome.report.send": {
+    "text": "送信",
+    "from": "f6f4688f"
+  },
+  "chrome.report.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "chrome.report.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "chrome.report.yourself": {
+    "text": "または、自分で投稿する：",
+    "from": "c6f8f57c"
+  },
+  "chrome.report.copy": {
+    "text": "コピー",
+    "from": "e21f935f"
+  },
+  "chrome.report.copied": {
+    "text": "コピーしました",
+    "from": "8d525e5f"
+  },
+  "chrome.report.steam": {
+    "text": "コピーしてSteamを開く",
+    "from": "17464446"
+  },
+  "chrome.report.github": {
+    "text": "コピーしてGitHubを開く",
+    "from": "1d599e7f"
+  },
+  "chrome.report.log_folder": {
+    "text": "ログフォルダーを開く",
+    "from": "4862da00"
+  },
+  "chrome.report.connecting": {
+    "text": "接続中……",
+    "from": "72021eb7"
+  },
+  "chrome.report.check": {
+    "text": "ブラウザーで開いた確認を完了してください。完了すると報告が送信されます。",
+    "from": "3fcd54c0"
+  },
+  "chrome.report.sending": {
+    "text": "送信中、{sent} / {total}",
+    "from": "605f13c9"
+  },
+  "chrome.report.cancelling": {
+    "text": "キャンセル中……",
+    "from": "91b104db"
+  },
+  "chrome.report.leave": {
+    "text": "バグ報告の送信を中止しますか？",
+    "from": "ab9f60ee"
+  },
+  "chrome.report.leave_text": {
+    "text": "今Galaxy Forgeを閉じると、報告は送信されません。",
+    "from": "f190c9d2"
+  },
+  "chrome.report.leave_ok": {
+    "text": "中止して閉じる",
+    "from": "52b40c33"
+  },
+  "chrome.report.leave_cancel": {
+    "text": "送信を続ける",
+    "from": "d078ac0f"
+  },
+  "chrome.report.thanks": {
+    "text": "ご報告ありがとうございます。",
+    "from": "a262516d"
+  },
+  "chrome.report.number": {
+    "text": "報告番号：",
+    "from": "feee383a"
+  },
+  "chrome.report.number_use": {
+    "text": "このバグについて連絡するときは、この番号を伝えてください。",
+    "from": "9f08bf54"
+  },
+  "chrome.report.missing": {
+    "text": "報告は届きましたが、次のファイルは届いていません：",
+    "from": "3dfef777"
+  },
+  "chrome.report.missing_reason.too_large": {
+    "text": "{file}は大きすぎるため、今は送信できません。",
+    "from": "f6bc4ea1"
+  },
+  "chrome.report.missing_reason.server_full": {
+    "text": "現在、報告サーバーには{file}を保存する空きがありません。",
+    "from": "2cb7f765"
+  },
+  "chrome.report.missing_reason.cancelled": {
+    "text": "{file}が送信される前にキャンセルされました。",
+    "from": "154fb043"
+  },
+  "chrome.report.missing_reason.failed": {
+    "text": "{file}は届きませんでした。",
+    "from": "b1bddac0"
+  },
+  "chrome.report.failure.cancelled": {
+    "text": "報告をキャンセルしました。",
+    "from": "ee79aed1"
+  },
+  "chrome.report.failure.no_connection": {
+    "text": "Galaxy Forgeから報告サーバーに接続できません。インターネット接続を確認して、もう一度お試しください。",
+    "from": "e1cb027a"
+  },
+  "chrome.report.failure.closed": {
+    "text": "報告サーバーは現在停止しています。",
+    "from": "19c2f797"
+  },
+  "chrome.report.failure.too_many_reports": {
+    "text": "お使いのインターネット接続からの報告が多すぎます。",
+    "from": "25a108cc"
+  },
+  "chrome.report.failure.unavailable": {
+    "text": "報告サーバーは現在、報告を受け付けられません。",
+    "from": "20cebbb6"
+  },
+  "chrome.report.failure.check_not_finished": {
+    "text": "ブラウザーでの確認が時間内に完了しませんでした。",
+    "from": "355f9e8f"
+  },
+  "chrome.report.failure.server_error": {
+    "text": "報告サーバーで問題が発生しました。",
+    "from": "988e8257"
+  },
+  "chrome.report.retry_later": {
+    "text": "しばらくしてからもう一度お試しください。",
+    "from": "ef7fbdb0"
+  },
+  "chrome.report.retry_minutes": {
+    "text": {
+      "other": "{n}分後にもう一度お試しください。"
+    },
+    "from": "3552de3c"
+  },
+  "chrome.report.retry_hours": {
+    "text": {
+      "other": "{n}時間後にもう一度お試しください。"
+    },
+    "from": "d869ca79"
+  },
+  "chrome.report.kept": {
+    "text": "入力した内容は残っています。下のボタンでコピーして、SteamやGitHubに投稿することもできます。",
+    "from": "7d992384"
+  },
+  "chrome.crash.title": {
+    "text": "Galaxy Forgeで問題が発生しました",
+    "from": "777f80b2"
+  },
+  "chrome.crash.keep_working": {
+    "text": "作業はこのまま続けられます。",
+    "from": "7f151a6e"
+  },
+  "chrome.crash.incomplete": {
+    "text": "最後の変更が不完全な可能性があります。ファイルに上書きせず、「名前を付けて保存…」でコピーを保存してください。",
+    "from": "18c1a691"
+  },
+  "chrome.crash.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "chrome.crash.last_time": {
+    "text": "Galaxy Forgeは前回クラッシュしました。",
+    "from": "6cb449ff"
+  },
+  "chrome.crash.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "chrome.crash.area": {
+    "text": "Galaxy Forgeのこの部分が動作しなくなりました。",
+    "from": "d90669f3"
+  },
+  "chrome.crash.try_again": {
+    "text": "再試行",
+    "from": "d8b8392e"
   },
   "chrome.prepare_legend.label": {
     "text": "地図の表示内容",
@@ -423,9 +795,9 @@
     "text": "診断 · {count}",
     "from": "08c7fb5d"
   },
-  "chrome.game_data.more": {
-    "text": "ほか{count}件",
-    "from": "5f4f590a"
+  "chrome.game_data.overrides": {
+    "text": "上書き · {count}",
+    "from": "7e479bc8"
   },
   "chrome.game_data.mods": {
     "text": "MOD · {count}",
@@ -472,10 +844,6 @@
   "chrome.game_data.watching": {
     "text": "{folders}を監視中",
     "from": "e8c4b8fb"
-  },
-  "chrome.game_data.locate_title": {
-    "text": "Stellarisの場所を指定",
-    "from": "7095fd0a"
   },
   "chrome.game_data.install": {
     "text": "インストール先",
@@ -711,6 +1079,14 @@
     "text": "設定する高さ (ゲームの既定の面を0とする)",
     "from": "2512f6a5"
   },
+  "chrome.number_field.at_least": {
+    "text": "{min}以上を入力してください",
+    "from": "be9bd964"
+  },
+  "chrome.number_field.between": {
+    "text": "{min}～{max}を入力してください",
+    "from": "08698667"
+  },
   "chrome.status.kind_scenario": {
     "text": "静的銀河シナリオ",
     "from": "46c3949b"
@@ -833,6 +1209,18 @@
     "text": "Enterで配置 · Escで破棄 · ハンドルをドラッグして調整",
     "from": "e0132f10"
   },
+  "chrome.status.territory_marked": {
+    "text": "{systems}をマーク中",
+    "from": "72e453db"
+  },
+  "chrome.status.territory_hint": {
+    "text": "星系をクリックしてマーク · ドラッグで複数をマーク",
+    "from": "4b43445c"
+  },
+  "chrome.status.territory_marked_hint": {
+    "text": "Enterで確定 · Escで消去 · マークした星系をクリックして外す",
+    "from": "06e56551"
+  },
   "chrome.status.hover_hint": {
     "text": "ドラッグで移動 · 円周からドラッグして接続 · Shift+クリックで追加",
     "from": "3be639c5"
@@ -938,8 +1326,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "ランダム（ゲームと同じ）",
-    "from": "8c9ff7ae"
+    "text": "ランダムな恒星",
+    "from": "f73bb687"
   },
   "chrome.shape.stars_mix": {
     "text": "ミックス",
@@ -976,5 +1364,45 @@
   "chrome.shape.drag_hint": {
     "text": "地図上でドラッグして図形を描きます",
     "from": "d1075069"
+  },
+  "chrome.territory.give_to": {
+    "text": "星系の譲渡先",
+    "from": "1419ba51"
+  },
+  "chrome.territory.marked": {
+    "text": "マーク済み · {count}",
+    "from": "2f8c6d0d"
+  },
+  "chrome.territory.empty": {
+    "text": "地図で星系をクリックするか、ドラッグでなぞってください。",
+    "from": "8681c678"
+  },
+  "chrome.territory.last_colonies": {
+    "text": "{empires}の植民地がなくなります。植民地のない帝国は、ゲームによって削除されます。",
+    "from": "85fe80da"
+  },
+  "chrome.territory.confirm": {
+    "text": "{systems}を確定",
+    "from": "83a0574f"
+  },
+  "chrome.territory.confirm_none": {
+    "text": "確定",
+    "from": "eebdd24a"
+  },
+  "chrome.territory.giving": {
+    "text": "所有者を変更中……",
+    "from": "d3c8a925"
+  },
+  "chrome.territory.clear": {
+    "text": "消去",
+    "from": "83b12c22"
+  },
+  "chrome.territory.enter_confirms": {
+    "text": "Enterで確定",
+    "from": "97d364a4"
+  },
+  "chrome.territory.esc_clears": {
+    "text": "Escでマークを消去",
+    "from": "c45138d6"
   }
 }

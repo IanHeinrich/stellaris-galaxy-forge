@@ -1,0 +1,16 @@
+name: Fetch the sample saves
+description: The files Git LFS holds, from the cache, because each download counts towards a monthly limit.
+
+runs:
+  using: composite
+  steps:
+    - id: files
+      shell: bash
+      run: echo "hash=$(git lfs ls-files --long | git hash-object --stdin)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: .git/lfs
+        key: lfs-${{ steps.files.outputs.hash }}
+        enableCrossOsArchive: true
+    - shell: bash
+      run: git lfs pull

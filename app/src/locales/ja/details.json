@@ -177,6 +177,10 @@
     "text": "その他すべて",
     "from": "cd6c5f59"
   },
+  "details.picker.other_matches": {
+    "text": "その他の一致",
+    "from": "995d381b"
+  },
   "details.picker.more_effects": {
     "text": "ほか{n}件",
     "from": "405502ba"
@@ -233,21 +237,13 @@
     "text": "資源調査で発見",
     "from": "de124059"
   },
-  "details.dig_site.chip_events": {
-    "text": "イベント限定",
-    "from": "902b274e"
-  },
-  "details.dig_site.found_by_surveys": {
-    "text": "資源調査で発見",
-    "from": "7812437d"
-  },
   "details.dig_site.event_only": {
     "text": "イベント限定",
-    "from": "81b98dab"
+    "from": "f9a1de39"
   },
-  "details.dig_site.effect": {
-    "text": "{stages} · {found}",
-    "from": "3d08e023"
+  "details.dig_site.difficulty": {
+    "text": "難易度{difficulty}",
+    "from": "f6f54c0d"
   },
   "details.dig_site.finished": {
     "text": "完了",
@@ -304,6 +300,18 @@
   "details.deposit.title_described": {
     "text": "{gives}。{description}",
     "from": "a27e6cdd"
+  },
+  "details.deposit.blocker": {
+    "text": "障害物",
+    "from": "8cd6bbc7"
+  },
+  "details.deposit.blockers": {
+    "text": "障害物",
+    "from": "cb9b9d5c"
+  },
+  "details.deposit.all_blockers": {
+    "text": "すべての障害物",
+    "from": "131a8934"
   },
   "details.deposit.cleared_by": {
     "text": "除去条件",
@@ -383,9 +391,17 @@
     "text": "種類を変更すると、惑星の外観がリセットされます。",
     "from": "31ab0f1b"
   },
+  "details.class.star_look_note": {
+    "text": "タイプを変更すると、恒星の外観がリセットされます。",
+    "from": "d3ef89b9"
+  },
   "details.class.looks_note": {
     "text": "種類を変更すると、各惑星の外観がリセットされます。",
     "from": "5e8917e9"
+  },
+  "details.class.removes": {
+    "text": "種類を{class}に変更すると、{removed}が削除されます。",
+    "from": "9ff92942"
   },
   "details.class.needs_game_data": {
     "text": "種類を選ぶにはゲームデータを読み込んでください。",
@@ -461,6 +477,18 @@
     "text": "この惑星のページを開いて、名前、補正、開発特性、アノマリーを変更",
     "from": "a4bd4af0"
   },
+  "details.landscape.default": {
+    "text": "{className} (種類の既定)",
+    "from": "667acec2"
+  },
+  "details.landscape.reading": {
+    "text": "景観を読み込み中……",
+    "from": "c1c0d675"
+  },
+  "details.landscape.needs_game_data": {
+    "text": "景観を選ぶにはゲームデータを読み込んでください。",
+    "from": "7d85202e"
+  },
   "details.model.default": {
     "text": "既定",
     "from": "21b111cb"
@@ -468,6 +496,14 @@
   "details.model.title": {
     "text": "惑星の外観を変更します。ゲーム内でテラフォーミングなどにより種類が変わると、その種類の外観に戻ります。",
     "from": "ba6dbb11"
+  },
+  "details.model.star_title": {
+    "text": "恒星の外観を変更します。タイプを変更すると、その種類の外観に戻ります。",
+    "from": "7fc2fe6c"
+  },
+  "details.model.reading": {
+    "text": "モデルを読み込み中……",
+    "from": "6e09c778"
   },
   "details.model.needs_game_data": {
     "text": "モデルを選ぶにはゲームデータを読み込んでください。",
@@ -480,6 +516,10 @@
   "details.model.other_group": {
     "text": "その他のモデル",
     "from": "1b8bc2ba"
+  },
+  "details.pre_ftl.needs_game_data": {
+    "text": "時代を選ぶにはゲームデータを読み込んでください。",
+    "from": "5fc37318"
   },
   "details.removal.delete_planet": {
     "text": "惑星を削除",
@@ -497,6 +537,102 @@
     "text": "植民地を削除",
     "from": "21905979"
   },
+  "details.removal.remove_civilisation": {
+    "text": "文明を削除",
+    "from": "42f7b1f9"
+  },
+  "details.removal.ask.delete": {
+    "text": "{what}を削除しますか？",
+    "from": "c51e2624"
+  },
+  "details.removal.ask.delete_in": {
+    "text": "{system}の{name}を削除しますか？",
+    "from": "40e72c97"
+  },
+  "details.removal.ask.delete_ring_world": {
+    "text": "{system}のリングワールドを削除しますか？",
+    "from": "d01f7ad5"
+  },
+  "details.removal.ask.remove_colony": {
+    "text": "{name}の植民地を削除しますか？",
+    "from": "54b6757c"
+  },
+  "details.removal.ask.remove_civilisation": {
+    "text": "{name}を銀河から削除しますか？",
+    "from": "2463133a"
+  },
+  "details.removal.goes.planet": {
+    "text": "この惑星はセーブデータから削除されます。",
+    "from": "8956bd3f"
+  },
+  "details.removal.goes.moon": {
+    "text": "この衛星はセーブデータから削除されます。",
+    "from": "b319a417"
+  },
+  "details.removal.goes.only_moon_colony": {
+    "text": "衛星の植民地も、そのPOP、建造物、防衛軍、軌道環状施設と一緒に削除されます。",
+    "from": "f4ece472"
+  },
+  "details.removal.goes.moon_colonies": {
+    "text": {
+      "other": "衛星{n}個の植民地も、そのPOP、建造物、防衛軍、軌道環状施設と一緒に削除されます。"
+    },
+    "from": "637791b4"
+  },
+  "details.removal.goes.colony": {
+    "text": "植民地も一緒に削除されます：{parts}。",
+    "from": "86e03e83"
+  },
+  "details.removal.goes.colony_and_only_moon": {
+    "text": "植民地も一緒に削除されます：{parts}。衛星の植民地も削除されます。",
+    "from": "73ed01dc"
+  },
+  "details.removal.goes.colony_and_moons": {
+    "text": {
+      "other": "植民地も一緒に削除されます：{parts}。衛星{n}個の植民地も削除されます。"
+    },
+    "from": "58ec8ba1"
+  },
+  "details.removal.goes.removed_colony": {
+    "text": "{parts}も一緒に削除されます。惑星は所有者のないまま残ります。",
+    "from": "8ca8f604"
+  },
+  "details.removal.goes.from_save": {
+    "text": "セーブデータから削除されます。",
+    "from": "a382b638"
+  },
+  "details.removal.goes.from_save_kept": {
+    "text": "セーブデータから削除されます。ゲームデータを読み込んでいないため、建設で付いた補正は残ります。",
+    "from": "a8615b7f"
+  },
+  "details.removal.goes.from_scenario": {
+    "text": "シナリオから削除されます。",
+    "from": "f31f6016"
+  },
+  "details.removal.goes.fleets": {
+    "text": "所属する艦船と、搭乗している地上軍やリーダーも削除されます。",
+    "from": "571539e4"
+  },
+  "details.removal.goes.civilisation_choice": {
+    "text": "この文明の植民地、POP、艦隊も一緒に削除されます。母星は、そのまま残すことも、死の惑星にすることもできます。",
+    "from": "01112aba"
+  },
+  "details.removal.goes.civilisation_planet": {
+    "text": "この文明の植民地、POP、艦隊も一緒に削除されます。母星は所有者のないまま残ります。",
+    "from": "ce4c4739"
+  },
+  "details.removal.goes.civilisation_unread": {
+    "text": "この文明の植民地、POP、艦隊も一緒に削除されます。母星は所有者のないまま残ります。死の惑星にする場合は、先にゲームデータを読み込んでください。",
+    "from": "ac8a9e0f"
+  },
+  "details.removal.leave_planet": {
+    "text": "惑星をそのまま残す",
+    "from": "5f3cb077"
+  },
+  "details.removal.leave_tomb_world": {
+    "text": "死の惑星にする",
+    "from": "fb3f7063"
+  },
   "details.removal.colony_parts": {
     "text": "{pops}、防衛軍、あれば軌道環状施設",
     "from": "fba1c51e"
@@ -510,34 +646,6 @@
       "other": "{name}と衛星{n}個"
     },
     "from": "f4d82f10"
-  },
-  "details.removal.delete_planet_plain": {
-    "text": "{what}を削除しますか？惑星はセーブデータから取り除かれます。",
-    "from": "0f43690f"
-  },
-  "details.removal.delete_moon_plain": {
-    "text": "{what}を削除しますか？衛星はセーブデータから取り除かれます。",
-    "from": "a6f9b04e"
-  },
-  "details.removal.delete_moon_colonies": {
-    "text": {
-      "other": "{what}を削除しますか？衛星{n}個にある植民地も、POP、建造物、防衛軍、あれば軌道環状施設とともに削除されます。"
-    },
-    "from": "3ddd3acc"
-  },
-  "details.removal.delete_colony": {
-    "text": "{what}を削除しますか？植民地も一緒に削除されます：{parts}。",
-    "from": "967da2ea"
-  },
-  "details.removal.delete_colony_and_moons": {
-    "text": {
-      "other": "{what}を削除しますか？植民地も一緒に削除されます：{parts}。衛星{n}個にある植民地も削除されます。"
-    },
-    "from": "e6c8c265"
-  },
-  "details.removal.remove_colony_question": {
-    "text": "{name}の植民地を削除しますか？{parts}も一緒に削除されます。惑星は所有者のない状態で残ります。",
-    "from": "43f06a48"
   },
   "details.removal.delete_ring_world": {
     "text": "リングワールドを削除",
@@ -553,14 +661,6 @@
     },
     "from": "49200b52"
   },
-  "details.removal.ring_question": {
-    "text": "{system}のリングワールドを削除しますか？{removed}",
-    "from": "1502bb5e"
-  },
-  "details.removal.ring_question_settled": {
-    "text": "{system}のリングワールドを削除しますか？{removed}{settled}",
-    "from": "c21384f9"
-  },
   "details.removal.ring_colony": {
     "text": "{planet}の植民地も一緒に削除されます：{parts}。",
     "from": "8703ac30"
@@ -573,33 +673,13 @@
     "text": "巨大構造物を削除",
     "from": "e9a32174"
   },
-  "details.removal.megastructure_save": {
-    "text": "{name}を削除しますか？セーブデータから取り除かれます。",
-    "from": "f95c02a8"
-  },
-  "details.removal.megastructure_save_in": {
-    "text": "{system}の{name}を削除しますか？セーブデータから取り除かれます。",
-    "from": "4ef802a5"
-  },
-  "details.removal.megastructure_save_kept": {
-    "text": "{name}を削除しますか？セーブデータから取り除かれます。ゲームデータが読み込まれていないため、建設時の補正は残ります。",
-    "from": "dac2efa8"
-  },
-  "details.removal.megastructure_save_in_kept": {
-    "text": "{system}の{name}を削除しますか？セーブデータから取り除かれます。ゲームデータが読み込まれていないため、建設時の補正は残ります。",
-    "from": "09c56ecf"
-  },
-  "details.removal.megastructure_scenario": {
-    "text": "{name}を削除しますか？シナリオから取り除かれます。",
-    "from": "39c7afba"
-  },
-  "details.removal.megastructure_scenario_in": {
-    "text": "{system}の{name}を削除しますか？シナリオから取り除かれます。",
-    "from": "64f089f2"
-  },
   "details.removal.delete_system": {
     "text": "星系を削除",
     "from": "f9852319"
+  },
+  "details.removal.delete_fleet": {
+    "text": "艦隊を削除",
+    "from": "ec99caf3"
   },
   "details.geometry_reason.star": {
     "text": "星系の中心にある恒星は動かせません",
@@ -676,6 +756,10 @@
   "details.geometry_reason.ambient_object_elsewhere": {
     "text": "その環境オブジェクトはこの星系にありません",
     "from": "beb8818c"
+  },
+  "details.geometry_reason.fleet_elsewhere": {
+    "text": "その艦隊はこの星系にありません",
+    "from": "f108cc35"
   },
   "details.drag_hint.free": {
     "text": "ドラッグで移動 · Ctrlで軌道または角度を固定 · Shiftで15°ごとにスナップ · Escでキャンセル",
@@ -1449,9 +1533,9 @@
     "text": "{name}に決定された場合",
     "from": "13083797"
   },
-  "details.spawn.class_rolls_failed": {
-    "text": "{name}として何に決定されるかは、Galaxy Forgeでは判断できません。",
-    "from": "841c98c6"
+  "details.spawn.class_rolls_unreadable": {
+    "text": "{name}として何に決まるかを読み取れませんでした：{error}",
+    "from": "0afad7de"
   },
   "details.spawn.blockers_label": {
     "text": "障害物",
@@ -1875,13 +1959,21 @@
     "text": "行動不能",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "軍事力{power}",
-    "from": "1f3a72cd"
+  "details.fleets.total_power": {
+    "text": "合計軍事力",
+    "from": "e0453789"
   },
   "details.fleets.neutral": {
     "text": "中立の艦隊",
     "from": "63448f79"
+  },
+  "details.fleets.guardian": {
+    "text": "守護者",
+    "from": "1d228f25"
+  },
+  "details.fleets.monster": {
+    "text": "怪物",
+    "from": "3a241d59"
   },
   "details.icons.pre_ftl": {
     "text": "前FTL文明",
@@ -1918,12 +2010,12 @@
     "from": "14518433"
   },
   "details.placed.no_megastructures": {
-    "text": "なし。星系ビューで右クリックして追加できます。",
-    "from": "677b2f32"
+    "text": "なし。",
+    "from": "903ea500"
   },
   "details.placed.no_ambient_objects": {
-    "text": "なし。星系ビューで何もない場所を右クリックして追加できます。",
-    "from": "7e5cfe14"
+    "text": "なし。",
+    "from": "903ea500"
   },
   "details.placed.no_system_modifiers": {
     "text": "なし。",

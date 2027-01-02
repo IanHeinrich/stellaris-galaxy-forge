@@ -13,9 +13,37 @@
     },
     "from": "d4b6e818"
   },
+  "status.check_failed.cloud_save": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob diese Datei im Cloud-Ordner von Steam liegt. Steam kann eine Datei dort mit der Cloud-Kopie überschreiben.",
+    "from": "c16d02d9"
+  },
+  "status.check_failed.edit_crashed": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob eine deiner Änderungen unvollständig ist. Um diese Datei zu lassen, wie sie ist, klicke auf „Abbrechen“ und speichere eine Kopie mit „Speichern unter…“.",
+    "from": "83cbdf36"
+  },
+  "status.check_failed.game_running": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob das Spiel läuft. Das Spiel kann diese Datei überschreiben, während es läuft, und deine Änderungen rückgängig machen.",
+    "from": "2a6c53e5"
+  },
+  "status.check_failed.title": {
+    "text": "Ohne diese Prüfung speichern?",
+    "from": "dc49505f"
+  },
+  "status.check_failed.turned_off": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob eine deiner Änderungen ausgeschaltet ist. Eine ausgeschaltete Änderung kann den Spielstand beschädigen.",
+    "from": "95383178"
+  },
   "status.cloud_save.title": {
-    "text": "Steam-Cloud-Spielstand",
-    "from": "4d7fc48b"
+    "text": "In den Cloud-Ordner von Steam speichern?",
+    "from": "cbf4b43a"
+  },
+  "status.copy.name": {
+    "text": "{file}, ersetzt {when}",
+    "from": "2c796d41"
+  },
+  "status.deletion.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
   },
   "status.deletion.failed": {
     "text": "{stem}: {why}",
@@ -37,17 +65,29 @@
     "text": "Die Ringwelt in {name} konnte nicht gelesen werden, deshalb wurde nichts gelöscht",
     "from": "22e1c9b8"
   },
-  "status.discard.cancel": {
-    "text": "Abbrechen",
-    "from": "19766ed6"
+  "status.leave.title": {
+    "text": "Deine Änderungen an {name} speichern?",
+    "from": "97ab8d19"
   },
-  "status.discard.ok": {
-    "text": "Verwerfen",
-    "from": "eb1a70e3"
+  "status.leave.text": {
+    "text": "Änderungen, die du nicht speicherst, gehen verloren.",
+    "from": "4c2c4477"
   },
-  "status.discard.question": {
-    "text": "Nicht gespeicherte Änderungen verwerfen?",
-    "from": "470e7ee2"
+  "status.leave.save": {
+    "text": "Speichern",
+    "from": "1509f561"
+  },
+  "status.leave.save_as": {
+    "text": "Speichern unter…",
+    "from": "06359c03"
+  },
+  "status.leave.discard": {
+    "text": "Nicht speichern",
+    "from": "cd76b2de"
+  },
+  "status.leave.not_saved": {
+    "text": "{name} wurde nicht gespeichert",
+    "from": "d00b8d05"
   },
   "status.disk.gone": {
     "text": "{file} wurde verschoben oder gelöscht. Speichern schreibt die Datei neu.",
@@ -56,6 +96,18 @@
   "status.disk.reloaded": {
     "text": "{file} wurde auf der Festplatte geändert und neu geladen.",
     "from": "aeb3af3a"
+  },
+  "status.edit_crashed.question": {
+    "text": "Eine deiner Änderungen ist vielleicht unvollständig, weil dabei in Galaxy Forge ein Problem aufgetreten ist. Um diese Datei zu lassen, wie sie ist, klicke auf „Abbrechen“ und speichere eine Kopie mit „Speichern unter…“.",
+    "from": "695141dd"
+  },
+  "status.edit_crashed.title": {
+    "text": "Diese Datei überschreiben?",
+    "from": "3a44b3eb"
+  },
+  "status.edit_dropped": {
+    "text": "Deine letzte Änderung wurde nicht vorgenommen, weil die geöffnete Datei vorher ersetzt wurde.",
+    "from": "2f951fa0"
   },
   "status.fe_zones.needs_system": {
     "text": "Füge zuerst ein System hinzu. Eine Zone Gefallener Reiche gehört zu einem deiner Systeme.",
@@ -73,12 +125,82 @@
     "text": "{name} hinzugefügt: {holders}",
     "from": "61135205"
   },
-  "status.nebula.delete_question": {
+  "status.game_running.question": {
+    "text": "Das Spiel kann diese Datei überschreiben, während es läuft, und deine Änderungen rückgängig machen. Gehe ins Hauptmenü oder schließe das Spiel, bevor du sie spielst.",
+    "from": "df44e349"
+  },
+  "status.game_running.title": {
+    "text": "Speichern, während das Spiel läuft?",
+    "from": "79800aee"
+  },
+  "status.handover.last_colony": {
+    "text": "{empire} hat außerhalb von {system} keine Kolonien. Das Spiel entfernt ein Reich, das keine Kolonien hat. Wenn du {empire} spielst, musst du als ein anderes Reich weiterspielen.",
+    "from": "5ff82db4"
+  },
+  "status.handover.ask_system": {
+    "text": "{system} abgeben?",
+    "from": "745def76"
+  },
+  "status.handover.ask_systems": {
+    "text": "Diese Systeme abgeben?",
+    "from": "6ca54f23"
+  },
+  "status.handover.give": {
+    "text": "Abgeben",
+    "from": "9de2fcbb"
+  },
+  "status.handover.last_colonies": {
     "text": {
-      "one": "{name} löschen? {n} System gehört dann nicht mehr dazu.",
-      "other": "{name} löschen? {n} Systeme gehören dann nicht mehr dazu."
+      "one": "Danach ohne Kolonien: {empires}. Das Spiel entfernt ein Reich, das keine Kolonien hat. Wenn du {empires} spielst, musst du als ein anderes Reich weiterspielen.",
+      "other": "Danach ohne Kolonien: {empires}. Das Spiel entfernt ein Reich, das keine Kolonien hat. Wenn du eines davon spielst, musst du als ein anderes Reich weiterspielen."
     },
-    "from": "430ce408"
+    "from": "fc7a018d"
+  },
+  "status.handover.unreadable": {
+    "text": "{name} konnte nicht gelesen werden und wurde daher nicht abgegeben",
+    "from": "be950aa0"
+  },
+  "status.handover.unreadable_systems": {
+    "text": "Die markierten Systeme konnten nicht gelesen werden, daher wurde nichts geändert",
+    "from": "44913d8d"
+  },
+  "status.links.more": {
+    "text": {
+      "one": "Und {n} weiteres im Reiter „Probleme“.",
+      "other": "Und {n} weitere im Reiter „Probleme“."
+    },
+    "from": "f675b456"
+  },
+  "status.links_broken.copied": {
+    "text": "Kopie unter {path} gespeichert. Der Spielstand, den du geöffnet hast, ist, wie er war, und deine Änderungen sind noch offen.",
+    "from": "f3e3e1f8"
+  },
+  "status.links_broken.copy": {
+    "text": "Als Kopie speichern",
+    "from": "0ed28074"
+  },
+  "status.links_broken.question": {
+    "text": "Es wurde nichts gespeichert. Deine Änderungen haben eine defekte Verknüpfung hinterlassen, die das Spiel abstürzen lassen oder ein Wurmloch unbrauchbar machen kann:\n\n{findings}\n\nDeine Änderungen sind noch offen. Melde diesen Fehler und sende die Kopie zusammen mit dem Spielstand, den du geöffnet hast.",
+    "from": "a5dd5b07"
+  },
+  "status.links_broken.title": {
+    "text": "Die bearbeitete Version als Kopie speichern?",
+    "from": "a4103463"
+  },
+  "status.links_disagree.question": {
+    "text": "Deine Änderungen haben in diesem Spielstand widersprüchliche Verknüpfungen hinterlassen:\n\n{findings}\n\nVielleicht lädt das Spiel den Spielstand und läuft weiter, vielleicht funktioniert ein Teil davon nicht mehr. Melde diesen Fehler.",
+    "from": "c02d7d38"
+  },
+  "status.links_disagree.title": {
+    "text": "Mit widersprüchlichen Verknüpfungen speichern?",
+    "from": "c5a20a01"
+  },
+  "status.nebula.leave": {
+    "text": {
+      "one": "{n} System gehört dann nicht mehr dazu.",
+      "other": "{n} Systeme gehören dann nicht mehr dazu."
+    },
+    "from": "95707534"
   },
   "status.open.all_supported": {
     "text": "Alle unterstützten",
@@ -91,6 +213,26 @@
   "status.paint_mod.saved_into": {
     "text": "In der Mod Paint a Galaxy gespeichert. Starte in Stellaris ein neues Spiel und wähle die Größe {size}.",
     "from": "f83a2e48"
+  },
+  "status.saved_system.saved": {
+    "text": "{name} in „Meine Systeme“ gespeichert.",
+    "from": "244fc9f5"
+  },
+  "status.saved_system.file_type": {
+    "text": "Galaxy-Forge-System",
+    "from": "da2912aa"
+  },
+  "status.saved_system.delete_title": {
+    "text": "{name} aus „Meine Systeme“ löschen?",
+    "from": "6e2e7e07"
+  },
+  "status.saved_system.delete_text": {
+    "text": "Das kann nicht rückgängig gemacht werden. Systeme, die du daraus schon hinzugefügt hast, bleiben in ihren Spielständen.",
+    "from": "6f6f18e9"
+  },
+  "status.saved_system.delete": {
+    "text": "Löschen",
+    "from": "e2d0a549"
   },
   "status.planet_move.unnamed_planet": {
     "text": "ein Planet",
@@ -118,12 +260,131 @@
     },
     "from": "bc2476b2"
   },
-  "status.remove.title_added": {
-    "text": "Hinzugefügte Systeme löschen",
-    "from": "eb45950f"
+  "status.restore.cloud_unchecked": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob diese Datei im Cloud-Ordner von Steam liegt. Steam kann eine Datei dort überschreiben.",
+    "from": "e7487d31"
   },
-  "status.remove.title_systems": {
-    "text": "Systeme löschen",
-    "from": "f0a0c38b"
+  "status.restore.copy_stays": {
+    "text": "{why} Speichere diese Kopie, wenn du sie behalten willst.",
+    "from": "ca8da0a9"
+  },
+  "status.restore.done": {
+    "text": "{file} auf eine frühere Version zurückgesetzt (ersetzt {when}).",
+    "from": "4b2a2691"
+  },
+  "status.restore.game_running": {
+    "text": "Stellaris läuft und kann diese Datei überschreiben. Gehe ins Hauptmenü oder schließe Stellaris, bevor du sie spielst.",
+    "from": "25facd84"
+  },
+  "status.restore.game_unchecked": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob Stellaris läuft. Stellaris kann diese Datei überschreiben, während es läuft.",
+    "from": "afe82292"
+  },
+  "status.restore.gone": {
+    "text": "Diese Sicherung gibt es nicht mehr, daher wurde nichts geändert.",
+    "from": "c275d5cc"
+  },
+  "status.restore.keeps_current": {
+    "text": "Die Datei wird in ihrer jetzigen Form zu einer Sicherung, sodass du sie wiederherstellen kannst.",
+    "from": "482959bd"
+  },
+  "status.restore.matches": {
+    "text": "{file} stimmt bereits mit dieser Sicherung überein.",
+    "from": "47614d20"
+  },
+  "status.restore.missing_unchecked": {
+    "text": "Galaxy Forge konnte nicht prüfen, ob die Datei noch da ist. Wenn ja, wird sie zu einer Sicherung, sodass du sie wiederherstellen kannst.",
+    "from": "91aba8f1"
+  },
+  "status.restore.ok": {
+    "text": "Wiederherstellen",
+    "from": "a76e13b9"
+  },
+  "status.restore.question": {
+    "text": "{file} wird auf eine frühere Version zurückgesetzt (ersetzt {when}).",
+    "from": "c94a30bb"
+  },
+  "status.restore.title": {
+    "text": "Diese Sicherung wiederherstellen?",
+    "from": "d3357dea"
+  },
+  "status.save.failed": {
+    "text": "Das letzte Speichern ist fehlgeschlagen: {why}",
+    "from": "d544521d"
+  },
+  "status.save_anyway.ok": {
+    "text": "Trotzdem speichern",
+    "from": "ef4c87b5"
+  },
+  "status.symmetry.unmatched": {
+    "text": "An einigen der symmetrischen Stellen passt kein System, daher wurde dort nichts geändert.",
+    "from": "c5749ad6"
+  },
+  "status.turned_off.crash": {
+    "text": {
+      "one": "Eine deiner Änderungen kann den Spielstand abstürzen lassen: {titles}.",
+      "other": "{n} deiner Änderungen können den Spielstand abstürzen lassen: {titles}."
+    },
+    "from": "72cdb1e6"
+  },
+  "status.turned_off.crash_in": {
+    "text": {
+      "one": "Eine deiner Änderungen kann den Spielstand in Stellaris {version} abstürzen lassen: {titles}.",
+      "other": "{n} deiner Änderungen können den Spielstand in Stellaris {version} abstürzen lassen: {titles}."
+    },
+    "from": "53f436d5"
+  },
+  "status.turned_off.lost": {
+    "text": {
+      "one": "Eine deiner Änderungen kann Dinge entfernen, die sie nicht entfernen soll: {titles}.",
+      "other": "{n} deiner Änderungen können Dinge entfernen, die sie nicht entfernen sollen: {titles}."
+    },
+    "from": "c63670eb"
+  },
+  "status.turned_off.lost_in": {
+    "text": {
+      "one": "Eine deiner Änderungen kann in Stellaris {version} Dinge entfernen, die sie nicht entfernen soll: {titles}.",
+      "other": "{n} deiner Änderungen können in Stellaris {version} Dinge entfernen, die sie nicht entfernen sollen: {titles}."
+    },
+    "from": "e35b9aef"
+  },
+  "status.turned_off.question": {
+    "text": "{edits}",
+    "from": "77c0267c"
+  },
+  "status.turned_off.title": {
+    "text": {
+      "one": "Mit einer ausgeschalteten Änderung speichern?",
+      "other": "Mit ausgeschalteten Änderungen speichern?"
+    },
+    "from": "cd967fcd"
+  },
+  "status.turned_off.unchecked": {
+    "text": {
+      "one": "Eine deiner Änderungen wurde noch nicht im Spiel geprüft: {titles}.",
+      "other": "{n} deiner Änderungen wurden noch nicht im Spiel geprüft: {titles}."
+    },
+    "from": "529440e8"
+  },
+  "status.turned_off.unchecked_in": {
+    "text": {
+      "one": "Eine deiner Änderungen wurde noch nicht mit Stellaris {version} geprüft: {titles}.",
+      "other": "{n} deiner Änderungen wurden noch nicht mit Stellaris {version} geprüft: {titles}."
+    },
+    "from": "628e1f1c"
+  },
+  "status.turned_off.wrong": {
+    "text": {
+      "one": "Eine deiner Änderungen funktioniert im Spiel nicht richtig: {titles}.",
+      "other": "{n} deiner Änderungen funktionieren im Spiel nicht richtig: {titles}."
+    },
+    "from": "c7382a5c"
+  },
+  "status.turned_off.wrong_in": {
+    "text": {
+      "one": "Eine deiner Änderungen funktioniert in Stellaris {version} nicht richtig: {titles}.",
+      "other": "{n} deiner Änderungen funktionieren in Stellaris {version} nicht richtig: {titles}."
+    },
+    "from": "2794a41a"
   }
 }

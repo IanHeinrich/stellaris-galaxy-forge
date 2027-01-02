@@ -2,8 +2,9 @@
 //! its raid bases, how many clans a map places, and the issues a scenario raises when a
 //! clan has two homes, a base has no home beside it, or a home stands beside a seat.
 
-use sgf_core::format::scenario::marauder::{CLANS, MarauderRole, clan_count, homes};
+use sgf_core::format::scenario::marauder::{clan_count, homes};
 use sgf_core::ops::Op;
+use sgf_core::projections::galaxy::marauder::{CLANS, MarauderRole};
 use sgf_core::validate::{Issue, IssueCode, Severity};
 
 use crate::common;

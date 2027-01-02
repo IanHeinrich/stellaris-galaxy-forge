@@ -11,14 +11,14 @@ import {
   type AutomaticLanguage,
 } from "../../lib/i18n/languages";
 import { PSEUDO } from "../../lib/i18n/pseudo";
-import { WARN_NOT_FOR_PAINT } from "../../lib/paintCopy";
+import { WARN_NOT_FOR_PAINT } from "../../lib/scenario/paintCopy";
 import { reportFailure } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useLanguageStore, useT } from "../../store/languageStore";
-import { usePaintModStore } from "../../store/paintModStore";
-import { useBugReportStore } from "../../store/bugReportStore";
+import { useLanguageStore, useT } from "../../store/app/languageStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
+import { useBugReportStore } from "../../store/app/bugReportStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
-import { useUpdateStore } from "../../store/updateStore";
+import { useUpdateStore } from "../../store/app/updateStore";
 import { openGuide } from "../helpLinks";
 import "./chrome.css";
 import { EyeRow, Menu, MenuItem } from "./Menu";
@@ -139,6 +139,7 @@ export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
     <EyeRow
       key={choice ?? ""}
       className="menu-item sub"
+      radio
       pressed={pick === choice}
       onClick={() => void chooseLanguage(choice)}
     >

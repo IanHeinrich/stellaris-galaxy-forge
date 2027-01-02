@@ -205,11 +205,6 @@
   color: var(--fg-muted);
 }
 
-.browser-no-action {
-  flex: none;
-  width: 18px;
-}
-
 .browser-actions button:hover:not(:disabled) {
   color: var(--accent);
 }
@@ -337,15 +332,8 @@
   }
 }
 
-.browser-code-filter {
-  font: inherit;
+.browser-filters .edit-select {
   font-size: var(--text-hint);
-  height: 20px;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  max-width: 100%;
 }
 
 .browser-note.src {

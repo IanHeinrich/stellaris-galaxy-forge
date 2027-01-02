@@ -8,7 +8,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use sgf_app_lib::bug_report::{BugReportState, Origin};
+use sgf_app_lib::bug_report::{self, BugReportState, Origin};
+use sgf_app_lib::views::BugReportOutcome;
 use tauri::{Manager, Url};
 
 use crate::common::{SAMPLE, invoke, open, webview};
@@ -278,6 +279,7 @@ fn a_server_out_of_reach_is_no_connection() {
     w.app_handle().state::<BugReportState>().send_to(Origin {
         base: Url::parse(&base).unwrap(),
         browse: Box::new(|_| false),
+        second: SHORT,
     });
     assert_eq!(send(&w, &app.user, WHAT, &[]), failure);
 }
@@ -302,7 +304,7 @@ fn nothing_new_is_asked_once_a_report_is_cancelled() {
     let hang_up = || Some(Answer::HangUp);
     let answers: [fn() -> Option<Answer>; 2] = [hang_up, slow_401];
     for answer in answers {
-        let app = App::new(move |route, _| match route {
+        let app = App::waiting(Duration::from_secs(1), move |route, _| match route {
             REPORT => answer(),
             _ => None,
         });
@@ -341,6 +343,53 @@ fn a_report_without_an_answer_is_sent_again_with_its_ticket_unless_it_changed() 
         app.send(&[]);
         assert_eq!(app.server.count(TICKETS), tickets + 1, "a new report");
     }
+}
+
+#[test]
+fn a_report_sent_again_and_cancelled_while_its_files_are_copied_stays_here() {
+    let app = App::new(|route, nth| match (route, nth) {
+        (REPORT, 1 | 2) => Some(Answer::HangUp),
+        _ => None,
+    });
+    let failure = json!({ "reason": "no_connection" });
+    assert_eq!(app.send(&["log"]), not_sent(failure));
+
+    let form = serde_json::from_value(form(WHAT, &["log"])).unwrap();
+    // The game's log is looked for once the report is on its way, before anything is copied.
+    let cancelled = bug_report::send(app.w.app_handle(), form, |app| {
+        app.state::<BugReportState>().cancel();
+        None
+    });
+    let outcome = tauri::async_runtime::block_on(cancelled).unwrap();
+    assert_eq!(outcome, BugReportOutcome::Cancelled);
+    assert_eq!(app.server.routes(), [TICKETS, REPORT, REPORT]);
+
+    assert_eq!(app.send(&["log"]), sent(&[]));
+    assert_eq!(app.server.count(TICKETS), 1, "the same report still");
+}
+
+#[test]
+fn a_report_sent_again_and_cancelled_while_it_connects_stays_here() {
+    let app = App::waiting(Duration::from_secs(1), |route, _| match route {
+        REPORT => Some(Answer::HangUp),
+        _ => None,
+    });
+    let failure = json!({ "reason": "no_connection" });
+    assert_eq!(app.send(&["log"]), not_sent(failure));
+    let before = [TICKETS, REPORT, REPORT];
+    assert_eq!(app.server.routes(), before);
+
+    app.server.stop_accepting();
+    let started = app.phases("sending").len();
+    let (w, user) = (app.w.clone(), app.user.clone());
+    let sending = std::thread::spawn(move || send(&w, &user, WHAT, &["log"]));
+    app.wait_for("text", |app| app.phases("sending").len() > started);
+    std::thread::sleep(Duration::from_millis(100));
+    invoke::<()>(&app.w, "cancel_bug_report", json!({})).expect("cancel");
+    app.server.accept_again();
+    assert_eq!(sending.join().unwrap(), json!({ "outcome": "cancelled" }));
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(app.server.routes(), before, "nothing went out");
 }
 
 #[test]

@@ -9,7 +9,7 @@ import {
   type PrecursorChoice,
   samePrecursors,
   type PrecursorRegions,
-} from "../lib/precursors";
+} from "../lib/empires/precursors";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 

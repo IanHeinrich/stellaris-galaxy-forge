@@ -2,7 +2,7 @@
 //! says that it runs.
 
 use sgf_core::views::leader_roster::ParagonStory;
-use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion};
 
 use crate::paragons::{PLAIN, added, install, install_with, only, refusal, window};
 
@@ -43,7 +43,7 @@ fn a_story_is_told_and_any_refusal_wins_over_it() {
         ),
         hiring(
             "counting",
-            &format!("{tale} set_variable = {{ which = tally value = 1 }}"),
+            &format!("{tale} change_variable = {{ which = tally value = 1 }}"),
         ),
         window(
             "fx.rolled",

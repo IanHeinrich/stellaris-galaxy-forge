@@ -4,11 +4,12 @@
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::added::{Table, rows};
+use crate::format::save::added::{readable_rows, rows};
 use crate::keys;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::ProjectionError;
+use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::projections::read;
+use crate::validate::links::Table;
 
 /// `location.type` of a site on a planet.
 pub(crate) const PLANET_LOCATION: &str = "2";
@@ -56,18 +57,35 @@ fn read_site(id: u32, node: &Node, src: &[u8]) -> DigSite {
     }
 }
 
-/// Every site as its entry now stands, with its statement, in file order.
+/// Every site as its entry now stands, with its statement, in file order. An entry that can't
+/// be read refuses them all, because an edit can't tell which planet it is on.
 pub(crate) fn sites(doc: &Document) -> Result<Vec<(Anchor, DigSite)>, ProjectionError> {
-    Ok(rows(doc, Table::DigSite)?
+    Ok(rows(doc, Table::Site)?
         .into_iter()
         .map(|row| (row.anchor, read_site(row.id, &row.node, row.src)))
         .collect())
 }
 
-/// The site on planet `planet`, when it has one.
+/// The sites whose entries can be read, in file order.
+pub(crate) fn readable(doc: &Document, skipped: &mut Skipped) -> Vec<DigSite> {
+    readable_rows(doc, Table::Site, skipped)
+        .iter()
+        .map(|row| read_site(row.id, &row.node, row.src))
+        .collect()
+}
+
+/// The site on planet `planet`, when it has one; refused as [`sites`] is.
 pub(crate) fn on_planet(doc: &Document, planet: u32) -> Result<Option<DigSite>, ProjectionError> {
     Ok(sites(doc)?
         .into_iter()
         .map(|(_, site)| site)
         .find(|site| site.planet == Some(planet)))
+}
+
+/// The dig site of `sites` on planet `planet`, which refuses another.
+pub(crate) fn site_on(sites: &[(Anchor, DigSite)], planet: u32) -> Option<&DigSite> {
+    sites
+        .iter()
+        .find(|(_, site)| site.planet == Some(planet))
+        .map(|(_, site)| site)
 }

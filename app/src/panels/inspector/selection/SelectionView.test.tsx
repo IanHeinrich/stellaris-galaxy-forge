@@ -2,8 +2,6 @@ import { t } from "../../../lib/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -19,6 +17,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { SYSTEMS } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useInspectorStore } from "../../../store/inspectorStore";
 import { planetSummary, systemDetails } from "../../../test/builders";
 import { editRow, open, patchSystem, resetStores } from "../inspectorFixture";
 import { armStarClasses } from "../../../store/storeFixture";
@@ -35,6 +34,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   resetStores();
+  // As a click on the headings of the sections that start closed does.
+  useInspectorStore.setState({
+    sections: { "selection.position": false, "selection.flags": false },
+  });
 });
 
 /** The page's section titles, each after `# `, and its block titles, in the order the page shows them. */
@@ -63,19 +66,19 @@ describe("several systems selected", () => {
     return render();
   }
 
-  it("groups a save's tools into Hyperlanes, Position and Set for all, then the systems", async () => {
+  it("groups a save's tools into Hyperlanes, Position, Set for all and flags, then the systems", async () => {
     const html = await selectChain("save");
     expect(outline(html)).toEqual([
       "# Hyperlanes",
       "Add lanes",
-      "Remove lanes",
-      "Lengths",
+      "Existing lanes",
       "# Position",
       "Rotate",
       "Height",
       "Shape",
       "# Set for all 3",
       "Stars",
+      "# Precursors and flags",
       "Flags",
       "# Systems · 3",
     ]);
@@ -85,6 +88,20 @@ describe("several systems selected", () => {
     expect(html).not.toContain("Delete");
   });
 
+  it("opens with Position and the flags closed", async () => {
+    useInspectorStore.setState({ sections: {} });
+    expect(outline(await selectChain("save"))).toEqual([
+      "# Hyperlanes",
+      "Add lanes",
+      "Existing lanes",
+      "# Position",
+      "# Set for all 3",
+      "Stars",
+      "# Precursors and flags",
+      "# Systems · 3",
+    ]);
+  });
+
   it("groups a scenario's tools the same way, with Scripts, and the delete button last", async () => {
     const html = await selectChain("scenario");
     expect(html).toContain("3 systems selected");
@@ -92,7 +109,7 @@ describe("several systems selected", () => {
     expect(outline(html)).toEqual([
       "# Hyperlanes",
       "Add lanes",
-      "Remove lanes",
+      "Existing lanes",
       "# Position",
       "Rotate",
       "Shape",

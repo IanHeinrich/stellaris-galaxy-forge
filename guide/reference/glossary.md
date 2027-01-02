@@ -95,9 +95,9 @@ Two wormholes that link two systems. See [Wormholes](../edit/wormholes.md).
 ## Gateway
 
 A bypass that empires build or repair. Fleets can travel from one
-working gateway to any other. Galaxy Forge shows gateways but can't add
-or move them. See
-[Layers](../map/layers.md#every-layer).
+working gateway to any other. The Bypasses layer shows them: see
+[Layers](../map/layers.md#every-layer). To edit one in a save, see
+[Megastructures](../system/megastructures.md).
 
 ## Nebula
 
@@ -138,9 +138,10 @@ candidate. See
 
 ## Model
 
-The field on a planet page that sets which art the game uses for a
-planet or moon, such as the Earth look. It doesn't change the class.
-See [Planet pages](../system/planet-pages.md#change-a-planet-s-look).
+Which art the game uses for a planet, moon or star, such as the Earth
+look. You choose it with Edit look on its page. It doesn't change the class.
+See [Planet pages](../system/planet-pages.md#change-a-planet-s-look) and
+[Stars](../edit/stars.md#change-a-star-s-look).
 
 ## Landscape
 

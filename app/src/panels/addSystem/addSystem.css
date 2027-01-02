@@ -1,0 +1,113 @@
+/* The "Add a system" window's rows, pictures and options, inside the browse dialog. */
+.as-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  column-gap: 8px;
+  padding: 2px 10px 2px 6px;
+}
+
+.as-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 40px;
+}
+
+.as-star {
+  position: absolute;
+}
+
+.as-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.as-facts {
+  display: block;
+  font-size: var(--text-note);
+}
+
+.as-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px 5px;
+  max-width: 130px;
+}
+
+.as-tag {
+  padding: 0 4px;
+  font-size: var(--text-fine);
+  line-height: 14px;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.as-tag.warn {
+  color: var(--warn);
+}
+
+.as-lock {
+  color: var(--fg-muted);
+}
+
+.as-build {
+  width: 100%;
+  white-space: normal;
+}
+
+.as-build + .as-build {
+  margin-top: 6px;
+}
+
+/* What is seen of the system and its place stays put, and what is said of it scrolls under that. */
+.as-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.as-detail > * {
+  flex: none;
+}
+
+.as-more {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.as-picture {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 100vh - 520px, 300px);
+  margin-bottom: 8px;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+.as-where {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.as-map {
+  display: block;
+  width: 150px;
+  height: 140px;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+.as-key {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}

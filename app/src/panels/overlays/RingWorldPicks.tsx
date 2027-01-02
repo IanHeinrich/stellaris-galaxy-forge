@@ -1,4 +1,4 @@
-import type { RingWorldSize } from "../../lib/megastructurePicks";
+import type { RingWorldSize } from "../../lib/megastructures/megastructurePicks";
 import {
   CLEAR_PLANETS,
   LEAVE_PLANETS,
@@ -9,9 +9,9 @@ import {
   RING_STAGES,
   SET_ALL,
   SIZE_LABEL,
-} from "../../lib/ringWorldAdd";
-import { useT } from "../../store/languageStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+} from "../../lib/megastructures/ringWorldAdd";
+import { useT } from "../../store/app/languageStore";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";
 
 /**
@@ -60,7 +60,7 @@ export function RingWorldPicks({
       )}
       {size.refused !== null ? (
         <div className="ring-world-picks-area ring-world-picks-refused">
-          <p className="megastructure-add-refusal">{size.refused}</p>
+          <p className="add-refusal">{size.refused}</p>
           {otherFits && <p className="muted">{t(OTHER_SIZE)}</p>}
         </div>
       ) : (

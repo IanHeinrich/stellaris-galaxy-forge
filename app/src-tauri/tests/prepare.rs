@@ -44,7 +44,7 @@ fn prepare_needs_game_data_and_an_open_scenario() {
         .expect_err("no game data to sort the systems by");
     assert_eq!(refused.kind, ErrorKind::Op);
     assert!(
-        refused.message.to_string().contains("load game data"),
+        refused.message.to_string().contains("Load game data"),
         "{}",
         refused.message
     );

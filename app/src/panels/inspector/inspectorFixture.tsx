@@ -9,13 +9,12 @@ import type { SystemDetails } from "../../generated/SystemDetails";
 import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useEditorStore } from "../../store/editorStore";
-import { useEntityStore } from "../../store/entityStore";
+import { usePageStore } from "../../store/pages/pageStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useInspectorStore, type Entry } from "../../store/inspectorStore";
-import { usePlanetDataStore } from "../../store/planetDataStore";
-import { useScriptsStore } from "../../store/scriptsStore";
+import { usePlanetDataStore } from "../../store/bodies/planetDataStore";
 import { armSession, resetStores as resetEveryStore } from "../../store/storeFixture";
 import {
   detailOf,
@@ -28,11 +27,12 @@ import {
   SCENARIO_RESULT,
   systemDetails,
 } from "../../store/fixture";
-import { PlanetView } from "./entity/PlanetView";
+import { PlanetView } from "./entity/bodies/PlanetView";
 import { RolledMark } from "./states";
 import { SystemView } from "./system/SystemView";
 import { mockedIpc } from "../../test/ipc";
 import { bodySpawn } from "../../test/spawn";
+import { ready } from "../../lib/read";
 
 /** The system every test opens: Alpha Centauri, four lanes and the `basic_init_01` initializer. */
 export const SYSTEM = 1;
@@ -71,13 +71,12 @@ export function details(extra: Partial<SystemDetails> = {}): SystemDetails {
 /** The state every test starts from: empty caches, a ready game data store, answered opens. */
 export function resetStores(): void {
   resetEveryStore();
-  useEntityStore.getState().clear();
-  useScriptsStore.getState().clear();
+  usePageStore.getState().clear();
   usePlanetDataStore.getState().clear();
   armSession();
   // A test lands the special systems it needs itself, and no answer overwrites them.
   mockedIpc.getSpecialSystems.mockReset();
-  useGameDataStore.setState({ status: "ready", initializers: [INITIALIZER] });
+  useGameDataStore.setState({ status: "ready", initializers: ready([INITIALIZER]) });
   mockedIpc.openAsScenario.mockResolvedValue(SCENARIO_RESULT);
   mockedIpc.getSystem.mockImplementation(async (id) => detailOf(id));
 }

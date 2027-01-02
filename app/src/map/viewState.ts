@@ -4,22 +4,24 @@ import type { SpecialKind } from "../generated/SpecialKind";
 import { onTextChange } from "../lib/i18n";
 import type { HeightPreview } from "../lib/height";
 import type { AppIssue } from "../lib/issues";
-import type { Outcome } from "../lib/prepareCopy";
+import type { Outcome } from "../lib/scenario/prepareCopy";
 import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayers } from "../lib/visual/layerIds";
 import { shownTilt } from "../lib/visual/tilt";
 import { watchRings, type WatchRings } from "../lib/watchlist";
+import { useDiplomacyMapStore } from "../store/empires/diplomacyMapStore";
+import { lastAnswer, usePageStore } from "../store/pages/pageStore";
 import { useDetailsStore } from "../store/detailsStore";
 import { useEditorStore } from "../store/editorStore";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useGameDataStore } from "../store/gameDataStore";
-import { useHeightPreviewStore } from "../store/heightPreviewStore";
+import { useHeightPreviewStore } from "../store/editor/heightPreviewStore";
 import { useIssuesStore } from "../store/issuesStore";
-import { useLGateStore } from "../store/lgateStore";
+import { useLGateStore } from "../store/galaxy/lgateStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
-import { usePaintModStore } from "../store/paintModStore";
-import { usePlanetMoveStore } from "../store/planetMoveStore";
+import { usePaintModStore } from "../store/file/paintModStore";
+import { usePlanetMoveStore } from "../store/bodies/planetMoveStore";
 import { mapDelta, mapIssues, projectionDelta } from "../store/preparedMap";
 import {
   ringedSystems,
@@ -28,7 +30,7 @@ import {
   usePrepareStore,
 } from "../store/prepareStore";
 import { useToolStore } from "../store/toolStore";
-import { useWatchlistStore } from "../store/watchlistStore";
+import { useWatchlistStore } from "../store/galaxy/watchlistStore";
 import { bindAll, follows, type Binding, type Store } from "./follows";
 import type { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
@@ -79,6 +81,12 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
     }
   }),
   watches(useGameDataStore, (_state, _prev, view) => view.refreshContext()),
+  follows(useDiplomacyMapStore, [(s) => s.shown, (s) => s.country], (_s, view) =>
+    view.refreshContext(),
+  ),
+  follows(usePageStore, [(s) => lastAnswer(s.held, "standings", null)], (_s, view) =>
+    view.refreshContext(),
+  ),
   watches(useDetailsStore, (_state, _prev, view) => view.refreshContext()),
   {
     when: "change",

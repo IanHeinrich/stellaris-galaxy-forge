@@ -657,4 +657,22 @@ describe("a stroke over the sample galaxy", () => {
       sparse: false,
     });
   });
+
+  it("connects where there are two systems to join, though the other side lacks one", () => {
+    const settings = { tool: "connect", size: 10, symmetry: { kind: "rotate", n: 2 } } as const;
+    const path = [
+      { x: 60, y: 50 },
+      { x: 80, y: 50 },
+    ];
+    const upper = [placedNode(10, 60, 50), placedNode(11, 80, 50)];
+    expect(sampleStroke(settings, path, upper)).toMatchObject({ pairs: [[10, 11]] });
+    // 13 stands too far from the image of 11 to be its counterpart.
+    const uneven = [...upper, placedNode(12, -60, -50), placedNode(13, -82, -50)];
+    expect(sampleStroke(settings, path, uneven)).toMatchObject({
+      pairs: [
+        [10, 11],
+        [12, 13],
+      ],
+    });
+  });
 });

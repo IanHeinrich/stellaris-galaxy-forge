@@ -16,7 +16,8 @@ import {
   type Across,
   type Down,
 } from "./iconPickerPlace";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
+import { useFocusThroughOff } from "./dialogs/focusBack";
 import { listStep } from "./gridKeys";
 import { activeRow, hasFilter, iconPickerRows } from "./iconPickerRows";
 import { ENTER, ESCAPE, SPACE } from "./keys";
@@ -271,6 +272,7 @@ export function IconPicker({
   const emptyRow = items.length > 0 ? t("fields.picker.no_matches") : empty;
   const activeKey = open && at >= 0 ? rows[at].item.key : null;
 
+  useFocusThroughOff(trigger, disabled === true);
   useOutsidePress(open, () => setOpen(false), root);
   usePopupFit(open, root, filtered ? filteredPop : list, items, floating);
   useEffect(() => {

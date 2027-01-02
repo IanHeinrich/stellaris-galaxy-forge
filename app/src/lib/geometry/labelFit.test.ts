@@ -27,35 +27,30 @@ const scanRing = (outer: Pt[], rows?: number): PieceScan => scanPiece([outer], r
 const fitLabel = (scan: PieceScan, shape: LabelShape, maxScale: number, minScale: number) =>
   placeLabels([{ scan, shape, maxScale, minScale }])[0]!;
 
-/** The name bar and emblem of a fitted label, the emblem reaching `drop` down into the bar. */
-function rectsOf(shape: LabelShape, fit: LabelFit): Rect[] {
+/** The bar a fitted label's name takes up. */
+function rectOf(shape: LabelShape, fit: LabelFit): Rect {
   const w = (shape.nameWidth * fit.scale) / 2;
-  const bar = { x0: fit.x - w, y0: fit.y, x1: fit.x + w, y1: fit.y + shape.nameHeight * fit.scale };
-  const e = shape.emblem * fit.scale;
-  const bottom = fit.y + shape.drop * fit.scale;
-  const emblem = { x0: fit.x - e / 2, y0: bottom - e, x1: fit.x + e / 2, y1: bottom };
-  return e > 0 ? [bar, emblem] : [bar];
+  return { x0: fit.x - w, y0: fit.y, x1: fit.x + w, y1: fit.y + shape.nameHeight * fit.scale };
 }
 
 function labelInside(poly: Pt[], shape: LabelShape, fit: LabelFit): boolean {
-  return rectsOf(shape, fit).every(({ x0, y0, x1, y1 }) =>
-    [
-      { x: x0, y: y0 },
-      { x: x1, y: y0 },
-      { x: x1, y: y1 },
-      { x: x0, y: y1 },
-    ].every((p) => inRing(p, poly)),
-  );
+  const { x0, y0, x1, y1 } = rectOf(shape, fit);
+  return [
+    { x: x0, y: y0 },
+    { x: x1, y: y0 },
+    { x: x1, y: y1 },
+    { x: x0, y: y1 },
+  ].every((p) => inRing(p, poly));
 }
 
-function overlap(a: Rect[], b: Rect[]): boolean {
-  return a.some((r) => b.some((t) => r.x0 < t.x1 && t.x0 < r.x1 && r.y0 < t.y1 && t.y0 < r.y1));
+function overlap(a: Rect, b: Rect): boolean {
+  return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 }
 
-/** A name six times as wide as it is tall, with no emblem: one solid box. */
-const BAR: LabelShape = { nameWidth: 6, nameHeight: 1, emblem: 0, drop: 0 };
-/** A long name with an emblem three name-heights square on top of it. */
-const T: LabelShape = { nameWidth: 10, nameHeight: 1, emblem: 3, drop: 0.3 };
+/** A name six times as wide as it is tall. */
+const BAR: LabelShape = { nameWidth: 6, nameHeight: 1 };
+/** A longer name. */
+const LONG: LabelShape = { nameWidth: 10, nameHeight: 1 };
 
 describe("scanPiece", () => {
   it("lists each line's stretches inside the ring, left to right", () => {
@@ -116,17 +111,17 @@ describe("placeLabels for one piece", () => {
     expect(barMiddle(BAR, fit)).toBeCloseTo(200, -1);
   });
 
-  it("hangs a tiny piece's name under an emblem on its centre, at the floor size", () => {
+  it("puts a tiny piece's name on its centre, at the floor size", () => {
     const pocket = rect(0, 0, 30, 20);
-    const fit = fitLabel(scanRing(pocket), T, 100, 12);
+    const fit = fitLabel(scanRing(pocket), LONG, 100, 12);
     expect(fit.inside).toBe(false);
     expect(fit.scale).toBe(12);
     expect(fit.x).toBeCloseTo(15);
-    expect(fit.y - (T.emblem / 2 - T.drop) * fit.scale).toBeCloseTo(10);
+    expect(barMiddle(LONG, fit)).toBeCloseTo(10);
   });
 
   it("stops a big compact piece's name at the cap", () => {
-    const fit = fitLabel(scanRing(rect(0, 0, 2000, 2000)), T, 60, 5);
+    const fit = fitLabel(scanRing(rect(0, 0, 2000, 2000)), LONG, 60, 5);
     expect(fit.scale).toBe(60);
     expect(fit.inside).toBe(true);
   });
@@ -134,12 +129,12 @@ describe("placeLabels for one piece", () => {
   it("keeps the name near the centre of area, smaller, rather than move it to a wider base", () => {
     const tower = ring(100, 0, 300, 0, 300, 300, 400, 300, 400, 400, 0, 400, 0, 300, 100, 300);
     const scan = scanRing(tower, 48);
-    const fit = fitLabel(scan, T, 100, 5);
-    expect(Math.abs(barMiddle(T, fit) - scan.cy)).toBeLessThanOrEqual(WINDOW * 400);
-    expect(barMiddle(T, fit)).toBeLessThan(300);
+    const fit = fitLabel(scan, LONG, 100, 5);
+    expect(Math.abs(barMiddle(LONG, fit) - scan.cy)).toBeLessThanOrEqual(WINDOW * 400);
+    expect(barMiddle(LONG, fit)).toBeLessThan(300);
     expect(fit.x).toBeCloseTo(200, 0);
-    expect(fit.scale * T.nameWidth).toBeLessThan(230);
-    expect(labelInside(tower, trimmed(T), fit)).toBe(true);
+    expect(fit.scale * LONG.nameWidth).toBeLessThan(230);
+    expect(labelInside(tower, trimmed(LONG), fit)).toBe(true);
   });
 
   it("takes the row near the centre where the name comes out largest", () => {
@@ -155,12 +150,11 @@ describe("placeLabels for one piece", () => {
   it("keeps the label clear of a hole", () => {
     const hole = rect(180, 180, 220, 220);
     const scan = scanPiece([rect(0, 0, 400, 400), hole], 48);
-    const fit = fitLabel(scan, T, 100, 5);
-    for (const { x0, y0, x1, y1 } of rectsOf(T, fit)) {
-      const dx = Math.max(x0 - 200, 0, 200 - x1);
-      const dy = Math.max(y0 - 200, 0, 200 - y1);
-      expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(Math.hypot(20, 20) + HOLE_CLEARANCE - 1e-9);
-    }
+    const fit = fitLabel(scan, LONG, 100, 5);
+    const { x0, y0, x1, y1 } = rectOf(LONG, fit);
+    const dx = Math.max(x0 - 200, 0, 200 - x1);
+    const dy = Math.max(y0 - 200, 0, 200 - y1);
+    expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(Math.hypot(20, 20) + HOLE_CLEARANCE - 1e-9);
   });
 
   it("slides the name off the centre just far enough to use the whole stretch", () => {
@@ -195,7 +189,7 @@ describe("placeLabels", () => {
   it("keeps two nearby pockets' labels apart, the larger in its own best spot", () => {
     const [first, second] = placeLabels([pocket, big]);
     expect(first && second).toBeTruthy();
-    expect(overlap(rectsOf(BAR, first!), rectsOf(BAR, second!))).toBe(false);
+    expect(overlap(rectOf(BAR, first!), rectOf(BAR, second!))).toBe(false);
     expect(second).toEqual(fitLabel(big.scan, big.shape, big.maxScale, big.minScale));
   });
 

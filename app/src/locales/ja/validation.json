@@ -37,19 +37,303 @@
   },
   "validation.coordinate_transform": {
     "text": "シナリオにcoordinate_transformがあります。位置は変換前の値で表示されます",
-    "from": "e1dba90d"
+    "from": "56dcca0c"
+  },
+  "validation.damaged.agreement": {
+    "text": "従属協定 #{id}",
+    "from": "6caf0b23"
+  },
+  "validation.damaged.ambient_object": {
+    "text": "環境オブジェクト #{id}",
+    "from": "1b96f7c6"
+  },
+  "validation.damaged.army": {
+    "text": "地上軍 #{id}",
+    "from": "d599e631"
+  },
+  "validation.damaged.asset": {
+    "text": "諜報協力者 #{id}",
+    "from": "908da117"
+  },
+  "validation.damaged.building": {
+    "text": "建造物 #{id}",
+    "from": "e4fb4753"
+  },
+  "validation.damaged.bypass": {
+    "text": "ワームホールまたはゲートウェイ #{id}",
+    "from": "68985438"
+  },
+  "validation.damaged.colony": {
+    "text": "植民地 #{id}",
+    "from": "c13f131c"
+  },
+  "validation.damaged.council_position": {
+    "text": "評議会職 #{id}",
+    "from": "2027348e"
+  },
+  "validation.damaged.debris": {
+    "text": "デブリ #{id}",
+    "from": "99a4b05e"
+  },
+  "validation.damaged.deposit": {
+    "text": "開発特性 #{id}",
+    "from": "6439c5b2"
+  },
+  "validation.damaged.design": {
+    "text": "艦船の設計 #{id}",
+    "from": "307dab5c"
+  },
+  "validation.damaged.district": {
+    "text": "区域 #{id}",
+    "from": "313a948b"
+  },
+  "validation.damaged.empire": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "validation.damaged.exhibit": {
+    "text": "展示品 #{id}",
+    "from": "edfa331f"
+  },
+  "validation.damaged.federation": {
+    "text": "連邦 #{id}",
+    "from": "ed5c630e"
+  },
+  "validation.damaged.first_contact": {
+    "text": "ファーストコンタクト #{id}",
+    "from": "bfb98a73"
+  },
+  "validation.damaged.fleet": {
+    "text": "艦隊 #{id}",
+    "from": "407d8d15"
+  },
+  "validation.damaged.fleet_template": {
+    "text": "艦隊テンプレート #{id}",
+    "from": "cce31c72"
+  },
+  "validation.damaged.focus": {
+    "text": "帝国関心事項 #{id}",
+    "from": "34c98215"
+  },
+  "validation.damaged.ideology": {
+    "text": "イデオロギー #{id}",
+    "from": "a3d8df2c"
+  },
+  "validation.damaged.leader": {
+    "text": "リーダー #{id}",
+    "from": "5a9749f1"
+  },
+  "validation.damaged.megastructure": {
+    "text": "巨大構造物 #{id}",
+    "from": "e6f2f945"
+  },
+  "validation.damaged.missile": {
+    "text": "ミサイル #{id}",
+    "from": "d544b777"
+  },
+  "validation.damaged.mission": {
+    "text": "ミッション #{id}",
+    "from": "d454c9e1"
+  },
+  "validation.damaged.nebula": {
+    "text": "セーブデータの{n}番目の星雲",
+    "from": "e8ccc6f4"
+  },
+  "validation.damaged.nebula_at": {
+    "text": "{x}, {y}の星雲",
+    "from": "e8676047"
+  },
+  "validation.damaged.operation": {
+    "text": "諜報作戦 #{id}",
+    "from": "5ea1447e"
+  },
+  "validation.damaged.orbital_line": {
+    "text": "軌道線 #{id}",
+    "from": "4b11e5e8"
+  },
+  "validation.damaged.patron_relation": {
+    "text": "シュラウドのパトロンとの関係 #{id}",
+    "from": "1d8ed232"
+  },
+  "validation.damaged.planet": {
+    "text": "惑星 #{id}",
+    "from": "44642c38"
+  },
+  "validation.damaged.pop": {
+    "text": "POP #{id}",
+    "from": "ef6a55f9"
+  },
+  "validation.damaged.pop_faction": {
+    "text": "派閥 #{id}",
+    "from": "f7713084"
+  },
+  "validation.damaged.pop_group": {
+    "text": "POPグループ #{id}",
+    "from": "92ff67f1"
+  },
+  "validation.damaged.pop_job": {
+    "text": "職業 #{id}",
+    "from": "b015fbe8"
+  },
+  "validation.damaged.psionic_aura": {
+    "text": "サイオニック・オーラ #{id}",
+    "from": "240d9b9c"
+  },
+  "validation.damaged.queue": {
+    "text": "建設キュー #{id}",
+    "from": "2854b1bb"
+  },
+  "validation.damaged.queue_item": {
+    "text": "建設キューの項目 #{id}",
+    "from": "324aecf0"
+  },
+  "validation.damaged.resolution": {
+    "text": "決議 #{id}",
+    "from": "e4e20dc6"
+  },
+  "validation.damaged.rift": {
+    "text": "天体の裂け目 #{id}",
+    "from": "127d0cda"
+  },
+  "validation.damaged.section.council_positions": {
+    "text": "評議会職のリスト",
+    "from": "65d08c81"
+  },
+  "validation.damaged.section.flags": {
+    "text": "グローバルフラグのリスト",
+    "from": "5a1c52f8"
+  },
+  "validation.damaged.section.galaxy": {
+    "text": "銀河の設定",
+    "from": "9bac0c5e"
+  },
+  "validation.damaged.section.galaxy_radius": {
+    "text": "銀河のサイズ",
+    "from": "73fcb684"
+  },
+  "validation.damaged.section.other": {
+    "text": "セーブデータの{section}セクション",
+    "from": "4e33c89a"
+  },
+  "validation.damaged.section.planets": {
+    "text": "惑星のリスト",
+    "from": "71133d8e"
+  },
+  "validation.damaged.section.player": {
+    "text": "プレイヤーのリスト",
+    "from": "37dccc2f"
+  },
+  "validation.damaged.section.queues": {
+    "text": "建設キューのリスト",
+    "from": "98c1dee7"
+  },
+  "validation.damaged.section.sectors": {
+    "text": "セクターのリスト",
+    "from": "2c1da94a"
+  },
+  "validation.damaged.section.starbases": {
+    "text": "星系基地のリスト",
+    "from": "531f4afb"
+  },
+  "validation.damaged.sector": {
+    "text": "セクター #{id}",
+    "from": "8f121704"
+  },
+  "validation.damaged.ship": {
+    "text": "艦船 #{id}",
+    "from": "d3e5a6db"
+  },
+  "validation.damaged.site": {
+    "text": "考古学調査地点 #{id}",
+    "from": "35025267"
+  },
+  "validation.damaged.situation": {
+    "text": "状況 #{id}",
+    "from": "af398e5a"
+  },
+  "validation.damaged.species": {
+    "text": "種族 #{id}",
+    "from": "8afba444"
+  },
+  "validation.damaged.spy_network": {
+    "text": "諜報網 #{id}",
+    "from": "2bbde4a4"
+  },
+  "validation.damaged.star": {
+    "text": "恒星 #{id}",
+    "from": "43a45cb1"
+  },
+  "validation.damaged.starbase": {
+    "text": "星系基地 #{id}",
+    "from": "728ee6b8"
+  },
+  "validation.damaged.storm": {
+    "text": "宇宙嵐 #{id}",
+    "from": "990e0c0a"
+  },
+  "validation.damaged.storm_field": {
+    "text": "宇宙嵐の影響 #{id}",
+    "from": "832a723c"
+  },
+  "validation.damaged.strike_craft": {
+    "text": "軍用機 #{id}",
+    "from": "cd0f6c7a"
+  },
+  "validation.damaged.system": {
+    "text": "星系 #{id}",
+    "from": "415d02a6"
+  },
+  "validation.damaged.trade_route": {
+    "text": "交易路 #{id}",
+    "from": "be43e4db"
+  },
+  "validation.damaged.truce": {
+    "text": "休戦 #{id}",
+    "from": "7bfaea2c"
+  },
+  "validation.damaged.war": {
+    "text": "戦争 #{id}",
+    "from": "5d04ca95"
+  },
+  "validation.damaged.waystation_network": {
+    "text": "中継所ネットワーク #{id}",
+    "from": "0267e55c"
+  },
+  "validation.damaged.wormhole": {
+    "text": "ワームホール #{id}",
+    "from": "40a83cfa"
+  },
+  "validation.damaged.zone": {
+    "text": "区域特化 #{id}",
+    "from": "768afa9f"
+  },
+  "validation.damaged.zone_slot": {
+    "text": "区域特化の枠 #{id}",
+    "from": "0e88da83"
   },
   "validation.disconnected": {
     "text": {
       "other": "銀河は連結グループ{n}個に分かれています (読み込み時は{baseline}個)。新たに分離した星系：{systems}"
     },
-    "from": "13bbded4"
+    "from": "1964f2f1"
   },
   "validation.duplicate_system_effect": {
     "text": {
       "other": "{system}に効果ブロックが{n}個あります。ゲームは最後の1つだけを実行するため、必要なものをそこへ移してください。"
     },
     "from": "369ff15b"
+  },
+  "validation.entry_skipped.part": {
+    "text": "{entry}は一部が破損しています",
+    "from": "01e59169"
+  },
+  "validation.entry_skipped.position": {
+    "text": "{entry}の位置データが破損しています",
+    "from": "d48d9efe"
+  },
+  "validation.entry_skipped.whole": {
+    "text": "{entry}は破損しています",
+    "from": "388d29be"
   },
   "validation.export_dropped": {
     "text": {
@@ -115,23 +399,23 @@
   },
   "validation.home_initializer": {
     "text": "星系 {system}は{initializer}を使う帝国の開始枠で、汎用の母星系イニシャライザーを使っていません",
-    "from": "4f1035a1"
+    "from": "0283af71"
   },
   "validation.home_replaced_generic": {
     "text": "星系 {system}は{initializer}を使う帝国の開始枠でしたが、書き出しで汎用の開始位置に置き換えられました",
-    "from": "8cdf0288"
+    "from": "e01de4f5"
   },
   "validation.home_replaced_plain": {
     "text": "星系 {system}は{initializer}を使う帝国の開始枠でしたが、書き出しで通常の星系に置き換えられました",
-    "from": "3c4a0c2f"
+    "from": "5fe2419d"
   },
   "validation.isolated": {
     "text": "星系 {system}にハイパーレーンがありません",
-    "from": "7b35473d"
+    "from": "81039aa6"
   },
   "validation.isolated_l_gate": {
     "text": "星系 {system}にハイパーレーンはなく、Lゲートが開通したあとは、そのLゲート経由でのみ到達できます",
-    "from": "616b6791"
+    "from": "f5c83611"
   },
   "validation.l_cluster_system": {
     "text": "{system}は、ゲームがLクラスターを配置する場所にあります。",
@@ -139,19 +423,19 @@
   },
   "validation.lane_asymmetric": {
     "text": "星系 {system}は{to}へのレーンを登録していますが、{to}は{system}を登録していません",
-    "from": "27bf8309"
+    "from": "3d428f4e"
   },
   "validation.lane_duplicate": {
     "text": "星系 {system}は{to}へのレーンを複数回登録しています",
-    "from": "6361b2ce"
+    "from": "671c811f"
   },
   "validation.lane_endpoint_missing": {
     "text": "星系 {system}に、存在しない{to}へのレーンがあります",
-    "from": "b3eaa0c4"
+    "from": "76ba69b7"
   },
   "validation.lane_self": {
     "text": "星系 {system}に自分自身へのレーンがあります",
-    "from": "ce79cd33"
+    "from": "72eaa24c"
   },
   "validation.marauder_base_orphan": {
     "text": "{base}はマローダー氏族{clan}の前哨地ですが、隣に氏族の本拠地がありません。ここには何も出現しません。",
@@ -179,17 +463,21 @@
     "text": "{home}はマローダー氏族{clan}の本拠地ですが、隣にある前哨地は1つだけです。氏族は、本拠地と、ハイパーレーンでつながる前哨地2つで構成されます。",
     "from": "cf7b4e2f"
   },
+  "validation.megastructure_away_from_planet": {
+    "text": "{megastructure}は{system}にありますが、建設先の{body}は{home}にあります。",
+    "from": "6cc53184"
+  },
   "validation.nebula_outside": {
-    "text": "星系 {system} ({name})は星雲 {nebula}のリストにありますが、中心から{distance}離れており、半径{radius}の外にあります",
-    "from": "c2522fbb"
+    "text": "星系 {system} ({name})は{nebula}のリストにありますが、中心から{distance}離れており、半径{radius}の外にあります",
+    "from": "4ce67abd"
   },
   "validation.nebula_unlisted": {
-    "text": "星系 {system} ({name})は星雲 {nebula} (半径{radius})の中心から{distance}離れていますが、どの星雲のリストにもありません",
-    "from": "60f05666"
+    "text": "星系 {system} ({name})は{nebula} (半径{radius})の中心から{distance}離れた位置にありますが、どの星雲のリストにもありません",
+    "from": "30cd1e7a"
   },
   "validation.out_of_bounds": {
     "text": "星系 {system}は中心から{distance}離れており、星系を置ける上限{limit}を超えています (銀河の半径は{radius})",
-    "from": "b0a6cdbf"
+    "from": "356bfa19"
   },
   "validation.player_seat_duplicate": {
     "text": {
@@ -197,9 +485,73 @@
     },
     "from": "9bfe3f28"
   },
+  "validation.nebula_unread": {
+    "text": "{nebula}は{text}を使っていますが、このファイルにその値がないため、地図では0として読み取ります",
+    "from": "f2b81c5b"
+  },
+  "validation.position_unread": {
+    "text": "{system}の位置は{text}ですが、このファイルにその値がないため、地図では0に表示します",
+    "from": "e3d34ba6"
+  },
   "validation.position_range": {
     "text": "星系 {system}の位置は範囲で、移動すると固定されます",
-    "from": "ca6c41ef"
+    "from": "45148704"
+  },
+  "validation.references.colony_other": {
+    "text": "{colony}は{planet}にありますが、{planet}は{other}を指しています。",
+    "from": "e04b2d27"
+  },
+  "validation.references.colony_unnamed": {
+    "text": "{colony}は{planet}にありますが、{planet}はどの植民地も指していません。ゲーム内では、{colony}の安定度が急落し、機能しなくなります。",
+    "from": "0f1873ef"
+  },
+  "validation.references.counter": {
+    "text": "last_created_systemは{counter}で、最大の星系ID {highest}より小さくなっています。",
+    "from": "507a6f23"
+  },
+  "validation.references.disagree": {
+    "text": "{holder}：{key}は{target}を指していますが、その{back}は{other}を指しています。",
+    "from": "14523114"
+  },
+  "validation.references.disagree_none": {
+    "text": "{holder}：{key}は{target}を指していますが、そこに{back}がありません。",
+    "from": "4c53442a"
+  },
+  "validation.references.duplicate_id": {
+    "text": "{table}にID {id}が複数あります。",
+    "from": "a7f008df"
+  },
+  "validation.references.fleet_ships_gone": {
+    "text": "{fleet}には艦船が残っていません。{ships}を指していますが、セーブデータに存在しません。",
+    "from": "c8c4e70e"
+  },
+  "validation.references.listed_twice": {
+    "text": "{target}は、{holders}の{list}に重複してリストされています。",
+    "from": "00d577cd"
+  },
+  "validation.references.missing": {
+    "text": "{holder}：{key}は{target}を指していますが、セーブデータに存在しません。",
+    "from": "de67ab9a"
+  },
+  "validation.references.orphan": {
+    "text": "{list}に{target}をリストしている{table}の項目がありません。",
+    "from": "84daf2f5"
+  },
+  "validation.references.shared_slot": {
+    "text": "{table}の有効なID {ids}が、同じスロットを共有しています。",
+    "from": "cfc3a42e"
+  },
+  "validation.references.system_gap": {
+    "text": "galactic_objectには{last}までのIDがありますが、ID {id}の項目がありません。",
+    "from": "0f7a1ca4"
+  },
+  "validation.references.system_gap_range": {
+    "text": "galactic_objectには{last}までのIDがありますが、ID {id}～{to}の項目がありません。",
+    "from": "59e8fa86"
+  },
+  "validation.references.unlisted": {
+    "text": "{holder}：{key}は{target}を指していますが、そちらの{list}にはリストされていません。",
+    "from": "e67e38c7"
   },
   "validation.rolled_near_seat": {
     "text": {

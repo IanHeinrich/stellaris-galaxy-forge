@@ -3,16 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted fleet #3, with 3 ships and 1 leader
-inverse: RestoreEntities "Restored fleet #3"
-  System 459 (1351 bytes)
-  Country 0 (30468 bytes)
-  Fleet 3 (1774 bytes)
-  Ship 3 (1227 bytes)
-  Ship 4 (1214 bytes)
-  Ship 5 (1214 bytes)
-  Leader 67108889 (761 bytes)
-  CouncilPosition 201326598 (78 bytes)
-  FleetTemplate 0 (280 bytes)
 
 --- gamestate
 +++ gamestate

@@ -3,11 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #16 (dyson_swarm_3) in Vinh #174, and took back 1 modifier and 1 counter
-inverse: RestoreEntities "Restored megastructure #16 (dyson_swarm_3)"
-  System 174 (1037 bytes)
-  Planet 511 (673 bytes)
-  Country 11 (526148 bytes)
-  Megastructure 16 (210 bytes)
 
 --- gamestate
 +++ gamestate

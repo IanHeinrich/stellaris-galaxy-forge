@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { buttonIn } from "../../test/elements";
+import { buttonIn, buttons } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { UpdateView } from "../../generated/UpdateView";
-import { UpdateBody, type UpdateBodyProps } from "./UpdateDialog";
+import { useUpdateStore, type UpdateStatus } from "../../store/app/updateStore";
+import { UpdateBody, UpdateDialog, type UpdateBodyProps } from "./UpdateDialog";
 
 const UPDATE: UpdateView = {
   version: "0.6.0",
@@ -53,6 +53,19 @@ describe("an update the app can install itself", () => {
 
     buttonIn(tree, "Install and restart")!.props.onClick();
     expect(onInstall).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks with Later first and the yellow Install last", () => {
+    const html = renderToStaticMarkup(body({}));
+    expect(buttons(html).slice(-4)).toEqual([
+      "Later",
+      "Skip this version",
+      "Open releases page",
+      "Install and restart",
+    ]);
+    expect(html.match(/class="primary"[^>]*>[^<]*/g)).toEqual([
+      'class="primary">Install and restart',
+    ]);
   });
 
   it("formats notes written as the changelog writes them", () => {
@@ -125,7 +138,7 @@ describe("an update the app can install itself", () => {
 
   it("says how far the download has got, and does not offer to start it twice", () => {
     const tree = body({
-      status: "installing",
+      status: "downloading",
       progress: { downloaded: 1 << 20, total: 4 << 20, done: false },
     });
 
@@ -134,6 +147,27 @@ describe("an update the app can install itself", () => {
     expect(html).toContain("The app closes while the installer runs");
     expect(html).toContain('style="width:25%"');
     expect(buttonIn(tree, "Install and restart")!.props).toMatchObject({ disabled: true });
+    expect(buttonIn(tree, "Skip this version")!.props).toMatchObject({ disabled: true });
+    expect(buttonIn(tree, "Later")!.props).toMatchObject({ disabled: false });
+  });
+
+  it("cannot be closed while it hands over to the installer", () => {
+    const tree = body({ status: "installing" });
+
+    expect(renderToStaticMarkup(tree)).toContain("Downloaded · starting the installer");
+    for (const label of ["Install and restart", "Skip this version", "Later"]) {
+      expect(buttonIn(tree, label)!.props).toMatchObject({ disabled: true });
+    }
+  });
+
+  it("covers the whole window from the question until the app closes", () => {
+    const shown = (status: UpdateStatus) => {
+      useUpdateStore.setState({ status, update: UPDATE, dialog: true });
+      return renderToStaticMarkup(<UpdateDialog />);
+    };
+
+    expect(shown("downloading")).not.toContain("position:fixed");
+    expect(shown("installing")).toContain("position:fixed");
   });
 });
 
@@ -148,6 +182,14 @@ describe("a copy that is replaced by hand", () => {
 });
 
 describe("the other answers a check can give", () => {
+  it("shows that it is still checking, in a window no wider than a question", () => {
+    useUpdateStore.setState({ status: "checking", update: null, dialog: true });
+    const html = renderToStaticMarkup(<UpdateDialog />);
+    expect(html).toContain('class="dialog question-dialog"');
+    expect(html).toMatch(/role="progressbar"[^>]*aria-label="Checking for updates"/);
+    expect(html).toContain("indeterminate");
+  });
+
   it("says the running copy is up to date, with nothing to do about it", () => {
     const tree = body({ status: "current", update: null });
 

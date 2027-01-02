@@ -10,10 +10,10 @@ import {
   valueSources,
   type ValueSource,
 } from "../../lib/details/spawnFacts";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { OpenButton } from "../OpenButton";
 import { Chip } from "../parts";
-import type { Press } from "./entity/OddsBar";
+import type { Press } from "./entity/picker/OddsBar";
 import { HoverCard } from "./HoverCard";
 import { PropertyRow } from "./parts";
 import { richMessage } from "../richMessage";

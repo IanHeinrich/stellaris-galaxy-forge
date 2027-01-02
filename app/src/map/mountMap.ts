@@ -1,6 +1,7 @@
 import { Application } from "pixi.js";
 // The app's CSP forbids eval; this swaps Pixi's generated shader code for precompiled paths.
 import "pixi.js/unsafe-eval";
+import { drawnScale, followDisplayScale } from "./displayScale";
 import { MapController } from "./MapController";
 import { onMapFailure, runEach } from "./mapFailure";
 
@@ -29,10 +30,16 @@ export function mountMap(host: HTMLElement, onFail: (error: unknown) => void): (
   const start = async () => {
     await app.init({
       resizeTo: host,
+      resolution: drawnScale(),
+      autoDensity: true,
       background: 0x05070d,
       antialias: true,
       preference: "webgl",
+      // The scenes take the canvas's pointer events themselves, and find what the pointer is on.
+      eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
     });
+    // The scene shown says the canvas's cursor, a pan's hand among them.
+    app.renderer.events.setCursor = () => {};
     ready = true;
     cleanups.push(() => app.destroy(true, { children: true }));
     if (stopped) {
@@ -40,6 +47,7 @@ export function mountMap(host: HTMLElement, onFail: (error: unknown) => void): (
       return;
     }
     host.appendChild(app.canvas);
+    cleanups.push(followDisplayScale(app, host));
 
     // Pixi's ticker draws no further frame once one throws, so the map would stand still unsaid.
     const { ticker } = app;

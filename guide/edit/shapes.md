@@ -47,9 +47,10 @@ shape, and <kbd>Esc</kbd> again to go back to the Select tool.
 
 ## In a save <Badge type="tip" text="Save" />
 
-A shape adds up to 200 systems to a save. How many depends on its
-points. It is meant for clusters, not whole galaxies. In a scenario the
-limit is 1,000.
+A shape can add up to 200 systems to a save. How many systems you get
+depends on its points. With [symmetry](#use-symmetry-with-a-shape) on, the 200 covers
+every copy. It is meant for clusters, not whole galaxies. In a scenario
+the limit is 1,000.
 
 - Galaxy Forge keeps new systems at least 10 units from every other system,
   the spacing the game spawns systems at. Points closer than that are always left out,
@@ -72,8 +73,8 @@ makes the galaxy.
 
 Stars chooses the star class of the systems a shape adds to a save:
 
-- Random, as in the game, is the default. It rolls ordinary stars as often
-  as Stellaris does when it makes a galaxy. It leaves out the stars the game
+- Random stars is the default. It rolls ordinary stars as often as the
+  game does when it makes a galaxy. It leaves out the stars the game
   keeps for special systems, such as pulsars.
 - A mix uses only the stars you tick, rolled by the game's odds.
 - A star, such as Class G Star, gives every system that star.
@@ -128,7 +129,7 @@ Shuffle rolls a new layout.
 A galaxy's systems always join up into one network, unless Lanes is Off.
 With New and nearby, a part linked to existing systems counts as joined
 through them. With symmetry on, a part can stay apart where no lane can
-join it in every copy.
+reach it without crossing another.
 
 The game builds its galaxy shapes itself, so these are look-alikes,
 modelled on galaxies Stellaris 4.5 generated.
@@ -262,6 +263,9 @@ the galaxy or mirrors it. Copies that land on each other become one, so a
 circle centred on the pivot isn't doubled. While symmetry is on, the
 options show a Symmetry line with the choice and how many copies it makes.
 
+With Lanes on New and nearby, each copy joins the systems around it, so
+the lanes out of each copy can differ.
+
 Each copy of the shape gets its own gaps. A ring centred on the pivot
 gets the gaps of every copy, so choose a number of gaps the copies divide.
 With four copies, 4 or 8 gaps stay as you set them.
@@ -275,19 +279,24 @@ Arrange moves systems you already have onto a shape, such as a ring of
 systems you painted by hand.
 
 1. Select the systems.
-2. Right-click one of them and pick Arrange…. The Inspector has the same
-   action as "Arrange in a shape…" in the Shape block of its Position
-   section.
+2. Right-click one of them and pick Arrange…. You can also open Position
+   in the Inspector and click "Arrange in a shape…" in its Shape block.
 3. Adjust the shape. It starts centred where you right-clicked and sized
    to fit the selection. The first time it is a circle. After that it is
    the last shape you arranged into.
 4. Press <kbd>Enter</kbd> or Arrange 7 systems.
 
 The map shows where each system goes. The count is fixed to the selection.
-Each system goes to the nearest free point, so their order around a ring
-follows where they were. Outline puts them along the edge, and a scattered
-or grid fill spreads them evenly inside the shape. A galaxy spreads them
-along its arms.
+Outline puts them along the edge, and a scattered or grid fill spreads
+them evenly inside the shape. A galaxy spreads them along its arms.
+
+"Keep linked systems and empires together", under Systems, puts systems
+joined by hyperlanes near each other so that fewer lanes cross, and keeps
+each empire's territory in one piece where it can. They hold their places
+while you drag or resize the shape. When you stop, some trade places to
+untangle more lanes. Untick it to send each system to the nearest free
+point instead, so their order around a ring follows where they were. The
+app remembers your choice.
 
 The whole arrange is one undo step. <kbd>Esc</kbd> moves nothing and puts
 back the tool you had.
@@ -295,9 +304,11 @@ back the tool you had.
 When arranging, Lanes chooses whether to keep the lanes between the
 selected systems:
 
-- Keep, the default, keeps every lane. Each lane stretches to follow the
-  move. A lane that would cross another lane, run along one, or pass
-  through a system is orange in the preview.
+- Keep, the default, keeps the lanes, which stretch to follow the move.
+  "Swap lanes that would cross" replaces only the lanes that would run into
+  other lanes or systems, or cross the hollow of a ring, with new ones
+  nearby. Every system stays connected as before. Untick it to keep every
+  lane. Lanes still crossing are orange in the preview.
 - Rebuild takes those lanes out and adds new ones, as a new shape would:
   Follow the shape, Lanes, Lane density and Generate lanes like the game
   work as above. New and nearby

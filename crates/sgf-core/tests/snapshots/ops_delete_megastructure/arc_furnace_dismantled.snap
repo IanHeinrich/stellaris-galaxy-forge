@@ -3,16 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #16 (orbital_arc_furnace_4) in Vinh #174, and took back 3 modifiers, 2 deposits and 1 counter
-inverse: RestoreEntities "Restored megastructure #16 (orbital_arc_furnace_4)"
-  System 174 (1037 bytes)
-  Planet 514 (727 bytes)
-  Planet 515 (997 bytes)
-  Planet 517 (1150 bytes)
-  Planet 520 (681 bytes)
-  Country 11 (526148 bytes)
-  Megastructure 16 (218 bytes)
-  Deposit 790 (81 bytes)
-  Deposit 802 (81 bytes)
 
 --- gamestate
 +++ gamestate

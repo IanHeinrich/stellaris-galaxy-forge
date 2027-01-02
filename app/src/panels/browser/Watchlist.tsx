@@ -5,8 +5,9 @@ import { shownLabel, unpinLabel, type WatchEntry } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useT } from "../../store/app/languageStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
+import { ENTER } from "../keys";
 import { PALETTE_KEYS } from "../paletteKeys";
 import { useCollapse, type Collapse } from "./collapse";
 import { Action, Eye, Group, Row } from "./rows";
@@ -94,7 +95,7 @@ function PinField() {
       value={text}
       onChange={(e) => setText(e.currentTarget.value)}
       onKeyDown={(e) => {
-        if (e.key !== "Enter") return;
+        if (e.key !== ENTER) return;
         e.preventDefault();
         pin(text);
         setText("");

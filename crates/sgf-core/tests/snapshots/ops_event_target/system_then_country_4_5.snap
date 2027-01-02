@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added event target sgf_country for Test Empire #0
-inverse: RemoveEventTarget { name: "sgf_country" }
 
 --- gamestate
 +++ gamestate

@@ -1,15 +1,15 @@
-import { useEffect } from "react";
 import { chosenFlag } from "../../lib/brush/flagBrush";
-import type { PrecursorChoice } from "../../lib/precursors";
+import type { PrecursorChoice } from "../../lib/empires/precursors";
 import { TOOL_OPTIONS } from "../../lib/toolCopy";
 import { toCss } from "../../lib/visual/color";
 import { precursorColor } from "../../lib/visual/precursorColors";
-import { useT } from "../../store/languageStore";
-import { useFlagPickerStore, type FlagChoiceTarget } from "../../store/flagPickerStore";
+import { useT } from "../../store/app/languageStore";
+import type { FlagChoiceTarget } from "../../store/pickers/flagPickerStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import { useToolStore } from "../../store/toolStore";
 import { FLAG_CHOICE_PICKER } from "../inspector/flags/FlagPicker";
-import { PlanetPicker } from "../inspector/entity/PlanetPicker";
+import { EntityPicker } from "../inspector/entity/picker/EntityPicker";
+import { RadioButtons } from "./tools/RadioButtons";
 
 /** The picker choosing the flag the brush paints, which adds to no holder. */
 const BRUSH_TARGET: FlagChoiceTarget = {
@@ -30,25 +30,20 @@ function RegionChoices({
   const setFlag = useToolStore((s) => s.setFlagName);
   if (choices.length === 0) return null;
   return (
-    <div
+    <RadioButtons
       className="segmented flag-choices"
-      role="radiogroup"
-      aria-label={t("chrome.flag_brush.regions")}
-    >
-      {choices.map((choice) => (
-        <button
-          key={choice.key}
-          type="button"
-          role="radio"
-          aria-checked={flag === choice.key}
-          aria-label={choice.name}
-          title={choice.name}
-          onClick={() => setFlag(choice.key)}
-        >
+      label={t("chrome.flag_brush.regions")}
+      value={flag}
+      onPick={setFlag}
+      choices={choices.map((choice) => ({
+        value: choice.key,
+        name: choice.name,
+        title: choice.name,
+        label: (
           <span className="swatch" style={{ background: toCss(precursorColor(choice.index)) }} />
-        </button>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   );
 }
 
@@ -62,15 +57,6 @@ export function FlagChoice() {
   const flag = chosenFlag(
     useToolStore((s) => s.flagName),
     choices,
-  );
-  const open = FLAG_CHOICE_PICKER.useIsOpen(BRUSH_TARGET);
-  // The picker is shared, so the brush's is closed with the options rather than left open unseen.
-  useEffect(
-    () => () => {
-      const picker = useFlagPickerStore.getState();
-      if (picker.target?.key === BRUSH_TARGET.key) picker.close();
-    },
-    [],
   );
   const region = choices.find((choice) => choice.key === flag);
   const { label, hint } = TOOL_OPTIONS.flag;
@@ -87,9 +73,7 @@ export function FlagChoice() {
           <span className="mono">{flag}</span>
         )}
       </span>
-      <div style={open ? { flexBasis: "100%" } : undefined}>
-        <PlanetPicker kind={FLAG_CHOICE_PICKER} target={BRUSH_TARGET} />
-      </div>
+      <EntityPicker kind={FLAG_CHOICE_PICKER} target={BRUSH_TARGET} />
     </>
   );
 }

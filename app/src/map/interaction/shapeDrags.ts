@@ -4,16 +4,16 @@ import type { Segment } from "../../lib/geometry/segments";
 import { provisionalIndex } from "../../lib/placement/lanes";
 import { systemsInside } from "../../lib/shapes/erase";
 import type { PendingShape, Shape, ShapeDragMods, ShapePreview } from "../../lib/shapes/types";
-import { useEditorStore } from "../../store/editorStore";
+import { eraseStroke } from "../../store/editor/brushEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { shapePreview } from "../../store/shapePreview";
+import { shapePreview } from "../../store/editor/shapePreview";
 import { useToolStore } from "../../store/toolStore";
 import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
 import type { ShapeDrawing, ShapeErasing } from "../layers/highlights/ShapeOverlay";
 import { centreOf, laidShape, specOf } from "../../lib/shapes/specs";
-import type { ShapeDrag } from "./MapIntent";
+import type { ShapeDrag, ShapeIntent } from "./MapIntent";
 
 /** How near the galaxy centre or a system a snapped point has to come, in screen pixels. */
 const SNAP_PX = 8;
@@ -30,7 +30,7 @@ export interface ShapeSink {
 }
 
 /**
- * The Shape tool's side of `MapIntent`: a drag draws, moves or reshapes the pending shape
+ * What the Shape tool asks of the map: a drag draws, moves or reshapes the pending shape
  * through the tool store, snapped as its keys say, and Esc puts back the shape it started from.
  * An Alt-drag draws a shape of its own and, let go, erases the systems inside it, leaving the
  * pending shape as it was.
@@ -38,7 +38,7 @@ export interface ShapeSink {
  * placed shape's systems stay drawn until its edit lands. With neither, the Special picker's
  * highlighted row is drawn the same way.
  */
-export class ShapeDrags {
+export class ShapeDrags implements ShapeIntent {
   /** The pending shape at the drag's first step, which a cancelled drag puts back. */
   private from: PendingShape | null = null;
   private dragging = false;
@@ -56,7 +56,7 @@ export class ShapeDrags {
     private readonly drawn: DrawnPositions,
   ) {}
 
-  drag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void {
+  shapeDrag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void {
     const tools = useToolStore.getState();
     if (!this.dragging) {
       this.dragging = true;
@@ -91,7 +91,7 @@ export class ShapeDrags {
     }
   }
 
-  end(cancelled: boolean): void {
+  endShapeDrag(cancelled: boolean): void {
     if (!this.dragging) return;
     const from = this.from;
     const erased = cancelled ? [] : (this.erasing?.ids ?? []);
@@ -99,7 +99,7 @@ export class ShapeDrags {
     this.from = null;
     this.erasing = null;
     this.requestFrame(false);
-    if (erased.length > 0) void useEditorStore.getState().eraseStroke(erased);
+    if (erased.length > 0) void eraseStroke(erased);
     const tools = useToolStore.getState();
     if (cancelled) {
       if (from) tools.restoreShape(from);
@@ -161,9 +161,7 @@ export class ShapeDrags {
     if (force) this.shown = { pending: null, preview: null, erasing: null };
     if (this.frame !== 0) return;
     const { pendingShape, placingShape } = useToolStore.getState();
-    const special = useMapChromeStore.getState().specialPreview;
-    const idle =
-      pendingShape === null && placingShape === null && special === null && this.erasing === null;
+    const idle = pendingShape === null && placingShape === null && this.erasing === null;
     const { pending, preview, erasing } = this.shown;
     if (idle && pending === null && preview === null && erasing === null) return;
     this.frame = requestAnimationFrame(() => {
@@ -182,11 +180,7 @@ export class ShapeDrags {
     const erasing = this.erasing;
     // An Alt-drag shows only its own shape while it lasts.
     const pending = erasing ? null : tools.pendingShape;
-    const preview = erasing
-      ? null
-      : pending
-        ? shapePreview()
-        : (tools.placingShape ?? useMapChromeStore.getState().specialPreview);
+    const preview = erasing ? null : pending ? shapePreview() : tools.placingShape;
     const was = this.shown;
     if (pending === was.pending && preview === was.preview && erasing === was.erasing) return;
     this.shown = { pending, preview, erasing };

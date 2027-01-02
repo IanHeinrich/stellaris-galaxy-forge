@@ -46,7 +46,11 @@ fn vanilla_shows_every_class_it_can_roll() {
         assert!(empty.is_empty(), "{text}");
     }
     for row in &report.no_planet_size {
-        let class = gd.planet_classes.get(&row.key).expect("a planet class");
+        let class = gd
+            .bodies
+            .planet_classes
+            .get(&row.key)
+            .expect("a planet class");
         assert_eq!(class.spawn_odds, 0.0, "{text}");
     }
     assert!(!report.stars_with_bodies.is_empty(), "{text}");

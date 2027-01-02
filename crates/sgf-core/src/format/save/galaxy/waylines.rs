@@ -4,58 +4,39 @@ use std::collections::HashMap;
 
 use crate::NULL_ID;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows};
-use crate::format::save::entity_at;
+use crate::format::save::added::Row;
 use crate::keys;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{ProjectionError, Waystation};
+use crate::projections::galaxy::{Skipped, Waystation};
 use crate::projections::read;
-use crate::scan::Index;
 
-/// Every network's waystations, sorted by network then system. A starbase no system
-/// lists is skipped: nothing locates it on the map.
+/// Every network's waystations as it now lists them, sorted by network then system. A starbase
+/// no system lists is skipped: nothing locates it on the map.
 pub(super) fn extract(
-    index: &Index,
-    src: &[u8],
+    doc: &Document,
     starbase_system: &HashMap<u32, u32>,
-) -> Result<Vec<Waystation>, ProjectionError> {
-    let mut networks = Vec::new();
-    for entity in index.entities(keys::WAYSTATION_NETWORKS) {
-        let Some(node) = read::entity_node(entity, src, keys::WAYSTATION_NETWORKS)? else {
-            continue;
-        };
-        let Ok(network) = u32::try_from(entity.id) else {
-            continue;
-        };
-        networks.push((network, read::ids(&node, keys::WAYSTATIONS, src)));
-    }
-    Ok(located(networks, starbase_system))
-}
-
-/// [`extract`] from the networks and the systems as the document now holds them.
-pub(super) fn extract_current(doc: &Document) -> Result<Vec<Waystation>, ProjectionError> {
-    let mut starbase_system = HashMap::new();
-    for system in rows(doc, Table::Entity(EntityKind::System))? {
-        for starbase in read::ids(&system.node, keys::STARBASES, system.src) {
-            if starbase != NULL_ID {
-                starbase_system.entry(starbase).or_insert(system.id);
-            }
-        }
-    }
+    skipped: &mut Skipped,
+) -> Vec<Waystation> {
     let mut networks = Vec::new();
     for entity in doc.index().entities(keys::WAYSTATION_NETWORKS) {
         let anchor = Anchor::Original(entity.stmt);
-        let current = entity_at(doc, anchor).map_err(|source| ProjectionError::Entity {
-            section: keys::WAYSTATION_NETWORKS,
-            id: entity.id,
-            source,
-        })?;
-        if let (Some((node, src)), Ok(network)) = (current, u32::try_from(entity.id)) {
+        let read = read::current_entity(doc, keys::WAYSTATION_NETWORKS, entity.id, anchor);
+        let read = skipped.keep(read).flatten();
+        if let (Some((node, src)), Ok(network)) = (read, u32::try_from(entity.id)) {
             networks.push((network, read::ids(&node, keys::WAYSTATIONS, src)));
         }
     }
-    Ok(located(networks, &starbase_system))
+    located(networks, starbase_system)
+}
+
+/// Add the starbases that `system`, a `galactic_object` row, lists, each by the first system
+/// that lists it.
+pub(super) fn add_starbases(starbase_system: &mut HashMap<u32, u32>, system: &Row) {
+    for starbase in read::ids(&system.node, keys::STARBASES, system.src) {
+        if starbase != NULL_ID {
+            starbase_system.entry(starbase).or_insert(system.id);
+        }
+    }
 }
 
 /// The waystations of `networks`, each with its starbases, by the system listing each.

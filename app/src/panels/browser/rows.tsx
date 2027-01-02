@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { Twisty } from "../Twisty";
 import "./browser.css";
 
@@ -139,9 +139,4 @@ export function Action({
       {glyph}
     </button>
   );
-}
-
-/** The room of an action a row leaves out, so the actions after it line up with other rows'. */
-export function NoAction() {
-  return <span className="browser-no-action" aria-hidden="true" />;
 }

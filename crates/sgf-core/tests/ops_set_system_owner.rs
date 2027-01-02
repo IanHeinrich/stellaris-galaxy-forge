@@ -1,5 +1,5 @@
 //! A system handed to another empire, on the three samples: what is written, the graph and
-//! details against a fresh open, undo and the inverse, and what is refused.
+//! details against a fresh open, undo, and what is refused.
 
 use std::collections::BTreeSet;
 
@@ -455,15 +455,15 @@ fn a_handover_breaks_no_reference() {
 }
 
 #[test]
-fn undo_and_the_inverse_put_back_every_byte() {
+fn undo_and_redo_put_back_every_byte() {
     for case in &CASES {
         let mut session = case.session();
         let before = current(&session);
-        let result = consistent_step(&mut session, case.name, case.op());
+        consistent_step(&mut session, case.name, case.op());
         let edited = current(&session);
-        let restored = session.apply_inverse(result.inverse).expect(case.name);
+        session.undo().expect(case.name).expect("an edit");
         assert!(holds(&session, &before), "{}", case.name);
-        session.apply_inverse(restored.inverse).expect(case.name);
+        session.redo().expect(case.name).expect("an edit");
         assert!(holds(&session, &edited), "{}", case.name);
     }
 }
@@ -523,16 +523,19 @@ fn a_handover_that_cannot_be_written_is_refused() {
     assert_refusals(
         &mut open(),
         [
-            (hand(9999, 1), "system 9999 does not exist"),
-            (hand(718, 9999), "country 9999 does not exist"),
-            (hand(718, 3), "Roschon #718 is already empire #3's"),
+            (hand(9999, 1), "System #9999 doesn't exist."),
+            (hand(718, 9999), "Country #9999 doesn't exist."),
+            (
+                hand(718, 3),
+                "No need to give Roschon #718 to empire #3, which already owns it.",
+            ),
         ],
     );
     assert_refusals(
         &mut common::open_3_4(),
         [(
             hand(0, 1),
-            "this edit needs a save from Stellaris 4.0 or later, not Cepheus v3.4.5",
+            "This edit needs a save from Stellaris 4.0 or later. This save is from Cepheus v3.4.5.",
         )],
     );
 }

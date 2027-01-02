@@ -2,7 +2,7 @@
 import type { CountryNode } from "../../generated/CountryNode";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
-import { isMarauder } from "../countryKinds";
+import { isMarauder } from "../empires/countryKinds";
 import type { Names } from "../names";
 import { DETAIL_SCALE } from "../visual/labels";
 import { STAR_BASE_PX, starDiameterPx } from "../visual/starSize";

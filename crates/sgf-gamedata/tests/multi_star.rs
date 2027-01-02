@@ -6,16 +6,18 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{BodyKind, Op, PrimaryName, SpecAnomaly, SpecBody, SpecStar};
+use sgf_core::ops::{
+    BodyKind, GivenName, NewModifier, Op, PrimaryName, SpecAnomaly, SpecBody, SpecStar,
+};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::layouts::{Eligibility, SaveFacts, Unsupported, eligibility};
+use sgf_gamedata::generate::menu::menu_clusters;
 use sgf_gamedata::generate::{
     Pick, cluster_op, for_save, layout_system_for, roll_cluster, special_op,
 };
-use sgf_gamedata::layouts::{Eligibility, SaveFacts, Unsupported, eligibility};
-use sgf_gamedata::menu::menu_clusters;
 
-use common::layouts::{by_name, of, stars};
+use common::layouts::{by_name, fixed_key, of, stars};
 use common::prepare::current;
 use common::{ABUNDANCE, INSTALL, SPOT, hand_written, open_4_5};
 
@@ -34,12 +36,14 @@ fn multi_star(gd: &GameData, key: &str) -> bool {
     let init = gd.initializers.get(key).expect(key);
     let class = init.class.as_deref().unwrap_or_default();
     let several = |star: &str| {
-        gd.star_classes
+        gd.bodies
+            .star_classes
             .get(star)
             .is_some_and(|c| c.planets.len() > 1)
     };
     several(class)
         || gd
+            .bodies
             .star_lists
             .get(class)
             .is_some_and(|list| list.stars.iter().any(|star| several(star)))
@@ -135,7 +139,7 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         assert_eq!(spec.star_class, "sc_trinary_1");
         assert_eq!(
             spec.star_name,
-            PrimaryName::Fixed("NAME_Alpha_Centauri_A".to_owned())
+            PrimaryName::Named(GivenName::fixed("NAME_Alpha_Centauri_A"))
         );
         assert_eq!(
             spec.star.name, None,
@@ -143,7 +147,7 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         );
         let placed: Vec<(&str, f64, Option<&str>)> = stars(spec)
             .iter()
-            .map(|s| (s.class.as_str(), s.orbit, s.name.as_deref()))
+            .map(|s| (s.class.as_str(), s.orbit, fixed_key(s)))
             .collect();
         assert_eq!(
             placed,
@@ -161,19 +165,19 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         let proxima = spec
             .planets
             .iter()
-            .position(|p| p.name.as_deref() == Some("NAME_Proxima_Centauri"))
+            .position(|p| fixed_key(p) == Some("NAME_Proxima_Centauri"))
             .expect("Proxima");
         let [b, c] = &spec.planets[proxima].moons[..] else {
             panic!("seed {seed}: two planets about Proxima");
         };
         assert_eq!(
-            (b.class.as_str(), b.orbit, b.name.as_deref()),
+            (b.class.as_str(), b.orbit, fixed_key(b)),
             ("pc_barren_cold", 35.0, Some("NAME_Proxima_Centauri_b"))
         );
         assert!(b.prevent_anomaly);
-        assert_eq!(b.modifiers, ["tidal_locked"]);
+        assert_eq!(b.modifiers, [NewModifier::permanent("tidal_locked")]);
         assert_eq!(
-            (c.class.as_str(), c.orbit, c.name.as_deref()),
+            (c.class.as_str(), c.orbit, fixed_key(c)),
             ("pc_gas_giant", 60.0, Some("NAME_Proxima_Centauri_c"))
         );
         assert_eq!(
@@ -231,9 +235,9 @@ fn procyon_and_sirius_keep_the_stars_their_layouts_write() {
                 .iter()
                 .map(|s| {
                     let name = match &s.name {
-                        Some(name) => name.clone(),
+                        Some(given) => given.name.text().to_owned(),
                         None => match &spec.star_name {
-                            PrimaryName::Fixed(name) => name.clone(),
+                            PrimaryName::Named(given) => given.name.text().to_owned(),
                             other => format!("{other:?}"),
                         },
                     };
@@ -266,7 +270,13 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
     let mut companion_deposits: BTreeSet<String> = BTreeSet::new();
     let mut fractional = 0;
     for (layout, class) in RANDOM {
-        let keys: Vec<&str> = gd.star_classes.get(class).unwrap().planet_keys().collect();
+        let keys: Vec<&str> = gd
+            .bodies
+            .star_classes
+            .get(class)
+            .unwrap()
+            .planet_keys()
+            .collect();
         let pick = Pick::Random(Some(class.to_owned()));
         let mut drawn = 0;
         for seed in 0..300 {
@@ -287,7 +297,7 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
             for companion in stars(&spec).into_iter().skip(1) {
                 companion_deposits.extend(companion.deposits.iter().cloned());
                 for satellite in &companion.moons {
-                    let def = gd.planet_classes.get(&satellite.class).unwrap();
+                    let def = gd.bodies.planet_classes.get(&satellite.class).unwrap();
                     assert!(!def.star, "{layout} seed {seed}");
                     if layout == "trinary_init_02" {
                         let band = def.distance_from_sun.expect("a drawn class has a band");
@@ -299,7 +309,13 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
                         );
                     }
                     for moon in &satellite.moons {
-                        assert!(gd.planet_classes.get(&moon.class).unwrap().can_be_moon);
+                        assert!(
+                            gd.bodies
+                                .planet_classes
+                                .get(&moon.class)
+                                .unwrap()
+                                .can_be_moon
+                        );
                         assert!(moon.moons.is_empty());
                     }
                 }
@@ -313,7 +329,11 @@ fn the_random_multi_star_layouts_roll_their_stars_and_companions_planets() {
                     );
                 }
                 "binary_init_02" => {
-                    let unhabitable = gd.planet_lists.get("rl_unhabitable_planets").unwrap();
+                    let unhabitable = gd
+                        .bodies
+                        .planet_lists
+                        .get("rl_unhabitable_planets")
+                        .unwrap();
                     let companion = stars(&spec)[1];
                     assert_eq!((spec.star.orbit, companion.orbit), (0.0, 240.0));
                     assert!((2..=3).contains(&companion.moons.len()));
@@ -364,7 +384,7 @@ fn a_rolled_trinary_systems_placeholders_are_its_planets_alone() {
         let rolled = gd.system_roll(7, "", "sc_trinary_1", roll, 400.0);
         assert!(rolled.rolls_planets);
         for body in &rolled.placeholders {
-            let class = gd.planet_classes.get(&body.class).expect("a class");
+            let class = gd.bodies.planet_classes.get(&body.class).expect("a class");
             assert!(!class.star, "roll {roll}: {}", body.class);
             assert!(body.orbit <= 400.0);
         }
@@ -401,8 +421,8 @@ fn sols_cluster_is_offered_and_rolls() {
 }
 
 /// Each multi-star system goes into the 4.5 sample with what its script plants, and taking
-/// it out and undoing that gives the same bytes. Without the extras the removal keeps no
-/// record of, it reads back whole: adding the read-back spec writes the same bytes.
+/// it out and undoing that gives the same bytes. Without the extras, taking it out leaves the
+/// sample as it was, and adding it again writes the same bytes.
 #[test]
 fn each_multi_star_system_round_trips_through_a_removal() {
     let Some(gd) = INSTALL.as_ref() else {
@@ -463,20 +483,25 @@ fn each_multi_star_system_round_trips_through_a_removal() {
 
         let mut session = open_4_5();
         session
-            .apply(bare)
+            .apply(bare.clone())
             .unwrap_or_else(|e| panic!("{layout}: {e}"));
         let added = current(&session);
         let system = last_added(&session);
-        let removed = session
+        session
             .apply(Op::RemoveSystem { system })
             .expect("the removal");
+        same(
+            &current(&session),
+            &original,
+            &format!("{layout}: the removal"),
+        );
         session
-            .apply_inverse(removed.inverse)
+            .apply(bare)
             .unwrap_or_else(|e| panic!("{layout}: {e}"));
         same(
             &current(&session),
             &added,
-            &format!("{layout}: the read-back"),
+            &format!("{layout}: added again"),
         );
     }
 }
@@ -624,7 +649,7 @@ fn a_fractional_fixed_distance_is_taken_as_written() {
         let jupiter = sol
             .planets
             .iter()
-            .find(|p| p.name.as_deref() == Some("NAME_Jupiter"))
+            .find(|p| fixed_key(p) == Some("NAME_Jupiter"))
             .expect("Jupiter");
         let orbits: Vec<f64> = jupiter.moons.iter().take(3).map(|m| m.orbit).collect();
         assert_eq!(orbits, [16.0, 18.5, 21.0], "seed {seed}");

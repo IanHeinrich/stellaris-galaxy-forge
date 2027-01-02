@@ -3,7 +3,7 @@ use sgf_core::ops::{ClassChange, PlanetClassRule};
 use ts_rs::TS;
 
 use super::hex;
-use crate::multi_star::fileable;
+use crate::generate::multi_star::fileable;
 use crate::registries::deposits::DepositDef;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;
@@ -150,11 +150,16 @@ pub struct PlanetClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub ringworld: Option<bool>,
-    /// `Some(true)` for a star class not drawn with the star shader (`star_gfx = no`; vanilla:
-    /// `pc_t_star`, `pc_rift_star`, `pc_protostar`); `None` otherwise.
+    /// `Some(true)` for a star class drawn as a planet is, with neither the star shader nor a
+    /// drawing of its own (vanilla: `pc_t_star` and `pc_protostar`); `None` otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub draws_as_planet: Option<bool>,
+    /// `Some(true)` for a star class drawn as an astral rift's crystals, with no star's surface
+    /// (`astral_rift_gfx = yes`, vanilla: `pc_rift_star`); `None` otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub astral_rift: Option<bool>,
     /// `Some(true)` for a planet class with no surface map to bake into a disc, drawn from
     /// its icon alone (vanilla: habitats, ring world segments and broken worlds); `None`
     /// otherwise.
@@ -183,6 +188,10 @@ pub struct PlanetClassView {
     pub hidden_model: Option<bool>,
     /// Which save planets may be changed to or from it.
     pub change: ClassChange,
+    /// For a built world, the other built worlds of its shape that have a name, by key.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub becomes: Vec<String>,
     /// How many models the install numbers for it, `<model>_01_entity` on; 0 when it names
     /// none.
     pub models: u32,
@@ -192,11 +201,18 @@ pub struct PlanetClassView {
     #[ts(optional)]
     pub disc_scale: Option<f64>,
     /// The model a body of this class is drawn from in place of a disc, `<entity>_01_entity`
-    /// without a culture prefix: a habitat's and a ring world segment's. `None` for any other
-    /// class, and for one that names no entity.
+    /// without a culture prefix: a habitat's, a ring world segment's and that of another built
+    /// class with the same entity as one of them, unless its model draws nothing. `None` for any
+    /// other class, and for one that names no entity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub body_model: Option<String>,
+    /// The model of a star class that adds light or a hole to the star's own surface, and so shows
+    /// on a star of another class given it (vanilla: a black hole's, a neutron star's, a pulsar's
+    /// and a toxoid star's). `None` for any other class.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub star_model: Option<String>,
 }
 
 /// A modifier that makes a planet a terraforming candidate, from the install's
@@ -215,14 +231,6 @@ pub struct TerraformCandidateView {
 /// model's `scale`, fitted to planets and stars measured in game at vanilla's space scale.
 const DISC_PER_ENTITY_SCALE: f64 = 0.0163;
 
-fn body_model(class: &PlanetClassDef) -> Option<String> {
-    let entity = class
-        .entity
-        .as_deref()
-        .filter(|_| class.habitat || class.ringworld)?;
-    Some(format!("{entity}_01_entity"))
-}
-
 /// `true` as `Some(true)`, the shape of a flag this view sends only when it matters.
 fn marker(flag: bool) -> Option<bool> {
     flag.then_some(true)
@@ -232,7 +240,8 @@ impl GameData {
     /// Every planet class, each with the terraform candidate modifier the install's
     /// terraform links give it, if any.
     pub fn planet_class_views(&self) -> Vec<PlanetClassView> {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .iter()
             .map(|pc| PlanetClassView {
                 key: pc.key.clone(),
@@ -244,30 +253,46 @@ impl GameData {
                 habitable: pc.colonizable,
                 star: pc.star,
                 terraform_candidate: self
+                    .bodies
                     .terraform_links
-                    .candidate(&pc.key, &self.static_modifiers),
+                    .candidate(&pc.key, &self.bodies.static_modifiers),
                 asteroid: marker(pc.asteroid),
                 ringworld: marker(pc.ringworld),
-                draws_as_planet: marker(pc.star && !pc.star_gfx),
+                draws_as_planet: marker(pc.draws_as_planet()),
+                astral_rift: marker(pc.star && pc.astral_rift_gfx),
                 flat_art: marker(self.flat_art(&pc.key)),
                 shattered: marker(self.shattered(&pc.key)),
                 moonless: marker(!pc.can_be_moon),
                 look_only: marker(pc.look_only),
                 hidden_model: marker(pc.hidden_model),
-                change: pc.change(),
+                change: self.bodies.planet_classes.change(pc),
+                becomes: self.structure_shapes(pc),
                 models: self.class_models(&pc.key),
                 disc_scale: self.disc_scale(pc),
-                body_model: body_model(pc),
+                body_model: self.body_model(pc),
+                star_model: self.star_model(pc),
             })
             .collect()
     }
 
+    fn body_model(&self, class: &PlanetClassDef) -> Option<String> {
+        let entity = class.entity.as_deref()?;
+        let modelled = |class: &PlanetClassDef| class.habitat || class.ringworld;
+        let shared = || {
+            let mut others = self.bodies.planet_classes.iter();
+            others.any(|other| modelled(other) && other.entity.as_deref() == Some(entity))
+        };
+        let built = class.artificial && !class.hidden_model;
+        (modelled(class) || (built && shared())).then(|| format!("{entity}_01_entity"))
+    }
+
     /// How large the game draws a body of `class` per `planet_size` point, from its
-    /// `entity_scale` and its model's `scale`. `None` where the model is not a planet or star
+    /// `entity_scale` and its model's `scale`, or for a star whose model has a sphere of its own, as
+    /// a black hole's, from how large that is. `None` where the model is not a planet or star
     /// sphere (an asteroid, a habitat, a ring world segment, a class drawn from its icon or in
     /// pieces), for a class drawn at a fixed scale, and for one that names no `entity_scale` or
     /// no model the install defines.
-    fn disc_scale(&self, class: &PlanetClassDef) -> Option<f64> {
+    pub(crate) fn disc_scale(&self, class: &PlanetClassDef) -> Option<f64> {
         let not_a_sphere = class.asteroid
             || class.habitat
             || class.ringworld
@@ -277,24 +302,51 @@ impl GameData {
             return None;
         }
         let asset_scale = planet_disc::asset_scale(self.models(), class.entity.as_deref()?)?;
-        Some(DISC_PER_ENTITY_SCALE * class.entity_scale? * asset_scale * self.border.body_scale)
+        let own_sphere = self.star_model(class);
+        let own_sphere = own_sphere.and_then(|model| self.own_sphere_scale(&model));
+        Some(
+            DISC_PER_ENTITY_SCALE
+                * class.entity_scale?
+                * own_sphere.unwrap_or(asset_scale)
+                * self.drawing.border.body_scale,
+        )
+    }
+
+    /// The other built worlds a planet of `class` is offered, by key: those of its shape, as
+    /// [`sgf_core::ops::StructureWorld::same_shape`] judges it, but for one the localisation gives
+    /// no name, since a player can't tell what it is. Empty for any other class.
+    pub fn structure_shapes(&self, class: &PlanetClassDef) -> Vec<String> {
+        let ClassChange::Structure(shape) = self.bodies.planet_classes.change(class) else {
+            return Vec::new();
+        };
+        self.bodies
+            .planet_classes
+            .iter()
+            .filter(|other| other.key != class.key && self.loc.raw(&other.key).is_some())
+            .filter(|other| {
+                let change = self.bodies.planet_classes.change(other);
+                matches!(change, ClassChange::Structure(o) if o.same_shape(&shape))
+            })
+            .map(|other| other.key.clone())
+            .collect()
     }
 
     /// What changing a save planet's class needs to know of `class`; `None` when the install
     /// has no such class.
     pub fn planet_class_rule(&self, class: &str) -> Option<PlanetClassRule> {
-        let def = self.planet_classes.get(class)?;
+        let def = self.bodies.planet_classes.get(class)?;
         Some(PlanetClassRule {
             class: def.key.clone(),
-            change: def.change(),
+            change: self.bodies.planet_classes.change(def),
             models: self.class_models(class),
         })
     }
 
     /// Every terraforming candidate modifier, in the install's rule order.
     pub fn terraform_candidate_views(&self) -> Vec<TerraformCandidateView> {
-        self.terraform_links
-            .candidates(&self.static_modifiers)
+        self.bodies
+            .terraform_links
+            .candidates(&self.bodies.static_modifiers)
             .map(|(modifier, requires)| TerraformCandidateView {
                 modifier: modifier.to_owned(),
                 requires: requires

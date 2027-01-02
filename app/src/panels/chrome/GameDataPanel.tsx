@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
 import type { DiagnosticView } from "../../generated/DiagnosticView";
 import type { GameDataSummary } from "../../generated/GameDataSummary";
 import type { ModView } from "../../generated/ModView";
 import type { Progress } from "../../generated/Progress";
 import { messageText, msg, t, wordingText } from "../../lib/i18n";
-import { phaseLabel } from "../../lib/text";
+import { phaseLabel, searchText } from "../../lib/text";
 import {
   LOCATE_USER_DIR,
   lacksPlayset,
@@ -14,17 +13,17 @@ import {
   userDirShown,
 } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
+import { locateInstall, locateUserDir } from "../dialogs/folders";
 import { HelpLink } from "../HelpLink";
 import { FilterField } from "../parts";
+import { ProgressBar } from "../dialogs/ProgressBar";
+import { Twisty } from "../Twisty";
 import "./chrome.css";
 import { EyeRow, Menu, MenuItem } from "./Menu";
 
 /** Above this many mods the menu offers a search box. */
 const MOD_SEARCH_MIN = 6;
-
-/** How many diagnostics the menu lists before it only counts the rest. */
-const DIAGNOSTIC_LIMIT = 20;
 
 function summaryTitle(summary: GameDataSummary): string {
   return t("chrome.game_data.summary_title", {
@@ -33,27 +32,37 @@ function summaryTitle(summary: GameDataSummary): string {
   });
 }
 
-/** What game data could not read or had to pick between, most recent load first. */
-function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) {
+/** The diagnostic for a definition several files give, which every playset has many of. */
+const OVERRIDE = "override";
+
+function DiagnosticRows({ diagnostics }: { diagnostics: DiagnosticView[] }) {
+  return (
+    <div className="menu-list">
+      {diagnostics.map((d, i) => (
+        <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
+          <span>{messageText(d.message)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** What game data had to pick between, folded until asked for. */
+function OverridesSection({ overrides }: { overrides: DiagnosticView[] }) {
   const t = useT();
-  const shown = diagnostics.slice(0, DIAGNOSTIC_LIMIT);
-  const rest = diagnostics.length - shown.length;
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="menu-section">
-        {t("chrome.game_data.diagnostics", { count: String(diagnostics.length) })}
-      </div>
-      <div className="menu-list">
-        {shown.map((d, i) => (
-          <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
-            <span className="muted">{d.kind}</span>
-            <span>{messageText(d.message)}</span>
-          </div>
-        ))}
-      </div>
-      {rest > 0 && (
-        <div className="menu-note muted">{t("chrome.game_data.more", { count: String(rest) })}</div>
-      )}
+      <button
+        type="button"
+        className="menu-section menu-disclosure"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Twisty open={open} />
+        {t("chrome.game_data.overrides", { count: String(overrides.length) })}
+      </button>
+      {open && <DiagnosticRows diagnostics={overrides} />}
     </>
   );
 }
@@ -75,8 +84,8 @@ function ModRow({ mod }: { mod: ModView }) {
 function ModsSection({ mods }: { mods: ModView[] }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const filtered = needle === "" ? mods : mods.filter((m) => m.name.toLowerCase().includes(needle));
+  const needle = searchText(query.trim());
+  const filtered = needle === "" ? mods : mods.filter((m) => searchText(m.name).includes(needle));
   return (
     <>
       <div className="menu-section">
@@ -136,6 +145,7 @@ export function GameDataPanel() {
   const status = useGameDataStore((s) => s.status);
   const summary = useGameDataStore((s) => s.summary);
   const error = useGameDataStore((s) => s.error);
+  const problems = useGameDataStore((s) => s.problems);
   const progress = useGameDataStore((s) => s.progress);
   const autoLoad = useGameDataStore((s) => s.autoLoad);
   const installPath = useGameDataStore((s) => s.installPath);
@@ -147,26 +157,13 @@ export function GameDataPanel() {
   const setAutoLoad = useGameDataStore((s) => s.setAutoLoad);
   const userDir = useGameDataStore((s) => s.userDir);
   const userDirRefusal = useGameDataStore((s) => s.userDirRefusal);
-  const chooseUserDir = useGameDataStore((s) => s.chooseUserDir);
   const forgetUserDir = useGameDataStore((s) => s.forgetUserDir);
-
-  const locate = async () => {
-    const picked = await open({
-      directory: true,
-      multiple: false,
-      title: t("chrome.game_data.locate_title"),
-    });
-    if (typeof picked === "string") await load(picked);
-  };
-
-  const locateUserDir = async () => {
-    const picked = await open({ directory: true, multiple: false, title: t(LOCATE_USER_DIR) });
-    if (typeof picked === "string") await chooseUserDir(picked);
-  };
 
   const install = summary?.install ?? installPath;
   const shownDir = userDirShown(summary, userDir);
-  const diagnostics = summary ? listedDiagnostics(summary.diagnostics) : [];
+  const listed = summary ? listedDiagnostics(summary.diagnostics) : [];
+  const overrides = listed.filter((d) => d.kind === OVERRIDE);
+  const diagnostics = listed.filter((d) => d.kind !== OVERRIDE);
   const title = summary ? summaryTitle(summary) : (error ?? undefined);
 
   return (
@@ -179,7 +176,12 @@ export function GameDataPanel() {
               <HelpLink place="gameData" topic={t("chrome.game_data.title")} dismiss={dismiss} />
             </div>
             <div className="menu-note">{install ?? t("chrome.game_data.none_found_yet")}</div>
-            {status === "error" && error && <div className="menu-note warn">{error}</div>}
+            {error && <div className="menu-note warn">{error}</div>}
+            {[...new Set([...problems.values()].map(({ message }) => message))].map((message) => (
+              <div key={message} className="menu-note warn">
+                {message}
+              </div>
+            ))}
             <div className="menu-section">{t(USER_DIR_LABEL)}</div>
             <div className="menu-note">
               {shownDir?.path ??
@@ -191,13 +193,16 @@ export function GameDataPanel() {
             )}
             {userDirRefusal && <div className="menu-note warn">{wordingText(userDirRefusal)}</div>}
             <div className="menu-rule" />
+            {summary && <ModsSection mods={summary.mods} />}
             {diagnostics.length > 0 && (
               <>
-                <DiagnosticsSection diagnostics={diagnostics} />
-                <div className="menu-rule" />
+                <div className="menu-section">
+                  {t("chrome.game_data.diagnostics", { count: String(diagnostics.length) })}
+                </div>
+                <DiagnosticRows diagnostics={diagnostics} />
               </>
             )}
-            {summary && <ModsSection mods={summary.mods} />}
+            {overrides.length > 0 && <OverridesSection overrides={overrides} />}
             <div className="menu-rule" />
             <EyeRow
               pressed={autoLoad === "on"}
@@ -241,7 +246,11 @@ export function GameDataPanel() {
               dismiss={dismiss}
               onClick={unload}
             />
-            <MenuItem label={t("chrome.game_data.locate")} dismiss={dismiss} onClick={locate} />
+            <MenuItem
+              label={t("chrome.game_data.locate")}
+              dismiss={dismiss}
+              onClick={locateInstall}
+            />
             {status !== "loading" && (
               <MenuItem
                 label={t("chrome.game_data.locate_user_dir", { label: t(LOCATE_USER_DIR) })}
@@ -260,12 +269,10 @@ export function GameDataPanel() {
         )}
       </Menu>
       {status === "loading" && (
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: `${Math.round((progress?.fraction ?? 0) * 100)}%` }}
-          />
-        </div>
+        <ProgressBar
+          label={pillLabel(status, summary, progress)}
+          fraction={progress?.fraction ?? 0}
+        />
       )}
     </div>
   );

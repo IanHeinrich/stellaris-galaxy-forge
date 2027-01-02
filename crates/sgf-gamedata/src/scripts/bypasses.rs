@@ -14,6 +14,7 @@ use sgf_core::projections::galaxy::BypassLink;
 use crate::GameData;
 use crate::condition::Condition;
 use crate::initializers::PartnerRef;
+use crate::mod_compatibility::paint_a_galaxy::WORMHOLE_EVENT;
 use crate::scripts::claims::PartnerExpr;
 use crate::scripts::facts::{self, ScenarioFacts};
 use crate::scripts::trigger::Facts;
@@ -229,9 +230,6 @@ pub fn scenario_bypasses(gd: &GameData, systems: &[ScenarioSystem<'_>]) -> Scena
     }
 }
 
-/// The event of Paint a Galaxy's companion mod that joins the pairs its star flags name.
-const PAINTED_WORMHOLE_EVENT: &str = "painted_galaxy_wormhole.1";
-
 /// Both ends of every flagged pair the scripts did not already draw, as day-one
 /// endpoints of the mod's event, kept in system order.
 pub fn add_flagged_pairs(bypasses: &mut ScenarioBypasses, links: &[BypassLink]) {
@@ -251,7 +249,7 @@ pub fn add_flagged_pairs(bypasses: &mut ScenarioBypasses, links: &[BypassLink]) 
                 kind: BypassKind::Wormhole,
                 partner: Some(partner),
                 source: BypassSource::DayOne {
-                    event: PAINTED_WORMHOLE_EVENT.to_owned(),
+                    event: WORMHOLE_EVENT.to_owned(),
                 },
                 assumed: false,
             });

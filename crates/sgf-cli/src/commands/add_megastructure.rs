@@ -4,11 +4,10 @@
 use std::path::Path;
 
 use sgf_core::ops::MegastructurePlace;
-use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
 use sgf_gamedata::generate::{self, HostMoons};
 
-use super::{Run, game_data, mutate};
+use super::{Run, game_data, mutate, open_fitted};
 
 /// Add a megastructure of type `kind` to system `system` at `place`, changing its planet as
 /// its build does unless `keep_planet` and dealing with the planet's moons as `moons` says when
@@ -25,7 +24,7 @@ pub fn run(
     opts: &LoadOptions,
 ) -> Run {
     let gd = game_data(opts)?;
-    let session = Session::open(sav)?;
+    let session = open_fitted(sav, &gd)?;
     let planned =
         generate::megastructure_op(&gd, &session, system, kind, place, keep_planet, moons)?;
     let outcome = mutate::apply_all(session, out, vec![planned.op])?;

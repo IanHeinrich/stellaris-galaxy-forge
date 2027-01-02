@@ -1,22 +1,24 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
+import { COMMON_GROUP, SAVED_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../../lib/addSystemRows";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useGeneratorStore } from "../../../store/generatorStore";
-import { useMapChromeStore } from "../../../store/mapChromeStore";
-import { useStarBuilderStore } from "../../../store/starBuilderStore";
-import { useStarPickerStore } from "../../../store/starPickerStore";
+import { useAddSystemStore } from "../../../store/pickers/addSystemStore";
+import { useStarBuilderStore } from "../../../store/pickers/starBuilderStore";
 import { drawnBy, lastDrawn } from "../../../test/drawn";
+import { mockedIpc } from "../../../test/ipc";
+import { stubPrefs } from "../../../test/prefs";
 import { resetStores } from "../../../store/storeFixture";
-import { arrangement, regularStarView, starClassView } from "../../../test/builders";
-import { MultiStarRows, StarClassItems } from "./AddSystemItems";
+import { regularStarView, starClassView } from "../../../test/builders";
+import { MoreSystemsItems, StarClassItems } from "./AddSystemItems";
 
 beforeEach(() => {
   resetStores();
+  stubPrefs(new Map());
+  mockedIpc.getSpecialLayouts.mockResolvedValue([]);
+  mockedIpc.getSpecialClusters.mockResolvedValue([]);
   useGameDataStore.setState({
     starClasses: new Map(
       [
@@ -43,68 +45,60 @@ function entries(...keys: string[]): string[] {
   return texts(drawnBy(() => renderToStaticMarkup(<StarClassItems x={0} y={0} stars={stars} />)));
 }
 
-const SPACE_MENU = {
-  target: { kind: "space", x: -50, y: -20 },
-  x: 400,
-  y: 300,
-  perUnit: { x: 2, y: 2 },
-} as never;
+/** Presses the menu's entry that reads `label`. */
+function pick(label: string) {
+  drawnBy(() => renderToStaticMarkup(<MoreSystemsItems x={-50} y={-20} />));
+  const entry = lastDrawn(
+    ({ props }) => typeof props.run === "function" && props.children === label,
+    label,
+  ) as { run(): void };
+  entry.run();
+}
 
-describe("the Add system menu's stars", () => {
-  it("lists the regular stars, and no More stars… while there are no others", () => {
-    useMapChromeStore.setState({ contextMenu: SPACE_MENU });
-    expect(entries("sc_g", "sc_m")).toEqual(["Named sc_g", "Named sc_m"]);
+describe("the Add system menu", () => {
+  it("lists the regular stars alone", () => {
+    expect(entries("sc_g", "sc_o", "sc_pair", "sc_m", "sc_trinary_1")).toEqual([
+      "Named sc_g",
+      "Named sc_m",
+    ]);
   });
 
-  it("leaves every other star to More stars…, which opens the star picker at the spot", () => {
-    useMapChromeStore.setState({ contextMenu: SPACE_MENU });
-    const listed = entries("sc_g", "sc_o", "sc_pair", "sc_m", "sc_trinary_1");
-    expect(listed).toEqual(["Named sc_g", "Named sc_m", "More stars… (3)"]);
-
-    const more = lastDrawn(
-      ({ props }) => typeof props.run === "function" && props.children === "More stars… (3)",
-      "More stars…",
-    ) as { run(): void };
-    more.run();
-    expect(useStarPickerStore.getState().picking).toEqual({
-      kind: "add",
-      at: { x: 0, y: 0 },
-      anchor: { x: 400, y: 300 },
-      perUnit: { x: 2, y: 2 },
-    });
-  });
-});
-
-describe("the Multi-star system submenu", () => {
-  it("offers a random binary, a random trinary and the builder, which opens at the spot", () => {
-    useMapChromeStore.setState({
-      contextMenu: {
-        target: { kind: "space", x: -50, y: -20 },
-        x: 400,
-        y: 300,
-        perUnit: { x: 2, y: 2 },
-      } as never,
-    });
-    const html = drawnBy(() => renderToStaticMarkup(<MultiStarRows x={-50} y={-20} />));
-    expect(texts(html)).toEqual(["Random binary", "Random trinary", "Build one…"]);
+  it("ends in the ways to every other system", () => {
+    const html = renderToStaticMarkup(<MoreSystemsItems x={-50} y={-20} />);
+    expect(texts(html)).toEqual([
+      "More systems…",
+      "Special systems…",
+      "My systems…",
+      "Build a multi-star system…",
+    ]);
     expect(html).toContain("context-menu-separated");
-
-    const build = lastDrawn(
-      ({ props }) => typeof props.run === "function" && props.children === "Build one…",
-      "Build one…",
-    ) as { run(): void };
-    build.run();
-    const builder = useStarBuilderStore.getState();
-    expect(builder.open).toBe(true);
-    expect(builder.at).toEqual({ x: -50, y: -20 });
-    expect(builder.anchor).toEqual({ x: 400, y: 300 });
-    expect(builder.perUnit).toEqual({ x: 2, y: 2 });
   });
 
-  it("offers a random quaternary once the install has a layout of four stars", () => {
-    const four = arrangement("paired_1", 4, "Two distant companions", 1);
-    useGeneratorStore.setState({ arrangements: [four] });
-    const html = renderToStaticMarkup(<MultiStarRows x={-50} y={-20} />);
-    expect(texts(html)).toEqual(["Random binary", "Random trinary", "Random quaternary"]);
+  it("opens the window at the common stars, then where it was left, and at the special systems", () => {
+    const window = () => useAddSystemStore.getState();
+    pick("More systems…");
+    expect(window().point).toEqual({ x: -50, y: -20 });
+    expect(window().group).toBe(COMMON_GROUP);
+
+    window().setGroup(STARS_GROUP);
+    window().close();
+    pick("Special systems…");
+    expect(window().group).toBe(SPECIAL_GROUP);
+    window().close();
+    pick("More systems…");
+    expect(window().group).toBe(STARS_GROUP);
+  });
+
+  it("opens the window at My systems, with nothing saved too", () => {
+    pick("My systems…");
+    expect(useAddSystemStore.getState()).toMatchObject({
+      point: { x: -50, y: -20 },
+      group: SAVED_GROUP,
+    });
+  });
+
+  it("opens the star builder at the spot", () => {
+    pick("Build a multi-star system…");
+    expect(useStarBuilderStore.getState().point).toEqual({ x: -50, y: -20 });
   });
 });

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave Alari planet #2 the landscape pc_gaia
-inverse: SetBodyLandscape { body: 2, landscape: None }
 
 --- gamestate
 +++ gamestate

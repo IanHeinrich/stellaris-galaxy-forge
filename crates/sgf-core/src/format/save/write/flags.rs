@@ -3,40 +3,20 @@
 //! country, and the marker flags other ops write beside what they add.
 
 use crate::Span;
-use crate::archive;
 use crate::cst::Node;
-use crate::date::GameDate;
 use crate::document::Document;
 use crate::emit::{Lines, inline};
-use crate::format::save::entity_at;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::PlanetEntry;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::place::{self, Place, insert_key};
-use crate::format::save::write::planet_entry::PlanetEntry;
-use crate::keys::{self, GAME_STARTED};
+use crate::format::save::write::shared::live_country;
+use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, check_value};
-use crate::ops::{Edit, FlagHolder, Op, OpError, ParseAt, Plan, Planned};
-use crate::overlay::Anchor;
-use crate::projections::read::flag_value;
+use crate::ops::rules::{Form, check_text};
+use crate::ops::{Edit, FlagHolder, OpError, Plan};
 use crate::session::Session;
 use crate::views::{Capabilities, FlagValue};
-
-/// The save's day one: the date of its global `game_started` flag, which a mod that moves the
-/// start year moves too, or [`GameDate::START`] once that flag is gone.
-pub(crate) fn day_one(doc: &Document) -> String {
-    doc.index()
-        .section(keys::FLAGS)
-        .and_then(|section| {
-            entity_at(doc, Anchor::Original(section.stmt))
-                .ok()
-                .flatten()
-        })
-        .and_then(|(flags, bytes)| {
-            let date = flags.find(GAME_STARTED, bytes)?.scalar_str(bytes)?;
-            Some(date.to_owned())
-        })
-        .unwrap_or_else(|| GameDate::START.hours().to_string())
-}
 
 /// The flags of entity `node` that `gone` picks, or its whole `flags` block when they are
 /// all it holds.
@@ -56,14 +36,38 @@ pub(crate) fn flag_spans(node: &Node, src: &[u8], gone: impl Fn(&str) -> bool) -
     picked
 }
 
-/// Take the flags `gone` picks off the entity `edit` holds, as [`flag_spans`] finds them.
-/// Whether any went.
+/// Take the flags `gone` picks off the entity `edit` holds, as [`flag_spans`] finds them, with
+/// those an earlier writer of the plan took. Whether any went.
 pub(crate) fn drop_flags(edit: &mut Edit, gone: impl Fn(&str) -> bool) -> Result<bool, OpError> {
-    let spans = flag_spans(edit.entity()?, &edit.buf, gone);
-    for &span in &spans {
+    let Some(flags) = edit.entity()?.find(keys::FLAGS, &edit.buf).cloned() else {
+        return Ok(false);
+    };
+    let picked = |flag: &Node| flag.key_str(&edit.buf).is_some_and(&gone);
+    let spans: Vec<Span> = (flags.children().iter())
+        .filter(|flag| picked(flag) && !edit.taken(flag.span()))
+        .map(Node::span)
+        .collect();
+    if spans.is_empty() {
+        return Ok(false);
+    }
+    if edit.empties(&flags, &spans) {
+        edit.bytes().remove_statement(flags.span());
+        return Ok(true);
+    }
+    for span in spans {
         edit.bytes().remove_statement(span);
     }
-    Ok(!spans.is_empty())
+    Ok(true)
+}
+
+/// Name the flag `name` of the entity `edit` holds `new`, when it has one.
+pub(crate) fn rename_flag(edit: &mut Edit, name: &str, new: &str) -> Result<(), OpError> {
+    let flags = edit.entity()?.find(keys::FLAGS, &edit.buf);
+    let held = flags.and_then(|flags| flags.find(name, &edit.buf));
+    if let Some(key) = held.and_then(|flag| flag.key) {
+        edit.replace_span(key, new);
+    }
+    Ok(())
 }
 
 /// Give the entity `edit` holds the flags `flags`, each with its date, after its last flag,
@@ -149,11 +153,6 @@ pub(crate) fn set_today(doc: &Document) -> Result<FlagValue, OpError> {
     })
 }
 
-/// Flag `name` holding `value`, as a statement written where one indented `indent` stands.
-pub(crate) fn flag_text(name: &str, value: FlagValue, indent: &[u8]) -> String {
-    NewFlag::of(name, value).text(indent)
-}
-
 /// One flag to write: a `name=<date>` line, or a timer's block.
 enum NewFlag<'a> {
     Line(String),
@@ -236,17 +235,9 @@ pub(crate) fn plan_add(
     s: &Session,
     holder: FlagHolder,
     name: &str,
-    value: Option<FlagValue>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let named = checked(s, holder, name, "AddFlag")?;
-    let value = match value {
-        Some(FlagValue::Other { text }) => {
-            check_value("errors.what.flag_value", &text)?;
-            FlagValue::Other { text }
-        }
-        Some(value) => value,
-        None => set_today(&s.doc)?,
-    };
+    let value = set_today(&s.doc)?;
     let edit = holder_edit(plan, s, holder)?;
     if !lines(edit, holder, name)?.is_empty() {
         return Err(OpError::unchanged(
@@ -279,15 +270,9 @@ pub(crate) fn plan_add(
         FlagHolder::Body { .. } => write_flags(edit, &flag, &place::planet::FLAGS)?,
         FlagHolder::Country { .. } => write_flags(edit, &flag, &place::country::FLAGS)?,
     }
-    Ok(Planned {
-        description: Message::new("ops.added_flag")
-            .arg("flag", name)
-            .arg("holder", named),
-        inverse: Op::RemoveFlag {
-            holder,
-            name: name.to_owned(),
-        },
-    })
+    Ok(Message::new("ops.added_flag")
+        .arg("flag", name)
+        .arg("holder", named))
 }
 
 pub(crate) fn plan_remove(
@@ -295,18 +280,17 @@ pub(crate) fn plan_remove(
     s: &Session,
     holder: FlagHolder,
     name: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let named = checked(s, holder, name, "RemoveFlag")?;
     let edit = holder_edit(plan, s, holder)?;
     let held = lines(edit, holder, name)?;
-    let Some(first) = held.first() else {
+    if held.is_empty() {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.flag_not_on")
                 .arg("flag", name)
                 .arg("holder", named),
         ));
-    };
-    let value = flag_value(first, &edit.buf);
+    }
     let spans: Vec<Span> = match holder {
         FlagHolder::Galaxy => held.iter().map(Node::span).collect(),
         _ => flag_spans(edit.entity()?, &edit.buf, |flag| flag == name),
@@ -314,16 +298,9 @@ pub(crate) fn plan_remove(
     for span in spans {
         edit.bytes().remove_statement(span);
     }
-    Ok(Planned {
-        description: Message::new("ops.removed_flag")
-            .arg("flag", name)
-            .arg("holder", named),
-        inverse: Op::AddFlag {
-            holder,
-            name: name.to_owned(),
-            value: Some(value),
-        },
-    })
+    Ok(Message::new("ops.removed_flag")
+        .arg("flag", name)
+        .arg("holder", named))
 }
 
 /// What a description calls `holder`, once the document is known to take its flags for
@@ -358,10 +335,10 @@ pub(crate) fn holder_edit<'p>(
         FlagHolder::Galaxy => plan.edit_flags(&s.doc),
         FlagHolder::System { system } => plan.edit(&s.doc, system),
         FlagHolder::Body { body } => {
-            let system = PlanetEntry::open(s, body)?.system;
+            let system = plan.system_after(PlanetEntry::open(s, body)?.system);
             plan.edit_planet(&s.doc, body, system)
         }
-        FlagHolder::Country { country } => plan.edit_country(&s.doc, country),
+        FlagHolder::Country { country } => live_country(plan, &s.doc, country),
     }
 }
 
@@ -376,13 +353,4 @@ fn lines(edit: &Edit, holder: FlagHolder, name: &str) -> Result<Vec<Node>, OpErr
     Ok(block
         .map(|block| block.find_all(name, &edit.buf).cloned().collect())
         .unwrap_or_default())
-}
-
-/// The save's current date, as its `meta` repeats it.
-pub(crate) fn today(doc: &Document) -> Result<GameDate, OpError> {
-    let date = archive::parse_meta(doc.meta())
-        .map(|meta| meta.date)
-        .map_err(|_| OpError::MissingKey(keys::meta::DATE))?;
-    date.parse()
-        .map_err(|_| OpError::parse(ParseAt::Meta, 0, format!("date {date:?} is not a date")))
 }

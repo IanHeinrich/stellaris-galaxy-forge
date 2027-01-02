@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { editsFlags, systemHeld } from "../../../lib/gameFlags";
-import { regionIndex } from "../../../lib/precursors";
+import { regionIndex } from "../../../lib/empires/precursors";
 import { useEditorStore } from "../../../store/editorStore";
 import type { FlagSends } from "../../../store/flagStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
 import { useSystemNames } from "../../../store/browserRows";
 import { linkedSystems, selectionLanes, useGalaxyStore } from "../../../store/galaxyStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/app/languageStore";
 import { deleteSystemsLabel } from "../../../lib/selectionCopy";
 import { msg } from "../../../lib/i18n";
+import { searchText } from "../../../lib/text";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
 import { useSelectionDeletion } from "../../useSelectionActions";
@@ -21,9 +22,10 @@ import { BulkStarClass } from "./BulkStarClass";
 import { LanesSection } from "./LanesSection";
 import { PositionSection } from "./PositionSection";
 import { SurveyBlock } from "../system/SurveyBlock";
-import { PreFtlAgesBlock } from "../entity/PreFtlBlock";
-import { useAgedCivilisations } from "../entity/useAgedCivilisations";
+import { PreFtlAgesBlock } from "../entity/empires/PreFtlBlock";
+import { useAgedCivilisations } from "../entity/empires/useAgedCivilisations";
 import { Chip, FILTER_MIN, FilterField } from "../../parts";
+import { HeadClose, PageHead } from "../PageHead";
 import { Section, Swatch } from "../parts";
 import { shortcutLabel } from "../../../lib/keys";
 
@@ -32,7 +34,7 @@ const CHIPS_SHOWN = 60;
 
 /**
  * Several systems selected: what they have in common, then their lanes, their positions, what is
- * set for all of them, the list of them and their removal.
+ * set for all of them, their precursors and flags, the list of them and their removal.
  */
 export function SelectionView() {
   const selection = useEditorStore((s) => s.selection);
@@ -47,16 +49,19 @@ export function SelectionView() {
   const isolated = selection.length - linkedSystems(systems, selection).length;
   return (
     <>
-      <div className="ins-head">
-        <span className="name">{t("selection.view.title", { n: selection.length })}</span>
-        <button
-          className="link ins-close"
-          onClick={() => void select(null)}
-          title={t("selection.view.clear_shortcut", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          {t("selection.view.clear")}
-        </button>
-      </div>
+      <PageHead
+        name={t("selection.view.title", { n: selection.length })}
+        action={
+          <HeadClose
+            title={t("selection.view.clear_shortcut", {
+              shortcut: shortcutLabel("clearSelection"),
+            })}
+            onClose={() => void select(null)}
+          >
+            {t("selection.view.clear")}
+          </HeadClose>
+        }
+      />
       <div className="ins-line muted">
         <span>
           {t("selection.view.summary", {
@@ -74,6 +79,7 @@ export function SelectionView() {
       <LanesSection />
       <PositionSection />
       <SetForAllSection />
+      <FlagsSection />
       <SelectedChips />
       <DeleteSelection />
     </>
@@ -81,21 +87,20 @@ export function SelectionView() {
 }
 
 /**
- * What every selected system is given: the star class, flags, surveys and pre-FTL age in a save,
- * the initializer in a scenario.
+ * What every selected system is given: the star class, surveys and pre-FTL age in a save, the
+ * initializer in a scenario.
  */
 function SetForAllSection() {
   const t = useT();
   const selection = useEditorStore((s) => s.selection);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const canAssign = useCanEdit("create_systems");
   const bodies = useCanEdit("bodies");
-  const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
   const surveys = useCanEdit("surveys");
   const reveals = useCanEdit("reveal_systems");
   const civilisations = useAgedCivilisations(selection);
   const ages = civilisations.length > 0;
-  if (!bodies && !canAssign && !flags && !surveys && !reveals && !ages) return null;
+  if (!bodies && !canAssign && !surveys && !reveals && !ages) return null;
   return (
     <Section
       id="selection.setAll"
@@ -106,7 +111,6 @@ function SetForAllSection() {
           <BulkStarClass ids={selection} />
         </EditBlock>
       )}
-      {flags && <SelectionFlags />}
       <SurveyBlock systems={selection} />
       <PreFtlAgesBlock civilisations={civilisations} />
       {canAssign && (
@@ -123,6 +127,18 @@ function SetForAllSection() {
           {selection.length === 3 && <MarauderClanButton className="edit-wide" ids={selection} />}
         </EditBlock>
       )}
+    </Section>
+  );
+}
+
+/** The selected systems' precursor regions and flags, folded: each is a list of its own. */
+function FlagsSection() {
+  const t = useT();
+  const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
+  if (!flags) return null;
+  return (
+    <Section id="selection.flags" title={t("selection.flags.title")} startClosed>
+      <SelectionFlags />
     </Section>
   );
 }
@@ -186,15 +202,13 @@ function SelectedChips() {
   const setSelection = useEditorStore((s) => s.setSelection);
   const systems = useGalaxyStore((s) => s.systems);
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const named = needle === "" ? selection.slice(0, CHIPS_SHOWN) : selection;
   const names = useSystemNames(named);
 
   const labels = named.map((id, i) => names[i] || `#${id}`);
   const matches = named.flatMap((id, i) =>
-    needle === "" || labels[i].toLowerCase().includes(needle) || `#${id}`.includes(needle)
-      ? [i]
-      : [],
+    needle === "" || searchText(labels[i]).includes(needle) || `#${id}`.includes(needle) ? [i] : [],
   );
   const shown = matches.slice(0, CHIPS_SHOWN);
   const hidden = (needle === "" ? selection.length : matches.length) - shown.length;

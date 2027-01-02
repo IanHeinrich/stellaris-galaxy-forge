@@ -1,5 +1,5 @@
 //! Save planets copied as specs and pasted as new bodies, on the 4.x samples: the paste's
-//! diff, what the pasted bodies read back as, byte-exact undo and inverse, a copy taken from
+//! diff, what the pasted bodies read back as, byte-exact undo, a copy taken from
 //! the 4.4 sample into the 4.5 one, and what is refused.
 
 use sgf_core::entity::EntityKind;
@@ -96,11 +96,13 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
             NewModifier {
                 modifier: "harvested_resources_mining".to_owned(),
                 days: vec![360],
+                multiplier: None,
                 feature: None,
             },
             NewModifier {
                 modifier: "extensive_moon_system".to_owned(),
                 days: Vec::new(),
+                multiplier: None,
                 feature: Some("pm_extensive_moon_system".to_owned()),
             },
         ]
@@ -130,16 +132,70 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
         "the giant's fixed key has no fixed-name bit"
     );
 
-    let inverse = session.apply(result.inverse).expect("the inverse");
-    assert_eq!(
-        current(&session),
-        session.doc().original(),
-        "{}",
-        inverse.entry.description
-    );
-    session.undo().expect("undo").expect("the inverse to undo");
-    session.undo().expect("undo").expect("the paste to undo");
+    // An added planet is refused while it has moons, so they go first.
+    for &body in result.created.planets.iter().rev() {
+        session.apply(Op::DeleteBody { body }).expect("delete it");
+    }
+    session
+        .apply(Op::SetInnerRadius {
+            system: KAZAM,
+            radius: 230.0,
+        })
+        .expect("the radius as it was");
     assert_eq!(current(&session), session.doc().original());
+    while session.undo().expect("undo").is_some() {}
+    assert_eq!(current(&session), session.doc().original());
+}
+
+/// The game can hold a modifier many times over in one item, or a part of it.
+#[test]
+fn a_modifiers_multiplier_is_pasted_with_it() {
+    let item = |multiplier: &str, days: &str| {
+        format!(
+            "\t\t\t\t\t\n\t\t\t\t\t{{\n{multiplier}\t\t\t\t\t\tmodifier=\"drone_deviancy\"\n\t\t\t\t\t\tdays={days}\n\t\t\t\t\t}}\n \n"
+        )
+    };
+    let items = [
+        item("\t\t\t\t\t\tmultiplier=50\n", "-1"),
+        item("\t\t\t\t\t\tmultiplier=0.53846\n", "-1"),
+        item("", "360"),
+    ]
+    .concat()
+    .replace(" \n\t\t\t\t\t\n", " \n");
+    let block = format!(
+        "\t\t\ttimed_modifier=\n\t\t\t{{\n\t\t\t\titems=\n\t\t\t\t{{\n{items}\t\t\t\t}}\n\t\t\t}}\n"
+    );
+    let source = open_4_5_edited(|gamestate| {
+        let at = gamestate.find("\nplanets=\n").expect("the planets");
+        let orbit = "\t\t\torbit=95\n";
+        let at = at + gamestate[at..].find(orbit).expect("planet 4") + orbit.len();
+        gamestate.insert_str(at, &block);
+    });
+    let copies = copy(&source, &[4]);
+    let modifier = |multiplier, days| NewModifier {
+        modifier: "drone_deviancy".to_owned(),
+        days: vec![days],
+        multiplier,
+        feature: None,
+    };
+    let held = [
+        modifier(Some(50.0), -1),
+        modifier(Some(0.53846), -1),
+        modifier(None, 360),
+    ];
+    assert_eq!(copies[0].modifiers, held);
+
+    let mut session = open_4_5();
+    let op = session
+        .save("errors.doing.paste_planets")
+        .expect("a save")
+        .paste_bodies_op(KAZAM, &copies, None)
+        .expect("a paste");
+    let result = session.apply(op).expect("the paste");
+    let id = pasted(&result);
+    let text = common::entity_text(&session, EntityKind::Planet, id);
+    assert!(text.contains(&block), "{text}");
+    reads_back(&session, id, &copies[0]);
 }
 
 #[test]
@@ -285,23 +341,23 @@ fn stars_megastructures_and_empty_pastes_are_refused() {
     let refusals = [
         (
             86,
-            "Trenacca #86 is a star: only a planet or moon can be copied",
+            "Can't copy Trenacca #86, because it's a star. Only a planet or moon can be copied.",
         ),
         (
             936,
-            "planet 936 has a megastructure, so it cannot be moved or copied",
+            "Can't copy Sargas II #936, because it has a megastructure.",
         ),
         (
             6268,
-            "planet 6268 has a megastructure, so it cannot be moved or copied",
+            "Can't copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             6267,
-            "planet 6268 has a megastructure, so it cannot be moved or copied",
+            "Can't copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             2445,
-            "planet 2445 is part of a ring world, so it cannot be moved or copied on its own",
+            "Can't move or copy Ring Section #2445 on its own, because it's part of a ring world.",
         ),
     ];
     for (body, message) in refusals {
@@ -318,13 +374,13 @@ fn stars_megastructures_and_empty_pastes_are_refused() {
         .expect("a save")
         .paste_bodies_op(KAZAM, &[], None)
         .expect_err("none");
-    assert_eq!(error.to_string(), "no entries given");
+    assert_eq!(error.to_string(), "Nothing was chosen to edit.");
     let error = session
         .save("errors.doing.paste_planets")
         .expect("a save")
         .paste_bodies_op(99_999, &copies, None)
         .expect_err("no system");
-    assert_eq!(error.to_string(), "system 99999 does not exist");
+    assert_eq!(error.to_string(), "System #99999 doesn't exist.");
 }
 
 /// Planet `id`'s `binary_flags`, 0 when it writes none.
@@ -342,7 +398,7 @@ fn flags(session: &Session, id: u32) -> u32 {
 }
 
 /// Asteroid 1271 of Nihal (76) takes a name from the save's pool of asteroid names in
-/// Kazam, and the inverse puts it back.
+/// Kazam, and deleting it puts the name back.
 #[test]
 fn an_asteroid_is_named_from_the_pool() {
     let copies = copy(&open_4_5(), &[1271]);
@@ -359,7 +415,15 @@ fn an_asteroid_is_named_from_the_pool() {
     assert!(entry.contains("key=\"ASTEROID_NAME_FORMAT\""), "{entry}");
     assert!(!entry.contains("PLANET_NAME_FORMAT"), "{entry}");
     reads_back(&session, asteroid, &copies[0]);
-    session.apply(result.inverse).expect("the inverse");
+    session
+        .apply(Op::DeleteBody { body: asteroid })
+        .expect("delete it");
+    session
+        .apply(Op::SetInnerRadius {
+            system: KAZAM,
+            radius: 230.0,
+        })
+        .expect("the radius as it was");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -527,6 +591,6 @@ fn a_star_its_system_does_not_list_is_refused() {
         .expect_err("a star");
     assert_eq!(
         error.to_string(),
-        "Proxima Centauri #327 is a star: only a planet or moon can be copied"
+        "Can't copy Proxima Centauri #327, because it's a star. Only a planet or moon can be copied."
     );
 }

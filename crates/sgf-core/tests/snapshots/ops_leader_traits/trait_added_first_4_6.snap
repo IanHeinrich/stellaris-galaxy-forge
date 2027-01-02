@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave leader #318767134 Spark of genius
-inverse: RemoveLeaderTrait { leader: 318767134, trait: "leader_trait_spark_of_genius" }
 
 --- gamestate
 +++ gamestate

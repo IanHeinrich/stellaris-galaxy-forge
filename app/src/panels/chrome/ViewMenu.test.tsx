@@ -2,13 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { menuItem } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useEditorStore } from "../../store/editorStore";
 import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";
@@ -36,7 +34,7 @@ describe("the View menu", () => {
   it("shows each command's key beside it", () => {
     expect(html("Fit all")).toContain("<kbd>Home</kbd>");
     expect(html("Fit selection")).toContain("<kbd>Shift+F</kbd>");
-    expect(html("Hide dock")).toContain("<kbd>Tab</kbd>");
+    expect(html("Hide dock")).toContain("<kbd>Ctrl+B</kbd>");
   });
 
   it("frames the selection only while there is one", () => {

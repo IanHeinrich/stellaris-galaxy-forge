@@ -2,9 +2,9 @@ import {
   PAINT_MOD_NOT_INSTALLED_LINE,
   PAINT_MOD_NOT_INSTALLED_LINK,
   paintModStatusCopy,
-} from "../../lib/paintCopy";
-import { useT } from "../../store/languageStore";
-import { usePaintModStore } from "../../store/paintModStore";
+} from "../../lib/scenario/paintCopy";
+import { useT } from "../../store/app/languageStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import "./chrome.css";
 import { openPaintWorkshop } from "../paintMod";
 import { richMessage } from "../richMessage";

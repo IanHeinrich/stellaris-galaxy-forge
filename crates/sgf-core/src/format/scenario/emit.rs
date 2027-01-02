@@ -4,7 +4,7 @@
 
 use crate::emit::coord;
 use crate::format::scenario::header_counts::{SeatCounts, setup_defaults};
-use crate::format::scenario::paint;
+use crate::format::scenario::paint::script;
 use crate::projections::galaxy::{GameSetup, SpawnScript};
 
 /// The most wormhole pairs and gateways a header allows unless the save asked for more.
@@ -138,7 +138,7 @@ pub fn system_stmt(indent: &[u8], s: &SystemStmt) -> Vec<u8> {
         }
         SpawnStmt::Script(script) => {
             out.push(' ');
-            out.push_str(&paint::weight_statement(script));
+            out.push_str(&script::weight_statement(script));
         }
     }
     if let Some(effect) = &s.effect {
@@ -178,15 +178,25 @@ pub fn nebula_stmt(indent: &[u8], name: &str, x: f64, y: f64, radius: f64) -> Ve
     )
 }
 
-/// The opening of a scenario file through its header scalars; statements follow, then
-/// [`FOOTER`]. Every vanilla shape is supported and the New Game sliders open on
-/// `sliders`.
-pub fn header(o: &ScenarioOptions, sliders: &Sliders) -> Vec<u8> {
-    let (min, max) = o.num_empires;
-    let shapes: String = VANILLA_SHAPES
+/// The `supports_shape` lines of a header: every vanilla shape in the game's order, `first`
+/// ahead of the rest when it is one.
+pub(crate) fn shape_lines(first: Option<&str>) -> String {
+    let mut shapes = VANILLA_SHAPES.to_vec();
+    if let Some(i) = first.and_then(|first| shapes.iter().position(|shape| *shape == first)) {
+        shapes[..=i].rotate_right(1);
+    }
+    shapes
         .iter()
         .map(|shape| format!("\tsupports_shape = {shape}\n"))
-        .collect();
+        .collect()
+}
+
+/// The opening of a scenario file through its header scalars; statements follow, then
+/// [`FOOTER`]. Every vanilla shape is supported, `shape` listed first, and the New Game
+/// sliders open on `sliders`.
+pub fn header(o: &ScenarioOptions, sliders: &Sliders, shape: Option<&str>) -> Vec<u8> {
+    let (min, max) = o.num_empires;
+    let shapes = shape_lines(shape);
     format!(
         "static_galaxy_scenario = {{\n\
          \tname = \"{}\"\n\

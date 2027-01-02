@@ -1,4 +1,5 @@
 import { scanPiece, type PieceScan } from "./labelFit";
+import { seatOf, type Seat } from "./seat";
 import { bandOf, trimmedInner, type Region } from "./polygon";
 import { InfluenceField, type TerritoryParams, type TerritorySystem } from "./territory";
 
@@ -24,8 +25,12 @@ export interface Outline {
   scans: PieceScan[];
 }
 
-/** What the map draws of one country: its outline and band, and each piece scanned for its label. */
-export interface Shape extends Banding, Outline {}
+/** What the map draws of one country: its outline and band, and where each piece seats its label. */
+export interface Shape extends Banding {
+  /** Traced as an `Outline`'s is. */
+  outline: Region;
+  seats: Seat[];
+}
 
 export type Request =
   | {
@@ -117,7 +122,8 @@ export class Territories {
       const field = new InfluenceField(params, new Set([key]));
       field.reset(all.map((s) => ({ ...s, owner: members.has(s.id) ? key : null })));
       const region = field.region(key);
-      if (region.length > 0) out.set(key, { outline: region, scans: scansOf(region) });
+      if (region.length > 0)
+        out.set(key, { outline: region, scans: region.map((piece) => scanPiece(piece)) });
     }
     return out;
   }
@@ -158,7 +164,7 @@ export class Territories {
         this.answered.set(owner, region);
         shapes.set(owner, {
           outline: region,
-          scans: scansOf(region),
+          seats: region.flatMap((piece) => seatOf(piece) ?? []),
           ...this.bandingOf(owner, region),
         });
       }
@@ -182,8 +188,4 @@ export class Territories {
     if (!this.field) throw new Error("territories asked for a shape before any reset");
     return this.field;
   }
-}
-
-function scansOf(region: Region): PieceScan[] {
-  return region.map((piece) => scanPiece(piece));
 }

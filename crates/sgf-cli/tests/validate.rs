@@ -27,14 +27,14 @@ fn validate_reports_warnings_and_passes_a_vanilla_save() {
     assert_eq!(out.status.code(), Some(0), "{}", stdout(&out));
     let text = stdout(&out);
     assert!(
-        !text.contains("system_isolated: system 789"),
+        !text.contains("system_isolated: System 789"),
         "789 has a wormhole: {text}"
     );
     assert!(
-        text.contains("warning system_isolated: system 790"),
+        text.contains("warning system_isolated: System 790"),
         "{text}"
     );
-    assert!(text.contains("info lane_duplicate: system 154"), "{text}");
+    assert!(text.contains("info lane_duplicate: System 154"), "{text}");
     assert!(
         text.contains("validate: 1 warning(s), 0 error(s), 2 note(s)"),
         "{text}"
@@ -56,7 +56,7 @@ fn validate_reports_a_scenarios_ranged_position() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(
-        text.contains("warning position_range: system 0 position was a range"),
+        text.contains("warning position_range: System 0 position was a range"),
         "{text}"
     );
     assert!(!text.contains("position_range: system 1"), "{text}");

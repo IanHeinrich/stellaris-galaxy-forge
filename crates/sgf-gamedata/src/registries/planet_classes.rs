@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use sgf_core::ops::ClassChange;
+use sgf_core::ops::{ClassChange, StructureWorld};
 
 use crate::GameData;
 use crate::install::layers::VANILLA;
@@ -38,6 +38,8 @@ pub struct PlanetClassDef {
     /// not at all.
     pub atmosphere: Option<Atmosphere>,
     pub colonizable: bool,
+    /// `initial = yes`: an empire can start on it.
+    pub initial: bool,
     pub star: bool,
     /// `asteroid = yes`: named outside the planet numbering and never given moons.
     pub asteroid: bool,
@@ -55,6 +57,9 @@ pub struct PlanetClassDef {
     /// `star_gfx = no`: this class is not drawn with the star shader (vanilla: `pc_t_star`,
     /// `pc_rift_star`, `pc_protostar`). Meaningless off a star class.
     pub star_gfx: bool,
+    /// `astral_rift_gfx = yes`: a star class with a drawing of its own in place of the star
+    /// shader (vanilla: `pc_rift_star`).
+    pub astral_rift_gfx: bool,
     /// Whether a random draw may make it a moon; `can_be_moon = no` says it may not.
     pub can_be_moon: bool,
     /// Whether the game draws a line along a body's orbit; `orbit_lines = no` says it does
@@ -89,25 +94,32 @@ pub struct Atmosphere {
 }
 
 impl PlanetClassDef {
-    /// Which planets may be given this class, or have it taken: none for a star, a habitat,
-    /// a ring world, anything else built, the astral scar, a look-only class and one whose
-    /// model draws nothing; any for a class colonised with the standard district set; else
-    /// only a planet with no colony.
+    /// Which planets may be given this class, or have it taken: none for a star, the astral
+    /// scar, a look-only class, one whose model draws nothing and anything built that no colony
+    /// settles; a built world of the same shape for a habitat, a ring world and anything else
+    /// built that one does, by [`PlanetClasses::change`]; any for a class colonised with the
+    /// standard district set; else only a planet with no colony.
     pub fn change(&self) -> ClassChange {
-        let fixed = self.star
-            || self.habitat
-            || self.ringworld
-            || self.artificial
-            || self.astral_scar
-            || self.look_only
-            || self.hidden_model;
-        if fixed {
+        let built = self.habitat || self.ringworld || self.artificial;
+        let fixed = self.star || self.astral_scar || self.look_only || self.hidden_model;
+        if built && self.colonizable && !fixed {
+            ClassChange::Structure(StructureWorld {
+                district_set: self.district_set.clone(),
+                model: self.entity.clone(),
+            })
+        } else if fixed || built {
             ClassChange::Never
         } else if self.colonizable && self.district_set.as_deref() == Some("standard") {
             ClassChange::Any
         } else {
             ClassChange::Uncolonised
         }
+    }
+
+    /// Whether it is a star drawn as a planet is, as a brown dwarf is: neither with the star
+    /// shader nor with a drawing of its own.
+    pub fn draws_as_planet(&self) -> bool {
+        self.star && !self.star_gfx && !self.astral_rift_gfx
     }
 
     /// Whether a random body can be drawn as this class: not a star, an asteroid, an
@@ -124,6 +136,22 @@ impl PlanetClassDef {
 }
 
 impl PlanetClasses {
+    /// [`PlanetClassDef::change`], but for the district set of a built world that ordinary
+    /// planets build from too: that says nothing of its shape, so it is left out.
+    pub fn change(&self, class: &PlanetClassDef) -> ClassChange {
+        let mut change = class.change();
+        if let ClassChange::Structure(world) = &mut change {
+            let ordinary = |other: &PlanetClassDef| {
+                other.district_set == world.district_set
+                    && matches!(other.change(), ClassChange::Any | ClassChange::Uncolonised)
+            };
+            if self.iter().any(ordinary) {
+                world.district_set = None;
+            }
+        }
+        change
+    }
+
     /// The classes a random body can be drawn as, colonisable or not when `colonizable` says.
     pub fn drawable(&self, colonizable: Option<bool>) -> impl Iterator<Item = &PlanetClassDef> {
         self.iter().filter(move |c| {
@@ -163,7 +191,7 @@ impl GameData {
     /// The mod planet class `class` comes from, by its name, when this install knows it;
     /// `None` for the base game.
     pub fn planet_class_source(&self, class: &str) -> Option<String> {
-        let def = self.planet_classes.get(class)?;
+        let def = self.bodies.planet_classes.get(class)?;
         let (layer, _) = self.layout.layer_of(&def.source)?;
         (layer.name != VANILLA).then(|| layer.name.clone())
     }
@@ -196,6 +224,7 @@ impl FromDef for PlanetClassDef {
             fixed_entity_scale: def.flag("fixed_entity_scale"),
             atmosphere,
             colonizable: def.flag("colonizable"),
+            initial: def.flag("initial"),
             star: def.flag("star"),
             asteroid: def.flag("asteroid"),
             ringworld: def.flag("ringworld"),
@@ -204,6 +233,7 @@ impl FromDef for PlanetClassDef {
             astral_scar: def.flag("astral_scar"),
             district_set: def.scalar("district_set").map(str::to_owned),
             star_gfx: def.scalar("star_gfx") != Some("no"),
+            astral_rift_gfx: def.flag("astral_rift_gfx"),
             can_be_moon: def.scalar("can_be_moon") != Some("no"),
             orbit_lines: !def.flag("star") && def.scalar("orbit_lines") != Some("no"),
             climate: def.scalar("climate").map(str::to_owned),

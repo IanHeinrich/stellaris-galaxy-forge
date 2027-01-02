@@ -1,0 +1,469 @@
+//! `DeleteSystem`.
+//!
+//! A system goes as the game's `remove_system` leaves one a month on: `<id>=none` in its slot and
+//! its planets', its lanes gone from the other ends and its id out of every block of `clusters`,
+//! where a game loading it left in crashes. What stood in it goes first, each thing as the game
+//! takes it: its colonies as `RemoveColony` takes one, its stations, its starbases with their
+//! fleets and queues, its other fleets with their ships, wherever each fleet stands, their
+//! templates, the armies and colonies aboard them and the leaders of ships and armies, its
+//! megastructures as `DeleteMegastructure` takes a row, a natural wormhole with its other end, a
+//! pre-FTL country whose homeworld it holds, its dig sites, a psionic aura or astral rift it is the
+//! source of, whose explorer comes back, and its id from its sector, the anomaly lists, cosmic
+//! storms and waystation networks. A sector left with no system or no colony goes, and a fleet
+//! whose order leads there loses it. A station or a starbase standing in it whose body or system is
+//! elsewhere leaves that one as `DeleteFleet` leaves it.
+//! Everything else that names the system or its planets is the game's to clear or lets stand:
+//! deposits' holders, survey lists, the paths of fleets elsewhere, saved event targets, the rim, a
+//! nebula's member lines and the hyperlane and bypass lists among it. What names a body added since
+//! the file was opened goes with it, because a later add can take its id. A system added since the
+//! file was opened goes as `RemoveSystem` takes it.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use memchr::memmem::Finder;
+
+use crate::Span;
+use crate::cst::Node;
+use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::rows_containing;
+use crate::format::save::dig_sites;
+use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes};
+use crate::format::save::read::bodies::frame_bodies;
+use crate::format::save::read::megastructures::{self, Tied};
+use crate::format::save::read::table_rows::{IdLines, live_where, some_id, some_ids};
+use crate::format::save::read_spec;
+use crate::format::save::write::bodies::anomaly;
+use crate::format::save::write::bodies::remove_planet::{Deletion, Scope};
+use crate::format::save::write::empires::remove_country::{drop_dependents, tombstone_country};
+use crate::format::save::write::empires::sectors;
+use crate::format::save::write::fleets::delete_fleet::{leave_bodies, leave_starbases};
+use crate::format::save::write::fleets::fleet_teardown::{
+    Dead, FleetTeardown, leave_networks, networks, ships_of,
+};
+use crate::format::save::write::fleets::orders;
+use crate::format::save::write::fleets::rifts::{self, leave_sites};
+use crate::format::save::write::fleets::standing_fleets::present_fleets;
+use crate::format::save::write::forget;
+use crate::format::save::write::id_list::{
+    drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
+};
+use crate::format::save::write::lists;
+use crate::format::save::write::map::remove_system;
+use crate::format::save::write::map::system_kept::{self, capitals, system_rows};
+use crate::format::save::write::map::wormhole_pair::empty_end;
+use crate::format::save::write::megastructures::delete_megastructure::write_rows;
+use crate::format::save::write::megastructures::megastructure_links::Takes;
+use crate::format::save::write::table_rows::{
+    Gone, country_edit, tombstone, tombstone_all, tombstone_planets,
+};
+use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records};
+use crate::format::save::{check_delete_systems, entity, planet_entity, system_statement};
+use crate::keys;
+use crate::message::{Message, MessageArg};
+use crate::ops::rules::{counted, listed, named, with_parts};
+use crate::ops::{OpError, Plan, Subject};
+use crate::overlay::Anchor;
+use crate::projections::read;
+use crate::session::Session;
+use crate::validate::links::Table;
+
+/// The `type` of the bypass a shroud tunnel's one end brings.
+pub const SHROUD_TUNNEL: &str = "shroud_tunnel";
+
+/// A save system the file held when it was opened, deleted as the game's `remove_system` leaves one
+/// a month on: its entry and its planets' become tombstones, its lanes go from the other ends and
+/// its id from every block of `clusters`, its sector's `systems`, each cosmic storm's cluster
+/// `objects` and `path` (the storm's `storm_current_path_index` lowered past it) and the countries'
+/// anomaly lists. What stands in it goes first: each colony as `RemoveColony` takes one, an
+/// ownerless one too; each station; each starbase with its station ship, fleet and queues, out of
+/// waystation networks; every other fleet in it with its ships, its template, the armies and
+/// colonies aboard them and the leaders of ships and armies, who leave what `RemoveLeader` takes
+/// one from; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`, out of the dig
+/// site or astral rift it works in another system, and out of a system elsewhere it stands in, or
+/// whose body, starbase place or astral rift it is the station of, as `DeleteFleet` takes it; each
+/// megastructure row as `DeleteMegastructure` takes one; each natural wormhole with its other end,
+/// and a shroud tunnel's one end, their rows emptied; each dig site on its planets, astral rift in
+/// it and psionic aura it is the source of as tombstones, an aura leaving its country's list and
+/// the other systems in it, and a fleet exploring the rift coming back as `RemoveLeader` brings one
+/// back, which is not to here; and a pre-FTL country whose homeworld it holds, with its leaders,
+/// situations, spy networks and the other countries' relations with it. What else names the system
+/// is left for the game, as 4.6.0 leaves it: deposits, survey lists, intel, saved event targets,
+/// the paths of fleets elsewhere, a nebula's member lines, the rim. Save documents from Stellaris
+/// 4.6 only.
+pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<Message, OpError> {
+    let doc = &s.doc;
+    if doc.added().get(EntityKind::System, system).is_some() {
+        return remove_system::plan_remove(plan, s, &[system]);
+    }
+    check_delete_systems(doc)?;
+    if !s.graph.systems.contains_key(&system) {
+        return Err(OpError::UnknownSystem(system));
+    }
+    let planets = planets(doc, system)?;
+    system_kept::check(s, system, &planets)?;
+    let contents = Contents::read(s, system, &planets)?;
+    let gone = Gone {
+        systems: &[system],
+        planets: &planets,
+        bypasses: &contents.bypasses,
+    };
+
+    let removed = BTreeSet::from([system]);
+    remove_system::rewrite_lanes(plan, s, &removed, &BTreeMap::new())?;
+    contents.write(plan, s, system, gone)?;
+    tombstone_planets(plan, doc, system, &planets)?;
+    let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
+    tombstone(plan, doc, Subject::System(system), anchor, system)?;
+    leave_clusters(plan, doc, system)?;
+    plan.renumber(system, None);
+
+    let named = match remove_system::lane_count(s, &removed) {
+        0 => named(&s.graph, system).into(),
+        lanes => listed::<MessageArg>(vec![
+            named(&s.graph, system).into(),
+            Message::new("counts.lane").count(lanes).into(),
+        ])
+        .expect("two parts"),
+    };
+    Ok(contents.what(Message::new("ops.deleted").arg("what", named)))
+}
+
+/// What stands in a system, or names it, that goes with it.
+struct Contents {
+    /// Its bodies, with their colonies and stations.
+    deletion: Deletion,
+    /// Its starbases but the orbital rings its colonies take.
+    starbases: Vec<StarbaseTeardown>,
+    /// Its other fleets, each with its ships.
+    fleets: Vec<Vec<Dead>>,
+    /// Every fleet that goes, its colonies' orbital rings' and its bodies' stations' among them.
+    all_fleets: Vec<u32>,
+    /// What goes with its starbases' fleets and its other fleets.
+    going: FleetTeardown,
+    rows: Vec<Tied>,
+    /// Its natural wormholes and their other ends, each once.
+    ends: Vec<NaturalWormhole>,
+    /// The bypasses its rows and natural wormholes bring.
+    bypasses: Vec<u32>,
+    /// The pre-FTL countries whose homeworld it holds.
+    countries: Vec<u32>,
+    /// The dig sites on its planets.
+    sites: Vec<Dead>,
+    /// The cosmic storms that have it in their cluster or on their path.
+    storms: Vec<Anchor>,
+    /// The psionic auras it is the source of, each with its country.
+    auras: Vec<(Dead, Option<u32>)>,
+    /// The other systems in one of those auras, each with the aura.
+    in_auras: Vec<(u32, u32)>,
+    /// The astral rifts in it.
+    rifts: Vec<Dead>,
+    /// The waystation networks listing one of its starbases.
+    networks: Vec<Anchor>,
+    /// Its starbases, the orbital rings' and those standing in it among them.
+    all_starbases: Vec<u32>,
+}
+
+impl Contents {
+    fn read(s: &Session, system: u32, planets: &[u32]) -> Result<Self, OpError> {
+        let doc = &s.doc;
+        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
+        let (node, src) = entity(doc, Subject::System(system), anchor)?;
+        let mut rows = Vec::new();
+        for id in system_rows(doc, system, &node, src)? {
+            rows.extend(megastructures::read(doc, id)?);
+        }
+        let ids: Vec<u32> = rows.iter().map(|tied| tied.id).collect();
+        let frame = frame_bodies(s, system)?;
+        let deletion = Deletion::read(s, system, &frame, planets.to_vec(), Scope::System, &ids)?;
+
+        let rings: Vec<u32> = deletion.ring_starbases();
+        let mut all_starbases = some_ids(&node, keys::STARBASES, src);
+        let mut starbases = Vec::new();
+        for &id in all_starbases.iter().filter(|id| !rings.contains(id)) {
+            starbases.extend(StarbaseTeardown::read(doc, id)?);
+        }
+        let mut taken = deletion.gone_fleets();
+        taken.extend(starbases.iter().filter_map(|starbase| starbase.fleet));
+        let mut fleets = Vec::new();
+        for fleet in present_fleets(s, system)? {
+            if taken.contains(&fleet) {
+                continue;
+            }
+            // A starbase the system's `starbases` leaves out, such as an enclave's, is found
+            // through its station's fleet, and goes with it.
+            if let Some(starbase) = StarbaseTeardown::of_fleet(s, fleet)? {
+                taken.push(fleet);
+                all_starbases.push(starbase.starbase);
+                starbases.push(starbase);
+                continue;
+            }
+            let records = fleet_records(doc, fleet)?;
+            if !records.is_empty() {
+                taken.push(fleet);
+                fleets.push(records);
+            }
+        }
+        let ships = ships_of(
+            deletion
+                .dead()
+                .chain(starbases.iter().flat_map(|starbase| &starbase.dead))
+                .chain(fleets.iter().flatten()),
+        );
+        let owned: Vec<u32> = starbases
+            .iter()
+            .filter_map(|starbase| starbase.fleet)
+            .chain(
+                fleets
+                    .iter()
+                    .filter_map(|records| records.first().map(|r| r.1)),
+            )
+            .collect();
+        let colonies_armies: Vec<u32> = deletion
+            .teardowns
+            .iter()
+            .flat_map(|t| t.armies.iter().copied())
+            .collect();
+        let going = FleetTeardown::read(s, &owned, ships, &colonies_armies)?;
+
+        let mut bypasses: Vec<u32> = rows.iter().filter_map(|tied| tied.bypass).collect();
+        let standing = natural_wormholes(doc, &s.graph.systems)?;
+        let mut ends: Vec<NaturalWormhole> = Vec::new();
+        for end in standing.iter().filter(|end| end.system == system) {
+            let partner = (end.kind != SHROUD_TUNNEL)
+                .then(|| {
+                    standing
+                        .iter()
+                        .find(|other| other.id != end.id && end.linked_to == Some(other.bypass))
+                })
+                .flatten();
+            for end in std::iter::once(end).chain(partner) {
+                if !ends.iter().any(|taken| taken.id == end.id) {
+                    ends.push(end.clone());
+                }
+            }
+        }
+        bypasses.extend(ends.iter().map(|end| end.bypass));
+
+        let countries = capitals(doc, &deletion.colonies())?
+            .into_iter()
+            .filter(|&(_, primitive)| primitive)
+            .map(|(country, _)| country)
+            .collect();
+        let sites = dig_sites::sites(doc)?
+            .into_iter()
+            .filter(|(_, site)| site.planet.is_some_and(|p| planets.contains(&p)))
+            .map(|(anchor, site)| (Table::Site, site.id, anchor))
+            .collect();
+        let (auras, in_auras) = auras(doc, system)?;
+        Ok(Self {
+            deletion,
+            starbases,
+            fleets,
+            all_fleets: taken,
+            going,
+            rows,
+            ends,
+            bypasses,
+            countries,
+            sites,
+            storms: storms(doc, system)?,
+            auras,
+            in_auras,
+            rifts: rifts::in_system(doc, system, &node, src)?,
+            networks: networks(doc, &all_starbases)?,
+            all_starbases,
+        })
+    }
+
+    /// Write everything but the system's own entry and its planets', which `gone` names.
+    fn write(&self, plan: &mut Plan, s: &Session, system: u32, gone: Gone) -> Result<(), OpError> {
+        let doc = &s.doc;
+        self.deletion.write_dependents(plan, s)?;
+        for starbase in &self.starbases {
+            tombstone_all(plan, doc, &starbase.dead)?;
+        }
+        for records in &self.fleets {
+            if let Some(&(_, fleet, _)) = records.first() {
+                leave_sites(plan, s, fleet)?;
+            }
+            tombstone_all(plan, doc, records)?;
+        }
+        self.going.write(plan, s)?;
+        let presence = self.going.presence(&self.all_fleets);
+        presence.go(plan, s, Some(system))?;
+        // A station or a starbase can stand here and belong to a body or a system elsewhere.
+        leave_bodies(plan, doc, &self.all_fleets, gone.planets)?;
+        rifts::lose_stations(plan, doc, &self.all_fleets)?;
+        let owned = self
+            .starbases
+            .iter()
+            .map(|starbase| {
+                let owner = starbase.fleet.and_then(|fleet| self.going.owner(fleet));
+                (starbase.starbase, owner)
+            })
+            .collect();
+        leave_starbases(plan, doc, &owned, Some(system))?;
+        write_rows(plan, s, &self.rows, system, gone, Takes::KNOWN_NONE)?;
+        for end in &self.ends {
+            empty_end(plan, s, end, gone)?;
+        }
+        for &country in &self.countries {
+            drop_dependents(plan, s, country, &self.going)?;
+        }
+        tombstone_all(plan, doc, &self.sites)?;
+        anomaly::forget(plan, doc, gone.planets)?;
+        forget::deleted(plan, s, system, gone)?;
+        for &anchor in &self.storms {
+            leave_storm(plan.edit_record(doc, anchor)?, system)?;
+        }
+        for &(dead, country) in &self.auras {
+            tombstone_all(plan, doc, &[dead])?;
+            if let Some(country) = country {
+                let edit = country_edit(plan, doc, country)?;
+                unlist(edit, &lists::country::PSIONIC_AURAS, &[dead.1])?;
+            }
+        }
+        for &(other, aura) in &self.in_auras {
+            let edit = plan.edit(doc, other)?;
+            let entity = edit.entity()?.clone();
+            drop_statements_naming(edit, &entity, keys::PSIONIC_AURA, &[aura], own_id);
+        }
+        rifts::send_back(plan, s, &self.rifts, &self.all_fleets, system)?;
+        orders::turn_back(plan, doc, system, &self.all_fleets)?;
+        tombstone_all(plan, doc, &self.rifts)?;
+        leave_networks(plan, doc, &self.networks, &self.all_starbases)?;
+        let mut colonies = self.deletion.colonies();
+        colonies.extend(presence.colonies);
+        sectors::lose(plan, s, &colonies, Some(system))?;
+        for &country in &self.countries {
+            tombstone_country(plan, doc, country)?;
+        }
+        Ok(())
+    }
+
+    /// ", with 2 colonies, 3 starbases and 5 fleets", for the description.
+    fn what(&self, edit: Message) -> Message {
+        let starbases = self.starbases.len() + self.deletion.ring_starbases().len();
+        let fleets = self.fleets.len() + self.deletion.station_count();
+        let colonies = self.deletion.teardowns.len() + self.going.colony_count();
+        let tunnels = self
+            .ends
+            .iter()
+            .filter(|end| end.kind == SHROUD_TUNNEL)
+            .count();
+        let pairs = (self.ends.len() - tunnels).div_ceil(2);
+        let parts = counted(&[
+            (colonies, "counts.colony"),
+            (starbases, "counts.starbase"),
+            (fleets, "counts.fleet"),
+            (self.rows.len(), "counts.megastructure"),
+            (pairs, "counts.wormhole_pair"),
+            (tunnels, "counts.shroud_tunnel"),
+            (self.countries.len(), "counts.pre_ftl_country"),
+        ]);
+        with_parts(edit, parts)
+    }
+}
+
+/// The cosmic storms with system `system` in their cluster's `objects` or on their `path`.
+fn storms(doc: &Document, system: u32) -> Result<Vec<Anchor>, OpError> {
+    let digits = system.to_string();
+    let finder = Finder::new(digits.as_bytes());
+    let rows = live_where(
+        doc,
+        Table::Storm,
+        |bytes| finder.find(bytes).is_some(),
+        |storm, src| {
+            let cluster = storm.find(keys::CLUSTER, src);
+            cluster.is_some_and(|c| read::ids(c, keys::OBJECTS, src).contains(&system))
+                || read::ids(storm, keys::PATH, src).contains(&system)
+        },
+    )?;
+    Ok(rows.into_iter().map(|(_, row)| row.anchor).collect())
+}
+
+/// Take system `system` out of a storm's cluster `objects`, as 4.6.0 does, and off its `path`,
+/// lowering `storm_current_path_index` by each step taken out before it, and to the last step
+/// left when it stood past them.
+fn leave_storm(edit: &mut crate::ops::Edit, system: u32) -> Result<(), OpError> {
+    let storm = edit.entity()?.clone();
+    unlist(edit, &lists::other::STORM_OBJECTS, &[system])?;
+    let Some(path) = storm.find(keys::PATH, &edit.buf).cloned() else {
+        return Ok(());
+    };
+    let steps = items(edit, &path);
+    let index = read::scalar_u32(&storm, keys::STORM_CURRENT_PATH_INDEX, &edit.buf);
+    unlist(edit, &lists::other::STORM_PATH, &[system])?;
+    if let Some(index) = index {
+        let taken = |steps: &[(u32, Span)]| steps.iter().filter(|&&(id, _)| id == system).count();
+        let before = taken(&steps[..steps.len().min(index as usize)]);
+        let last = (steps.len() - taken(&steps)).saturating_sub(1);
+        let left = (index as usize - before).min(last) as u32;
+        if left != index {
+            edit.set_scalar(&[keys::STORM_CURRENT_PATH_INDEX], left.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+/// The psionic auras whose source is system `system`, each with its country, and every other
+/// system whose `psionic_aura` names one of them, with the aura.
+#[allow(clippy::type_complexity)]
+fn auras(
+    doc: &Document,
+    system: u32,
+) -> Result<(Vec<(Dead, Option<u32>)>, Vec<(u32, u32)>), OpError> {
+    let lines = IdLines::new(keys::SYSTEM, &[system]);
+    let rows = live_where(
+        doc,
+        Table::PsionicAura,
+        |bytes| lines.found_in(bytes),
+        |aura, src| read::scalar_u32(aura, keys::SYSTEM, src) == Some(system),
+    )?;
+    let mut auras = Vec::new();
+    let mut in_auras = Vec::new();
+    for (id, aura) in rows {
+        let country = some_id(&aura.node, keys::COUNTRY, aura.src);
+        auras.push(((Table::PsionicAura, id, aura.anchor), country));
+        let key = format!("{}={id}\n", keys::PSIONIC_AURA);
+        for other in rows_containing(doc, Table::System, key.as_bytes())? {
+            let naming =
+                statements_naming(&other.node, other.src, keys::PSIONIC_AURA, &[id], own_id);
+            if other.id != system && !naming.is_empty() {
+                in_auras.push((other.id, id));
+            }
+        }
+    }
+    Ok((auras, in_auras))
+}
+
+/// The planets system `system` lists that the save holds.
+fn planets(doc: &Document, system: u32) -> Result<Vec<u32>, OpError> {
+    let mut held = Vec::new();
+    for planet in read_spec::bodies(doc, system)? {
+        match planet_entity(doc, planet) {
+            Ok(_) => held.push(planet),
+            Err(OpError::UnknownPlanet(_)) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(held)
+}
+
+/// Take `system` out of the `objects` of every block of `clusters` that lists it.
+fn leave_clusters(plan: &mut Plan, doc: &Document, system: u32) -> Result<(), OpError> {
+    let Some(section) = doc.index().section(keys::CLUSTERS) else {
+        return Ok(());
+    };
+    let anchor = Anchor::Original(section.stmt);
+    let edit = plan.edit_record(doc, anchor)?;
+    let clusters = edit.entity()?.children().iter();
+    let lists: Vec<Node> = clusters
+        .filter_map(|cluster| cluster.find(keys::OBJECTS, &edit.buf).cloned())
+        .collect();
+    for list in lists {
+        unlist_in(edit, &list, &lists::other::CLUSTER_OBJECTS, &[system]);
+    }
+    Ok(())
+}

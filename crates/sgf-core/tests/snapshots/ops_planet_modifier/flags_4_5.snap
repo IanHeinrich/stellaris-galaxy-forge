@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added modifier terraforming_candidate to Xu Nur I #585
-inverse: RemoveBodyModifier { body: 585, modifier: "terraforming_candidate", feature: None, flags: [PlanetFlag { flag: "candidate_marker", date: None }, PlanetFlag { flag: "candidate_kind", date: None }] }
 
 --- gamestate
 +++ gamestate

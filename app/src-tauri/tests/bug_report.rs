@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::{CRASHED_EVENT, PROGRESS_EVENT, new_issue_url, with_open_mut};
+use sgf_app_lib::commands::{close_for, new_issue_url, with_open_mut};
+use sgf_app_lib::events::{CRASHED_EVENT, PROGRESS_EVENT};
 use sgf_app_lib::log::{KEPT_FILES, Log, MAX_FILE, catch_panics, note, start_in};
 use sgf_core::archive;
 use sgf_core::message::Message;
@@ -289,6 +290,58 @@ fn opening_saving_and_restoring_leave_their_file_and_result() {
 }
 
 #[test]
+fn a_file_that_fails_leaves_its_reason_without_the_players_name() {
+    let (app, path) = App::with_open(SCENARIO, "map.txt");
+    let damaged = app.home.join("cut.sav");
+    let cut: [&[u8]; 1] = [b"galaxy={ a=1"];
+    archive::write_sav(&damaged, cut.into_iter(), b"").expect("write a cut save");
+    invoke::<OpenResult>(&app.w, "open_document", json!({ "path": damaged })).unwrap_err();
+    let reason = "(gamestate: unterminated block at byte 7)";
+    let opened = app.entries("Open cut.sav, ");
+    assert_eq!(opened.len(), 1);
+    let said = format!("cut.sav is damaged or incomplete. {reason}");
+    assert!(opened[0].ends_with(&said), "{opened:?}");
+
+    let whole = app.home.join("whole.sav");
+    std::fs::copy(SAMPLE, &whole).unwrap();
+    let backup = app.home.join("whole.sav.bak-20260101-000000");
+    let bytes = std::fs::read(SAMPLE).unwrap();
+    std::fs::write(&backup, &bytes[..bytes.len() / 2]).unwrap();
+    let args = json!({ "path": whole, "backup": backup, "discard": false });
+    invoke::<Value>(&app.w, "restore_backup", args).unwrap_err();
+    let restored = app.entries("Restore whole.sav from ");
+    assert_eq!(restored.len(), 1);
+    assert!(
+        restored[0].contains("damaged or incomplete. (invalid Zip archive"),
+        "{restored:?}"
+    );
+
+    let folder = app.home.join("gone");
+    let args = json!({ "path": folder.join("copy.txt") });
+    invoke::<SaveResult>(&app.w, "save_copy", args).unwrap_err();
+    let copied = app.entries("Save a copy as copy.txt, ");
+    assert_eq!(copied.len(), 1);
+    assert!(copied[0].contains("its folder is missing"), "{copied:?}");
+    assert_eq!(copied[0].matches("(os error ").count(), 1, "{copied:?}");
+
+    let missing = app.home.join("missing.sav");
+    invoke::<OpenResult>(&app.w, "open_document", json!({ "path": missing })).unwrap_err();
+    let unopened = app.entries("Open missing.sav, ");
+    let times = unopened[0].matches("(os error ").count();
+    assert_eq!(
+        times, 1,
+        "a reason the message gives is not repeated: {unopened:?}"
+    );
+
+    assert!(path.exists());
+    assert!(
+        !app.log().to_lowercase().contains("ann lee"),
+        "{}",
+        app.log()
+    );
+}
+
+#[test]
 fn a_failure_and_an_app_error_are_one_entry_each() {
     let app = App::new();
     let error = SgfError::new(ErrorKind::Op, Message::new("errors.app.no_rolls"));
@@ -299,7 +352,7 @@ fn a_failure_and_an_app_error_are_one_entry_each() {
     let entries = app.entries("add_random_system failed");
     assert_eq!(entries.len(), 1, "a repeat is dropped: {entries:?}");
     assert!(
-        entries[0].ends_with("Op, errors.app.no_rolls: this document takes no rolled system"),
+        entries[0].ends_with("Op, errors.app.no_rolls: Systems can't be rolled for this document."),
         "{entries:?}"
     );
 
@@ -463,6 +516,34 @@ fn a_run_that_ended_in_a_crash_is_told_of_once_and_reported() {
 }
 
 #[test]
+fn an_update_that_fails_to_install_leaves_the_run_as_it_was() {
+    let (app, _) = App::with_open(SAMPLE, "a.sav");
+    let fails = || {
+        Err(SgfError::new(
+            ErrorKind::Io,
+            Message::new("errors.app.no_file"),
+        ))
+    };
+    let last_line = || app.log().lines().last().unwrap().to_owned();
+    let went_on = "Not closed: the update wasn't installed, so this run goes on";
+    let crashed = || crashed_last_time(&started(&as_left(&app), &app.home));
+    let _turn = crashing(&app);
+
+    close_for(app.w.app_handle(), fails).expect_err("the installer didn't start");
+    assert!(last_line().ends_with(went_on), "{}", last_line());
+    assert!(!crashed(), "nothing crashed");
+
+    app.crash_an_edit();
+    close_for(app.w.app_handle(), fails).expect_err("the installer didn't start");
+    assert!(last_line().ends_with(went_on), "{}", last_line());
+    assert!(crashed(), "the crash before the install");
+
+    sgf_app_lib::closing(app.w.app_handle());
+    assert!(last_line().ends_with("Closed"), "{}", last_line());
+    assert!(!crashed(), "closed as it should");
+}
+
+#[test]
 fn a_report_says_what_is_open_and_stays_short() {
     let (app, _) = App::with_open(SCENARIO, "map.txt");
     let report = app.report();
@@ -485,6 +566,60 @@ fn a_report_says_what_is_open_and_stays_short() {
     assert!(report.contains("entry 59") && !report.contains("entry 10 "));
 }
 
+/// The whole text of a report, from a playset longer than a report names and a line longer than
+/// it keeps.
+#[test]
+fn a_report_is_written_the_same_to_the_byte() {
+    let (app, _) = App::with_open(SCENARIO, "map.txt");
+    let install = hand_written(&app.home, &[("common/fx.txt", "")]);
+    let user = app.home.join("Stellaris");
+    std::fs::create_dir_all(user.join("mod/one")).unwrap();
+    let mods: Vec<String> = (0..60).map(|i| format!("Mod {i:020}")).collect();
+    for (i, name) in mods.iter().enumerate() {
+        let descriptor = format!("name=\"{name}\"\npath=\"mod/one\"\n");
+        std::fs::write(user.join(format!("mod/m{i}.mod")), descriptor).unwrap();
+    }
+    let enabled: Vec<String> = (0..60).map(|i| format!("mod/m{i}.mod")).collect();
+    let playset = json!({ "disabled_dlcs": [], "enabled_mods": enabled });
+    std::fs::write(user.join("dlc_load.json"), playset.to_string()).unwrap();
+    let load = json!({ "installPath": install, "userDir": user, "mods": true });
+    invoke::<Value>(&app.w, "load_game_data", load).expect("load game data");
+
+    let language = "x".repeat(400);
+    let report: String =
+        invoke(&app.w, "bug_report", json!({ "language": language })).expect("a report");
+    let log = app.log();
+    let started = log.lines().next().expect("an entry");
+    let (_, versions) = started.split_once("Started: ").expect("the first entry");
+    let versions = versions.replacen("), ", ")\n- ", 1);
+    let named: Vec<String> = mods[..50]
+        .iter()
+        .map(|name| format!("{name} (not from the Workshop)"))
+        .collect();
+    let entries: String = log
+        .lines()
+        .map(|line| {
+            let line = format!("    {line}");
+            match line.char_indices().nth(500) {
+                Some((cut, _)) => format!("{}…\n", &line[..cut]),
+                None => line + "\n",
+            }
+        })
+        .collect();
+    let expected = format!(
+        "- {versions}\n\
+         - Stellaris of an unknown version, install found\n\
+         - Language: {}…\n\
+         - Mods (60): {} and 10 more\n\
+         - Document: scenario, map.txt, no unsaved edits\n\
+         - Known problems: nothing off or warned\n\
+         \nThe last log entries:\n\n{entries}",
+        "x".repeat(340),
+        named.join(", "),
+    );
+    assert_eq!(report, expected);
+}
+
 #[test]
 fn a_save_in_an_unknown_shape_is_told_of_and_the_log_says_what() {
     let (app, path) = App::with_open(SAMPLE_45, "mine.sav");
@@ -501,6 +636,26 @@ fn a_save_in_an_unknown_shape_is_told_of_and_the_log_says_what() {
     let entries = app.entries("Unfamiliar save: no galactic_object has star_class");
     assert_eq!(entries.len(), 1, "{}", app.log());
     let fact = "- Not recognised in it: no galactic_object has star_class\n";
+    assert!(app.report().contains(fact), "{}", app.report());
+}
+
+#[test]
+fn the_log_and_the_report_say_why_a_part_of_a_save_cant_be_read() {
+    let (app, path) = App::with_open(SAMPLE_45, "mine.sav");
+    let asked = || invoke::<bool>(&app.w, "save_is_unfamiliar", json!({})).expect("asked");
+    asked();
+    assert!(app.entries("Damaged").is_empty());
+
+    let save = archive::read_sav(&path).expect("read");
+    let text = String::from_utf8(save.gamestate).expect("text");
+    let cut = text.replacen("\tradius=30\n", "\tradius=\n", 1);
+    assert_ne!(cut, text);
+    archive::write_sav(&path, [cut.as_bytes()].into_iter(), &save.meta).expect("write");
+    open(&app.w, &path);
+    asked();
+    let entries = app.entries("Damaged save: nebula 0: '=' without a key at byte ");
+    assert_eq!(entries.len(), 1, "{}", app.log());
+    let fact = "- Damaged in it: nebula 0: '=' without a key at byte ";
     assert!(app.report().contains(fact), "{}", app.report());
 }
 

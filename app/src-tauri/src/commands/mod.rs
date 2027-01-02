@@ -1,48 +1,48 @@
 //! The Tauri commands. Names and argument names match the wrappers in `app/src/api/`, one
-//! file per module here. The event names are written to `app/src/generated/shell.ts`.
+//! file per module here.
 
 pub mod add_body;
-pub mod add_habitat;
-pub mod add_megastructure;
-pub mod add_ring_world;
 pub mod add_system;
-pub mod ambient_object;
 pub mod backup;
+pub mod bodies;
 pub mod bug_report;
+pub mod choices;
 pub mod editors;
+pub mod empires;
 pub mod entity;
 pub mod gamedata;
+pub mod leaders;
 pub mod listing;
-pub mod megastructure;
-pub mod megastructure_fits;
+pub mod megastructures;
+pub mod names;
 pub mod nebula;
 pub mod paint;
-pub mod pre_ftl;
-pub mod precursor;
 pub mod prepare;
+pub mod registries;
+pub mod saved_systems;
 pub mod scenario;
 pub mod session;
 pub mod update;
 
 pub use add_body::*;
-pub use add_habitat::*;
-pub use add_megastructure::*;
-pub use add_ring_world::*;
 pub use add_system::*;
-pub use ambient_object::*;
 pub use backup::*;
+pub use bodies::*;
 pub use bug_report::*;
+pub use choices::*;
 pub use editors::*;
+pub use empires::*;
 pub use entity::*;
 pub use gamedata::*;
+pub use leaders::*;
 pub use listing::*;
-pub use megastructure::*;
-pub use megastructure_fits::*;
+pub use megastructures::*;
+pub use names::*;
 pub use nebula::*;
 pub use paint::*;
-pub use pre_ftl::*;
-pub use precursor::*;
 pub use prepare::*;
+pub use registries::*;
+pub use saved_systems::*;
 pub use scenario::*;
 pub use session::*;
 pub use update::*;
@@ -52,24 +52,17 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
-use sgf_core::message::Message;
-use sgf_core::ops::SystemRadii;
+use sgf_core::message::{Message, MessageArg};
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
-use sgf_core::views::{Capabilities, ErrorKind, Progress, ProgressPhase, SgfError};
-use sgf_gamedata::construction::ring_world::ring_world_types;
+use sgf_core::views::{Capabilities, EditResult, ErrorKind, Progress, ProgressPhase, SgfError};
 use sgf_gamedata::{GameData, LoadError};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::state::{Editing, GameDataState, Held, held};
+use crate::events::PROGRESS_EVENT;
+use crate::state::document::{Editing, Held, held};
+use crate::state::game_data::GameDataState;
 use crate::{known_problems, log};
-
-pub const PROGRESS_EVENT: &str = "sgf://progress";
-pub const GAME_DATA_CHANGED_EVENT: &str = "sgf://gamedata-changed";
-pub const DOCUMENT_CHANGED_EVENT: &str = "sgf://document-changed";
-pub const KNOWN_PROBLEMS_CHANGED_EVENT: &str = "sgf://known-problems-changed";
-pub const CRASHED_EVENT: &str = "sgf://crashed";
-pub const BUG_REPORT_EVENT: &str = "sgf://bug-report";
-pub const LINK_EVENT: &str = "sgf://link";
 
 /// Progress fractions: `START` and `DONE` bracket every job, and an open validates from
 /// `VALIDATE_AT`. A game data load reports its own fractions.
@@ -77,22 +70,11 @@ const START: f64 = 0.0;
 const DONE: f64 = 1.0;
 const VALIDATE_AT: f64 = 0.9;
 
-/// Fit `session` to the loaded game data: systems sized by its defines, and stars and ring
-/// worlds as the install names them, or vanilla's sizes and the key rules without any. The
-/// edits known to be broken in its version are turned off.
+/// Fit `session` to the loaded game data, as `GameData::fit` does. The edits known to be broken
+/// in its version are turned off.
 pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Session) {
     let gd = app.state::<GameDataState>().loaded();
-    session.set_radii(
-        gd.as_ref()
-            .map_or(SystemRadii::VANILLA, |gd| gd.system_radii),
-    );
-    session.set_star_classes(
-        gd.as_ref()
-            .map(|gd| gd.session_star_classes())
-            .unwrap_or_default(),
-    );
-    session.set_names(gd.as_ref().map(|gd| gd.session_names()).unwrap_or_default());
-    session.set_ring_world_types(gd.map(|gd| ring_world_types(&gd)).unwrap_or_default());
+    GameData::fit(gd.as_deref(), session);
     known_problems::fit(app, session);
 }
 
@@ -111,6 +93,11 @@ pub(crate) fn game_data<R: Runtime>(
     app.state::<GameDataState>()
         .loaded()
         .ok_or_else(|| SgfError::no_game_data(Message::new(action)))
+}
+
+/// What `list` reads from the loaded game data; empty without any.
+fn listed<T: Default>(game_data: &GameDataState, list: impl FnOnce(&GameData) -> T) -> T {
+    game_data.loaded().map_or_else(T::default, |gd| list(&gd))
 }
 
 /// Run `f` over the open scenario and the loaded game data, off the caller's thread.
@@ -155,15 +142,29 @@ async fn timed<R: Runtime, T>(
     let result = work.await;
     let ended = match &result {
         Ok(answer) => outcome(answer).to_owned(),
-        Err(e) => format!("failed: {e}"),
+        Err(e) => match reason(&e.message) {
+            Some(why) => format!("failed: {e} ({why})"),
+            None => format!("failed: {e}"),
+        },
     };
     let took = started.elapsed().as_secs_f64();
     log::note(app, &format!("{what}, {took:.1} s: {ended}"));
     result
 }
 
+/// What a failure's message keeps back from the player and carries as its `detail`; `None` when
+/// it says it already.
+fn reason(message: &Message) -> Option<String> {
+    let detail = match message.args.get("detail")? {
+        MessageArg::Text(text) => text.clone(),
+        MessageArg::Message(nested) => reason(nested).unwrap_or_else(|| nested.to_string()),
+        MessageArg::Number(_) | MessageArg::List(_) => return None,
+    };
+    (!message.to_string().contains(&detail)).then_some(detail)
+}
+
 /// The name of the file at `path`, for the log.
-fn file_name(path: impl AsRef<Path>) -> String {
+pub(crate) fn file_name(path: impl AsRef<Path>) -> String {
     let name = path.as_ref().file_name();
     name.map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
@@ -197,17 +198,24 @@ pub async fn with_open_mut<R: Runtime, T: Send + 'static>(
     .await
 }
 
-/// [`with_open`] for a command that writes to the open session and makes no edit.
-async fn with_open_without_edits<R: Runtime, T: Send + 'static>(
+/// [`with_open_mut`] for a command whose document must do what `can` asks of its capabilities;
+/// else the answer is `refusal`, as [`require`] gives it.
+async fn with_capable<R: Runtime, T: Send + 'static>(
     app: AppHandle<R>,
-    f: impl FnOnce(&mut Session) -> Result<T, SgfError> + Send + 'static,
+    can: impl Fn(Capabilities) -> bool + Send + 'static,
+    refusal: &'static str,
+    f: impl FnOnce(Editing<'_>) -> Result<T, SgfError> + Send + 'static,
 ) -> Result<T, SgfError> {
     with_session(app, move |mut guard| {
-        f(guard
-            .as_mut_without_edits()
-            .ok_or_else(SgfError::no_session)?)
+        f(require(guard.as_mut(), can, refusal)?)
     })
     .await
+}
+
+/// Apply `op` to `session`, and what the edit did for the app.
+fn applied(session: &mut Session, op: Op) -> Result<EditResult, SgfError> {
+    let result = session.apply(op)?;
+    Ok(session.edit_result(result))
 }
 
 /// The open session, for a command that lets the lock go before it is done with the document.

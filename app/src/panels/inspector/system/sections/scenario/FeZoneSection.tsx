@@ -1,23 +1,36 @@
 import type { FeZone } from "../../../../../generated/FeZone";
 import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { MessageKey } from "../../../../../lib/i18n";
-import { linkedTo, takesCustomLinks, USE_NEAREST_SHORT_LABEL } from "../../../../../lib/feLinks";
+import {
+  linkedTo,
+  takesCustomLinks,
+  USE_NEAREST_SHORT_LABEL,
+} from "../../../../../lib/scenario/feLinks";
 import { issueMessage } from "../../../../../lib/issues";
 import {
   addFeZoneRefusal,
   FE_DIRECTIONS,
   FE_KINDS,
   FE_ZONE_DISTANCES,
-} from "../../../../../lib/feZone";
+} from "../../../../../lib/scenario/feZone";
 import { useSystemName, useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
+import {
+  addFeZone,
+  resetFeLinks,
+  setFeZone,
+  unlinkFromFeZone,
+} from "../../../../../store/editor/feZoneEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
-import { useT } from "../../../../../store/languageStore";
-import { Select } from "../../../../Select";
+import { useT } from "../../../../../store/app/languageStore";
+import { useAddRefusal } from "../../../../../store/pickers/systemAdds";
+import { EditNote } from "../../../../EditField";
+import { SelectField } from "../../../../chrome/tools/SelectField";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
+import { RemoveButton } from "../../../entity/RowParts";
 import { FE_ZONE_CARD, FE_ZONE_LINE } from "./sectionCopy";
 
 export const KIND_HINT: MessageKey = "system.fe_zone.kind_hint";
@@ -59,28 +72,23 @@ export function FeZoneSection({ system }: { system: SystemNode }) {
 function NoZone({ system }: { system: SystemNode }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
-  const addFeZone = useEditorStore((s) => s.addFeZone);
-  const refusal = addFeZoneRefusal(system, systems);
+  const off = useAddRefusal("zone");
+  const refusal = off ?? addFeZoneRefusal(system, systems);
   return (
     <>
       <div className="ins-line">{t("system.fe_zone.none")}</div>
       <div className="ins-actions">
-        <button
-          type="button"
-          disabled={refusal !== null}
-          title={refusal ?? undefined}
-          onClick={() => void addFeZone(system.id)}
-        >
+        <button type="button" disabled={refusal !== null} onClick={() => void addFeZone(system.id)}>
           {t("system.fe_zone.add")}
         </button>
       </div>
+      {refusal !== null && <EditNote>{refusal}</EditNote>}
     </>
   );
 }
 
 function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
   const t = useT();
-  const setFeZone = useEditorStore((s) => s.setFeZone);
   const anchor = useSystemName(system.id);
   const problems = useIssuesStore((s) => s.issues).filter((issue) =>
     issue.code === "fe_zone_overlap"
@@ -107,7 +115,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.type")} hint={t(KIND_HINT)} focusable={false}>
             {t("system.fe_zone.type")}
           </Hinted>
-          <Select
+          <SelectField
             label={t("system.fe_zone.type_label")}
             value={zone.kind}
             choices={kindChoices}
@@ -120,7 +128,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.direction")} hint={placement} focusable={false}>
             {t("system.fe_zone.direction")}
           </Hinted>
-          <Select
+          <SelectField
             label={t("system.fe_zone.direction_label")}
             value={zone.direction}
             choices={directionChoices}
@@ -131,21 +139,16 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.distance")} hint={placement} focusable={false}>
             {t("system.fe_zone.distance")}
           </Hinted>
-          <select
-            aria-label={t("system.fe_zone.distance_label")}
-            value={zone.distance}
-            onChange={(e) => write({ distance: Number(e.currentTarget.value) })}
-          >
-            {FE_ZONE_DISTANCES.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            label={t("system.fe_zone.distance_label")}
+            value={String(zone.distance)}
+            choices={FE_ZONE_DISTANCES.map((d) => ({ value: String(d), text: String(d) }))}
+            onChange={(distance) => write({ distance: Number(distance) })}
+          />
         </label>
       </div>
       <div className="ins-fe-zone">
-        <label>
+        <label className="edit-field edit-toggle">
           <input
             type="checkbox"
             checked={zone.fallback}
@@ -175,8 +178,6 @@ function Connections({ system }: { system: SystemNode }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
   const select = useEditorStore((s) => s.select);
-  const unlinkFromFeZone = useEditorStore((s) => s.unlinkFromFeZone);
-  const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
   const custom = takesCustomLinks(system);
   const linked = custom ? linkedTo(system, systems) : [];
   const names = useSystemNames(linked.map((l) => l.id));
@@ -206,15 +207,13 @@ function Connections({ system }: { system: SystemNode }) {
           >
             {names[i]}
           </button>
-          <button
-            type="button"
-            className="link"
-            aria-label={t("system.fe_zone.unlink", { name: names[i] })}
-            title={t("system.fe_zone.unlink", { name: names[i] })}
-            onClick={() => void unlinkFromFeZone(system.id, l.id)}
-          >
-            ×
-          </button>
+          <RemoveButton
+            remove={{
+              title: t("system.fe_zone.unlink", { name: names[i] }),
+              label: t("system.fe_zone.unlink", { name: names[i] }),
+              run: () => void unlinkFromFeZone(system.id, l.id),
+            }}
+          />
         </div>
       ))}
       <div className="ins-actions">

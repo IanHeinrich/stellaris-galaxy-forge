@@ -94,7 +94,7 @@ fn rings_come_up_about_as_often_as_their_class_allows() {
     }
     let mut ringed = 0.0;
     for (class, (count, rings)) in &tally {
-        let chance = gd.planet_classes.get(class).unwrap().chance_of_ring;
+        let chance = gd.bodies.planet_classes.get(class).unwrap().chance_of_ring;
         ringed += rings;
         if *count < 200.0 {
             continue;
@@ -174,11 +174,18 @@ fn a_black_hole_is_named_from_the_black_hole_names() {
         .values()
         .map(|s| s.name.key.as_str())
         .collect();
-    assert_eq!(*gd.black_hole_names, ["Fx_Void", "Fx_Maw", "Dristmak"]);
+    assert_eq!(
+        *gd.galaxy.black_hole_names,
+        ["Fx_Void", "Fx_Maw", "Dristmak"]
+    );
     for seed in 0..20 {
         let mut spec = generate(gd, seed, "Pooled", SPOT, Some("sc_hole"), ABUNDANCE).unwrap();
         settle_name(&session, gd, &mut spec, "Pooled", seed);
-        assert!(gd.black_hole_names.contains(&spec.name), "{}", spec.name);
+        assert!(
+            gd.galaxy.black_hole_names.contains(&spec.name),
+            "{}",
+            spec.name
+        );
         assert!(!used.contains(spec.name.as_str()), "{}", spec.name);
     }
     let mut sun = generate(gd, 1, "Pooled", SPOT, Some("sc_sun"), ABUNDANCE).unwrap();

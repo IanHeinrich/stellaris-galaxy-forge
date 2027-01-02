@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { t } from "../../../../../lib/i18n";
 import { SYSTEM_SCRIPTS } from "../../../../../store/fixture";
 
-vi.mock("../../../../../api/ipc");
-vi.mock("../../../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
@@ -13,7 +11,7 @@ import { mockedIpc } from "../../../../../test/ipc";
 import { bindStores } from "../../../../../store/bindStores";
 import { useInspectorStore } from "../../../../../store/inspectorStore";
 import { useScriptEditorStore } from "../../../../../store/scriptEditorStore";
-import { useScriptsStore } from "../../../../../store/scriptsStore";
+import { holdPage, refusePage } from "../../../../../store/pages/pageFixture";
 import {
   details,
   land,
@@ -46,14 +44,15 @@ function groups(html: string): string[] {
 }
 
 describe("a scenario system's scripts", () => {
-  beforeEach(() => {
-    useInspectorStore.setState({ tab: "scripts" });
-  });
+  /** Opens the scenario with its system's page on the Scripts tab. */
+  const openScripts = async () => {
+    await open("scenario");
+    useInspectorStore.getState().setTab("scripts");
+  };
 
   it("sends the reader from the Overview's closed row to the tab that lists them", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("scenario");
-    useScriptsStore.setState({ scripts: new Map([[SYSTEM, SYSTEM_SCRIPTS]]) });
+    holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
     const row = overview();
     expect(sections(row)).toContain("Scripts · 5");
@@ -71,19 +70,18 @@ describe("a scenario system's scripts", () => {
   });
 
   it("shows the closed row's count as still reading, then unavailable once the read fails", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("scenario");
 
     expect(sections(overview())).toContain("Scripts · …");
 
-    useScriptsStore.setState({ failed: new Map([[SYSTEM, "no game data is loaded"]]) });
+    refusePage("scripts", SYSTEM, "no game data is loaded");
     const html = overview();
     expect(sections(html)).toContain("Scripts · unavailable");
   });
 
   it("groups every kind the chain reaches and says when each runs and where it lives", async () => {
-    await open("scenario");
-    useScriptsStore.setState({ scripts: new Map([[SYSTEM, SYSTEM_SCRIPTS]]) });
+    await openScripts();
+    holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
     const html = overview();
     // The system's own initializer and the scenario effect are pinned above the groups.
@@ -111,8 +109,8 @@ describe("a scenario system's scripts", () => {
   });
 
   it("opens each script in the remembered editor at the line it names the system on", async () => {
-    await open("scenario");
-    useScriptsStore.setState({ scripts: new Map([[SYSTEM, SYSTEM_SCRIPTS]]) });
+    await openScripts();
+    holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
     const pick = { kind: "found", id: "vscode" } as const;
     useScriptEditorStore.setState({ choice: { pick, name: "VS Code", remember: true } });
     mockedIpc.openInEditor.mockResolvedValue({ fell_back: false, steam_replaces: false });
@@ -134,8 +132,8 @@ describe("a scenario system's scripts", () => {
   });
 
   it("makes a script that names the system on several lines one row that opens onto them", async () => {
-    await open("scenario");
-    useScriptsStore.setState({ scripts: new Map([[SYSTEM, SYSTEM_SCRIPTS]]) });
+    await openScripts();
+    holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
     const html = overview();
     // One row for the script, counted, summarised by the ways in rather than by one line.
@@ -152,31 +150,41 @@ describe("a scenario system's scripts", () => {
     ).toHaveLength(4);
   });
 
-  it("says so when the backend stopped at its row limit", async () => {
-    await open("scenario");
-    useScriptsStore.setState({
-      scripts: new Map([[SYSTEM, { ...SYSTEM_SCRIPTS, truncated: true }]]),
-    });
+  it("lists the first eight of a kind, with a button for the rest under its heading", async () => {
+    await openScripts();
+    const [own, ...others] = SYSTEM_SCRIPTS.rows;
+    const effects = Array.from({ length: 11 }, (_, i) => ({
+      ...others[0],
+      kind: "scripted_effect" as const,
+      pinned: false,
+      name: `fx_${i}`,
+    }));
+    holdPage("scripts", SYSTEM, { ...SYSTEM_SCRIPTS, rows: [own, ...effects] });
+    const html = overview();
+    expect(groups(html).slice(-1)).toEqual(["Scripted effects"]);
+    expect(html.match(/>fx_\d+</g)).toHaveLength(8);
+    expect(html).toContain(">Show 3 more</button>");
+  });
 
-    expect(overview()).toContain("showing the first 200");
+  it("says so when the backend stopped at its row limit", async () => {
+    await openScripts();
+    holdPage("scripts", SYSTEM, { ...SYSTEM_SCRIPTS, truncated: true });
+
+    expect(overview()).toContain(`showing the first ${SYSTEM_SCRIPTS.rows.length}`);
   });
 
   it("waits for the reading, says when nothing reaches the system, and reports a failure", async () => {
-    await open("scenario");
+    await openScripts();
     expect(overview()).toContain("Reading the scripts");
 
-    useScriptsStore.setState({ missing: new Set([SYSTEM]) });
+    holdPage("scripts", SYSTEM, null);
     expect(overview()).toContain("No scripts in the loaded game data reach this system.");
 
-    useScriptsStore.setState({
-      missing: new Set(),
-      failed: new Map([[SYSTEM, "no game data is loaded"]]),
-    });
+    refusePage("scripts", SYSTEM, "no game data is loaded");
     expect(overview()).toContain("The scripts could not be read: no game data is loaded");
   });
 
   it("asks for none of it on a save, whose systems carry no scripts", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("save");
     await land(details());
     const shown = sections(overview());

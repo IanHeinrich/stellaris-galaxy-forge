@@ -9,13 +9,14 @@ import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
 import { OwnedTooltip } from "../ownedTooltip";
 import { systemReach } from "../picking";
+import type { TerritoryIntent } from "./MapIntent";
 
 /**
- * The Territory tool's side of `MapIntent`: a stroke takes every system its path comes as close to
+ * What the Territory tool asks of the map: a stroke takes every system its path comes as close to
  * as a click would have to, and the tooltip names the system at rest under the pointer, who has it
  * and who it is marked for.
  */
-export class MarkStrokes {
+export class MarkStrokes implements TerritoryIntent {
   private readonly tip = new OwnedTooltip();
   /** Where the held stroke got to, in pick space; null between strokes. */
   private last: Pt | null = null;
@@ -25,7 +26,11 @@ export class MarkStrokes {
     private readonly drawn: DrawnPositions,
   ) {}
 
-  sweep(x: number, y: number): void {
+  markSystem(id: number): void {
+    useToolStore.getState().markSystem(id);
+  }
+
+  sweepMarks(x: number, y: number): void {
     const grid = this.drawn.pickGrid();
     if (!grid) return;
     const at = this.drawn.toPick({ x, y });
@@ -42,13 +47,13 @@ export class MarkStrokes {
     useToolStore.getState().sweepMarks([...new Set(ids)]);
   }
 
-  end(cancelled: boolean): void {
+  endMarks(cancelled: boolean): void {
     this.last = null;
     useToolStore.getState().endMarkStroke(cancelled);
   }
 
   /** Names `system` at (sx, sy) in map-area pixels; null takes the tooltip down. */
-  hover(system: number | null, sx: number, sy: number): void {
+  hoverMark(system: number | null, sx: number, sy: number): void {
     const galaxy = useGalaxyStore.getState();
     const node = system === null ? undefined : galaxy.systems.get(system);
     if (!node) {

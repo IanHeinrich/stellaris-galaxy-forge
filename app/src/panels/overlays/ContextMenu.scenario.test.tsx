@@ -1,23 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SCENARIO_STAR_BODY } from "../../generated/constants";
 import {
   ADD_AMBIENT_OBJECT_HERE_LABEL,
   AMBIENT_OBJECTS_NEED_GAME_DATA,
-} from "../../lib/ambientObjectAdd";
+} from "../../lib/megastructures/ambientObjectAdd";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import {
   ADD_MEGASTRUCTURE_HERE_LABEL,
   ADD_MEGASTRUCTURE_LABEL,
   MAIN_STAR_ONLY,
   ROLLED_BODY_REFUSAL,
-} from "../../lib/megastructureCopy";
-import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
+} from "../../lib/megastructures/megastructureCopy";
+import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import {
@@ -28,10 +26,9 @@ import {
   systemDetails,
 } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
   megastructureSummary,
@@ -47,6 +44,7 @@ import { ContextMenu } from "./ContextMenu";
 import { BodyMenu } from "./contextMenu/BodyMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { t } from "../../lib/i18n";
+import { ready } from "../../lib/read";
 
 bindStores();
 
@@ -65,10 +63,11 @@ describe("a scenario's system view menus", () => {
   function inOrbitSystem(): void {
     const details = orbitSystem({ id: 0 });
     inSystem({ ...details, planets: namedPlanets(details.planets) });
-    useGameDataStore.setState({ status: "ready", planetClasses: orbitClasses() });
-    useGeneratorStore.setState({
-      planetClasses: [{ key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 }],
-      moonClasses: [{ key: "pc_barren", name: "Barren", min_size: 5, max_size: 5 }],
+    useGameDataStore.setState({
+      status: "ready",
+      planetClasses: orbitClasses(),
+      addedPlanetClasses: ready([{ key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 }]),
+      addedMoonClasses: ready([{ key: "pc_barren", name: "Barren", min_size: 5, max_size: 5 }]),
     });
   }
 
@@ -172,7 +171,10 @@ describe("a scenario's system view menus", () => {
       <SceneSpaceMenu target={space} frame={{}} />,
       t(ADD_AMBIENT_OBJECT_HERE_LABEL),
     ).props.onClick();
-    expect(useAmbientObjectAddStore.getState().prompt).toEqual({ system: 0, x: 90, y: -120 });
+    expect(useAmbientObjectAddStore.getState().prompt).toEqual({
+      system: 0,
+      at: { x: 90, y: -120 },
+    });
 
     useFileSessionStore.setState({
       capabilities: { ...SCENARIO_CAPABILITIES, ambient_objects: false },

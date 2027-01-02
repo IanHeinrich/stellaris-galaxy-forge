@@ -20,6 +20,7 @@ import type { StatedFeatures } from "../../generated/StatedFeatures";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemSpawn } from "../../generated/SystemSpawn";
 import type { UnknownClass } from "../../generated/UnknownClass";
+import { ASTEROID_CLASS_PREFIX } from "../../generated/constants";
 import { dedent, scriptTokens } from "../scriptText";
 import { msg, t, type MessageKey } from "../i18n";
 import { keyWords } from "../text";
@@ -89,12 +90,36 @@ export function planetCounts(
   return { planets: exactly(planets), moons: exactly(moons), asteroids: exactly(asteroids) };
 }
 
-/** Whether a class is an asteroid's, as the game data's flag says. */
+/** Whether a class is an asteroid's, as the core tells: by the install's flag, or by its key where the install lacks it. */
 export function isAsteroidClass(
   planetClass: string,
   planetClasses: ReadonlyMap<string, PlanetClassView>,
 ): boolean {
-  return planetClasses.get(planetClass)?.asteroid === true;
+  const view = planetClasses.get(planetClass);
+  return view === undefined
+    ? planetClass.startsWith(ASTEROID_CLASS_PREFIX)
+    : view.asteroid === true;
+}
+
+/** Whether a class is a habitat's, which the save lists among the planets. */
+export function isHabitatClass(
+  planetClass: string,
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+): boolean {
+  const change = planetClasses.get(planetClass)?.change;
+  return (
+    typeof change === "object" &&
+    "structure" in change &&
+    change.structure.district_set === "habitat"
+  );
+}
+
+/** Whether a class is a ring world section's, which the save lists among the planets. */
+export function isRingSectionClass(
+  planetClass: string,
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+): boolean {
+  return planetClasses.get(planetClass)?.ringworld === true;
 }
 
 /** What the system's head says of an unknown count: a script places the bodies. */
@@ -626,9 +651,9 @@ export function ifItRolls(name: string): string {
   return t("details.spawn.if_it_rolls", { name });
 }
 
-/** What shows under a body's class picker when what it rolls as the class picked can't be read. */
-export function classRollsFailed(name: string): string {
-  return t("details.spawn.class_rolls_failed", { name });
+/** What shows under a body's class picker where `error` stopped the read of what it rolls as `name`. */
+export function classRollsFailed(name: string, error: string): string {
+  return t("details.spawn.class_rolls_unreadable", { name, error });
 }
 
 /**

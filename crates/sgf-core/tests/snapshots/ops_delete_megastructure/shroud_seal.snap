@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #2 (shroud_seal) in Mareenius #14
-inverse: RestoreEntities "Restored megastructure #2 (shroud_seal)"
-  System 14 (1001 bytes)
-  Country 16 (23129 bytes)
-  Megastructure 2 (254 bytes)
 
 --- gamestate
 +++ gamestate

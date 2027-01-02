@@ -12,7 +12,8 @@ use sgf_gamedata::{Diagnostic, RegistryKind};
 #[test]
 fn a_megastructure_type_names_its_models_offset_and_placement() {
     let gd = common::cached_fixture();
-    let tank = gd.megastructures.get("fixture_tank").expect("fixture_tank");
+    let megastructures = &gd.structures.megastructures;
+    let tank = megastructures.get("fixture_tank").expect("fixture_tank");
     assert_eq!(tank.entity.as_deref(), Some("fixture_tank_entity"));
     assert_eq!(
         tank.construction_entity.as_deref(),
@@ -34,7 +35,7 @@ fn a_megastructure_type_names_its_models_offset_and_placement() {
         "the file's @variable, and no upkeep"
     );
 
-    let ring = gd.megastructures.get("fixture_ring").expect("fixture_ring");
+    let ring = megastructures.get("fixture_ring").expect("fixture_ring");
     assert_eq!(ring.entity, None, "an empty entity is none");
     assert!(ring.place_entity_on_planet_plane && ring.scales_with_planet);
     assert_eq!(ring.entity_offset, (0.0, 0.0));
@@ -43,10 +44,7 @@ fn a_megastructure_type_names_its_models_offset_and_placement() {
     assert!(!ring.rotate_to_center);
     assert!(ring.produces.is_empty());
 
-    let relay = gd
-        .megastructures
-        .get("fixture_relay")
-        .expect("fixture_relay");
+    let relay = megastructures.get("fixture_relay").expect("fixture_relay");
     assert_eq!(relay.build_type, BuildType::OutsideGravityWell);
     assert_eq!(relay.bypass_type.as_deref(), Some("relay_bypass"));
 }
@@ -76,7 +74,8 @@ fn a_produced_amount_written_as_inline_maths_is_worked_out() {
         ("common/megastructures/00_fx.txt", INLINE_MATHS),
         ("common/scripted_variables/00_fx.txt", "@mult = 0.75\n"),
     ]);
-    let maths = gd.megastructures.get("fx_maths").expect("fx_maths");
+    let megastructures = &gd.structures.megastructures;
+    let maths = megastructures.get("fx_maths").expect("fx_maths");
     assert_eq!(
         maths.produces,
         [
@@ -92,8 +91,8 @@ fn a_produced_amount_written_as_inline_maths_is_worked_out() {
 #[test]
 fn a_starbase_level_names_the_model_of_its_sizes_first_section_slot() {
     let gd = common::cached_fixture();
-    let hut = gd
-        .starbase_levels
+    let starbase_levels = &gd.structures.starbase_levels;
+    let hut = starbase_levels
         .get("starbase_level_hut")
         .expect("starbase_level_hut");
     assert_eq!(
@@ -105,8 +104,7 @@ fn a_starbase_level_names_the_model_of_its_sizes_first_section_slot() {
         StarbaseLevelView::from(hut).station_entity.as_deref(),
         Some("fixture_hut_section_entity")
     );
-    let roamer = gd
-        .starbase_levels
+    let roamer = starbase_levels
         .get("starbase_level_roamer")
         .expect("starbase_level_roamer");
     assert_eq!(roamer.station_entity, None, "its size has no section slots");
@@ -131,18 +129,19 @@ fn a_mod_overrides_a_megastructure_type_and_a_section_template_by_key() {
              \tfits_on_slot = \"core\"\n\tentity = \"mod_hut_section_entity\"\n}\n",
         ),
     ]);
-    let tank = gd.megastructures.get("fixture_tank").expect("fixture_tank");
+    let megastructures = &gd.structures.megastructures;
+    let tank = megastructures.get("fixture_tank").expect("fixture_tank");
     assert_eq!(tank.entity.as_deref(), Some("mod_tank_entity"));
     assert_eq!(tank.entity_offset, (5.0, 6.0));
     assert!(
         tank.source.is_some() && tank.base_game,
         "the mod changed a base game type"
     );
-    let tower = gd.megastructures.get("mod_tower").expect("mod_tower");
+    let tower = megastructures.get("mod_tower").expect("mod_tower");
     assert!(tower.source.is_some() && !tower.base_game);
-    assert!(gd.megastructures.get("fixture_relay").is_some());
-    let hut = gd
-        .starbase_levels
+    assert!(megastructures.get("fixture_relay").is_some());
+    let starbase_levels = &gd.structures.starbase_levels;
+    let hut = starbase_levels
         .get("starbase_level_hut")
         .expect("starbase_level_hut");
     assert_eq!(
@@ -175,8 +174,9 @@ fn the_template_latest_in_load_order_names_the_station_whatever_its_key() {
             "common/section_templates/zz_hut.txt",
             &template,
         )]);
-        assert!(gd.section_templates.get("HUT_CORE").is_some());
+        assert!(gd.structures.section_templates.get("HUT_CORE").is_some());
         let hut = gd
+            .structures
             .starbase_levels
             .get("starbase_level_hut")
             .expect("starbase_level_hut");
@@ -193,11 +193,8 @@ fn the_installs_megastructure_types_and_station_models() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let mega = |key: &str| {
-        gd.megastructures
-            .get(key)
-            .unwrap_or_else(|| panic!("{key}"))
-    };
+    let megastructures = &gd.structures.megastructures;
+    let mega = |key: &str| megastructures.get(key).unwrap_or_else(|| panic!("{key}"));
     let nexus = mega("think_tank_3");
     assert_eq!(nexus.entity_offset, (0.0, -20.0));
     assert_eq!(nexus.entity.as_deref(), Some("thinktank_phase_03_entity"));
@@ -229,8 +226,9 @@ fn the_installs_megastructure_types_and_station_models() {
     assert!(mega("ring_world_ruined").rotate_to_center);
     assert!(!mega("dyson_swarm_1").rotate_to_center);
 
+    let starbase_levels = &gd.structures.starbase_levels;
     let station = |level: &str| {
-        gd.starbase_levels
+        starbase_levels
             .get(level)
             .unwrap_or_else(|| panic!("{level}"))
             .station_entity
@@ -249,7 +247,8 @@ fn the_installs_megastructure_types_and_station_models() {
 #[test]
 fn a_fixture_type_is_placed_by_its_build_type() {
     let gd = common::cached_fixture();
-    let placement = |key: &str| gd.megastructures.get(key).expect(key).placement.clone();
+    let megastructures = &gd.structures.megastructures;
+    let placement = |key: &str| megastructures.get(key).expect(key).placement.clone();
     assert_eq!(
         placement("fixture_tank"),
         Placement::Body { star_only: false }
@@ -297,7 +296,8 @@ pc_molten = {
 ",
         ),
     ]);
-    let planet_only = |key: &str| gd.megastructures.get(key).expect(key).planet_only;
+    let megastructures = &gd.structures.megastructures;
+    let planet_only = |key: &str| megastructures.get(key).expect(key).planet_only;
     assert!(!planet_only("mod_crossing"), "a star class");
     assert!(planet_only("mod_forge"), "a planet class");
     assert!(
@@ -314,8 +314,9 @@ fn the_installs_planet_types_are_kept_off_stars() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
+    let megastructures = &gd.structures.megastructures;
     let planet_only = |key: &str| {
-        gd.megastructures
+        megastructures
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .planet_only
@@ -391,7 +392,8 @@ fx_shredder = {{
 "
         ),
     )]);
-    let may = |key: &str| gd.megastructures.get(key).expect(key).may_stand_on_star;
+    let megastructures = &gd.structures.megastructures;
+    let may = |key: &str| megastructures.get(key).expect(key).may_stand_on_star;
     assert!(may("fx_furnace_3") && may("fx_furnace_restored"));
     for key in [
         "fx_furnace_1",
@@ -412,8 +414,9 @@ fn the_installs_finished_arc_furnace_may_stand_on_a_star() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
+    let megastructures = &gd.structures.megastructures;
     let may = |key: &str| {
-        gd.megastructures
+        megastructures
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .may_stand_on_star
@@ -441,8 +444,9 @@ fn with_giga_only_the_finished_furnace_may_stand_on_a_star() {
     let Some(gd) = common::giga() else {
         return;
     };
+    let megastructures = &gd.structures.megastructures;
     let may = |key: &str| {
-        gd.megastructures
+        megastructures
             .get(key)
             .unwrap_or_else(|| panic!("{key}"))
             .may_stand_on_star
@@ -469,11 +473,8 @@ fn the_installs_megastructure_types_are_placed_as_the_game_builds_them() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let mega = |key: &str| {
-        gd.megastructures
-            .get(key)
-            .unwrap_or_else(|| panic!("{key}"))
-    };
+    let megastructures = &gd.structures.megastructures;
+    let mega = |key: &str| megastructures.get(key).unwrap_or_else(|| panic!("{key}"));
     let star = Placement::Body { star_only: true };
     let any = Placement::Body { star_only: false };
     let outside = Placement::Free {
@@ -589,7 +590,7 @@ fn the_installs_megastructure_types_are_placed_as_the_game_builds_them() {
         Some("gateway_0")
     );
     assert_eq!(mega("dyson_sphere_5").variant_of, None);
-    assert!(gd.megastructures.iter().all(|def| def.base_game));
+    assert!(megastructures.iter().all(|def| def.base_game));
     assert!(!mega("orbital_ring").ruined_orbital_ring);
 }
 
@@ -615,7 +616,8 @@ mod_twin_yard = {{ on_build_complete = {{ {spawn} {spawn} }} }}
 "
         ),
     )]);
-    let placement = |key: &str| gd.megastructures.get(key).expect(key).placement.clone();
+    let megastructures = &gd.structures.megastructures;
+    let placement = |key: &str| megastructures.get(key).expect(key).placement.clone();
     let whole = Placement::Unsupported {
         why: Unsupported::WholeStructure { star_only: false },
     };

@@ -21,11 +21,18 @@ fn prevent_writes_one_statement_for_a_pair_with_no_lane() {
 #[test]
 fn prevent_is_refused_when_the_pair_is_linked_either_way_round() {
     let mut session = GRAMMAR.open();
-    for (a, b) in [(1, 2), (2, 1)] {
+    let (center, coruscant) = ("Galactic Center #1", "Coruscant #2");
+    for (a, b, names) in [(1, 2, (center, coruscant)), (2, 1, (coruscant, center))] {
         let error = session
             .apply(Op::PreventLane { a, b })
             .expect_err("refused");
-        assert!(matches!(error, OpError::PreventLinked(_, _)), "{error}");
+        assert_eq!(
+            error.message(),
+            &*format!(
+                "There's a lane between {} and {}. Remove it before you prevent the pair.",
+                names.0, names.1
+            )
+        );
     }
     assert!(!session.is_dirty());
 }
@@ -33,11 +40,18 @@ fn prevent_is_refused_when_the_pair_is_linked_either_way_round() {
 #[test]
 fn prevent_is_refused_when_the_pair_is_prevented_either_way_round() {
     let mut session = GRAMMAR.open();
-    for (a, b) in [(9, 1), (1, 9)] {
+    let (center, lonely) = ("Galactic Center #1", "Lonely #9");
+    for (a, b, names) in [(9, 1, (lonely, center)), (1, 9, (center, lonely))] {
         let error = session
             .apply(Op::PreventLane { a, b })
             .expect_err("refused");
-        assert!(matches!(error, OpError::PreventExists(_, _)), "{error}");
+        assert_eq!(
+            error.message(),
+            &*format!(
+                "The lane between {} and {} is already prevented.",
+                names.0, names.1
+            )
+        );
     }
     assert!(!session.is_dirty());
 }
@@ -52,7 +66,10 @@ fn prevent_is_refused_for_a_system_that_is_not_there() {
     let error = session
         .apply(Op::PreventLane { a: 2, b: 2 })
         .expect_err("refused");
-    assert!(matches!(error, OpError::SelfLane(2)), "{error}");
+    assert_eq!(
+        error.message(),
+        "Can't run a lane from Coruscant #2 to itself."
+    );
     assert!(!session.is_dirty());
 }
 
@@ -71,7 +88,10 @@ fn unprevent_is_refused_when_the_pair_is_not_prevented() {
     let error = session
         .apply(Op::AllowLane { a: 1, b: 2 })
         .expect_err("refused");
-    assert!(matches!(error, OpError::NotPrevented(1, 2)), "{error}");
+    assert_eq!(
+        error.message(),
+        "The lane between Galactic Center #1 and Coruscant #2 isn't prevented."
+    );
     assert!(!session.is_dirty());
 }
 

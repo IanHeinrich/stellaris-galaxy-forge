@@ -1,6 +1,6 @@
 //! The galaxy setting op on the sample saves: the diff of an edit of each kind of setting is
-//! snapshotted, a reload of the edited bytes and the app's delta read the new value, and the
-//! inverse and undo put the original bytes back.
+//! snapshotted, a reload of the edited bytes and the app's delta read the new value, and
+//! undo puts the original bytes back.
 
 use sgf_core::archive::GalaxySettings;
 use sgf_core::ops::{GalaxySetting, Op, OpError};
@@ -188,15 +188,15 @@ fn a_key_the_save_lacks_is_added_last_and_its_undo_takes_it_out() {
 }
 
 #[test]
-fn the_inverse_writes_the_old_text_back_as_it_stood() {
+fn undo_writes_the_old_text_back_as_it_stood() {
     for old in ["crises=4.00000", "crises=\"4\"", "crises=four"] {
         let mut session = common::open_edited(|gamestate| {
             replace_once(gamestate, "\tcrises=5\n", &format!("\t{old}\n"));
         });
-        let result = session
+        session
             .apply(set(GalaxySetting::CrisisStrength(2.0)))
             .expect("apply");
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("the setting");
         assert_eq!(current(&session), session.doc().original(), "{old}");
     }
 }
@@ -208,27 +208,27 @@ fn a_setting_is_refused_where_it_changes_nothing_or_would_break_the_file() {
         [
             (
                 set(GalaxySetting::Difficulty("commodore".to_owned())),
-                "the difficulty is already commodore",
+                "The difficulty is already commodore.",
             ),
             (
                 set(GalaxySetting::DifficultyAdjustedAiModifiers(false)),
-                "the difficulty-adjusted AI modifiers is already no",
+                "The difficulty-adjusted AI modifiers is already no.",
             ),
             (
                 set(GalaxySetting::CrisisStrength(4.0)),
-                "the crisis strength is already 4",
+                "The crisis strength is already 4.",
             ),
             (
                 set(GalaxySetting::VictoryYear(300)),
-                "the victory year is already 2500",
+                "The victory year is already 2500.",
             ),
             (
                 set(GalaxySetting::CrisisType("con\"tingency".to_owned())),
-                "\"con\\\"tingency\" cannot be written as a galaxy setting",
+                "Can't use \"con\\\"tingency\" as a galaxy setting. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 set(GalaxySetting::Scaling(String::new())),
-                "empty text for: a galaxy setting",
+                "Nothing was entered for a galaxy setting.",
             ),
         ],
     );

@@ -215,6 +215,55 @@ describe("a shape under symmetry", () => {
     expect(preview.interleaved).toBeNull();
   });
 
+  it("runs a copy's row through the system standing where one of its points would go", () => {
+    const off = circle({ centre: { x: 100, y: 200 }, radius: 80 });
+    const mirror: Symmetry = { kind: "mirror", axis: "x" };
+    const clear = shapePlacement(pending(off), groundOf([], mirror));
+    const taken = clear.points[24 + 5];
+    const preview = shapePlacement(
+      pending(off),
+      groundOf([placedNode(1, taken.x, taken.y)], mirror),
+    );
+    expect(preview.points).toHaveLength(47);
+    expect(preview.pairs).toHaveLength(48);
+    expect(preview.pairs.filter((pair) => pair.includes(1))).toHaveLength(2);
+    expect(crossings(preview, [placedNode(1, taken.x, taken.y)])).toBe(0);
+  });
+
+  it("joins every copy to the systems near it, not only the first", () => {
+    const off = circle({ centre: { x: 100, y: 200 }, radius: 80 });
+    const preview = shapePlacement(
+      pending(off, { lanes: { follow: true, mode: "nearby", islands: false } }),
+      groundOf([placedNode(1, 100, -100)], { kind: "mirror", axis: "x" }),
+    );
+    const joined = preview.pairs.filter((pair) => pair.includes(1));
+    expect(joined.length).toBeGreaterThan(0);
+    expect(joined.flat().every((id) => id === 1 || preview.points[-id - 1].y < 0)).toBe(true);
+    expect(crossings(preview, [placedNode(1, 100, -100)])).toBe(0);
+  });
+
+  it.each<[3 | 6 | 8, number, number, number, number[]]>([
+    [3, 20, 10, 60, [7, 16]],
+    [6, 30, 60, 80, [7, 14, 15, 21]],
+    [8, 20, 90, 150, [0, 2, 12, 15, 17, 20]],
+    // Lanes of this one touch, and only the rounding of their ends makes them cross or not.
+    [8, 20, 0, 80, [10, 13, 14, 15, 17, 18, 20, 22]],
+  ])(
+    "leaves the same lanes out of every copy of a ring that overlaps its %i-fold images",
+    (n, x, y, radius, without) => {
+      const ring = circle({ centre: { x, y }, radius });
+      const preview = shapePlacement(pending(ring), groundOf([], { kind: "rotate", n }));
+      expect(preview.points).toHaveLength(24 * n);
+      const steps = Array.from({ length: 24 }, (_, i) => i).filter((i) => !without.includes(i));
+      const ringLanes = Array.from({ length: n }, (_, copy) =>
+        steps.map((i) =>
+          key(pairOf(provisionalId(24 * copy + i), provisionalId(24 * copy + ((i + 1) % 24)))),
+        ),
+      );
+      expect(preview.pairs.map(key).sort()).toEqual(ringLanes.flat().sort());
+    },
+  );
+
   it("gives a mirrored ring that overlaps its own image mirror-symmetric follow lanes", () => {
     const ring = circle({ centre: { x: 100, y: 30 }, radius: 80 });
     const preview = shapePlacement(pending(ring), groundOf([], { kind: "mirror", axis: "x" }));

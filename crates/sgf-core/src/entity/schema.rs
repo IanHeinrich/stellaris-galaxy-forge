@@ -1,8 +1,7 @@
 //! What the Data tab knows about a kind's keys: label, control and reference.
 //!
 //! The schema decides how a key is drawn, never which keys appear: a key with no entry
-//! renders raw and read-only, so a modded save hides nothing. It lives in core because
-//! Tier 1 validation and the paths a `SetScalar` may name come from the same table.
+//! renders raw and read-only, so a modded save hides nothing.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

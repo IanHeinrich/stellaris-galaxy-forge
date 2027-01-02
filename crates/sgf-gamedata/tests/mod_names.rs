@@ -13,7 +13,7 @@ const MOD_NAME_SEAMS: &[(&str, &str)] = &[
         "the Paint a Galaxy scenario names the mod it needs, and sgf-core cannot read sgf-gamedata",
     ),
     (
-        "app/src-tauri/src/commands/update.rs",
+        "app/src-tauri/src/links.rs",
         "the app's own Workshop page, which the release notes link to, is no mod's content",
     ),
 ];

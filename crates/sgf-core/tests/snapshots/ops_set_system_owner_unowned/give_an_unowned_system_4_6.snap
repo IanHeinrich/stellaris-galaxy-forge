@@ -4,15 +4,10 @@ expression: value
 ---
 Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
 details stale: [0]
-inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
 
   System: 0
   Planet: 351
   Country: 0
-  Starbase: 47
-  Fleet: 343
-  Ship: 1984
-  ConstructionQueue: 106
 
 --- gamestate
 +++ gamestate

@@ -1,0 +1,465 @@
+//! `AddBody`: one planet or moon added to a save system, with any moons of its own, and
+//! taken out again. Each body's entry and its deposits' take slots as
+//! [`crate::format::save::write::map::add_system`] gives them, the system lists them after its last
+//! `planet=` line, a moon's planet lists it in `moons`, and the inner radius grows when a body lies
+//! past it. The game builds each body's construction queue when it loads.
+
+use std::collections::BTreeSet;
+
+use crate::emit::roman;
+use crate::emit::system::Orbiting;
+use crate::format::save::alloc::{Slot, SlotTable};
+use crate::format::save::read::asteroid_names::{self, Pool};
+use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::megastructures::check_planet;
+use crate::format::save::read::planet_entry::{
+    body_is_star, named_entity, named_planet, planet_kept, planet_word, refused_on,
+};
+use crate::format::save::spec_checks::check_body;
+use crate::format::save::system_spec::body_spec;
+use crate::format::save::write::bodies::move_body::grow_past;
+use crate::format::save::write::bodies::orbital_lines::remove_lines;
+use crate::format::save::write::bodies::planet_entry::{list_moon, unlist_moon};
+use crate::format::save::write::forget;
+use crate::format::save::write::id_list::{list_planets, unlist_planets};
+use crate::format::save::write::map::add_system::{
+    self, NUMERAL_VAR, PARENT_VAR, satellite_name, write_body,
+};
+use crate::format::save::write::map::added_contents::free_added_bodies;
+use crate::format::save::write::map::remove_system::return_asteroid_names_of;
+use crate::format::save::write::megastructures::add_habitat;
+use crate::format::save::write::table_rows::Gone;
+use crate::format::save::{planet_entity, planet_system};
+use crate::keys;
+use crate::message::Message;
+use crate::number;
+use crate::ops::rules::bodies::check_placement;
+use crate::ops::rules::{BodyWord, named, named_as, with_parts};
+use crate::ops::{BodyNaming, MoonSpec, NewBody, OpError, Plan, Subject};
+use crate::overlay::Anchor;
+use crate::projections::geometry::{Body, normalised, point, reach};
+use crate::projections::name::{
+    MOON_NAME, NameTemplate, NameVariable, PLANET_NAME, format, letter, literal,
+};
+use crate::projections::read;
+use crate::session::Session;
+use crate::views::OrbitPlacement;
+
+/// A new planet, or a moon of the planet `spec.moon_of` names, in save system `system`, written as
+/// the game writes a body it spawns: its entry and its deposits' take the lowest dead slot of their
+/// tables one generation on, or the slot past the highest. It stands `at` its radius and angle
+/// about its parent's point, the system's centre for a planet, and the system lists it after its
+/// last `planet=` line. A moon gets `moon_of` and the moon bit, and its planet lists it in `moons`.
+/// The spec's moons follow it, each at its own placement about it, listed after it. Its model, its
+/// timed modifiers with their days and its planet features are written as the spec gives them, each
+/// modifier held to the rules of `AddBodyModifier`. Without a name in the spec, a planet takes the
+/// numeral after the highest of the system's numbered planets and a moon the letter after its
+/// planet's highest; the spec's moons are lettered a, b, … after it, but for those with a name. An
+/// asteroid takes a name from the save's pool of asteroid names, as an added system's asteroids do,
+/// and a fixed name key is written with the layout's bit. When the body lies past the system's
+/// `inner_radius`, that radius grows to its reach plus its margin. The game builds its construction
+/// queue when it loads, and nobody has surveyed it.
+pub(crate) fn plan_add(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    spec: &NewBody,
+    at: OrbitPlacement,
+) -> Result<Message, OpError> {
+    check_spec(spec)?;
+    check_placement(at.radius, at.angle)?;
+    for moon in &spec.moons {
+        check_placement(moon.at.radius, moon.at.angle)?;
+    }
+    if !s.graph.systems.contains_key(&system) {
+        return Err(OpError::UnknownSystem(system));
+    }
+    let stored = frame(s, system)?;
+    if stored.is_empty() {
+        return Err(OpError::NoBodies(named(&s.graph, system)));
+    }
+    let parent = match spec.moon_of {
+        Some(parent) => Some(moon_parent(s, &stored, system, parent)?),
+        None => None,
+    };
+    let centre = parent.map_or((0.0, 0.0), |p| p.at);
+    let angle = normalised(at.angle);
+    let (x, y) = point(centre, at.radius, angle);
+    let (name, pick) = match &spec.naming {
+        BodyNaming::Asteroid => {
+            let pick = asteroid_name(s, system);
+            (pick.name.clone(), Some(pick))
+        }
+        BodyNaming::Named(given) => (given.name.written(), None),
+        BodyNaming::Numbered => (numbered(s, system, &stored, spec.moon_of)?, None),
+    };
+
+    let mut planets = SlotTable::planets(&s.doc)?;
+    let has_deposits =
+        !spec.deposits.is_empty() || spec.moons.iter().any(|moon| !moon.spec.deposits.is_empty());
+    let mut deposits = match has_deposits {
+        true => Some(SlotTable::deposits(&s.doc)?),
+        false => None,
+    };
+    let slot = planets.take();
+    let id = slot.id();
+    let moon_slots: Vec<Slot> = spec.moons.iter().map(|_| planets.take()).collect();
+    let moon_ids: Vec<u32> = moon_slots.iter().map(|slot| slot.id()).collect();
+    let mut tables = Tables {
+        planets: &mut planets,
+        deposits: deposits.as_mut(),
+    };
+    let new = NewEntry {
+        spec,
+        name: &name,
+        at: (x, y),
+        orbit: at.radius,
+        angle,
+        moon_of: spec.moon_of,
+        moons: moon_ids.clone(),
+    };
+    write_new(plan, s, system, &new, slot, &mut tables)?;
+    let mut added = vec![Body {
+        id,
+        parent: spec.moon_of,
+        at: (x, y),
+        orbit: at.radius,
+    }];
+    let mut letters = 0;
+    for (moon, slot) in spec.moons.iter().zip(moon_slots) {
+        let moon_angle = normalised(moon.at.angle);
+        let moon_at = point((x, y), moon.at.radius, moon_angle);
+        let moon_name = match &moon.spec.name {
+            Some(given) => given.name.written(),
+            None => {
+                letters += 1;
+                satellite_name(&name, false, letters)
+            }
+        };
+        let moon_body = moon_body(&moon.spec);
+        let new = NewEntry {
+            spec: &moon_body,
+            name: &moon_name,
+            at: moon_at,
+            orbit: moon.at.radius,
+            angle: moon_angle,
+            moon_of: Some(id),
+            moons: Vec::new(),
+        };
+        write_new(plan, s, system, &new, slot, &mut tables)?;
+        added.push(Body {
+            id: slot.id(),
+            parent: Some(id),
+            at: moon_at,
+            orbit: moon.at.radius,
+        });
+    }
+    if let Some(entry) = pick.and_then(|pick| pick.entry) {
+        plan.erase(&s.doc, Subject::Record(entry), entry)?;
+    }
+    let listed: Vec<u32> = std::iter::once(id)
+        .chain(moon_ids.iter().copied())
+        .collect();
+    plan.created().planets.extend(&listed);
+    list_planets(plan.edit(&s.doc, system)?, &listed)?;
+    if let Some(parent) = spec.moon_of {
+        list_moon(plan.edit_planet(&s.doc, parent, system)?, id)?;
+    }
+
+    let mut after: Vec<Body> = stored.iter().map(|b| b.body).collect();
+    after.extend(added.iter().copied());
+    let reached = added
+        .iter()
+        .map(|body| reach(&after, body))
+        .fold(0.0, f64::max);
+    let names = &s.graph.names;
+    let added = match spec.moon_of {
+        Some(parent) => Message::new("ops.added_moon")
+            .arg("moon", named_as(names, BodyWord::Moon, &name, id))
+            .arg("planet", named_planet(s, parent)?),
+        None => Message::new("ops.added_planet").arg(
+            "planet",
+            named_as(names, planet_word(s, &spec.class), &name, id),
+        ),
+    };
+    let added = added
+        .arg("system", named(&s.graph, system))
+        .arg("class", &spec.class)
+        .arg("size", spec.size)
+        .arg("radius", number(at.radius))
+        .arg("angle", number(angle));
+    let description = with_parts(added, with(spec));
+    grow_past(plan, s, system, reached, description)
+}
+
+/// "2 moons" and "3 deposits", counting the moons' deposits too; nothing when there are
+/// neither.
+fn with(spec: &NewBody) -> Vec<Message> {
+    let deposits = spec.deposits.len()
+        + spec
+            .moons
+            .iter()
+            .map(|moon| moon.spec.deposits.len())
+            .sum::<usize>();
+    let mut parts = Vec::new();
+    if !spec.moons.is_empty() {
+        parts.push(Message::new("counts.moon").count(spec.moons.len()));
+    }
+    if deposits > 0 {
+        parts.push(Message::new("counts.deposit").count(deposits));
+    }
+    parts
+}
+
+/// The tables an add takes its slots from.
+struct Tables<'t> {
+    planets: &'t mut SlotTable,
+    deposits: Option<&'t mut SlotTable>,
+}
+
+/// One body of an add as its entry reads, its point relative to the system's centre.
+struct NewEntry<'a> {
+    spec: &'a NewBody,
+    name: &'a NameTemplate,
+    at: (f64, f64),
+    orbit: f64,
+    angle: f64,
+    moon_of: Option<u32>,
+    moons: Vec<u32>,
+}
+
+/// Write one body of an add into planet `slot`, with its deposits, modifiers and features.
+fn write_new(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    new: &NewEntry<'_>,
+    slot: Slot,
+    tables: &mut Tables<'_>,
+) -> Result<(), OpError> {
+    let spec = body_spec(new.spec, new.orbit, new.angle);
+    let body = add_system::Body {
+        spec: &spec,
+        star: false,
+        name: new.name,
+        fixed_name: spec.name.as_ref().is_some_and(|given| given.fixed),
+        x: new.at.0,
+        y: new.at.1,
+        moon_of: new.moon_of.map(Orbiting::Planet),
+        moons: new.moons.clone(),
+    };
+    write_body(
+        plan,
+        &s.doc,
+        system,
+        &body,
+        slot,
+        tables.planets,
+        tables.deposits.as_deref_mut(),
+    )
+}
+
+/// A moon's spec as the body the add writes for it, about its planet.
+fn moon_body(moon: &MoonSpec) -> NewBody {
+    NewBody {
+        class: moon.class.clone(),
+        size: moon.size,
+        naming: moon
+            .name
+            .clone()
+            .map_or(BodyNaming::Numbered, BodyNaming::Named),
+        deposits: moon.deposits.clone(),
+        entity: moon.entity,
+        entity_name: moon.entity_name.clone(),
+        picture: moon.picture.clone(),
+        modifiers: moon.modifiers.clone(),
+        ..NewBody::default()
+    }
+}
+
+/// Take out `planet`, a planet or moon added since the file was opened that stands in `slot`: its
+/// entry and its deposits' give their slots back as a removed system's bodies do, its `planet=` line
+/// goes, and so do its id in its planet's `moons`, the orbit lines about it and what
+/// [`forget::bodies`] takes out. An asteroid's name goes back to the pool it came from. An added
+/// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once no
+/// habitat is left in it. A planet a megastructure names is refused, as `DeleteBody` refuses one the
+/// file held. The orbital added with the host's habitats goes with the last of them
+/// added since the file was opened: the row the host names, added since then, when the host has
+/// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Returns how many dig
+/// sites went.
+pub(crate) fn take_out(
+    plan: &mut Plan,
+    s: &Session,
+    planet: u32,
+    slot: Anchor,
+) -> Result<usize, OpError> {
+    let (node, src) = planet_entity(&s.doc, planet)?;
+    let system = planet_system(&node, src, planet)?;
+    let stored = frame(s, system)?;
+    let own = stored
+        .iter()
+        .find(|b| b.body.id == planet)
+        .ok_or(OpError::NotABody {
+            body: planet,
+            system,
+        })?;
+    if stored.iter().any(|b| b.body.parent == Some(planet)) {
+        return Err(refused_on(s, "errors.op.body_has_moons", planet));
+    }
+    check_planet(s, planet, |reason| planet_kept(s, planet, reason))?;
+    let parent = own
+        .body
+        .parent
+        .filter(|&p| stored.iter().any(|b| b.body.id == p));
+
+    let deposits = free_added_bodies(plan, &s.doc, &[(planet, system, slot)])?;
+    let gone = Gone {
+        planets: &[planet],
+        ..Gone::default()
+    };
+    let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet], gone)?;
+    remove_lines(plan, &s.doc, system, Some(&[planet]), gone)?;
+    deposits.settle(plan, &s.doc)?;
+    unlist_planets(plan.edit(&s.doc, system)?, &[planet])?;
+    return_asteroid_names_of(plan, s, &BTreeSet::from([planet]))?;
+    if let Some(parent) = parent {
+        unlist_moon(plan.edit_planet(&s.doc, parent, system)?, planet)?;
+    }
+    add_habitat::take_back(plan, s, gone)?;
+    Ok(sites)
+}
+
+/// The name planet `id` holds.
+fn name_of(s: &Session, id: u32) -> Result<NameTemplate, OpError> {
+    let (node, src) = planet_entity(&s.doc, id)?;
+    Ok(read::name(&node, src))
+}
+
+/// Refuse a spec whose body or moons [`check_body`] refuses, or whose moons break the rules
+/// `AddBody` states.
+fn check_spec(spec: &NewBody) -> Result<(), OpError> {
+    check_body(&body_spec(spec, 0.0, 0.0))?;
+    if spec.naming == BodyNaming::Asteroid {
+        if !spec.moons.is_empty() {
+            return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
+        }
+        if spec.moon_of.is_some() {
+            return Err(OpError::AsteroidNotAllowed("errors.what.moon"));
+        }
+    }
+    if spec.moon_of.is_some() {
+        if spec.ring {
+            return Err(OpError::RingNotAllowed("errors.what.moon"));
+        }
+        if !spec.moons.is_empty() {
+            return Err(OpError::MoonsNotAllowed("errors.what.moon"));
+        }
+    }
+    for moon in &spec.moons {
+        check_body(&body_spec(&moon_body(&moon.spec), 0.0, 0.0))?;
+    }
+    Ok(())
+}
+
+/// Body `parent` of the system, refused as a moon's parent when it is a star, a moon or an
+/// asteroid.
+fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Result<Body, OpError> {
+    let host = stored
+        .iter()
+        .find(|b| b.body.id == parent)
+        .ok_or(OpError::NotABody {
+            body: parent,
+            system,
+        })?;
+    let (node, src) = planet_entity(&s.doc, parent)?;
+    let class = read::text(&node, keys::PLANET_CLASS, src);
+    let reason = if body_is_star(s, stored, parent)? {
+        Message::new("errors.reason.moon_round_star")
+            .arg("body", named_entity(s, &node, src, parent))
+    } else if host.moon {
+        Message::new("errors.reason.moon_round_moon")
+            .arg("body", named_entity(s, &node, src, parent))
+    } else if s.star_classes().is_asteroid(&class) {
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
+    } else {
+        return Ok(host.body);
+    };
+    Err(OpError::refused(reason))
+}
+
+/// A new planet's name: the system's next numeral after the highest its numbered planets
+/// hold. A moon's: the letter after the highest its planet's lettered moons hold.
+fn numbered(
+    s: &Session,
+    system: u32,
+    stored: &[Stored],
+    moon_of: Option<u32>,
+) -> Result<NameTemplate, OpError> {
+    let names_of = |ids: &mut dyn Iterator<Item = u32>| -> Result<Vec<NameTemplate>, OpError> {
+        ids.map(|id| name_of(s, id)).collect()
+    };
+    match moon_of {
+        Some(parent) => {
+            let siblings = names_of(
+                &mut stored
+                    .iter()
+                    .filter(|b| b.body.parent == Some(parent))
+                    .map(|b| b.body.id),
+            )?;
+            let highest = numerals(&siblings, MOON_NAME)
+                .filter_map(|text| (0..702).find(|&i| letter(i) == text))
+                .max();
+            let next = highest.map_or(1, |i| i + 2);
+            Ok(satellite_name(&name_of(s, parent)?, false, next))
+        }
+        None => {
+            let siblings = names_of(&mut stored.iter().map(|b| b.body.id))?;
+            let highest = numerals(&siblings, PLANET_NAME)
+                .filter_map(|text| (1..4000).find(|&n| roman(n) == text))
+                .max()
+                .unwrap_or(0);
+            let named = siblings
+                .iter()
+                .filter(|name| name.key == PLANET_NAME)
+                .find_map(|name| variable(name, PARENT_VAR))
+                .cloned()
+                .or_else(|| s.graph.systems.get(&system).map(|n| n.name.clone()))
+                .unwrap_or_default();
+            Ok(format(
+                PLANET_NAME,
+                vec![
+                    (PARENT_VAR, named),
+                    (NUMERAL_VAR, literal(&roman(highest + 1))),
+                ],
+            ))
+        }
+    }
+}
+
+/// The `NUMERAL` each of `names` formatted by `key` holds.
+fn numerals<'a>(names: &'a [NameTemplate], key: &'a str) -> impl Iterator<Item = &'a str> {
+    names
+        .iter()
+        .filter(move |name| name.key == key)
+        .filter_map(|name| variable(name, NUMERAL_VAR))
+        .map(|numeral| numeral.key.as_str())
+}
+
+fn variable<'a>(name: &'a NameTemplate, var: &str) -> Option<&'a NameTemplate> {
+    name.variables
+        .iter()
+        .find(|v: &&NameVariable| v.name == var)
+        .map(|v| &v.value)
+}
+
+/// A name from the save's pool of asteroid names for an asteroid of system `system`, and
+/// the pool entry it takes.
+fn asteroid_name(s: &Session, system: u32) -> asteroid_names::Pick {
+    let key = s
+        .graph
+        .systems
+        .get(&system)
+        .map(|node| node.name.key.clone())
+        .unwrap_or_default();
+    Pool::read(&s.doc).pick(&s.doc, &key, 1).remove(0)
+}

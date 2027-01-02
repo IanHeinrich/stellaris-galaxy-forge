@@ -1,11 +1,11 @@
 import { BitmapText, type Container, Sprite, TextStyle } from "pixi.js";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
-import type { PieceScan } from "../../lib/geometry/labelFit";
+import { labelOn, type Seat } from "../../lib/geometry/seat";
 import { MAP_FONT } from "../../lib/visual/style";
 import { symbolKey } from "../../lib/visual/specialStyle";
 import { getTexture, onTextures, requestTextures } from "../../lib/visual/textures";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
-import { PieceLabels, type BadgeArt } from "./PieceLabels";
+import { PieceLabels, type BadgeArt, type PieceFit, type PieceName } from "./PieceLabels";
 
 /** The glyph that stands where a marauder clan's flag would: the game's clans fly none. */
 export const CLAN_GLYPH = "☠";
@@ -15,13 +15,6 @@ const GLYPH_STYLE = new TextStyle({
   fontSize: GLYPH_FONT_PX,
   fill: 0xffffff,
 });
-/** The emblem is a square this many font sizes tall, sitting on the name's cap height. */
-const EMBLEM_SIZE = 3.2;
-/**
- * How far, in font sizes, the emblem's square reaches down into the name's line, whose top
- * stands clear of the letters: in the game the emblem nearly touches the top of the name.
- */
-const EMBLEM_DROP = 0.3;
 /** Flat white and see-through, as the game shows a territory's flag symbol. */
 const EMBLEM_ALPHA = 0.7;
 
@@ -33,8 +26,6 @@ interface EmblemArt {
 }
 
 const EMBLEM_ART: BadgeArt<EmblemArt> = {
-  size: EMBLEM_SIZE,
-  drop: EMBLEM_DROP,
   create(badge: Container): EmblemArt {
     const emblem = new Sprite();
     emblem.anchor.set(0.5, 0.5);
@@ -59,23 +50,35 @@ const EMBLEM_ART: BadgeArt<EmblemArt> = {
   },
 };
 
+/** An empire's label on its seat, which others may overlap, as in the game. */
+function seated({ room, text, width, height }: PieceName<Seat>, minWidth: number): PieceFit {
+  const label = labelOn(room, [...text].length, minWidth);
+  const scale = label.width / width;
+  return {
+    x: room.x,
+    y: label.bottom - height * scale,
+    scale,
+    art: { y: room.y, size: label.emblem },
+  };
+}
+
 /**
  * The empire names and emblems over the territories, above the lanes and stars as in the game:
- * a badge on each piece of an owner's region, fitted to the room the piece has, in the face the
- * map names use. They fade out a moment after system names appear.
+ * a badge on each piece of an owner's region, on the seat the game gives it, in the face the map
+ * names use. They fade out a moment after system names appear.
  */
 export class EmpireLabels {
   private ctx: RenderContext = EMPTY_CONTEXT;
-  private readonly labels: PieceLabels<number, EmblemArt>;
+  private readonly labels: PieceLabels<number, Seat, EmblemArt>;
   readonly container: Container;
   private readonly emblemKeys = new Map<number, string>();
   private readonly unsubscribeTextures: () => void;
 
   constructor() {
-    this.labels = new PieceLabels<number, EmblemArt>({
+    this.labels = new PieceLabels<number, Seat, EmblemArt>({
       text: (id) => this.ctx.table.get(id)?.label ?? "",
       shown: (id) => this.badgesShown(id),
-      minWidth: () => this.ctx.border.name_min_width,
+      fit: (names) => names.map((name) => seated(name, this.ctx.border.name_min_width)),
       art: EMBLEM_ART,
       restyled: (id) => this.placeEmblem(id),
     });
@@ -100,9 +103,9 @@ export class EmpireLabels {
     this.labels.onViewport(scale);
   }
 
-  /** Gives owner `id` a badge on each of `scans`, in its name and emblem. */
-  set(id: number, scans: PieceScan[]): void {
-    this.labels.set(id, scans);
+  /** Gives owner `id` a badge on each of `seats`, in its name and emblem. */
+  set(id: number, seats: Seat[]): void {
+    this.labels.set(id, seats);
     this.placeEmblem(id);
   }
 
@@ -148,7 +151,6 @@ export class EmpireLabels {
     else this.emblemKeys.set(id, key);
     const texture = key === null ? null : getTexture(key);
     if (key !== null && texture === undefined) requestTextures([key]);
-    owner.art = clan || Boolean(texture);
     for (const { label, art } of owner.pieces) {
       label.tint = clan ? entry.colors.outline : 0xffffff;
       art.emblem.visible = !clan && Boolean(texture);

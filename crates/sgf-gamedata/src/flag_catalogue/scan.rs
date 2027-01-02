@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use crate::condition;
 use crate::install::script::Variables;
 use crate::scripts::scan::{Dir, Top, Visit, walk};
+use crate::scripts::scope::{FlagVerb, flag_word};
 
 use super::{FlagAction, FlagLevel, Lasts, TestRole};
 
@@ -81,27 +82,10 @@ fn role(frames: &[Option<&str>]) -> Option<TestRole> {
     None
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Verb {
-    Set,
-    SetTimed,
-    Has,
-    Remove,
-}
-
 /// `set_timed_star_flag` as what it does and the level it does it at.
-fn verb(key: &str) -> Option<(Verb, FlagLevel)> {
-    let rest = key.strip_suffix("_flag")?;
-    let (verb, level) = if let Some(level) = rest.strip_prefix("set_timed_") {
-        (Verb::SetTimed, level)
-    } else if let Some(level) = rest.strip_prefix("set_") {
-        (Verb::Set, level)
-    } else if let Some(level) = rest.strip_prefix("has_") {
-        (Verb::Has, level)
-    } else {
-        (Verb::Remove, rest.strip_prefix("remove_")?)
-    };
-    Some((verb, FlagLevel::of_script(level)?))
+fn verb(key: &str) -> Option<(FlagVerb, FlagLevel)> {
+    let (verb, holder) = flag_word(key)?;
+    Some((verb, FlagLevel::of_script(holder)?))
 }
 
 /// How long a timed flag lasts as written: the value and the days in one of its unit.
@@ -128,7 +112,7 @@ struct PendingSite {
 #[derive(Debug)]
 struct VerbBlock {
     depth: usize,
-    verb: Verb,
+    verb: FlagVerb,
     level: FlagLevel,
     role: Option<TestRole>,
     option: Option<usize>,
@@ -227,10 +211,10 @@ impl<'a> Visit<'a> for Flags<'a> {
         }
         if let Some((verb, level)) = verb(key) {
             let action = match verb {
-                Verb::Set => Pending::Set,
-                Verb::SetTimed => Pending::Timed(None),
-                Verb::Has => Pending::Test(role(self.inner(frames))),
-                Verb::Remove => Pending::Remove,
+                FlagVerb::Set => Pending::Set,
+                FlagVerb::SetTimed => Pending::Timed(None),
+                FlagVerb::Has => Pending::Test(role(self.inner(frames))),
+                FlagVerb::Remove => Pending::Remove,
             };
             self.push(level, value, line, action);
         }
@@ -318,10 +302,10 @@ impl<'a> Flags<'a> {
             return;
         };
         let action = match block.verb {
-            Verb::Set => Pending::Set,
-            Verb::SetTimed => Pending::Timed(block.lasts),
-            Verb::Has => Pending::Test(block.role),
-            Verb::Remove => Pending::Remove,
+            FlagVerb::Set => Pending::Set,
+            FlagVerb::SetTimed => Pending::Timed(block.lasts),
+            FlagVerb::Has => Pending::Test(block.role),
+            FlagVerb::Remove => Pending::Remove,
         };
         self.block.pending.push(PendingSite {
             level: block.level,

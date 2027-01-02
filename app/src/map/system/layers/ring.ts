@@ -1,14 +1,13 @@
 import { MeshGeometry, type Mesh, type Sprite } from "pixi.js";
+import { RING_ART } from "../../../generated/constants";
 
-/**
- * A ring's outer semi-axes in disc radii, and its tilt on screen: seen from well above, as the
- * game shows it. The game's ring mesh spans 1.39 to 2.12 planet radii.
- */
-const RING_MAJOR = 2.12;
-const RING_MINOR = RING_MAJOR * 0.75;
-export const RING_TILT = -0.08;
+/** A ring's outer semi-axes in disc radii. */
+const RING_MAJOR = RING_ART.major;
+const RING_MINOR = RING_MAJOR * RING_ART.flattening;
+/** Its tilt on screen. */
+export const RING_TILT = RING_ART.tilt;
 /** The ring's inner edge, as a share of its outer one. */
-export const RING_INNER = 1.39 / 2.12;
+export const RING_INNER = RING_ART.inner;
 /** The steps round each half of the game's ring texture's strip. */
 const RING_SEGMENTS = 32;
 

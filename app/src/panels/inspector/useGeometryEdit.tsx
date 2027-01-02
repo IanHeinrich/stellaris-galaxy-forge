@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
-import { applyGeometryFrom, type SystemGeometry } from "../../store/systemGeometry";
+import { applyGeometryFrom, type SystemGeometry } from "../../store/galaxy/systemGeometry";
 import { EditNote } from "../EditField";
 
 /** An intent, or one built from the system's geometry as it stands when the edit runs. */

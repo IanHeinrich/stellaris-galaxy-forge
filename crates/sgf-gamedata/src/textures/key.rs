@@ -3,6 +3,7 @@
 use std::fmt;
 use std::str::FromStr;
 
+use super::dress::{Dress, size};
 use super::{NO_CULTURE, TextureError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,10 +38,16 @@ pub enum TextureKey {
         /// The emblem's category and file; `None` draws the background alone.
         icon: Option<(String, String)>,
         colours: [String; 4],
+        /// The flag's side in pixels, composed from the game's large flag art.
+        px: Option<u32>,
     },
-    /// A planet class's surface map baked into a lit disc.
+    /// A planet class's surface map baked into a lit disc, that of its `model`-th numbered model
+    /// counted from 1 as the entity's name counts them; the first without one
+    /// (`planet_disc:<class>[:model<n>]`, then what [`Dress`] writes).
     PlanetDisc {
         class: String,
+        model: Option<u16>,
+        dress: Dress,
     },
     /// A planet class whose model is in pieces: its pieces' map baked as [`Self::PlanetDisc`]
     /// bakes a class's, then broken apart as `seed`, a planet's id, says.
@@ -52,13 +59,18 @@ pub enum TextureKey {
     /// planet whose save names a model of its own.
     PlanetModel {
         entity: String,
+        dress: Dress,
     },
-    /// The landscape behind a planet in the planet view, its ground layers over its sky.
+    /// The landscape behind a planet in the planet view, its ground layers over its sky, `px`
+    /// pixels wide and no wider than its sky.
     Landscape {
         landscape: String,
+        px: Option<u32>,
     },
     /// The texture of the game's gas giant ring mesh.
     PlanetRing,
+    /// That ring as the system view wraps it about a planet, with no planet in it.
+    WrappedRing,
     /// A star planet class's sphere baked as the system view shows it.
     StarDisc {
         class: String,
@@ -80,11 +92,6 @@ pub enum TextureKey {
     /// A leader's or a species' trait's icon, its layers stacked and tinted, by the trait's key.
     LeaderTrait {
         trait_key: String,
-    },
-    /// The bar under the portrait of a leader of a tier, by what ends its file name: `none`,
-    /// `renowned` or `paragon`.
-    LeaderTier {
-        name: String,
     },
     /// A portrait from `gfx/portraits/portraits`, or the first portrait of a portrait group,
     /// drawn front on: its `texture`-th character texture and the `clothes`-th and
@@ -124,11 +131,6 @@ impl TextureKey {
         component(key).map(|trait_key| Self::LeaderTrait { trait_key })
     }
 
-    /// A leader tier's bar; `None` for a name the key grammar refuses.
-    pub fn leader_tier(name: &str) -> Option<Self> {
-        component(name).map(|name| Self::LeaderTier { name })
-    }
-
     /// A portrait at its default size, wearing the `texture`-th, `clothes`-th and
     /// `attachment`-th of what it offers; `None` for a name or a number the key grammar refuses.
     pub fn portrait(name: &str, worn: [usize; 3]) -> Option<Self> {
@@ -166,6 +168,9 @@ impl FromStr for TextureKey {
         if s == "planet_ring" {
             return Ok(Self::PlanetRing);
         }
+        if s == "planet_ring_wrapped" {
+            return Ok(Self::WrappedRing);
+        }
         let (kind, rest) = s.split_once(':').ok_or_else(bad)?;
         let key = match kind {
             "star_class" => Self::StarClass {
@@ -198,7 +203,7 @@ impl FromStr for TextureKey {
                 }
             }
             "empire_flag" => {
-                let mut parts = rest.splitn(3, ':');
+                let mut parts = rest.split(':');
                 let background = parts.next().and_then(component).ok_or_else(bad)?;
                 let icon = match parts.next().ok_or_else(bad)? {
                     "" => None,
@@ -210,15 +215,33 @@ impl FromStr for TextureKey {
                     .split(',')
                     .map(|c| colour_name(c).ok_or_else(bad))
                     .collect::<Result<_, _>>()?;
+                let px = match parts.next() {
+                    None => None,
+                    Some(px) => Some(pixels(px).ok_or_else(bad)?),
+                };
+                if parts.next().is_some() {
+                    return Err(bad());
+                }
                 Self::EmpireFlag {
                     background,
                     icon,
                     colours: colours.try_into().map_err(|_| bad())?,
+                    px,
                 }
             }
-            "planet_disc" => Self::PlanetDisc {
-                class: component(rest).ok_or_else(bad)?,
-            },
+            "planet_disc" => {
+                let mut parts = rest.split(':').peekable();
+                let class = parts.next().and_then(component).ok_or_else(bad)?;
+                let model = parts.peek().and_then(|part| index(part, "model"));
+                if model.is_some() {
+                    parts.next();
+                }
+                Self::PlanetDisc {
+                    class,
+                    model,
+                    dress: Dress::parse(parts).ok_or_else(bad)?,
+                }
+            }
             "planet_disc_shattered" => {
                 let (class, seed) = rest.rsplit_once(':').ok_or_else(bad)?;
                 let digits = !seed.is_empty() && seed.bytes().all(|b| b.is_ascii_digit());
@@ -227,17 +250,27 @@ impl FromStr for TextureKey {
                     seed: seed.parse().ok().filter(|_| digits).ok_or_else(bad)?,
                 }
             }
-            "planet_model" => Self::PlanetModel {
-                entity: component(rest).ok_or_else(bad)?,
-            },
-            "landscape" => Self::Landscape {
-                landscape: component(rest).ok_or_else(bad)?,
-            },
+            "planet_model" => {
+                let mut parts = rest.split(':');
+                Self::PlanetModel {
+                    entity: parts.next().and_then(component).ok_or_else(bad)?,
+                    dress: Dress::parse(parts).ok_or_else(bad)?,
+                }
+            }
+            "landscape" => {
+                let (landscape, px) = match rest.split_once(':') {
+                    Some((landscape, px)) => (landscape, Some(pixels(px).ok_or_else(bad)?)),
+                    None => (rest, None),
+                };
+                Self::Landscape {
+                    landscape: component(landscape).ok_or_else(bad)?,
+                    px,
+                }
+            }
             "star_disc" => Self::StarDisc {
                 class: component(rest).ok_or_else(bad)?,
             },
             "leader_trait" => Self::leader_trait(rest).ok_or_else(bad)?,
-            "leader_tier" => Self::leader_tier(rest).ok_or_else(bad)?,
             "model" => {
                 let mut parts = rest.split(':');
                 let culture = parts.next().and_then(component).ok_or_else(bad)?;
@@ -315,22 +348,37 @@ impl fmt::Display for TextureKey {
                 background,
                 icon,
                 colours,
+                px,
             } => {
                 let icon = icon.as_ref().map_or(String::new(), |(category, file)| {
                     format!("{category}/{file}")
                 });
-                write!(f, "empire_flag:{background}:{icon}:{}", colours.join(","))
+                write!(f, "empire_flag:{background}:{icon}:{}", colours.join(","))?;
+                size(f, *px)
             }
-            Self::PlanetDisc { class } => write!(f, "planet_disc:{class}"),
+            Self::PlanetDisc {
+                class,
+                model,
+                dress,
+            } => {
+                write!(f, "planet_disc:{class}")?;
+                if let Some(model) = model {
+                    write!(f, ":model{model}")?;
+                }
+                write!(f, "{dress}")
+            }
             Self::ShatteredDisc { class, seed } => {
                 write!(f, "planet_disc_shattered:{class}:{seed}")
             }
-            Self::PlanetModel { entity } => write!(f, "planet_model:{entity}"),
-            Self::Landscape { landscape } => write!(f, "landscape:{landscape}"),
+            Self::PlanetModel { entity, dress } => write!(f, "planet_model:{entity}{dress}"),
+            Self::Landscape { landscape, px } => {
+                write!(f, "landscape:{landscape}")?;
+                size(f, *px)
+            }
             Self::PlanetRing => f.write_str("planet_ring"),
+            Self::WrappedRing => f.write_str("planet_ring_wrapped"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
             Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),
-            Self::LeaderTier { name } => write!(f, "leader_tier:{name}"),
             Self::Model {
                 culture,
                 entity,
@@ -345,10 +393,7 @@ impl fmt::Display for TextureKey {
                 if let Some(tilt) = tilt {
                     write!(f, ":tilt{tilt}")?;
                 }
-                match px {
-                    Some(px) => write!(f, ":px{px}"),
-                    None => Ok(()),
-                }
+                size(f, *px)
             }
             Self::Portrait {
                 name,
@@ -367,10 +412,7 @@ impl fmt::Display for TextureKey {
                         write!(f, ":{prefix}{i}")?;
                     }
                 }
-                match px {
-                    Some(px) => write!(f, ":px{px}"),
-                    None => Ok(()),
-                }
+                size(f, *px)
             }
         }
     }
@@ -393,7 +435,7 @@ fn tilt_degrees(s: &str) -> Option<u8> {
 }
 
 /// `px<pixels>`, a whole number of pixels above 0.
-fn pixels(s: &str) -> Option<u32> {
+pub(super) fn pixels(s: &str) -> Option<u32> {
     let digits = s.strip_prefix("px")?;
     let clean = !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit());
     digits.parse().ok().filter(|px| clean && *px > 0)
@@ -407,7 +449,7 @@ fn index(s: &str, prefix: &str) -> Option<u16> {
 }
 
 /// One path segment: non-empty, no separators, no `..`.
-fn component(s: &str) -> Option<String> {
+pub(super) fn component(s: &str) -> Option<String> {
     let clean = s != ".." && !s.contains(['/', '\\', '#']) && colour_name(s).is_some();
     clean.then(|| s.to_owned())
 }

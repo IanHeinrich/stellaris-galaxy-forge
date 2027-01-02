@@ -48,12 +48,8 @@
     "from": "48927985"
   },
   "megastructures.habitat_owner_note": {
-    "text": "Um habitat é adicionado sem dono.",
-    "from": "e4f357ee"
-  },
-  "megastructures.habitat_orbital_owner_note": {
-    "text": "O orbital grande vai para o império dono do sistema.",
-    "from": "064c2fe8"
+    "text": "(habitats são adicionados sem dono)",
+    "from": "9eeefde6"
   },
   "megastructures.habitat_orbital_host_taken": {
     "text": "O planeta ou a estrela que ele orbita já tem um orbital, então nenhum orbital grande é adicionado.",
@@ -95,6 +91,10 @@
     "text": "Estágio {index} de {count}: {short}",
     "from": "6c428ae7"
   },
+  "megastructures.stage_place": {
+    "text": "Estágio {index} de {count}",
+    "from": "f3ff25e2"
+  },
   "megastructures.add_label": {
     "text": "Adicionar {name}",
     "from": "2cc06c85"
@@ -104,20 +104,20 @@
     "from": "1dc69730"
   },
   "megastructures.owner_note": {
-    "text": "Vai para o império dono do sistema.",
-    "from": "a9747467"
+    "text": "(proprietário do sistema)",
+    "from": "8b921d31"
   },
   "megastructures.no_owner": {
     "text": "Sem dono",
     "from": "4339bb43"
   },
   "megastructures.no_owner_note": {
-    "text": "Ninguém é dono do sistema, então a megaestrutura fica sem dono.",
-    "from": "e08a6c80"
+    "text": "(sistema sem dono)",
+    "from": "2c506f32"
   },
   "megastructures.habitat_owner_orbital_note": {
-    "text": "Um habitat é adicionado sem dono. O orbital grande vai para o império dono do sistema.",
-    "from": "97e25c45"
+    "text": "(o orbital grande vai para o proprietário do sistema)",
+    "from": "39d094c9"
   },
   "megastructures.empire_fallback": {
     "text": "Império #{id}",
@@ -171,21 +171,33 @@
     "text": "Em {orbit}",
     "from": "82bba617"
   },
+  "megastructures.in_space": {
+    "text": "No espaço vazio",
+    "from": "7894dde5"
+  },
+  "megastructures.group_star": {
+    "text": "Ao redor de uma estrela",
+    "from": "c1fd2d0d"
+  },
+  "megastructures.group_planet": {
+    "text": "Ao redor de um planeta",
+    "from": "8f394c04"
+  },
+  "megastructures.around_either": {
+    "text": "Ao redor de uma estrela ou planeta",
+    "from": "826f1ed5"
+  },
+  "megastructures.group_ruins": {
+    "text": "Ruínas",
+    "from": "9f377c66"
+  },
   "megastructures.type_choice": {
     "text": "{entry} — {stage}",
     "from": "b2519dcc"
   },
-  "megastructures.star_class.star": {
-    "text": "estrela classe {letter}",
-    "from": "952f51aa"
-  },
-  "megastructures.star_class.giant_star": {
-    "text": "estrela gigante classe {letter}",
-    "from": "8d43937d"
-  },
-  "megastructures.star_class.other": {
-    "text": "{star}, classe {letter}",
-    "from": "50902551"
+  "megastructures.type_group_other": {
+    "text": "Outras",
+    "from": "f97e9da0"
   },
   "megastructures.standard": {
     "text": "Padrão",
@@ -194,10 +206,6 @@
   "megastructures.stage_number": {
     "text": "Estágio {n}",
     "from": "c2b33190"
-  },
-  "megastructures.tag_state": {
-    "text": "{tag}, {state}",
-    "from": "f8c33648"
   },
   "megastructures.variant.ruined": {
     "text": "Em ruínas",

@@ -1,0 +1,67 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the class of Hiffnar planet #177 from pc_shattered_ring_habitable to pc_ringworld_habitable, removing 9 districts
+
+--- gamestate
++++ gamestate
+@@ -87369,7 +87369,7 @@
+ 		kill_pop=		"0.01.01"
+ 		districts=
+ 		{
+-			44 45 46 47 
++			44 
+ 		}
+ 		last_district_changed="district_city"
+ 		army_build_queue=45
+@@ -100425,7 +100425,7 @@
+ 		177=
+ 		{
+ 			colony=11
+-			planet_class="pc_shattered_ring_habitable"
++			planet_class="pc_ringworld_habitable"
+ 			planet_size=25
+ 			colonize_date=			"2016.05.09"
+ 			carrier_binary_flags=1
+@@ -1812778,36 +1812778,12 @@
+ 		{
+ 			35 36 37 
+ 		}
+-		type="district_city"
++		type="district_rw_city"
+ 		level=4
+-	}
+-	45=
+-	{
+-		zones=
+-		{
+-			4294967295 
+-		}
+-		type="district_generator"
+-		level=2
+-	}
+-	46=
+-	{
+-		zones=
+-		{
+-			4294967295 
+-		}
+-		type="district_mining"
+-		level=4
+-	}
+-	47=
+-	{
+-		zones=
+-		{
+-			4294967295 
+-		}
+-		type="district_farming"
+-		level=3
+ 	}
++	45=none
++	46=none
++	47=none
+ 	48=
+ 	{
+ 		zones=

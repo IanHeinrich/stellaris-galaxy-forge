@@ -10,4 +10,5 @@ export function applyLines(
   tag: string,
   lines: Record<string, unknown>,
   machine: boolean,
+  format?: (paths: string[]) => void,
 ): void;

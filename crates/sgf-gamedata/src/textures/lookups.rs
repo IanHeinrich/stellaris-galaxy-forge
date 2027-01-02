@@ -1,7 +1,7 @@
 //! How a texture key's names are looked up in the install: sprites, flag colours and planet
 //! classes.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use std::sync::Arc;
 
@@ -11,14 +11,18 @@ use super::{
 use crate::GameData;
 use crate::Portraits;
 use crate::registries::gfx::Sprites;
+use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::traits::IconLayer;
 
 /// A flag colour by its `flags/colors.txt` name.
 pub(crate) type ColourLookup<'a> = &'a dyn Fn(&str) -> Option<[u8; 3]>;
 
 /// The surface map, relative to a layer root, of a planet class that is drawn as a disc:
-/// neither a star nor an asteroid.
-pub(crate) type SurfaceLookup<'a> = &'a dyn Fn(&str) -> Option<String>;
+/// neither a star nor an asteroid. With a number, that of its model of that number.
+pub(crate) type SurfaceLookup<'a> = &'a dyn Fn(&str, Option<u16>) -> Option<String>;
+
+/// A planet class's atmosphere.
+pub(crate) type HazeLookup<'a> = &'a dyn Fn(&str) -> Option<StarAtmosphere>;
 
 /// What a star planet class's disc is baked from.
 #[derive(Debug, Clone, PartialEq)]
@@ -54,6 +58,7 @@ pub(crate) struct Lookups<'a> {
     pub sprites: &'a Sprites,
     pub colour: ColourLookup<'a>,
     pub planet_surface: SurfaceLookup<'a>,
+    pub planet_haze: HazeLookup<'a>,
     pub planet_pieces: PiecesLookup<'a>,
     pub model_surface: ModelLookup<'a>,
     pub star_body: StarLookup<'a>,
@@ -69,7 +74,7 @@ impl GameData {
     /// sprite placed at this install's size.
     pub fn texture(&self, textures: &Textures, key: &str) -> TextureView {
         let mut view = self.with_lookups(|lookups| textures.load(&self.layout, lookups, key));
-        view.model = view.model.map(|m| m.scaled(self.border.body_scale));
+        view.model = view.model.map(|m| m.scaled(self.drawing.border.body_scale));
         view
     }
 
@@ -84,46 +89,55 @@ impl GameData {
 
     /// This install's own lookups, built once and handed to `use_lookups`.
     fn with_lookups<T>(&self, use_lookups: impl FnOnce(&Lookups<'_>) -> T) -> T {
-        let colour = |name: &str| self.colors.entries.get(name).map(|c| c.flag);
-        let surface = |class: &str| self.planet_surface(class);
+        let colour = |name: &str| self.empires.colors.entries.get(name).map(|c| c.flag);
+        let surface = |class: &str, model| self.planet_surface(class, model);
+        let haze = |class: &str| {
+            self.bodies
+                .planet_classes
+                .get(class)?
+                .atmosphere
+                .map(Into::into)
+        };
         let pieces = |class: &str| self.planet_pieces(class);
         let model = |entity: &str| self.entity_surface(entity);
         let star = |class: &str| self.star_disc_inputs(class);
-        let cultures = |culture: &str| self.graphical_cultures.chain(culture);
+        let cultures = |culture: &str| self.structures.graphical_cultures.chain(culture);
         use_lookups(&Lookups {
-            sprites: &self.sprites,
+            sprites: &self.drawing.sprites,
             colour: &colour,
             planet_surface: &surface,
+            planet_haze: &haze,
             planet_pieces: &pieces,
             model_surface: &model,
             star_body: &star,
             cultures: &cultures,
-            models: &self.models,
+            models: &self.drawing.models,
             worlds: &|| self.worlds(),
             leader_trait: &|key| {
-                let leaders = self.leader_traits.get(key).map(|def| def.icon.as_slice());
-                leaders.or_else(|| Some(self.species_traits.get(key)?.icon.as_slice()))
+                let leaders = self
+                    .leaders
+                    .leader_traits
+                    .get(key)
+                    .map(|def| def.icon.as_slice());
+                leaders.or_else(|| Some(self.empires.species_traits.get(key)?.icon.as_slice()))
             },
-            portraits: &self.portraits,
+            portraits: &self.empires.portraits,
         })
     }
 
     /// The install's `gfx/worldgfx` settings, read once for these registries.
     pub(crate) fn worlds(&self) -> &Worlds {
-        self.worlds.get_or_init(|| star_disc::worlds(&self.layout))
+        self.drawing
+            .worlds
+            .get_or_init(|| star_disc::worlds(&self.layout))
     }
 
     fn star_disc_inputs(&self, class: &str) -> Option<StarBody> {
-        let def = self.planet_classes.get(class).filter(|c| c.star)?;
-        let atmosphere = def.atmosphere.map(|a| StarAtmosphere {
-            colour: a.colour,
-            intensity: a.intensity,
-            width: a.width,
-        });
+        let def = self.bodies.planet_classes.get(class).filter(|c| c.star)?;
         Some(StarBody {
             surface: def.entity.as_deref().and_then(|e| self.entity_surface(e)),
             lighting: self.star_lighting(class),
-            atmosphere,
+            atmosphere: def.atmosphere.map(Into::into),
         })
     }
 
@@ -136,20 +150,24 @@ impl GameData {
                 .find(|p| p.key == class)
                 .map(|p| p.lighting.clone())
         };
-        let classes = || self.star_classes.iter();
+        let classes = || self.bodies.star_classes.iter();
         classes()
             .filter(|sc| sc.planets.len() == 1)
             .find_map(lit_as)
             .or_else(|| classes().find_map(lit_as))
     }
 
-    fn planet_surface(&self, class: &str) -> Option<String> {
-        self.entity_surface(self.planet_entity(class)?)
+    fn planet_surface(&self, class: &str, model: Option<u16>) -> Option<String> {
+        let entity = self.planet_entity(class)?;
+        let Some(n) = model else {
+            return self.entity_surface(entity);
+        };
+        planet_disc::numbered_diffuse(&self.layout, &self.drawing.models, entity, n.into())
     }
 
     fn planet_pieces(&self, class: &str) -> Option<String> {
         let entity = self.planet_entity(class)?;
-        match planet_disc::surface(&self.layout, &self.models, entity) {
+        match planet_disc::surface(&self.layout, &self.drawing.models, entity) {
             planet_disc::Surface::Pieces(rel) => Some(rel),
             _ => None,
         }
@@ -157,7 +175,8 @@ impl GameData {
 
     /// The model family of `class`, when it is neither a star nor an asteroid.
     fn planet_entity(&self, class: &str) -> Option<&str> {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .get(class)
             .filter(|c| !c.star && !c.asteroid)?
             .entity
@@ -165,26 +184,67 @@ impl GameData {
     }
 
     pub(crate) fn models(&self) -> &Assets {
-        &self.models
+        &self.drawing.models
     }
 
     /// How many models the install numbers for a planet of `class`; 0 when it names none.
     pub(crate) fn class_models(&self, class: &str) -> u32 {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .get(class)
             .and_then(|c| c.entity.as_deref())
-            .map_or(0, |entity| planet_disc::model_count(&self.models, entity))
+            .map_or(0, |entity| {
+                planet_disc::model_count(&self.drawing.models, entity)
+            })
+    }
+
+    /// The model a star of `class` is drawn from, where it adds other things to the star's own
+    /// surface, as a black hole's, a pulsar's and a neutron star's do. Those show on a star of
+    /// another class given the model. `None` for any other class.
+    pub(crate) fn star_model(&self, class: &PlanetClassDef) -> Option<String> {
+        let entity = class
+            .entity
+            .as_deref()
+            .filter(|_| class.star && class.star_gfx)?;
+        let models = planet_disc::numbered_models(&self.drawing.models, entity);
+        models
+            .into_iter()
+            .find(|model| self.drawing.models.attaches(model))
+    }
+
+    /// The models a star not drawn as a planet doesn't show: those the install gives planets, and
+    /// those of a star drawn from a surface map as a planet is.
+    pub(crate) fn models_hiding_stars(&self) -> HashSet<String> {
+        let offered = self.planet_model_choices().into_iter();
+        let mut hiding: HashSet<String> = offered
+            .filter(|choice| choice.star.is_none())
+            .map(|choice| choice.entity)
+            .collect();
+        for class in self.bodies.planet_classes.iter() {
+            let Some(entity) = class.entity.as_deref() else {
+                continue;
+            };
+            let planet = match class.star {
+                true => class.draws_as_planet() && self.entity_surface(entity).is_some(),
+                false => !(class.asteroid || class.artificial || class.hidden_model),
+            };
+            if planet {
+                hiding.extend(planet_disc::numbered_models(&self.drawing.models, entity));
+            }
+        }
+        hiding
     }
 
     fn entity_surface(&self, entity: &str) -> Option<String> {
-        planet_disc::diffuse(&self.layout, &self.models, entity)
+        planet_disc::diffuse(&self.layout, &self.drawing.models, entity)
     }
 
     /// Whether a planet of `class` is drawn from its icon alone: neither a star nor an
     /// asteroid, and its entity's model read and found to have no planet surface, as a
     /// habitat's or a ring world's.
     pub(crate) fn flat_art(&self, class: &str) -> bool {
-        self.flat_art
+        self.drawing
+            .flat_art
             .get_or_init(|| self.classes_whose_surface(|s| *s == planet_disc::Surface::Flat))
             .contains(class)
     }
@@ -192,7 +252,8 @@ impl GameData {
     /// Whether a planet of `class` is drawn broken apart: its entity's model is a planet in
     /// pieces, as the shattered world's.
     pub(crate) fn shattered(&self, class: &str) -> bool {
-        self.shattered
+        self.drawing
+            .shattered
             .get_or_init(|| {
                 self.classes_whose_surface(|s| matches!(s, planet_disc::Surface::Pieces(_)))
             })
@@ -205,13 +266,14 @@ impl GameData {
         &self,
         wanted: impl Fn(&planet_disc::Surface) -> bool,
     ) -> BTreeSet<String> {
-        self.planet_classes
+        self.bodies
+            .planet_classes
             .iter()
             .filter(|c| !c.star && !c.asteroid)
             .filter(|c| {
-                c.entity
-                    .as_deref()
-                    .is_some_and(|e| wanted(&planet_disc::surface(&self.layout, &self.models, e)))
+                c.entity.as_deref().is_some_and(|e| {
+                    wanted(&planet_disc::surface(&self.layout, &self.drawing.models, e))
+                })
             })
             .map(|c| c.key.clone())
             .collect()

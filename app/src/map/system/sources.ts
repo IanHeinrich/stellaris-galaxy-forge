@@ -15,29 +15,36 @@ import type { SystemRadii } from "../../generated/SystemRadii";
 import { VANILLA_SYSTEM_RADII } from "../../generated/constants";
 import type { SystemRoll } from "../../generated/SystemRoll";
 import { documentCapabilities } from "../../lib/capabilities";
-import { ambientObjectsOf } from "../../lib/details/ambientObjects";
+import { ambientObjectsOf } from "../../lib/megastructures/ambientObjects";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../../lib/details/discs";
 import type { BypassKinds } from "../../lib/details/icons";
 import type { GeometryAdapter } from "../../lib/details/orbitIntent";
 import { geometryAdapterFor, NO_GEOMETRY } from "../../lib/details/geometryAdapters";
 import { onTextChange, shownLocale } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
-import { nodeNameIn, stripped, templateKey, templateNameIn } from "../../lib/names";
-import { NO_OWNERSHIP, type Ownership } from "../../lib/ownership";
+import { lastOf } from "../../lib/memo";
+import { nodeNameIn, stripped, templateNameIn, type NameData } from "../../lib/names";
+import { NO_OWNERSHIP, type Ownership } from "../../lib/empires/ownership";
 import type { SceneLayerId } from "../../lib/visual/layerIds";
 import { shownRoll, useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { bodyScalesOf, systemRadiiOf, useGameDataStore } from "../../store/gameDataStore";
+import {
+  bodyScalesOf,
+  hasGameData,
+  systemRadiiOf,
+  useGameDataStore,
+} from "../../store/gameDataStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { subscribeOwnership } from "../../store/ownership";
+import { subscribeOwnership } from "../../store/empires/ownership";
 import { mapDetails, mapInputs, mapOwnership } from "../../store/preparedMap";
 import { shownProjection, usePrepareStore } from "../../store/prepareStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { follows, sameFields, type Binding } from "../follows";
 import type { Systems } from "../RenderContext";
 import type { GivenName } from "../../lib/details/spawnNames";
-import { givenNamesNow, useNameFormatsStore } from "../../store/nameFormatsStore";
+import { valueOf } from "../../lib/read";
+import { givenNamesNow, useNameFormatsStore } from "../../store/gameData/nameFormatsStore";
 
 /** A system a hyperlane leads to from the one the scene shows. */
 export interface Neighbour {
@@ -113,12 +120,17 @@ export interface SystemSources extends SceneSubject {
   /** Each country, for the flag a colonised body's name shows with details on. */
   readonly countries: ReadonlyMap<number, CountryNode>;
   readonly nodeName: (name: NameTemplate) => string;
-  readonly templateName: (named: { name: NameTemplate; name_key: string }) => string;
+  readonly templateName: (
+    named: { name: NameTemplate; name_key: string },
+    otherwise?: string,
+  ) => string;
   readonly countryName: (id: number) => string;
   /** How the system's bodies, belts and inner radius are edited, and whether they may be. */
   readonly geometry: GeometryAdapter;
   /** The bodies a drag keeps about what they orbit. */
   readonly lockedBodies: ReadonlySet<number>;
+  /** The fleets drawn one by one where they would share a count. */
+  readonly spreadFleets: readonly number[];
   /** The locale the app's own words are drawn in. */
   readonly text: string;
 }
@@ -168,6 +180,7 @@ export const NO_SOURCES: SystemSources = Object.freeze({
   countryName: (id: number) => `#${id}`,
   geometry: NO_GEOMETRY,
   lockedBodies: new Set<number>(),
+  spreadFleets: [],
   text: ENGLISH_TAG,
 });
 
@@ -200,6 +213,7 @@ export const sameSources = sameFields<SystemSources>({
   countries: true,
   geometry: true,
   lockedBodies: true,
+  spreadFleets: true,
   text: true,
 });
 
@@ -214,6 +228,24 @@ function beltKindsBy(kinds: readonly BeltKindView[]): ReadonlyMap<string, BeltKi
     beltKindMaps.set(kinds, map);
   }
   return map;
+}
+
+const lastNodeName = lastOf<SystemSources["nodeName"]>();
+
+/** The lookup of a system's name in `names`, the same function while `names` stands. */
+function nodeNameBy(names: SystemSources["names"]): SystemSources["nodeName"] {
+  return lastNodeName([names], () => (name) => nodeNameIn(names, name));
+}
+
+const lastTemplateName = lastOf<SystemSources["templateName"]>();
+
+/** The lookup of a templated name in `data`; the same function while what it is made from stands. */
+function templateNameBy(data: NameData): SystemSources["templateName"] {
+  const { names, problems, requestName } = data;
+  return lastTemplateName(
+    [names, problems, requestName, hasGameData(data)],
+    () => (named, otherwise) => templateNameIn(data, named, otherwise),
+  );
 }
 
 const NO_NEIGHBOURS: readonly Neighbour[] = [];
@@ -301,7 +333,7 @@ export const SOURCE_FOLLOWS: readonly SourceFollow[] = [
   follows(usePrepareStore, [(s) => shownProjection(s)], refresh),
   follows(useFileSessionStore, [(s) => s.kind, (s) => s.capabilities], refresh),
   follows(useMapChromeStore, [(s) => s.sceneLayers], refresh),
-  follows(useSceneStore, [(s) => s.lockedBodies], refresh),
+  follows(useSceneStore, [(s) => s.lockedBodies, (s) => s.spreadFleets], refresh),
   follows(useNameFormatsStore, [(s) => s.formats], refresh),
   { when: "change", subscribe: (view) => subscribeOwnership(() => view.refresh()) },
   { when: "change", subscribe: (view) => onTextChange(() => view.refresh()) },
@@ -313,18 +345,15 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
   const shown = mapInputs();
   const data = useGameDataStore.getState();
   const details = useDetailsStore.getState();
-  const { lockedBodies } = useSceneStore.getState();
+  const { lockedBodies, spreadFleets } = useSceneStore.getState();
   const session = useFileSessionStore.getState();
   const capabilities = documentCapabilities(session);
   const names = data.names;
   const ready = data.status === "ready";
-  const resolve = (t: NameTemplate): string | undefined => {
-    const text = names.get(templateKey(t));
-    if (text === undefined) data.requestName(t);
-    return text;
-  };
   const read = subject.read(id);
-  if (ready && placesAmbientObjects(read.details)) void data.loadAmbientObjects();
+  if (data.ambientObjects.kind === "waiting" && placesAmbientObjects(read.details)) {
+    void data.request("ambientObjects");
+  }
   return Object.freeze({
     id,
     ...read,
@@ -341,19 +370,19 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     starbaseLevels: data.starbaseLevels,
     shipSizes: data.shipSizes,
     mapColors: data.mapColors,
-    ambientObjectTypes: data.ambientObjects ?? NO_AMBIENT_OBJECT_TYPES,
+    ambientObjectTypes: valueOf(data.ambientObjects) ?? NO_AMBIENT_OBJECT_TYPES,
     rolledLayout: capabilities.rolled_layout,
     gameDataReady: ready,
     resourceIcons: details.resourceIcons,
     sceneLayers: useMapChromeStore.getState().sceneLayers,
     ownership: mapOwnership(),
     countries: shown.countries,
-    nodeName: (name: NameTemplate) => nodeNameIn(names, name),
-    templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, ready, resolve, named),
+    nodeName: nodeNameBy(names),
+    templateName: templateNameBy(data),
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,
+    spreadFleets,
     text: shownLocale(),
   });
 }

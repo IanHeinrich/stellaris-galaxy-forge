@@ -47,6 +47,18 @@
     "text": "buraco de minhoca",
     "from": "e868c470"
   },
+  "entity.kind.leader": {
+    "text": "líder",
+    "from": "4d5b6609"
+  },
+  "entity.kind.species": {
+    "text": "espécie",
+    "from": "1559d6aa"
+  },
+  "entity.damaged": {
+    "text": "{name} (com danos)",
+    "from": "09fd5a3e"
+  },
   "entity.common.about": {
     "text": "Sobre",
     "from": "4efca0d1"
@@ -79,6 +91,18 @@
     "text": "Adicionar {name}",
     "from": "2cc06c85"
   },
+  "entity.picker.added": {
+    "text": "Adicionado",
+    "from": "6b02e0d3"
+  },
+  "entity.picker.added_run": {
+    "text": "Adicionado ({count}): {names}",
+    "from": "6ec3510d"
+  },
+  "entity.picker.added_times": {
+    "text": "{name} ×{count}",
+    "from": "002c3a11"
+  },
   "entity.picker.search_name_placeholder": {
     "text": "Pesquisar nome",
     "from": "121c9cb1"
@@ -86,6 +110,18 @@
   "entity.anomaly_picker.name": {
     "text": "Adicionar uma anomalia",
     "from": "73463a15"
+  },
+  "entity.anomaly_picker.title": {
+    "text": "Adicionar uma anomalia a {name}",
+    "from": "04788568"
+  },
+  "entity.anomaly_picker.act": {
+    "text": "Adicionar anomalia",
+    "from": "2687cbd9"
+  },
+  "entity.anomaly_picker.placeholder": {
+    "text": "Pesquisar nome ou descrição",
+    "from": "ad27aaae"
   },
   "entity.anomaly_picker.search_name": {
     "text": "Pesquisar anomalias",
@@ -119,6 +155,14 @@
     "text": "Adicionar um sítio arqueológico",
     "from": "cc0b19a3"
   },
+  "entity.dig_site_picker.title": {
+    "text": "Adicionar um sítio arqueológico a {name}",
+    "from": "235597b2"
+  },
+  "entity.dig_site_picker.act": {
+    "text": "Adicionar sítio",
+    "from": "7187353f"
+  },
   "entity.dig_site_picker.search_name": {
     "text": "Pesquisar sítios arqueológicos",
     "from": "ed01fb6b"
@@ -151,40 +195,32 @@
     "text": "Adicionar {amount} {name}",
     "from": "7a7b0ad2"
   },
+  "entity.deposit_picker.ask": {
+    "text": "Adicionar {name}?",
+    "from": "6936756c"
+  },
   "entity.deposit_picker.add_anyway": {
     "text": "Adicionar assim mesmo",
     "from": "d0652ad3"
   },
-  "entity.deposit_picker.blockers_name": {
-    "text": "Adicionar bloqueadores",
-    "from": "0fb62fdf"
+  "entity.deposit_picker.name": {
+    "text": "Adicionar depósitos e bloqueadores",
+    "from": "567f40b4"
   },
-  "entity.deposit_picker.deposits_name": {
-    "text": "Adicionar depósitos",
-    "from": "4200f4df"
+  "entity.deposit_picker.title": {
+    "text": "Adicionar depósitos e bloqueadores a {name}",
+    "from": "faf3dc81"
   },
-  "entity.deposit_picker.blockers_search_name": {
-    "text": "Pesquisar bloqueadores",
-    "from": "42606f07"
+  "entity.deposit_picker.search_name": {
+    "text": "Pesquisar depósitos e bloqueadores",
+    "from": "f475dad3"
   },
-  "entity.deposit_picker.deposits_search_name": {
-    "text": "Pesquisar depósitos",
-    "from": "957fb49c"
-  },
-  "entity.deposit_picker.blockers_placeholder": {
+  "entity.deposit_picker.placeholder": {
     "text": "Pesquisar nome ou efeito",
     "from": "5f631ffe"
   },
-  "entity.deposit_picker.deposits_placeholder": {
-    "text": "Pesquisar nome, recurso ou categoria",
-    "from": "df7a2d45"
-  },
-  "entity.deposit_picker.blockers_chips_name": {
-    "text": "Filtros de bloqueadores",
-    "from": "b81ddcbf"
-  },
-  "entity.deposit_picker.deposits_chips_name": {
-    "text": "Categorias de depósitos",
+  "entity.deposit_picker.chips_name": {
+    "text": "Categorias de depósito",
     "from": "a9e0b0f5"
   },
   "entity.deposit_picker.reading": {
@@ -195,21 +231,13 @@
     "text": "Nenhum tipo de depósito corresponde",
     "from": "9d6f9e32"
   },
-  "entity.deposit_picker.blockers_opener_label": {
-    "text": "+ Adicionar bloqueador…",
-    "from": "c67aaa26"
+  "entity.deposit_picker.opener_label": {
+    "text": "+ Adicionar depósito ou bloqueador…",
+    "from": "94ab5e69"
   },
-  "entity.deposit_picker.deposits_opener_label": {
-    "text": "+ Adicionar depósito…",
-    "from": "28c7f552"
-  },
-  "entity.deposit_picker.blockers_opener_title": {
-    "text": "Adiciona bloqueadores de qualquer tipo. Os que o jogo coloca neste planeta vêm primeiro.",
-    "from": "1a313600"
-  },
-  "entity.deposit_picker.deposits_opener_title": {
-    "text": "Adiciona depósitos de qualquer tipo. Os que o jogo coloca neste planeta vêm primeiro.",
-    "from": "792a3d1a"
+  "entity.deposit_picker.opener_title": {
+    "text": "Adiciona depósitos e bloqueadores de qualquer tipo. Os que o jogo posiciona neste planeta aparecem primeiro.",
+    "from": "0c6ba8fc"
   },
   "entity.deposit_picker.opener_needs_game_data": {
     "text": "Adicionar um depósito exige os dados do jogo",
@@ -335,6 +363,14 @@
     "text": "Não foi possível ler este buraco de minhoca: {error}",
     "from": "50708f68"
   },
+  "entity.data.unreadable.leader": {
+    "text": "Não foi possível ler este líder: {error}",
+    "from": "4dcf961c"
+  },
+  "entity.data.unreadable.species": {
+    "text": "Não foi possível ler esta espécie: {error}",
+    "from": "ca5781b2"
+  },
   "entity.data.reading.system": {
     "text": "Lendo o sistema…",
     "from": "9cbfc4c9"
@@ -382,6 +418,14 @@
   "entity.data.reading.wormhole": {
     "text": "Lendo o buraco de minhoca…",
     "from": "612b3e83"
+  },
+  "entity.data.reading.leader": {
+    "text": "Lendo o líder…",
+    "from": "0210b30f"
+  },
+  "entity.data.reading.species": {
+    "text": "Lendo a espécie…",
+    "from": "0b3d8347"
   },
   "entity.data.empty": {
     "text": "Não há nada escrito aqui.",
@@ -459,6 +503,14 @@
     "text": "Abrir buraco de minhoca #{id}",
     "from": "47f3ce1a"
   },
+  "entity.view.open_kind.leader": {
+    "text": "Abrir líder #{id}",
+    "from": "453caa89"
+  },
+  "entity.view.open_kind.species": {
+    "text": "Abrir espécie #{id}",
+    "from": "671da447"
+  },
   "entity.view.no_overview.system": {
     "text": "Ainda não há uma visão geral pronta para um sistema; a aba Dados mostra todos os campos que o jogo salvo gravou.",
     "from": "29a163f5"
@@ -506,6 +558,14 @@
   "entity.view.no_overview.wormhole": {
     "text": "Ainda não há uma visão geral pronta para um buraco de minhoca; a aba Dados mostra todos os campos que o jogo salvo gravou.",
     "from": "3d9dfd6e"
+  },
+  "entity.view.no_overview.leader": {
+    "text": "Ainda não há uma visão geral pronta para um líder; a aba Dados mostra todos os campos que o jogo salvo gravou.",
+    "from": "cc4d8d73"
+  },
+  "entity.view.no_overview.species": {
+    "text": "Ainda não há uma visão geral pronta para uma espécie; a aba Dados mostra todos os campos que o jogo salvo gravou.",
+    "from": "05f397fc"
   },
   "entity.view.lists_nothing.system": {
     "text": "Este sistema não lista nada próprio.",
@@ -555,6 +615,14 @@
     "text": "Este buraco de minhoca não lista nada próprio.",
     "from": "2f9a3e38"
   },
+  "entity.view.lists_nothing.leader": {
+    "text": "Este líder não lista nada próprio.",
+    "from": "35068652"
+  },
+  "entity.view.lists_nothing.species": {
+    "text": "Esta espécie não lista nada próprio.",
+    "from": "38fe3506"
+  },
   "entity.view.nothing_to_show": {
     "text": "Nada para mostrar em {name}.",
     "from": "31db7263"
@@ -566,6 +634,26 @@
   "entity.initializer_source.reading": {
     "text": "Lendo o inicializador {name}…",
     "from": "ed45d32b"
+  },
+  "entity.fleet.title": {
+    "text": "Frota",
+    "from": "2bb4f92c"
+  },
+  "entity.fleet.find_hint": {
+    "text": "Digite para encontrar um sistema para onde mover esta frota",
+    "from": "71e5be10"
+  },
+  "entity.fleet.orders_go": {
+    "text": "Mover a frota cancela as ordens e a patrulha dela.",
+    "from": "cd0b6d96"
+  },
+  "entity.fleet.orbits_hint": {
+    "text": "Estacione a frota na órbita de um planeta, lua ou estrela",
+    "from": "dec803f1"
+  },
+  "entity.fleet.no_orbit": {
+    "text": "Nenhum planeta ou estrela",
+    "from": "95812b81"
   },
   "entity.position.title": {
     "text": "Posição",
@@ -631,6 +719,10 @@
     "text": "Linha de órbita",
     "from": "33863feb"
   },
+  "entity.orbit_line.what": {
+    "text": "O círculo tênue ao longo de uma órbita na visão do sistema. A maioria dos planetas e das luas tem um.",
+    "from": "ebcabb8b"
+  },
   "entity.orbit_line.own_line": {
     "text": "Linha própria",
     "from": "0110422e"
@@ -674,6 +766,1166 @@
   "entity.spread.remove_from": {
     "text": "Remover de {count}",
     "from": "1e7b882f"
+  },
+  "entity.knowledge.title": {
+    "text": "Conhecimento do mapa",
+    "from": "dc07aa9d"
+  },
+  "entity.knowledge.systems": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "entity.knowledge.systems_known": {
+    "text": "Conhecidos: {known} de {total}",
+    "from": "c11a1ed0"
+  },
+  "entity.knowledge.bodies": {
+    "text": "Corpos",
+    "from": "f80ef175"
+  },
+  "entity.knowledge.bodies_surveyed": {
+    "text": "Inspecionados: {known} de {total}",
+    "from": "04e3789c"
+  },
+  "entity.knowledge.survey_all": {
+    "text": "Inspecionar todos os corpos",
+    "from": "76327e8b"
+  },
+  "entity.knowledge.reveal_all": {
+    "text": "Revelar a galáxia",
+    "from": "409ac25f"
+  },
+  "entity.knowledge.anomalies_wait": {
+    "text": {
+      "one": "Inspecionar tudo não revelará {n} anomalia oculta.",
+      "many": "Inspecionar tudo não revelará {n} anomalias ocultas.",
+      "other": "Inspecionar tudo não revelará {n} anomalias ocultas."
+    },
+    "from": "d1705a4e"
+  },
+  "entity.knowledge.survey_title": {
+    "text": "Inspecionar todos os corpos?",
+    "from": "d17f39a8"
+  },
+  "entity.knowledge.anomalies_found": {
+    "text": "No jogo, uma nave científica as encontra ao inspecionar.",
+    "from": "ebd90483"
+  },
+  "entity.knowledge.some_systems": {
+    "text": "Para mudar só alguns sistemas, selecione-os no mapa.",
+    "from": "e42931eb"
+  },
+  "entity.knowledge.unreadable": {
+    "text": "Não foi possível ler o que este império conhece do mapa: {error}",
+    "from": "b362ae29"
+  },
+  "entity.overview.all": {
+    "text": "Tudo ({count})",
+    "from": "7ad00098"
+  },
+  "entity.overview.more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "entity.overview.and_more": {
+    "text": {
+      "one": "e mais {n}",
+      "many": "e mais {n}",
+      "other": "e mais {n}"
+    },
+    "from": "8d2ada27"
+  },
+  "entity.overview.none": {
+    "text": "Nada",
+    "from": "dc937b59"
+  },
+  "entity.stored.title": {
+    "text": "Recursos",
+    "from": "e89b30aa"
+  },
+  "entity.stored.hint": {
+    "text": "O que o império tem armazenado. Se você definir 0, o império fica sem nada desse recurso.",
+    "from": "69c64a30"
+  },
+  "entity.stored.over_limit": {
+    "text": "Algumas quantidades passam do limite base. No fim do mês, o jogo vende ou perde o que o império não consegue armazenar.",
+    "from": "d9cd6295"
+  },
+  "entity.stored.from_mods": {
+    "text": "De mods",
+    "from": "4d476d56"
+  },
+  "entity.stored.unknown": {
+    "text": "Não está nos seus dados do jogo",
+    "from": "5d8ab87a"
+  },
+  "entity.stored.filter": {
+    "text": "Filtrar por nome ou mod",
+    "from": "949cf08b"
+  },
+  "entity.stored.unreadable": {
+    "text": "Não foi possível ler os recursos deste império: {error}",
+    "from": "25727e58"
+  },
+  "entity.leaders.heading": {
+    "text": "Líderes",
+    "from": "1fb13407"
+  },
+  "entity.leaders.council": {
+    "text": "Conselho",
+    "from": "15b42c09"
+  },
+  "entity.leaders.others": {
+    "text": "Outros líderes",
+    "from": "c1d81d6e"
+  },
+  "entity.leaders.unreadable": {
+    "text": "Não foi possível ler os líderes deste império: {error}",
+    "from": "89061afb"
+  },
+  "entity.leaders.none_match": {
+    "text": "Nenhum líder corresponde",
+    "from": "02cb6127"
+  },
+  "entity.leaders.level_and_age": {
+    "text": "Nível {level} · idade {age}",
+    "from": "50d88de2"
+  },
+  "entity.leaders.age": {
+    "text": "Idade {age}",
+    "from": "1829d20b"
+  },
+  "entity.leaders.level": {
+    "text": "Nível {level}",
+    "from": "a811eec0"
+  },
+  "entity.leaders.of_rank": {
+    "text": "{rank}: {n}",
+    "from": "423f6682"
+  },
+  "entity.government.title": {
+    "text": "Governo",
+    "from": "c71e90d2"
+  },
+  "entity.government.unreadable": {
+    "text": "Não foi possível ler o governo deste império: {error}",
+    "from": "326d7bdf"
+  },
+  "entity.government.authority": {
+    "text": "Autoridade",
+    "from": "b80e403d"
+  },
+  "entity.government.added": {
+    "text": "Adicionado: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.ethics.title": {
+    "text": "Éticas",
+    "from": "1be437b9"
+  },
+  "entity.ethics.title_points": {
+    "text": "Éticas · {used} de {points} pontos",
+    "from": "bf6c34d1"
+  },
+  "entity.ethics.expects": {
+    "text": "O Stellaris espera éticas que somem {points} pontos. Neste império, a soma é {used}.",
+    "from": "cfb7df25"
+  },
+  "entity.ethics.remove": {
+    "text": "Remover esta ética",
+    "from": "18bb4e3d"
+  },
+  "entity.ethics.last": {
+    "text": "Um império mantém pelo menos uma ética. Adicione outra, ou uma que a substitua.",
+    "from": "25548737"
+  },
+  "entity.ethics.cost": {
+    "text": {
+      "one": "{n} ponto",
+      "many": "{n} de pontos",
+      "other": "{n} pontos"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.ethics.cost_and_replaces": {
+    "text": {
+      "one": "{n} ponto · substitui {name}",
+      "many": "{n} de pontos · substitui {name}",
+      "other": "{n} pontos · substitui {name}"
+    },
+    "from": "50c54dd2"
+  },
+  "entity.ethics.over": {
+    "text": "O total iria a {cost} de {points} pontos. Remova uma ética antes.",
+    "from": "3172cebe"
+  },
+  "entity.civics.title": {
+    "text": "Componentes cívicos",
+    "from": "e2655fa2"
+  },
+  "entity.civics.none": {
+    "text": "Nenhum componente cívico",
+    "from": "2c946a23"
+  },
+  "entity.civics.remove": {
+    "text": "Remover este componente cívico",
+    "from": "e8575704"
+  },
+  "entity.civics.remove_seat": {
+    "text": "Remove este componente cívico e o assento dele no conselho. O líder que ocupa o assento continua no império.",
+    "from": "66ee85e5"
+  },
+  "entity.civics.seat_unsure": {
+    "text": "Este componente cívico pode ter um assento próprio no conselho. Para removê-lo, carregue os dados do jogo e o mod de onde ele vem.",
+    "from": "11cfa5c7"
+  },
+  "entity.civics.inactive": {
+    "text": "Inativo no jogo. Impede a próxima reforma.",
+    "from": "2cf380cf"
+  },
+  "entity.civics.needs": {
+    "text": "Precisa de {name}",
+    "from": "5ba3be2c"
+  },
+  "entity.civics.needs_one_of": {
+    "text": "Precisa de um destes: {names}",
+    "from": "fb1ca95a"
+  },
+  "entity.civics.needs_one_of_count": {
+    "text": "Precisa de um entre {count}",
+    "from": "14e543f8"
+  },
+  "entity.civics.excludes": {
+    "text": "Incompatível com {names}",
+    "from": "9cc336bd"
+  },
+  "entity.civics.nomads_only": {
+    "text": "Só para impérios nômades",
+    "from": "689bf575"
+  },
+  "entity.civics.no_nomads": {
+    "text": "Não disponível para impérios nômades",
+    "from": "f6498785"
+  },
+  "entity.civics.other_countries": {
+    "text": "Não disponível para este tipo de império",
+    "from": "db6aabbb"
+  },
+  "entity.civics.start_effects": {
+    "text": "Os efeitos de início de jogo dele não vão acontecer.",
+    "from": "8371d61a"
+  },
+  "entity.leader.title": {
+    "text": "Líder",
+    "from": "3f53871b"
+  },
+  "entity.leader.dismiss": {
+    "text": "Dispensar",
+    "from": "48845bff"
+  },
+  "entity.leader.dismiss_question": {
+    "text": "Dispensar {name} de {empire}?",
+    "from": "165a0a94"
+  },
+  "entity.leader.ask_ruler": {
+    "text": "Dispensar {name}, governante de {empire}?",
+    "from": "4903f261"
+  },
+  "entity.leader.goes_posted": {
+    "text": "O posto ficará vago: {role}.",
+    "from": "858d7fa7"
+  },
+  "entity.leader.goes_ruler": {
+    "text": "O herdeiro assume, ou o jogo cria um novo governante.",
+    "from": "be7cfc27"
+  },
+  "entity.leader.unnamed": {
+    "text": "Líder #{id}",
+    "from": "5a9749f1"
+  },
+  "entity.leader.ruler": {
+    "text": "Governante",
+    "from": "b2eb0fa2"
+  },
+  "entity.leader.heir": {
+    "text": "Herdeiro",
+    "from": "65bb059e"
+  },
+  "entity.leader.ranked_class": {
+    "text": "{class} {rank}",
+    "from": "b497a9e4"
+  },
+  "entity.leader.office_and_posting": {
+    "text": "{office} · {posting}",
+    "from": "96e90980"
+  },
+  "entity.leader.face_varies": {
+    "text": "O Stellaris escolhe o rosto deste líder, então ele pode ser diferente no jogo.",
+    "from": "ae7798a8"
+  },
+  "entity.leader.not_renamable": {
+    "text": "Não é possível renomear líderes em um jogo salvo desta versão do Stellaris.",
+    "from": "022cd026"
+  },
+  "entity.leader.trait_picks": {
+    "text": {
+      "one": "{n} escolha de característica está pendente no jogo.",
+      "many": "{n} de escolhas de característica estão pendentes no jogo.",
+      "other": "{n} escolhas de característica estão pendentes no jogo."
+    },
+    "from": "fabed3f1"
+  },
+  "entity.leader.no_trait_picks": {
+    "text": "Aumentar o nível agora não dá escolhas de característica.",
+    "from": "68d0c462"
+  },
+  "entity.leader.over_top_level": {
+    "text": "O nível mais alto no Stellaris é {level}.",
+    "from": "313ca1d1"
+  },
+  "entity.leader.age": {
+    "text": "Idade",
+    "from": "39b7370f"
+  },
+  "entity.leader.immortal": {
+    "text": "Imortal",
+    "from": "ca36777f"
+  },
+  "entity.leader.immortal_by": {
+    "text": "Imortal por causa da característica {trait}.",
+    "from": "a8177f8f"
+  },
+  "entity.leader.immortal_title": {
+    "text": "Líderes imortais nunca morrem de velhice.",
+    "from": "b97c7d2e"
+  },
+  "entity.leader.ordinary": {
+    "text": "Comum",
+    "from": "f46f36f7"
+  },
+  "entity.leader.outside_limit": {
+    "text": "não conta na capacidade de líderes",
+    "from": "4dae55b1"
+  },
+  "entity.leader.rarity": {
+    "text": "Raridade",
+    "from": "feddcf30"
+  },
+  "entity.leader.traits": {
+    "text": "Características",
+    "from": "e0ab4adb"
+  },
+  "entity.leader.trait_totals": {
+    "text": "Total das características",
+    "from": "1d3233aa"
+  },
+  "entity.leader.no_traits": {
+    "text": "Nenhuma característica",
+    "from": "61faca60"
+  },
+  "entity.leader.trait_level": {
+    "text": "{kind} · nível {level}",
+    "from": "3170c028"
+  },
+  "entity.leader.remove_trait": {
+    "text": "Remover esta característica",
+    "from": "be795dce"
+  },
+  "entity.leader.trait.basic": {
+    "text": "Característica",
+    "from": "28e3e479"
+  },
+  "entity.leader.trait.veteran": {
+    "text": "Característica veterana",
+    "from": "280ab7a4"
+  },
+  "entity.leader.trait.subclass": {
+    "text": "Classe veterana",
+    "from": "7627a0af"
+  },
+  "entity.leader.trait.destiny": {
+    "text": "Característica de destino",
+    "from": "ec908d4b"
+  },
+  "entity.leader.trait.negative": {
+    "text": "Característica negativa",
+    "from": "2cf18841"
+  },
+  "entity.leader.trait_when.ruler": {
+    "text": "Como governante",
+    "from": "34306cc4"
+  },
+  "entity.leader.trait_when.gestalt": {
+    "text": "Em impérios gestalt",
+    "from": "63a16c29"
+  },
+  "entity.leader.trait_when.hive_mind": {
+    "text": "Em mentes-colmeia",
+    "from": "b78be92a"
+  },
+  "entity.leader.trait_when.wilderness": {
+    "text": "Em impérios Silvestria",
+    "from": "e1a58d57"
+  },
+  "entity.leader.trait_when.machine": {
+    "text": "Em impérios de máquinas",
+    "from": "7211fe90"
+  },
+  "entity.leader.trait_when.machine_intelligence": {
+    "text": "Em inteligências maquinárias",
+    "from": "bce32ba0"
+  },
+  "entity.leader.trait_when.individual_machine": {
+    "text": "Em impérios de máquinas individualistas",
+    "from": "112aa989"
+  },
+  "entity.leader.trait_when.nomadic": {
+    "text": "Em impérios nômades",
+    "from": "b0a8d404"
+  },
+  "entity.leader.trait_except.ruler": {
+    "text": "Exceto como governante",
+    "from": "c21195e5"
+  },
+  "entity.leader.trait_except.gestalt": {
+    "text": "Exceto em impérios gestalt",
+    "from": "5548acf0"
+  },
+  "entity.leader.trait_except.hive_mind": {
+    "text": "Exceto em mentes-colmeia",
+    "from": "a2da4652"
+  },
+  "entity.leader.trait_except.wilderness": {
+    "text": "Exceto em impérios Silvestria",
+    "from": "b747cb0c"
+  },
+  "entity.leader.trait_except.machine": {
+    "text": "Exceto em impérios de máquinas",
+    "from": "22130884"
+  },
+  "entity.leader.trait_except.machine_intelligence": {
+    "text": "Exceto em inteligências maquinárias",
+    "from": "6b1be72d"
+  },
+  "entity.leader.trait_except.individual_machine": {
+    "text": "Exceto em impérios de máquinas individualistas",
+    "from": "9eac30ec"
+  },
+  "entity.leader.trait_except.nomadic": {
+    "text": "Exceto em impérios nômades",
+    "from": "9692633a"
+  },
+  "entity.leader.trait_per_level": {
+    "text": "Para cada nível do líder",
+    "from": "ae275c02"
+  },
+  "entity.leader.trait_unlisted": {
+    "text": "Tem outros efeitos que dependem do império ou do jogo.",
+    "from": "23e48dc5"
+  },
+  "entity.leader.trait_other_empires": {
+    "text": "Só tem efeitos em outros tipos de império.",
+    "from": "29575063"
+  },
+  "entity.leader.trait_place_and_when": {
+    "text": "{place} · {when}",
+    "from": "7ef9c78a"
+  },
+  "entity.leader.posting": {
+    "text": "Posto",
+    "from": "c634dcb2"
+  },
+  "entity.leader.no_posting": {
+    "text": "Sem posto",
+    "from": "fb58d164"
+  },
+  "entity.leader.posting.ship": {
+    "text": "Nave",
+    "from": "40970cf7"
+  },
+  "entity.leader.posting.planet": {
+    "text": "Planeta",
+    "from": "b6e39578"
+  },
+  "entity.leader.posting.army": {
+    "text": "Exército",
+    "from": "99b3c466"
+  },
+  "entity.leader.posting.empire": {
+    "text": "Império",
+    "from": "bb577d43"
+  },
+  "entity.leader.posting.federation": {
+    "text": "Federação",
+    "from": "f8c6e801"
+  },
+  "entity.leader.posting.galactic_community": {
+    "text": "Comunidade Galáctica",
+    "from": "39571d81"
+  },
+  "entity.leader.posting.first_contact": {
+    "text": "Primeiro contato",
+    "from": "a1193de3"
+  },
+  "entity.leader.posting.spy_network": {
+    "text": "Rede espiã",
+    "from": "fdfb60df"
+  },
+  "entity.leader.posting.sector": {
+    "text": "Setor",
+    "from": "31a231c0"
+  },
+  "entity.leader.posting.research": {
+    "text": "Pesquisa",
+    "from": "979d6300"
+  },
+  "entity.leader.open_empire": {
+    "text": "Abrir a página do império",
+    "from": "22722f12"
+  },
+  "entity.leader.hired": {
+    "text": "Contratação",
+    "from": "3493e099"
+  },
+  "entity.ethic_picker.name": {
+    "text": "Adicionar uma ética",
+    "from": "40c1896b"
+  },
+  "entity.ethic_picker.search_name": {
+    "text": "Pesquisar éticas",
+    "from": "a84374bc"
+  },
+  "entity.ethic_picker.reading": {
+    "text": "Lendo as éticas…",
+    "from": "67aea1d3"
+  },
+  "entity.ethic_picker.none_match": {
+    "text": "Nenhuma ética corresponde",
+    "from": "8ec0a00b"
+  },
+  "entity.ethic_picker.opener_label": {
+    "text": "+ Adicionar ética…",
+    "from": "9ede5980"
+  },
+  "entity.ethic_picker.opener_title": {
+    "text": "Adiciona uma ética. Se ela se opõe a uma ética que o império tem, toma o lugar dela.",
+    "from": "40ee47e0"
+  },
+  "entity.ethic_picker.opener_needs_game_data": {
+    "text": "Adicionar uma ética exige os dados do jogo",
+    "from": "a0aa9418"
+  },
+  "entity.civic_picker.name": {
+    "text": "Adicionar um componente cívico",
+    "from": "df148518"
+  },
+  "entity.civic_picker.title": {
+    "text": "Adicionar um componente cívico a {name}",
+    "from": "58327920"
+  },
+  "entity.civic_picker.has_it": {
+    "text": "Este império já tem",
+    "from": "0034cbc2"
+  },
+  "entity.civic_picker.search_name": {
+    "text": "Pesquisar componentes cívicos",
+    "from": "6f189d20"
+  },
+  "entity.civic_picker.placeholder": {
+    "text": "Pesquisar nome ou efeito",
+    "from": "5f631ffe"
+  },
+  "entity.civic_picker.chips_name": {
+    "text": "Filtros de componentes cívicos",
+    "from": "5b16e4ac"
+  },
+  "entity.civic_picker.chip_fits": {
+    "text": "Serve para este império",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.chip_corporate": {
+    "text": "Corporativo",
+    "from": "a0347299"
+  },
+  "entity.civic_picker.chip_gestalt": {
+    "text": "Gestalt",
+    "from": "b65ad7fe"
+  },
+  "entity.civic_picker.fits_title": {
+    "text": "Serve para este império",
+    "from": "659794c6"
+  },
+  "entity.civic_picker.unknown_title": {
+    "text": "Pode não servir",
+    "from": "7e271131"
+  },
+  "entity.civic_picker.fails_title": {
+    "text": "Não serve para este império",
+    "from": "e80472bc"
+  },
+  "entity.civic_picker.locked": {
+    "text": "Nenhuma reforma pode adicionar isto",
+    "from": "40bf3ae2"
+  },
+  "entity.civic_picker.reading": {
+    "text": "Lendo os componentes cívicos…",
+    "from": "3166a959"
+  },
+  "entity.civic_picker.none_match": {
+    "text": "Nenhum componente cívico corresponde",
+    "from": "a2172bdf"
+  },
+  "entity.civic_picker.opener_label": {
+    "text": "+ Adicionar cívico…",
+    "from": "27949feb"
+  },
+  "entity.civic_picker.opener_title": {
+    "text": "Adiciona qualquer componente cívico. Os que servem para este império aparecem primeiro.",
+    "from": "7061126c"
+  },
+  "entity.civic_picker.opener_needs_game_data": {
+    "text": "Adicionar um componente cívico exige os dados do jogo",
+    "from": "2bf4a141"
+  },
+  "entity.relics.title": {
+    "text": "Relíquias",
+    "from": "41c382b7"
+  },
+  "entity.relics.window": {
+    "text": "Relíquias: {empire}",
+    "from": "62d2b8c9"
+  },
+  "entity.relics.count": {
+    "text": {
+      "one": "{n} relíquia",
+      "many": "{n} de relíquias",
+      "other": "{n} relíquias"
+    },
+    "from": "e15f2250"
+  },
+  "entity.relics.does": {
+    "text": "O que ela faz",
+    "from": "c74ea9dc"
+  },
+  "entity.relics.no_effect": {
+    "text": "Nenhum efeito permanente que o Galaxy Forge consiga ler",
+    "from": "3632ee61"
+  },
+  "entity.relics.move": {
+    "text": "Mover para outro império",
+    "from": "9b7823fa"
+  },
+  "entity.relics.move_to": {
+    "text": "Mover para",
+    "from": "beb8194b"
+  },
+  "entity.relics.pick_empire": {
+    "text": "Escolher um império",
+    "from": "8b1abf2f"
+  },
+  "entity.relics.event_bound": {
+    "text": "Parte do que ela faz depende do evento que a concede no jogo, então talvez nem tudo funcione.",
+    "from": "878b552a"
+  },
+  "entity.relics.unreadable": {
+    "text": "Não foi possível ler as relíquias deste império: {error}",
+    "from": "d85ca140"
+  },
+  "entity.relic_picker.window": {
+    "text": "Adicionar uma relíquia: {empire}",
+    "from": "40ba2d26"
+  },
+  "entity.relic_picker.name": {
+    "text": "Adicionar uma relíquia",
+    "from": "5097f04b"
+  },
+  "entity.relic_picker.search_name": {
+    "text": "Pesquisar relíquias",
+    "from": "c933906f"
+  },
+  "entity.relic_picker.placeholder": {
+    "text": "Pesquisar nome ou império",
+    "from": "5cbdd0b2"
+  },
+  "entity.relic_picker.from": {
+    "text": "Pertence a {empire}",
+    "from": "045f57f7"
+  },
+  "entity.relic_picker.held_by": {
+    "text": {
+      "one": "Em posse de {n} império",
+      "many": "Em posse de {n} de impérios",
+      "other": "Em posse de {n} impérios"
+    },
+    "from": "1855e0ca"
+  },
+  "entity.relic_picker.add_new": {
+    "text": "Adicionar uma nova",
+    "from": "94f3525f"
+  },
+  "entity.relic_picker.move_it": {
+    "text": "Mover para {empire}",
+    "from": "cd2512e6"
+  },
+  "entity.relic_picker.move_from": {
+    "text": "Mover para {empire} de",
+    "from": "8ace10f1"
+  },
+  "entity.relic_picker.has_it": {
+    "text": "Este império já tem",
+    "from": "0034cbc2"
+  },
+  "entity.relic_picker.reading": {
+    "text": "Lendo as relíquias…",
+    "from": "2c8be705"
+  },
+  "entity.relic_picker.none_match": {
+    "text": "Nenhuma relíquia corresponde",
+    "from": "4cb9a521"
+  },
+  "entity.relic_picker.opener_label": {
+    "text": "+ Adicionar relíquia…",
+    "from": "2d5cc7b7"
+  },
+  "entity.relic_picker.opener_title": {
+    "text": "Adiciona uma nova relíquia ou move uma de outro império para cá",
+    "from": "a96d44b8"
+  },
+  "entity.relic_picker.opener_needs_game_data": {
+    "text": "Adicionar uma relíquia exige os dados do jogo",
+    "from": "1c6d64e3"
+  },
+  "entity.resource_picker.name": {
+    "text": "Adicionar um recurso",
+    "from": "3b25ab8b"
+  },
+  "entity.resource_picker.search_name": {
+    "text": "Pesquisar recursos",
+    "from": "dd886aee"
+  },
+  "entity.resource_picker.reading": {
+    "text": "Lendo os recursos…",
+    "from": "eb343cb9"
+  },
+  "entity.resource_picker.none_match": {
+    "text": "Nenhum recurso corresponde",
+    "from": "25ff20eb"
+  },
+  "entity.resource_picker.opener_label": {
+    "text": "+ Adicionar recurso…",
+    "from": "351f2057"
+  },
+  "entity.resource_picker.opener_title": {
+    "text": "Adiciona um recurso que o império não tem",
+    "from": "3ab19b3b"
+  },
+  "entity.resource_picker.opener_needs_game_data": {
+    "text": "Adicionar um recurso exige os dados do jogo",
+    "from": "a9deda9d"
+  },
+  "entity.resource_picker.base_game": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "entity.leader_picker.name": {
+    "text": "Adicionar um líder",
+    "from": "916599f9"
+  },
+  "entity.leader_picker.title": {
+    "text": "Adicionar um líder a {name}",
+    "from": "5ba4e07e"
+  },
+  "entity.leader_picker.search_name": {
+    "text": "Pesquisar líderes",
+    "from": "2b5baca3"
+  },
+  "entity.leader_picker.placeholder": {
+    "text": "Pesquisar nome, classe ou característica",
+    "from": "7e334946"
+  },
+  "entity.leader_picker.chips_name": {
+    "text": "Classes de líder",
+    "from": "c05c9774"
+  },
+  "entity.leader_picker.reading_paragons": {
+    "text": "Lendo os paragons…",
+    "from": "29ea1c43"
+  },
+  "entity.leader_picker.reading": {
+    "text": "Lendo os candidatos…",
+    "from": "dafdd651"
+  },
+  "entity.leader_picker.candidates": {
+    "text": "Candidatos",
+    "from": "fdc9c0f6"
+  },
+  "entity.leader_picker.new_leader": {
+    "text": "Novo líder",
+    "from": "9a213980"
+  },
+  "entity.leader_picker.paragons": {
+    "text": "Paragons",
+    "from": "28c51e0d"
+  },
+  "entity.leader_picker.all_paragons": {
+    "text": "Todos os paragons",
+    "from": "a0880b8a"
+  },
+  "entity.leader_picker.no_candidates": {
+    "text": "Este império não tem candidatos.",
+    "from": "cae912ea"
+  },
+  "entity.leader_picker.takes_none": {
+    "text": "Este império não aceita líderes",
+    "from": "d9f42d30"
+  },
+  "entity.leader_picker.hire": {
+    "text": "Contratar",
+    "from": "cba8bbf6"
+  },
+  "entity.leader_picker.hire_named": {
+    "text": "Contratar {name}",
+    "from": "8d5c8187"
+  },
+  "entity.leader_picker.hired": {
+    "text": "Contratação: {name}",
+    "from": "c0eca3d1"
+  },
+  "entity.leader_picker.added": {
+    "text": "Adicionado: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.leader_picker.moved": {
+    "text": "Movido para cá: {name}",
+    "from": "ecf45fa6"
+  },
+  "entity.leader_picker.move_here": {
+    "text": "Mover para cá",
+    "from": "56f12477"
+  },
+  "entity.leader_picker.move_named": {
+    "text": "Mover {name} para cá",
+    "from": "c95eaf81"
+  },
+  "entity.leader_picker.serves": {
+    "text": "Serve a {empire}",
+    "from": "5fb287e7"
+  },
+  "entity.leader_picker.already_here": {
+    "text": "Já está neste império",
+    "from": "0dde01d6"
+  },
+  "entity.leader_picker.gone": {
+    "text": "Morreu ou foi embora, mas pode ser adicionado de novo",
+    "from": "d377749b"
+  },
+  "entity.leader_picker.story": {
+    "text": "A história dele não vai começar",
+    "from": "0aaa4e70"
+  },
+  "entity.leader_picker.story_sero": {
+    "text": "Pré-sapientes aparecem na capital depois de um dia de jogo",
+    "from": "3e56d990"
+  },
+  "entity.leader_picker.story_seralune": {
+    "text": "A história dela começa depois de uns dois anos de jogo",
+    "from": "545957da"
+  },
+  "entity.leader_picker.story_seralune_stays": {
+    "text": "O jogo não deixa você dispensá-la até a história terminar",
+    "from": "7cd377e8"
+  },
+  "entity.leader_picker.minds_ethics": {
+    "text": "Pode desanimar ou ir embora se as éticas do império mudarem",
+    "from": "aa2d9af9"
+  },
+  "entity.leader_picker.rolls_traits": {
+    "text": "Entra sem as características que o jogo sortearia para ele",
+    "from": "2e965f82"
+  },
+  "entity.leader_picker.left_out": {
+    "text": "A contratação no jogo faz mais do que a adição aqui",
+    "from": "0e46d12d"
+  },
+  "entity.leader_picker.gray_arrives": {
+    "text": "Chega depois de um dia de jogo",
+    "from": "673a06af"
+  },
+  "entity.leader_picker.gray_form": {
+    "text": "Depois, escolha uma forma em Contatos (F10)",
+    "from": "adc487fa"
+  },
+  "entity.leader_picker.gray_second": {
+    "text": "Se o Aglomerado-L estiver vazio, o jogo pode trazer um segundo Gray mais tarde",
+    "from": "461c20ce"
+  },
+  "entity.leader_picker.gray_player_only": {
+    "text": "Não pode ser adicionado: só o jogador pode escolher uma forma para ele",
+    "from": "7ea9fc24"
+  },
+  "entity.leader_picker.gray_added": {
+    "text": "{name} está a caminho",
+    "from": "4e2a11f7"
+  },
+  "entity.leader_picker.gray_on_the_way": {
+    "text": "Já adicionado: chega depois de um dia de jogo",
+    "from": "673a6247"
+  },
+  "entity.leader_picker.gray_on_the_way_to": {
+    "text": "Já está a caminho de {empire}",
+    "from": "6e95c752"
+  },
+  "entity.leader_picker.gray_present": {
+    "text": "Já está neste jogo salvo",
+    "from": "fcc71cd9"
+  },
+  "entity.leader_picker.refused_changes_form": {
+    "text": "Não pode ser adicionado: vira uma nave ou um exército",
+    "from": "cf6189f2"
+  },
+  "entity.leader_picker.refused_ship": {
+    "text": "Não pode ser adicionado: vem com uma nave própria",
+    "from": "53d642c6"
+  },
+  "entity.leader_picker.refused_state": {
+    "text": "Não pode ser adicionado: a contratação também muda o império",
+    "from": "cc309b9b"
+  },
+  "entity.leader_picker.refused_looks_vary": {
+    "text": "Não pode ser adicionado: tem uma aparência diferente em cada partida",
+    "from": "57f4bd5e"
+  },
+  "entity.leader_picker.refused_unreadable": {
+    "text": "Não pode ser adicionado: os arquivos do jogo não dizem o suficiente sobre ele",
+    "from": "01679b67"
+  },
+  "entity.leader_picker.opener_label": {
+    "text": "+ Adicionar líder…",
+    "from": "bc35d7f0"
+  },
+  "entity.leader_picker.opener_title": {
+    "text": "Contrata um candidato ou adiciona um novo líder ou um paragon",
+    "from": "b65eb681"
+  },
+  "entity.leader_picker.opener_needs_game_data": {
+    "text": "Adicionar um líder exige os dados do jogo",
+    "from": "a88a0826"
+  },
+  "entity.trait_picker.name": {
+    "text": "Adicionar características",
+    "from": "576b15bf"
+  },
+  "entity.trait_picker.title": {
+    "text": "Adicionar uma característica a {name}",
+    "from": "d7d26e1d"
+  },
+  "entity.trait_picker.search_name": {
+    "text": "Pesquisar características",
+    "from": "1b6d6740"
+  },
+  "entity.trait_picker.placeholder": {
+    "text": "Pesquisar nome, classe ou efeito",
+    "from": "41c5cd2c"
+  },
+  "entity.trait_picker.has_it": {
+    "text": "Este líder já tem",
+    "from": "af3696d2"
+  },
+  "entity.trait_picker.has_higher": {
+    "text": "Este líder já tem um nível maior dela",
+    "from": "c4613629"
+  },
+  "entity.trait_picker.levels": {
+    "text": "Níveis 1 a {last}",
+    "from": "abd0485a"
+  },
+  "entity.trait_picker.level": {
+    "text": "Nível {level}",
+    "from": "a811eec0"
+  },
+  "entity.trait_picker.level_field": {
+    "text": "Nível da característica",
+    "from": "1cb70c61"
+  },
+  "entity.trait_picker.chips_name": {
+    "text": "Tipos de característica",
+    "from": "6973b5e5"
+  },
+  "entity.trait_picker.reading": {
+    "text": "Lendo as características…",
+    "from": "d7fa2925"
+  },
+  "entity.trait_picker.none_match": {
+    "text": "Nenhuma característica corresponde",
+    "from": "f12a75f7"
+  },
+  "entity.trait_picker.opener_label": {
+    "text": "+ Adicionar característica…",
+    "from": "8f6ba25e"
+  },
+  "entity.trait_picker.opener_title": {
+    "text": "Adiciona qualquer característica, seja qual for a classe ou o nível do líder",
+    "from": "89b04c55"
+  },
+  "entity.trait_picker.opener_needs_game_data": {
+    "text": "Adicionar uma característica exige os dados do jogo",
+    "from": "fc870b4d"
+  },
+  "entity.trait_picker.chip_basic": {
+    "text": "Comuns",
+    "from": "309955e0"
+  },
+  "entity.trait_picker.chip_veteran": {
+    "text": "Veteranas",
+    "from": "abcf0f13"
+  },
+  "entity.trait_picker.chip_subclass": {
+    "text": "Classes veteranas",
+    "from": "671580f9"
+  },
+  "entity.trait_picker.chip_destiny": {
+    "text": "Destino",
+    "from": "373d3683"
+  },
+  "entity.trait_picker.chip_negative": {
+    "text": "Negativas",
+    "from": "9f7bdabb"
+  },
+  "entity.trait_picker.class_title": {
+    "text": "Características de {class}",
+    "from": "de07383f"
+  },
+  "entity.trait_picker.other_classes": {
+    "text": "Outras classes",
+    "from": "30cedacd"
+  },
+  "entity.trait_picker.replaces": {
+    "text": "Substitui {names}",
+    "from": "230779aa"
+  },
+  "entity.trait_picker.excludes": {
+    "text": "Incompatível com {names}",
+    "from": "177f0036"
+  },
+  "entity.trait_picker.needs_dlc": {
+    "text": "O jogo só oferece esta com {dlc}",
+    "from": "783fbffe"
+  },
+  "entity.trait_picker.gain_effect": {
+    "text": "Adicionar aqui pula o que o jogo faz quando um líder ganha esta característica.",
+    "from": "372a0f84"
+  },
+  "entity.trait_picker.added": {
+    "text": "Adicionado: {name}",
+    "from": "ec0b1e3c"
+  },
+  "entity.species.heading": {
+    "text": "Espécies",
+    "from": "56205e12"
+  },
+  "entity.species.block_title": {
+    "text": "Espécies · {count}",
+    "from": "36beedbe"
+  },
+  "entity.species.list_unreadable": {
+    "text": "Não foi possível ler as espécies deste império: {error}",
+    "from": "8ff47150"
+  },
+  "entity.species.with_subspecies": {
+    "text": "{n} com subespécies",
+    "from": "1afc7b98"
+  },
+  "entity.species.filter": {
+    "text": "Filtrar por nome ou característica",
+    "from": "811dea0c"
+  },
+  "entity.species.none_match": {
+    "text": "Nenhuma espécie corresponde",
+    "from": "f86f824c"
+  },
+  "entity.species.founder": {
+    "text": "Espécie fundadora",
+    "from": "1b814e5c"
+  },
+  "entity.species.base": {
+    "text": "Espécie base",
+    "from": "3003d90c"
+  },
+  "entity.species.same_traits": {
+    "text": "As mesmas características da espécie base",
+    "from": "468b6b79"
+  },
+  "entity.species.open": {
+    "text": "Abrir a página da espécie",
+    "from": "3af93e50"
+  },
+  "entity.species.traits_title": {
+    "text": "Características · {count}",
+    "from": "c716ec2d"
+  },
+  "entity.species.trait.positive": {
+    "text": "Característica positiva",
+    "from": "329168f7"
+  },
+  "entity.species.trait.climate": {
+    "text": "Característica climática",
+    "from": "90c39daf"
+  },
+  "entity.species.trait_unlisted": {
+    "text": "Pode ter outros efeitos que dependem do planeta ou do império.",
+    "from": "b6c713d4"
+  },
+  "entity.species.not_offered_with": {
+    "text": "O jogo não oferece isto com {names}",
+    "from": "79d45554"
+  },
+  "entity.species.one_climate": {
+    "text": "Uma espécie costuma ter uma única preferência climática",
+    "from": "01d487f7"
+  },
+  "entity.species.no_climate": {
+    "text": "Sem uma preferência climática, a habitabilidade é menor na maioria dos planetas.",
+    "from": "b7446540"
+  },
+  "entity.species.every_empire": {
+    "text": "As alterações valem em todos os impérios com esta espécie ({count}).",
+    "from": "5378719a"
+  },
+  "entity.species.pops_by_empire": {
+    "text": "Pops por império",
+    "from": "6ccb3f9e"
+  },
+  "entity.species.other_versions": {
+    "text": "Outras versões de {name}",
+    "from": "dfb0c09b"
+  },
+  "entity.species_picker.opener_title": {
+    "text": "Adiciona qualquer característica, seja qual for a classe da espécie",
+    "from": "c4457736"
+  },
+  "entity.species_picker.has_it": {
+    "text": "Esta espécie já tem",
+    "from": "64ee6cfe"
+  },
+  "entity.species_picker.points": {
+    "text": {
+      "one": "{n} ponto",
+      "many": "{n} de pontos",
+      "other": "{n} pontos"
+    },
+    "from": "a9fc21b0"
+  },
+  "entity.species_picker.chip_positive": {
+    "text": "Positivas",
+    "from": "14e9f4e3"
+  },
+  "entity.species_picker.chip_climate": {
+    "text": "Clima",
+    "from": "b5690169"
+  },
+  "entity.species_picker.not_offered": {
+    "text": "Não oferecida a esta espécie no jogo",
+    "from": "e59d4b5b"
   },
   "entity.size.change": {
     "text": "Alterar o tamanho do corpo",
@@ -739,6 +1991,14 @@
     "text": "Não foi possível ler o texto deste buraco de minhoca: {error}",
     "from": "4a506822"
   },
+  "entity.source.unreadable.leader": {
+    "text": "Não foi possível ler o texto deste líder: {error}",
+    "from": "dfa47a3c"
+  },
+  "entity.source.unreadable.species": {
+    "text": "Não foi possível ler o texto desta espécie: {error}",
+    "from": "84b82ad0"
+  },
   "entity.source.reading.system": {
     "text": "Lendo o texto do sistema…",
     "from": "637e2f74"
@@ -787,6 +2047,14 @@
     "text": "Lendo o texto do buraco de minhoca…",
     "from": "a357da62"
   },
+  "entity.source.reading.leader": {
+    "text": "Lendo o texto do líder…",
+    "from": "436bd63a"
+  },
+  "entity.source.reading.species": {
+    "text": "Lendo o texto da espécie…",
+    "from": "33d3a283"
+  },
   "entity.source.truncated.system": {
     "text": "Mostrando o primeiro mebibyte deste sistema.",
     "from": "c44f3c8c"
@@ -834,6 +2102,14 @@
   "entity.source.truncated.wormhole": {
     "text": "Mostrando o primeiro mebibyte deste buraco de minhoca.",
     "from": "2c8ab1cd"
+  },
+  "entity.source.truncated.leader": {
+    "text": "Mostrando o primeiro mebibyte deste líder.",
+    "from": "f138138d"
+  },
+  "entity.source.truncated.species": {
+    "text": "Mostrando o primeiro mebibyte desta espécie.",
+    "from": "54bca213"
   },
   "entity.star.no_choice": {
     "text": "Os dados do jogo não têm outro tipo de estrela",
@@ -903,13 +2179,9 @@
     "text": "Abrir a página do império",
     "from": "22722f12"
   },
-  "entity.colony.species_pops": {
-    "text": "{name} {pops}",
-    "from": "4916eba8"
-  },
   "entity.colony.species_fallback": {
-    "text": "espécie #{id}",
-    "from": "57d96eb9"
+    "text": "Espécie #{id}",
+    "from": "8afba444"
   },
   "entity.colony.title": {
     "text": "Colônia",
@@ -959,6 +2231,10 @@
     "text": "Remover custa {cost} em {days}",
     "from": "6fd510cf"
   },
+  "entity.deposits.clears_in": {
+    "text": "Remoção em {days}",
+    "from": "bd5b6331"
+  },
   "entity.deposits.hides": {
     "text": "Oculta {name}",
     "from": "5732281b"
@@ -975,13 +2251,17 @@
     "text": "Remover um depósito deste tipo",
     "from": "cdfc61bc"
   },
+  "entity.deposits.section": {
+    "text": "Depósitos e bloqueadores",
+    "from": "3a5c15af"
+  },
   "entity.deposits.title": {
     "text": "Depósitos",
     "from": "1b34932b"
   },
-  "entity.deposits.blockers_heading": {
-    "text": "Bloqueadores · {count}",
-    "from": "dc722d96"
+  "entity.deposits.blocker": {
+    "text": "Bloqueador",
+    "from": "8cd6bbc7"
   },
   "entity.dig_site.remove_excavating": {
     "text": "Remover este sítio arqueológico. A nave que o escava para no primeiro dia do jogo.",
@@ -995,9 +2275,93 @@
     "text": "Sítio arqueológico",
     "from": "e00ef15a"
   },
+  "entity.landscape.label": {
+    "text": "Paisagem",
+    "from": "e658d3ae"
+  },
   "entity.model.label": {
     "text": "Modelo",
     "from": "5e2c614c"
+  },
+  "entity.look.label": {
+    "text": "Aparência",
+    "from": "a0de5719"
+  },
+  "entity.look.edit": {
+    "text": "Editar aparência",
+    "from": "725c402e"
+  },
+  "entity.look.class_own": {
+    "text": "Padrão da classe",
+    "from": "b66fea13"
+  },
+  "entity.look.set_model": {
+    "text": "Modelo {name}",
+    "from": "63da5b6e"
+  },
+  "entity.look.set_landscape": {
+    "text": "Paisagem {name}",
+    "from": "f5d453ac"
+  },
+  "entity.look.title": {
+    "text": "Aparência de {name}",
+    "from": "f95a6e98"
+  },
+  "entity.look.only_look": {
+    "text": "Isto só muda a aparência. A classe continua {className}, com a mesma habitabilidade e os mesmos distritos.",
+    "from": "528c2317"
+  },
+  "entity.look.only_look_star": {
+    "text": "Isto só muda a aparência. A classe continua {className} e ainda define a cor e a luz da estrela.",
+    "from": "d662ef28"
+  },
+  "entity.look.chosen": {
+    "text": "{part} · {name}",
+    "from": "97c50837"
+  },
+  "entity.look.search_models": {
+    "text": "Pesquisar modelos",
+    "from": "10421935"
+  },
+  "entity.look.search_landscapes": {
+    "text": "Pesquisar paisagens",
+    "from": "a89ed1e1"
+  },
+  "entity.look.in_system_view": {
+    "text": "Na visão do sistema",
+    "from": "9dac8e82"
+  },
+  "entity.look.rays_in_game": {
+    "text": "Os raios deste modelo só são visíveis no jogo.",
+    "from": "e64c842a"
+  },
+  "entity.look.crystals_in_game": {
+    "text": "Os cristais desta estrela só são visíveis no jogo.",
+    "from": "75436e30"
+  },
+  "entity.look.parts_in_game": {
+    "text": "Partes deste modelo podem ser visíveis só no jogo.",
+    "from": "d5be40b2"
+  },
+  "entity.look.on_planet_screen": {
+    "text": "Paisagem na tela do planeta",
+    "from": "40742630"
+  },
+  "entity.look.on_star_screen": {
+    "text": "Paisagem na tela da estrela",
+    "from": "f836becf"
+  },
+  "entity.look.no_picture": {
+    "text": "Sem imagem deste item",
+    "from": "7d129922"
+  },
+  "entity.look.save": {
+    "text": "Salvar alterações",
+    "from": "dd0ae7a5"
+  },
+  "entity.look.unchanged": {
+    "text": "Nada mudou ainda",
+    "from": "4a6976d1"
   },
   "entity.modifiers.remove_feature": {
     "text": "Remover este recurso planetário",
@@ -1011,9 +2375,29 @@
     "text": "Modificadores",
     "from": "072da57f"
   },
+  "entity.moons.none": {
+    "text": "Nenhuma.",
+    "from": "903ea500"
+  },
   "entity.moons.title": {
     "text": "Luas",
     "from": "31bce7e1"
+  },
+  "entity.surveys.spread": {
+    "text": {
+      "one": "{count} de {n} império",
+      "many": "{count} de {n} de impérios",
+      "other": "{count} de {n} impérios"
+    },
+    "from": "dfdc5e28"
+  },
+  "entity.surveys.owned": {
+    "text": "Este sistema pertence a {empire}, então o jogo conta todos os corpos daqui como inspecionados por esse império.",
+    "from": "c237997a"
+  },
+  "entity.surveys.anomaly_waits": {
+    "text": "Um império que você marcar aqui não encontra a anomalia.",
+    "from": "d878cbb1"
   },
   "entity.system_field.reading_targets": {
     "text": "Lendo para onde este planeta pode ir…",
@@ -1038,6 +2422,22 @@
   "entity.system_field.empty": {
     "text": "Nenhum sistema corresponde",
     "from": "4f2da26e"
+  },
+  "entity.empire_field.unowned": {
+    "text": "Sem dono",
+    "from": "f53b1c2d"
+  },
+  "entity.empire_field.find_hint": {
+    "text": "Encontre um império pelo nome",
+    "from": "d7f728c8"
+  },
+  "entity.empire_field.more": {
+    "text": "Continue digitando para reduzir a lista",
+    "from": "fd526156"
+  },
+  "entity.empire_field.empty": {
+    "text": "Nenhum império corresponde",
+    "from": "19d0d30d"
   },
   "entity.modifier_picker.has_it": {
     "text": "Já tem",
@@ -1070,6 +2470,10 @@
   "entity.modifier_picker.name": {
     "text": "Adicionar modificadores",
     "from": "9a939257"
+  },
+  "entity.modifier_picker.title": {
+    "text": "Adicionar um modificador a {name}",
+    "from": "d83ba839"
   },
   "entity.modifier_picker.search_name": {
     "text": "Pesquisar modificadores",
@@ -1131,6 +2535,14 @@
     "text": "Dias",
     "from": "e08c0aa8"
   },
+  "entity.modifier_duration.wrong_days": {
+    "text": "Digite um número inteiro de dias, a partir de 1",
+    "from": "35e3c4c1"
+  },
+  "entity.modifier_duration.too_many_days": {
+    "text": "Digite no máximo {n} dias",
+    "from": "f0e8aaee"
+  },
   "entity.megastructure.title": {
     "text": "Megaestrutura",
     "from": "576a40aa"
@@ -1150,10 +2562,6 @@
   "entity.wormhole.not_in_system": {
     "text": "Este buraco de minhoca não está no sistema.",
     "from": "5110b88e"
-  },
-  "entity.wormhole.reading": {
-    "text": "Lendo o sistema…",
-    "from": "9cbfc4c9"
   },
   "entity.wormhole.leads_to": {
     "text": "Leva a",
@@ -1199,10 +2607,6 @@
     "text": "nenhum",
     "from": "140bedbf"
   },
-  "entity.country.backgrounds": {
-    "text": "Fundos",
-    "from": "16a0b5fa"
-  },
   "entity.country.flag": {
     "text": "Bandeira",
     "from": "55212797"
@@ -1211,29 +2615,53 @@
     "text": "Emblema",
     "from": "c80a99ef"
   },
-  "entity.country.emblem_hint": {
-    "text": "O emblema no meio da bandeira",
-    "from": "dc6409a0"
+  "entity.country.search_emblems": {
+    "text": "Pesquisar emblemas",
+    "from": "6dee0f30"
+  },
+  "entity.country.emblem_category": {
+    "text": "Categoria de emblema",
+    "from": "bc013bc8"
+  },
+  "entity.country.all_emblems": {
+    "text": "Todos ({count})",
+    "from": "a58a7734"
   },
   "entity.country.background": {
     "text": "Fundo",
     "from": "ea2b8a87"
   },
-  "entity.country.background_hint": {
-    "text": "O padrão atrás do emblema",
-    "from": "0df129e3"
+  "entity.country.search_backgrounds": {
+    "text": "Pesquisar fundos",
+    "from": "4ea00374"
   },
-  "entity.country.primary": {
-    "text": "Primária",
-    "from": "efe10c80"
+  "entity.country.colours": {
+    "text": "Cores",
+    "from": "88f20221"
+  },
+  "entity.country.colour_chosen": {
+    "text": "Cores · {part}: {name}",
+    "from": "cd10a9df"
+  },
+  "entity.country.colour_is": {
+    "text": "{part}: {name}",
+    "from": "e6cb8d2c"
+  },
+  "entity.country.colour_of": {
+    "text": "Qual cor alterar",
+    "from": "0600efa9"
+  },
+  "entity.country.colour_primary": {
+    "text": "Primária da bandeira",
+    "from": "ac5eac02"
   },
   "entity.country.primary_hint": {
     "text": "A cor principal da bandeira",
     "from": "f3691a7c"
   },
-  "entity.country.secondary": {
-    "text": "Secundária",
-    "from": "62f2ccff"
+  "entity.country.colour_secondary": {
+    "text": "Secundária da bandeira",
+    "from": "401da88c"
   },
   "entity.country.secondary_hint": {
     "text": "A segunda cor da bandeira",
@@ -1243,45 +2671,53 @@
     "text": "O jogo salvo precisa de {mod} para mostrar esta bandeira.",
     "from": "38901899"
   },
-  "entity.country.map_colours": {
-    "text": "Cores do mapa",
-    "from": "0d95e36e"
-  },
   "entity.country.independent_hint": {
-    "text": "Marcada: a fronteira e o preenchimento usam as cores abaixo. Desmarcada: eles usam as cores primária e secundária da bandeira.",
-    "from": "0a0156bb"
+    "text": "Ativada: a fronteira e o preenchimento têm cores próprias. Desativada: o mapa usa as cores da bandeira.",
+    "from": "be8ba75f"
   },
-  "entity.country.border": {
-    "text": "Fronteira",
-    "from": "3b4bdff3"
+  "entity.country.colour_border": {
+    "text": "Fronteira no mapa",
+    "from": "fdccf487"
   },
   "entity.country.border_hint": {
     "text": "A cor da fronteira do império no mapa",
     "from": "9c42a08c"
   },
-  "entity.country.fill": {
-    "text": "Preenchimento",
-    "from": "033955d4"
+  "entity.country.colour_fill": {
+    "text": "Preenchimento no mapa",
+    "from": "a67fbe8a"
   },
   "entity.country.fill_hint": {
     "text": "A cor com que o território do império é preenchido no mapa",
     "from": "99b93be0"
   },
-  "entity.country.flag_primary": {
-    "text": "primária da bandeira",
-    "from": "27a5c689"
-  },
-  "entity.country.flag_secondary": {
-    "text": "secundária da bandeira",
-    "from": "f8123935"
-  },
   "entity.country.map_uses_flag": {
-    "text": "O mapa usa as cores primária e secundária da bandeira.",
-    "from": "6a20c610"
+    "text": "O mapa usa as cores da bandeira.",
+    "from": "b82226be"
   },
   "entity.country.empire": {
     "text": "Império",
     "from": "bb577d43"
+  },
+  "entity.country.edit_look": {
+    "text": "Editar nome, bandeira e cores",
+    "from": "ca713c0c"
+  },
+  "entity.country.look_title": {
+    "text": "Editar nome, bandeira e cores · {name}",
+    "from": "a6f4319a"
+  },
+  "entity.country.needs_name": {
+    "text": "Digite um nome para o império",
+    "from": "efbf48c3"
+  },
+  "entity.country.border_near": {
+    "text": "A fronteira do império no mapa, vista de perto",
+    "from": "7c519955"
+  },
+  "entity.country.border_far": {
+    "text": "O território do império no mapa, visto de longe",
+    "from": "2c5f6888"
   },
   "entity.country.empire_name": {
     "text": "Nome do império",
@@ -1295,17 +2731,13 @@
     "text": "Idade",
     "from": "39b7370f"
   },
-  "entity.country.government": {
-    "text": "Governo",
-    "from": "c71e90d2"
+  "entity.country.origin": {
+    "text": "Origem",
+    "from": "d3e1c5f8"
   },
-  "entity.country.government_locked": {
-    "text": "O editor ainda não consegue mudar o governo de um império.",
-    "from": "9d62b450"
-  },
-  "entity.country.on_data_tab": {
-    "text": "na aba Dados",
-    "from": "ed665751"
+  "entity.country.origin_unreadable": {
+    "text": "Não foi possível ler: {error}",
+    "from": "8988c290"
   },
   "entity.country.capital": {
     "text": "Capital",
@@ -1318,6 +2750,34 @@
   "entity.country.systems": {
     "text": "Sistemas",
     "from": "d9148b16"
+  },
+  "entity.pre_ftl.title": {
+    "text": "Civilização pré-MRQL",
+    "from": "a68f576b"
+  },
+  "entity.pre_ftl.count": {
+    "text": {
+      "one": "{n} civilização pré-MRQL",
+      "many": "{n} de civilizações pré-MRQL",
+      "other": "{n} civilizações pré-MRQL"
+    },
+    "from": "4cf29bcd"
+  },
+  "entity.pre_ftl.age": {
+    "text": "Idade",
+    "from": "39b7370f"
+  },
+  "entity.pre_ftl.set_age": {
+    "text": "Definir idade pré-MRQL",
+    "from": "de8d19dc"
+  },
+  "entity.pre_ftl.choose": {
+    "text": "Escolher…",
+    "from": "7ca41615"
+  },
+  "entity.pre_ftl.buildings_note": {
+    "text": "As construções antigas permanecem até a civilização avançar de novo.",
+    "from": "f8d6f1de"
   },
   "entity.precursor.take_back": {
     "text": "Retirar {name} deste império",
@@ -1378,5 +2838,25 @@
   "entity.precursor.try_again": {
     "text": "Tentar de novo",
     "from": "d8b8392e"
+  },
+  "entity.leaders.window": {
+    "text": "Líderes de {empire}",
+    "from": "f91a4663"
+  },
+  "entity.leaders.search": {
+    "text": "Buscar por nome, classe ou função",
+    "from": "405195dc"
+  },
+  "entity.leaders.classes": {
+    "text": "Classe",
+    "from": "4f3a9bd0"
+  },
+  "entity.leaders.class_count": {
+    "text": "{class} {count}",
+    "from": "338422cf"
+  },
+  "entity.leaders.reading": {
+    "text": "Lendo líderes…",
+    "from": "7ffad778"
   }
 }

@@ -16,15 +16,16 @@ use sgf_core::views::{
     OpenResult, ProgressPhase, SaveReply, SaveResult, SgfError, TurnedOffEdit,
 };
 use sgf_gamedata::GameData;
-use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
-    DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, opened, progress,
-    require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
+    DONE, START, VALIDATE_AT, applied, blocking, file_name, fit_to_game_data, io_error, opened,
+    progress, require, timed, with_open, with_open_mut, with_session,
 };
 use crate::log;
-use crate::state::{BackupRecords, GameDataState};
+use crate::state::backups::BackupRecords;
+use crate::state::document::damaged_line;
+use crate::state::game_data::GameDataState;
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
 
@@ -297,17 +298,24 @@ const SNIFFED_BYTES: u64 = 4;
 /// issues with the findings that read the details; idempotent.
 #[tauri::command]
 pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, SgfError> {
-    with_open_without_edits(app, |session| {
-        Ok(session.warm_details().map_err(SessionError::from)?)
+    with_session(app, |mut guard| {
+        let session = (guard.as_mut_without_edits()).ok_or_else(SgfError::no_session)?;
+        let issues = session.warm_details().map_err(SessionError::from)?;
+        guard.damage_told();
+        Ok(issues)
     })
     .await
 }
 
 /// Whether the open save has parts in a shape the editor doesn't know. Which ones goes in the
-/// log, for a bug report.
+/// log, for a bug report, and so do the parts that are damaged, with why each can't be read.
 #[tauri::command]
 pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, SgfError> {
-    let found = with_open(app.clone(), |session| Ok(session.unfamiliar())).await?;
+    let read = |session: &Session| Ok((session.unfamiliar(), session.damaged()));
+    let (found, damaged) = with_open(app.clone(), read).await?;
+    if !damaged.is_empty() {
+        log::note(&app, &damaged_line(&damaged));
+    }
     if !found.is_empty() {
         log::note(&app, &format!("Unfamiliar save: {}", found.join("; ")));
     }
@@ -328,14 +336,14 @@ pub async fn get_model_uses<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ModelUs
     .await
 }
 
+/// Apply `op` to the open document, with what it needs from the loaded game data filled in as
+/// `GameData::complete` fills it.
 #[tauri::command]
 pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open_mut(app, move |mut session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
-        let op = with_body_marks(gd.as_deref(), &session, op);
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
+        let op = GameData::complete(gd.as_deref(), &session, op)?;
+        applied(&mut session, op)
     })
     .await
 }
@@ -343,11 +351,9 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
 /// Why `op` would be refused, or `None` when it would apply. The session is left as it was.
 #[tauri::command]
 pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Message>, SgfError> {
-    op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
+        let op = GameData::complete(gd.as_deref(), session, op)?;
         Ok(session.check_op(&op))
     })
     .await
@@ -357,11 +363,9 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Me
 /// is left as it was.
 #[tauri::command]
 pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Message, SgfError> {
-    op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
+        let op = GameData::complete(gd.as_deref(), session, op)?;
         session
             .describe_op(&op)
             .map_err(|refusal| SgfError::new(ErrorKind::Op, refusal))
@@ -410,35 +414,38 @@ pub async fn redo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, S
 /// Write the open session in place, backing up any file already there. Refuses with
 /// `changed_on_disk` when something else wrote the file since it was opened or last saved,
 /// unless `force`. Answers with the links the edits broke, writing nothing, when one can break
-/// the game, or when none can and `accept_mismatches` is not set. Emits `sgf://progress`.
+/// the game, or when none can and `accept_mismatches` is not set. Room for the new backup is made
+/// without the one at `spare`, which is about to be opened. Emits `sgf://progress`.
 #[tauri::command]
 pub async fn save<R: Runtime>(
     app: AppHandle<R>,
     force: bool,
     accept_mismatches: bool,
+    spare: Option<String>,
 ) -> Result<SaveReply, SgfError> {
     let consent = SaveConsent {
         force,
         mismatches: accept_mismatches,
     };
-    save_to(app, None, consent).await
+    save_to(app, None, spare, consent).await
 }
 
 /// Write the open session to `path`, which becomes the session's path. When `path` is the
 /// session's own file it refuses and takes `force` as `save` does, and links the edits broke
-/// hold it back as they do `save`. Emits `sgf://progress`.
+/// hold it back as they do `save`, and `spare` is left as `save` leaves it. Emits `sgf://progress`.
 #[tauri::command]
 pub async fn save_as<R: Runtime>(
     app: AppHandle<R>,
     path: String,
     force: bool,
     accept_mismatches: bool,
+    spare: Option<String>,
 ) -> Result<SaveReply, SgfError> {
     let consent = SaveConsent {
         force,
         mismatches: accept_mismatches,
     };
-    save_to(app, Some(path), consent).await
+    save_to(app, Some(path), spare, consent).await
 }
 
 /// Write a copy of the open session to `path`, whatever links its edits broke. The session
@@ -463,15 +470,16 @@ pub async fn save_copy<R: Runtime>(
 }
 
 /// The process id of the running Stellaris, which can save over the file being saved; `None`
-/// when the game is not running or the process list can't be read.
+/// when the game is not running. Fails when the process list can't be read.
 #[tauri::command(async)]
-pub fn stellaris_pid() -> Option<u32> {
-    crate::game::running_pid()
+pub fn stellaris_pid() -> Result<Option<u32>, SgfError> {
+    crate::game::running_pid().map_err(io_error)
 }
 
 async fn save_to<R: Runtime>(
     app: AppHandle<R>,
     path: Option<String>,
+    spare: Option<String>,
     consent: SaveConsent,
 ) -> Result<SaveReply, SgfError> {
     progress(&app, ProgressPhase::Write, START);
@@ -489,7 +497,12 @@ async fn save_to<R: Runtime>(
         let saved = guard
             .as_mut_without_edits()
             .ok_or_else(SgfError::no_session)?
-            .save_to_with(path.as_deref().map(Path::new), consent, report);
+            .save_sparing(
+                path.as_deref().map(Path::new),
+                spare.as_deref().map(Path::new),
+                consent,
+                report,
+            );
         if let Ok(outcome) = &saved {
             task_app.state::<BackupRecords>().record(outcome);
             guard.saved(outcome);

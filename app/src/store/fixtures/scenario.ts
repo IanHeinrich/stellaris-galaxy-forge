@@ -6,7 +6,7 @@ import type { ScriptSite } from "../../generated/ScriptSite";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SystemOwner } from "../../generated/SystemOwner";
 import type { SystemScripts } from "../../generated/SystemScripts";
-import { newFeZone } from "../../lib/feZone";
+import { newFeZone } from "../../lib/scenario/feZone";
 import { name } from "../../test/builders";
 import { SYSTEMS } from "./galaxy";
 

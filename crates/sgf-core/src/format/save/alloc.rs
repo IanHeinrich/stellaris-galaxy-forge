@@ -28,12 +28,13 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use crate::cst;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::Table;
 use crate::keys;
+use crate::lexer::{self, Token, TokenKind};
 use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Entity, Value};
+use crate::validate::links::Table;
 use crate::{Span, as_u32};
 
 const GENERATION_SHIFT: u32 = 24;
@@ -374,19 +375,11 @@ impl SlotTable {
     }
 
     /// The dead slot `tombstone` stands in, taken for entity `id`.
-    pub fn reuse(&mut self, id: u32, tombstone: Anchor) -> Slot {
+    fn reuse(&mut self, id: u32, tombstone: Anchor) -> Slot {
         if tombstone.is_inserted() {
             self.revived.insert(tombstone);
         }
         Slot::Reused { id, tombstone }
-    }
-
-    /// The dead slot whose tombstone holds `id`.
-    pub fn dead_slot(&self, id: u32) -> Option<Anchor> {
-        self.dead
-            .iter()
-            .find(|&&(dead, _)| dead == id)
-            .map(|&(_, anchor)| anchor)
     }
 
     /// The id [`Self::append`] hands out next.
@@ -476,8 +469,8 @@ impl SlotTable {
 
     fn tombstone_id(&self, id: u32) -> u32 {
         match self.table {
-            Table::AmbientObject | Table::DigSite | Table::Bypass | Table::OrbitalLine => id,
-            Table::Entity(_) | Table::ConstructionQueue => tombstone_id(id),
+            Table::AmbientObject | Table::Site | Table::Bypass | Table::OrbitalLine => id,
+            _ => tombstone_id(id),
         }
     }
 }
@@ -500,13 +493,26 @@ pub(crate) fn appended(doc: &Document, at: usize) -> Vec<Appended> {
 /// The id of the entry an appended slot's `bytes` hold, and whether it is a tombstone;
 /// `None` for an emptied slot or anything else.
 pub(crate) fn read_appended(bytes: &[u8]) -> Option<(u32, bool)> {
-    let root = cst::parse(bytes, 0).ok()?;
-    let node = root.children().first()?;
-    let id = node.key_str(bytes)?.parse().ok()?;
-    let dead = node
-        .scalar_span()
-        .is_some_and(|value| is_tombstone(value.slice(bytes)));
+    let (id, value) = entry_start(bytes)?;
+    let dead = value.kind != TokenKind::LBrace && is_tombstone(value.span.slice(bytes));
     Some((id, dead))
+}
+
+/// The id of the `<id>={ … }` entity `bytes` hold; `None` for a tombstone or anything else.
+pub(crate) fn entity_id(bytes: &[u8]) -> Option<u32> {
+    let (id, value) = entry_start(bytes)?;
+    (value.kind == TokenKind::LBrace).then_some(id)
+}
+
+/// The id `bytes` open with and the first token of its value. The rest is left unread, because
+/// a row can be megabytes long and every edit asks this of each row it wrote.
+fn entry_start(bytes: &[u8]) -> Option<(u32, Token)> {
+    let mut tokens = lexer::tokens(bytes, 0);
+    let key = tokens.next()?;
+    let id = lexer::scalar_text(key.span.slice(bytes)).parse().ok()?;
+    let separated = tokens.next()?.kind == TokenKind::Eq;
+    let value = tokens.next().filter(|_| separated)?;
+    Some((id, value))
 }
 
 /// The id the tombstone of entity `id`'s slot holds once it dies there: the one the slot

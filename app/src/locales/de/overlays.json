@@ -1,8 +1,4 @@
 {
-  "overlays.place.cancel": {
-    "text": "Abbrechen",
-    "from": "19766ed6"
-  },
   "overlays.place.where": {
     "text": "Wo",
     "from": "1daaa38f"
@@ -10,6 +6,10 @@
   "overlays.ambient.selected": {
     "text": "Ausgewähltes Umgebungsobjekt",
     "from": "f20b07e3"
+  },
+  "overlays.ambient.none_selected": {
+    "text": "Kein Objekt ausgewählt.",
+    "from": "2aa1218a"
   },
   "overlays.ambient.in_game": {
     "text": "Im Spiel",
@@ -21,23 +21,23 @@
   },
   "overlays.ambient.title": {
     "text": "Umgebungsobjekt in {system} hinzufügen",
-    "from": "1bb67917"
+    "from": "f4c3e425"
   },
   "overlays.ambient.add": {
     "text": "Hinzufügen",
     "from": "9fd728c6"
   },
-  "overlays.ambient.type": {
-    "text": "Typ",
-    "from": "baaddf70"
-  },
   "overlays.ambient.filter": {
-    "text": "Umgebungsobjekte filtern",
-    "from": "978095a2"
+    "text": "Umgebungsobjekte suchen",
+    "from": "380f284d"
   },
   "overlays.ambient.list": {
     "text": "Umgebungsobjekte",
     "from": "e48dd134"
+  },
+  "overlays.ambient.groups": {
+    "text": "Gruppen von Umgebungsobjekten",
+    "from": "3144208f"
   },
   "overlays.megastructure.the_planet": {
     "text": "Der Planet",
@@ -45,7 +45,7 @@
   },
   "overlays.megastructure.title": {
     "text": "Megastruktur in {system} hinzufügen",
-    "from": "835e618b"
+    "from": "0dd78f6b"
   },
   "overlays.megastructure.add": {
     "text": "Hinzufügen",
@@ -55,21 +55,25 @@
     "text": "Besitzer",
     "from": "4b1b8aa3"
   },
-  "overlays.megastructure.type": {
-    "text": "Typ",
-    "from": "baaddf70"
-  },
   "overlays.megastructure.no_match": {
     "text": "Keine Megastruktur passt.",
     "from": "5d838da0"
   },
   "overlays.megastructure.filter": {
-    "text": "Megastrukturen filtern",
-    "from": "186f62a0"
+    "text": "Megastrukturen suchen",
+    "from": "f4d9d2ad"
   },
   "overlays.megastructure.list": {
     "text": "Megastrukturen",
     "from": "fe732baa"
+  },
+  "overlays.megastructure.groups": {
+    "text": "Gruppen von Megastrukturen",
+    "from": "98f1ed0f"
+  },
+  "overlays.megastructure.none_selected": {
+    "text": "Keine Megastruktur ausgewählt.",
+    "from": "7dd0a77f"
   },
   "overlays.megastructure.stage_of": {
     "text": "{index} von {count}",
@@ -100,24 +104,20 @@
     "from": "2a204f34"
   },
   "overlays.changed_on_disk.title": {
-    "text": "Die Datei hat sich auf der Festplatte geändert",
-    "from": "e80ae0a8"
+    "text": "Die neuere Datei überschreiben?",
+    "from": "9e15098b"
   },
   "overlays.changed_on_disk.body": {
-    "text": "Etwas (wahrscheinlich Stellaris) hat diese Datei geschrieben, nachdem du sie geöffnet hast. Beim Überschreiben bleibt die neuere Version als Sicherung daneben erhalten.",
-    "from": "b6f064f4"
+    "text": "Etwas (wahrscheinlich das Spiel) hat diese Datei geschrieben, nachdem du sie geöffnet hast. Beim Überschreiben bleibt die neuere Version als Sicherung daneben erhalten.",
+    "from": "ebe776fa"
   },
   "overlays.changed_on_disk.save_as": {
     "text": "Speichern unter…",
-    "from": "a4b76af5"
+    "from": "06359c03"
   },
   "overlays.changed_on_disk.overwrite": {
     "text": "Überschreiben",
     "from": "b24963ea"
-  },
-  "overlays.changed_on_disk.cancel": {
-    "text": "Abbrechen",
-    "from": "19766ed6"
   },
   "overlays.save_issues.title": {
     "text": "Diese Karte speichern?",
@@ -129,10 +129,10 @@
   },
   "overlays.save_issues.body": {
     "text": {
-      "one": "Diese Karte hat {n} Problem, das den Spielverlauf verändern kann.",
-      "other": "Diese Karte hat {n} Probleme, die den Spielverlauf verändern können."
+      "one": "Diese Karte hat {n} neues Problem, das den Spielverlauf verändern kann.",
+      "other": "Diese Karte hat {n} neue Probleme, die den Spielverlauf verändern können."
     },
-    "from": "fd5ad5ba"
+    "from": "efd56766"
   },
   "overlays.save_issues.view": {
     "text": "Probleme anzeigen",
@@ -141,10 +141,6 @@
   "overlays.save_issues.save": {
     "text": "Trotzdem speichern",
     "from": "ef4c87b5"
-  },
-  "overlays.save_issues.cancel": {
-    "text": "Abbrechen",
-    "from": "19766ed6"
   },
   "overlays.fe_zone_fit.title": {
     "text": "Zonen Gefallener Reiche platzieren",
@@ -242,13 +238,13 @@
     "text": "Argumente",
     "from": "7f816072"
   },
-  "overlays.editor_chooser.save": {
-    "text": "Speichern",
-    "from": "1509f561"
-  },
   "overlays.editor_chooser.open": {
     "text": "Öffnen",
     "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.change": {
+    "text": "Texteditor ändern",
+    "from": "c9de0407"
   },
   "overlays.editor_chooser.cancel": {
     "text": "Abbrechen",
@@ -363,20 +359,40 @@
     "from": "fb7d1a37"
   },
   "overlays.menu.build_stars": {
-    "text": "Selbst bauen…",
-    "from": "737fae44"
+    "text": "Mehrfachsternsystem bauen…",
+    "from": "ea7ec07f"
   },
-  "overlays.menu.multi_star": {
-    "text": "Mehrfachsternsystem",
-    "from": "be2400b3"
+  "overlays.menu.more_systems": {
+    "text": "Weitere Systeme…",
+    "from": "9906f6e0"
+  },
+  "overlays.menu.reading_classes": {
+    "text": "Klassen werden gelesen…",
+    "from": "ab216eac"
   },
   "overlays.menu.random": {
-    "text": "Zufall wie im Spiel",
-    "from": "8c9ff7ae"
+    "text": "Zufälliges System",
+    "from": "96829947"
+  },
+  "overlays.menu.random_odds": {
+    "text": "Gleiche Chancen wie im Spiel",
+    "from": "2d8eb215"
+  },
+  "overlays.menu.random_at_start": {
+    "text": "Wird bei Spielbeginn gewählt",
+    "from": "208f28a9"
+  },
+  "overlays.menu.default_system": {
+    "text": "Dein Standardsystem",
+    "from": "3aee8025"
   },
   "overlays.menu.special": {
-    "text": "Spezial…",
-    "from": "38a15d13"
+    "text": "Spezialsysteme…",
+    "from": "6f16dd20"
+  },
+  "overlays.menu.saved_systems": {
+    "text": "Meine Systeme…",
+    "from": "028575b2"
   },
   "overlays.menu.add_system": {
     "text": "System hier hinzufügen",
@@ -393,6 +409,10 @@
   "overlays.menu.inspect": {
     "text": "Inspizieren",
     "from": "e0723a86"
+  },
+  "overlays.menu.move_to_system": {
+    "text": "In System verschieben…",
+    "from": "0bf6a402"
   },
   "overlays.menu.unlock": {
     "text": "Lösen",
@@ -490,14 +510,6 @@
     "text": "Leerer Raum",
     "from": "83f2da1c"
   },
-  "overlays.menu.new_system_from": {
-    "text": "Neues System aus…",
-    "from": "c8edcd73"
-  },
-  "overlays.menu.new_special_system": {
-    "text": "Neues Spezialsystem…",
-    "from": "af3ba712"
-  },
   "overlays.menu.new_nebula": {
     "text": "Neuer Nebel hier",
     "from": "b22070b0"
@@ -522,6 +534,10 @@
     "text": "Isolieren",
     "from": "8d444ce0"
   },
+  "overlays.menu.save_system": {
+    "text": "In Meine Systeme speichern…",
+    "from": "12fac488"
+  },
   "overlays.menu.connect_selected": {
     "text": "Ausgewählte mit {name} verbinden ({count})",
     "from": "d99a1463"
@@ -541,6 +557,26 @@
   "overlays.menu.allow_to_selected": {
     "text": "Routen zu Ausgewählten freigeben ({count})",
     "from": "b73e0741"
+  },
+  "overlays.menu.open_empire": {
+    "text": "Reich öffnen",
+    "from": "988ff314"
+  },
+  "overlays.menu.technologies": {
+    "text": "Technologien…",
+    "from": "4f72a6c1"
+  },
+  "overlays.menu.leaders": {
+    "text": "Anführer…",
+    "from": "1c343794"
+  },
+  "overlays.menu.relics": {
+    "text": "Relikte…",
+    "from": "5902c866"
+  },
+  "overlays.menu.empire_look": {
+    "text": "Name, Flagge und Farben bearbeiten…",
+    "from": "8e5ff4c3"
   },
   "overlays.menu.set_initializer": {
     "text": "Initialisierer festlegen…",

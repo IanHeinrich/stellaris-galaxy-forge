@@ -7,14 +7,15 @@ import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { EntityRef } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { applyGeometry } from "../../store/systemGeometry";
+import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import { Camera } from "../Camera";
 import type { Tip } from "../layers/details/Hover";
 import type { Scene } from "../Scene";
 import { runEach } from "../mapFailure";
 import { bindSystemScene, type SceneView } from "./bindings";
-import type { DragStep, HandleRef } from "./drag";
+import { NO_MARKS, type DragStep, type HandleRef } from "./drag";
 import { fitScale, zoomLimits } from "./camera";
+import { addDrawnLayers } from "./drawnLayers";
 import {
   EMPTY_SYSTEM_CONTEXT,
   selectedBody,
@@ -27,23 +28,21 @@ import { groupFleets, zoomStep } from "./fleetGroups";
 import { EXIT_REACH_PX } from "./geometry";
 import { moveMarks } from "./moveMarks";
 import { plateUnder, type SceneTarget } from "./picking";
-import { isStructure, STRUCTURE_KINDS } from "./structureKinds";
-import { BeltsLayer } from "./layers/BeltsLayer";
-import { BodiesLayer } from "./layers/BodiesLayer";
-import { ExitsLayer } from "./layers/ExitsLayer";
+import { isStructure, STRUCTURE_KINDS } from "./structures/kinds";
 import { HandlesLayer } from "./layers/HandlesLayer";
 import { HighlightLayer } from "./layers/HighlightLayer";
 import { LabelsLayer, sceneModels } from "./layers/LabelsLayer";
-import { LocksLayer } from "./layers/LocksLayer";
-import { NebulaLayer } from "./layers/NebulaLayer";
-import { OrbitsLayer } from "./layers/OrbitsLayer";
-import { RadiiLayer } from "./layers/RadiiLayer";
-import { RolledLayer } from "./layers/RolledLayer";
-import { StructuresLayer } from "./layers/StructuresLayer";
-import { WormholesLayer } from "./layers/WormholesLayer";
-import { NO_HIGHLIGHT, type SceneHighlight, type SystemLayer } from "./layers/SystemLayer";
+import {
+  NO_HIGHLIGHT,
+  type PlaceMark,
+  type SceneHighlight,
+  type SystemLayer,
+} from "./layers/SystemLayer";
 import { bakeSceneTextures, releaseSceneTextures, type SceneTextures } from "./layers/textures";
 import { SystemInteraction, type InteractionScene } from "./SystemInteraction";
+
+/** What the scene shows over what the stores give: where an intent would put things, and its marks. */
+type ScenePreview = Pick<DragStep, "intent" | "marks">;
 
 /**
  * One system's bodies, orbits, belts, megastructures, starbases, wormholes and hyperlane exits,
@@ -71,7 +70,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   /** The fleets drawn have changed since a frame last looked at what the pointer rests on. */
   private regrouped = false;
   /** A drag's last step, shown in place of `base` until it is dropped or the edit lands. */
-  private step: DragStep | null = null;
+  private step: ScenePreview | null = null;
   /** The step was released and sent; it stays until the system's details are replaced. */
   private held = false;
   /** The step changed since a frame last applied it. */
@@ -96,16 +95,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     try {
       const textures = bakeSceneTextures(renderer);
       this.textures = textures;
-      this.add(new NebulaLayer(textures.nebula));
-      this.add(new OrbitsLayer());
-      this.add(new RolledLayer());
-      this.add(new BeltsLayer(textures.belt));
-      this.add(new ExitsLayer());
-      this.add(new RadiiLayer());
-      this.add(new BodiesLayer(textures));
-      this.add(new StructuresLayer());
-      this.add(new WormholesLayer(textures));
-      this.add(new LocksLayer());
+      addDrawnLayers(textures, (layer) => this.add(layer));
       this.add(this.handles);
       this.add(this.labels);
       this.add(this.highlights);
@@ -196,6 +186,10 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     return this.base;
   }
 
+  panKeys(held: boolean): void {
+    this.interaction.panKeys(held);
+  }
+
   preview(step: DragStep | null): void {
     this.setStep(step);
     if (step) useMapChromeStore.getState().setSceneHint(step.hint);
@@ -207,13 +201,17 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
    * would show the old place until the fresh details land. An edit refused drops it.
    */
   commit(intent: GeometryIntent): void {
+    this.hold(applyGeometry(intent));
+  }
+
+  hold(sent: Promise<boolean>): void {
     this.held = true;
     const step = this.step;
     this.showLane();
     const drop = () => {
       if (this.held && this.step === step) this.setStep(null);
     };
-    applyGeometry(intent).then((applied) => {
+    sent.then((applied) => {
       if (!applied) drop();
     }, drop);
   }
@@ -222,7 +220,18 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     return this.held && this.step !== null;
   }
 
-  private setStep(step: DragStep | null): void {
+  /** What a click would add shows nothing of its own but a belt, whose pieces are drawn there. */
+  aim(mark: PlaceMark | null, belt?: GeometryIntent): void {
+    this.setHighlight({ placeMark: mark });
+    if (belt) this.setStep({ intent: belt, marks: NO_MARKS });
+    else if (!this.held) this.setStep(null);
+  }
+
+  placingChanged(): void {
+    if (this.shown) this.interaction.placingChanged();
+  }
+
+  private setStep(step: ScenePreview | null): void {
     if (step === null && this.step === null) return;
     this.step = step;
     this.held = false;
@@ -239,7 +248,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
 
   markTipAt(target: SceneTarget, sx: number, sy: number): Tip | null {
     if (target.kind === "body") return this.labels.tipAt(target.id, sx, sy);
-    const tips = isStructure(target) && STRUCTURE_KINDS[target.kind].tips;
+    const tips = isStructure(target) && STRUCTURE_KINDS[target.kind].plateTips;
     return tips ? this.labels.structureTipAt(target, sx, sy) : null;
   }
 

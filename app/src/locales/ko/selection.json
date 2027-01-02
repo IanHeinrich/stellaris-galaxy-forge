@@ -23,6 +23,10 @@
     "text": "선택한 성계 중 일부가 더 이상 은하에 없습니다",
     "from": "27b301ce"
   },
+  "selection.flags.title": {
+    "text": "선구자 및 플래그",
+    "from": "171f5881"
+  },
   "selection.set_all.title": {
     "text": "{count}개 모두에 설정",
     "from": "a5829a5c"
@@ -77,17 +81,13 @@
     "text": "초공간 항로",
     "from": "974a254e"
   },
-  "selection.lanes.remove": {
-    "text": "항로 제거",
-    "from": "2ca6d9f7"
-  },
-  "selection.lanes.lengths": {
-    "text": "길이",
-    "from": "61af5be9"
-  },
   "selection.lanes.add": {
     "text": "항로 추가",
     "from": "45b98f2e"
+  },
+  "selection.lanes.existing": {
+    "text": "기존 항로",
+    "from": "ab27107d"
   },
   "selection.lanes.link": {
     "text": "연결",
@@ -235,17 +235,9 @@
     "text": "행성",
     "from": "c06c7c6b"
   },
-  "selection.bodies.show_all": {
-    "text": "{count}개 모두 표시",
-    "from": "a6c3860c"
-  },
-  "selection.bodies.show_fewer": {
-    "text": "일부만 표시",
-    "from": "255beb65"
-  },
-  "selection.bodies.and_more": {
-    "text": "외 {count}개",
-    "from": "1a261270"
+  "selection.bodies.targets_failed": {
+    "text": "이 천체를 옮길 수 있는 곳을 읽지 못했습니다: {message}",
+    "from": "b742dad1"
   },
   "selection.bodies.actions": {
     "text": "작업",
@@ -254,6 +246,22 @@
   "selection.bodies.cancel_move": {
     "text": "이동 취소",
     "from": "34813111"
+  },
+  "selection.fleets.title": {
+    "text": "함대",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "함대 페이지 열기",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "이 함대들을 옮길 성계를 입력해 찾기",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "이동하면 명령과 순찰이 취소됩니다.",
+    "from": "afb8a975"
   },
   "selection.fields.size_hint": {
     "text": "선택한 모든 천체의 크기를 변경합니다.",

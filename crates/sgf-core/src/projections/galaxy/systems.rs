@@ -5,8 +5,9 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::entity::facts::planet::is_star_class;
-use crate::format::scenario::{FeLinkFlags, FeZone, MarauderRole};
+use crate::entity::facts::planet::{is_asteroid_class, is_star_class};
+use crate::format::scenario::FeZone;
+use crate::projections::galaxy::marauder::MarauderRole;
 use crate::projections::galaxy::{SpawnModifier, SpawnScript, display_template};
 use crate::projections::name::NameTemplate;
 use crate::views::Flag;
@@ -51,8 +52,11 @@ pub(super) fn mark_stale(systems: &mut HashMap<u32, SystemNode>, ids: &[u32]) {
                 .iter()
                 .map(|lane| {
                     lane.to != system.id
+                        && system.knows_place()
+                        && !system.unread.lengths.contains(&lane.to)
                         && systems.get(&lane.to).is_some_and(|other| {
-                            lane.length != lane_length(system.position(), other.position())
+                            other.knows_place()
+                                && lane.length != lane_length(system.position(), other.position())
                         })
                 })
                 .collect();
@@ -66,6 +70,29 @@ pub(super) fn mark_stale(systems: &mut HashMap<u32, SystemNode>, ids: &[u32]) {
             }
         }
     }
+}
+
+/// One system's custom connection flags, exactly as the file has them: whether it takes
+/// custom connections for the zone it anchors, the id it takes them under, and the ids
+/// it links to, ascending.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FeLinkFlags {
+    pub custom: bool,
+    pub id: Option<u8>,
+    pub to: Vec<u8>,
+}
+
+/// The parts of a save system's entry that can't be read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UnreadParts {
+    /// Why its `coordinate` gives no point. Nobody knows where the system stands, and its `x`
+    /// and `y` are 0.
+    pub position: Option<String>,
+    /// The systems its lanes with no readable `length` lead to. Such a lane has the length 0.
+    pub lengths: Vec<u32>,
+    /// How many of its `hyperlane` entries name no system, which leaves them out of `lanes`.
+    pub lanes: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -138,6 +165,10 @@ pub struct SystemNode {
     #[serde(skip)]
     #[ts(skip)]
     pub position_unread: Option<String>,
+    /// The parts of a save system's entry that can't be read; none for a scenario.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unread: UnreadParts,
     /// How many `effect` blocks the scenario statement holds; the game runs only the last.
     /// Always 0 for a save.
     #[serde(skip)]
@@ -181,6 +212,12 @@ pub struct SystemBody {
 }
 
 impl SystemNode {
+    /// Whether the document says where the system stands. When it doesn't, nothing may be worked
+    /// out from [`Self::position`].
+    pub fn knows_place(&self) -> bool {
+        self.unread.position.is_none()
+    }
+
     /// Where the system stands.
     pub fn position(&self) -> (f64, f64) {
         (self.x, self.y)
@@ -202,16 +239,22 @@ impl SystemNode {
     }
 }
 
-/// What the loaded install says of stars that neither a save nor a scenario writes down.
-/// The default is what is known without an install: a body is a star by its class's name, and
-/// no scenario system has a star class.
+/// What the loaded install says of stars and asteroids that neither a save nor a scenario writes
+/// down. The default is what is known without an install: a body is a star or an asteroid by its
+/// class's name, and no scenario system has a star class.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StarClasses {
     /// The planet classes the install flags as stars.
     pub bodies: Option<HashSet<String>>,
+    /// The planet classes the install flags as asteroids.
+    pub asteroids: Option<HashSet<String>>,
     /// The star class of a scenario system of each initializer that names one. An initializer
     /// that draws from a random list is not here: the game picks that star at generation.
     pub initializers: HashMap<String, String>,
+    /// The star classes that don't show a model of `hiding`; none where that is not known.
+    pub ordinary: HashSet<String>,
+    /// The models the install gives planets and the stars drawn as planets are.
+    pub hiding: HashSet<String>,
 }
 
 impl StarClasses {
@@ -220,6 +263,19 @@ impl StarClasses {
         match &self.bodies {
             Some(bodies) => bodies.contains(class),
             None => is_star_class(class),
+        }
+    }
+
+    /// Whether a star of planet class `class` doesn't show `model`: it is blank or can't be seen.
+    pub fn hides(&self, class: &str, model: &str) -> bool {
+        self.ordinary.contains(class) && self.hiding.contains(model)
+    }
+
+    /// Whether a body of planet class `class` is an asteroid.
+    pub fn is_asteroid(&self, class: &str) -> bool {
+        match &self.asteroids {
+            Some(asteroids) => asteroids.contains(class),
+            None => is_asteroid_class(class),
         }
     }
 

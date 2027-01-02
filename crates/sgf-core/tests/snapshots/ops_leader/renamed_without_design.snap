@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Renamed leader #687865873 to Grace
-inverse: RestoreEntities "Undid: Renamed leader #687865873 to Grace"
-  Leader 687865873 (969 bytes)
 
 --- gamestate
 +++ gamestate

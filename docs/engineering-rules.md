@@ -25,10 +25,13 @@ by the reason.
 - Find structure by counting braces, because the game writes keys at
   column 0 at any depth. Emitted text copies the indentation of the entity
   it goes into.
-- Make every edit an `Op` with an inverse and a one-sentence description.
-  Only ops write to the overlay, so undo, the CLI and the app see the same
-  edit. An op reads the document and its own payload, and does the same
-  thing whatever the undo history holds.
+- Make every edit an `Op` with a one-sentence description. Undo leaves the
+  save byte for byte as it was before the edit, and redo as it was after,
+  and `tests/ops_history.rs` checks both for every op.
+  `tests/op_sequences.rs` checks them over random runs of edits. Only ops
+  write to the overlay, so undo, the CLI and the app see the same edit. An
+  op reads the document and its own payload, and does the same thing
+  whatever the undo history holds.
 - Treat projections as caches. Ops update or drop them, and nothing writes
   them back.
 - Let the game decide what a save means. A change to what the game reads
@@ -61,6 +64,9 @@ by the reason.
 - Make the wrong state unrepresentable. A choice between shapes is an
   enum, not an `Option` beside a flag, and a switch over a union is
   exhaustive.
+- Say when something expected is missing. An empty list means the save
+  holds none, because a player can't tell "none" from "not read", and 4.6
+  hid every colony's zones and buildings this way without failing a test.
 - Derive a list that must match the code, or test it against the code. A
   `Record<Union, …>` fails to compile when the union grows, and the verb
   list below is tested against `Op`.
@@ -73,15 +79,14 @@ by the reason.
 
 An op is a verb and a subject, in the game's words: `MoveBody`,
 `SetBeltRadius`, `RenameSystem`, `AddDeposit`. The name doesn't say which
-kind of document takes it. Its row in `ops/op.rs` lists the kinds that
+kind of document takes it. Its row in `ops/reach.rs` lists the kinds that
 accept it, and the session refuses it for any other kind before the
 format sees it.
 
-- Verbs. `Set` replaces one value. `Add` and `Remove` are each other's
-  inverse. `Delete` takes out something the document held when it was
-  opened. `Restore` writes back whole entities an edit rewrote, and is
-  only ever an inverse. `Move` sets a position, `Rotate` turns positions
-  about a point and `Rename` sets a name.
+- Verbs. `Set` replaces one value. `Remove` takes out what an `Add` puts
+  in. `Delete` takes out something the document held when it was opened.
+  `Move` sets a position, `Rotate` turns positions about a point and
+  `Rename` sets a name.
   `Prevent` and `Allow` are the scenario's lane pair. `Isolate` takes
   every lane off a system, `Normalise` sets a lane length to the one the
   game writes, `Replace` rolls an added system again, and `Swap` trades
@@ -93,20 +98,19 @@ format sees it.
   differs, the name says what the payload is (`AddSystemFromSpec`).
 - An id field is named for what it addresses (`system`, `body`, `country`,
   `nebula`), not `id` or `planet`. A place in a list is `index`, an
-  absolute position is `at`, and radii and angles are in game units. A
-  field only the inverse fills is optional, and its doc says so.
+  absolute position is `at`, and radii and angles are in game units.
 - One op does one thing, and several things as one undo step are a
   `Batch`. A plural op exists only when the group has a rule the singular
   doesn't, and its doc states that rule.
-- An op that only appears as an inverse is not exported to the app, and
-  the core refuses it from outside.
+- An op, or a field of one, exists only when an edit sends it. Undo puts
+  bytes back and needs neither.
 - The description is one past-tense sentence in the player's words. It
   names the thing as `ops::rules::named` does ("Renamed Ferragon #489 to
   Kel") and counts with a `counts.*` message ("Deleted planet #99 and its
   2 moons").
-- The variant's doc says what it writes, what it refuses and what its
-  inverse is. A refusal uses the shared error variants (`Unchanged`,
-  `Parse`, `StarRefused`) unless a caller acts on that one refusal.
+- The variant's doc says what it writes and what it refuses. A refusal
+  uses the shared error variants (`Unchanged`, `Parse`, `StarRefused`)
+  unless a caller acts on that one refusal.
 
 ## Layout
 
@@ -134,6 +138,10 @@ format sees it.
 - `server/reports/`: the server that takes players' bug reports, a workspace
   of its own so the app's build doesn't include it.
 
+A production file over 500 lines, or a folder with over 30 of them, needs a
+reason in `crates/sgf-core/tests/sizes.rs`, because files and folders that grow
+unnoticed keep getting the next change. A test file has at most 700 lines.
+
 ## Commands
 
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all`
@@ -150,6 +158,8 @@ format sees it.
 
 Test through the outermost boundary that shows the behaviour, on real
 data. Prefer fewer, broader tests that fail loudly over many narrow ones.
+Assert the exact value, taken from the save's text or the game. A snapshot
+of our reader's output shows that it changed, not that it was right.
 
 - Drive `sgf-core` through its public API or the `sgf` CLI on the files in
   `testdata/`. Test an op by applying it to a sample save and

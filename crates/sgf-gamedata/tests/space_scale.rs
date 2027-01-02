@@ -109,6 +109,6 @@ fn a_space_scale_of_zero_or_less_keeps_vanillas() {
             "common/defines/00_defines.txt",
             &format!("NCamera = {{ SYSTEM_SPACE_SCALE_MULT = {written} }}"),
         )]);
-        assert_eq!(gd.border.body_scale, 1.0, "{written}");
+        assert_eq!(gd.drawing.border.body_scale, 1.0, "{written}");
     }
 }

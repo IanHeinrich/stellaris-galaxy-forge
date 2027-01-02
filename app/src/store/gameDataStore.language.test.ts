@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("../lib/visual/textures", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/visual/textures")>();
   return { ...actual, clearTextures: vi.fn() };
@@ -10,7 +8,7 @@ vi.mock("../lib/visual/textures", async (importOriginal) => {
 
 import { useGameDataStore } from "./gameDataStore";
 import { armGameData, listeners, releaseGameData, SUMMARY } from "./gameDataFixture";
-import { useLanguageStore } from "./languageStore";
+import { useLanguageStore } from "./app/languageStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 

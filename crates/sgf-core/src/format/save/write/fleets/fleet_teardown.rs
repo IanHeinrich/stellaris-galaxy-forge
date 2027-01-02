@@ -1,0 +1,242 @@
+//! What goes with a fleet besides its own record and its ships': its template, the armies and
+//! the colonies aboard, the leaders of ships and armies, and its place in its owner's lists.
+
+use std::collections::BTreeMap;
+
+use crate::document::Document;
+use crate::format::save::read::table_rows::{live, live_where, some_id};
+use crate::format::save::write::empires::holdings::CountryHoldings;
+use crate::format::save::write::fleets::presence::Presence;
+use crate::format::save::write::fleets::standing_fleets::fleet_owners;
+use crate::format::save::write::id_list::unlist;
+use crate::format::save::write::leaders::leave_post::{drop_leaders, leaders, ship_leaders};
+use crate::format::save::write::lists;
+use crate::format::save::write::table_rows::{country_edit, tombstone_all};
+use crate::format::save::write::teardown::Teardown;
+use crate::keys;
+use crate::ops::{OpError, Plan};
+use crate::overlay::Anchor;
+use crate::projections::read;
+use crate::session::Session;
+use crate::validate::links::Table;
+
+/// A row a deletion makes a tombstone: its table, id and statement.
+pub(crate) type Dead = (Table, u32, Anchor);
+
+/// What goes with fleets that go.
+pub(crate) struct FleetTeardown {
+    /// The country owning each fleet.
+    owners: BTreeMap<u32, u32>,
+    /// Every ship that goes.
+    pub(crate) ships: Vec<u32>,
+    /// Each fleet's template, with the fleet's owner, whose `fleet_template_manager` lists it.
+    templates: Vec<(Dead, Option<u32>)>,
+    /// The armies aboard the ships, each with its owner.
+    carried: Vec<(Dead, Option<u32>)>,
+    /// The colonies aboard the ships, as every arkship has one.
+    colonies: Vec<Teardown>,
+    /// The leaders of the ships and of those armies, each with its statement and country.
+    leaders: Vec<(u32, Anchor, Option<u32>)>,
+}
+
+impl FleetTeardown {
+    /// What goes with `fleets` and `ships`, theirs and any others that go, but the armies
+    /// of `colonies_armies`, which go with their colonies.
+    pub(crate) fn read(
+        s: &Session,
+        fleets: &[u32],
+        ships: Vec<u32>,
+        colonies_armies: &[u32],
+    ) -> Result<Self, OpError> {
+        let doc = &s.doc;
+        let owners: BTreeMap<u32, u32> = fleet_owners(s, fleets)?.into_iter().collect();
+        let mut templates = Vec::new();
+        for &fleet in fleets {
+            if let Some((id, anchor)) = template(doc, fleet)? {
+                let dead = (Table::FleetTemplate, id, anchor);
+                templates.push((dead, owners.get(&fleet).copied()));
+            }
+        }
+        let mut colonies = Vec::new();
+        for &ship in &ships {
+            let fleet = live(doc, Table::Ship, ship)?
+                .and_then(|found| some_id(&found.node, keys::FLEET, found.src));
+            let owner = fleet.and_then(|fleet| owners.get(&fleet).copied());
+            colonies.extend(Teardown::aboard(s, ship, owner)?);
+        }
+        let mut theirs = colonies_armies.to_vec();
+        theirs.extend(colonies.iter().flat_map(|colony| &colony.armies));
+        let carried = carried(doc, &ships, &theirs)?;
+        let mut led = ship_leaders(doc, &ships)?;
+        for &((_, army, _), _) in &carried {
+            if let Some(found) = live(doc, Table::Army, army)? {
+                led.extend(some_id(&found.node, keys::LEADER, found.src));
+            }
+        }
+        Ok(Self {
+            owners,
+            templates,
+            carried,
+            colonies,
+            leaders: leaders(doc, &led)?,
+            ships,
+        })
+    }
+
+    pub(crate) fn owner(&self, fleet: u32) -> Option<u32> {
+        self.owners.get(&fleet).copied()
+    }
+
+    pub(crate) fn army_count(&self) -> usize {
+        self.carried.len()
+    }
+
+    pub(crate) fn colony_count(&self) -> usize {
+        self.colonies.len()
+    }
+
+    /// `fleets`, which go, with the ships and the colonies aboard as their systems list them.
+    pub(crate) fn presence(&self, fleets: &[u32]) -> Presence {
+        Presence {
+            fleets: fleets.to_vec(),
+            ships: self.ships.clone(),
+            colonies: self.colonies(),
+        }
+    }
+
+    /// The colonies aboard, which their system lists in `ship_colonies`.
+    pub(crate) fn colonies(&self) -> Vec<u32> {
+        self.colonies.iter().map(|colony| colony.colony).collect()
+    }
+
+    pub(crate) fn leader_count(&self) -> usize {
+        self.leaders.len()
+    }
+
+    /// Whether leader `leader` goes, of a ship or of an army aboard one.
+    pub(crate) fn takes_leader(&self, leader: u32) -> bool {
+        self.leaders.iter().any(|&(id, _, _)| id == leader)
+    }
+
+    /// Tombstone the templates, armies, colonies and leaders, and take them and the fleets out
+    /// of the countries' lists. The fleets' and ships' own tombstones are the caller's.
+    pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
+        let doc = &s.doc;
+        let mut owned: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+        for (&fleet, &owner) in &self.owners {
+            owned.entry(owner).or_default().push(fleet);
+        }
+        for (owner, fleets) in owned {
+            CountryHoldings::fleets(&fleets).leave(country_edit(plan, doc, owner)?)?;
+        }
+        for &(dead, _) in &self.templates {
+            tombstone_all(plan, doc, &[dead])?;
+        }
+        for (owner, ids) in by_owner(&self.templates) {
+            unlist(
+                country_edit(plan, doc, owner)?,
+                &lists::country::FLEET_TEMPLATE,
+                &ids,
+            )?;
+        }
+        for &(dead, _) in &self.carried {
+            tombstone_all(plan, doc, &[dead])?;
+        }
+        for (owner, armies) in by_owner(&self.carried) {
+            CountryHoldings::armies(&armies).leave(country_edit(plan, doc, owner)?)?;
+        }
+        let going = self.colonies();
+        for colony in &self.colonies {
+            colony.write_dependents(plan, s, &going)?;
+        }
+        drop_leaders(plan, s, &self.leaders)
+    }
+}
+
+/// The ids of `rows`, by the country owning them.
+fn by_owner(rows: &[(Dead, Option<u32>)]) -> BTreeMap<u32, Vec<u32>> {
+    let mut owned: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for &((_, id, _), owner) in rows {
+        if let Some(owner) = owner {
+            owned.entry(owner).or_default().push(id);
+        }
+    }
+    owned
+}
+
+/// The template of fleet `fleet`, when the template names the fleet back: a save can hold a
+/// fleet naming a template that is another's.
+fn template(doc: &Document, fleet: u32) -> Result<Option<(u32, Anchor)>, OpError> {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
+        return Ok(None);
+    };
+    let Some(id) = some_id(&found.node, keys::FLEET_TEMPLATE, found.src) else {
+        return Ok(None);
+    };
+    let template = live(doc, Table::FleetTemplate, id)?
+        .filter(|t| read::scalar_u32(&t.node, keys::FLEET, t.src) == Some(fleet));
+    Ok(template.map(|t| (id, t.anchor)))
+}
+
+/// The armies aboard `ships`, a transport carrying one, but those in `colonies_armies`, each
+/// with its owner.
+fn carried(
+    doc: &Document,
+    ships: &[u32],
+    colonies_armies: &[u32],
+) -> Result<Vec<(Dead, Option<u32>)>, OpError> {
+    let mut carried = Vec::new();
+    for &ship in ships {
+        let Some(army) = live(doc, Table::Ship, ship)?
+            .and_then(|found| some_id(&found.node, keys::ARMY, found.src))
+            .filter(|army| !colonies_armies.contains(army))
+        else {
+            continue;
+        };
+        if let Some(found) = live(doc, Table::Army, army)? {
+            let owner = some_id(&found.node, keys::OWNER, found.src);
+            carried.push(((Table::Army, army, found.anchor), owner));
+        }
+    }
+    Ok(carried)
+}
+
+/// The ships among `dead`.
+pub(crate) fn ships_of<'d>(dead: impl IntoIterator<Item = &'d Dead>) -> Vec<u32> {
+    dead.into_iter()
+        .filter(|(table, _, _)| *table == Table::Ship)
+        .map(|&(_, id, _)| id)
+        .collect()
+}
+
+/// The waystation networks, which no op but a deletion writes, listing one of `starbases`.
+pub(crate) fn networks(doc: &Document, starbases: &[u32]) -> Result<Vec<Anchor>, OpError> {
+    if starbases.is_empty() {
+        return Ok(Vec::new());
+    }
+    let rows = live_where(
+        doc,
+        Table::WaystationNetwork,
+        |_| true,
+        |network, src| {
+            read::ids(network, keys::WAYSTATIONS, src)
+                .iter()
+                .any(|id| starbases.contains(id))
+        },
+    )?;
+    Ok(rows.into_iter().map(|(_, row)| row.anchor).collect())
+}
+
+/// Take `starbases` out of each of `networks`.
+pub(crate) fn leave_networks(
+    plan: &mut Plan,
+    doc: &Document,
+    networks: &[Anchor],
+    starbases: &[u32],
+) -> Result<(), OpError> {
+    for &anchor in networks {
+        let edit = plan.edit_record(doc, anchor)?;
+        unlist(edit, &lists::other::WAYSTATIONS, starbases)?;
+    }
+    Ok(())
+}

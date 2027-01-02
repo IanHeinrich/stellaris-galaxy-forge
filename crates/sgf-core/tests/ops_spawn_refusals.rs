@@ -26,7 +26,9 @@ fn weight(base: f64) -> Op {
 #[test]
 fn a_weight_that_is_no_number_is_refused() {
     refuses_each(vec![
-        (weight(-1.0), |e| matches!(e, OpError::InvalidWeight { .. })),
+        (weight(-1.0), |e| {
+            e.message() == "A spawn weight can't be less than zero."
+        }),
         (weight(f64::NAN), |e| matches!(e, OpError::NotFinite)),
         (weight(f64::INFINITY), |e| matches!(e, OpError::NotFinite)),
     ]);

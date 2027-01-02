@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
@@ -14,14 +12,17 @@ import {
   NO_AMBIENT_OBJECTS,
   NO_MEGASTRUCTURES,
   ORIGIN_MARK_TEXT,
-} from "../../../lib/details/placedRows";
+} from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useInspectorStore } from "../../../store/inspectorStore";
 import { megastructureSummary, rowOrigin, structureSpawn } from "../../../test/builders";
+import { elements } from "../../../test/elements";
 import { systemSpawn } from "../../../test/spawn";
 import { details, land, open, overview, resetStores, sections } from "../inspectorFixture";
+import { AmbientObjectSection } from "./sections/scenario/AmbientObjects";
 
 bindStores();
 
@@ -62,7 +63,7 @@ function rowOf(html: string, name: string): string {
 }
 
 describe("the Megastructures and Ambient objects sections", () => {
-  it("show a save's Megastructures with none, saying how to add one", async () => {
+  it("show a save's Megastructures with none", async () => {
     await open("save");
     await land(details());
     const html = overview();
@@ -91,7 +92,8 @@ describe("the Megastructures and Ambient objects sections", () => {
     await land(details({ spawn: systemSpawn({ ambient_objects: [object({})] }) }));
     const html = overview();
     expect(sections(html)).toContain("Ambient objects · 1");
-    expect(html).not.toContain(t(NO_AMBIENT_OBJECTS));
+    const listed = html.slice(html.indexOf("Ambient objects · 1"), html.indexOf("Modifiers · 0"));
+    expect(listed).not.toContain(t(NO_AMBIENT_OBJECTS));
     expect(rowOf(html, "Derelict Ship Object")).toContain(t(AT_A_RANDOM_SPOT));
   });
 
@@ -143,6 +145,20 @@ describe("the Megastructures and Ambient objects sections", () => {
     );
   });
 
+  it("give ambient objects that read the same one row with their number", async () => {
+    await open("scenario");
+    const debris = (x: number) =>
+      object({ kind: "large_debris_object", place: { place: "point", x, y: 0 } });
+    const own = (id: number) => object({ kind: "abandoned_ship_object", origin: rowOrigin(id) });
+    const objects = [debris(1), debris(2), own(60), debris(3), own(61)];
+    await land(details({ spawn: systemSpawn({ ambient_objects: objects }) }));
+    const html = overview();
+    expect(sections(html)).toContain("Ambient objects · 5");
+    expect(html.match(/Large Debris Object/g)).toHaveLength(1);
+    expect(rowOf(html, "Large Debris Object")).toContain(">×3<");
+    expect(html.match(/Abandoned Ship Object/g), "each opens its own page").toHaveLength(2);
+  });
+
   it("mark no row of a save, which has one source", async () => {
     await open("save");
     await land(
@@ -152,4 +168,24 @@ describe("the Megastructures and Ambient objects sections", () => {
     expect(html).not.toContain(t(ORIGIN_MARK_TEXT.initializer));
     expect(html).not.toContain(t(ORIGIN_MARK_TEXT.file));
   });
+});
+
+it("opens the planet from its link on an ambient object's row, and not the object above it", async () => {
+  await open("scenario");
+  const placed = object({ place: { place: "body", body: 100 }, origin: rowOrigin(5) });
+  const all = elements(<AmbientObjectSection system={0} objects={[placed]} />);
+  type Click = { stopPropagation(): void };
+  type Clicked = { props: { role?: string; onClick?(e: Click): void } };
+  const tree = all as unknown as Clicked[];
+  // The row, and what in it answers a click, down to the link.
+  const row = tree.slice(tree.findIndex((e) => e.props.role === "button"));
+  const answering = row.filter((e) => e.props.onClick !== undefined);
+  expect(answering[answering.length - 1]).toMatchObject({ type: "button" });
+
+  let stopped = false;
+  for (const { props } of answering.reverse()) {
+    if (!stopped) props.onClick?.({ stopPropagation: () => (stopped = true) });
+  }
+  const { stack } = useInspectorStore.getState();
+  expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: 0, id: 100 });
 });

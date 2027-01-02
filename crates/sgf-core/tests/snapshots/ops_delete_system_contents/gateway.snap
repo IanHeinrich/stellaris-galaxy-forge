@@ -3,31 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Aruz #32 and 4 lanes, with 1 megastructure
-inverse: RestoreEntities "Restored Aruz #32 and 4 lanes"
-  System 32 (948 bytes)
-  System 90 (875 bytes)
-  System 252 (717 bytes)
-  System 345 (823 bytes)
-  System 447 (866 bytes)
-  Planet 655 (464 bytes)
-  Planet 656 (542 bytes)
-  Planet 657 (545 bytes)
-  Planet 658 (739 bytes)
-  Planet 659 (868 bytes)
-  Planet 660 (581 bytes)
-  Planet 661 (897 bytes)
-  Planet 662 (600 bytes)
-  Planet 663 (732 bytes)
-  Planet 664 (869 bytes)
-  Planet 665 (548 bytes)
-  Planet 666 (550 bytes)
-  Planet 667 (573 bytes)
-  Planet 668 (602 bytes)
-  Megastructure 3 (247 bytes)
-  Bypass 2 (174 bytes)
-  Bypass 3 (174 bytes)
-  Bypass 4 (174 bytes)
-  Clusters 0 (5538 bytes)
 
 --- gamestate
 +++ gamestate

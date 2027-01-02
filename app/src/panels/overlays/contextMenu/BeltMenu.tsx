@@ -1,8 +1,8 @@
 import { useSystemNames } from "../../../store/browserRows";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { backToGalaxy } from "../../../store/commands";
-import { useT } from "../../../store/languageStore";
-import { applyGeometry, useSystemGeometry } from "../../../store/systemGeometry";
+import { useT } from "../../../store/app/languageStore";
+import { applyGeometry, useSystemGeometry } from "../../../store/galaxy/systemGeometry";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
 

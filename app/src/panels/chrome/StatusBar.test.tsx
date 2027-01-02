@@ -2,11 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonIn } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 const SHAPE_PREVIEW = vi.hoisted(() => ({ current: null as null | object }));
-vi.mock("../../store/shapePreview", async (actual) => ({
+vi.mock("../../store/editor/shapePreview", async (actual) => ({
   ...(await actual<object>()),
   shapePreview: () => SHAPE_PREVIEW.current,
   useShapePreview: () => SHAPE_PREVIEW.current,
@@ -16,6 +14,7 @@ vi.mock("./GameDataPanel", () => ({ GameDataPanel: () => "[game data]" }));
 import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
+import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -30,6 +29,7 @@ import { armSession, resetStores } from "../../store/storeFixture";
 import {
   OPEN_RESULT,
   SCENARIO_RESULT,
+  editResult,
   exportReport,
   name,
   planetSummary,
@@ -147,8 +147,48 @@ describe("the notice", () => {
 
     useFileSessionStore.setState({ error: "something went wrong" });
     const html = bar();
-    expect(html).toContain('<span class="warn">something went wrong</span>');
+    expect(html).toContain('<span class="warn" role="alert" title="something went wrong">');
     expect(html).not.toContain("Saved into the Paint a Galaxy mod.");
+  });
+});
+
+describe("a failure", () => {
+  beforeEach(() => {
+    resetStores();
+    armSession();
+  });
+
+  it("says why a file didn't open, with nothing open", async () => {
+    mockedIpc.openDocument.mockRejectedValueOnce(new Error("truncated archive"));
+    await useFileSessionStore.getState().openSave("C:/bad.sav");
+
+    expect(bar()).toContain("No save open");
+    expect(bar()).toContain('role="alert" title="truncated archive">truncated archive<');
+  });
+
+  it("keeps saying a save failed after the next edit", async () => {
+    await openWith(OPEN_RESULT, { issues: [] });
+    mockedIpc.turnedOffEdits.mockResolvedValue([]);
+    mockedIpc.editCrashed.mockResolvedValue(false);
+    mockedIpc.stellarisPid.mockResolvedValue(null);
+    mockedIpc.save.mockRejectedValueOnce(new Error("disk full"));
+    await useFileSessionStore.getState().save();
+    expect(bar()).toContain(">The last save failed: disk full<");
+
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    expect(bar()).toContain(">The last save failed: disk full<");
+  });
+
+  it("gives way to the file having gone", async () => {
+    await openWith(OPEN_RESULT);
+    useFileSessionStore.getState().setError("a refusal");
+    await useFileSessionStore
+      .getState()
+      .noteDiskChange({ path: OPEN_RESULT.path, change: "gone", dirty: false });
+
+    expect(bar()).toContain("was moved or deleted. Save writes it again.");
+    expect(bar()).not.toContain("a refusal");
   });
 });
 

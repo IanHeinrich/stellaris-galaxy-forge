@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FlagRow } from "../generated/FlagRow";
 import type { FlagView } from "../generated/FlagView";
-import { flagCard, flagDate, flagTemplate, flagWhen, gameDay } from "./gameFlags";
+import { flagCard, flagReadCard, flagDate, flagTemplate, flagWhen, gameDay } from "./gameFlags";
+import { failed, ready } from "./read";
 
 /** The hours the core writes for `date`, from the day count the app reads it as. */
 const hoursOf = (date: string) => gameDay(date)! * 24 + 43_800_000;
@@ -88,6 +89,10 @@ describe("a flag's card", () => {
     expect(flagCard("my_flag", null).note).toBe("Nothing in your game sets or tests it");
     expect(flagCard("prospected_by16777222", view, "prospected_by@from").note).toBe(
       "Made from prospected_by@from · Lasts 360 days",
+    );
+    expect(flagReadCard("guardian", ready(view))).toEqual(flagCard("guardian", view));
+    expect(flagReadCard("guardian", failed("busy")).note).toBe(
+      "Couldn't read what this flag does: busy",
     );
   });
 });

@@ -1,9 +1,10 @@
 import { useSystemNames } from "../../store/browserRows";
 import { backToGalaxy, rollAgain } from "../../store/commands";
 import type { MessageKey } from "../../lib/i18n";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useCanRollAgain } from "../../store/sceneStore";
 import "./chrome.css";
+import "./tools/tools.css";
 import "../panels.css";
 
 /** What Roll again says it does, on its button and in the View menu. */

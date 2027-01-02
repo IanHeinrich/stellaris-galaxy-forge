@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Normalised 3 lane lengths
 touched: [567, 590, 786, 787]
-inverse: SetLaneLengths { lanes: [LaneLength { a: 786, b: 567, length: 16.25946 }, LaneLength { a: 786, b: 590, length: 14.51034 }, LaneLength { a: 786, b: 787, length: 11.87566 }] }
 … and 3 other issues
 
 --- gamestate

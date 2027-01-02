@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::requirements::{Empire, Holding};
+use crate::empires::requirements::{Empire, Holding};
 
 const HIVE_MIND: &str = "auth_hive_mind";
 const MACHINE_INTELLIGENCE: &str = "auth_machine_intelligence";

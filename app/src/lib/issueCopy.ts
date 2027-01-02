@@ -244,6 +244,12 @@ const COPY: Record<AppIssueCode, IssueKeys> = {
     fix: "issues.bypass_slot_shared.fix",
     detail: true,
   },
+  megastructure_away_from_planet: {
+    title: "issues.megastructure_away_from_planet.title",
+    why: "issues.megastructure_away_from_planet.why",
+    fix: "issues.megastructure_away_from_planet.fix",
+    detail: true,
+  },
   reference_broken: {
     title: "issues.reference_broken.title",
     why: "issues.reference_broken.why",
@@ -254,6 +260,12 @@ const COPY: Record<AppIssueCode, IssueKeys> = {
     title: "issues.reference_mismatch.title",
     why: "issues.reference_mismatch.why",
     fix: "issues.reference_mismatch.fix",
+    detail: true,
+  },
+  entry_skipped: {
+    title: "issues.entry_skipped.title",
+    why: "issues.entry_skipped.why",
+    fix: "issues.entry_skipped.fix",
     detail: true,
   },
 };

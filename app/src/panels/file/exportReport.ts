@@ -2,7 +2,7 @@ import type { Category } from "../../generated/Category";
 import type { ExportReport } from "../../generated/ExportReport";
 import type { ScenarioProfile } from "../../generated/ScenarioProfile";
 import { SEAT_START } from "../../generated/constants";
-import { feKindLabel } from "../../lib/feZone";
+import { feKindLabel } from "../../lib/scenario/feZone";
 import { msg, t, type MessageKey } from "../../lib/i18n";
 import { listed } from "../../lib/text";
 

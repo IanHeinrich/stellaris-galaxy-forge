@@ -9,6 +9,9 @@ export const GAME_DATA_CHANGED_EVENT = "sgf://gamedata-changed";
 /** Emitted when the open document's file changes on disk, other than by the app's own save. */
 export const DOCUMENT_CHANGED_EVENT = "sgf://document-changed";
 
+/** Emitted when more of the open save turns out to be damaged than was known. */
+export const DAMAGE_FOUND_EVENT = "sgf://damage-found";
+
 /** Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting. */
 export const KNOWN_PROBLEMS_CHANGED_EVENT = "sgf://known-problems-changed";
 
@@ -41,3 +44,6 @@ export const LOCALES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forg
 
 /** The issues on GitHub, where a known problem is reported; an issue's number follows it. */
 export const ISSUES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forge/issues/";
+
+/** The Stellaris wiki, where the pages on ship parts give their numbers. */
+export const WIKI_URL = "https://stellaris.paradoxwikis.com/";

@@ -11,14 +11,15 @@ import { displayNameIn } from "../../lib/names";
 import { backupMeta } from "../../lib/openRows";
 import { formatSize } from "../../lib/text";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { savesHeld } from "../../store/fileSessionStore.saveGate";
+import { savesHeld } from "../../store/file/fileSessionStore.saveGate";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { useOpenScreenStore } from "../../store/openScreenStore";
+import { useT } from "../../store/app/languageStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
 import { ChangeList } from "../ChangeList";
 import { ToggleField } from "../EditField";
 import { Twisty } from "../Twisty";
 import { Block, Warning } from "./detailParts";
+import { keepInView } from "./keepInView";
 
 /**
  * The backups of the file at `path`, whose header is `meta`, newest first. A file without any
@@ -33,12 +34,21 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
   const note = shown?.note ?? null;
   const reveal = shown !== null && shown.wanted && shown.rows !== null;
 
+  // What came of a restore is said over the rows, which may be scrolled far below it.
   useEffect(() => {
-    if (!reveal || top.current === null) return;
+    if (note === null || top.current === null) return;
     // scrollIntoView would scroll the screen behind the pane as well, and cut off the dialog's top.
     const pane = top.current.closest(".open-details");
     if (pane === null) return;
-    pane.scrollTop += top.current.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    const by = top.current.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if (by < 0) pane.scrollTop += by;
+  }, [note]);
+
+  // The details above may load after the backups and would push them out of view.
+  useEffect(() => {
+    const pane = top.current?.closest(".open-details");
+    if (!reveal || !pane || top.current === null) return;
+    return keepInView(pane, top.current);
   }, [reveal]);
 
   if (rows.length === 0 && note === null && !reveal) return null;

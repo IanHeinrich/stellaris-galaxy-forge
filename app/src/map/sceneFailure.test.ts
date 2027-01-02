@@ -17,7 +17,6 @@ const held = vi.hoisted(() => {
   };
 });
 
-vi.mock("../api/ipc");
 vi.mock("../api/invoke");
 vi.mock("../api/gamedata", () => import("../test/textures"));
 vi.mock("../lib/visual/textures", async (original) => ({

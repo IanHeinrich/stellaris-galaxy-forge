@@ -66,6 +66,11 @@ fn delete_unknown(megastructure: u32) -> Op {
     }
 }
 
+/// The removal of the megastructure [`add`] wrote.
+fn remove_added() -> Op {
+    Op::RemoveMegastructure { megastructure: 18 }
+}
+
 fn to_body(megastructure: u32, body: u32) -> Op {
     Op::MoveMegastructure {
         megastructure,
@@ -185,11 +190,11 @@ fn a_second_orbital_is_refused_and_anything_else_shares() {
         [
             (
                 add("habitat_major_orbital", "has_orbital"),
-                "a habitat_major_orbital cannot be added there: Vinh III #517 already has an orbital",
+                "Can't add habitat_major_orbital there, because Vinh III #517 already has an orbital.",
             ),
             (
                 to_body(18, 517),
-                "megastructure 18 cannot be moved: Vinh III #517 already has an orbital",
+                "Can't move Habitat minor orbital #18, because Vinh III #517 already has an orbital.",
             ),
         ],
     );
@@ -225,20 +230,20 @@ fn without_the_marks_a_shared_body_keeps_everything() {
     let mut session = shared_and(|text| {
         megastructure_row(text, 18, "think_tank_3", VINH, "\t\tplanet=516\n");
     });
-    let why = "without the game data Galaxy Forge can't tell which flags are whose";
+    let why = "without the game data the app can't tell which flags are whose";
     assert_refusals(
         &mut session,
         [
             (
                 unknown(FURNACE, 516),
                 &format!(
-                    "megastructure 16 cannot be moved: Vinh II #516 already has megastructure 18, and {why}"
+                    "Can't move Orbital arc furnace 4 #16, because Vinh II #516 already has Think tank 3 #18, and {why}."
                 )[..],
             ),
             (
                 unknown(18, 517),
                 &format!(
-                    "megastructure 18 cannot be moved: Vinh III #517 already has megastructure 17, and {why}"
+                    "Can't move Think tank 3 #18, because Vinh III #517 already has Habitat minor orbital #17, and {why}."
                 )[..],
             ),
         ],
@@ -264,29 +269,28 @@ fn a_flag_the_deleted_row_does_not_set_stays() {
     );
 }
 
-/// An add writes no flag the body has already, and its removal, sent as an op, takes back only
-/// what it wrote, so the removal's own inverse adds it again.
+/// An add writes no flag the body has already, and its removal takes back only what the
+/// megastructures left on the body don't need.
 #[test]
 fn an_add_beside_an_orbital_writes_and_takes_back_only_its_own_flags() {
     let mut session = shared();
     session.apply(delete(FURNACE)).expect("the furnace");
     let before = common::current(&session);
-    let added = session
+    session
         .apply(add("think_tank_3", "has_megastructure"))
         .expect("a think tank beside the orbital");
     let shared = planet(&session, 517);
     assert_eq!(shared.matches("has_megastructure=").count(), 1, "{shared}");
-    let removed = session.apply(added.inverse).expect("the removal");
+    session.apply(remove_added()).expect("the removal");
     assert_eq!(common::current(&session), before);
-    session.apply(removed.inverse).expect("the add again");
 
     let mut session = self::shared();
-    let added = session
+    session
         .apply(add("think_tank_3", "has_megastructure"))
         .expect("a think tank beside the furnace");
     let held = planet(&session, 517);
     assert_eq!(held.matches("has_megastructure=").count(), 1, "{held}");
-    session.apply(added.inverse).expect("the removal");
+    session.apply(remove_added()).expect("the removal");
     assert!(planet(&session, 517).contains("has_megastructure=62808000"));
 }
 

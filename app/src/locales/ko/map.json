@@ -215,6 +215,10 @@
     "text": "시작 지점 · 가중치 {weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "반경 {radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "소행성대 · {kind} · r {radius}",
     "from": "1ba91362"
@@ -235,9 +239,21 @@
     "text": "레벨",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "외 {count}개",
+    "from": "1a261270"
+  },
+  "map.system.spread_fleets": {
+    "text": "클릭하면 따로 펼쳐집니다",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "기본 산출량, 제국 보정 전",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "중계 항로망 {network} · {stations}",

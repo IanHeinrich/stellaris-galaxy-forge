@@ -18,6 +18,7 @@ use crate::entity::views::{
     PlanetPageTimedModifier,
 };
 use crate::format::save::dig_sites;
+use crate::format::save::read::colony::colony_of;
 use crate::keys;
 use crate::projections::galaxy::StarClasses;
 use crate::projections::name::NameTemplate;
@@ -34,6 +35,7 @@ pub(crate) struct PlanetFacts {
     /// `coordinate.origin`: the system the planet orbits in.
     pub origin: Option<u32>,
     pub moon_of: Option<u32>,
+    /// The colony it holds; `None` for one whose colony is gone, whatever id it kept.
     pub colony: Option<u32>,
     pub colonize_date: String,
     /// Deposit ids in save order; the caller turns them into `deposit` keys.
@@ -71,7 +73,7 @@ pub(crate) fn made_by_structure(node: &Node, src: &[u8]) -> bool {
         && !read::has_flag(node, src, keys::HAS_GALACTIC_HALL)
 }
 
-pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
+pub(crate) fn read(doc: &Document, node: &Node, src: &[u8]) -> PlanetFacts {
     PlanetFacts {
         class: read::text(node, keys::PLANET_CLASS, src),
         size: read::scalar_u32(node, keys::PLANET_SIZE, src),
@@ -81,7 +83,7 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
         controller: reference(node, keys::CONTROLLER, src),
         origin: read::origin(node, src),
         moon_of: reference(node, keys::MOON_OF, src),
-        colony: reference(node, keys::COLONY, src),
+        colony: colony_of(doc, node, src),
         colonize_date: read::text(node, keys::COLONIZE_DATE, src),
         deposits: read::ids(node, keys::DEPOSITS, src),
         orbitals: count(node, keys::PLANET_ORBITALS, src),
@@ -115,6 +117,12 @@ pub enum BodyRole {
 /// initializer writes for a system's own star.
 pub(crate) fn is_star_class(class: &str) -> bool {
     class.ends_with("_star") || matches!(class, "star" | "pc_black_hole" | "pc_pulsar")
+}
+
+/// Whether a planet class is an asteroid's by its name, for when no install says: most vanilla ones
+/// end in `_asteroid`, and the cutholoid and junk classes are asteroids without it.
+pub(crate) fn is_asteroid_class(class: &str) -> bool {
+    class.ends_with("_asteroid") || matches!(class, "pc_cutholoid" | "pc_junk")
 }
 
 impl PlanetFacts {
@@ -276,7 +284,7 @@ fn surveyors(doc: &Document, id: u32, first: Option<u32>) -> Vec<u32> {
 
 /// Planet `id`'s own page, `node` being its `<id>=` statement in `src`.
 pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPage {
-    let facts = read(node, src);
+    let facts = read(doc, node, src);
     let addr = EntityAddr::new(EntityKind::Planet, id);
     PlanetPage {
         id,
@@ -322,6 +330,7 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             })
             .collect(),
         dig_site: dig_site(doc, id),
+        class_losses: Vec::new(),
     }
 }
 
@@ -351,7 +360,7 @@ fn moons(doc: &Document, ids: &[u32]) -> Vec<PlanetPageMoon> {
     ids.iter()
         .filter_map(|&id| {
             let (node, src) = other(doc, EntityAddr::new(EntityKind::Planet, id))?;
-            let moon = read(&node, src);
+            let moon = read(doc, &node, src);
             Some(PlanetPageMoon {
                 id,
                 name: moon.name,
@@ -424,7 +433,7 @@ fn colony_page(doc: &Document, id: u32, colonize_date: &str) -> PlanetPageColony
 }
 
 /// The colony's districts, summed by type, and the zones and buildings they hold. Each is an
-/// entity of its own top-level table, which no op writes.
+/// entity of its own top-level table.
 fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
     for &id in ids {
         let Some((node, src)) = table_entry(doc, keys::DISTRICTS, id) else {
@@ -441,7 +450,7 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
                 level,
             }),
         }
-        for zone in read::ids(&node, keys::ZONES, src) {
+        for zone in zones(doc, &node, src) {
             let Some((zone, src)) = table_entry(doc, keys::ZONES, zone) else {
                 continue;
             };
@@ -458,4 +467,19 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
             }
         }
     }
+}
+
+/// The zones a district holds: through its `zone_slots` from 4.6, where an empty slot names no
+/// zone, and in its own list before that.
+fn zones(doc: &Document, district: &Node, src: &[u8]) -> Vec<u32> {
+    if district.find(keys::ZONE_SLOTS, src).is_none() {
+        return read::ids(district, keys::ZONES, src);
+    }
+    read::ids(district, keys::ZONE_SLOTS, src)
+        .into_iter()
+        .filter_map(|slot| {
+            let (slot, src) = table_entry(doc, keys::ZONE_SLOTS, slot)?;
+            read::scalar_u32(&slot, keys::ZONE, src)
+        })
+        .collect()
 }

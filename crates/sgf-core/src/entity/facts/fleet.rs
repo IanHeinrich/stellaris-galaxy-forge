@@ -165,8 +165,9 @@ fn order(node: &Node, src: &[u8]) -> Option<FleetOrder> {
     })
 }
 
-/// The entity an order names, for the three shapes orders share: a planet, a fleet, or
-/// the system of a coordinate. An order that hides its target elsewhere resolves to none.
+/// The entity an order names, for the shapes orders share: a planet, a fleet, the planet it
+/// surveys or builds at, a scripted order's planet, or the system of a coordinate. An order
+/// that hides its target elsewhere resolves to none.
 fn target(order: &Node, src: &[u8]) -> Option<EntityAddr> {
     if let Some(planet) = reference(order, keys::PLANET, src) {
         return Some(EntityAddr::new(EntityKind::Planet, planet));
@@ -174,6 +175,19 @@ fn target(order: &Node, src: &[u8]) -> Option<EntityAddr> {
     if let Some(fleet) = reference(order, keys::FLEET, src) {
         return Some(EntityAddr::new(EntityKind::Fleet, fleet));
     }
+    let planet = planet_in(order, keys::DEPOSIT_HOLDER, "0", keys::ID, src)
+        .or_else(|| planet_in(order, keys::TARGET, "planet", keys::REFERENCE, src));
+    if let Some(planet) = planet {
+        return Some(EntityAddr::new(EntityKind::Planet, planet));
+    }
     let origin = read::origin(order, src).filter(|&id| id != crate::NULL_ID)?;
     Some(EntityAddr::new(EntityKind::System, origin))
+}
+
+/// The planet the order's `block` names under `id`, when its `type` is `planet`, which the two
+/// blocks write differently.
+fn planet_in(order: &Node, block: &str, planet: &str, id: &str, src: &[u8]) -> Option<u32> {
+    let block = order.find(block, src)?;
+    let named = read::scalar(block, keys::TYPE, src) == Some(planet);
+    named.then(|| reference(block, id, src)).flatten()
 }

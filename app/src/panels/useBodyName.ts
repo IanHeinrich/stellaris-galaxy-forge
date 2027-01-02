@@ -7,7 +7,7 @@ import { findPlanet } from "../lib/details/starBody";
 import { useDetailsStore } from "../store/detailsStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useGameDataStore } from "../store/gameDataStore";
-import { useNameFormatsStore } from "../store/nameFormatsStore";
+import { useNameFormatsStore } from "../store/gameData/nameFormatsStore";
 
 /** Body `id` as the system list names it, and whether it is a moon; `#id` while no read system lists it. */
 export function useBodyLookup(): (id: number) => { name: string; moon: boolean } {
@@ -21,7 +21,9 @@ export function useBodyLookup(): (id: number) => { name: string; moon: boolean }
 }
 
 /** The name formats as the install writes them, asking for those `planets` use and are not read. */
-function useFormats(planets: readonly PlanetSummary[] | undefined): ReadonlyMap<string, string> {
+export function useNameFormats(
+  planets: readonly PlanetSummary[] | undefined,
+): ReadonlyMap<string, string> {
   const formats = useNameFormatsStore((s) => s.formats);
   if (planets !== undefined) {
     const wanted = nameFormats(planets).filter((key) => !formats.has(key));
@@ -50,7 +52,7 @@ export function useGivenNames(
   const names = useGameDataStore((s) => s.names);
   const systemName = useGalaxyStore((s) => s.systems.get(details?.id ?? -1)?.name);
   const planets = details?.planets;
-  const formats = useFormats(planets);
+  const formats = useNameFormats(planets);
   if (planets === undefined) return givenNamesFrom(planets, systemName, names, formats);
   const kept = GIVEN.get(planets);
   if (

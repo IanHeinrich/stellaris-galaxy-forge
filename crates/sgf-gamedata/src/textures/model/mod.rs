@@ -20,6 +20,8 @@ use image::RgbaImage;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::layers::is_clear;
+use super::planet_disc::SURFACE_MESH;
 use super::{Input, TextureError, encode_png};
 use crate::GameData;
 use crate::install::layers::Layout;
@@ -48,6 +50,9 @@ const PLANET_TEXTURES: &str = "gfx/models/planets/";
 const SPHERE_SPREAD: f32 = 1.3;
 /// How far a planet's centre may be from the model's origin, as a share of its radius.
 const PLANET_OFF_CENTRE: f32 = 0.15;
+/// The radius of the [`SURFACE_MESH`] sphere every planet and star model of the game has, in the
+/// model's own units, but for a black hole's.
+const SHARED_SPHERE: f64 = 4.455;
 /// The least and the most width a texture is decoded at, or the nearest mip level to it: the
 /// sprite's longer side, within these.
 const MIN_TEXTURE_WIDTH: u32 = 512;
@@ -419,6 +424,8 @@ impl ModelJob {
         Ok(ModelBounds { min, max })
     }
 
+    /// The sprite and where it goes. One with nothing in it, as a model that is all planet leaves,
+    /// is a failed bake, so what asked for it draws something else.
     fn bake(&self) -> Result<(RgbaImage, ModelPlacement), TextureError> {
         let loaded = self.load()?;
         let natural = raster::long_side(loaded.iter().flat_map(Loaded::positions), self.tilt);
@@ -474,6 +481,7 @@ impl ModelJob {
             })
             .collect();
         raster::render(&surfaces, long_side, self.tilt)
+            .filter(|(image, _)| !is_clear(image))
             .ok_or_else(|| TextureError::EmptyModel(self.entity.clone()))
     }
 
@@ -583,6 +591,15 @@ fn is_planet(positions: &[Vec3]) -> bool {
         && distance(centre, [0.0; 3]) <= near * PLANET_OFF_CENTRE
 }
 
+/// Half of how far `positions` reach from side to side, which is a sphere's radius.
+fn half_width(positions: &[Vec3]) -> f32 {
+    let across = positions.iter().map(|p| p[0]);
+    let (min, max) = across.fold((f32::MAX, f32::MIN), |(min, max), x| {
+        (min.min(x), max.max(x))
+    });
+    (max - min) / 2.0
+}
+
 fn normalize_or_zero(v: Vec3) -> Vec3 {
     let len = space::dot(v, v).sqrt();
     if len > 1e-9 { v.map(|c| c / len) } else { v }
@@ -677,11 +694,33 @@ impl GameData {
     /// model's `.mesh` files but bakes nothing.
     pub fn model_bounds(&self, key: &str) -> Result<ModelBounds, TextureError> {
         let ModelBounds { min, max } = self.model_job(key)?.bounds()?;
-        let scale = |p: [f64; 3]| p.map(|c| c * self.border.body_scale);
+        let scale = |p: [f64; 3]| p.map(|c| c * self.drawing.border.body_scale);
         Ok(ModelBounds {
             min: scale(min),
             max: scale(max),
         })
+    }
+
+    /// How many times as large as the sphere the game's planets and stars share the model `name`
+    /// draws its own sphere, its scale with it: a black hole's. `None` for a model with the shared
+    /// sphere, or with none.
+    pub(crate) fn own_sphere_scale(&self, name: &str) -> Option<f64> {
+        let key = super::TextureKey::bare_model(name)?.to_string();
+        let loaded = self.model_job(&key).ok()?.load().ok()?;
+        let shared = |part: &Loaded, look: &Look| part.mesh.shapes[look.shape].name == SURFACE_MESH;
+        if loaded.iter().any(|p| p.looks.iter().any(|l| shared(p, l))) {
+            return None;
+        }
+        let spheres = loaded.iter().flat_map(|part| {
+            part.looks.iter().filter_map(|look| {
+                let mesh = &part.mesh.shapes[look.shape].meshes[look.mesh];
+                let positions = mesh.positions.iter().map(|p| part.transform.apply(*p));
+                let positions: Vec<Vec3> = positions.collect();
+                is_planet(&positions).then(|| half_width(&positions))
+            })
+        });
+        let radius = spheres.max_by(f32::total_cmp)?;
+        Some(f64::from(radius) / SHARED_SPHERE)
     }
 
     /// The shaders the drawn meshes of the model a `model:` texture key names are drawn with
@@ -717,8 +756,8 @@ impl GameData {
         };
         ModelJob::plan(
             &self.layout,
-            Arc::clone(&self.models),
-            &self.graphical_cultures.chain(&culture),
+            Arc::clone(&self.drawing.models),
+            &self.structures.graphical_cultures.chain(&culture),
             &entity,
             yaw,
             tilt,

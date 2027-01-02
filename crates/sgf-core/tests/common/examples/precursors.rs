@@ -3,8 +3,7 @@
 use std::sync::{LazyLock, Mutex};
 
 use sgf_core::ops::{
-    Op, PrecursorFlag, PrecursorMarked, PrecursorPlanet, PrecursorScope, PrecursorSite,
-    PrecursorStart,
+    Op, PrecursorFlag, PrecursorPlanet, PrecursorScope, PrecursorSite, PrecursorStart,
 };
 use sgf_core::session::Session;
 
@@ -30,7 +29,6 @@ pub fn add_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        restore: None,
     }
 }
 
@@ -42,7 +40,6 @@ pub fn remove_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        marked: None,
     }
 }
 
@@ -89,6 +86,7 @@ pub fn baol_start() -> PrecursorStart {
                 dig_site: Some(PrecursorSite {
                     site_type: "grunur_digsite_1".to_owned(),
                     difficulty: 2,
+                    days: None,
                 }),
                 flags: vec![placed(
                     PrecursorScope::System,
@@ -110,6 +108,7 @@ pub fn zroni_start() -> PrecursorStart {
             dig_site: Some(PrecursorSite {
                 site_type: "zroni_digsite_1".to_owned(),
                 difficulty: 1,
+                days: None,
             }),
             deposit: Some("d_zro_deposit_2".to_owned()),
             prevent_anomaly: true,
@@ -160,6 +159,35 @@ pub fn adakkaria_start() -> PrecursorStart {
     }
 }
 
+/// A start as a mod's intro can leave one: a dig site, and flags named for the planet and for
+/// its system on each of them and on the country, which no base-game start has.
+pub fn scoped_start() -> PrecursorStart {
+    let holders = [
+        PrecursorScope::Country,
+        PrecursorScope::Planet,
+        PrecursorScope::System,
+    ];
+    let named = |holder| {
+        [
+            placed(holder, "sgf_start_planet_", Some(PrecursorScope::Planet)),
+            placed(holder, "sgf_start_system_", Some(PrecursorScope::System)),
+        ]
+    };
+    PrecursorStart {
+        country_flags: vec!["sgf_start_intro".to_owned()],
+        planet: PrecursorPlanet {
+            dig_site: Some(PrecursorSite {
+                site_type: "sgf_start_digsite".to_owned(),
+                difficulty: 1,
+                days: None,
+            }),
+            flags: holders.into_iter().flat_map(named).collect(),
+            ..PrecursorPlanet::default()
+        },
+        ..PrecursorStart::default()
+    }
+}
+
 /// The add of `start` for precursor `precursor`, named `name`, to `country`, on `body`.
 pub fn add_on(
     country: u32,
@@ -174,19 +202,16 @@ pub fn add_on(
         name: Some(name.to_owned()),
         body,
         start,
-        restore: None,
     }
 }
 
-/// The removal of `start` from `country`, on `body` or the planet the save shows, clearing
-/// what `marked` says the add set.
+/// The removal of `start` from `country`, on `body` or the planet the save shows.
 pub fn remove_on(
     country: u32,
     precursor: &str,
     name: &str,
     start: PrecursorStart,
     body: Option<u32>,
-    marked: Option<PrecursorMarked>,
 ) -> Op {
     Op::RemovePrecursor {
         country,
@@ -194,6 +219,5 @@ pub fn remove_on(
         name: Some(name.to_owned()),
         body,
         start,
-        marked,
     }
 }

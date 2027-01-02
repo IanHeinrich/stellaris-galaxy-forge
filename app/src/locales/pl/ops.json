@@ -23,6 +23,10 @@
     "text": "Dodano: hiperlinia mostowa {a} ↔ {b} (długość {length})",
     "from": "436a1d48"
   },
+  "ops.added_civic": {
+    "text": "Dodano: etos {civic} ({empire})",
+    "from": "60a7eb8e"
+  },
   "ops.added_damaged_ring_world": {
     "text": "Dodano: uszkodzony świat pierścieniowy ({system})",
     "from": "d8b71e21"
@@ -47,6 +51,10 @@
     "text": "Dodano: flaga {flag} ({holder})",
     "from": "4be67260"
   },
+  "ops.added_gray": {
+    "text": "Dodano: Szarość ({empire}), przybywa po dniu gry",
+    "from": "5369c1b5"
+  },
   "ops.added_header": {
     "text": "Dodano: nagłówek {key} = {value}",
     "from": "00b77c8a"
@@ -58,6 +66,10 @@
   "ops.added_lanes": {
     "text": "dodano: {lanes}",
     "from": "26b7bb9f"
+  },
+  "ops.added_leader": {
+    "text": "Dodano: {leader} ({empire})",
+    "from": "c6880515"
   },
   "ops.added_marauder_clan": {
     "text": "Dodano: klan rozbójników {clan}",
@@ -80,8 +92,8 @@
     "from": "06beae5c"
   },
   "ops.added_named_nebula": {
-    "text": "Dodano: mgławica «{name}» ({x}, {y}), promień {radius}",
-    "from": "0f141c46"
+    "text": "Dodano: {name} ({x}, {y}), promień {radius}",
+    "from": "a0597b68"
   },
   "ops.added_nebula": {
     "text": "Dodano: mgławica ({x}, {y}), promień {radius}",
@@ -94,6 +106,10 @@
   "ops.added_orbit_line_around": {
     "text": "Dodano: linia orbity, orbita {orbit} (wokół: {body})",
     "from": "a8b251d9"
+  },
+  "ops.added_paragon": {
+    "text": "Dodano: wybitny przywódca {leader} ({empire})",
+    "from": "ed0d81f2"
   },
   "ops.added_planet": {
     "text": "Dodano: {planet} ({system}; {class}, rozmiar {size}), orbita {radius}, kąt {angle}°",
@@ -114,6 +130,10 @@
   "ops.added_precursor_on": {
     "text": "Dodano: prekursorzy {precursor} ({empire}; {planet})",
     "from": "35347b76"
+  },
+  "ops.added_relic": {
+    "text": "Dodano: {relic} ({empire})",
+    "from": "1dc46297"
   },
   "ops.added_ring_to": {
     "text": "Dodano: pierścień ({bodies})",
@@ -159,6 +179,19 @@
       "other": "Dodano: {n} układu"
     },
     "from": "e4e20a2b"
+  },
+  "ops.added_technologies": {
+    "text": "Dodano: {technologies} ({empire})",
+    "from": "654a6066"
+  },
+  "ops.added_technologies_many": {
+    "text": {
+      "one": "Dodano: {technology} i {n} inna technologia ({empire})",
+      "few": "Dodano: {technology} i {n} inne technologie ({empire})",
+      "many": "Dodano: {technology} i {n} innych technologii ({empire})",
+      "other": "Dodano: {technology} i {n} innej technologii ({empire})"
+    },
+    "from": "33cba05e"
   },
   "ops.added_what_to": {
     "text": "Dodano: {what} ({holders})",
@@ -210,10 +243,6 @@
     "text": "{edit}, linia orbity",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}; usunięto: inicjalizator",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}; cofnięto: {what}",
     "from": "6cda0158"
@@ -234,13 +263,34 @@
     "text": "przejście {bypass}",
     "from": "eb29dd84"
   },
+  "ops.changed_empire_flag_and_colours": {
+    "text": "Zmieniono flagę i kolory na mapie: {empire}",
+    "from": "aafa778c"
+  },
   "ops.changed_fe_zone": {
     "text": "Zmieniono: strefa upadłego imperium ({system})",
     "from": "b224e11d"
   },
+  "ops.changed_look": {
+    "text": "Zmieniono wygląd: {body}",
+    "from": "4364cf62"
+  },
   "ops.changed_megastructure_type": {
     "text": "Zmieniono typ superkonstrukcji: #{id} ({system}; {old} → {new})",
     "from": "b4ed159e"
+  },
+  "ops.changed_owners": {
+    "text": "Zmieniono właściciela: {systems}",
+    "from": "e5d3bc03"
+  },
+  "ops.changed_technologies": {
+    "text": {
+      "one": "Zmieniono: {n} technologia ({empire})",
+      "few": "Zmieniono: {n} technologie ({empire})",
+      "many": "Zmieniono: {n} technologii ({empire})",
+      "other": "Zmieniono: {n} technologii ({empire})"
+    },
+    "from": "f194ef94"
   },
   "ops.changed_to": {
     "text": "Zmieniono klasę: {bodies} (→ {to})",
@@ -417,6 +467,10 @@
     "text": "Usunięto: świat pierścieniowy ({system}; orbita {orbit})",
     "from": "7f9f94ce"
   },
+  "ops.dismissed_leader": {
+    "text": "Zwolniono: {leader} ({empire})",
+    "from": "8eb7b7dd"
+  },
   "ops.done_in": {
     "text": "{edit} ({place})",
     "from": "64fb3c14"
@@ -429,6 +483,26 @@
       "other": "imperia {ids}"
     },
     "from": "6c1d14f1"
+  },
+  "ops.ended_war": {
+    "text": "Zakończono: wojna ({attacker} ↔ {defender})",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Zakończono: wojna ({attacker} ↔ {defender}), z rozejmem",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Wycofano z wojny: {country} ({attacker} ↔ {defender})",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Wycofano z wojny: {country} ({attacker} ↔ {defender}), z rozejmem",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Zakończono: rozejm ({country} ↔ {other})",
+    "from": "6fd0d976"
   },
   "ops.erased": {
     "text": "Wymazano: {systems}",
@@ -451,9 +525,145 @@
     "text": "{edit}; odkrywcy: {empires}",
     "from": "a05be73a"
   },
+  "ops.freed_subject": {
+    "text": "Uwolniono: {subject} (od suwerena {from})",
+    "from": "f182f70a"
+  },
+  "ops.galaxy_setting.aggressiveness": {
+    "text": "agresywność SI",
+    "from": "99e03a0d"
+  },
+  "ops.galaxy_setting.command_limit": {
+    "text": "limit dowodzenia",
+    "from": "65bce8f3"
+  },
+  "ops.galaxy_setting.crises": {
+    "text": "siła kryzysu",
+    "from": "930ecfc9"
+  },
+  "ops.galaxy_setting.crisis_type": {
+    "text": "typ kryzysu",
+    "from": "9ad72022"
+  },
+  "ops.galaxy_setting.cutholoids_scaling": {
+    "text": "skalowanie kutoloidów",
+    "from": "208c9ce1"
+  },
+  "ops.galaxy_setting.difficulty": {
+    "text": "poziom trudności",
+    "from": "b129ae42"
+  },
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": {
+    "text": "modyfikatory SI dostosowane do poziomu trudności",
+    "from": "965fcb22"
+  },
+  "ops.galaxy_setting.end_game_start": {
+    "text": "rok końcowej fazy gry",
+    "from": "6c39e19b"
+  },
+  "ops.galaxy_setting.fallen_empire_strength": {
+    "text": "siła upadłych imperiów",
+    "from": "99cd1f30"
+  },
+  "ops.galaxy_setting.fleet_upkeep": {
+    "text": "koszty logistyczne utrzymania floty",
+    "from": "028fe4b2"
+  },
+  "ops.galaxy_setting.growth_scale": {
+    "text": "skalowanie wymaganego przyrostu",
+    "from": "23687f0b"
+  },
+  "ops.galaxy_setting.ideology_reach": {
+    "text": "skalowanie zasięgu ideologii",
+    "from": "9f64f739"
+  },
+  "ops.galaxy_setting.logistic_ceiling": {
+    "text": "pułap rozwoju logistyki",
+    "from": "ed297c2f"
+  },
+  "ops.galaxy_setting.mid_game_start": {
+    "text": "rok środkowej fazy gry",
+    "from": "24f128ca"
+  },
+  "ops.galaxy_setting.naval_capacity": {
+    "text": "limit marynarki wojennej",
+    "from": "af46b8c9"
+  },
+  "ops.galaxy_setting.planet_deficit": {
+    "text": "koszty logistyczne planetarnego deficytu",
+    "from": "473ac8c4"
+  },
+  "ops.galaxy_setting.scaling": {
+    "text": "skalowanie poziomu trudności",
+    "from": "ce5f7a85"
+  },
+  "ops.galaxy_setting.storm_cap_early": {
+    "text": "limit burz kosmicznych we wczesnej fazie gry",
+    "from": "9fc3f4dc"
+  },
+  "ops.galaxy_setting.storm_cap_late": {
+    "text": "limit burz kosmicznych w końcowej fazie gry",
+    "from": "82e0cdaa"
+  },
+  "ops.galaxy_setting.storm_cap_mid": {
+    "text": "limit burz kosmicznych w środkowej fazie gry",
+    "from": "6b542e9f"
+  },
+  "ops.galaxy_setting.storm_chance_early": {
+    "text": "szansa na burzę kosmiczną we wczesnej fazie gry",
+    "from": "9f0eb60b"
+  },
+  "ops.galaxy_setting.storm_chance_late": {
+    "text": "szansa na burzę kosmiczną w końcowej fazie gry",
+    "from": "03ef7967"
+  },
+  "ops.galaxy_setting.storm_chance_mid": {
+    "text": "szansa na burzę kosmiczną w środkowej fazie gry",
+    "from": "473b5b22"
+  },
+  "ops.galaxy_setting.storm_cooldown": {
+    "text": "czas odnowienia burz kosmicznych",
+    "from": "13d965ef"
+  },
+  "ops.galaxy_setting.storm_devastation": {
+    "text": "zniszczenia burz kosmicznych",
+    "from": "542d9bb2"
+  },
+  "ops.galaxy_setting.technology": {
+    "text": "koszt technologii",
+    "from": "f87a53b9"
+  },
+  "ops.galaxy_setting.technology_difficulty_scale": {
+    "text": "koszt technologii dostosowany do poziomu trudności",
+    "from": "529a2504"
+  },
+  "ops.galaxy_setting.traditions": {
+    "text": "koszt tradycji",
+    "from": "94ee6e2e"
+  },
+  "ops.galaxy_setting.victory_year": {
+    "text": "rok zwycięstwa",
+    "from": "12c18e80"
+  },
+  "ops.galaxy_setting.voidworms_scaling": {
+    "text": "skalowanie czerwi próżniowych",
+    "from": "b90ba791"
+  },
   "ops.gathered": {
     "text": "Skupiono: {systems}",
     "from": "70cecf33"
+  },
+  "ops.gave_landscape": {
+    "text": "Dodano: krajobraz {landscape} ({body})",
+    "from": "f5d5171e"
+  },
+  "ops.gave_leader_trait": {
+    "text": "Dodano: cecha {trait} ({leader})",
+    "from": "1fb2a522"
+  },
+  "ops.gave_leader_trait_replacing": {
+    "text": "Dodano: cecha {trait} zamiast {replaced} ({leader})",
+    "from": "e2c5ee49"
   },
   "ops.gave_model": {
     "text": "Dodano: model {model} ({body})",
@@ -462,6 +672,26 @@
   "ops.gave_ring": {
     "text": "Dodano: pierścień ({body})",
     "from": "8b2502df"
+  },
+  "ops.gave_species_trait": {
+    "text": "Dodano: cecha {trait} ({species})",
+    "from": "6fbf27a9"
+  },
+  "ops.gave_system": {
+    "text": "Przekazano: {system} (→ {to}), nowa placówka",
+    "from": "3506360b"
+  },
+  "ops.gave_systems": {
+    "text": "Przekazano: {systems} (→ {to})",
+    "from": "22cbf1b8"
+  },
+  "ops.handed_system": {
+    "text": "Przekazano: {system} ({from} → {to})",
+    "from": "d9b39649"
+  },
+  "ops.in_orbit_of": {
+    "text": "{edit}, na orbicie ({body})",
+    "from": "4e6f20d0"
   },
   "ops.isolated": {
     "text": "Odizolowano: {what}",
@@ -495,6 +725,10 @@
     "text": "Zachowano: linia orbity ({bodies})",
     "from": "519b910c"
   },
+  "ops.kept_technology": {
+    "text": "Dodano do opcji badań: {technology} ({empire})",
+    "from": "e0155f1d"
+  },
   "ops.lanes_from": {
     "text": "{lanes} ({from} → {to})",
     "from": "a3de5d9e"
@@ -519,6 +753,10 @@
     "text": "{edit}; powiązano: {system}",
     "from": "975394a4"
   },
+  "ops.lowered_leader": {
+    "text": "Obniżono poziom: {leader} ({old} → {new})",
+    "from": "2585a83a"
+  },
   "ops.made_class": {
     "text": "{edit}; zmieniono klasę: {class}",
     "from": "fd59b1dd"
@@ -526,6 +764,26 @@
   "ops.made_class_and_size": {
     "text": "{edit}; zmieniono klasę i rozmiar: {class}, {size}",
     "from": "14b8baf6"
+  },
+  "ops.made_leader_immortal": {
+    "text": "Dodano nieśmiertelność: {leader}",
+    "from": "4b38b88c"
+  },
+  "ops.made_leader_legendary": {
+    "text": "Zmieniono na legendarnego przywódcę: {leader}",
+    "from": "fa745363"
+  },
+  "ops.made_leader_mortal": {
+    "text": "Usunięto nieśmiertelność: {leader}",
+    "from": "67f68b4f"
+  },
+  "ops.made_leader_ordinary": {
+    "text": "Zmieniono na zwykłego przywódcę: {leader}",
+    "from": "ba1641c4"
+  },
+  "ops.made_leader_renowned": {
+    "text": "Zmieniono na sławnego przywódcę: {leader}",
+    "from": "293919da"
   },
   "ops.made_moon_of": {
     "text": "Wyznaczono księżyc: {body} (wokół: {parent})",
@@ -569,6 +827,10 @@
     "text": "Wyznaczono punkt startowy Paint a Galaxy: {system} ({seat})",
     "from": "ea6dba92"
   },
+  "ops.made_unowned": {
+    "text": "Usunięto właściciela: {systems}",
+    "from": "c87edf7e"
+  },
   "ops.marked_home_system": {
     "text": "Wyznaczono układ macierzysty imperium: {system}",
     "from": "ba011dd4"
@@ -588,6 +850,26 @@
   "ops.moved_body_in_system": {
     "text": "Przesunięto: {body} ({from} → orbita {radius}, kąt {angle}°)",
     "from": "90258404"
+  },
+  "ops.moved_date": {
+    "text": "Zmieniono datę: {from} → {to}",
+    "from": "2b161359"
+  },
+  "ops.moved_fleet": {
+    "text": "Przeniesiono: {fleet} ({from} → {to})",
+    "from": "afef89ac"
+  },
+  "ops.moved_fleet_from_hyperspace": {
+    "text": "Przeniesiono: {fleet} (hiperprzestrzeń → {to})",
+    "from": "5606acc6"
+  },
+  "ops.moved_fleet_in_system": {
+    "text": "Przesunięto: {fleet} ({system}; {from} → {to})",
+    "from": "a0f486bf"
+  },
+  "ops.moved_leader": {
+    "text": "Przeniesiono: {leader} ({from} → {to})",
+    "from": "b7ef7ed2"
   },
   "ops.moved_megastructure": {
     "text": "Przesunięto: superkonstrukcja #{id} ({kind}; {system}; {from} → {to})",
@@ -622,13 +904,25 @@
     },
     "from": "16aeabbe"
   },
+  "ops.moved_relic": {
+    "text": "Przeniesiono: {relic} ({from} → {to})",
+    "from": "8831e823"
+  },
   "ops.moved_ruin": {
     "text": "Przesunięto: superkonstrukcja {kind} ({system}; {from} → {to})",
     "from": "0f54d31f"
   },
+  "ops.moved_subject": {
+    "text": "Zmieniono suwerena: {subject} ({from} → {to})",
+    "from": "84937674"
+  },
   "ops.moved_system": {
     "text": "Przesunięto: {system}, ({from_x}, {from_y}) → ({x}, {y})",
     "from": "4d63cd10"
+  },
+  "ops.placed_system": {
+    "text": "Przesunięto: {system} → ({x}, {y})",
+    "from": "8ef2b4f5"
   },
   "ops.moved_wormhole": {
     "text": "Przesunięto: tunel czasoprzestrzenny ({system}; {from_radius}, kąt {from_angle}° → {radius}, kąt {angle}°)",
@@ -657,6 +951,18 @@
   "ops.painted": {
     "text": "Namalowano: {systems}",
     "from": "832e43c2"
+  },
+  "ops.moved_fleets": {
+    "text": "Przeniesiono: {fleets} (→ {to})",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "Przesunięto: {fleets} ({system})",
+    "from": "8ee2456d"
+  },
+  "ops.parked_fleet": {
+    "text": "Zatrzymano: {fleet} ({system})",
+    "from": "85100914"
   },
   "ops.pasted_planets": {
     "text": {
@@ -687,13 +993,17 @@
     "text": "Zabroniono: {lanes}",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Przywrócono nazwę: {body}",
-    "from": "316e27b5"
+  "ops.raised_leader": {
+    "text": "Podniesiono poziom: {leader} ({old} → {new})",
+    "from": "4df01882"
   },
   "ops.recomputed_fe_zones": {
     "text": "Przeliczono automatyczne strefy upadłych imperiów",
     "from": "728d23e6"
+  },
+  "ops.recruited_leader": {
+    "text": "Zatrudniono: {leader} ({empire})",
+    "from": "8698c486"
   },
   "ops.removed": {
     "text": "Usunięto: {what}",
@@ -711,9 +1021,13 @@
     "text": "Usunięto: pas asteroid o promieniu {radius} ({system})",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Usunięto: {body} ({system})",
-    "from": "1d2b5dc3"
+  "ops.removed_civic": {
+    "text": "Usunięto: etos {civic} ({empire})",
+    "from": "a16ea2e3"
+  },
+  "ops.removed_civic_and_seat": {
+    "text": "Usunięto: etos {civic} i jego miejsce w radzie ({empire})",
+    "from": "96bcb174"
   },
   "ops.removed_colony": {
     "text": "Usunięto: kolonia #{colony} ({planet})",
@@ -731,10 +1045,6 @@
     "text": "Usunięto: {what} ({entries})",
     "from": "9375101d"
   },
-  "ops.removed_event_target": {
-    "text": "Usunięto: cel wydarzenia {name}",
-    "from": "e94e094f"
-  },
   "ops.removed_fe_zone": {
     "text": "Usunięto: strefa upadłego imperium ({system})",
     "from": "3141bf4b"
@@ -751,6 +1061,10 @@
     "text": "Usunięto: hiperlinia {a} ↔ {b} ({entries})",
     "from": "4fa039d3"
   },
+  "ops.removed_leader_trait": {
+    "text": "Usunięto: cecha {trait} ({leader})",
+    "from": "20b71541"
+  },
   "ops.removed_megastructure": {
     "text": "Usunięto: superkonstrukcja #{id} ({kind}; {system})",
     "from": "73536f4c"
@@ -759,13 +1073,9 @@
     "text": "Usunięto: modyfikator {modifier} ({body})",
     "from": "812e75fd"
   },
-  "ops.removed_moon": {
-    "text": "Usunięto: {moon} ({planet}; {system})",
-    "from": "fc0a0116"
-  },
   "ops.removed_nebula": {
-    "text": "Usunięto: mgławica «{name}» ({detail})",
-    "from": "06ca531b"
+    "text": "Usunięto: {name} ({detail})",
+    "from": "ef88886a"
   },
   "ops.removed_orbit_line": {
     "text": "Usunięto: linia orbity, orbita {orbit} ({system})",
@@ -783,6 +1093,14 @@
     "text": "Usunięto: cecha planety {feature} ({body}; {modifier})",
     "from": "cb99b094"
   },
+  "ops.removed_pre_ftl.planet": {
+    "text": "Usunięto: {empire}",
+    "from": "bedefa34"
+  },
+  "ops.removed_pre_ftl.tomb_world": {
+    "text": "Usunięto: {empire}, został świat cmentarny",
+    "from": "5d1161e0"
+  },
   "ops.removed_precursor": {
     "text": "Usunięto: prekursorzy {precursor} ({empire})",
     "from": "0d62dfeb"
@@ -791,13 +1109,13 @@
     "text": "Usunięto: prekursorzy {precursor} ({empire}; {planet})",
     "from": "6af162e8"
   },
+  "ops.removed_relic": {
+    "text": "Usunięto: {relic} ({empire})",
+    "from": "29c21da4"
+  },
   "ops.removed_ring_from": {
     "text": "Usunięto: pierścień ({bodies})",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Usunięto: świat pierścieniowy ({system})",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Usunięto: superkonstrukcja {kind} ({system})",
@@ -807,6 +1125,10 @@
     "text": "Usunięto: hiperlinia {a} ↔ {b} ({statements})",
     "from": "51ea156b"
   },
+  "ops.removed_species_trait": {
+    "text": "Usunięto: cecha {trait} ({species})",
+    "from": "9284f7c5"
+  },
   "ops.removed_statements": {
     "text": "Usunięto: {what} ({statements})",
     "from": "6f2418ab"
@@ -814,6 +1136,19 @@
   "ops.removed_systems": {
     "text": "Usunięto: {what} ({lanes})",
     "from": "eb4a9d05"
+  },
+  "ops.removed_technologies": {
+    "text": "Usunięto: {technologies} ({empire})",
+    "from": "48873820"
+  },
+  "ops.removed_technologies_many": {
+    "text": {
+      "one": "Usunięto: {technology} i {n} inna technologia ({empire})",
+      "few": "Usunięto: {technology} i {n} inne technologie ({empire})",
+      "many": "Usunięto: {technology} i {n} innych technologii ({empire})",
+      "other": "Usunięto: {technology} i {n} innej technologii ({empire})"
+    },
+    "from": "9ad6349d"
   },
   "ops.removed_what_from": {
     "text": "Usunięto: {what} ({holders})",
@@ -848,9 +1183,13 @@
     "text": "Zmieniono nazwę: {old} → {new}",
     "from": "788c3130"
   },
+  "ops.renamed_empire_and_changed_look": {
+    "text": "Zmieniono nazwę i wygląd: {empire} (→ {name})",
+    "from": "1972ecb5"
+  },
   "ops.renamed_nebula": {
-    "text": "Zmieniono nazwę: mgławica {index} («{old}» → «{new}»)",
-    "from": "de9b2ac7"
+    "text": "Zmieniono nazwę: {old} → {new}",
+    "from": "788c3130"
   },
   "ops.renumbered_to": {
     "text": "{old} → {new}",
@@ -860,25 +1199,9 @@
     "text": "Przenumerowano: tunel czasoprzestrzenny {a} ↔ {b}",
     "from": "d0df5f18"
   },
-  "ops.restored": {
-    "text": "Przywrócono: {what}",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Przywrócono: kolonia #{colony} ({planet})",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Przywrócono: superkonstrukcja #{id} ({kind})",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Przywrócono: świat pierścieniowy ({system})",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Przywrócono: świat pierścieniowy ({system}; orbita {orbit})",
-    "from": "9610527a"
+  "ops.revealed": {
+    "text": "Odkryto: {system} (dla: {empire})",
+    "from": "974d2d70"
   },
   "ops.rolled_again": {
     "text": "Wylosowano ponownie: {system}, {bodies}",
@@ -936,6 +1259,10 @@
     "text": "Zmieniono flagę imperium: {empire}",
     "from": "232b8d6b"
   },
+  "ops.set_ethics": {
+    "text": "Zmieniono etyki: {empire} ({old} → {new})",
+    "from": "18c5158b"
+  },
   "ops.set_fe_links": {
     "text": "Zmieniono połączenia upadłych imperiów: {systems}",
     "from": "5ffb3ca5"
@@ -943,6 +1270,10 @@
   "ops.set_flag_colours_on_map": {
     "text": "Zmieniono kolory na mapie: {empire} (kolory flagi)",
     "from": "f6d20d3d"
+  },
+  "ops.set_galaxy_setting": {
+    "text": "Zmieniono: {setting} → {value}",
+    "from": "a50aff03"
   },
   "ops.set_header": {
     "text": "Zmieniono nagłówek: {key} → {value}",
@@ -991,9 +1322,13 @@
     "text": "Zmieniono promień wewnętrzny: {system} ({old} → {new})",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Zmieniono długość: hiperlinia {a} ↔ {b} ({old} → {new}; {entries})",
-    "from": "e3851bbe"
+  "ops.set_leader_age": {
+    "text": "Zmieniono wiek: {leader} ({old} → {new})",
+    "from": "7041eafc"
+  },
+  "ops.set_leader_tier": {
+    "text": "Zmieniono rzadkość: {leader}",
+    "from": "f1c4ec91"
   },
   "ops.set_lgate_outcome": {
     "text": "Zmieniono wynik bramy L: {outcome}",
@@ -1003,13 +1338,63 @@
     "text": "Zmieniono kolory na mapie: {empire} (granica {border}, wypełnienie {fill})",
     "from": "e9527a34"
   },
-  "ops.set_nebula_footprints": {
-    "text": "Zmieniono chmury mgławic i modyfikatory: {systems}",
-    "from": "c54b98d2"
-  },
   "ops.set_nebula_radius": {
     "text": "Zmieniono promień: {nebula} ({before} → {radius})",
     "from": "1e8426ad"
+  },
+  "ops.set_research": {
+    "text": "Zmieniono badania: {empire} (→ {technology})",
+    "from": "74e8cc40"
+  },
+  "ops.set_research_progress": {
+    "text": "Zmieniono postęp badań: {technology} ({empire}; {old} → {new})",
+    "from": "9b833e60"
+  },
+  "ops.set_stored_research.engineering": {
+    "text": "Zmieniono zgromadzone badania techniczne: {empire} ({old} → {new})",
+    "from": "246e7460"
+  },
+  "ops.set_stored_research.physics": {
+    "text": "Zmieniono zgromadzone badania fizyczne: {empire} ({old} → {new})",
+    "from": "7dfa596f"
+  },
+  "ops.set_stored_research.society": {
+    "text": "Zmieniono zgromadzone badania socjologiczne: {empire} ({old} → {new})",
+    "from": "e3392f7c"
+  },
+  "ops.set_technology_level": {
+    "text": "Zmieniono poziom: {technology} ({empire}; → {level})",
+    "from": "2a749409"
+  },
+  "ops.set_unread_nebula_radius": {
+    "text": "Zmieniono promień: {nebula} (→ {radius})",
+    "from": "e032afcc"
+  },
+  "ops.set_pre_ftl_age.key": {
+    "text": "Zmieniono epokę: {empire} (→ {age})",
+    "from": "bd6915dc"
+  },
+  "ops.set_pre_ftl_age.named": {
+    "text": "Zmieniono epokę: {empire} (→ {age})",
+    "from": "947ea4b0"
+  },
+  "ops.set_pre_ftl_ages.key": {
+    "text": {
+      "one": "Zmieniono epokę: {n} cywilizacja przedświetlna (→ {age})",
+      "few": "Zmieniono epokę: {n} cywilizacje przedświetlne (→ {age})",
+      "many": "Zmieniono epokę: {n} cywilizacji przedświetlnych (→ {age})",
+      "other": "Zmieniono epokę: {n} cywilizacji przedświetlnej (→ {age})"
+    },
+    "from": "0b78d43b"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "text": {
+      "one": "Zmieniono epokę: {n} cywilizacja przedświetlna (→ {age})",
+      "few": "Zmieniono epokę: {n} cywilizacje przedświetlne (→ {age})",
+      "many": "Zmieniono epokę: {n} cywilizacji przedświetlnych (→ {age})",
+      "other": "Zmieniono epokę: {n} cywilizacji przedświetlnej (→ {age})"
+    },
+    "from": "dbad015f"
   },
   "ops.set_seat_of": {
     "text": {
@@ -1054,6 +1439,10 @@
     "text": "Zmieniono klasę gwiazdy: {systems} (→ {class})",
     "from": "24ac46c1"
   },
+  "ops.set_stored_resource": {
+    "text": "Zmieniono zasób: {resource} ({empire}; {old} → {new})",
+    "from": "2c29f62b"
+  },
   "ops.set_wormhole_pairs": {
     "text": "Zmieniono parę tuneli czasoprzestrzennych: {systems}",
     "from": "abe1c454"
@@ -1066,13 +1455,25 @@
     "text": "{edit}; położenie: {at}",
     "from": "e1ae91f2"
   },
+  "ops.stopped_research": {
+    "text": "Przerwano badania: {technology} ({empire})",
+    "from": "029a9638"
+  },
   "ops.subject_with_orbit_line": {
     "text": "{subject}, linia orbity",
     "from": "57c270c2"
   },
+  "ops.surveyed": {
+    "text": "Zbadano: {body} (dla: {empire})",
+    "from": "983aed52"
+  },
   "ops.swapped_systems": {
     "text": "Zamieniono miejscami: {system} ↔ {with}",
     "from": "6f22523d"
+  },
+  "ops.switched_research": {
+    "text": "Zmieniono badania: {empire} ({old} → {technology})",
+    "from": "3ef7a718"
   },
   "ops.systems_by_id": {
     "text": "{systems} ({ids})",
@@ -1082,6 +1483,10 @@
     "text": "kolonia ({planet})",
     "from": "d7f0fb35"
   },
+  "ops.took_landscape_off": {
+    "text": "Usunięto: krajobraz {landscape} ({body})",
+    "from": "3dd46d4e"
+  },
   "ops.took_model_off": {
     "text": "Usunięto: model {model} ({body})",
     "from": "d3e93cd0"
@@ -1090,13 +1495,13 @@
     "text": "Usunięto: pierścień ({body})",
     "from": "303281e9"
   },
-  "ops.undid": {
-    "text": "Cofnięto „{edit}”",
-    "from": "5ea581f8"
+  "ops.took_system": {
+    "text": "Odebrano: {system} ({from}); usunięto: {what}",
+    "from": "939e6fc0"
   },
-  "ops.undo_of": {
-    "text": "Cofnięcie „{edit}”",
-    "from": "950e4d2d"
+  "ops.unkept_technology": {
+    "text": "Usunięto z opcji badań: {technology} ({empire})",
+    "from": "5e9e2894"
   },
   "ops.unmarked_home_system": {
     "text": "Usunięto oznaczenie układu macierzystego imperium: {system}",
@@ -1105,6 +1510,10 @@
   "ops.unprevented_lane": {
     "text": "Zniesiono zakaz: hiperlinia {a} ↔ {b} ({statements})",
     "from": "cc17b831"
+  },
+  "ops.unsurveyed": {
+    "text": "Cofnięto badanie: {body} (dla: {empire})",
+    "from": "cbf88efe"
   },
   "ops.updated_empire_counts": {
     "text": "Zaktualizowano liczby imperiów",
@@ -1141,5 +1550,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, linia orbity",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Dodano do federacji: {country}",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Usunięto z federacji: {country}",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Wyznaczono prezydenta federacji: {country}",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Przygotowano: niebiańska wojna ({first} ↔ {rival})",
+    "from": "4768ddaa"
   }
 }

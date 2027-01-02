@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { typedNumber } from "../lib/text";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { IconPicker, PickerTrigger, type IconPickerItem } from "./IconPicker";
 import { useDraft } from "./useDraft";
 import "./panels.css";
@@ -145,39 +145,6 @@ export function DialogField({
   );
 }
 
-/** One colour a swatch field offers; one with no `color` is named without a swatch. */
-export interface Swatch {
-  key: string;
-  label: string;
-  color?: string;
-}
-
-function swatchItem(swatch: Swatch): IconPickerItem {
-  return {
-    key: swatch.key,
-    label: swatch.label,
-    icon:
-      swatch.color === undefined ? undefined : (
-        <span className="swatch" style={{ background: swatch.color }} />
-      ),
-  };
-}
-
-/** A colour picked from a palette, shown as its swatch and its name. */
-export function SwatchField({
-  current,
-  swatches,
-  ...rest
-}: FieldBase & {
-  current: Swatch;
-  swatches: readonly Swatch[];
-  title?: string;
-  onOpen?: () => void;
-  onPick: (key: string) => void;
-}) {
-  return <PickerField current={swatchItem(current)} items={swatches.map(swatchItem)} {...rest} />;
-}
-
 /**
  * A yes or no, as a labelled checkbox in the field style. In an edit block it starts at the field
  * column and takes the rest of the row, so a long label wraps after its checkbox. `mixed` shows it
@@ -223,16 +190,22 @@ export function ToggleField({
 /** The editable fields a page opens with, under a small title, each row a label and its field. */
 export function EditBlock({
   title,
+  tail,
   className,
   children,
 }: {
   title: string;
+  /** At the far end of the title's line. */
+  tail?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div className={classes("edit-block", className)} role="group" aria-label={title}>
-      <div className="edit-block-title">{title}</div>
+      <div className="edit-block-title">
+        {title}
+        {tail !== undefined && <span className="edit-block-tail">{tail}</span>}
+      </div>
       <div className="edit-grid">{children}</div>
     </div>
   );
@@ -253,7 +226,13 @@ export function EditRow({
     <>
       <span className={classes("edit-label", lead !== undefined && "led")}>
         {lead}
-        {label}
+        {lead === undefined ? (
+          label
+        ) : (
+          <span className="label-text" title={label}>
+            {label}
+          </span>
+        )}
       </span>
       <span className="edit-cell">{children}</span>
     </>

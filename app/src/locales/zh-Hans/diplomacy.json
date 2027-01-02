@@ -1,0 +1,856 @@
+{
+  "diplomacy.title": {
+    "text": "{empire}的外交",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "搜索帝国",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "other": "{n}个帝国"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "无法读取此帝国的外交：{error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "宗主国",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "附属国",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "联邦",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "战争",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "战争",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "处于和平",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "other": "处于和平，{n}项停战"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}（主席国）",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "与{empire}交战",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "战争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side}对{enemies}个",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "自{date}起",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "other": "另有{n}场战争"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "无",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "使此帝国独立",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "本身是附属国",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "输入以查找帝国",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "帝国的紧密关系",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "显示",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "全部{count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "停战{count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "条约{count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "敌对{count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "紧密关系",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "战争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "停战",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "关系良好",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "中立",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "关系不佳",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "已相遇的帝国",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "正在读取帝国的外交……",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "没有匹配的帝国。",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "此帝国尚未遇到其他帝国。",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "宗主国",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "附属国",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "同一宗主国的附属国",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "联邦成员",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "战争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "停战至{year}",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "停战",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "失落帝国",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "觉醒帝国",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "极佳",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "良好",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "中立",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "紧张",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "恶劣",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "关系",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "存档中没有记录双方关系的好坏。",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}：{band}，{value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "对彼此的评价",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "存档只列出了部分原因。",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "other": "另外{n}个原因"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "收起",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "信任度",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "停战",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "开始日期",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "到期日期",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "结束停战",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "起因",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "战争",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "撕毁条约",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "条约",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "联邦",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "防御条约",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "独立保障",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "互不侵犯条约",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "商业协议",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "研究协议",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "移民协议",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "大使馆",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "敌对",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "宿敌",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "关闭边境",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "战争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie}（自{date}起）",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "选择一个帝国，查看两国之间的关系。",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "打开帝国",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "战争",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "联邦",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "无法读取存档的外交：{error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "other": "{n}个成员"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "主导国",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "主席国",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "已觉醒",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "沉睡中",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "战争",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "正在读取战争……",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "无法读取这场战争：{error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "战争目标",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "厌战度",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "进攻方",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "防御方",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "尚无",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "被占领的殖民地",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "议和还差什么",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "游戏不允许这场战争议和。战争会持续到其中一方消失为止。",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "这是一场全面战争。恒星系一经占领就会立即易主，因此双方都无需同意任何条件。",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "进攻方的战争目标是{goal}。",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "other": "防御方仍控制着{n}个殖民地："
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "防御方的所有殖民地都已被占领。",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "结束战争",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "结束{name}？",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "双方停止战斗，如同无条件和平。被占领的殖民地会在开始游玩后几天内归还其所有者。任何一方都不会得到所宣称的恒星系，进攻方也不会达成战争目标。",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "结束但不停战",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "结束并停战",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "Galaxy Forge尚未测试过结束这种战争。",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "游戏不允许这场战争议和。结束它会跳过游戏在一方消失时执行的所有处理。",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "让{name}退出这场战争",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "让{name}退出这场战争？",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "战争会在没有它的情况下继续。它占领的殖民地会归还其所有者，它被占领的殖民地也会归还给它。",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "退出但不停战",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "退出并停战",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "正在读取联邦……",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "无法读取这个联邦：{error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "成立日期",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "等级",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "经验",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "团结度",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "成员",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "合作成员国",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "这种战争结束时，游戏会执行额外的处理，而此编辑会跳过其中的大部分。相关的某些事件可能不会发生。",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "关系",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "显示帝国自身的颜色",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.layer": {
+    "text": "按外交着色",
+    "from": "a4db25b8"
+  },
+  "diplomacy.map.show": {
+    "text": "在地图上显示",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "帝国评价",
+    "from": "f2d5044c"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "着色依据",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "集团",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "评价",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "帝国",
+    "from": "bb577d43"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire}及其附属国",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "无集团",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "选中的帝国",
+    "from": "6b94a64c"
+  },
+  "diplomacy.map.not_met": {
+    "text": "未相遇",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "正在读取存档的外交……",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "帝国评价",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "视图",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "表格",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "单个帝国",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "所有帝国",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "点击一个帝国，将它放到中心。点击中心的帝国可查看所有帝国。",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "点击一个帝国，只看它自己的连线。",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "帝国离中心越近，双方关系越好。",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "指向一个帝国，突出显示它的连线。",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "评价",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "条约与战争",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "宗主国与附属国",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "联邦",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "other": "{n}个帝国未相遇"
+    },
+    "from": "6019e373"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "数值",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.hint": {
+    "text": "点击方格可打开这两个帝国。",
+    "from": "679aea37"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a}和{b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "此存档中没有两个可以比较的帝国。",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.subject_of": {
+    "text": "{a}是{b}的附属国",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "同一宗主国的附属国",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "在同一联邦中",
+    "from": "0772f797"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "战争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "对方的宗主国",
+    "from": "cbf3b2a8"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "对方的附属国",
+    "from": "141fef61"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "同一联邦",
+    "from": "82e35b64"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "停战",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "条约",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "选择由哪个成员担任主席国",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "添加成员",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "添加成员…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "与某个成员关系不佳",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "将{name}移出此联邦",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "将{name}加入此联邦？",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "{name}与以下成员关系不佳：{members}。游戏可能会在一个月内再次将其移出联邦。",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "仍然添加",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "发起天堂之战…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "天堂之战即将到来。在游戏中载入存档并取消暂停即可。",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "发起天堂之战",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "两个失落帝国将觉醒并相互开战。",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "{name}已经觉醒。选择由谁觉醒来与它交战。",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "率先觉醒",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "对手",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "选择一个失落帝国。",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "首个帝国觉醒",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "对手觉醒",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "战争开始",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "最迟第{day}天",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "3周内",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "从载入存档并取消暂停时开始计算。之后其他帝国会像正常游戏中一样选择阵营。",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "完成设置",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "正在读取失落帝国……",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "此存档无法发生天堂之战。需要满足以下所有条件：",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "是",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "否",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "Leviathans DLC",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "尚未发生过天堂之战，也没有即将到来的天堂之战",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "两个失落帝国。蜂巢思维的失落帝国只算作一个，因为其中一个觉醒时它们会合并",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "其中两个处于和平",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "其中两个的舰队实力超过60,000",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "其中一个仍在沉睡且不是机械帝国。机械帝国只能率先觉醒",
+    "from": "1bad9f7d"
+  }
+}

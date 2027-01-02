@@ -4,12 +4,13 @@
 //! trinaries.
 
 use crate::common;
-
 use sgf_core::ops::{BodyKind, BodySpec, Op, SystemSpec};
 use sgf_gamedata::GameData;
-use sgf_gamedata::deposit_roll::{Kind, RollBody, fitting};
+use sgf_gamedata::generate::deposit_roll::{Kind, RollBody, fitting};
+use sgf_gamedata::generate::multi_star::{
+    FiledReason, Shape, arrangements, file_star_class, star_types,
+};
 use sgf_gamedata::generate::{BuiltSystem, ForSaveError, GenerateError, Pick, for_save, joined_op};
-use sgf_gamedata::multi_star::{FiledReason, Shape, arrangements, file_star_class, star_types};
 use sgf_gamedata::views::StarClassView;
 
 use common::layouts::stars;
@@ -164,10 +165,13 @@ fn filing_takes_no_special_only_class_and_breaks_ties_in_definition_order() {
             file_star_class(&gd, &keys(&["pc_a", "pc_b"]), Some(class)),
             Err(GenerateError::NotFileable(class.to_owned()))
         );
-        let view = StarClassView::new(gd.star_classes.get(class).expect(class), &gd.loc);
+        let view = StarClassView::new(gd.bodies.star_classes.get(class).expect(class), &gd.loc);
         assert_eq!(view.fileable, None, "{class} is left out of the class list");
     }
-    let view = StarClassView::new(gd.star_classes.get("sc_z_pair").expect("a pair"), &gd.loc);
+    let view = StarClassView::new(
+        gd.bodies.star_classes.get("sc_z_pair").expect("a pair"),
+        &gd.loc,
+    );
     assert_eq!(view.fileable, Some(true));
 }
 
@@ -226,7 +230,7 @@ fn a_star_class_names_the_modifiers_it_puts_on_its_systems() {
     let Some(gd) = INSTALL.as_ref() else {
         return;
     };
-    let view = |key: &str| StarClassView::new(gd.star_classes.get(key).expect(key), &gd.loc);
+    let view = |key: &str| StarClassView::new(gd.bodies.star_classes.get(key).expect(key), &gd.loc);
     let neutron = view("sc_neutron_star").modifiers.expect("a neutron star's");
     assert_eq!(neutron.len(), 1);
     assert_eq!(neutron[0].key, "ship_speed_reduction");
@@ -389,14 +393,7 @@ fn a_built_system_rolls_its_chosen_stars_and_adds_as_rolled() {
     };
     let pick = |built: &BuiltSystem| Pick::Built(built.clone());
     let mut session = open_4_5();
-    let black_hole = gd.star_classes.get("sc_black_hole").expect("sc_black_hole");
-    let zeroed: Vec<&str> = black_hole
-        .planet_odds
-        .iter()
-        .filter(|(_, odds)| *odds == 0.0)
-        .map(|(class, _)| class.as_str())
-        .collect();
-    assert!(zeroed.contains(&"pc_gas_giant"), "{zeroed:?}");
+    let zeroed = black_hole_zeroes(gd);
     let mut drawn = 0;
     for seed in 0..12 {
         let spec = for_save(gd, &session, seed, SPOT, &pick(&built)).expect("the roll");
@@ -525,7 +522,8 @@ fn with_moons(planet: &BodySpec) -> impl Iterator<Item = &BodySpec> {
 
 /// The planet classes a black hole's own class zeroes: the habitable ones and gas giants.
 fn black_hole_zeroes(gd: &GameData) -> Vec<&str> {
-    let black_hole = gd.star_classes.get("sc_black_hole").expect("sc_black_hole");
+    let star_classes = &gd.bodies.star_classes;
+    let black_hole = star_classes.get("sc_black_hole").expect("sc_black_hole");
     let zeroed: Vec<&str> = black_hole
         .planet_odds
         .iter()
@@ -545,7 +543,8 @@ fn each_built_star_keeps_its_own_class_planet_count_and_odds() {
         return;
     };
     let zeroed = black_hole_zeroes(gd);
-    let most = gd.star_classes.get("sc_black_hole").expect("sc_black_hole");
+    let star_classes = &gd.bodies.star_classes;
+    let most = star_classes.get("sc_black_hole").expect("sc_black_hole");
     let most = most.num_planets.expect("a black hole's planet count").max as usize;
     let built = BuiltSystem {
         layout: "trinary_init_02".to_owned(),
@@ -645,7 +644,7 @@ fn a_built_game_pair_keeps_each_star_within_its_own_range() {
         planets: true,
     };
     let most = |class: &str| {
-        let class = gd.star_classes.get(class).expect(class);
+        let class = gd.bodies.star_classes.get(class).expect(class);
         class.num_planets.expect("a planet count").max as usize
     };
     // The centre's 3 to 5 places, and the companion's 2 to 3.
@@ -671,6 +670,7 @@ fn random_binaries_and_trinaries_roll_only_layouts_of_that_many_stars() {
         return;
     };
     let session = open_4_5();
+    let star_classes = &gd.bodies.star_classes;
     for (count, layouts) in [
         (2, ["binary_init_01", "binary_init_02"]),
         (3, ["trinary_init_01", "trinary_init_02"]),
@@ -684,7 +684,7 @@ fn random_binaries_and_trinaries_roll_only_layouts_of_that_many_stars() {
                 spec.initializer
             );
             assert_eq!(stars(&spec).len(), count, "seed {seed}");
-            let class = gd.star_classes.get(&spec.star_class).expect("its class");
+            let class = star_classes.get(&spec.star_class).expect("its class");
             assert_eq!(class.planets.len(), count, "seed {seed}");
             if !seen.contains(&spec.initializer) {
                 seen.push(spec.initializer.clone());

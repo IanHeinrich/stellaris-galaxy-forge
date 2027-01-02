@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::json;
-use sgf_app_lib::commands::DOCUMENT_CHANGED_EVENT;
+use sgf_app_lib::events::DOCUMENT_CHANGED_EVENT;
 use sgf_app_lib::views::{DocumentChange, DocumentChanged};
 use sgf_core::views::{ErrorKind, OpenResult, SaveResult};
 use tauri::test::MockRuntime;

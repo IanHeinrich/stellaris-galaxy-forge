@@ -34,5 +34,9 @@ name = "corpus"
 path = "tests/corpus.rs"
 
 [[test]]
+name = "sample_counts"
+path = "tests/sample_counts.rs"
+
+[[test]]
 name = "scenario_corpus"
 path = "tests/scenario_corpus.rs"

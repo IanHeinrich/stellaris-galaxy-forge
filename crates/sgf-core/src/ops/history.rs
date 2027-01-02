@@ -3,8 +3,7 @@
 
 use crate::document::Document;
 use crate::message::Message;
-use crate::ops::{Applied, MetaEdit, OpError, Recorded, refresh, slots};
-use crate::overlay::Anchor;
+use crate::ops::{Applied, Beside, OpError, Replaced, anchors, refresh};
 use crate::projections::galaxy::GalaxyGraph;
 use crate::views::{HistoryEntry, HistoryView};
 
@@ -35,8 +34,8 @@ impl History {
         let Some(applied) = self.undo.pop() else {
             return Ok(None);
         };
-        restore_before(doc, &applied.before, applied.meta.as_ref());
-        let slots = slots(&applied.before);
+        restore_before(doc, &applied.slots, &applied.beside);
+        let slots = anchors(&applied.slots);
         if let Err(e) = refresh(doc, graph, &applied.touched, &slots) {
             let _ = replay_after(doc, &applied);
             let _ = refresh(doc, graph, &applied.touched, &slots);
@@ -56,13 +55,13 @@ impl History {
         let Some(applied) = self.redo.pop() else {
             return Ok(None);
         };
-        let slots = slots(&applied.before);
+        let slots = anchors(&applied.slots);
         if let Err(e) = replay_after(doc, &applied) {
             self.redo.push(applied);
             return Err(e);
         }
         if let Err(e) = refresh(doc, graph, &applied.touched, &slots) {
-            restore_before(doc, &applied.before, applied.meta.as_ref());
+            restore_before(doc, &applied.slots, &applied.beside);
             let _ = refresh(doc, graph, &applied.touched, &slots);
             self.redo.push(applied);
             return Err(e);
@@ -121,31 +120,33 @@ fn entry(seq: usize, applied: &Applied) -> HistoryEntry {
     }
 }
 
-/// Put back what an op displaced, most recent replacement first, and the `meta` it
-/// rewrote.
-pub(super) fn restore_before(
-    doc: &mut Document,
-    before: &[(Anchor, Recorded)],
-    meta: Option<&MetaEdit>,
-) {
-    for (anchor, prev) in before.iter().rev() {
-        prev.restore(doc, *anchor);
+/// Put back what an op displaced, most recent replacement first, and what it changed `beside`
+/// its slots.
+pub(super) fn restore_before(doc: &mut Document, slots: &[Replaced], beside: &Beside) {
+    for replaced in slots.iter().rev() {
+        replaced.before.restore(doc, replaced.slot);
     }
-    if let Some(meta) = meta {
+    if let Some(meta) = &beside.meta {
         doc.restore_meta(meta.before.clone());
+    }
+    if let (Some(marks), Some(added)) = (&beside.marks, doc.added_mut()) {
+        added.set_marks(marks.before.clone());
     }
 }
 
 /// Put back what an op wrote. On an error the document holds what it did before the call.
 fn replay_after(doc: &mut Document, applied: &Applied) -> Result<(), OpError> {
-    for (done, (anchor, recorded)) in applied.after.iter().enumerate() {
-        if let Err(e) = recorded.replay(doc, *anchor) {
-            restore_before(doc, &applied.before[..done], None);
+    for (done, replaced) in applied.slots.iter().enumerate() {
+        if let Err(e) = replaced.after.replay(doc, replaced.slot) {
+            restore_before(doc, &applied.slots[..done], &Beside::default());
             return Err(e.into());
         }
     }
-    if let Some(meta) = &applied.meta {
+    if let Some(meta) = &applied.beside.meta {
         doc.restore_meta(meta.after.clone());
+    }
+    if let (Some(marks), Some(added)) = (&applied.beside.marks, doc.added_mut()) {
+        added.set_marks(marks.after.clone());
     }
     Ok(())
 }

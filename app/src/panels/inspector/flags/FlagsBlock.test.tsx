@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../store/bindStores";
@@ -15,12 +13,15 @@ import { lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
 import { openWith } from "../../../test/session";
-import { FLAGS_FOLDED } from "./flagLists";
 import { FlagsBlock } from "./FlagsBlock";
 import { FlagSpreadBlock } from "./FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
 import { SystemFlags } from "./SystemFlags";
 import { described } from "../../../test/builders";
+import { useFlagPickerStore } from "../../../store/pickers/flagPickerStore";
+import { PickerOpener } from "../entity/picker/PickerMenu";
+import { PickerWindows } from "../../../test/pickerWindows";
+import { WAITING, failed } from "../../../lib/read";
 
 bindStores();
 
@@ -62,6 +63,41 @@ describe("a Flags block", () => {
     expect(html).toContain("Add flag…");
   });
 
+  it("names the empire the window adds to, and only what it does for the galaxy's own", () => {
+    const title = () => /<h1>([^<]*)<\/h1>/.exec(renderToStaticMarkup(<PickerWindows />))?.[1];
+    const open = () =>
+      (lastDrawn(({ type }) => type === PickerOpener, "the opener").onOpen as () => void)();
+    renderToStaticMarkup(
+      <FlagsBlock
+        holder={{ kind: "country", country: 0 }}
+        name="Ti Zru Conservers"
+        flags={FLAGS}
+        system={null}
+      />,
+    );
+    open();
+    expect(title()).toBe("Add a flag to Ti Zru Conservers");
+    useFlagPickerStore.getState().close();
+    renderToStaticMarkup(<FlagsBlock holder={{ kind: "galaxy" }} flags={FLAGS} system={null} />);
+    open();
+    expect(title()).toBe("Add a flag");
+  });
+
+  it.each([
+    ["is being read", WAITING, "Reading the flags…"],
+    ["couldn't be read", failed("busy"), "Couldn&#x27;t read this list: busy"],
+  ])("offers a typed name while the catalogue %s", (_name, choices, said) => {
+    country();
+    (lastDrawn(({ type }) => type === PickerOpener, "the opener").onOpen as () => void)();
+    useFlagPickerStore.setState({ choices });
+    expect(renderToStaticMarkup(<PickerWindows />)).not.toContain("Add “");
+    useFlagPickerStore.setState({ query: "my_flag" });
+    const html = renderToStaticMarkup(<PickerWindows />);
+    expect(html).toContain("Add “my_flag”");
+    expect(html).toContain(said);
+    expect(html).not.toContain("Nothing in your game sets or tests it");
+  });
+
   it("only lists the flags where the document doesn't edit them", async () => {
     await openFixtureScenario();
     const html = country();
@@ -72,13 +108,13 @@ describe("a Flags block", () => {
 });
 
 describe("a long Flags block", () => {
-  it("lists the first dozen with a Show all, and lets a name break after its underscores", () => {
+  it("lists the first eight with a button for the rest, and lets a name break after its underscores", () => {
     const many = dayOneFlags(...Array.from({ length: 20 }, (_, i) => `painted_galaxy_flag_${i}`));
     const html = renderToStaticMarkup(
       <FlagsBlock holder={{ kind: "galaxy" }} flags={many} system={null} />,
     );
-    expect(html.match(/class="flag-row"/g)).toHaveLength(FLAGS_FOLDED);
-    expect(html).toContain("Show all 20");
+    expect(html.match(/class="flag-row"/g)).toHaveLength(8);
+    expect(html).toContain("Show 12 more");
     expect(html).toContain("painted_<wbr/>galaxy_<wbr/>flag_<wbr/>0");
   });
 });

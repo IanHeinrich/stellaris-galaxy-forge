@@ -3,32 +3,27 @@
 //! keys a rule names are parsed, because a country or a ship runs to kilobytes of which the
 //! rules read one or two keys.
 
-use std::collections::{HashMap, HashSet};
-
 use crate::cst::Node;
 use crate::document::scan_inner;
 use crate::emit::megastructure::MEGASTRUCTURE_OWNER;
 use crate::emit::system::{NATURAL_WORMHOLE_OWNER, PLANET_HOLDER};
-use crate::entity::address;
-use crate::entity::views::EntityKind;
 use crate::format::save::galaxy::fleets::IDLE;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::scan::{self, Entity, Index, Value};
+use crate::validate::links;
 use crate::{NULL_ID, keys};
+
+use super::table::Table;
 
 /// `carrier.type` of a colony on a planet.
 const PLANET_CARRIER: &str = "planet";
 
-/// A table a finding names an entry of.
+/// What a finding names one of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Kind {
-    Entity(EntityKind),
-    Bypass,
-    AmbientObject,
-    OrbitalLine,
-    Leader,
-    Army,
+    /// A row of a table.
+    Row(links::Table),
     /// A top-level `nebula` section, by its place among them.
     Nebula,
     /// A `clusters` entry, by its place in the block.
@@ -36,33 +31,27 @@ pub(super) enum Kind {
 }
 
 impl Kind {
-    pub(super) const SYSTEM: Self = Self::Entity(EntityKind::System);
-    pub(super) const PLANET: Self = Self::Entity(EntityKind::Planet);
-    pub(super) const DEPOSIT: Self = Self::Entity(EntityKind::Deposit);
-    pub(super) const FLEET: Self = Self::Entity(EntityKind::Fleet);
-    pub(super) const SHIP: Self = Self::Entity(EntityKind::Ship);
-    pub(super) const STARBASE: Self = Self::Entity(EntityKind::Starbase);
-    pub(super) const COLONY: Self = Self::Entity(EntityKind::Colony);
-    pub(super) const MEGASTRUCTURE: Self = Self::Entity(EntityKind::Megastructure);
-    pub(super) const WORMHOLE: Self = Self::Entity(EntityKind::Wormhole);
-    pub(super) const SECTOR: Self = Self::Entity(EntityKind::Sector);
-    pub(super) const COUNTRY: Self = Self::Entity(EntityKind::Country);
+    pub(super) const SYSTEM: Self = Self::Row(links::Table::System);
+    pub(super) const PLANET: Self = Self::Row(links::Table::Planet);
+    pub(super) const DEPOSIT: Self = Self::Row(links::Table::Deposit);
+    pub(super) const FLEET: Self = Self::Row(links::Table::Fleet);
+    pub(super) const SHIP: Self = Self::Row(links::Table::Ship);
+    pub(super) const STARBASE: Self = Self::Row(links::Table::Starbase);
+    pub(super) const COLONY: Self = Self::Row(links::Table::Colony);
+    pub(super) const MEGASTRUCTURE: Self = Self::Row(links::Table::Megastructure);
+    pub(super) const WORMHOLE: Self = Self::Row(links::Table::Wormhole);
+    pub(super) const SECTOR: Self = Self::Row(links::Table::Sector);
+    pub(super) const COUNTRY: Self = Self::Row(links::Table::Country);
+    pub(super) const BYPASS: Self = Self::Row(links::Table::Bypass);
+    pub(super) const AMBIENT_OBJECT: Self = Self::Row(links::Table::AmbientObject);
+    pub(super) const ORBITAL_LINE: Self = Self::Row(links::Table::OrbitalLine);
+    pub(super) const LEADER: Self = Self::Row(links::Table::Leader);
+    pub(super) const ARMY: Self = Self::Row(links::Table::Army);
 
-    /// The table's path in the save: `planets.planet`, `fleet`.
+    /// Its path in the save: `planets.planet`, `fleet`.
     pub(super) fn path(self) -> String {
         match self {
-            Self::Entity(kind) => {
-                let table = address(kind);
-                match table.inner {
-                    Some(inner) => format!("{}.{inner}", table.section),
-                    None => table.section.to_owned(),
-                }
-            }
-            Self::Bypass => keys::BYPASSES.to_owned(),
-            Self::AmbientObject => keys::AMBIENT_OBJECT.to_owned(),
-            Self::OrbitalLine => keys::ORBITAL_LINE.to_owned(),
-            Self::Leader => keys::LEADERS.to_owned(),
-            Self::Army => keys::ARMY.to_owned(),
+            Self::Row(table) => table.path().replace('/', "."),
             Self::Nebula => keys::NEBULA.to_owned(),
             Self::Cluster => keys::CLUSTERS.to_owned(),
         }
@@ -84,40 +73,6 @@ impl Ref {
     /// `planets.planet 9010`: the table's path and the entry's id, as the file writes them.
     pub(super) fn text(self) -> String {
         format!("{} {}", self.kind.path(), self.id)
-    }
-}
-
-/// The entries of one table: each id in file order with whether it is live rather than a
-/// tombstone, and what the rules read from the live ones.
-pub(super) struct Table<T> {
-    pub entries: Vec<(u32, bool)>,
-    /// The first live entry of each id.
-    pub live: HashMap<u32, T>,
-}
-
-impl<T> Table<T> {
-    fn empty() -> Self {
-        Self {
-            entries: Vec::new(),
-            live: HashMap::new(),
-        }
-    }
-
-    pub(super) fn has(&self, id: u32) -> bool {
-        self.live.contains_key(&id)
-    }
-
-    pub(super) fn get(&self, id: u32) -> Option<&T> {
-        self.live.get(&id)
-    }
-
-    /// The live entries in file order, an id held twice given once.
-    pub(super) fn iter(&self) -> impl Iterator<Item = (u32, &T)> {
-        let mut seen = HashSet::new();
-        self.entries
-            .iter()
-            .filter(move |&&(id, live)| live && seen.insert(id))
-            .filter_map(|&(id, _)| Some((id, self.live.get(&id)?)))
     }
 }
 
@@ -190,6 +145,8 @@ pub(super) struct Colony {
 pub(super) struct Megastructure {
     pub origin: Option<u32>,
     pub bypass: Option<u32>,
+    /// `killed=yes`: 4.6 keeps the row of one that is gone, which its system no longer lists.
+    pub killed: bool,
 }
 
 /// What owns a bypass.
@@ -273,20 +230,20 @@ impl Save {
                 top(keys::GALACTIC_OBJECT),
                 keys::GALACTIC_OBJECT,
                 system,
-            )?,
+            ),
             planets: table(
                 src,
                 &inner(&planets_index, keys::PLANET),
                 keys::PLANETS,
                 planet,
-            )?,
-            deposits: table(src, top(keys::DEPOSIT), keys::DEPOSIT, deposit)?,
-            fleets: table(src, top(keys::FLEET), keys::FLEET, fleet)?,
+            ),
+            deposits: table(src, top(keys::DEPOSIT), keys::DEPOSIT, deposit),
+            fleets: table(src, top(keys::FLEET), keys::FLEET, fleet),
             ships: table(src, top(keys::SHIPS), keys::SHIPS, |f| {
                 Ok(Ship {
                     fleet: f.id(keys::FLEET),
                 })
-            })?,
+            }),
             starbases: table(
                 src,
                 &inner(&starbases_index, keys::STARBASES),
@@ -296,18 +253,18 @@ impl Save {
                         station: f.id(keys::STATION),
                     })
                 },
-            )?,
-            colonies: match index.section(keys::COLONY) {
-                Some(_) => Some(table(src, top(keys::COLONY), keys::COLONY, colony)?),
-                None => None,
-            },
+            ),
+            colonies: index
+                .section(keys::COLONY)
+                .map(|_| table(src, top(keys::COLONY), keys::COLONY, colony)),
             megastructures: table(src, top(keys::MEGASTRUCTURES), keys::MEGASTRUCTURES, |f| {
                 Ok(Megastructure {
                     origin: f.origin()?,
                     bypass: f.id(keys::BYPASS),
+                    killed: f.has(keys::KILLED),
                 })
-            })?,
-            bypasses: table(src, top(keys::BYPASSES), keys::BYPASSES, bypass)?,
+            }),
+            bypasses: table(src, top(keys::BYPASSES), keys::BYPASSES, bypass),
             wormholes: table(
                 src,
                 top(keys::NATURAL_WORMHOLES),
@@ -318,12 +275,12 @@ impl Save {
                         bypass: f.id(keys::BYPASS),
                     })
                 },
-            )?,
+            ),
             ambient_objects: table(src, top(keys::AMBIENT_OBJECT), keys::AMBIENT_OBJECT, |f| {
                 Ok(Placed {
                     origin: f.origin()?,
                 })
-            })?,
+            }),
             orbital_lines: index
                 .section(keys::ORBITAL_LINE)
                 .map(|_| ids_only(top(keys::ORBITAL_LINE))),
@@ -331,8 +288,8 @@ impl Save {
                 Ok(Sector {
                     systems: f.ids(keys::SYSTEMS)?,
                 })
-            })?,
-            countries: table(src, top(keys::COUNTRY), keys::COUNTRY, country)?,
+            }),
+            countries: table(src, top(keys::COUNTRY), keys::COUNTRY, country),
             leaders: ids_only(top(keys::LEADERS)),
             armies: ids_only(top(keys::ARMY)),
             system_counter: index
@@ -341,8 +298,8 @@ impl Save {
                     Value::Scalar(span) => id_text(span.slice(src)),
                     Value::Block { .. } => None,
                 }),
-            nebulae: nebulae(src, index)?,
-            clusters: clusters(src, index)?,
+            nebulae: nebulae(src, index),
+            clusters: clusters(src, index),
         })
     }
 
@@ -354,12 +311,12 @@ impl Save {
             (Kind::DEPOSIT, &self.deposits.entries),
             (Kind::MEGASTRUCTURE, &self.megastructures.entries),
             (Kind::WORMHOLE, &self.wormholes.entries),
-            (Kind::AmbientObject, &self.ambient_objects.entries),
+            (Kind::AMBIENT_OBJECT, &self.ambient_objects.entries),
             (Kind::FLEET, &self.fleets.entries),
             (Kind::SHIP, &self.ships.entries),
             (Kind::STARBASE, &self.starbases.entries),
-            (Kind::Leader, &self.leaders.entries),
-            (Kind::Army, &self.armies.entries),
+            (Kind::LEADER, &self.leaders.entries),
+            (Kind::ARMY, &self.armies.entries),
             (Kind::COUNTRY, &self.countries.entries),
         ];
         if let Some(colonies) = &self.colonies {
@@ -391,9 +348,9 @@ impl Save {
             }
             Kind::MEGASTRUCTURE => self.megastructures.get(id)?.origin,
             Kind::WORMHOLE => self.wormholes.get(id)?.origin,
-            Kind::AmbientObject => self.ambient_objects.get(id)?.origin,
+            Kind::AMBIENT_OBJECT => self.ambient_objects.get(id)?.origin,
             Kind::STARBASE => self.lister(|s| &s.starbases, id),
-            Kind::Bypass => self.lister(|s| &s.bypasses, id),
+            Kind::BYPASS => self.lister(|s| &s.bypasses, id),
             _ => None,
         };
         system.filter(|&s| self.systems.has(s))
@@ -516,21 +473,28 @@ fn table<T>(
     entities: &[Entity],
     section: &'static str,
     read: impl Fn(&Fields) -> Result<T, ProjectionError>,
-) -> Result<Table<T>, ProjectionError> {
+) -> Table<T> {
     let mut table = Table::empty();
     for entity in entities {
         let Ok(id) = u32::try_from(entity.id) else {
             continue;
         };
-        let fields = Fields::of(src, entity, section)?;
-        table.entries.push((id, fields.is_some()));
-        if let Some(fields) = fields
-            && !table.live.contains_key(&id)
-        {
-            table.live.insert(id, read(&fields)?);
+        let live = matches!(entity.value, Value::Block { .. });
+        table.entries.push((id, live));
+        if !live || table.has(id) {
+            continue;
+        }
+        let read = Fields::of(src, entity, section).and_then(|f| f.map(|f| read(&f)).transpose());
+        match read.ok().flatten() {
+            Some(read) => {
+                table.live.insert(id, read);
+            }
+            None => {
+                table.unread.insert(id);
+            }
         }
     }
-    Ok(table)
+    table
 }
 
 /// A table whose entries the rules only count by id.
@@ -668,29 +632,32 @@ fn country(f: &Fields) -> Result<Country, ProjectionError> {
     })
 }
 
-fn nebulae(src: &[u8], index: &Index) -> Result<Vec<Vec<u32>>, ProjectionError> {
-    index
-        .sections_named(keys::NEBULA)
+/// One that can't be read names none.
+fn nebulae(src: &[u8], index: &Index) -> Vec<Vec<u32>> {
+    let nebulae = index.sections_named(keys::NEBULA);
+    nebulae
         .map(|section| {
-            let node = read::section_node(keys::NEBULA, section, src)?;
-            Ok(node
-                .children()
+            let Ok(node) = read::section_node(keys::NEBULA, section, src) else {
+                return Vec::new();
+            };
+            node.children()
                 .iter()
                 .filter(|child| child.key_str(src) == Some(keys::GALACTIC_OBJECT))
                 .filter_map(|child| child.scalar_str(src)?.parse().ok())
                 .filter(|&id| id != NULL_ID)
-                .collect())
+                .collect()
         })
         .collect()
 }
 
-fn clusters(src: &[u8], index: &Index) -> Result<Vec<Vec<u32>>, ProjectionError> {
-    let Some(section) = index.section(keys::CLUSTERS) else {
-        return Ok(Vec::new());
+/// None when the block can't be read.
+fn clusters(src: &[u8], index: &Index) -> Vec<Vec<u32>> {
+    let section = index.section(keys::CLUSTERS);
+    let node = section.and_then(|section| read::section_node(keys::CLUSTERS, section, src).ok());
+    let Some(node) = node else {
+        return Vec::new();
     };
-    let node = read::section_node(keys::CLUSTERS, section, src)?;
-    Ok(node
-        .children()
+    node.children()
         .iter()
         .map(|cluster| {
             read::ids(cluster, keys::OBJECTS, src)
@@ -698,5 +665,5 @@ fn clusters(src: &[u8], index: &Index) -> Result<Vec<Vec<u32>>, ProjectionError>
                 .filter(|&id| id != NULL_ID)
                 .collect()
         })
-        .collect())
+        .collect()
 }

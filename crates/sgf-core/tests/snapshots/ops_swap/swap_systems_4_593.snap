@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Gaping Maw #4 and Ophala #593
-inverse: SwapSystems { system: 4, with: 593 }
 
 --- gamestate
 +++ gamestate

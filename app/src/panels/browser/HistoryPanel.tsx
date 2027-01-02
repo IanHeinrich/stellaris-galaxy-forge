@@ -1,7 +1,7 @@
 import type { HistoryEntry } from "../../generated/HistoryEntry";
 import { nextUndo, useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { ChangeList, type Change } from "../ChangeList";
 import "./browser.css";
 

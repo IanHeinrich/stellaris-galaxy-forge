@@ -3,21 +3,22 @@ import type { Flag } from "../../../generated/Flag";
 import type { FlagHolder } from "../../../generated/FlagHolder";
 import type { FlagLevel } from "../../../generated/FlagLevel";
 import { documentCapabilities } from "../../../lib/capabilities";
-import { editsFlags, flagCard, flagLevel, flagWhen, holderKey } from "../../../lib/gameFlags";
+import { editsFlags, flagLevel, flagReadCard, flagWhen, holderKey } from "../../../lib/gameFlags";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
-import type { FlagTarget } from "../../../store/flagPickerStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import type { FlagTarget } from "../../../store/pickers/flagPickerStore";
+import { hasGameData, useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
-import { PlanetPicker } from "../entity/PlanetPicker";
+import { EntityPicker } from "../entity/picker/EntityPicker";
 import { RemoveButton } from "../entity/RowParts";
+import { PartPage } from "../PartPage";
 import { HoverCard } from "../HoverCard";
-import { useHoverCard } from "../useHoverCard";
+import { HoverRow } from "../HoverRow";
+import { InspectorList } from "../InspectorList";
 import { FLAG_PICKER } from "./FlagPicker";
-import { useFlagFilter, useFlagTemplates, useFolded } from "./flagLists";
-
-const byName = (flag: Flag) => flag.name;
+import { flagFilter, useFlagTemplates } from "./flagLists";
+import "./flags.css";
 
 /** A flag's name, free to break after each underscore rather than inside a word. */
 export function BreakableName({ name }: { name: string }) {
@@ -57,9 +58,19 @@ export function FlagCard({
   const key = flagKey(level, asked);
   const view = useFlagStore((s) => s.views.get(key));
   const requestView = useFlagStore((s) => s.requestView);
-  useEffect(() => requestView(level, asked), [requestView, level, asked]);
+  const loaded = useLoadedNow();
+  useEffect(() => requestView(level, asked), [requestView, level, asked, loaded]);
+  // The template a dynamic flag was made from can't be told while the templates couldn't be read.
+  const templates = useFlagStore((s) => s.templates.get(level));
   if (view === undefined) return null;
-  return <HoverCard id={cardId} item={flagCard(name, view, template)} rowId={rowId} />;
+  const unread =
+    view.kind === "ready" &&
+    view.value === null &&
+    template === null &&
+    templates?.kind === "failed"
+      ? templates
+      : view;
+  return <HoverCard id={cardId} item={flagReadCard(name, unread, template)} rowId={rowId} />;
 }
 
 /** The button that replaces the selection with every system that has flag `name`. */
@@ -104,63 +115,66 @@ function FlagLine({
   onSelect: (() => void) | null;
 }) {
   const t = useT();
-  const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const focusable = onRemove === null;
+  const ready = useGameDataStore(hasGameData);
+  const { name } = flag;
   return (
-    <div
-      id={id}
+    <HoverRow
       className="flag-row"
-      role={focusable ? "group" : undefined}
-      aria-label={focusable ? flag.name : undefined}
-      tabIndex={focusable ? 0 : undefined}
-      aria-describedby={focusable ? describedBy : undefined}
-      {...hover}
-      {...focus}
+      label={onRemove === null ? name : undefined}
+      focusable={onRemove === null}
+      card={
+        ready ? (cardId, rowId) => <FlagCard {...{ level, name, template, cardId, rowId }} /> : null
+      }
     >
-      <span className="flag-name mono">
-        <BreakableName name={flag.name} />
-      </span>
-      <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
-        {flagWhen(flag.value, today)}
-        {onSelect !== null && <SelectWithFlag name={flag.name} short onSelect={onSelect} />}
-      </span>
-      {onRemove !== null && (
-        <RemoveButton
-          className="flag-remove"
-          remove={{
-            title: t("flags.row.remove_title"),
-            label: t("flags.row.remove_label", { name: flag.name }),
-            run: onRemove,
-            describedBy,
-          }}
-        />
+      {(describedBy) => (
+        <>
+          <span className="flag-name mono">
+            <BreakableName name={name} />
+          </span>
+          <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
+            {flagWhen(flag.value, today)}
+            {onSelect !== null && <SelectWithFlag name={name} short onSelect={onSelect} />}
+          </span>
+          {onRemove !== null && (
+            <RemoveButton
+              remove={{
+                title: t("flags.row.remove_title"),
+                label: t("flags.row.remove_label", { name }),
+                run: onRemove,
+                describedBy,
+              }}
+            />
+          )}
+        </>
       )}
-      {shown && ready && (
-        <FlagCard level={level} name={flag.name} template={template} cardId={cardId} rowId={id} />
-      )}
-    </div>
+    </HoverRow>
   );
 }
 
 /**
  * A holder's flags, each with its date or timer, its card and, where the document edits this
  * holder's flags, its ✕ and the Add flag picker. `hidden` leaves out flags another block shows,
- * and `notes` go above the rows.
+ * and `notes` go above the rows. `alone` is for a page that
+ * shows nothing else.
  */
 export function FlagsBlock({
   holder,
+  name = null,
   flags,
   system,
   hidden,
   notes,
+  alone = false,
 }: {
   holder: FlagHolder;
+  /** What the holder is called, which the Add flag window says; the galaxy has none. */
+  name?: string | null;
   flags: readonly Flag[];
   /** The system whose details an add's check is staled by; `null` for none. */
   system: number | null;
   hidden?: (name: string) => boolean;
   notes?: ReactNode;
+  alone?: boolean;
 }) {
   const t = useT();
   const level = flagLevel(holder);
@@ -168,39 +182,35 @@ export function FlagsBlock({
   const today = useFileSessionStore((s) => s.meta?.date ?? null);
   const templateOf = useFlagTemplates(level);
   const shown = hidden === undefined ? flags : flags.filter((flag) => !hidden(flag.name));
-  const { field, listed } = useFlagFilter(shown, byName);
-  const { rows, toggle } = useFolded(listed);
   const key = holderKey(holder);
   const heldNames = flags.map((flag) => flag.name).join("\n");
   const target = useMemo(
     (): FlagTarget => ({
       key,
       holders: [{ holder, names: heldNames === "" ? [] : heldNames.split("\n") }],
+      name,
       level,
       system,
       sends: null,
     }),
     // The holder is named by its key, which a new object for the same holder keeps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key, level, heldNames, system],
+    [key, name, level, heldNames, system],
   );
   if (!editable && shown.length === 0 && notes === undefined) return null;
-  return (
-    <EditBlock
-      title={
-        shown.length === 0
-          ? t("flags.block.title")
-          : t("flags.block.title_count", { n: shown.length })
-      }
-    >
+  const count = shown.length;
+  const rows = (
+    <>
       {notes}
-      {field !== null && <div className="edit-wide">{field}</div>}
-      {shown.length === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
-      {listed.length > 0 && (
-        <div className="flag-list">
-          {rows.map((flag) => (
+      {count === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
+      <div className="flag-list">
+        <InspectorList
+          id="flags"
+          items={shown}
+          itemKey={(flag) => flag.name}
+          filter={flagFilter(shown, (flag) => flag.name)}
+          row={(flag) => (
             <FlagLine
-              key={flag.name}
               flag={flag}
               level={level}
               template={templateOf(flag.name)}
@@ -210,15 +220,18 @@ export function FlagsBlock({
                 holder.kind === "system" ? () => void selectSystemsWithFlag(flag.name) : null
               }
             />
-          ))}
-        </div>
-      )}
-      {toggle}
-      {editable && (
-        <div className="edit-wide">
-          <PlanetPicker kind={FLAG_PICKER} target={target} />
-        </div>
-      )}
+          )}
+          add={editable && <EntityPicker kind={FLAG_PICKER} target={target} />}
+        />
+      </div>
+    </>
+  );
+  if (alone) return <PartPage title={t("flags.block.script_title")}>{rows}</PartPage>;
+  return (
+    <EditBlock
+      title={count === 0 ? t("flags.block.title") : t("flags.block.title_count", { n: count })}
+    >
+      {rows}
     </EditBlock>
   );
 }

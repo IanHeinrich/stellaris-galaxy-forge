@@ -6,7 +6,7 @@ import { Camera } from "../Camera";
 import type { Pt } from "../../lib/geometry/pt";
 import type { LaneSource } from "../interaction/MapIntent";
 import { pickEdge, pickFeZone, pickNebula, pickPrevented, pickSystem, snapTarget } from "./index";
-import { newFeZone } from "../../lib/feZone";
+import { newFeZone } from "../../lib/scenario/feZone";
 import { SpatialGrid } from "../../lib/spatialGrid";
 import { DrawnPositions } from "../drawnPositions";
 import { PickIndex } from "./pickIndex";

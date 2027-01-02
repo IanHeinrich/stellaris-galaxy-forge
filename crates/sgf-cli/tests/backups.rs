@@ -1,7 +1,7 @@
 //! `sgf backups` and `sgf restore`.
 use std::path::Path;
 
-use crate::common::{SAMPLE, SCENARIO, backups, edit, ok, sgf, stdout};
+use crate::common::{SAMPLE, SCENARIO, apply, backups, edit, ok, sgf, stdout};
 
 /// `source` copied into `dir` as `name` and edited in place by `sgf apply`, which leaves a
 /// backup of it.
@@ -10,7 +10,7 @@ fn edited_in(dir: &Path, source: &str, name: &str) -> String {
     std::fs::copy(source, &path).unwrap();
     let path = path.to_str().unwrap().to_owned();
     let op = serde_json::json!({ "type": "MoveSystem", "system": 0, "x": -150.0, "y": 60.0 });
-    ok(&sgf(&["apply", &path, edit(&op).to_str().unwrap()]));
+    ok(&apply(&[&path, edit(&op).to_str().unwrap()]));
     path
 }
 

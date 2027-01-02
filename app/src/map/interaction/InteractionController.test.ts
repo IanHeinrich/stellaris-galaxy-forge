@@ -1,20 +1,25 @@
+import { Container } from "pixi.js";
+import type { MapLayer } from "../layers/MapLayer";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../store/editor/brushEdits", { spy: true });
+vi.mock("../../store/editor/editorEdits", { spy: true });
 import { name, systemNode } from "../../test/builders";
 import { stubModalDialog } from "../../test/canvas";
 import { until } from "../../test/wait";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
-
 import type { Nebula } from "../../generated/Nebula";
 import { DEFAULT_LAYERS } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
+import { applyWidened } from "../../store/editor/editorEdits";
+import { cutLanes } from "../../store/editor/brushEdits";
 import { run } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
+import { OPEN_RESULT } from "../../store/fixture";
+import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
 import { strokes } from "../layers/fixture";
-import type { DragState, MapLayer } from "../layers/MapLayer";
 import {
   current,
   effects,
@@ -69,22 +74,19 @@ describe("the symmetry guides", () => {
 describe("the middle button pressed during a system drag", () => {
   /** A system at the origin pressed and dragged 20 pixels right, its moves recorded. */
   function dragged() {
-    const applyOp = vi.fn(async () => true);
-    useEditorStore.setState({ applyOp });
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const { cam, surface } = mapOver([systemNode({ id: 1 })], [layer]);
+    vi.mocked(applyWidened).mockReset().mockResolvedValue(true);
+    const { cam, surface, positions } = mapOver([systemNode({ id: 1 })]);
     const from = cam.worldToScreen(0, 0);
     const at = { x: from.x + 20, y: from.y };
     const held = cam.screenToWorld(at.x, at.y);
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", at.x, at.y, { buttons: 1 });
-    const ghost = () => drags[drags.length - 1]?.ghosts[0];
-    return { applyOp, cam, surface, at, held: { x: held.x, y: held.y }, ghost };
+    const ghost = () => positions.drag?.ghosts[0];
+    return { cam, surface, at, held: { x: held.x, y: held.y }, ghost };
   }
 
   it("pans the map while it is held, and the drag commits where the left button is released", () => {
-    const { applyOp, cam, surface, at, held, ghost } = dragged();
+    const { cam, surface, at, held, ghost } = dragged();
 
     surface.fire("pointermove", at.x, at.y, { button: 1, buttons: 5 });
     surface.fire("pointermove", at.x + 100, at.y + 40, { buttons: 5 });
@@ -94,32 +96,32 @@ describe("the middle button pressed during a system drag", () => {
     });
     expect(ghost()).toMatchObject({ x: expect.closeTo(held.x), y: expect.closeTo(held.y) });
     surface.fire("pointermove", at.x + 100, at.y + 40, { button: 1, buttons: 1 });
-    expect(applyOp).not.toHaveBeenCalled();
+    expect(applyWidened).not.toHaveBeenCalled();
 
     const end = cam.worldToScreen(held.x + 10, held.y);
     surface.fire("pointermove", end.x, end.y, { buttons: 1 });
     surface.fire("pointerup", end.x, end.y);
-    expect(applyOp).toHaveBeenCalledTimes(1);
-    expect(applyOp.mock.calls[0]).toEqual([
+    expect(applyWidened).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(applyWidened).mock.calls[0]).toEqual([
       { type: "MoveSystem", system: 1, x: expect.closeTo(held.x + 10), y: expect.closeTo(held.y) },
     ]);
   });
 
   it("commits the drag when the left button is released first, and the middle pans on", () => {
-    const { applyOp, cam, surface, at, held } = dragged();
+    const { cam, surface, at, held } = dragged();
 
     surface.fire("pointermove", at.x, at.y, { button: 1, buttons: 5 });
     surface.fire("pointermove", at.x + 50, at.y, { buttons: 5 });
     surface.fire("pointermove", at.x + 50, at.y, { button: 0, buttons: 4 });
-    expect(applyOp).toHaveBeenCalledTimes(1);
-    expect(applyOp.mock.calls[0]).toEqual([
+    expect(applyWidened).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(applyWidened).mock.calls[0]).toEqual([
       { type: "MoveSystem", system: 1, x: expect.closeTo(held.x), y: expect.closeTo(held.y) },
     ]);
 
     surface.fire("pointermove", at.x + 80, at.y, { buttons: 4 });
     expect(cam.worldToScreen(held.x, held.y).x).toBeCloseTo(at.x + 80);
     surface.fire("pointerup", at.x + 80, at.y, { button: 1 });
-    expect(applyOp).toHaveBeenCalledTimes(1);
+    expect(applyWidened).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the dragged system under the pointer when the keys pan the camera", () => {
@@ -134,19 +136,17 @@ describe("the middle button pressed during a system drag", () => {
 describe("a drag under symmetry", () => {
   it("previews each counterpart moving by the image of the drag", () => {
     useToolStore.setState({ tool: "select", symmetry: { kind: "mirror", axis: "x" } });
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const { cam, surface } = mapOver(
-      [systemNode({ id: 1, x: 100, y: 50 }), systemNode({ id: 2, x: 100, y: -50 })],
-      [layer],
-    );
+    const { cam, surface, positions } = mapOver([
+      systemNode({ id: 1, x: 100, y: 50 }),
+      systemNode({ id: 2, x: 100, y: -50 }),
+    ]);
 
     const from = cam.worldToScreen(100, 50);
     const to = cam.worldToScreen(110, 60);
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", to.x, to.y);
 
-    const ghosts = drags[drags.length - 1]?.ghosts.map(({ id, x, y }) => ({ id, x, y }));
+    const ghosts = positions.drag?.ghosts.map(({ id, x, y }) => ({ id, x, y }));
     expect(ghosts).toHaveLength(2);
     expect(ghosts![0]).toEqual({ id: 1, x: expect.closeTo(110), y: expect.closeTo(60) });
     expect(ghosts![1]).toEqual({ id: 2, x: expect.closeTo(110), y: expect.closeTo(-60) });
@@ -156,8 +156,7 @@ describe("a drag under symmetry", () => {
 describe("a brush stroke", () => {
   it("keeps its preview until the edit it sent settles", async () => {
     const edit = pending();
-    const cutLanes = vi.fn(() => edit.promise);
-    useEditorStore.setState({ cutLanes });
+    vi.mocked(cutLanes).mockReset().mockReturnValue(edit.promise);
     const { surface, brush, mid } = laned("cut");
 
     surface.fire("pointerdown", mid.x, mid.y);
@@ -170,8 +169,7 @@ describe("a brush stroke", () => {
   });
 
   it("is dropped by the first Esc, and the second returns to Select", () => {
-    const cutLanes = vi.fn(async () => true);
-    useEditorStore.setState({ cutLanes });
+    vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
     const { surface, brush, mid } = laned("cut");
 
     surface.fire("pointerdown", mid.x, mid.y);
@@ -196,8 +194,7 @@ describe("a brush stroke", () => {
   });
 
   it("is dropped with the brush it belongs to when the tool changes", () => {
-    const cutLanes = vi.fn(async () => true);
-    useEditorStore.setState({ cutLanes });
+    vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
     const { surface, brush, mid } = laned("cut");
 
     surface.fire("pointerdown", mid.x, mid.y);
@@ -288,6 +285,24 @@ describe("a prevented pair's dash", () => {
   });
 });
 
+describe("a right-click on empty space", () => {
+  it("names the country whose territory a layer shows there", () => {
+    const owners = {
+      container: new Container(),
+      ownerAt: ({ x }: { x: number }) => (x < 0 ? 4 : null),
+    } as unknown as MapLayer;
+    const { cam, surface } = mapOver([], [owners]);
+    const at = (x: number) => {
+      const p = cam.worldToScreen(x, 0);
+      surface.fire("pointerdown", p.x, p.y, { button: 2 });
+      surface.fire("pointerup", p.x, p.y, { button: 2 });
+      return useMapChromeStore.getState().contextMenu?.target;
+    };
+    expect(at(-50)).toMatchObject({ kind: "space", country: 4 });
+    expect(at(50)).toEqual({ kind: "space", x: 50, y: 0 });
+  });
+});
+
 describe("switching tools by key", () => {
   it("lets go of the system the pointer was resting on", () => {
     const { surface, star } = laned("select");
@@ -331,5 +346,47 @@ describe("a deactivated controller", () => {
     surface.fire("pointerdown", star.x, star.y);
     surface.fire("pointerup", star.x, star.y);
     expect(useEditorStore.getState().selection).toEqual([1]);
+  });
+});
+
+describe("a system drag whose document goes", () => {
+  const reopened = {
+    ...OPEN_RESULT.galaxy,
+    systems: [systemNode({ id: 1, x: 200 })],
+    nebulae: [],
+  };
+
+  it.each([
+    ["is replaced by another", () => useGalaxyStore.getState().load(reopened)],
+    ["is closed", () => useGalaxyStore.getState().clear()],
+  ])("ends when it %s, and moves nothing on release", (_, go) => {
+    vi.mocked(applyWidened).mockReset().mockResolvedValue(true);
+    const { cam, surface, positions } = mapOver([systemNode({ id: 1 })]);
+    const from = cam.worldToScreen(0, 0);
+    surface.fire("pointerdown", from.x, from.y);
+    surface.fire("pointermove", from.x + 20, from.y, { buttons: 1 });
+    expect(positions.drag?.byId.has(1)).toBe(true);
+
+    go();
+    expect(positions.drag).toBeNull();
+
+    surface.fire("pointermove", from.x + 30, from.y, { buttons: 1 });
+    surface.fire("pointerup", from.x + 30, from.y);
+    expect(positions.drag).toBeNull();
+    expect(applyWidened).not.toHaveBeenCalled();
+  });
+});
+
+describe("a press on a system that has not moved past the drag threshold", () => {
+  it("keeps the system hovered, and is dropped by an Esc that goes no further", () => {
+    const { cam, surface } = mapOver([systemNode({ id: 1 })]);
+    const star = cam.worldToScreen(0, 0);
+    surface.fire("pointermove", star.x, star.y, { buttons: 0 });
+    surface.fire("pointerdown", star.x, star.y, { buttons: 1 });
+    surface.fire("pointermove", star.x + 1, star.y, { buttons: 1 });
+    expect(useEditorStore.getState().hover).toBe(1);
+    expect(key("keydown", "Escape")()).toBe(true);
+    surface.fire("pointerup", star.x + 1, star.y, { buttons: 0 });
+    expect(useEditorStore.getState().selection).toEqual([]);
   });
 });

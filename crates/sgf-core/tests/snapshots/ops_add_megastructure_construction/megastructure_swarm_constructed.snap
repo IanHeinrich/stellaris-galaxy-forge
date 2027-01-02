@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure #16 (dyson_swarm_3) in Alari system #169, with 1 modifier and 1 counter
-inverse: RemoveMegastructure { megastructure: 16, construction: Some(MegastructureConstruction { modifiers: [ConstructionModifier { on: Body { body: 0 }, timed: TimedModifier { modifier: "dyson_swarm_3_mod", days: None } }], deposits: [], variables: [VariableStep { variable: "dyson_swarm_counter", by: 1 }] }), left_out: 0, body_flags: Some(["has_megastructure"]) }
 
 --- gamestate
 +++ gamestate

@@ -119,6 +119,18 @@
     "text": "Não é preciso fazer nada. Mover o sistema o fixa em um só ponto.",
     "from": "8978a4fc"
   },
+  "issues.position_unread.title": {
+    "text": "Posição ou raio sem valor",
+    "from": "40681865"
+  },
+  "issues.position_unread.why": {
+    "text": "Uma posição ou o raio de uma nebulosa aqui usa uma conta, ou uma variável à qual este arquivo não dá um número antes desse ponto. O mapa a lê como 0. O jogo também, a menos que seu mod defina a variável em common/scripted_variables. Uma variável definida como uma conta ou como outra variável impede o jogo de carregar o cenário.",
+    "from": "2782f9ed"
+  },
+  "issues.position_unread.fix": {
+    "text": "Defina a variável como um número no arquivo do cenário, acima de onde ela é usada, e escreva o nome dela sem aspas. Ou mova o sistema ou a nebulosa no mapa, o que escreve a posição em números.",
+    "from": "6f52585b"
+  },
   "issues.duplicate_system_effect.title": {
     "text": "Sistema com mais de um bloco de efeitos",
     "from": "0757b545"
@@ -430,5 +442,57 @@
   "issues.bypass_slot_shared.fix": {
     "text": "Em um par de buracos de minhoca, clique em Renumerar, que escreve o par de novo nos mesmos lugares com novos ids. Exclua um portal ou hipervetor e adicione-o de novo. O editor ainda não consegue reparar nenhum outro tipo.",
     "from": "b25f3d70"
+  },
+  "issues.megastructure_away_from_planet.title": {
+    "text": "Megaestrutura em um sistema diferente do planeta dela",
+    "from": "deb7accf"
+  },
+  "issues.megastructure_away_from_planet.why": {
+    "text": "O planeta foi movido para outro sistema, e a megaestrutura dele ficou para trás. O jogo mantém os dois separados.",
+    "from": "c777f344"
+  },
+  "issues.megastructure_away_from_planet.fix": {
+    "text": "Mova o planeta para outro sistema, e a megaestrutura vai junto. No caso de uma Fornalha Arc, exclua-a e adicione uma nova no planeta.",
+    "from": "06d44113"
+  },
+  "issues.reference_broken.title": {
+    "text": "Vínculo quebrado no jogo salvo",
+    "from": "38c67193"
+  },
+  "issues.reference_broken.why": {
+    "text": "O jogo salvo pula o número de um sistema, aponta para algo que não existe ou tem duas partes que divergem, de um jeito que pode travar o jogo ou quebrar um buraco de minhoca.",
+    "from": "a197b8aa"
+  },
+  "issues.reference_broken.fix": {
+    "text": "Desfaça suas alterações uma a uma e salve depois de cada uma, até conseguir salvar. Se você salvou isto como cópia, não jogue a cópia. Se não esperava por isso, relate um bug e envie o jogo salvo que você abriu.",
+    "from": "8260886b"
+  },
+  "issues.reference_mismatch.title": {
+    "text": "Vínculos divergentes no jogo salvo",
+    "from": "f93948d7"
+  },
+  "issues.reference_mismatch.why": {
+    "text": "Uma parte do jogo salvo aponta para algo que não existe, ou duas partes divergem. Isso é raro em jogos salvos escritos pelo Stellaris, e o jogo pode lidar bem com isso. Uma colônia em um planeta que não aponta para nenhuma colônia perde a estabilidade e para de funcionar.",
+    "from": "1642e7a5"
+  },
+  "issues.reference_mismatch.fix": {
+    "text": "Guarde um backup do jogo salvo que você abriu antes de jogar este. Se não esperava por isso, relate um bug com esse jogo salvo e o texto do problema.",
+    "from": "42710824"
+  },
+  "issues.entry_skipped.title": {
+    "text": "Parte do jogo salvo está danificada",
+    "from": "2c793b23"
+  },
+  "issues.entry_skipped.why": {
+    "text": "Esta parte está danificada ou escrita de uma forma que o Galaxy Forge não conhece. O mapa e as páginas a deixam de fora, e ela fica no arquivo como estava. Alterações que precisam dela são recusadas.",
+    "from": "1e512f03"
+  },
+  "issues.entry_skipped.fix": {
+    "text": "Carregue o jogo salvo no Stellaris, salve de novo lá e abra o novo jogo salvo aqui. Se o problema continuar, relate um bug e envie o jogo salvo.",
+    "from": "b7130922"
+  },
+  "issues.entry_skipped.fix_position": {
+    "text": "Um sistema com a posição danificada é mostrado no centro da galáxia. Mova-o para dar a ele uma nova posição.",
+    "from": "8eec829f"
   }
 }

@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Removed flag was_recently_targeted_by_voidworms from Red Giant Empire #0
-inverse: AddFlag { holder: Country { country: 0 }, name: "was_recently_targeted_by_voidworms", value: Some(Timed { date: 62808000, days: 12600 }) }
 
 --- gamestate
 +++ gamestate

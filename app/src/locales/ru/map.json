@@ -215,6 +215,10 @@
     "text": "Точка появления · вес {weight}",
     "from": "3ce6b264"
   },
+  "map.system.belt_radius": {
+    "text": "r {radius}",
+    "from": "10519e43"
+  },
   "map.system.handle_belt": {
     "text": "Пояс · {kind} · r {radius}",
     "from": "1ba91362"
@@ -235,9 +239,21 @@
     "text": "Уровень",
     "from": "1709305c"
   },
+  "map.system.more_fleets": {
+    "text": "и еще {count}",
+    "from": "1a261270"
+  },
+  "map.system.spread_fleets": {
+    "text": "Нажмите, чтобы показать их по отдельности",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Базовая отдача до модификаторов государства",
     "from": "aa2cf4aa"
+  },
+  "map.territory.system": {
+    "text": "{system} · {owner}",
+    "from": "8920bb88"
   },
   "map.waylines.network_line": {
     "text": "Сеть {network} · {stations}",

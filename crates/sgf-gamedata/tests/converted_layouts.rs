@@ -8,10 +8,10 @@ use std::collections::BTreeSet;
 
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
-use sgf_gamedata::layouts::{CONVERTED_LAYOUTS, Eligibility, UNIQUE_SYSTEM};
-use sgf_gamedata::menu::special_layouts;
+use sgf_gamedata::generate::layouts::{CONVERTED_LAYOUTS, Eligibility, UNIQUE_SYSTEM};
+use sgf_gamedata::generate::menu::special_layouts;
 
-use common::layouts::{by_name, of};
+use common::layouts::{by_name, fixed_key, of};
 use common::{INSTALL, SPOT};
 
 /// The point nearest [`SPOT`], on a grid, that stands 10 from every system of `session`.
@@ -176,21 +176,21 @@ fn converted_layouts_come_without_their_empires_civilisations_and_start_flags() 
     let earth = spec
         .planets
         .iter()
-        .find(|p| p.name.as_deref() == Some("NAME_Earth"))
+        .find(|p| fixed_key(p) == Some("NAME_Earth"))
         .expect("Earth");
     assert_eq!(earth.class, "pc_continental");
     assert_eq!(
         earth.entity_name.as_deref(),
         Some("continental_planet_earth_entity")
     );
-    let moons: Vec<Option<&str>> = earth.moons.iter().map(|m| m.name.as_deref()).collect();
+    let moons: Vec<Option<&str>> = earth.moons.iter().map(|m| fixed_key(m)).collect();
     assert_eq!(moons, [Some("NAME_Luna")]);
     for seed in 0..20 {
         let spec = by_name(gd, seed, "Gen", SPOT, "sol_system_initializer").unwrap();
         let earth = spec
             .planets
             .iter()
-            .find(|p| p.name.as_deref() == Some("NAME_Earth"))
+            .find(|p| fixed_key(p) == Some("NAME_Earth"))
             .expect("Earth");
         assert!(
             !earth.deposits.is_empty(),

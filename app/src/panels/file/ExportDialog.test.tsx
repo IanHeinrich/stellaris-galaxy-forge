@@ -5,16 +5,14 @@ import { detail } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { OPEN_RESULT, exportReport } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { ExportDialog, ExportForm, ExportReportRows } from "./ExportDialog";
-import { PAINT_CHECK } from "../../lib/paintCopy";
+import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
 import { fallenEmpiresSummary, omittedLines, seatsSummary } from "./exportReport";
 import { t } from "../../lib/i18n";
 

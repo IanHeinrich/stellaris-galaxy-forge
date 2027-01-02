@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Lavis system #0 and Impal Tov #398
-inverse: SwapSystems { system: 0, with: 398 }
 
 --- gamestate
 +++ gamestate

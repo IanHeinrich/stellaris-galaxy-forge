@@ -1,11 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
+import { useKnownProblemsStore } from "../../store/file/knownProblemsStore";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { knownProblem } from "../../test/builders";

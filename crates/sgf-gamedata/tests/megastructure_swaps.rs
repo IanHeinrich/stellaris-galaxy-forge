@@ -58,7 +58,7 @@ const ORB: [&str; 3] = ["fx_orb_0", "fx_orb_1", "fx_orb_2"];
 fn made(gd: &GameData, class: Option<&str>, flags: &[&str]) -> Vec<String> {
     let flags: Vec<String> = flags.iter().map(|flag| (*flag).to_owned()).collect();
     ORB.iter()
-        .map(|kind| made_at(&gd.megastructures, kind, class, &flags))
+        .map(|kind| made_at(&gd.structures.megastructures, kind, class, &flags))
         .collect()
 }
 
@@ -81,7 +81,7 @@ fn a_stage_becomes_the_stage_of_the_chain_its_site_swaps_to() {
 #[test]
 fn a_repair_makes_the_working_stage_it_swaps_to() {
     let (_dir, gd) = fixture();
-    let made = |kind: &str| made_at(&gd.megastructures, kind, None, &[]);
+    let made = |kind: &str| made_at(&gd.structures.megastructures, kind, None, &[]);
     assert_eq!(made("fx_cannon_repaired"), "fx_cannon_1");
     assert_eq!(made("fx_cannon_ruined"), "fx_cannon_ruined");
 }
@@ -130,7 +130,7 @@ fn the_installs_swaps_make_the_types_they_name() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
-    let made = |kind: &str| made_at(&gd.megastructures, kind, Some("pc_g_star"), &[]);
+    let made = |kind: &str| made_at(&gd.structures.megastructures, kind, Some("pc_g_star"), &[]);
     assert_eq!(made("ring_world_2_intermediate"), "ring_world_2");
     assert_eq!(
         made("ring_world_2"),

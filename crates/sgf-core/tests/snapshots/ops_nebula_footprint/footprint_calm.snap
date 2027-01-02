@@ -4,7 +4,6 @@ expression: value
 ---
 Made Demons Eye Nebula calm: 1 system changed
 touched: [0]
-inverse: SetNebulaFootprints { footprints: [NebulaFootprint { system: 0, cloud: Some(NebulaCloud { id: 318, kind: "turbulent_nebula_2" }), cloaking: true, turbulent: true }] }
 … and 3 other issues
 
 --- gamestate

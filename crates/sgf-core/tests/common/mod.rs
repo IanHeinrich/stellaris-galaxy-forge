@@ -3,15 +3,21 @@
 
 pub mod batch;
 pub mod brush;
+pub mod clouds;
+pub mod damage;
 pub mod diff;
 pub mod edit;
 pub mod examples;
 pub mod export;
 pub mod fixture;
+pub mod gone;
+pub mod kept;
+pub mod leftovers;
 pub mod line_diff;
 pub mod paint;
 pub mod references;
 pub mod spec;
+pub mod written;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Debug;
@@ -23,14 +29,14 @@ use sgf_core::archive::{self, MetaFlag};
 use sgf_core::document::Document;
 use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
 use sgf_core::format::save::details::{HeuristicResolver, RawPlanet};
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::{NewLeader, NewParagon, Op, OpError};
 use sgf_core::projections::galaxy::{CountryNode, GalaxyGraph};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
-use sgf_core::views::DocumentKind;
 use sgf_core::views::details::WormholeSummary;
-use sgf_core::views::leader_roster::{NewLeader, NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies};
+use sgf_core::views::{DocumentKind, OrbitPlacement};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// A Stellaris 4.5.0 save on its first day, whose player empire set independent map colours.
@@ -43,6 +49,12 @@ pub const SAMPLE_4_6: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.6-day-one.sav"
 );
+/// Two late games, far larger than the rest: 4.5.0 in 2420 and 4.6.2 in 2300. Neither is
+/// cached, so open one only in a test about the whole save.
+pub const SAMPLE_4_5_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
+pub const SAMPLE_4_6_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
 /// A Stellaris 3.4.5 save, which writes each block's opening brace on its key's line.
 pub const SAMPLE_3_4: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/3.4.sav");
 
@@ -356,7 +368,7 @@ pub fn wormhole(id: u32, bypass: u32, partner: u32, x: f64, y: f64) -> WormholeS
 }
 
 /// `read` finds `expected` in the session's countries, in a reload of its bytes and in the
-/// app's delta; then `result`'s inverse, applied, writes back the gamestate and `meta` as
+/// app's delta; then undo writes back the gamestate and `meta` as
 /// they were opened. Returns `meta` as the op left it.
 #[track_caller]
 pub fn assert_country_edit<T: PartialEq + Debug>(
@@ -379,17 +391,29 @@ pub fn assert_country_edit<T: PartialEq + Debug>(
         "{label}: reaches the app"
     );
     let edited_meta = session.doc().meta().to_vec();
-    session.apply(result.inverse).expect("apply the inverse");
-    assert!(
-        holds(&session, session.doc().original()),
-        "{label}: the inverse"
-    );
+    session.undo().expect("undo").expect("an edit");
+    assert!(holds(&session, session.doc().original()), "{label}: undo");
     assert_eq!(
         session.doc().meta(),
         session.doc().original_meta(),
-        "{label}: the inverse puts meta back"
+        "{label}: undo puts meta back"
     );
     edited_meta
+}
+
+/// The orbit and angle `body` stands at about `around`, or about the centre of `system`.
+pub fn orbit_of(session: &Session, system: u32, body: u32, around: Option<u32>) -> OrbitPlacement {
+    let planets = planets(session, system);
+    let at = |id: u32| {
+        let planet = planets.iter().find(|p| p.id == id).expect("a planet");
+        planet.at.expect("a point")
+    };
+    let (x, y) = at(body);
+    let (cx, cy) = around.map_or((0.0, 0.0), at);
+    OrbitPlacement {
+        radius: (x - cx).hypot(y - cy),
+        angle: (y - cy).atan2(x - cx).to_degrees(),
+    }
 }
 
 /// The whole sample gamestate, decompressed straight from the archive.
@@ -574,11 +598,11 @@ pub fn jariden() -> NewParagon {
             "leader_trait_melancholic",
         ]),
         ethic: text("ethic_militarist"),
-        species: ParagonSpecies {
+        species: ParagonSpecies::New(NewSpecies {
             class: "AQUATIC".to_owned(),
             name_list: text("AQUATIC2"),
             traits: list(&["trait_enduring", "trait_pc_arctic_preference"]),
-        },
+        }),
         custom_description: text("militarist1"),
         custom_catch_phrase: text("militarist1_catch_phrase"),
         immortal: false,
@@ -588,7 +612,17 @@ pub fn jariden() -> NewParagon {
         event_target: text("renowned_militarist1"),
         global_flags: list(&["militarist_leader_1"]),
         country_flags: Vec::new(),
+        variables: Vec::new(),
+        capital_deposits: Vec::new(),
         events: Vec::new(),
+    }
+}
+
+/// The species made for `paragon`.
+pub fn made_for(paragon: &mut NewParagon) -> &mut NewSpecies {
+    match &mut paragon.species {
+        ParagonSpecies::New(species) => species,
+        ParagonSpecies::Held { .. } => panic!("a species of the save"),
     }
 }
 

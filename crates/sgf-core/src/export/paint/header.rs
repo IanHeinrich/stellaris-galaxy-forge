@@ -1,7 +1,7 @@
 //! The `static_galaxy_scenario` header the mod sizes its fixes by.
 
 use crate::emit::coord;
-use crate::format::scenario::emit::{BYPASS_MAX, ScenarioOptions, VANILLA_SHAPES, odds};
+use crate::format::scenario::emit::{BYPASS_MAX, ScenarioOptions, odds, shape_lines};
 use crate::format::scenario::header_counts::{
     SeatCounts, fallen_count, seat_entries, setup_defaults,
 };
@@ -47,20 +47,19 @@ impl HeaderCounts {
         }
     }
 
-    /// Sized by the save's setup screen: its counts as set, `typed` fallen
-    /// empires as the default, and the marauder `clans` whose homes the map holds.
+    /// Sized by the save's setup screen: its counts as set, a fallen empire for each of
+    /// `zones` as the default, and the marauder `clans` whose homes the map holds.
     pub(super) fn from_setup(
         setup: &GameSetup,
         systems: usize,
         seats: SeatCounts,
-        typed: u32,
         zones: u32,
         clans: u32,
     ) -> Self {
         let sized = Self::sized(systems, seats, zones, clans);
         Self {
             empires: Some(setup_defaults(seats, setup)),
-            fallen_default: typed.min(sized.fallen_max),
+            fallen_default: sized.fallen_max,
             wormhole_pairs: setup.num_wormhole_pairs,
             gateways: setup.num_gateways,
             hyperlanes: setup.num_hyperlanes,
@@ -96,10 +95,7 @@ pub(crate) fn header(options: &ScenarioOptions, counts: &HeaderCounts) -> Vec<u8
         .iter()
         .map(|(key, value)| format!("\t{key} = {value}\n"))
         .collect();
-    let shapes: String = shapes(counts.shape.as_deref())
-        .iter()
-        .map(|shape| format!("\tsupports_shape = {shape}\n"))
-        .collect();
+    let shapes = shape_lines(counts.shape.as_deref());
     format!(
         "# Written by Stellaris Galaxy Forge {HEADER_NOTE} (Steam Workshop {WORKSHOP_ID}), which this map requires.\n\
          static_galaxy_scenario = {{\n\
@@ -138,16 +134,6 @@ pub(crate) fn header(options: &ScenarioOptions, counts: &HeaderCounts) -> Vec<u8
         coord(options.core_radius)
     )
     .into_bytes()
-}
-
-/// The vanilla shapes in the game's order, `first` ahead of the rest when it is one.
-fn shapes(first: Option<&str>) -> Vec<&'static str> {
-    let mut shapes: Vec<&'static str> = VANILLA_SHAPES.to_vec();
-    if let Some(i) = first.and_then(|first| shapes.iter().position(|shape| *shape == first)) {
-        let shape = shapes.remove(i);
-        shapes.insert(0, shape);
-    }
-    shapes
 }
 
 /// Fallen empires and crisis strength by galaxy size.
@@ -258,7 +244,7 @@ mod tests {
             habitability: 0.5,
             resource_abundance: Some(1.0),
         };
-        let counts = HeaderCounts::from_setup(&setup, 791, seats(17, 1, false), 3, 9, 2);
+        let counts = HeaderCounts::from_setup(&setup, 791, seats(17, 1, false), 3, 2);
         let text = String::from_utf8(header(&options(), &counts)).unwrap();
         assert!(
             text.contains("\tpriority = 10\n\tsupports_shape = spiral_4\n\tsupports_shape = elliptical\n\tsupports_shape = ring\n\tsupports_shape = spiral_2\n\tsupports_shape = spiral_3\n\tsupports_shape = spiral_6\n"),
@@ -266,7 +252,7 @@ mod tests {
         );
         assert_eq!(text.matches("\tsupports_shape = ").count(), 10);
         assert!(
-            text.contains("\tnum_wormhole_pairs = { min = 0 max = 5 }\n\tnum_wormhole_pairs_default = 1\n\tnum_gateways = { min = 0 max = 7 }\n\tnum_gateways_default = 7\n\tnum_hyperlanes = { min = 0.5 max = 3 }\n\tnum_hyperlanes_default = 0.75\n\tcolonizable_planet_odds = 1.0\n\tprimitive_odds = 1.0\n\tfallen_empire_max = 6\n"),
+            text.contains("\tnum_wormhole_pairs = { min = 0 max = 5 }\n\tnum_wormhole_pairs_default = 1\n\tnum_gateways = { min = 0 max = 7 }\n\tnum_gateways_default = 7\n\tnum_hyperlanes = { min = 0.5 max = 3 }\n\tnum_hyperlanes_default = 0.75\n\tcolonizable_planet_odds = 1.0\n\tprimitive_odds = 1.0\n\tfallen_empire_max = 3\n"),
             "{text}"
         );
         assert!(
@@ -274,7 +260,7 @@ mod tests {
             "{text}"
         );
 
-        let crowded = HeaderCounts::from_setup(&setup, 300, seats(4, 3, false), 0, 0, 0);
+        let crowded = HeaderCounts::from_setup(&setup, 300, seats(4, 3, false), 0, 0);
         let text = String::from_utf8(header(&options(), &crowded)).unwrap();
         assert!(
             text.contains("\tnum_empires = { min = 0 max = 3 }\n\tnum_empire_default = 0\n\tadvanced_empire_default = 3\n\tnomad_empire_default = 2\n\tnomad_empire_max = 3\n\tfallen_empire_default = 0\n\tmarauder_empire_default = 0\n\tcrisis_strength = 0.5\n"),

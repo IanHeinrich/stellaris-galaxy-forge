@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { toRing } from "../../../lib/feLinks";
-import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/feZone";
+import { toRing } from "../../../lib/scenario/feLinks";
+import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/scenario/feZone";
 import type { Pt } from "../../../lib/geometry/pt";
 import type { Segment } from "../../../lib/geometry/segments";
 import { ALLOWED_COLOR, REFUSED_COLOR, RING_RADIUS } from "../../../lib/visual/style";
@@ -101,7 +101,7 @@ export class LaneDragOverlay {
   /** The centre of the ring `anchor` anchors, or undefined when it anchors none. */
   private zoneCentre(anchor: number): Pt | undefined {
     const s = this.systems.get(anchor);
-    return s?.fe_zone ? feZoneCentre(s, s.fe_zone) : undefined;
+    return s?.fe_zone ? feZoneCentre(this.at(s), s.fe_zone) : undefined;
   }
 
   /** A dashed ring in the middle of the port band: a star's in marker units, a zone's outside its ring band. */

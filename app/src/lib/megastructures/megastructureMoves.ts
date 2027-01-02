@@ -1,0 +1,174 @@
+/**
+ * How a megastructure moves in the system view: a save's to a point of its own, onto another body
+ * of its system, or not at all; a scenario's own ruin at a point to another point, and every other
+ * scenario row not at all. Also why a body will not take a row. The core refuses the rest.
+ */
+import type { MegastructurePlace } from "../../generated/MegastructurePlace";
+import type { MegastructureSummary } from "../../generated/MegastructureSummary";
+import type { MegastructureView } from "../../generated/MegastructureView";
+import type { Op } from "../../generated/Op";
+import { t, type MessageKey } from "../i18n";
+import { originOf } from "./placedRows";
+import { isRingRow } from "./ringWorldRemoval";
+
+/** How one row moves. */
+export type MegastructureMove =
+  /** Dragged to any point, where the game keeps it. */
+  | { readonly place: "free" }
+  /**
+   * Dragged onto another body of the system: only a star for `starOnly`, a type built only
+   * around a star; never a star for `planetOnly`, a type the game never builds on one. The
+   * finished Arc Furnace is not `planetOnly`: it may stand on a star, which keeps its look.
+   */
+  | {
+      readonly place: "body";
+      readonly on: number;
+      readonly starOnly: boolean;
+      readonly planetOnly: boolean;
+      /**
+       * It stands at a point of its own about its body, as a moon does, and is dragged freely;
+       * false for one the game draws on its body wherever its point is.
+       */
+      readonly floats: boolean;
+    }
+  /** It stays where it is, for the reason given. */
+  | { readonly place: "fixed"; readonly why: string };
+
+/** Why a row stays where it is, as the tooltip and the status bar say it. */
+export const MEGASTRUCTURE_FIXED = {
+  ringWorld: "details.megastructure_fixed.ring_world",
+  bypass: "details.megastructure_fixed.bypass",
+  starbase: "details.megastructure_fixed.starbase",
+  whole: "details.megastructure_fixed.whole",
+  centre: "details.megastructure_fixed.centre",
+  made: "details.megastructure_fixed.made",
+  initializer: "details.megastructure_fixed.initializer",
+  file: "details.megastructure_fixed.file",
+  onStar: "details.megastructure_fixed.on_star",
+} as const satisfies Record<string, MessageKey>;
+
+/** Why a body will not take a dragged row; `starOnly` and `planetOnly` name the row as `{name}`. */
+export const MEGASTRUCTURE_REFUSALS = {
+  elsewhere: "details.megastructure_refusal.elsewhere",
+  starOnly: "details.megastructure_refusal.star_only",
+  planetOnly: "details.megastructure_refusal.planet_only",
+} as const satisfies Record<string, MessageKey>;
+
+/** What a row's move reads of the body it is tied to. */
+export interface HomeBody {
+  readonly star: boolean;
+}
+
+/**
+ * Whether a row of `type` tied to a body, a star when `onStar`, stands at its own point, as the
+ * type's view says. Without the type, false.
+ */
+export function floatsFree(type: MegastructureView | undefined, onStar: boolean): boolean {
+  if (type === undefined) return false;
+  return onStar ? type.floats_free_on_star : type.floats_free;
+}
+
+/** How row `row` of `type` moves. */
+export function megastructureMove(
+  row: MegastructureSummary,
+  type: MegastructureView | undefined,
+  home: HomeBody = { star: false },
+): MegastructureMove {
+  const origin = originOf(row);
+  if (origin?.from === "initializer") return fixed("initializer");
+  if (origin?.from === "effect" && !origin.editable) return fixed("file");
+  if (origin?.from === "effect" && row.planet !== null) return fixed("onStar");
+  const known = type === undefined ? undefined : new Map([[row.kind, type]]);
+  if (isRingRow(row.kind, known)) return fixed("ringWorld");
+  const placement = type?.placement;
+  if (placement?.place === "unsupported") {
+    if (placement.why.kind === "bypass") return fixed("bypass");
+    if (placement.why.kind === "becomes_starbase") return fixed("starbase");
+    if (placement.why.kind === "whole_structure") return fixed("whole");
+  }
+  if (type?.host_planet === true) return fixed("whole");
+  if (row.made_body === true) return fixed("made");
+  if (row.planet !== null) {
+    const starOnly = placement?.place === "body" && placement.star_only;
+    const planetOnly = type?.planet_only === true && !type.may_stand_on_star;
+    const floats = floatsFree(type, home.star);
+    return { place: "body", on: row.planet, starOnly, planetOnly, floats };
+  }
+  if (placement?.place === "body") return fixed("centre");
+  return { place: "free" };
+}
+
+function fixed(why: keyof typeof MEGASTRUCTURE_FIXED): MegastructureMove {
+  return { place: "fixed", why: t(MEGASTRUCTURE_FIXED[why]) };
+}
+
+/** The label of the menu item that stands a floating structure back at its planet's point. */
+export function snapLabel(planet: string): string {
+  return t("details.megastructure_move.snap_to", { planet });
+}
+
+/**
+ * The body a floating row of `type` goes back to the point of, among `bodies`: its own, when it
+ * stands away from it and moves at all; null for any other row, such as one the initializer
+ * places.
+ */
+export function snapBody(
+  row: MegastructureSummary,
+  type: MegastructureView | undefined,
+  bodies: readonly { id: number; x: number; y: number; star: boolean }[],
+): number | null {
+  const home = bodies.find((b) => b.id === row.planet);
+  if (!home || row.at === null) return null;
+  const move = megastructureMove(row, type, home);
+  if (move.place !== "body" || !move.floats) return null;
+  return samePoint(row.at, [home.x, home.y]) ? null : home.id;
+}
+
+/** What a body of the system is to a row dragged onto it. */
+export interface TargetBody {
+  readonly id: number;
+  readonly star: boolean;
+  /** What the readout calls it. */
+  readonly name: string;
+}
+
+/**
+ * Why `body` will not take a row that moves as `move` and is called `name`, or null when it will.
+ * A body that holds other megastructures takes it, and a second orbital is the move's own refusal.
+ * A body the row stands on is not a target.
+ */
+export function targetRefusal(
+  move: Extract<MegastructureMove, { place: "body" }>,
+  name: string,
+  body: TargetBody,
+): string | null {
+  if (move.starOnly && !body.star) return t(MEGASTRUCTURE_REFUSALS.starOnly, { name });
+  if (move.planetOnly && body.star) return t(MEGASTRUCTURE_REFUSALS.planetOnly, { name });
+  return null;
+}
+
+/**
+ * The op that moves row `row` to `at`, or null where it stands there already. `home` is where its
+ * body stands, which a row sent back to its own body may already stand at; null when unknown.
+ */
+export function moveMegastructureOp(
+  row: MegastructureSummary,
+  at: MegastructurePlace,
+  home: readonly [number, number] | null = null,
+): Op | null {
+  if (at.place === "body" && row.planet === at.body && atOwnBody(row, home)) return null;
+  const point = at.place === "body" ? null : ([at.x, at.y] as const);
+  const sameBody = at.place !== "beside" || row.planet === at.body;
+  if (point !== null && sameBody && row.at !== null && samePoint(row.at, point)) return null;
+  return { type: "MoveMegastructure", megastructure: row.id, at };
+}
+
+/** Whether `row` stands at its body's point `home`, or is taken to where that is unknown. */
+function atOwnBody(row: MegastructureSummary, home: readonly [number, number] | null): boolean {
+  return home === null || row.at === null || samePoint(row.at, home);
+}
+
+/** The same point as the save writes it, to five decimals. */
+function samePoint(a: readonly [number, number], b: readonly [number, number]): boolean {
+  return Math.abs(a[0] - b[0]) < 5e-6 && Math.abs(a[1] - b[1]) < 5e-6;
+}

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Made Beta #1 a Paint a Galaxy spawn (reserved c)
-inverse: SetSpawnScript { system: 1, script: Some(PaintAGalaxy { kind: Preferred, random_value: 1, player: false }) }
 
 --- scenario
 +++ scenario

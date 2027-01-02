@@ -1,6 +1,6 @@
 import { TOOL_OPTIONS } from "../lib/toolCopy";
 import { useMapChromeStore } from "../store/mapChromeStore";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 
 /** The Lane density of a mesh or a brush, from a tree with no loops to every Delaunay neighbour. */
 export function LaneDensitySlider({

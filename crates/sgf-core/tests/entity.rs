@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use sgf_core::document::Document;
 use sgf_core::entity::views::{EntityAddr, EntityKind, EntityView, NodeValue};
 use sgf_core::entity::{EntityError, FieldType, get_entity, get_entity_schema, get_entity_source};
+use sgf_core::shape;
 
 use crate::common;
 
@@ -268,6 +269,31 @@ fn the_schema_matches_the_bytes_it_labels() {
         }
     }
     assert!(get_entity_schema(EntityKind::Country).fields.is_empty());
+}
+
+/// A key that has left the save would leave the schema's label unused without a word.
+#[test]
+fn every_4_x_sample_writes_every_key_the_schema_labels() {
+    let samples = [common::load(), common::load_4_5(), common::load_4_6()]
+        .map(|doc| shape::key_paths(doc.original()).expect("read the sample's keys"));
+    let mut unwritten = [(); 3].map(|()| Vec::new());
+    for (kind, rows) in [
+        (EntityKind::System, "galactic_object"),
+        (EntityKind::Planet, "planets/planet"),
+        (EntityKind::Fleet, "fleet"),
+        (EntityKind::Starbase, "starbase_mgr/starbases"),
+        (EntityKind::Megastructure, "megastructures"),
+        (EntityKind::Wormhole, "natural_wormholes"),
+    ] {
+        let fields = get_entity_schema(kind).fields;
+        assert!(!fields.is_empty(), "{kind} has a schema");
+        for (keys, unwritten) in samples.iter().zip(&mut unwritten) {
+            let paths = fields.iter().map(|f| format!("{rows}/#/{}", f.key));
+            unwritten.extend(paths.filter(|path| !keys.contains_key(path)));
+        }
+    }
+    // A known fault: no save writes a starbase's owner, which is its system's.
+    assert_eq!(unwritten, [["starbase_mgr/starbases/#/owner"]; 3]);
 }
 
 /// The Data tab opens a reference as the schema's kind at the id the node holds. Nekkar

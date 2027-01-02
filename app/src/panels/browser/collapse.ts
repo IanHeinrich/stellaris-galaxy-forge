@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { browserCollapseKey } from "../../store/prefKeys";
-import { isStringArray, readPref, writePref } from "../../store/prefs";
+import { browserCollapseKey } from "../../store/app/prefKeys";
+import { isStringArray, readPref, writePref } from "../../store/app/prefs";
 
 export interface Collapse {
   /** Whether the group is collapsed, given the state it starts a fresh profile in. */

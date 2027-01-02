@@ -19,9 +19,12 @@ To let every answer already on its way land before asserting, `await flush()`
 from `test/flush`. It waits one real macrotask, so under fake timers it never
 resolves: there, `await vi.advanceTimersByTimeAsync(0)` does the same.
 
+A question the app asks goes through `questions` from `test/questions`: set what it answers as on
+any mock, and read what was asked with `askedTexts()`. `armSession()` has it go on with anything.
+
 To test over a folder's files, `readTree(root, keep)` from `test/files` reads them at run time. Use it in
 place of `import.meta.glob`, whose expanded file list a cached transform keeps after a file moves.
 
-`setup.ts` mocks the dialog plugin and the JSX runtime (`test/drawn`) for every test file, so a
-component test does not repeat that mock. When two test files of one store split its tests, the
+`setup.ts` mocks `api/ipc`, `api/events`, the dialog plugin and the JSX runtime (`test/drawn`) for
+every test file, so a test does not repeat those mocks. When two test files of one store split its tests, the
 helpers they share live in a `<store>.fixture.ts` beside them.

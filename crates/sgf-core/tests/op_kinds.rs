@@ -98,8 +98,7 @@ fn fresh_details(session: &Session) -> BTreeMap<u32, RawSystemDetails> {
         session.doc(),
         session.graph(),
         Arc::clone(session.star_classes()),
-    )
-    .expect("a fresh build");
+    );
     session
         .graph()
         .systems
@@ -122,14 +121,14 @@ fn raw_details_changed(
 }
 
 fn assert_refused(mut session: Session, op: &Op, kind: DocumentKind) {
-    let message = format!("not supported for a {kind} document: {}", op.name());
+    let message = format!("A {kind} doesn't support this: {}.", op.name());
     assert_eq!(
         session.check_op(op).map(|m| m.to_string()),
         Some(message.clone()),
         "{}",
         op.name()
     );
-    let error = session.apply_inverse(op.clone()).expect_err("refused");
+    let error = session.apply(op.clone()).expect_err("refused");
     assert!(
         matches!(&error, OpError::Unsupported { op: name, kind: k } if *name == op.name() && *k == kind),
         "{}: {error:?}",
@@ -167,37 +166,12 @@ fn each_kind_refuses_exactly_the_ops_its_row_leaves_out() {
     }
 }
 
-/// An op whose row makes it only an inverse is refused when it is sent, with nothing
-/// written; undo and `apply_inverse` still take it.
-#[test]
-fn an_inverse_only_op_is_refused_from_outside() {
-    let mut refused = Vec::new();
-    for example in one_of_each() {
-        let op = example.op().clone();
-        if !op.reach().inverse_only {
-            continue;
-        }
-        let message = format!("{} is only an inverse: undo writes it back", op.name());
-        let mut session = match example.save {
-            Some(_) => (example.open_save)(),
-            None => examples::scenario(),
-        };
-        common::assert_refusals(&mut session, [(op.clone(), message.as_str())]);
-        session
-            .apply_inverse(op)
-            .unwrap_or_else(|e| panic!("{}: {e}", example.name()));
-        refused.push(example.name());
-    }
-    assert!(!refused.is_empty(), "some row is only an inverse");
-}
-
 /// The ops that write only what a scenario system's `effect` block places: in a scenario, the
 /// systems they stale keep their bodies, so the app keeps its body pages and picks.
-const EFFECT_BLOCK_OPS: [&str; 9] = [
+const EFFECT_BLOCK_OPS: [&str; 8] = [
     "AddMegastructure",
     "MoveMegastructure",
     "RemoveMegastructure",
-    "RestoreEntities",
     "AddAmbientObject",
     "MoveAmbientObject",
     "RemoveAmbientObject",
@@ -244,9 +218,7 @@ fn an_op_stales_details_and_reclassifies_exactly_where_it_changes_what_they_come
         let before = session.graph().clone();
         let before_raw = raw_details(&session);
         let before_placed = placements(&session);
-        let result = session
-            .apply_inverse(op)
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let result = session.apply(op).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert!(
             !in_place || session.built_details().is_some(),
             "{name}: the apply dropped the details"
@@ -335,7 +307,7 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
     let mut session = GRAMMAR.open();
 
     let set = session
-        .apply_inverse(Op::SetInitializer {
+        .apply(Op::SetInitializer {
             system: 16,
             initializer: Some("sol_system_initializer".into()),
         })
@@ -348,7 +320,7 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
     );
 
     let added = session
-        .apply_inverse(Op::AddSystem {
+        .apply(Op::AddSystem {
             system: Some(77),
             x: 10.0,
             y: 10.0,
@@ -361,7 +333,7 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
     assert_eq!(added.details_stale, [77]);
 
     let removed = session
-        .apply_inverse(Op::RemoveSystem { system: 16 })
+        .apply(Op::RemoveSystem { system: 16 })
         .expect("remove system 16");
     assert_eq!(
         removed.details_stale,
@@ -375,7 +347,7 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
     assert_eq!(redone.details_stale, [16]);
 
     let moved = session
-        .apply_inverse(Op::MoveSystem {
+        .apply(Op::MoveSystem {
             system: 2,
             x: 1.0,
             y: 2.0,
@@ -386,7 +358,7 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
         "a move leaves the initializer alone"
     );
     let named = session
-        .apply_inverse(Op::RenameSystem {
+        .apply(Op::RenameSystem {
             system: 2,
             name: "Renamed".into(),
         })
@@ -406,7 +378,7 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
         };
         let name = op.name();
         let mut session = common::open_3_4();
-        let applied = session.apply_inverse(op.clone());
+        let applied = session.apply(op.clone());
         if op.reach().whole_entries {
             let error = applied.expect_err(name);
             assert!(
@@ -438,6 +410,7 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
         Capabilities::of(common::open_3_4().doc()),
         Capabilities {
             added_systems: false,
+            colonies: false,
             set_system_owner: false,
             edit_fleets: false,
             leader_roster: false,
@@ -498,7 +471,7 @@ fn an_op_that_rebuilds_the_details_keeps_the_overlap_findings() {
     let at = planet.at.expect("587 has a point");
     let centre = (0.0, 0.0);
     session
-        .apply_inverse(Op::MoveBody {
+        .apply(Op::MoveBody {
             system: 1,
             body: 588,
             radius: geometry::drawn_radius(at, centre, planet.orbit),
@@ -507,9 +480,7 @@ fn an_op_that_rebuilds_the_details_keeps_the_overlap_findings() {
         .expect("move 588 onto 587");
     let overlaps = |issues: &[Issue]| common::coded(issues, IssueCode::BodiesOverlap).len();
 
-    let added = session
-        .apply_inverse(examples::meissa_v())
-        .expect("add Meissa V");
+    let added = session.apply(examples::meissa_v()).expect("add Meissa V");
     assert_eq!(overlaps(&added.issues), 1, "{:?}", added.issues);
     let undone = session.undo().expect("undo").expect("something to undo");
     assert_eq!(overlaps(&undone.issues), 1, "{:?}", undone.issues);

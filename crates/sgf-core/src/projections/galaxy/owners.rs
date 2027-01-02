@@ -51,6 +51,12 @@ impl Owners {
             .collect()
     }
 
+    /// The starbase whose station is one of `ships`, the lowest id of several.
+    pub fn starbase_of(&self, ships: &[u32]) -> Option<u32> {
+        let named = (self.stations.iter()).filter(|(_, station)| ships.contains(&station.ship));
+        named.map(|(&starbase, _)| starbase).min()
+    }
+
     /// Work out who runs each starbase again, once the fleets or the stations changed.
     pub fn derive_starbases(&mut self) {
         let fleet_owner = self.fleet_owners();

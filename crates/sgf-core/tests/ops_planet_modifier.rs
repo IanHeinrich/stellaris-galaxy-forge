@@ -27,13 +27,12 @@ const DAY_ONE: u32 = 62_808_000;
 /// The 4.5 sample's own date, 2201.03.25, as a planet flag's date.
 const TODAY: u32 = 62_818_656;
 
-/// `op` with the planet flags `listed`, each with its date.
-fn with_flags(mut op: Op, listed: &[(&str, Option<u32>)]) -> Op {
+/// `op` with the planet flags `listed`.
+fn with_flags(mut op: Op, listed: &[&str]) -> Op {
     let listed = listed
         .iter()
-        .map(|&(flag, date)| PlanetFlag {
+        .map(|&flag| PlanetFlag {
             flag: flag.to_owned(),
-            date,
         })
         .collect();
     match &mut op {
@@ -113,7 +112,6 @@ fn a_barren_planet_without_timed_modifiers_becomes_a_candidate_and_back() {
         result.entry.description.to_string(),
         "Added modifier terraforming_candidate to Xu Nur I #585"
     );
-    assert_eq!(result.inverse, remove(585, CANDIDATE, None));
     let system = get_planet_page(session.doc(), 585)
         .expect("planet 585")
         .system
@@ -121,12 +119,13 @@ fn a_barren_planet_without_timed_modifiers_becomes_a_candidate_and_back() {
     assert_eq!(result.details_stale, vec![system]);
     assert!(!result.reclassifies);
 
-    let removed = session.apply(result.inverse).expect("remove the candidate");
+    let removed = session
+        .apply(remove(585, CANDIDATE, None))
+        .expect("remove the candidate");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed modifier terraforming_candidate from Xu Nur I #585"
     );
-    assert_eq!(removed.inverse, add(585, CANDIDATE, &[-1]));
     assert_eq!(
         current(&session),
         session.doc().original(),
@@ -166,17 +165,18 @@ fn a_modifier_for_some_days_is_written_with_them() {
 }
 
 #[test]
-fn a_modifier_that_runs_out_is_removed_and_its_inverse_writes_its_days_back() {
+fn a_modifier_that_runs_out_is_removed_and_added_again_for_its_days() {
     let mut session = open_4_5();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "remove_timed_4_5",
         remove(40, HARVESTED, None),
     );
-    assert_eq!(result.inverse, add(40, HARVESTED, &[3426]));
     assert!(page(&session, 40).is_empty());
 
-    session.apply(result.inverse).expect("write it back");
+    session
+        .apply(add(40, HARVESTED, &[3426]))
+        .expect("write it back");
     assert_eq!(page(&session, 40), [(HARVESTED.to_owned(), 3426)]);
     assert_eq!(current(&session), session.doc().original());
 }
@@ -192,12 +192,10 @@ fn a_planet_feature_writes_its_line_beside_the_timed_item_and_takes_both_away() 
         "Added planet feature pm_mineral_poor (mineral_poor) to Xu Nur I #585"
     );
     assert_eq!(features(&session, 585), ["pm_mineral_poor"]);
-    assert_eq!(
-        result.inverse,
-        remove(585, "mineral_poor", Some("pm_mineral_poor"))
-    );
 
-    let removed = session.apply(result.inverse).expect("remove the feature");
+    let removed = session
+        .apply(remove(585, "mineral_poor", Some("pm_mineral_poor")))
+        .expect("remove the feature");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed planet feature pm_mineral_poor (mineral_poor) from Xu Nur I #585"
@@ -212,13 +210,14 @@ fn a_feature_without_its_timed_item_is_removed_by_its_line() {
     let mut session = open_4_5();
     assert_eq!(features(&session, GAS_GIANT), [PM_MOONS]);
     assert!(page(&session, GAS_GIANT).is_empty());
-    let result = session
+    session
         .apply(remove(GAS_GIANT, MOONS, Some(PM_MOONS)))
         .expect("remove the feature");
-    assert_eq!(result.inverse, add_feature(GAS_GIANT, MOONS, &[], PM_MOONS));
     assert!(features(&session, GAS_GIANT).is_empty());
 
-    session.apply(result.inverse).expect("write the line back");
+    session
+        .apply(add_feature(GAS_GIANT, MOONS, &[], PM_MOONS))
+        .expect("write the line back");
     assert_eq!(features(&session, GAS_GIANT), [PM_MOONS]);
     assert_eq!(current(&session), session.doc().original());
 }
@@ -230,7 +229,7 @@ fn a_modifier_round_trips_from_the_file_as_opened() {
     round_trip(open_4_5(), add_feature(GAS_GIANT, MOONS, &[-1], PM_MOONS));
     round_trip(
         open_4_5(),
-        with_flags(remove(40, HARVESTED, None), &[(STARTING, None)]),
+        with_flags(remove(40, HARVESTED, None), &[STARTING]),
     );
 }
 
@@ -238,54 +237,57 @@ fn a_modifier_round_trips_from_the_file_as_opened() {
 fn a_modifier_is_refused_for_a_star_an_unknown_planet_or_no_change() {
     let mut session = open_4_5();
     let refusals = [
-        (add(99_999, CANDIDATE, &[-1]), "planet 99999 does not exist"),
+        (
+            add(99_999, CANDIDATE, &[-1]),
+            "Planet #99999 doesn't exist.",
+        ),
         (
             add(584, CANDIDATE, &[-1]),
-            "Xu Nur #584 is its system's star, which takes no planet modifiers",
+            "Can't change the planet modifiers of Xu Nur #584, because it's a star.",
         ),
         (
             remove(584, CANDIDATE, None),
-            "Xu Nur #584 is its system's star, which takes no planet modifiers",
+            "Can't change the planet modifiers of Xu Nur #584, because it's a star.",
         ),
         (
             remove(585, CANDIDATE, None),
-            "planet 585 does not have terraforming_candidate",
+            "There's no modifier terraforming_candidate on Xu Nur I #585.",
         ),
         (
             remove(585, "mineral_poor", Some("pm_mineral_poor")),
-            "planet 585 does not have pm_mineral_poor",
+            "There's no modifier pm_mineral_poor on Xu Nur I #585.",
         ),
         (
             add(40, HARVESTED, &[-1]),
-            "planet 40 already has harvested_resources_mining",
+            "The modifier harvested_resources_mining is already on planet #40.",
         ),
         (
             add_feature(GAS_GIANT, MOONS, &[], PM_MOONS),
-            "planet 10 already has pm_extensive_moon_system",
+            "The modifier pm_extensive_moon_system is already on planet #10.",
         ),
-        (add(585, "", &[-1]), "empty text for: a modifier"),
+        (add(585, "", &[-1]), "Nothing was entered for a modifier."),
         (
             add(585, "two words", &[-1]),
-            "\"two words\" cannot be written as a modifier",
+            "Can't use \"two words\" as a modifier. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(585, CANDIDATE, &[0]),
-            "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+            "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
         ),
         (
             add(585, CANDIDATE, &[]),
-            "0 copies of a modifier: an op adds or restores 1 to 16",
+            "An edit takes 1 to 16 copies of a modifier, not 0.",
         ),
         (
             add(585, CANDIDATE, &[-1; 17]),
-            "17 copies of a modifier: an op adds or restores 1 to 16",
+            "An edit takes 1 to 16 copies of a modifier, not 17.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
 }
 
 #[test]
-fn removing_two_permanent_copies_has_an_inverse_that_puts_both_back() {
+fn two_permanent_copies_removed_and_added_again_are_both_there() {
     let mut session = open_edited_sample(SAMPLE_4_5, |gamestate, _| {
         let planet = gamestate
             .find(
@@ -321,18 +323,17 @@ fn removing_two_permanent_copies_has_an_inverse_that_puts_both_back() {
     let two = vec![(CANDIDATE.to_owned(), -1), (CANDIDATE.to_owned(), -1)];
     assert_eq!(page(&session, 585), two);
 
-    let removed = session
+    session
         .apply(remove(585, CANDIDATE, None))
         .expect("remove both copies");
     assert!(page(&session, 585).is_empty());
-    assert_eq!(removed.inverse, add(585, CANDIDATE, &[-1, -1]));
     session
-        .apply(removed.inverse)
-        .expect("apply the removal's inverse");
+        .apply(add(585, CANDIDATE, &[-1, -1]))
+        .expect("add both again");
     assert_eq!(page(&session, 585), two);
     assert!(
         current(&session) == session.doc().original(),
-        "the inverse writes the two copies back as the file held them"
+        "the add writes the two copies as the file held them"
     );
 }
 
@@ -341,13 +342,14 @@ fn a_negative_count_of_days_the_save_holds_is_written_back_as_it_was() {
     let mut session = open();
     let living_sea = ("living_sea".to_owned(), -360);
     assert!(page(&session, 1567).contains(&living_sea));
-    let removed = session
+    session
         .apply(remove(1567, "living_sea", None))
         .expect("remove the living sea");
-    assert_eq!(removed.inverse, add(1567, "living_sea", &[-360]));
     assert!(!page(&session, 1567).contains(&living_sea));
 
-    session.apply(removed.inverse).expect("write it back");
+    session
+        .apply(add(1567, "living_sea", &[-360]))
+        .expect("write it back");
     assert!(page(&session, 1567).contains(&living_sea));
     assert_eq!(current(&session), session.doc().original());
 }
@@ -372,27 +374,20 @@ fn an_item_whose_days_are_not_a_number_is_not_removed() {
 #[test]
 fn flags_are_written_with_the_modifier_and_its_removal_takes_them_off() {
     let mut session = open_4_5();
-    let both = [(MARKER, None), (KIND, None)];
+    let both = [MARKER, KIND];
     let op = with_flags(add(585, CANDIDATE, &[-1]), &both);
     let result = mark(&mut session, 585, op, "flags_4_5");
     assert_eq!(
         result.entry.description.to_string(),
         "Added modifier terraforming_candidate to Xu Nur I #585"
     );
-    assert_eq!(
-        result.inverse,
-        with_flags(remove(585, CANDIDATE, None), &both)
-    );
 
-    let removed = session.apply(result.inverse).expect("remove the candidate");
+    let removed = session
+        .apply(with_flags(remove(585, CANDIDATE, None), &both))
+        .expect("remove the candidate");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed modifier terraforming_candidate from Xu Nur I #585"
-    );
-    let dated = [(MARKER, Some(TODAY)), (KIND, Some(TODAY))];
-    assert_eq!(
-        removed.inverse,
-        with_flags(add(585, CANDIDATE, &[-1]), &dated)
     );
     assert_eq!(
         current(&session),
@@ -404,17 +399,12 @@ fn flags_are_written_with_the_modifier_and_its_removal_takes_them_off() {
 #[test]
 fn a_flag_the_planet_holds_is_left_as_it_is() {
     let mut session = open_4_5();
-    let op = with_flags(
-        add(1, CANDIDATE, &[-1]),
-        &[(STARTING, None), (MARKER, None)],
-    );
-    let result = mark(&mut session, 1, op, "held_flag_4_5");
-    assert_eq!(
-        result.inverse,
-        with_flags(remove(1, CANDIDATE, None), &[(MARKER, None)])
-    );
+    let op = with_flags(add(1, CANDIDATE, &[-1]), &[STARTING, MARKER]);
+    mark(&mut session, 1, op, "held_flag_4_5");
 
-    session.apply(result.inverse).expect("remove the candidate");
+    session
+        .apply(with_flags(remove(1, CANDIDATE, None), &[MARKER]))
+        .expect("remove the candidate");
     assert_eq!(
         current(&session),
         session.doc().original(),
@@ -423,21 +413,24 @@ fn a_flag_the_planet_holds_is_left_as_it_is() {
 }
 
 #[test]
-fn removing_a_flag_the_file_holds_has_an_inverse_that_writes_its_date_back() {
+fn a_flag_the_file_holds_is_removed_and_added_again_with_todays_date() {
     let mut session = open_4_5();
-    let op = with_flags(
-        remove(40, HARVESTED, None),
-        &[(STARTING, None), (MARKER, None)],
-    );
-    let result = snapshot_step(&mut session, "remove_flags_4_5", op);
-    assert_eq!(
-        result.inverse,
-        with_flags(add(40, HARVESTED, &[3426]), &[(STARTING, Some(DAY_ONE))])
-    );
+    let op = with_flags(remove(40, HARVESTED, None), &[STARTING, MARKER]);
+    snapshot_step(&mut session, "remove_flags_4_5", op);
     assert!(page(&session, 40).is_empty());
 
-    session.apply(result.inverse).expect("write both back");
-    assert_eq!(current(&session), session.doc().original());
+    let again = with_flags(add(40, HARVESTED, &[3426]), &[STARTING]);
+    session.apply(again).expect("write both back");
+    let text = String::from_utf8(current(&session)).expect("utf-8");
+    let opened = String::from_utf8(session.doc().original().to_vec()).expect("utf-8");
+    let dated = |date: u32| format!("\n\t\t\t\t{STARTING}={date}\n");
+    let (then, now) = (dated(DAY_ONE), dated(TODAY));
+    assert_eq!(text.matches(&now).count(), opened.matches(&now).count() + 1);
+    assert_eq!(
+        text.replace(&now, &then),
+        opened.replace(&now, &then),
+        "all but its date"
+    );
 }
 
 #[test]
@@ -445,19 +438,16 @@ fn a_flag_is_refused_when_it_cannot_be_written() {
     let mut session = open_4_5();
     let refusals = [
         (
-            with_flags(add(585, CANDIDATE, &[-1]), &[("two words", None)]),
-            "\"two words\" cannot be written as a planet flag",
+            with_flags(add(585, CANDIDATE, &[-1]), &["two words"]),
+            "Can't use \"two words\" as a planet flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
-            with_flags(
-                add(585, CANDIDATE, &[-1]),
-                &[(MARKER, None), (MARKER, None)],
-            ),
-            "\"candidate_marker\" is listed twice as a flag",
+            with_flags(add(585, CANDIDATE, &[-1]), &[MARKER, MARKER]),
+            "Can't use \"candidate_marker\" twice as a flag.",
         ),
         (
-            with_flags(remove(40, HARVESTED, None), &[("", None)]),
-            "empty text for: a planet flag",
+            with_flags(remove(40, HARVESTED, None), &[""]),
+            "Nothing was entered for a planet flag.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -468,18 +458,11 @@ fn a_timed_flag_stays_while_the_modifier_and_the_dated_flags_go() {
     let mut session = open_4_5();
     const TIMED: &str = "3_year_owner_change_flag";
     session
-        .apply(with_flags(add(2, CANDIDATE, &[-1]), &[(MARKER, None)]))
+        .apply(with_flags(add(2, CANDIDATE, &[-1]), &[MARKER]))
         .expect("add the candidate");
-    let removed = session
-        .apply(with_flags(
-            remove(2, CANDIDATE, None),
-            &[(TIMED, None), (MARKER, None)],
-        ))
+    session
+        .apply(with_flags(remove(2, CANDIDATE, None), &[TIMED, MARKER]))
         .expect("remove the candidate");
-    assert_eq!(
-        removed.inverse,
-        with_flags(add(2, CANDIDATE, &[-1]), &[(MARKER, Some(TODAY))])
-    );
     assert_eq!(
         current(&session),
         session.doc().original(),
@@ -488,7 +471,7 @@ fn a_timed_flag_stays_while_the_modifier_and_the_dated_flags_go() {
 }
 
 #[test]
-fn a_flag_held_twice_goes_and_comes_back_once_with_its_first_date() {
+fn a_flag_held_twice_goes_whole_and_undo_brings_both_back() {
     let mut session = open_edited_sample(SAMPLE_4_5, |gamestate, _| {
         let planets = gamestate
             .find(
@@ -509,22 +492,14 @@ planets=",
         gamestate.insert_str(at, "\t\t\t\tstarting_deposit=62818000\n");
     });
     let original = current(&session);
-    let removed = session
-        .apply(with_flags(remove(40, HARVESTED, None), &[(STARTING, None)]))
+    session
+        .apply(with_flags(remove(40, HARVESTED, None), &[STARTING]))
         .expect("remove the modifier");
-    assert_eq!(
-        removed.inverse,
-        with_flags(add(40, HARVESTED, &[3426]), &[(STARTING, Some(DAY_ONE))])
-    );
     let later = b"starting_deposit=62818000";
     assert!(
         !current(&session).windows(later.len()).any(|w| w == later),
         "both copies go"
     );
-    session
-        .apply(removed.inverse)
-        .expect("the inverse is accepted");
-    session.undo().expect("undo").expect("an op to undo");
-    session.undo().expect("undo").expect("an op to undo");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), original);
 }

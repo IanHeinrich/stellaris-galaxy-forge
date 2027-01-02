@@ -17,7 +17,7 @@ import {
   usageWeight,
   usageWords,
 } from "../../../../../lib/details/spawnFacts";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { ScriptSnippet, type SnippetSource } from "../../../../ScriptSnippet";
 import { Group, Properties, PropertyRow } from "../../../parts";
 import { HintedRow, SetByRows, Why } from "../../../states";

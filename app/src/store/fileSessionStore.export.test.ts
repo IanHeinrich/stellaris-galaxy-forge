@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { ExportReport } from "../generated/ExportReport";
 import { paintModView } from "../test/builders";
@@ -10,7 +7,7 @@ import { OPEN_RESULT, SCENARIO_RESULT, exportReport, saveResult } from "./fixtur
 import { edit, resetSession, session, withPaintMod } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { usePaintModStore } from "./paintModStore";
+import { usePaintModStore } from "./file/paintModStore";
 import { detail } from "../test/builders";
 
 beforeEach(resetSession);

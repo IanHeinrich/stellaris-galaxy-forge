@@ -1,4 +1,5 @@
 import { BitmapText, Container, Graphics, Sprite, TextStyle, Texture } from "pixi.js";
+import { POWER_ICON } from "../../../lib/details/fleets";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../../lib/geometry/geometry";
 import { MAP_FONT } from "../../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../../lib/visual/textures";
@@ -6,8 +7,15 @@ import type { Pt } from "../../../lib/geometry/pt";
 import type { Camera } from "../../Camera";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { dressModelSprite, drawnPoint, landedModel, SAVE_AXES, shownModel } from "../geometry";
-import { COUNT_FONT_PX, COUNT_GAP_PX, COUNT_RISE_PX } from "../fleetGroups";
-import type { SceneStructure } from "../structures";
+import {
+  COUNT_FONT_PX,
+  COUNT_GAP_PX,
+  COUNT_RISE_PX,
+  POWER_DROP_PX,
+  POWER_FONT_PX,
+  POWER_ICON_PX,
+} from "../fleetGroups";
+import type { SceneStructure } from "../structures/structure";
 import { drawHalo } from "./halo";
 import type { SystemLayer } from "./SystemLayer";
 
@@ -30,6 +38,15 @@ const COUNT_STYLE = new TextStyle({
   fontSize: COUNT_FONT_PX,
   fontWeight: "600",
   fill: 0xf2f5f9,
+  stroke: { color: 0x000000, width: 2 },
+});
+
+/** Their power together, under the number. */
+const POWER_STYLE = new TextStyle({
+  fontFamily: MAP_FONT,
+  fontSize: POWER_FONT_PX,
+  fontWeight: "600",
+  fill: 0xc7cfdc,
   stroke: { color: 0x000000, width: 2 },
 });
 
@@ -58,6 +75,10 @@ interface Drawn {
   readonly heading: Graphics | null;
   /** How many fleets its icon stands for; null for an icon that stands for one thing. */
   readonly count: BitmapText | null;
+  /** The power of several fleets together; null for a structure that stands for itself. */
+  readonly power: BitmapText | null;
+  /** The game's mark before that power. */
+  readonly powerIcon: Sprite | null;
 }
 
 /** The first of `keys` that landed, or null while one before it is still loading or none did. */
@@ -79,7 +100,8 @@ function sameLooks(a: readonly SceneStructure[], b: readonly SceneStructure[]): 
         s.kind === b[i].kind &&
         s.id === b[i].id &&
         s.art === b[i].art &&
-        s.members?.length === b[i].members?.length,
+        s.members?.length === b[i].members?.length &&
+        s.power === b[i].power,
     )
   );
 }
@@ -109,7 +131,10 @@ export class StructuresLayer implements SystemLayer {
 
   constructor() {
     this.container.label = "structures";
-    this.unsubTextures = onTextures(() => this.dress());
+    this.unsubTextures = onTextures(() => {
+      this.ask();
+      this.dress();
+    });
   }
 
   rebuild(ctx: SystemContext): void {
@@ -177,16 +202,51 @@ export class StructuresLayer implements SystemLayer {
         count.anchor.set(0, 0.5);
         holder.addChild(count);
       }
+      const power =
+        structure.power === null
+          ? null
+          : new BitmapText({ text: structure.power, style: POWER_STYLE });
+      if (power) {
+        power.label = "power";
+        power.anchor.set(0, 0.5);
+        holder.addChild(power);
+      }
+      const powerIcon = power && new Sprite();
+      if (powerIcon) {
+        powerIcon.label = "powerIcon";
+        powerIcon.anchor.set(0, 0.5);
+        holder.addChild(powerIcon);
+      }
       this.container.addChild(holder);
-      return { structure, holder, model, icon, halo, mark, swatch, heading, count };
+      return {
+        structure,
+        holder,
+        model,
+        icon,
+        halo,
+        mark,
+        swatch,
+        heading,
+        count,
+        power,
+        powerIcon,
+      };
     });
     for (const child of previous) child.destroy({ children: true });
-    requestTextures(
-      ctx.structures.flatMap((s) =>
+    this.ask();
+    this.dress();
+  }
+
+  /** Asks for every model and icon not in the cache: all of them once it was cleared. */
+  private ask(): void {
+    const fights = this.structures.some((s) => s.kind === "fleet" || s.kind === "fleet_group");
+    requestTextures([
+      ...this.structures.flatMap((s) =>
         s.modelKey === null ? s.iconKeys : [s.modelKey, ...s.iconKeys],
       ),
-    );
-    this.dress();
+      // A fleet's tooltip shows it too.
+      ...(fights ? [POWER_ICON] : []),
+    ]);
   }
 
   /** Stands each holder at its structure's new point, and resizes the models when a size changed. */
@@ -245,16 +305,29 @@ export class StructuresLayer implements SystemLayer {
   private sizeIcons(): void {
     if (this.scale <= 0) return;
     for (const drawn of this.drawn) {
-      const { structure, model, icon, halo, mark, count } = drawn;
+      const { structure, model, icon, halo, mark, count, power, powerIcon } = drawn;
       this.stand(drawn);
       const side = structure.iconPx / this.scale;
       const k = side / Math.max(icon.texture.width, icon.texture.height, 1);
       icon.scale.set(SAVE_X_SIGN * k, SAVE_Y_SIGN * k);
       if (mark) drawMark(mark, side / 2, this.scale);
-      if (count) {
-        count.scale.set(SAVE_X_SIGN / this.scale, SAVE_Y_SIGN / this.scale);
+      const art = powerIcon && getTexture(POWER_ICON);
+      if (powerIcon && art) {
+        powerIcon.texture = art;
+        const one = POWER_ICON_PX / Math.max(art.width, art.height) / this.scale;
+        powerIcon.scale.set(SAVE_X_SIGN * one, SAVE_Y_SIGN * one);
         const right = side / 2 + COUNT_GAP_PX / this.scale;
-        count.position.set(SAVE_X_SIGN * right, (-SAVE_Y_SIGN * COUNT_RISE_PX) / this.scale);
+        const down = POWER_DROP_PX / this.scale;
+        powerIcon.position.set(SAVE_X_SIGN * right, SAVE_Y_SIGN * down);
+      }
+      for (const [text, down, along] of [
+        [count, -COUNT_RISE_PX, 0],
+        [power, POWER_DROP_PX, art ? POWER_ICON_PX : 0],
+      ] as const) {
+        if (text === null) continue;
+        text.scale.set(SAVE_X_SIGN / this.scale, SAVE_Y_SIGN / this.scale);
+        const right = side / 2 + (COUNT_GAP_PX + along) / this.scale;
+        text.position.set(SAVE_X_SIGN * right, (SAVE_Y_SIGN * down) / this.scale);
       }
       if (halo) {
         const { x, y, radius } = haloCircle(structure, model.visible, side);

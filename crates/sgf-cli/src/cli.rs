@@ -53,6 +53,8 @@ fn waystation_network(text: &str) -> Result<Vec<u32>, String> {
         .collect()
 }
 
+// One is parsed for each run, so its size costs nothing.
+#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum Command {
     /// Print the save header, section sizes and entity counts.
@@ -65,7 +67,8 @@ pub enum Command {
     /// Check a save or scenario and print every issue; exits 1 if any is an error.
     Validate { doc: PathBuf },
     /// Check that a save is sound: it writes back byte for byte, `validate` finds no error and
-    /// its cross-references hold.
+    /// its cross-references hold. What of it is in a shape the editor doesn't know, such as a
+    /// key it reads and the save lacks, is listed too.
     ///
     /// Exits 0 when it is, warnings allowed, 1 on a failed round trip or an error, and 2 when
     /// a file can't be read as a save.
@@ -118,14 +121,22 @@ pub enum Command {
         #[arg(long, value_enum, default_value_t = Profile::Plain)]
         profile: Profile,
     },
+    /// Print every place in a save that names something by its id, with how many ids it holds,
+    /// how many of them are gone, and what an edit does with them.
+    Links { sav: PathBuf },
     /// Print every key path of a save with its count, or the paths it adds to and drops
-    /// from another save.
+    /// from other saves.
     Shape {
         sav: PathBuf,
-        /// Compare with this save: the paths only `sav` has are added, the ones only
-        /// this save has are removed.
+        /// Compare with this save, and repeat to compare with several: the paths none of them
+        /// has are added, the ones all of them have that `sav` lacks are removed. Only the
+        /// highest path of a new or missing block is listed.
         #[arg(long, value_name = "OTHER")]
-        diff: Option<PathBuf>,
+        diff: Vec<PathBuf>,
+        /// List the numbers that read as a day or an hour between 2200.01.01 and the save's
+        /// date, and whether changing the date moves them.
+        #[arg(long, conflicts_with = "diff")]
+        dates: bool,
         /// Only these top-level sections, comma-separated.
         #[arg(long, value_delimiter = ',')]
         section: Vec<String>,
@@ -143,12 +154,19 @@ pub enum Command {
     /// Each file holds one op as JSON, such as {"type":"MoveSystem","system":0,"x":-150,"y":60},
     /// or a {"type":"Batch","description":{"key":"ops.added","args":{"what":"..."}},"ops":[...]}
     /// of several that apply as one, its description a key of app/src/locales/en/ops.json. A
-    /// refused op names its file and writes nothing.
+    /// refused op names its file and writes nothing. What an op needs from the install and the
+    /// file leaves out, such as what deleting a megastructure takes back, is filled in as the
+    /// app fills it in, and what the file gives is kept. Only the rules of the two classes of a
+    /// SetBodyClass always come from the install, and a SetMegastructureType with its own kinds
+    /// goes whole as the file gives it. Without an install every op does. An op that takes values
+    /// from the install has to come first in its batch, or stand in a file of its own.
     #[command(verbatim_doc_comment)]
     Apply {
         sav: PathBuf,
         #[arg(required = true, value_name = "EDIT")]
         edits: Vec<PathBuf>,
+        #[command(flatten)]
+        install: InstallArg,
         #[command(flatten)]
         out: OutArg,
     },
@@ -206,6 +224,7 @@ pub enum Command {
     /// between them, as one edit. --arrangement binary_init_02 --stars pc_black_hole,pc_t_star
     /// builds a binary or trinary of those stars, filed under the class the builder's rule
     /// gives or --filed-as; --random-binary and --random-trinary roll one of the game's.
+    /// --file reach.json adds the system `sgf save-system` wrote there and rolls nothing.
     #[command(verbatim_doc_comment)]
     AddSystem {
         sav: PathBuf,
@@ -215,8 +234,19 @@ pub enum Command {
         #[arg(long, value_name = "ID")]
         then_remove: Vec<u32>,
         /// What the system is rolled from; the same seed gives the same system.
-        #[arg(long)]
-        seed: u64,
+        #[arg(long, required_unless_present = "file")]
+        seed: Option<u64>,
+        /// Add the system this file holds, as `sgf save-system` wrote it, in place of a rolled
+        /// one, named as it was unless --name is given.
+        #[arg(
+            long,
+            conflicts_with_all = [
+                "seed", "star_class", "layout", "cluster", "no_extras", "print_spec",
+                "then_reroll", "keep_special", "arrangement", "stars", "filed_as", "no_planets",
+                "random_binary", "random_trinary",
+            ]
+        )]
+        file: Option<PathBuf>,
         /// Where the system stands, as `X,Y`.
         #[arg(long, value_parser = point, allow_hyphen_values = true)]
         at: (f64, f64),
@@ -283,6 +313,21 @@ pub enum Command {
         install: InstallArg,
         #[command(flatten)]
         out: OutArg,
+    },
+    /// Write a system of a Stellaris 4.x save to a file of its own, which `sgf add-system --file`
+    /// adds to any save: its stars, planets, moons and belts, without its colonies, starbases,
+    /// fleets, megastructures and the like, which are listed:
+    ///   sgf save-system game.sav --system 123 -o reach.json
+    #[command(verbatim_doc_comment)]
+    SaveSystem {
+        sav: PathBuf,
+        #[arg(long, value_name = "ID")]
+        system: u32,
+        /// The file to write; one already there is replaced.
+        #[arg(short, long)]
+        out: PathBuf,
+        #[command(flatten)]
+        install: InstallArg,
     },
     /// Roll a planet, or a moon of --moon-of, from the install's rules and add it to a system
     /// of a Stellaris 4.x save, --radius from what it orbits at --angle degrees. Its deposits
@@ -435,7 +480,7 @@ pub enum Command {
         install: InstallArg,
     },
     /// Decode a game texture by key (`star_class:g_star`, `flag:human/flag_human_9.dds`,
-    /// `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>`) to a PNG.
+    /// `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>[:px<pixels>]`) to a PNG.
     Texture {
         key: String,
         #[arg(short, long)]

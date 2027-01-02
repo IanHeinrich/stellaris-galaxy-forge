@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { CLEARED_BY } from "./depositPicker";
 import { wordingText } from "../i18n";
 import {
   byLabel,
@@ -84,7 +83,10 @@ describe("a picker row's effects", () => {
   });
 
   it("puts a drop-down's choices in one place on the chip line, where its first was", () => {
-    const menu = CLEARED_BY;
+    const menu = {
+      label: "details.deposit.cleared_by",
+      any: { chip: "All", text: "Any" },
+    } as const;
     const line = chipLine<string>([
       { chip: "All", text: "All" },
       { chip: "tech:a", text: "A", menu },

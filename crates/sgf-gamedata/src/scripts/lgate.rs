@@ -6,10 +6,10 @@ use crate::install::layers::VANILLA;
 use crate::scripts::index::{RefSite, ScriptIndex};
 use crate::scripts::view::{LGateModTouch, LGateTouchKind, ScriptRef};
 
-const ROLL: &str = "distar.8000";
-const GATE_OPENING: &str = "distar.10950";
+pub const ROLL: &str = "distar.8000";
+pub const GATE_OPENING: &str = "distar.10950";
 
-const FLAGS: [&str; 5] = [
+pub const FLAGS: [&str; 5] = [
     "gray_goo_crisis_set",
     "active_gray_goo",
     "dragon_season",

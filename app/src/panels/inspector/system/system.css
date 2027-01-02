@@ -62,15 +62,6 @@
   overflow-wrap: anywhere;
 }
 
-.ins-prevented {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 4px;
-}
-
 .ins-prow.wide,
 .ins-total.wide {
   grid-template-columns: 24px 1fr;
@@ -89,6 +80,12 @@
   background: var(--accent-bg);
   border: 1px solid var(--accent-dim);
   border-radius: 3px;
+}
+
+/* The chip goes under a name it has no room beside. */
+.ins-prow .l1:has(> .ins-edit-chip) {
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 
 .ins-prow:hover .ins-edit-chip {
@@ -184,13 +181,6 @@
   color: var(--fg-muted);
 }
 
-.ins-spawn-head {
-  padding: 6px 4px 2px;
-  font-size: var(--text-small);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 /* The system's own line: a header band over its bodies, aligned to their grid. */
 .ins-total {
   display: grid;
@@ -246,55 +236,6 @@
   stroke: none;
 }
 
-.ins-lane {
-  display: grid;
-  grid-template-columns: 1fr 40px 46px 20px 18px;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 4px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.ins-lane:hover {
-  background: var(--bg-elevated);
-}
-
-.ins-lane .num {
-  text-align: right;
-  color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.ins-lane-cut {
-  width: 18px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--fg-muted);
-  line-height: 1;
-  opacity: 0;
-}
-
-.ins-lane:hover .ins-lane-cut,
-.ins-lane-cut:focus-visible {
-  opacity: 1;
-}
-
-.ins-lane-cut:hover {
-  color: var(--warn);
-}
-
-.ins-lane-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .ins-flags {
   font-family: var(--font-mono);
   font-size: var(--text-small);
@@ -309,6 +250,13 @@
 .pl-pool-list .pi.ghost,
 .pl-class-strip .pi.ghost {
   box-shadow: none;
+}
+
+/* A star's art is light on black, which adds to its row, so no circle is cut from it. */
+.ins-prow .pi.star-art,
+.pl-pool-list .pi.star-art {
+  border-radius: 0;
+  overflow: visible;
 }
 
 .ins-prow .pi img,
@@ -346,6 +294,7 @@ button.ins-reroll {
 .ins-added-actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
@@ -354,9 +303,22 @@ button.ins-reroll {
   font-size: var(--text-hint);
 }
 
-button.ins-danger {
+.ins-added-actions > button {
+  flex: none;
+  max-width: 100%;
+  align-self: center;
   padding: 1px 8px;
   font-size: var(--text-control);
+}
+
+/* The note takes a line of its own, as beside two buttons it has no room to read. */
+.ins-added-actions > .muted {
+  flex: 1 0 100%;
+}
+
+.ins-save-system {
+  align-self: flex-start;
+  white-space: nowrap;
 }
 
 button.ins-danger:hover:not(:disabled) {

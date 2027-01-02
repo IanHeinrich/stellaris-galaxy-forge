@@ -1,0 +1,870 @@
+{
+  "diplomacy.title": {
+    "text": "Diplomacia de {empire}",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "Diplomacia",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "Buscar imperios",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "Diplomacia",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "one": "{n} imperio",
+      "many": "{n} de imperios",
+      "other": "{n} imperios"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "No se pudo leer la diplomacia de este imperio: {error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "Dominador",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "Súbditos",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "Federación",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "Guerra",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "Guerras",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "En paz",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "one": "En paz, {n} tregua",
+      "many": "En paz, {n} de treguas",
+      "other": "En paz, {n} treguas"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}, presidencia",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "Contra {empire}",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "En guerra",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side} contra {enemies}",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "Desde {date}",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "one": "y {n} guerra más",
+      "many": "y {n} de guerras más",
+      "other": "y {n} guerras más"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "Nadie",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "Liberar este imperio",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "Ya es un súbdito",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "Escribe para buscar un imperio",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "Vínculos del imperio",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "No tiene",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "Mostrar",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "Todos {count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "Treguas {count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "Pactos {count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "Hostiles {count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "Vínculos",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "En guerra",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "Treguas",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "Buenas relaciones",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "Neutrales",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "Malas relaciones",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "Imperios caídos",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "Imperios que conoce",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "Leyendo la diplomacia del imperio…",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "Ningún imperio coincide.",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "Este imperio no conoce a ningún otro imperio.",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "Dominador",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "Súbdito",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "Mismo dominador",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "Miembro de la federación",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "En guerra",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "Tregua hasta {year}",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "Tregua",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "Imperio caído",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "Imperio despertado",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "Excelentes",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "Positivas",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "Neutras",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "Tensas",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "Terribles",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "Relaciones",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "La partida no indica cómo de buenas son sus relaciones.",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}: {band}, {value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "Opiniones mutuas",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "La partida solo recoge algunos de los motivos.",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "one": "{n} motivo más",
+      "many": "{n} de motivos más",
+      "other": "{n} motivos más"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "Mostrar menos",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "Confianza",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "Tregua",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "Desde",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "Termina el",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "Terminar tregua",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "Tras",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "Una guerra",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "Un pacto roto",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "Pactos",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "Ninguno",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "Federación",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "Pacto de defensa",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "Garantía de independencia",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "Pacto de no agresión",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "Pacto comercial",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "Acuerdo de investigación",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "Tratado de emigración",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "Embajada",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "Hostil",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "Rivales",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "Fronteras cerradas",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "En guerra",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie} desde {date}",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "Elige un imperio para ver qué hay entre los dos.",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "Abrir imperio",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "Guerras",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "Federaciones",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "Imperios caídos",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "No se pudo leer la diplomacia de la partida: {error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "one": "{n} miembro",
+      "many": "{n} de miembros",
+      "other": "{n} miembros"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "Líder",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "Presidencia",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "Despierto",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "Dormido",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "Guerra",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "Leyendo la guerra…",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "No se pudo leer esta guerra: {error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "Objetivos de guerra",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "Hastío bélico",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "Atacantes",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "Defensores",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "Ninguno aún",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "Colonias ocupadas",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count} de {total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "Qué falta para la paz",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "El juego no permite la paz en esta guerra. Sigue hasta que un bando desaparece.",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "Es una guerra total. Los sistemas cambian de manos en cuanto se toman, así que ningún bando tiene que aceptar nada.",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "El objetivo de guerra de los atacantes es: {goal}.",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "one": "Los defensores aún conservan {n} colonia:",
+      "many": "Los defensores aún conservan {n} de colonias:",
+      "other": "Los defensores aún conservan {n} colonias:"
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "Todas las colonias de los defensores están ocupadas.",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "Terminar guerra",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "¿Terminar {name}?",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "Los dos bandos dejan de luchar, como en una paz blanca. Las colonias ocupadas vuelven a sus dueños en pocos días de juego. Nadie gana los sistemas que reclamaba y los atacantes no consiguen su objetivo de guerra.",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "Terminar sin tregua",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "Terminar con tregua",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "El editor no se ha probado para terminar este tipo de guerra.",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "El juego no permite la paz en esta guerra. Si la terminas, se omite todo lo que el juego hace cuando un bando desaparece.",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "Sacar a {name} de esta guerra",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "¿Sacar a {name} de esta guerra?",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "La guerra sigue sin este imperio. Las colonias que ocupa vuelven a sus dueños, y él recupera sus propias colonias ocupadas.",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "Salir sin tregua",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "Salir con tregua",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "Leyendo la federación…",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "No se pudo leer esta federación: {error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "Fundación",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "Nivel",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "Experiencia",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "Cohesión",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "Miembros",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "Miembros asociados",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "El juego hace más cosas cuando termina este tipo de guerra, y este cambio omite la mayoría. Puede que algunos de sus eventos no ocurran.",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "Relaciones",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "Diplomacia",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "Mostrar los colores propios de los imperios",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.layer": {
+    "text": "Colorear por diplomacia",
+    "from": "a4db25b8"
+  },
+  "diplomacy.map.show": {
+    "text": "Mostrar en el mapa",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "Opiniones de los imperios",
+    "from": "f2d5044c"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "Colorear por",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "Bloques",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "Opinión",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "Imperio",
+    "from": "bb577d43"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire} y súbditos",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "Sin bloque",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "Imperio seleccionado",
+    "from": "6b94a64c"
+  },
+  "diplomacy.map.not_met": {
+    "text": "Sin contacto",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "Leyendo la diplomacia de la partida…",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "Opiniones de los imperios",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Vista",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Tabla",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Un imperio",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Todos los imperios",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Haz clic en un imperio para ponerlo en el centro. Haz clic en el del centro para ver todos los imperios.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Haz clic en un imperio para ver solo sus propias líneas.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Cuanto más cerca del centro está un imperio, mejores son sus relaciones.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Señala un imperio para resaltar sus líneas.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Opiniones",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Tratados y guerras",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Dominadores y súbditos",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Federaciones",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} imperio sin contacto",
+      "other": "{n} imperios sin contacto",
+      "many": "{n} de imperios sin contacto"
+    },
+    "from": "6019e373"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "Números",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.hint": {
+    "text": "Haz clic en una casilla para abrir los dos imperios.",
+    "from": "679aea37"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a} y {b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "Esta partida no tiene dos imperios que comparar.",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.subject_of": {
+    "text": "{a} es súbdito de {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Súbditos del mismo dominador",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "En la misma federación",
+    "from": "0772f797"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "En guerra",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "Dominador de",
+    "from": "cbf3b2a8"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "Súbdito de",
+    "from": "141fef61"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "Misma federación",
+    "from": "82e35b64"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "Tregua",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "Pacto",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "Elige qué miembro tiene la presidencia",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "Añadir miembro",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "Añadir miembro…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "Malas relaciones con un miembro",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "Sacar a {name} de esta federación",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "¿Añadir {name} a esta federación?",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "{name} tiene malas relaciones con estos miembros: {members}. Puede que el juego saque al nuevo miembro en menos de un mes.",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "Añadir de todos modos",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "Empezar una Guerra en el cielo…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "Hay una Guerra en el cielo en camino. Carga la partida y quita la pausa.",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "Empezar una Guerra en el cielo",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "Dos imperios caídos despiertan y entran en guerra entre sí.",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "El imperio {name} ya está despierto. Elige cuál despierta para luchar contra él.",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "Despierta primero",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "Su rival",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "Elige un imperio caído.",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "Despertar del primero",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "Despertar del rival",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "Inicio de la guerra",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "Para el día {day}",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "En menos de 3 semanas",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "Se cuenta desde que cargas la partida y quitas la pausa. Después, los demás imperios eligen un bando, como en una partida normal.",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "Preparar",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "Cancelar",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "Cerrar",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "Leyendo los imperios caídos…",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "En esta partida no puede haberla. Hace falta todo esto:",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "Sí",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "No",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "El DLC Leviathans",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "Ninguna Guerra en el cielo hasta ahora, ni ninguna en camino",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "Dos imperios caídos. Los de mente colmena cuentan como uno, porque se fusionan cuando uno despierta",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "Dos que estén en paz",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "Dos con una potencia de flota superior a 60.000",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "Uno que siga dormido y no sea un imperio de máquinas. Un imperio de máquinas solo puede despertar primero",
+    "from": "1bad9f7d"
+  }
+}

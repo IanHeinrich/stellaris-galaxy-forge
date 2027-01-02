@@ -4,8 +4,6 @@ expression: value
 ---
 Moved ambient object derelict_ship_object in Kel #1 from 30 at 270° to 40 at 180°
 touched: [1]
-inverse: RestoreEntities "Undid: Moved ambient object derelict_ship_object in Kel #1 from 30 at 270° to 40 at 180°"
-  System 1 (505 bytes)
 … and 5 other issues
 
 --- scenario

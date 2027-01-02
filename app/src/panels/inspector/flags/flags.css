@@ -1,0 +1,62 @@
+/* A holder's flags: the name, its date or timer, and its remove button. */
+.flag-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.flag-list > .ins-more {
+  align-self: flex-start;
+}
+
+.flag-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+
+.flag-row:hover {
+  background: var(--bg-panel);
+}
+
+/* A name breaks after its underscores, and inside a word only where one has none. */
+.flag-name {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.flag-when {
+  font-size: var(--text-small);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.flag-when.timed {
+  color: var(--warn);
+}
+
+.flag-glyph {
+  display: block;
+  text-align: center;
+}
+
+/* The galaxy in the flag window's details, low enough to leave the card in view in a short window. */
+.flag-map {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 100vh - 560px, 260px);
+  margin: 6px 0;
+  background: var(--star-ground);
+  border-radius: 4px;
+}
+
+/* The map keeps its size in here, as it is drawn at that. */
+.flag-map-none {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

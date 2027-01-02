@@ -15,6 +15,7 @@ import {
   crisisTypeKey,
   difficultyKey,
   recentLine,
+  readableScaling,
   scalingKey,
   crisisTypeName,
   backedUpFile,
@@ -26,16 +27,20 @@ import {
   type OpenLists,
   type Row,
 } from "../../lib/openRows";
-import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
+import {
+  PAINT_MOD_OFF_BREAKS,
+  SCENARIO_FOR_PAINT,
+  SCENARIO_PLAIN,
+} from "../../lib/scenario/paintCopy";
 import { fileName, folderOf } from "../../lib/paths";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
 import { formatSize, formatWhen, listed } from "../../lib/text";
 import { versionNumber } from "../../lib/version";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { detailsKey, useOpenScreenStore } from "../../store/openScreenStore";
-import { usePaintModStore } from "../../store/paintModStore";
-import type { RecentDoc } from "../../store/recentsStore";
+import { useT } from "../../store/app/languageStore";
+import { detailsKey, useOpenScreenStore } from "../../store/file/openScreenStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
+import type { RecentDoc } from "../../store/file/recentsStore";
 import { useNamed } from "../useNamed";
 import { Block, Warning } from "./detailParts";
 import { OpenBackups } from "./OpenBackups";
@@ -187,7 +192,7 @@ function RulesFacts({ settings }: { settings: GalaxySettings }) {
     crisisType === null ? "" : crisisTypeKey(crisisType),
   ]);
   const named = (raw: string | null, keyOf: (raw: string) => string) =>
-    raw === null ? null : names.get(keyOf(raw)) || readableKey(raw);
+    raw === null ? null : names.get(keyOf(raw)) || readableScaling(raw);
   const year = (n: number | null) => (n === null ? null : String(START_YEAR + n));
   const crisis = [
     crisisType === null ? null : crisisTypeName(crisisType, names),
@@ -532,6 +537,7 @@ export function OpenDetails({
             type="button"
             className="icon"
             title={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
+            aria-label={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
             onClick={() => setSheet(false)}
           >
             ✕

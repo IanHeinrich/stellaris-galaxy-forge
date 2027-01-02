@@ -3,7 +3,7 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
-    NewMegastructure, NewMegastructurePlace, NewRingWorld, Op, RingQuadrant, RingVariable,
+    NewMegastructure, NewMegastructurePlace, NewRingWorld, Op, RingQuadrant, ScriptVariable,
     TimedModifier,
 };
 use sgf_core::session::Session;
@@ -32,6 +32,26 @@ const PLESSIS: u32 = 298;
 
 fn owner(session: &Session, system: u32) -> Option<u32> {
     session.graph().systems.get(&system).and_then(|s| s.owner)
+}
+
+/// The deletion of the ring round Chors.
+fn take_out() -> Op {
+    Op::DeleteRingWorld {
+        system: CHORS_COMPASS,
+        radius: None,
+        rings: None,
+    }
+}
+
+/// `session` holds what `before` does. Only the dead slots differ: the ring's rows leave theirs.
+#[track_caller]
+fn assert_taken_out(session: &Session, before: &[u8]) {
+    let live = |bytes: &[u8]| -> Vec<String> {
+        let text = String::from_utf8_lossy(bytes);
+        let lines = text.lines().filter(|line| !line.ends_with("=none"));
+        lines.map(str::to_owned).collect()
+    };
+    assert!(live(&current(session)) == live(before));
 }
 
 /// Cleared as the game's frame clears it, Habraq loses its four planets, the moon of 782 and
@@ -106,7 +126,8 @@ fn a_mixed_ring_with_the_planets_left_in_place() {
 #[test]
 fn an_unowned_rings_rows_are_written_in_their_own_cultures() {
     let mut session = open_4_5();
-    let added = session.apply(chors_ring(None)).expect("the add");
+    let opened = current(&session);
+    session.apply(chors_ring(None)).expect("the add");
     let details = session.details().expect("details");
     let rows: Vec<_> = details
         .raw(CHORS_COMPASS)
@@ -122,27 +143,23 @@ fn an_unowned_rings_rows_are_written_in_their_own_cultures() {
             ("ring_world_ruined", None, None),
         ]
     );
-    let removed = session.apply_inverse(added.inverse).expect("the removal");
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(removed.inverse, chors_ring(None));
+    session.apply(take_out()).expect("the removal");
+    assert_taken_out(&session, &opened);
 }
 
-/// Taking out a ring world added this session leaves the save as it was opened, and its
-/// inverse adds the same ring again.
+/// Deleting a ring world added this session leaves the save as it was opened but for the dead
+/// slots.
 #[test]
-fn removing_an_added_ring_world_leaves_the_save_as_it_was() {
+fn deleting_an_added_ring_world_leaves_only_dead_slots() {
     let mut session = open_4_5();
-    let add = chors_ring(Some(0));
-    let added = session.apply(add.clone()).expect("the add");
-    let removal = added.inverse.clone();
-    assert!(matches!(removal, Op::RemoveRingWorld { .. }), "{removal:?}");
-    let removed = session.apply_inverse(removal).expect("the removal");
+    let opened = current(&session);
+    session.apply(chors_ring(Some(0))).expect("the add");
+    let removed = session.apply(take_out()).expect("the deletion");
     assert_eq!(
         removed.entry.description.to_string(),
-        "Removed the ring world from Chors Compass #23"
+        "Deleted the ring world in Chors Compass #23, with 6 planets and 2 sections"
     );
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(removed.inverse, add);
+    assert_taken_out(&session, &opened);
 }
 
 /// The clearing names the colonies it takes, so the app can name them before the add; the
@@ -187,6 +204,7 @@ fn what_an_add_refuses() {
     let empty = NewRingWorld {
         quadrants: Vec::new(),
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };
@@ -199,6 +217,7 @@ fn what_an_add_refuses() {
             segments: Vec::new(),
         }],
         system_flags: Vec::new(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };
@@ -207,6 +226,7 @@ fn what_an_add_refuses() {
         system_flags: ["ring_world_built", "ring_world_built"]
             .map(str::to_owned)
             .to_vec(),
+        sections: Vec::new(),
         system_variables: Vec::new(),
         star_flags: Vec::new(),
     };
@@ -215,11 +235,11 @@ fn what_an_add_refuses() {
         [
             (
                 add(LACHIUM, finished_ring()),
-                "a ring world cannot be added there: Ring Section #2445 of Lachium #203 is a segment of the ring world at orbit 45.01",
+                "Can't add a ring world there, because Ring Section #2445 of Lachium #203 is a segment of the ring world at orbit 45.01.",
             ),
             (
                 add(TUZHIK, finished_ring()),
-                "a ring world cannot be added there: Tuzhik #5 has 2 stars, and a ring world can only go round a single star",
+                "Can't add a ring world there, because Tuzhik #5 has 2 stars, and a ring world can only go round a single star.",
             ),
             (
                 Op::AddRingWorld {
@@ -227,24 +247,24 @@ fn what_an_add_refuses() {
                     owner: Some(99_999),
                     ring: finished_ring(),
                 },
-                "country 99999 does not exist",
+                "Country #99999 doesn't exist.",
             ),
             (
                 add(HABRAQ, empty),
-                "a ring world cannot be added there: it has no quadrants",
+                "Can't add a ring world there, because it has no quadrants.",
             ),
             (
                 add(HABRAQ, no_planets),
-                "a ring world cannot be added there: a quadrant with no planets",
+                "Can't add a ring world there, because one of its quadrants has no planets.",
             ),
-            (add(HABRAQ, sizeless), "a planet size may not be zero"),
+            (add(HABRAQ, sizeless), "A planet's size can't be zero."),
             (
                 add(HABRAQ, twice),
-                "\"ring_world_built\" is listed twice as a flag",
+                "Can't use \"ring_world_built\" twice as a flag.",
             ),
             (
                 add(999_999, finished_ring()),
-                "system 999999 does not exist",
+                "System #999999 doesn't exist.",
             ),
         ],
     );
@@ -255,7 +275,7 @@ fn what_an_add_refuses() {
         &mut session,
         [(
             chors_ring(None),
-            "a ring world cannot be added there: Ring Section #16777273 of Chors Compass #23 is a segment of the ring world at orbit 45.21",
+            "Can't add a ring world there, because Ring Section #16777273 of Chors Compass #23 is a segment of the ring world at orbit 45.21.",
         )],
     );
 }
@@ -279,7 +299,7 @@ fn clearing_a_planet_a_starbase_orbits_is_refused() {
         .expect_err("a starbase's planet");
     assert_eq!(
         refused.to_string(),
-        "a ring world cannot be added there: a starbase orbits planet 484, which clearing Plessis #298 would delete; add the ring with the planets left in place"
+        "Can't add a ring world there, because a starbase orbits Plessis III #484, and clearing Plessis #298 would delete Plessis III #484. Add the ring world with the planets left in place."
     );
     let op = session
         .save("errors.doing.add_ring_world")
@@ -370,7 +390,7 @@ fn clearing_a_planet_a_megastructure_stands_on() {
 
 fn counted(value: f64) -> NewRingWorld {
     NewRingWorld {
-        system_variables: vec![RingVariable {
+        system_variables: vec![ScriptVariable {
             name: "ring_segments".to_owned(),
             value,
         }],
@@ -380,11 +400,12 @@ fn counted(value: f64) -> NewRingWorld {
 
 /// The section count a ring leaves goes in the system's `variables`: a block of its own
 /// before `initializer` when the system has none, else in name order among what it holds, or
-/// over the value it held. Taking the ring out puts the block back as it stood.
+/// over the value it held. The count stays when the ring is deleted, and undo puts the block back
+/// as it stood.
 #[test]
-fn the_rings_variables_are_written_and_taken_back() {
+fn the_rings_variables_are_written_and_stay_when_it_goes() {
     let mut session = open_4_5();
-    let added = session
+    session
         .apply(Op::AddRingWorld {
             system: CHORS_COMPASS,
             owner: None,
@@ -400,8 +421,22 @@ fn the_rings_variables_are_written_and_taken_back() {
     );
     assert!(block.is_some(), "{system}");
     assert!(block < system.find("initializer="), "{system}");
-    session.apply_inverse(added.inverse).expect("the removal");
-    assert_eq!(current(&session), session.doc().original());
+    let deletion_keeps_the_count = |mut session: Session, before: &[u8]| {
+        session.apply(take_out()).expect("the deletion");
+        let system = system_text(&session, CHORS_COMPASS);
+        assert_eq!(
+            system.matches("\t\t\tring_segments=1\n").count(),
+            1,
+            "{system}"
+        );
+        assert!(!system.contains("ring_world_built"), "{system}");
+        for step in ["the deletion", "the ring"] {
+            session.undo().expect("undo").expect(step);
+        }
+        assert_eq!(current(&session), before);
+    };
+    let opened = session.doc().original().to_vec();
+    deletion_keeps_the_count(session, &opened);
 
     for (held, written) in [
         (
@@ -448,7 +483,7 @@ galactic_object=
             );
         });
         let before = current(&session);
-        let added = session
+        session
             .apply(Op::AddRingWorld {
                 system: CHORS_COMPASS,
                 owner: None,
@@ -458,8 +493,7 @@ galactic_object=
         let system = system_text(&session, CHORS_COMPASS);
         assert!(system.contains(written), "{system}");
         assert_eq!(system.matches("ring_segments").count(), 1, "{system}");
-        session.apply_inverse(added.inverse).expect("the removal");
-        assert_eq!(current(&session), before, "{held}");
+        deletion_keeps_the_count(session, &before);
     }
 }
 
@@ -497,7 +531,7 @@ fn a_titanic_ring_beside_a_ring_the_file_holds() {
                 owner: None,
                 ring: titanic_ring(),
             },
-            "a ring world cannot be added there: Ring Section #16777273 of Lachium #203 is a segment of the ring world at orbit 90.43",
+            "Can't add a ring world there, because Ring Section #16777273 of Lachium #203 is a segment of the ring world at orbit 90.43.",
         )],
     );
     session.undo().expect("undo").expect("an op to undo");
@@ -572,15 +606,15 @@ fn what_a_segments_modifiers_refuse() {
         [
             (
                 with(&[Some(0)]),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 with(&[Some(u32::MAX)]),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 with(&[None, Some(360)]),
-                "\"giga_titanic_housing\" is listed twice as a modifier",
+                "Can't use \"giga_titanic_housing\" twice as a modifier.",
             ),
         ],
     );

@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { UnfamiliarSaveNotice } from "./UnfamiliarSaveNotice";
@@ -33,6 +31,20 @@ describe("the notice for a save in a shape the editor doesn't know", () => {
     mockedIpc.saveIsUnfamiliar.mockResolvedValue(false);
     await session().openSave(OPEN_RESULT.path);
     expect(notice()).toBe("");
+  });
+
+  it("says what a save from before 4.0 doesn't show", async () => {
+    mockedIpc.saveIsUnfamiliar.mockResolvedValue(true);
+    mockedIpc.openDocument.mockResolvedValue({
+      ...OPEN_RESULT,
+      capabilities: { ...OPEN_RESULT.capabilities, colonies: false },
+    });
+    await session().openSave(OPEN_RESULT.path);
+    await until(() =>
+      expect(notice()).toBe(
+        "This save is from before version 4.0 of the game. You can edit the map, but colonies, rings and some details of planets and fleets aren't shown. Report a bug Dismiss",
+      ),
+    );
   });
 
   it("stays away when the core can't answer", async () => {

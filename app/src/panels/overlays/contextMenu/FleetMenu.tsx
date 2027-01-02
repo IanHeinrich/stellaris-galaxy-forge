@@ -1,20 +1,21 @@
 import { standsAlone } from "../../../lib/details/fleets";
-import { templateName } from "../../../lib/names";
+import { entityName } from "../../../lib/names";
 import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { fleetEntry, useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
-import { FLEET_SYSTEM_FIELD } from "../../inspector/entity/FleetEdits";
+import { FLEET_SYSTEM_FIELD } from "../../inspector/entity/megastructures/FleetEdits";
 import { DeleteItem } from "./DeleteItem";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
 
 /**
  * The menu on a fleet in the system view, with its page and the way out, or on its row in an
- * inspector list: the way to the page's System field, and the fleet's deletion.
+ * inspector list: the way to the page's System field, and the fleet's deletion. On one of several
+ * fleets selected in the view, both are of them all.
  */
 export function FleetMenu({
   target,
@@ -32,16 +33,38 @@ export function FleetMenu({
     s.details.get(system)?.fleets_present.find((f) => f.id === id),
   );
   const editable = useCanEdit("edit_fleets") && fleet !== undefined && standsAlone(fleet);
-  const name = fleet === undefined ? undefined : templateName(fleet);
+  const selection = useSceneStore((s) => s.fleetSelection);
+  const picked =
+    inScene && selection !== null && selection.ids.length > 1 && selection.ids.includes(id)
+      ? selection.ids
+      : null;
+  const name = fleet === undefined ? undefined : entityName("fleet", fleet);
   const show = (open: typeof openFromMap) => {
     if (name === undefined) return;
-    if (inScene) useSceneStore.getState().clearBodies();
+    if (inScene) useSceneStore.getState().clearPicked();
     open(fleetEntry(id, name));
   };
-  // The rows sit in the dock at the window's right edge, so the menu opens left of the pointer.
-  const style = inScene ? frame.style : { ...frame.style, transform: "translateX(-100%)" };
+  const leave = (
+    <MenuItem className="context-menu-separated" run={backToGalaxy}>
+      {t("overlays.menu.back_to_galaxy")}
+    </MenuItem>
+  );
+  if (picked !== null && editable) {
+    const label = t("inspector.crumbs.n_selected", { n: picked.length });
+    const entry = { ref: { kind: "bodies" as const, system }, label };
+    return (
+      <MenuFrame {...frame} label={label}>
+        <div className="context-menu-header">{label}</div>
+        <MenuItem run={() => openFieldFromMap(entry, FLEET_SYSTEM_FIELD)}>
+          {t("overlays.menu.move_to_system")}
+        </MenuItem>
+        <DeleteItem target={{ kind: "fleets", system, ids: picked }} />
+        {leave}
+      </MenuFrame>
+    );
+  }
   return (
-    <MenuFrame {...frame} style={style} label={name}>
+    <MenuFrame {...frame} label={name}>
       {name !== undefined && <div className="context-menu-header">{name}</div>}
       {inScene && (
         <MenuItem disabled={name === undefined} run={() => show(openFromMap)}>
@@ -56,11 +79,7 @@ export function FleetMenu({
           <DeleteItem target={{ kind: "fleet", system, id, name }} />
         </>
       )}
-      {inScene && (
-        <MenuItem className="context-menu-separated" run={backToGalaxy}>
-          {t("overlays.menu.back_to_galaxy")}
-        </MenuItem>
-      )}
+      {inScene && leave}
     </MenuFrame>
   );
 }

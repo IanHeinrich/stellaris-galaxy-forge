@@ -4,10 +4,11 @@ import { ARRANGE_IN_SHAPE, ROTATE_NOTE } from "../../../lib/selectionCopy";
 import { typedNumber } from "../../../lib/text";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
+import { rotateSelection } from "../../../store/editor/positionEdits";
 import { ArrangeButton, SwapSystemsButton } from "../../BulkActions";
 import { useArrange } from "../../useSelectionActions";
-import { BulkHeight } from "../../BulkHeight";
+import { BulkHeight } from "./BulkHeight";
 import { EditBlock, EditNote, EditRow, TextField, ToggleField } from "../../EditField";
 import { Section } from "../parts";
 
@@ -17,7 +18,7 @@ export function PositionSection() {
   const heights = useCanEdit("system_heights");
   const t = useT();
   return (
-    <Section id="selection.position" title={t("selection.position.title")}>
+    <Section id="selection.position" title={t("selection.position.title")} startClosed>
       <RotateBlock />
       {heights && <BulkHeight ids={selection} />}
       <ShapeBlock ids={selection} />
@@ -36,7 +37,6 @@ function RotateBlock() {
   const rotateNebulae = useEditorStore((s) => s.rotateNebulae);
   const setRotatePivot = useEditorStore((s) => s.setRotatePivot);
   const setRotateNebulae = useEditorStore((s) => s.setRotateNebulae);
-  const rotateSelection = useEditorStore((s) => s.rotateSelection);
   const [degrees, setDegrees] = useState(45);
   const t = useT();
 
@@ -88,7 +88,7 @@ function RotateBlock() {
             {t("selection.position.pivot_moved")}
             <button
               type="button"
-              className="link"
+              className="link in-text"
               title={t("selection.position.centre_hint")}
               onClick={() => setRotatePivot(null)}
             >

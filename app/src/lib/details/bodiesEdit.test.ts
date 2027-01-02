@@ -22,7 +22,11 @@ const CLASSES = new Map(
   [
     planetClassView("pc_b_star"),
     planetClassView("pc_desert", false, null, { change: "any" }),
-    planetClassView("pc_habitat", false, null, { change: "never" }),
+    planetClassView("pc_ark", false, null, { change: "never" }),
+    planetClassView("pc_habitat", false, null, {
+      change: { structure: { district_set: "habitat", model: "orbital_habitat" } },
+      becomes: ["pc_cosmogenesis_world"],
+    }),
     planetClassView("pc_frozen", false, null, { habitable: false }),
   ].map((c) => [c.key, c]),
 );
@@ -44,14 +48,14 @@ function body(id: number, label: string, over: Partial<PlanetSummary>, modifiers
 }
 
 /** Stands in for the op each body's own page sends, which the store's adapter test pins. */
-const touch: BodyOp = (b): Op => ({ type: "RenameBody", body: b.id, name: { Literal: b.name } });
+const touch: BodyOp = (b): Op => ({ type: "RenameBody", body: b.id, name: b.name });
 
 const BODIES: SelectedBody[] = [
   body(1, "Meissa", { class: "pc_b_star" }),
   body(2, "Meissa I", { class: "pc_desert" }),
   body(3, "Meissa III", { class: "pc_frozen" }, ["terraforming_candidate"]),
   body(4, "Meissa IV", { class: "pc_frozen" }),
-  body(5, "Meissa Habitat", { class: "pc_habitat" }),
+  body(5, "Meissa Ark", { class: "pc_ark" }),
 ];
 
 describe("what an edit of several bodies skips, and the line it leaves", () => {
@@ -68,10 +72,15 @@ describe("what an edit of several bodies skips, and the line it leaves", () => {
     );
   });
 
+  it("leaves a built world out of a class change, though its own page can change it", () => {
+    const habitat = body(6, "Meissa Habitat", { class: "pc_habitat" });
+    expect(skipLine([habitat], "class")?.title).toBe("Meissa Habitat keeps its class");
+  });
+
   it("skips a star, a class that never changes and a planet with a megastructure for class", () => {
     expect(skipLine(BODIES, "class")).toEqual({
       text: "Skips the star, 1 planet with a megastructure and 1 planet that keeps its class.",
-      title: "Meissa is a star\nMeissa IV has a megastructure\nMeissa Habitat keeps its class",
+      title: "Meissa is a star\nMeissa IV has a megastructure\nMeissa Ark keeps its class",
     });
     const plan = planClass(BODIES, "pc_desert", "Desert", CLASSES, "Meissa #1", touch);
     expect(plan.op?.type === "Batch" && plan.op.ops.length).toBe(1);

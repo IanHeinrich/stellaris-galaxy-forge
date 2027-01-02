@@ -112,7 +112,7 @@ fn moons_of(session: &Session, body: u32) -> Vec<u32> {
 fn the_yard_deletes_the_moons_and_adds_its_ring_with_the_row() {
     let (_dir, gd) = yard_fixture();
     for key in ["fx_yard_0", "fx_yard_1", "fx_yard_2"] {
-        let def = gd.megastructures.get(key).expect(key);
+        let def = gd.structures.megastructures.get(key).expect(key);
         assert_eq!(def.placement, Placement::Body { star_only: false }, "{key}");
     }
     let planned = planned(&gd, ALARI, GAS_GIANT, "fx_yard_2", HostMoons::Remove);
@@ -149,7 +149,6 @@ fn the_yard_deletes_the_moons_and_adds_its_ring_with_the_row() {
             },
             name: "Processing Ring".to_owned(),
             model: Some("mammalian_01_planetary_ring_entity".to_owned()),
-            picture: None,
             flags: vec!["fx_ring".to_owned(), "megastructure".to_owned()],
             modifiers: vec![TimedModifier {
                 modifier: "fx_ring_alloys".to_owned(),
@@ -266,6 +265,7 @@ fn the_fits_say_what_happens_to_the_moons() {
 fn a_ring_named_after_its_planet_leaves_its_yard_whole() {
     let (_dir, gd) = yard_fixture();
     let def = gd
+        .structures
         .megastructures
         .get("fx_named_yard")
         .expect("the named yard");
@@ -298,4 +298,31 @@ fn a_ring_named_after_its_planet_leaves_its_yard_whole() {
     assert_eq!(host_planet("fx_named_yard"), Some(true));
     assert_eq!(host_planet("fx_yard_2"), Some(true));
     assert_eq!(host_planet("fx_yard_1"), Some(false));
+}
+
+/// What the fits of an owned system's planets refuse is what the add itself is refused, for
+/// every type: the owner's part, checked once for all of them, hides nothing.
+#[test]
+fn the_fits_refuse_what_the_add_is_refused() {
+    let (_dir, gd) = yard_fixture();
+    let session = common::open_4_5();
+    let mut taken = 0;
+    for body in [GAS_GIANT, MOLTEN, 7] {
+        for fit in megastructure_fits(&gd, &session, ALARI, AddSpot::Body { body }).expect("fits") {
+            let (kind, place) = (&fit.variant, fit.place);
+            let Ok(planned) =
+                megastructure_op(&gd, &session, ALARI, kind, place, false, HostMoons::Keep)
+            else {
+                continue;
+            };
+            let ops = match planned.op {
+                Op::Batch { ops, .. } => ops,
+                op => vec![op],
+            };
+            let refused = ops.iter().any(|op| session.refusal(op).is_some());
+            assert_eq!(fit.refusal.is_some(), refused, "{kind} at {body}");
+            taken += usize::from(!refused);
+        }
+    }
+    assert!(taken > 1, "{taken} taken");
 }
