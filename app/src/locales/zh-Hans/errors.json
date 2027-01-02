@@ -2743,6 +2743,10 @@
     "text": "{country}已是主席国。",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "{country}不能离开，因为游戏会删除失落帝国驻扎在彼此行星上的陆军。",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "{country}不能离开，因为联邦至少需要两个成员。",
     "from": "6b9e1b42"
