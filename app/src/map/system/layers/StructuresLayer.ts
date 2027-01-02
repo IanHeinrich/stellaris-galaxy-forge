@@ -213,7 +213,7 @@ export class StructuresLayer implements SystemLayer {
       }
       const powerIcon = power && new Sprite();
       if (powerIcon) {
-        powerIcon.label = "power icon";
+        powerIcon.label = "powerIcon";
         powerIcon.anchor.set(0, 0.5);
         holder.addChild(powerIcon);
       }
