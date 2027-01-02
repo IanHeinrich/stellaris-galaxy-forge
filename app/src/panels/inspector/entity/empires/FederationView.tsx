@@ -1,5 +1,6 @@
 import type { FederationView as FederationData } from "../../../../generated/FederationView";
 import type { PairView } from "../../../../generated/PairView";
+import type { Standings } from "../../../../generated/Standings";
 import { pairBetween, pairsOf } from "../../../../lib/empires/standings";
 import { valueOf } from "../../../../lib/read";
 import { countryNameIn, useCountryLabel } from "../../../../store/browserRows";
@@ -104,6 +105,10 @@ function LeaveButton({ id, country }: { id: number; country: number }) {
   );
 }
 
+/** Whether `country` is a fallen empire, which the core keeps in its federation. */
+const isFallen = (standings: Standings | null, country: number) =>
+  standings?.empires.some((each) => each.country === country && each.kind !== "empire") ?? false;
+
 /** The fewest members the game keeps a federation for. */
 const FEWEST = 2;
 
@@ -112,6 +117,7 @@ export function FederationView({ entry: { ref, label } }: { entry: Entry }) {
   const t = useT();
   const id = ref.kind === "federation" ? ref.id : -1;
   const read = usePage("federation", id, ref.kind === "federation");
+  const standings = valueOf(usePage("standings", null));
   if (read.kind !== "ready") {
     return (
       <>
@@ -157,7 +163,9 @@ export function FederationView({ entry: { ref, label } }: { entry: Entry }) {
           head={federation.president}
           role={t("diplomacy.pages.president")}
           action={(country) =>
-            country === federation.president || members.length <= FEWEST ? undefined : (
+            country === federation.president ||
+            members.length <= FEWEST ||
+            isFallen(standings, country) ? undefined : (
               <LeaveButton id={id} country={country} />
             )
           }

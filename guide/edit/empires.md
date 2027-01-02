@@ -391,7 +391,9 @@ members with the president first. You can change who is in it:
 
 - Pick another member in the President field to make it president.
 - Click the ✕ beside a member to take it out. The president can't leave, and a
-  federation keeps at least two members.
+  federation keeps at least two members. A fallen empire can't leave either,
+  because the game would delete armies that fallen empires keep on each other's
+  planets.
 - Pick an empire in the Add member field. It has to have met every member, be at
   peace with them and be in no other federation. If it has poor relations with a
   member, the game may take it out again within a month, and the app says so

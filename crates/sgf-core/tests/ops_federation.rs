@@ -7,7 +7,9 @@ use sgf_core::session::Session;
 use sgf_core::views::diplomacy::{Federation, Pact};
 
 use crate::common::diff::{consistent_step, plain_report};
-use crate::common::examples::empires::{save_with_associate, save_with_war};
+use crate::common::examples::empires::{
+    save_with_associate, save_with_fallen_member, save_with_war,
+};
 use crate::common::{self, SAMPLE, SAMPLE_4_6_LATE, current};
 
 const PRESIDENT: u32 = 16_777_223;
@@ -91,6 +93,19 @@ fn another_member_becomes_president_and_the_last_one_can_then_leave() {
         .expect("it leads no more");
     // Two are left, and a federation needs them both.
     session.apply(leave(0, 52)).expect_err("the last two");
+}
+
+#[test]
+fn a_fallen_empire_stays_awake_or_not_and_can_lead() {
+    for kind in ["fallen_empire", "awakened_fallen_empire"] {
+        let mut session = save_with_fallen_member(kind);
+        let before = current(&session);
+        let refused = session.apply(leave(0, 52)).expect_err(kind);
+        assert!(refused.to_string().contains("armies"), "{refused}");
+        assert_eq!(current(&session), before, "{kind}");
+        session.apply(leave(0, 51)).expect("an ordinary member");
+        session.apply(lead(0, 52)).expect("it may lead");
+    }
 }
 
 #[test]

@@ -106,6 +106,14 @@ pub(crate) fn makes_pacts(row: &Node, src: &[u8]) -> bool {
         .is_some_and(|modules| modules.find(keys::STANDARD_DIPLOMACY_MODULE, src).is_some())
 }
 
+/// Whether the country `row` is a fallen empire, awake or not.
+pub(crate) fn is_fallen(row: &Node, src: &[u8]) -> bool {
+    matches!(
+        read::scalar(row, keys::TYPE, src),
+        Some(FALLEN_EMPIRE | AWAKENED_FALLEN_EMPIRE)
+    )
+}
+
 /// How `country` deals with others; `None` for one that is no empire.
 fn standing(country: u32, row: &Node, src: &[u8]) -> Option<EmpireStanding> {
     let kind = match read::scalar(row, keys::TYPE, src) {

@@ -720,6 +720,7 @@
   "errors.op.not_a_member": "{country} isn't a member of this federation.",
   "errors.op.is_president": "{country} is the federation's president. Pick another president first.",
   "errors.op.is_president_already": "{country} is already president.",
+  "errors.op.fallen_member": "{country} can't leave, because the game would delete armies that fallen empires keep on each other's planets.",
   "errors.op.last_members": "{country} can't leave, because a federation needs at least two members.",
   "errors.op.cannot_join": "{country} can't join a federation.",
   "errors.op.in_a_federation": "{country} is already in a federation.",
