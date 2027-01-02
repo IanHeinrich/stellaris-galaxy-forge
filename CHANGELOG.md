@@ -10,363 +10,81 @@ a release is made.
 
 ## [1.0.0] - 2027-01-02
 
-Galaxy Forge can now edit most of what's on your galaxy map, and the empires, leaders and fleets too. Checked with Stellaris 4.6.2.
-
-**Empires**
-- Give systems to another empire with the new Territory tool, or one at a time. Colonies, stations and armies go with them.
-- Change any empire's ethics, civics and stored resources.
-- Add or remove a species' traits.
-- Add, remove or set any empire's technologies and current research, see why one isn't a research option or roughly how likely it is to come up, and browse them as a tree.
-- Add a relic to any empire, remove one, or move one from another empire.
-- Move a pre-FTL civilisation to another age, or remove it.
-- Survey or reveal systems, or the whole galaxy, for any empire.
-- An empire's page shows everything you can edit as cards, and you can right-click an empire on the map to open it. The Empires tab shows every empire's flag, ruler and ethics.
-
-**Diplomacy**
-- See what empires think of each other and why, with their pacts, truces and wars. You can see it as a graph or a table, or colour the map by it.
-- End a war or a truce, or take one empire out of a war.
-- Free a subject, or give it to another overlord.
-- Change a federation's members and president.
-- Set up a War in Heaven between two fallen empires you pick.
-
-**Leaders**
-- Hire, dismiss or move leaders, and change their name, level, age, rarity and traits. You can make them immortal too.
-- Add paragons to any empire, or take them from another one.
-
-**Fleets**
-- See every fleet in the system view, then move or delete it. This works on guardians too.
-
-**Systems and planets**
-- Save a system to My systems and add it to your other saves, or share it as a file. Colonies, starbases and fleets stay behind.
-- See a large preview of a system, planet or moon before you add it.
-- Move planets that are occupied or have a megastructure.
-- Choose the landscape behind a planet, and give a star a different look. Both only change how it looks.
-
-**The galaxy**
-- Change the crisis, difficulty, mid-game and end-game years, and the date.
-- Arranging systems into a shape now keeps linked systems near each other, and each empire in one piece where it can.
-- Symmetry now works in saves, not only in scenarios. Whatever you draw or move repeats around the centre of the galaxy.
-
-**Keeping your save safe**
-- Galaxy Forge still makes a backup every time you save. You can now restore one from the app, look at it on the map first, or protect it from being deleted.
-- Saving checks the new file before it replaces your save, and stops if an edit broke something that could crash the game.
-- If an edit turns out to be broken in your Stellaris version, it can be turned off without an update.
-- Report a bug from the Help menu. You don't need an account.
-
-It can't edit pops or ship designs. The translations are made by machine, so please report any that read badly.
-
 ### Added
 
-- **Empires and species**
-  - Give a system to another empire, with the Owner field on the system's page.
-    The colonies, stations, armies and megastructures there go with it. You can
-    also give an unowned system to an empire, or make one with no colonies
-    unowned. You are asked first when it's an empire's last colony, because the
-    game removes an empire that has none.
-  - Give away several systems at once with the new Territory tool. Press T,
-    choose the empire, click systems or drag across them, and press Confirm.
-  - Change any empire's ethics and civics. Civics that don't fit the empire can
-    be added too, and the page says what each one needs.
-  - Change how much energy, alloys or any other resource an empire has stored.
-  - Add or remove the traits of a species. A change applies in every empire
-    that has the species.
-  - Survey planets, systems or the whole galaxy for any empire, or take a
-    survey off again. You can also reveal systems to any empire.
-  - Move pre-FTL civilisations to another age, or remove one. Its planet can
-    stay as it is or become a tomb world.
-- **Technologies**
-  - Change the technologies of any empire. Add one alone or with everything it
-    needs, remove one alone or with everything that needs it, and set the level
-    of repeatable ones.
-  - See how every technology stands for an empire, and why one can't be a
-    research option. Technologies from your mods are listed too.
-  - See a rough estimate of how likely a technology is to be one of an empire's
-    next research options.
-  - See what can give a technology that is a special unlock, such as an
-    ascension perk, a relic or an event.
-  - See what each technology gives: how much each bonus is, and a picture and
-    description of what it unlocks. Ship parts link to the Stellaris wiki.
-  - See each research area as a tree you can drag and zoom, with the way to a
-    technology marked.
-  - Search by name, by what a technology unlocks or improves, or in everyday
-    words such as "big ships".
-  - Add a technology to an empire's research options, so it is there each time
-    the game gives new ones.
-  - Set what an empire is researching, how far along it is and its stored
-    research points.
-- **Relics**
-  - See an empire's relics as pictures, with what each one does for that empire.
-  - Add a relic to any empire, remove one, or move one to or from another
-    empire.
-  - The app marks relics that may not all work without the event that gives them.
+- **Empires**
+  - Give systems to another empire with the new Territory tool (T), or one at a
+    time. Colonies, stations and armies go with them.
+  - Change any empire's ethics, civics and stored resources.
+  - Add or remove a species' traits.
+  - Add, remove or set any empire's technologies and research, see why one isn't
+    a research option, and browse them as a tree.
+  - Add a relic to any empire, remove one, or move one from another empire.
+  - Move a pre-FTL civilisation to another age, or remove it.
+  - Survey or reveal systems, or the whole galaxy, for any empire.
 - **Diplomacy**
-  - See how an empire stands with every other it has met: how good their
-    relations are and why, and their pacts, truces and wars.
-  - See a save's wars, federations and fallen empires on the Galaxy page. A
-    war's page shows who fights on each side, their war goals and war
-    exhaustion, and the colonies peace is waiting for.
-  - Colour the map by bloc, or by how good an empire's relations are with the
-    others.
-  - See every empire's opinions, treaties and wars in a graph: one empire with
-    the others round it, or all of them at once. A table has the numbers.
-  - End a war, or take one empire out of it, with or without a truce.
-  - Add and take out members of a federation, and choose its president.
-  - Set up a War in Heaven between two fallen empires you pick.
-  - End a truce.
+  - See what empires think of each other and why, with their pacts, truces and
+    wars, as a graph, a table or colours on the map.
+  - End a war or a truce, or take one empire out of a war.
   - Free a subject, or give it to another overlord.
+  - Change a federation's members and president.
+  - Set up a War in Heaven between two fallen empires you pick.
 - **Leaders**
-  - Change the name, level, age and traits of any empire's leaders. Raising a
-    level gives trait picks, which you make in Stellaris.
-  - Change a leader's rarity to ordinary, renowned or legendary, and make any
-    leader immortal.
-  - Hire one of an empire's candidates, add a new commander, official or
-    scientist, dismiss a leader, or move them to another empire.
-  - Add a paragon from the game or your mods to any empire, or move one over
-    from another empire. Those who come with their own ship can't be added. Gray
-    can be added to your own empire only. They arrive a day into play, and you
-    pick their form in Contacts (F10).
-  - Sero and Seralune start their story when you add them. Keides, Zadigal and
-    Captain Ness can be added, but their story won't start.
-  - See a leader's portrait, where they are posted, and what each trait does in
-    their kind of empire. Good numbers are green and bad ones red, and bonuses
-    that several traits give are added up.
+  - Hire, dismiss or move leaders, and change their name, level, age, rarity and
+    traits. You can make them immortal too.
+  - Add paragons to any empire, or take them from another one.
 - **Fleets**
-  - The system view shows each fleet where it is, in its owner's colour, with a
-    line towards where it is heading. Where many would overlap, one icon shows
-    how many there are.
-  - Move a fleet by dragging it, or send it to another system from its page. A
-    moved fleet drops its orders and its patrol.
-  - Delete a fleet, with its ships, commander and armies.
-  - Guardians have a larger icon and their name in the system view, and an icon
-    on the galaxy map. Search for "guardian" to find them. They can be moved and
-    deleted too.
-- **Systems**
-  - Save any system of a save to My systems, then add it to your other saves. It
-    keeps its anomalies, archaeological sites, orbit lines, megastructures,
-    habitats and ring world. Its colonies, starbases and fleets stay behind. You
-    can export a saved system to share it, and import one you were sent.
-  - See a system before you add it. The new "Add a system" window has every star
-    and special system in one list, a picture of the one you choose and a small
-    map of where it goes. Shuffle rolls another. You can join the new system to
-    its neighbours.
-  - See a multi-star system before you build it, in the same way.
-  - Delete an empire's old starting system. You still can't delete a system that
-    holds an empire's capital.
-- **Planets, stars and structures**
-  - See a planet or moon before you add it, and choose its size, ring, model and
-    landscape. The slider marks the sizes the game itself makes.
-  - Add planets, moons, asteroids, belts and megastructures from a system's or
-    planet's page. Choose the kind of a belt, and what a megastructure goes
-    around.
-  - Pick the landscape behind a planet, moon or star.
-  - Give a star another look, such as a black hole, a pulsar or the star of the
-    Infernal crisis. Its type still sets its colour and light.
-  - Change a habitat to a Synaptic Lathe or back, or a ring segment to a
-    shattered one or back. The colony stays. Districts that don't fit are
-    removed, and the page tells you how many first.
-  - Gateways of other kinds, such as the one of the Treasure Hunters origin and
-    those from mods, can be added, moved and deleted.
+  - See every fleet in the system view, then move or delete it. This works on
+    guardians too.
+- **Systems and planets**
+  - Save a system to My systems and add it to your other saves, or share it as a
+    file. Colonies, starbases and fleets stay behind.
+  - See a large preview of a system, planet or moon before you add it.
+  - Choose the landscape behind a planet, and give a star a different look.
 - **The galaxy**
-  - Change a save's difficulty, its crisis type and strength, its mid-game,
-    end-game and victory years, and its other game setup settings.
-  - Change a save's date. Leaders keep their age, and timers keep the time they
-    had left.
-  - Symmetry works in saves. Moves, lanes, brushes, shapes and new systems
-    repeat around the centre of the galaxy.
-- **Backups and safety**
-  - Restore a backup from the app. File → Backups… lists the backups of the open
-    file, with the edits you saved over each one. The Open screen shows those of
-    any file.
-  - Look at a backup on the map before you restore it, with "Open a copy". Tick
-    "Never delete" to keep a backup for good.
-  - Saving checks that the parts of your save still agree after your edits. If
-    an edit broke something that can crash Stellaris, your save is left as it
-    was. If the game may cope with it, you can still save. Problems the save
-    already had never stop you.
-  - Saving while Stellaris is running warns you first, because the game can save
-    over the file and undo your edits.
-  - An edit that goes wrong in your Stellaris version can be turned off, and
-    most come back without an update. A notice says so, and another says when
-    your Stellaris version is newer than any Galaxy Forge was checked with.
-  - Galaxy Forge tells you when it doesn't recognise parts of a save, or when a
-    save from before 4.0 has details it doesn't show.
-- **Reporting bugs**
-  - Send a bug report with "Report a bug" in the Help menu. You don't need an
-    account. The logs, your file and its backup go along unless you untick them.
-    After a crash, the report is offered the next time you start.
+  - Change the crisis, difficulty, mid-game and end-game years, and the date.
+  - Symmetry works in saves, not only in scenarios.
+- **Backups and bug reports**
+  - Restore a backup from the app, look at it on the map first, or protect it
+    from being deleted.
+  - Report a bug from the Help menu, without an account.
 - **Command line**
-  - `sgf check <save>` tells you whether a save is sound, and what Galaxy Forge
-    doesn't recognise in it. `--against <original>` lists only new problems.
-  - `sgf backups` lists the backups of a file, and `sgf restore` puts one back.
-  - `sgf save-system` writes a system of a save to a file, and
-    `sgf add-system --file` adds it to another save.
+  - `sgf check`, `sgf backups`, `sgf restore` and `sgf save-system`.
 
 ### Changed
 
-- **Translations**
-  - All the new text is in every language. The translations are made by machine,
-    so please report any that read badly.
-- **Shapes**
-  - Arrange puts systems joined by hyperlanes near each other, and keeps each
-    empire's territory in one piece where it can. To send each system to the
-    nearest free point as before, untick "Keep linked systems and empires
-    together".
-  - When Arrange keeps the hyperlanes, it swaps the ones that would cross for
-    new ones nearby. To keep every lane, untick "Swap lanes that would cross".
-  - Dragging or resizing a shape to arrange several hundred systems is smoother.
-- **Moving and adding**
-  - You can move a planet that is occupied or has a megastructure to another
-    system. You get a warning when that would give either to another empire. A
-    planet with an Arc Furnace still can't be moved.
-  - You can add a system as close to another as you like. It used to be refused
-    within 10 units.
-  - You can remove a colony or a pre-FTL civilisation from a ring world section.
-  - New leaders, trait picks and dig sites follow the numbers your mods set.
-- **The map**
-  - Empire borders, fills, names and emblems look much closer to the game.
-  - Panning works the same way in the galaxy map and the system view.
-  - Starbases and other structures show the game's icon for their level.
-- **Windows and lists**
-  - Deposits, anomalies, archaeological sites, modifiers, civics, leaders,
-    traits, flags, megastructures and ambient objects are chosen in large
-    windows. The groups are on the left, and what the selected one does is on
-    the right.
-  - Choose what a scenario system spawns in a window like "Add a system", with a
-    picture of it. Systems from mods have a group of their own.
-  - Change an empire's name, flag and map colours in one window, which shows the
-    result before you save. Emblems can be searched by name.
-  - "Edit look" on a planet's or moon's page sets its model, landscape and ring
-    in one window.
-  - The multi-star builder asks how many stars first, and opens on a pair or
-    trio the game itself makes.
-- **Pages**
-  - The Empires tab shows each empire's flag, full name, capital, number of
-    systems, ethics and ruler, in its map colour. Your own empire comes first,
-    and you can search a long list.
-  - An empire's page shows each part as a card with the game's own icons. Click
-    a card to open that part, or change the main resources right on theirs. Gold
-    marks what you can edit.
-  - An empire's leaders open in a large window, as portraits with their level,
-    with the council first. Show one class, search, and edit the leader you
-    choose beside them. This replaces a leader's page in the Inspector.
-  - A species shares a row with its subspecies. Open it to see the traits each
-    one gained or lost. You can also filter species by trait.
-  - Right-click inside an empire's borders on the galaxy map to open its page,
-    or to go straight to its technologies, leaders, relics, or name, flag and
-    colours.
-  - Search "relics", "leaders" or "technologies" to open them for your empire.
-    Add another empire's name to open that one's.
-  - A planet's deposits and blockers are one list.
-  - Long lists show the first few rows with a button for the rest, and a filter
-    from 10 rows. What you open stays open while you edit.
-  - When something can't be read, its page says why and has a "Try again" button.
-  - Ctrl+B hides or shows the dock, and Tab moves between controls.
-- **Saving and questions**
-  - Saving checks the new file before it replaces your save. A crash while
-    saving can no longer leave you without one.
-  - A read-only save is no longer saved over, and a save, copy or export can't be
-    written under a backup's name.
-  - If a file can't be opened or saved, the message says what stopped it.
-  - Closing a file with unsaved changes offers to save them.
-  - Questions open inside the app, and their buttons say what they do. Cancel is
-    always first, and Enter on a "Save anyway" warning now cancels the save.
-  - When an edit is refused, the message names what it is about and says what has
-    to be done first.
-  - Opening a scenario that isn't for Paint a Galaxy asks one question: open it
-    for the mod, or as it is.
-  - Large edits to a late-game save use much less memory.
+- Saving checks the new file before it replaces your save, and stops if an edit
+  broke something that could crash the game.
+- If an edit turns out to be broken in your Stellaris version, it can be turned
+  off without an update.
+- Arranging systems into a shape keeps linked systems near each other, and each
+  empire in one piece where it can.
+- Planets that are occupied or have a megastructure can be moved.
+- Empire borders, names and emblems look much closer to the game.
+- The Empires tab shows each empire's flag, ruler and ethics, and an empire's
+  page shows everything you can edit as cards.
+- Deposits, traits, civics, megastructures and other long lists are chosen in
+  large windows that say what each one does.
+- Large edits to a late-game save use much less memory.
+- All the new text is in every language. The translations are made by machine,
+  so please report any that read badly.
+- Checked with Stellaris 4.6.2.
 
 ### Fixed
 
-- **Deleting and moving in a save**
-  - A planet that lost its colony earlier in the game no longer shows as
-    colonised, so you can delete it, delete its system or change its class.
-  - Deleting a system takes the armies, generals and colonies aboard its ships
-    with it. It no longer costs you a fleet that was about to jump there.
-  - Deleting a system lowers its owner's system count, and the number of
-    waystations in its network.
-  - Deleting a system, planet or megastructure you have just added leaves nothing
-    behind for the next one you add, such as its sites, deposits or events.
-  - Removing a capital's colony makes the one with the most pops the new capital,
-    as in the game. Removing a sector capital's colony keeps the sector.
-  - Removing a colony frees its governor and generals straight away, and clears
-    the zones of its districts.
-  - A special project on a planet you delete moves to your capital, and a space
-    creature patrolling around it carries on.
-  - Moving a planet or moon takes its Orbital Ring, the debris round a ruined
-    one, and the fleets there with it.
-  - Dyson Swarms and Arc Furnaces can be changed to another stage.
-  - A planet with a habitat can be given a moon.
-  - Rotating systems with their nebulae keeps a turbulent nebula turbulent.
-  - A copied planet keeps the strength of its modifiers, and can be pasted when
-    it has the same feature twice.
-  - Removing a precursor you have just added puts its planet back as it was.
-  - Warnings about losing a deposit that a building, zone or district needs match
-    what the game and your mods ask for.
-  - The stars of a system you build or roll no longer overlap or touch.
-- **Opening and saving**
-  - A save opens when one part of it is damaged, such as one system, fleet or
-    empire. The Issues tab names the part, and it stays in the file as it was.
-  - A file that holds far more than the game writes is refused. Opening one could
-    use up your PC's memory.
-  - Saving works while another program is reading the file. If Stellaris writes
-    it meanwhile, you are asked which version to keep.
-  - Saving asks only about issues your edits caused.
-  - Saving or closing right after an edit includes the text you are still typing
-    and the last moves you made.
-  - An edit is no longer lost when the file changes on disk or is read again.
-  - A file you save under a new name appears in Recent.
-  - When one part of the window stops working, the rest of the app and Save keep
-    working.
-- **Scenarios**
-  - A save exported for Paint a Galaxy keeps the zones of all its fallen empires.
-    When two stood close together, one could be missing from the new map.
-  - Scenarios that define variables such as `@core_x = 120` at the top of the
-    file now open, and positions that use one show in the right place.
-  - With symmetry on, adding a system no longer puts a copy on top of another.
-  - Pressing Enter in the initializer list picks the first one found. It used to
-    take the system's initializer away.
-  - Arranging a whole galaxy into a filled shape opens the shape at a size that
-    fits. It used to be refused.
-- **The map and the system view**
-  - When you drag a system, its name, badges and wormhole line move with it and
-    stay readable.
-  - Pressing another mouse button no longer leaves a drag or a pan stuck.
-  - Planets of one class no longer all look the same in the system view, and
-    star pictures no longer sit in black boxes.
-  - Tooltips go away with what they belong to, and stay out of the way while you
-    pan or drag.
-- **Names and pages**
-  - Habitats, orbitals, waystations, moons and asteroids have the names the game
-    shows, in the list of edits too.
-  - Search and filter boxes find names with accents, and empires by the whole
-    name the game shows, such as "Steccashian League".
-  - Pages follow an edit, undo or redo straight away, and stay filled while you
-    change the language or reload game data.
-  - Starbase and megastructure pages read in the game's words. They used to show
-    the save's own keys and numbers.
-  - Resource icons show in the game's descriptions, and habitability modifiers
-    show as a percentage.
-  - Saves from Stellaris 4.6 no longer show an issue for a waystation that is
-    gone.
-  - Adding a planet flag offers hundreds of the game's flags that were missing.
-- **Controls**
-  - Menus and windows work better from the keyboard and with a screen reader,
-    and the control the keyboard is on has a gold outline.
-  - You can clear a number field and type a new number. One that is too small or
-    too large is refused with the range, no longer changed to another.
-  - Menus, legends and scrollbars fit in a small window.
-  - Lists and windows keep your choice and stay open when the game data reloads.
-- **Game data and updates**
-  - On Linux, Galaxy Forge no longer reloads the game data over and over after
-    opening.
-  - Locate Stellaris works while game data is still loading.
-  - "Check for updates" no longer hangs when the update server doesn't answer.
-- **Command line**
-  - `sgf apply` makes the same edits as the app. It reads your game data for
-    this, and warns you when Stellaris isn't installed.
-  - `sgf` commands no longer end in an error when the program reading their
-    output stops early, as `head` does.
+- Deleting a system, planet or colony no longer leaves parts of it behind in the
+  save.
+- A planet that lost its colony earlier in the game can be deleted or changed.
+- Moving a planet takes its Orbital Ring and the fleets there with it.
+- A save with a damaged part opens, and the Issues tab names the part.
+- Saving works while another program is reading the file, and includes the text
+  you are still typing.
+- A save exported for Paint a Galaxy keeps all its fallen empire zones.
+- Scenarios that define variables such as `@core_x = 120` open.
+- Planets of one class no longer all look the same in the system view.
+- Names match the game's for habitats, moons, asteroids and waystations.
+- Menus and windows work better from the keyboard and with a screen reader.
+- On Linux, game data no longer reloads over and over.
 
 ## [0.31.3] - 2026-12-23
 

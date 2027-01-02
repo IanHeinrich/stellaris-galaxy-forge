@@ -37,20 +37,6 @@ impl Section<'_> {
             None => format!("[h2]{}[/h2]", self.version),
         }
     }
-
-    fn to_bbcode(&self, body: &[&str]) -> String {
-        format!("{}\n{}", self.heading(), to_bbcode(body))
-    }
-
-    /// What the section says above its first heading, for when the whole is too long.
-    fn summary(&self) -> Option<&[&str]> {
-        let end = self.body.iter().position(|line| line.starts_with("### "))?;
-        let summary = &self.body[..end];
-        summary
-            .iter()
-            .any(|line| !line.trim().is_empty())
-            .then_some(summary)
-    }
 }
 
 /// The change note for moving from `since` to `current`, or an error when
@@ -71,19 +57,10 @@ pub fn change_note(
     }
     sections.sort_by_key(|section| std::cmp::Reverse(section.version));
 
-    let mut rendered: Vec<String> = sections
+    let rendered: Vec<String> = sections
         .iter()
-        .map(|section| section.to_bbcode(&section.body))
+        .map(|section| format!("{}\n{}", section.heading(), to_bbcode(&section.body)))
         .collect();
-    let newest = &sections[0];
-    if assemble(&rendered[..1], current, released, true).len() > MAX_CHANGE_NOTE_BYTES
-        && let Some(summary) = newest.summary()
-    {
-        rendered[0] = format!(
-            "{}\n\nEvery change: [url={CHANGELOG_URL}]{CHANGELOG_URL}[/url]",
-            newest.to_bbcode(summary)
-        );
-    }
     let note = (0..=rendered.len())
         .rev()
         .map(|kept| assemble(&rendered[..kept], current, released, kept < rendered.len()))
@@ -437,23 +414,6 @@ mod tests {
     }
 
     #[test]
-    fn a_section_too_long_on_its_own_gives_what_is_above_its_first_heading() {
-        let changelog = format!(
-            "## [1.0.0] - 2026-01-01\n\nThe short version.\n\n**Empires**\n- Give systems away.\n\n### Added\n\n- {}\n",
-            "x".repeat(MAX_CHANGE_NOTE_BYTES)
-        );
-        let note = change_note(&changelog, v("0.9.0"), v("1.0.0"), true).unwrap();
-        assert!(note.len() <= MAX_CHANGE_NOTE_BYTES, "{} bytes", note.len());
-        assert!(
-            note.starts_with(
-                "[h2]1.0.0 (2026-01-01)[/h2]\nThe short version.\n[b]Empires[/b]\n[list]\n[*]Give systems away.\n[/list]\n\nEvery change: [url="
-            ),
-            "{note}"
-        );
-        assert!(!note.contains("Earlier versions"));
-    }
-
-    #[test]
     fn a_note_that_fits_has_no_changelog_link() {
         let note = change_note(CHANGELOG, v("0.0.1"), v("0.3.0"), true).unwrap();
         assert!(note.len() <= MAX_CHANGE_NOTE_BYTES);
@@ -568,20 +528,20 @@ wrapped at the margin.
         let released = sections(changelog);
         assert!(released.len() > 10, "{} sections", released.len());
         for section in &released {
-            // A summary may have paragraphs, so only the lists under it are checked.
-            let body = &section.body[section.summary().map_or(0, <[_]>::len)..];
-            let note = section.to_bbcode(body);
-            let bullets = body
+            let note = version_note(changelog, section.version, false).unwrap();
+            let bullets = section
+                .body
                 .iter()
                 .filter(|line| line.starts_with("- ") || line.starts_with("  - "))
                 .count();
             assert_eq!(note.matches("[*]").count(), bullets, "{}", section.version);
             // A plain line may only label the list under it, as "Saves" does.
             let lines: Vec<&str> = note.lines().collect();
-            let stray = lines
-                .iter()
-                .enumerate()
-                .find(|&(i, line)| !line.starts_with('[') && lines.get(i + 1) != Some(&"[list]"));
+            let stray = lines.iter().enumerate().find(|&(i, line)| {
+                !line.starts_with('[')
+                    && !line.starts_with("Earlier versions")
+                    && lines.get(i + 1) != Some(&"[list]")
+            });
             assert_eq!(stray, None, "{} has text outside a list", section.version);
         }
     }
