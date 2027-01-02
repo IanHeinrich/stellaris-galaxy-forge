@@ -29,7 +29,7 @@ import {
   type TreeView,
 } from "../../../lib/technologies/tree";
 import { useT } from "../../../store/app/languageStore";
-import { usePaneSize } from "../../usePaneSize";
+import { usePaneSize } from "../../browseDialog/usePaneSize";
 import { CategoryIcon } from "../CategoryIcon";
 import { TechnologyIcon } from "../Row";
 import { StandingMark } from "../StandingMark";

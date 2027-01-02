@@ -15,7 +15,7 @@ import { useT } from "../../store/app/languageStore";
 import { useCountryLabel } from "../../store/browserRows";
 import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
 import { EmpireSymbol } from "../diplomacy/EmpireSymbol";
-import { usePaneSize } from "../usePaneSize";
+import { usePaneSize } from "../browseDialog/usePaneSize";
 import { Said, TieIcon } from "./Between";
 import { GraphSide } from "./GraphSide";
 import "../diplomacy/diplomacy.css";
