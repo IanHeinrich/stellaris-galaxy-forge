@@ -1,7 +1,7 @@
 //! `AddToFederation`, `RemoveFromFederation` and `SetFederationPresident`, on the 4.4 sample's one
 //! federation and on a late save that has its own.
 
-use sgf_core::entity::get_diplomacy;
+use sgf_core::entity::{EntityAddr, EntityKind, get_diplomacy};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_core::views::diplomacy::{Federation, Pact};
@@ -80,6 +80,11 @@ fn another_member_becomes_president_and_the_last_one_can_then_leave() {
     session.apply(leave(0, PRESIDENT)).expect_err("it leads");
     let result = consistent_step(&mut session, "president", lead(0, 51));
     common::snapshot("set_president", &plain_report(&session, &result));
+    let touched = session.edit_result(result).touched_entities;
+    for member in [PRESIDENT, 51, 52] {
+        let country = EntityAddr::new(EntityKind::Country, member);
+        assert!(touched.contains(&country), "the page of #{member} is stale");
+    }
     assert_eq!(federation(&session).leader, Some(51));
     session
         .apply(leave(0, PRESIDENT))

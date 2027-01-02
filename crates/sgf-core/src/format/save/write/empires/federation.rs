@@ -13,7 +13,7 @@ use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named_country, refused_of};
-use crate::ops::{OpError, Plan};
+use crate::ops::{OpError, Plan, Subject};
 use crate::session::Session;
 use crate::validate::links::Table;
 
@@ -159,7 +159,7 @@ pub(crate) fn plan_president(
     country: u32,
 ) -> Result<Message, OpError> {
     let row = federation_row(&s.doc, federation)?;
-    check_member(s, &row, country)?;
+    let members = check_member(s, &row, country)?;
     if some_id(&row.node, keys::LEADER, row.src) == Some(country) {
         return Err(refused_of(
             &s.graph,
@@ -168,5 +168,9 @@ pub(crate) fn plan_president(
         ));
     }
     (plan.edit_record(&s.doc, row.anchor)?).set_scalar(&[keys::LEADER], country.to_string())?;
+    // Only the federation's row is written, and what each member's page says of it has changed.
+    for member in members {
+        plan.stale(Subject::Country(member));
+    }
     Ok(Message::new("ops.set_president").arg("country", named_country(&s.graph, country)))
 }
