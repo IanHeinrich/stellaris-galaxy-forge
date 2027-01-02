@@ -21,6 +21,7 @@ editing also works on some older ones.
 | The save's date | saves from 4.6 or later, older ones untested |
 | Fleets: move, delete | saves from 4.6 or later, other 4.x saves untested |
 | Surveying planets, revealing systems | saves from 4.6 or later, older ones untested |
+| Diplomacy: wars, truces, subjects, federations | saves from 4.6 or later, older ones untested |
 | Pre-FTL civilisations: age, removal | saves from 4.6 or later, older ones untested |
 | Empire border and fill colours | saves from 4.5 or later |
 | Deleting a system the save already had | saves from 4.6 or later |
