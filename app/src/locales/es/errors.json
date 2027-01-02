@@ -2771,6 +2771,10 @@
     "text": "{country} ya tiene la presidencia.",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "{country} no puede salir, porque el juego borraría los ejércitos que los imperios caídos tienen en los planetas de los demás.",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "{country} no puede salir, porque una federación necesita al menos dos miembros.",
     "from": "6b9e1b42"

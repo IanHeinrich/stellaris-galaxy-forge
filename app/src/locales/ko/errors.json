@@ -2743,6 +2743,10 @@
     "text": "{country}(은)는 이미 의장입니다.",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "몰락한 제국들이 서로의 행성에 둔 지상군을 게임이 삭제하게 되므로 {country}(은)는 탈퇴할 수 없습니다.",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "연방에는 회원국이 적어도 둘 필요하므로 {country}(은)는 탈퇴할 수 없습니다.",
     "from": "6b9e1b42"

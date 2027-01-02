@@ -2771,6 +2771,10 @@
     "text": "{country} assure déjà la présidence.",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "{country} ne peut pas partir, car le jeu supprimerait les armées que les empires déchus gardent sur les planètes les uns des autres.",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "{country} ne peut pas partir, car une fédération a besoin d'au moins deux membres.",
     "from": "6b9e1b42"
