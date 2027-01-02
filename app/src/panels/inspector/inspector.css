@@ -1140,7 +1140,8 @@ button.ins-group-head .tri {
   white-space: nowrap;
 }
 
-.fleet-power-icon img {
+.fleet-power .fleet-power-icon img {
+  width: auto;
   height: 14px;
   margin-right: 2px;
   vertical-align: -2px;
