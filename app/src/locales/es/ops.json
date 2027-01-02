@@ -935,6 +935,14 @@
     "text": "Pintado de {systems}",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "Traslado de {fleets} a {to}",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "Traslado de {fleets} en {system}",
+    "from": "8ee2456d"
+  },
   "ops.parked_fleet": {
     "text": "Colocación de {fleet} en {system}",
     "from": "85100914"

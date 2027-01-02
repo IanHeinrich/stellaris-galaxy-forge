@@ -355,15 +355,6 @@
     "text": "Фильтр по названию или владельцу",
     "from": "dbe02b7b"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "one": "{n} корабль · {power}",
-      "few": "{n} корабля · {power}",
-      "many": "{n} кораблей · {power}",
-      "other": "{n} корабля · {power}"
-    },
-    "from": "5aa0f5ec"
-  },
   "system.head.added": {
     "text": "+ добавлено в этом сеансе",
     "from": "b087898c"

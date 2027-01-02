@@ -1625,6 +1625,12 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "other": "艦隊{n}隊を選択中 · CtrlまたはShift+クリックで艦隊を追加 · {key}で選択解除"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "other": "惑星{n}個を選択中 · CtrlまたはShift+クリックで惑星を追加 · {key}で選択解除"

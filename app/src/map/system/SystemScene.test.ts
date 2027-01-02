@@ -269,7 +269,7 @@ describe("a planet waiting for its place in the system scene", () => {
 
   it("goes on the orbit clicked, on a body too, which neither opens nor moves", () => {
     const place = vi.fn(() => Promise.resolve(true));
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
     useMapPlacementStore
       .getState()
       .wait({ system: SYSTEM, name: () => "Barren", belt: null, place });
@@ -313,7 +313,7 @@ describe("a megastructure clicked in the system scene", () => {
   afterEach(() => {
     useFileSessionStore.setState(useFileSessionStore.getInitialState());
     useInspectorStore.setState(useInspectorStore.getInitialState());
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
   });
 
   /**

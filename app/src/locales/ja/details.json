@@ -609,6 +609,10 @@
     "text": "シナリオから削除されます。",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "所属する艦船と、搭乗している地上軍やリーダーも削除されます。",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "この文明の植民地、POP、艦隊も一緒に削除されます。母星は、そのまま残すことも、死の惑星にすることもできます。",
     "from": "01112aba"
@@ -1955,9 +1959,9 @@
     "text": "行動不能",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "軍事力{power}",
-    "from": "1f3a72cd"
+  "details.fleets.total_power": {
+    "text": "合計軍事力",
+    "from": "e0453789"
   },
   "details.fleets.neutral": {
     "text": "中立の艦隊",

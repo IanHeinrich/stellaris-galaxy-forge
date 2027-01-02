@@ -43,7 +43,7 @@ import {
 } from "./bodies/planetMoveStore";
 import { nudgeSelection } from "./editor/positionEdits";
 import { deleteSelection } from "./editor/removalEdits";
-import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sceneStore";
+import { canEnterSystem, currentBarMode, sceneSystem, pickedIn, useSceneStore } from "./sceneStore";
 import { placePendingShape } from "./editor/shapeEdits";
 import { nudgeBody } from "./galaxy/systemGeometry";
 import { giveMarkedSystems } from "./empires/systemHandover";
@@ -257,13 +257,13 @@ export function closeDocument(): void {
   if (session.status === "ready") void session.close();
 }
 
-/** Clears two or more bodies selected in the system shown, with the inspector back on the system. */
+/** Clears two or more bodies or fleets selected in the system shown, with the inspector back on the system. */
 function clearShownBodies(): boolean {
-  const { bodySelection: selection, clearBodies } = useSceneStore.getState();
+  const selection = pickedIn(useSceneStore.getState());
   if (selection === null || selection.ids.length < 2 || selection.system !== sceneSystem()) {
     return false;
   }
-  clearBodies();
+  useSceneStore.getState().clearPicked();
   useInspectorStore.getState().popTo(0);
   return true;
 }

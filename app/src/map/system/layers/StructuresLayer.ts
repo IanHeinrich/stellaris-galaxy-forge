@@ -1,4 +1,5 @@
 import { BitmapText, Container, Graphics, Sprite, TextStyle, Texture } from "pixi.js";
+import { POWER_ICON } from "../../../lib/details/fleets";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../../lib/geometry/geometry";
 import { MAP_FONT } from "../../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../../lib/visual/textures";
@@ -12,6 +13,7 @@ import {
   COUNT_RISE_PX,
   POWER_DROP_PX,
   POWER_FONT_PX,
+  POWER_ICON_PX,
 } from "../fleetGroups";
 import type { SceneStructure } from "../structures/structure";
 import { drawHalo } from "./halo";
@@ -75,6 +77,8 @@ interface Drawn {
   readonly count: BitmapText | null;
   /** The power of several fleets together; null for a structure that stands for itself. */
   readonly power: BitmapText | null;
+  /** The game's mark before that power. */
+  readonly powerIcon: Sprite | null;
 }
 
 /** The first of `keys` that landed, or null while one before it is still loading or none did. */
@@ -207,8 +211,26 @@ export class StructuresLayer implements SystemLayer {
         power.anchor.set(0, 0.5);
         holder.addChild(power);
       }
+      const powerIcon = power && new Sprite();
+      if (powerIcon) {
+        powerIcon.label = "powerIcon";
+        powerIcon.anchor.set(0, 0.5);
+        holder.addChild(powerIcon);
+      }
       this.container.addChild(holder);
-      return { structure, holder, model, icon, halo, mark, swatch, heading, count, power };
+      return {
+        structure,
+        holder,
+        model,
+        icon,
+        halo,
+        mark,
+        swatch,
+        heading,
+        count,
+        power,
+        powerIcon,
+      };
     });
     for (const child of previous) child.destroy({ children: true });
     this.ask();
@@ -217,11 +239,14 @@ export class StructuresLayer implements SystemLayer {
 
   /** Asks for every model and icon not in the cache: all of them once it was cleared. */
   private ask(): void {
-    requestTextures(
-      this.structures.flatMap((s) =>
+    const fights = this.structures.some((s) => s.kind === "fleet" || s.kind === "fleet_group");
+    requestTextures([
+      ...this.structures.flatMap((s) =>
         s.modelKey === null ? s.iconKeys : [s.modelKey, ...s.iconKeys],
       ),
-    );
+      // A fleet's tooltip shows it too.
+      ...(fights ? [POWER_ICON] : []),
+    ]);
   }
 
   /** Stands each holder at its structure's new point, and resizes the models when a size changed. */
@@ -280,19 +305,28 @@ export class StructuresLayer implements SystemLayer {
   private sizeIcons(): void {
     if (this.scale <= 0) return;
     for (const drawn of this.drawn) {
-      const { structure, model, icon, halo, mark, count, power } = drawn;
+      const { structure, model, icon, halo, mark, count, power, powerIcon } = drawn;
       this.stand(drawn);
       const side = structure.iconPx / this.scale;
       const k = side / Math.max(icon.texture.width, icon.texture.height, 1);
       icon.scale.set(SAVE_X_SIGN * k, SAVE_Y_SIGN * k);
       if (mark) drawMark(mark, side / 2, this.scale);
-      for (const [text, down] of [
-        [count, -COUNT_RISE_PX],
-        [power, POWER_DROP_PX],
+      const art = powerIcon && getTexture(POWER_ICON);
+      if (powerIcon && art) {
+        powerIcon.texture = art;
+        const one = POWER_ICON_PX / Math.max(art.width, art.height) / this.scale;
+        powerIcon.scale.set(SAVE_X_SIGN * one, SAVE_Y_SIGN * one);
+        const right = side / 2 + COUNT_GAP_PX / this.scale;
+        const down = POWER_DROP_PX / this.scale;
+        powerIcon.position.set(SAVE_X_SIGN * right, SAVE_Y_SIGN * down);
+      }
+      for (const [text, down, along] of [
+        [count, -COUNT_RISE_PX, 0],
+        [power, POWER_DROP_PX, art ? POWER_ICON_PX : 0],
       ] as const) {
         if (text === null) continue;
         text.scale.set(SAVE_X_SIGN / this.scale, SAVE_Y_SIGN / this.scale);
-        const right = side / 2 + COUNT_GAP_PX / this.scale;
+        const right = side / 2 + (COUNT_GAP_PX + along) / this.scale;
         text.position.set(SAVE_X_SIGN * right, (SAVE_Y_SIGN * down) / this.scale);
       }
       if (halo) {

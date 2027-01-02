@@ -23,6 +23,7 @@ import type { PlaceMark } from "./layers/SystemLayer";
 import { STRUCTURE_KINDS } from "./structures/kinds";
 import { structureIn, type StructureKind } from "./structures/structure";
 import { SystemGestureModel, type SystemInput, type SystemIntent } from "./SystemGestureModel";
+import { selectedFleets } from "./structures/fleet";
 import { movable, tipFor } from "./targets";
 
 const CTRL_KEYS: ReadonlySet<string> = new Set(["Control", "Meta"]);
@@ -91,7 +92,7 @@ export class SystemInteraction {
   /** Why the last drag was refused, said in the status bar until the pointer rests elsewhere. */
   private refusal: string | null = null;
   private readonly keyListeners: Array<() => void> = [];
-  /** Whether the last press held Shift or Ctrl, which makes a click on a body toggle it. */
+  /** Whether the last press held Shift or Ctrl, which makes a click on a body or fleet toggle it. */
   private pressToggles = false;
   /** Whether the scene marks where a click would put what waits for one. */
   private aiming = false;
@@ -123,7 +124,7 @@ export class SystemInteraction {
       openWormhole: (system, id) => this.openWormhole(system, id),
       openStructure: (system, kind, id) => this.openStructure(system, kind, id),
       showSystem: () => {
-        useSceneStore.getState().clearBodies();
+        useSceneStore.getState().clearPicked();
         useSceneStore.getState().spreadOut([]);
         useInspectorStore.getState().popTo(0);
       },
@@ -344,19 +345,28 @@ export class SystemInteraction {
   private openWormhole(system: number, id: number): void {
     const hole = this.scene.context().wormholes.find((w) => w.id === id);
     if (!hole) return;
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
     useInspectorStore.getState().openFromMap(wormholeEntry(system, id, hole.plateName));
   }
 
   /**
    * A click on a megastructure, starbase or fleet selects it alone and opens its page, where it
-   * has one. A click on a count of fleets opens the system's page at the list they are in.
+   * has one. A click on a count of fleets opens the system's page at the list they are in. With
+   * Shift or Ctrl it toggles the fleet, or all a count stands for, instead.
    */
   private openStructure(system: number, kind: StructureKind, id: number): void {
     const ctx = this.scene.context();
     const shown = structureIn(ctx, kind, id);
     if (!shown) return;
-    useSceneStore.getState().clearBodies();
+    if (kind === "fleet" || kind === "fleet_group") {
+      // A drag of one selected fleet takes them all along.
+      if (this.model.busy() && selectedFleets(system, id).length > 1) return;
+      if (this.pressToggles && !this.model.busy() && hasPage(ctx, kind, id)) {
+        useSceneStore.getState().toggleFleets(system, shown.members ?? [id]);
+        return;
+      }
+    }
+    useSceneStore.getState().clearPicked();
     if (!hasPage(ctx, kind, id)) return;
     STRUCTURE_KINDS[kind].open(ctx, system, id, shown.name);
   }

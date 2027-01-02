@@ -267,6 +267,8 @@
   "ops.orbit_at": "orbit {radius} at {angle}°",
   "ops.orbital": "orbital {orbital}",
   "ops.painted": "Painted {systems}",
+  "ops.moved_fleets": "Moved {fleets} to {to}",
+  "ops.moved_fleets_in_system": "Moved {fleets} in {system}",
   "ops.parked_fleet": "Parked {fleet} in {system}",
   "ops.pasted_planets": {
     "one": "Pasted {n} planet into {system}",

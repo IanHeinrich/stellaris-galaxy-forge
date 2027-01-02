@@ -3,9 +3,9 @@ import type { LeaderView } from "../../../generated/LeaderView";
 import type { MegastructureView } from "../../../generated/MegastructureView";
 import type { Op } from "../../../generated/Op";
 import { DELETE_AMBIENT_OBJECT } from "../../../lib/megastructures/ambientObjectAdd";
-import { t } from "../../../lib/i18n";
+import { msg, t } from "../../../lib/i18n";
 import { removeAmbientObjectOp } from "../../../lib/megastructures/ambientObjects";
-import { DELETE_FLEET, deleteFleetOp } from "../../../lib/details/fleetMoves";
+import { DELETE_FLEET, deleteFleetOp, deleteFleetsOp } from "../../../lib/details/fleetMoves";
 import {
   deleteMegastructureOp,
   DELETE_MEGASTRUCTURE,
@@ -28,7 +28,7 @@ import {
 import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemoval";
 import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaders/leaderRoster";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { deleteFleet } from "../../../store/fleetEdits";
+import { deleteFleet, deleteFleets } from "../../../store/fleetEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/app/languageStore";
 import { dismissLeader } from "../../../store/leaders/leaderDismissal";
@@ -45,7 +45,7 @@ import { useOpCheck } from "../../useOpCheck";
 
 /**
  * What a page or a menu deletes, named `name`: a body of `system` with its class, the colony on a body, a pre-FTL civilisation whose homeworld is in `system`, a megastructure whose `row` is its type key and whose system is null where no system
- * read so far lists it, a ruin or an ambient object a scenario system's own block places, a leader of a country named `empire`, a fleet, or a system a save already had.
+ * read so far lists it, a ruin or an ambient object a scenario system's own block places, a leader of a country named `empire`, a fleet, several fleets of one system, or a system a save already had.
  */
 export type DeletionTarget =
   | { kind: "planet"; system: number; id: number; name: string; body: DeletedBody; class: string }
@@ -55,6 +55,7 @@ export type DeletionTarget =
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
   | { kind: "fleet"; system: number | null; id: number; name: string }
+  | { kind: "fleets"; system: number; ids: readonly number[] }
   | { kind: "leader"; leader: LeaderView; empire: string }
   | { kind: "system"; system: number; id: number; name: string };
 
@@ -132,6 +133,11 @@ const DELETIONS: {
     label: t(DELETE_FLEET),
     op: deleteFleetOp(target.id),
     run: () => deleteFleet(target.id, target.name),
+  }),
+  fleets: ({ ids }) => ({
+    label: t("ops.delete", { what: msg("counts.fleet", { n: ids.length }) }),
+    op: deleteFleetsOp(ids),
+    run: () => deleteFleets(ids),
   }),
   leader: ({ leader, empire }) => ({
     label: t(DISMISS_LEADER),

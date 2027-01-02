@@ -473,6 +473,10 @@
     "one": "{n} planet cut",
     "other": "{n} planets cut"
   },
+  "edits.fleet_move.selected_hint": {
+    "one": "{n} fleet selected · Ctrl or Shift-click to add fleets · {key} clears",
+    "other": "{n} fleets selected · Ctrl or Shift-click to add fleets · {key} clears"
+  },
   "edits.planet_move.selected_hint": {
     "one": "{n} planet selected · Ctrl or Shift-click to add planets · {key} clears",
     "other": "{n} planets selected · Ctrl or Shift-click to add planets · {key} clears"

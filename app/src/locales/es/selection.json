@@ -255,6 +255,22 @@
     "text": "Cancelar traslado",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Flotas",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Abrir la página de la flota",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Escribe para buscar un sistema al que mover estas flotas",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Al moverlas se pierden sus órdenes y sus patrullas.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Cambia el tamaño de todos los cuerpos seleccionados.",
     "from": "a02ce27d"

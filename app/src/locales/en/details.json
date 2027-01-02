@@ -164,6 +164,7 @@
   "details.removal.goes.from_save": "It is removed from the save.",
   "details.removal.goes.from_save_kept": "It is removed from the save. Game data isn't loaded, so the modifiers from building it stay.",
   "details.removal.goes.from_scenario": "It is removed from the scenario.",
+  "details.removal.goes.fleets": "Their ships go with them, and any armies and leaders aboard.",
   "details.removal.goes.civilisation_choice": "Its colonies, pops and fleets go with it. Its homeworld can stay as it is, or become a tomb world.",
   "details.removal.goes.civilisation_planet": "Its colonies, pops and fleets go with it. Its homeworld stays, with no owner.",
   "details.removal.goes.civilisation_unread": "Its colonies, pops and fleets go with it. Its homeworld stays, with no owner. To leave a tomb world instead, load game data first.",
@@ -684,7 +685,7 @@
     "other": "{n} systems skipped: {why}"
   },
   "details.fleets.disabled": "disabled",
-  "details.fleets.power": "power {power}",
+  "details.fleets.total_power": "Total power",
   "details.fleets.neutral": "Neutral fleets",
   "details.fleets.guardian": "Guardian",
   "details.fleets.monster": "Monster",

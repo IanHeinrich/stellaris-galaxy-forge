@@ -1706,6 +1706,15 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "one": "Zaznaczono {n} flotę · Ctrl lub Shift+kliknięcie – dodaje floty · {key} – odznacza",
+      "few": "Zaznaczono {n} floty · Ctrl lub Shift+kliknięcie – dodaje floty · {key} – odznacza",
+      "many": "Zaznaczono {n} flot · Ctrl lub Shift+kliknięcie – dodaje floty · {key} – odznacza",
+      "other": "Zaznaczono {n} floty · Ctrl lub Shift+kliknięcie – dodaje floty · {key} – odznacza"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "one": "Zaznaczono {n} planetę · Ctrl lub Shift+kliknięcie – dodaje planety · {key} – odznacza",

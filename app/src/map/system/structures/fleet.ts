@@ -4,12 +4,13 @@ import {
   FLEET_KINDS,
   fleetIconKeys,
   fleetLabel,
-  fleetPower,
-  fleetPowerClause,
   fleetsPower,
+  markedPower,
+  shownPower,
   standsAlone,
 } from "../../../lib/details/fleets";
 import { DRAG_HINTS } from "../../../lib/details/orbitIntent";
+import type { Pt } from "../../../lib/geometry/pt";
 import { ownerSwatch } from "../../../lib/empires/ownership";
 import { capabilityFor } from "../../../lib/entities";
 import { t } from "../../../lib/i18n";
@@ -95,13 +96,13 @@ function fleets({ src, bodyById, base, editing, movedFleets }: StructureScene): 
 }
 
 /** What a fleet's tooltip says under its name: what it is, whose, and its power where it fights. */
-function fleetLines(ctx: SystemContext, id: number): string[] {
+function fleetLines(ctx: SystemContext, id: number): MapTooltipLine[] {
   const fleet = ctx.details?.fleets_present.find((f) => f.id === id);
   if (!fleet) return [];
   return [
     ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
     ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
-    ...(fleet.military ? [fleetPowerClause(fleet)] : []),
+    ...(fleet.military ? [{ label: shownPower(fleet), value: "" }] : []),
   ];
 }
 
@@ -118,10 +119,13 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
   const named = fleets.slice(0, TIP_FLEETS).map((f): MapTooltipLine => {
     const label = ctx.templateName(f, kindAndId("fleet", f.id));
-    return f.military ? { label, value: fleetPower(f) } : label;
+    return f.military ? { label, value: shownPower(f) } : label;
   });
   const power = fleetsPower(fleets);
-  const lines = power === null ? named : [t("details.fleets.power", { power }), ...named];
+  const lines =
+    power === null
+      ? named
+      : [{ label: t("details.fleets.total_power"), value: markedPower(power) }, ...named];
   const left = fleets.length - named.length;
   if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
   lines.push(t("map.system.spread_fleets"));
@@ -131,19 +135,41 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   };
 }
 
+/** The fleets selected with fleet `id` in `system`, itself among them; none where it isn't selected. */
+export function selectedFleets(system: number, id: number): readonly number[] {
+  const selection = useSceneStore.getState().fleetSelection;
+  return selection?.system === system && selection.ids.includes(id) ? selection.ids : NOTHING;
+}
+
 /**
- * The drag of fleet `id`, or null when it may not move. Its icon stands beside others about its
+ * The drag of fleet `id`, or null when it may not move. The fleets selected with it keep their
+ * places about it. Its icon stands beside others about its
  * point, so it is held by its point, not where it was grabbed.
  */
-function fleetDrag(frame: Pick<SystemContext, "id" | "structures">, id: number): FreeDrag | null {
+function fleetDrag(
+  frame: Pick<SystemContext, "id" | "structures" | "details">,
+  id: number,
+): FreeDrag | null {
   const system = frame.id;
   const shown = structureIn(frame, "fleet", id);
   if (system === null || shown?.move?.place !== "free") return null;
+  const selected = selectedFleets(system, id);
+  const others = (frame.details?.fleets_present ?? [])
+    .filter(drawnAsFleet)
+    .filter((f) => f.id !== id && selected.includes(f.id));
+  const along = ({ x, y }: Pt) =>
+    others.map((f) => ({ fleet: f.id, x: f.at[0] + x - shown.x, y: f.at[1] + y - shown.y }));
   return new FreeDrag({
     at: shown,
-    marks: { ...NO_MARKS, fleet: id },
+    marks: others.length > 0 ? NO_MARKS : { ...NO_MARKS, fleet: id },
     hint: DRAG_HINTS.fleet,
-    intent: ({ point }) => ({ kind: "moveFleet", system, fleet: id, ...point }),
+    intent: ({ point }) => ({
+      kind: "moveFleet",
+      system,
+      fleet: id,
+      ...point,
+      ...(others.length > 0 && { along: along(point) }),
+    }),
   });
 }
 

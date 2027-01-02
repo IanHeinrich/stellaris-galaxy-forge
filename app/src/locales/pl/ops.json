@@ -952,6 +952,14 @@
     "text": "Namalowano: {systems}",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "Przeniesiono: {fleets} (→ {to})",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "Przesunięto: {fleets} ({system})",
+    "from": "8ee2456d"
+  },
   "ops.parked_fleet": {
     "text": "Zatrzymano: {fleet} ({system})",
     "from": "85100914"

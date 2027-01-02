@@ -14,7 +14,7 @@ import { useLayoutStore } from "../app/layoutStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { usePlanetMoveStore } from "../bodies/planetMoveStore";
 import { useMapPlacementStore } from "../pickers/mapPlacementStore";
-import { currentBarMode, sceneSystem, useSceneStore } from "../sceneStore";
+import { currentBarMode, sceneSystem, pickedIn, useSceneStore } from "../sceneStore";
 import { flagBrushPaintsRegion, toolAllowed, useToolStore } from "../toolStore";
 
 // A derived section is closed by default while nothing of its source draws, so a group crossing
@@ -224,8 +224,8 @@ export function followHeightPreview(): void {
   });
 }
 
-// A body selection and a cut belong to the open document (`DOCUMENT_SCOPED`). The selection belongs to one system,
-// so entering another clears it, and a body the details no longer hold there leaves it. A
+// A selection of bodies or fleets and a cut belong to the open document (`DOCUMENT_SCOPED`). The selection belongs to one system,
+// so entering another clears it, and what the details no longer hold there leaves it. A
 // selection of one body follows the inspector's page. An edit, undo or redo can change where
 // planets may go, so the targets are read again.
 export function followPlanetMove(): void {
@@ -238,9 +238,9 @@ export function followPlanetMove(): void {
   useSceneStore.subscribe((state, previous) => {
     if (state.bodySelection !== previous.bodySelection) moves().followSelection();
     if (state.scene === previous.scene && state.visit === previous.visit) return;
-    const selection = state.bodySelection;
+    const selection = pickedIn(state);
     const entered = state.visit !== previous.visit;
-    if (entered && selection !== null && selection.system !== sceneSystem()) scene().clearBodies();
+    if (entered && selection !== null && selection.system !== sceneSystem()) scene().clearPicked();
     scene().followInspector();
   });
   useInspectorStore.subscribe((state, previous) => {
@@ -248,11 +248,13 @@ export function followPlanetMove(): void {
   });
   useDetailsStore.subscribe((state, previous) => {
     if (state.details === previous.details) return;
-    const selection = scene().bodySelection;
+    const selection = pickedIn(scene());
     const after = selection === null ? undefined : state.details.get(selection.system);
     if (after !== undefined && after !== previous.details.get(after.id)) {
-      const held = new Set(after.planets.map((p) => p.id));
-      scene().keepBodies((id) => held.has(id));
+      const bodies = new Set(after.planets.map((p) => p.id));
+      const fleets = new Set(after.fleets_present.map((f) => f.id));
+      scene().keepPicked("body", (id) => bodies.has(id));
+      scene().keepPicked("fleet", (id) => fleets.has(id));
     }
     scene().followInspector();
   });

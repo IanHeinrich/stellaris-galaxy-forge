@@ -33,6 +33,8 @@ const DIGIT_PX = 7;
 export const POWER_DROP_PX = 7;
 export const POWER_FONT_PX = 10;
 const POWER_DIGIT_PX = 6;
+/** How large the game's mark before the power is, and the room it takes. */
+export const POWER_ICON_PX = 11;
 
 /** The scale the zoom step holding `scale` starts at, where its fleets overlap the most. */
 export function zoomStep(scale: number): number {
@@ -43,7 +45,10 @@ export function zoomStep(scale: number): number {
 function countWidth(s: SceneStructure): number {
   if (s.members === null) return 0;
   const count = DIGIT_PX * String(s.members.length).length;
-  return COUNT_GAP_PX + Math.max(count, POWER_DIGIT_PX * (s.power?.length ?? 0));
+  return (
+    COUNT_GAP_PX +
+    Math.max(count, s.power === null ? 0 : POWER_ICON_PX + POWER_DIGIT_PX * s.power.length)
+  );
 }
 
 /** Whether the world point `at` is on a number beside `s`, as drawn at camera scale `camScale`. */

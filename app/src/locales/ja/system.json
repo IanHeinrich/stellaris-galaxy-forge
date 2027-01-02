@@ -355,12 +355,6 @@
     "text": "名前または所有者で絞り込み",
     "from": "dbe02b7b"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "other": "艦船{n}隻 · {power}"
-    },
-    "from": "5aa0f5ec"
-  },
   "system.head.added": {
     "text": "+ 今回追加",
     "from": "b087898c"

@@ -71,6 +71,10 @@
   "selection.bodies.targets_failed": "Couldn't read where these can move: {message}",
   "selection.bodies.actions": "Actions",
   "selection.bodies.cancel_move": "Cancel move",
+  "selection.fleets.title": "Fleets",
+  "selection.fleets.open": "Open the fleet's page",
+  "selection.fleets.find_hint": "Type to find a system to move these fleets to",
+  "selection.fleets.orders_go": "Moving them drops their orders and patrols.",
   "selection.fields.size_hint": "Change the size of every selected body.",
   "selection.fields.size_hint_colonies": "Change the size of every selected body. Within a month the game demolishes districts over a lowered cap on {names}.",
   "selection.fields.ring_spread": {
