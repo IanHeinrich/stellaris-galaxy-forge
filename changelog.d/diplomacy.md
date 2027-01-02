@@ -9,5 +9,6 @@
   others.
 - Compare every two empires of a save in a grid.
 - End a war, or take one empire out of it, with or without a truce.
+- Add and take out members of a federation, and choose its president.
 - End a truce.
 - Free a subject, or give it to another overlord.

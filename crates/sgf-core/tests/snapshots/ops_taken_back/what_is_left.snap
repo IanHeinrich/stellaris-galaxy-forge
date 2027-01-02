@@ -2119,6 +2119,30 @@ the ambient object of system 623
 
 ## RemoveFromWar (Save): undone only, since no edit starts or joins a war
 
+## AddToFederation (Save): an associate that joined and left is no associate any more
+
+--- before
++++ after
+@@ -855270,7 +855270,6 @@
+ 			"scavenge_and_research_debris"
+ 			"refugees_allowed"
+ 		}
+-		associated_federation=0
+ 		owned_leaders=
+ 		{
+ 			164 165 166 167 172 173 476 477 478 479 
+@@ -954227,10 +954226,6 @@
+ 		members=
+ 		{
+ 			16777223 51 
+-		}
+-		associates=
+-		{
+-			52 
+ 		}
+ 		start_date=		"2200.01.01"
+ 		ship_design_collection=
+
 ## SetLeaderLevel (Save): a leader sent down a level drops its experience, which a raise leaves
 
 --- before

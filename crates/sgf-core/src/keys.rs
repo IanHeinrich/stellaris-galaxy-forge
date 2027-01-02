@@ -41,6 +41,7 @@ save_keys! {
     ARMY = "army",
     ARMY_BUILD_QUEUE = "army_build_queue",
     ASCENSION_PERKS = "ascension_perks",
+    ASSOCIATED_FEDERATION = "associated_federation",
     ASSOCIATES = "associates",
     ASTEROID_BELTS = "asteroid_belts",
     ASTEROID_POSTFIX = "asteroid_postfix",
@@ -199,6 +200,7 @@ save_keys! {
     EXPLORER_FLEET = "explorer_fleet",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
     FAVORITE_JOBS = "favorite_jobs",
+    FEDERATION = "federation",
     FEDERATION_PROGRESSION = "federation_progression",
     FEDERATION_TYPE = "federation_type",
     FILE = "file",
@@ -374,6 +376,7 @@ save_keys! {
     PLANET_ORBITALS = "planet_orbitals",
     PLANET_SIZE = "planet_size",
     PLAYER = "player",
+    POLICY_FLAGS = "policy_flags",
     /// The pops of a save before Stellaris 4.0, a row each.
     POP = "pop",
     POPS = "pops",

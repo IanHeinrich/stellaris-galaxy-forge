@@ -371,6 +371,9 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::SetOverlord { .. }
         | Op::DeleteWar { .. }
         | Op::RemoveFromWar { .. }
+        | Op::AddToFederation { .. }
+        | Op::RemoveFromFederation { .. }
+        | Op::SetFederationPresident { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
         | Op::SetLeaderTier { .. }

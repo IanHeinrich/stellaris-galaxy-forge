@@ -112,6 +112,7 @@ mod ops_dig_site;
 mod ops_diplomacy;
 mod ops_empire_name;
 mod ops_event_target;
+mod ops_federation;
 mod ops_file_shapes;
 mod ops_flag;
 mod ops_flag_holders;

@@ -121,6 +121,9 @@ RemoveTruce Save 9cbc7ed423b54ab8
 DeleteWar Save 4782b620e8df5d8c
 RemoveFromWar Save 11ffac6aa2c72b06
 SetOverlord Save e5fb94ce9fa42eca
+AddToFederation Save d98530fbc62bbb0c
+RemoveFromFederation Save b766c2bcd4ed0dcd
+SetFederationPresident Save 7bd6f63a6bbb1524
 SetEmpireEthics Save 5017e84777231ec0
 AddCivic Save 762c933725321df6
 RemoveCivic Save a56b962e6e5c7422

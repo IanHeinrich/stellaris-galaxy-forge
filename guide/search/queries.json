@@ -672,5 +672,8 @@
   {"q": "free a vassal", "expect": "edit/empires#see-and-change-diplomacy"},
   {"q": "change overlord", "expect": "edit/empires#see-and-change-diplomacy"},
   {"q": "diplomacy map", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"},
-  {"q": "compare empires", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"}
+  {"q": "compare empires", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"},
+  {"q": "add empire to federation", "expect": "edit/empires#wars-and-federations"},
+  {"q": "leave federation", "expect": "edit/empires#wars-and-federations"},
+  {"q": "federation president", "expect": "edit/empires#wars-and-federations"}
 ]

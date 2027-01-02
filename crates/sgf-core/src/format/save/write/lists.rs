@@ -232,6 +232,14 @@ pub(crate) mod other {
     pub(crate) const SECTOR_SYSTEMS: List = List::stays(Place::last(keys::SYSTEMS));
     /// A waystation network's.
     pub(crate) const WAYSTATIONS: List = List::stays(Place::last(keys::WAYSTATIONS));
+    /// A federation's members.
+    pub(crate) const MEMBERS: List = List::stays(Place::last(keys::MEMBERS));
+    /// The empires beside a federation that are not in it.
+    pub(crate) const ASSOCIATES: List = List::goes(Place {
+        key: keys::ASSOCIATES,
+        after: &[keys::MEMBERS],
+        before: &[],
+    });
     /// A federation's envoys.
     pub(crate) const ENVOY: List =
         List::goes(Place::last(keys::ENVOY)).inside(&[keys::FEDERATION_PROGRESSION]);

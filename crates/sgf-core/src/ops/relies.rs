@@ -288,6 +288,9 @@ impl OpKind {
             Self::DeleteWar => {
                 Relies::taking(&[Table::War]).and(Relies::on(&[Table::Truce, Table::War]))
             }
+            Self::AddToFederation | Self::RemoveFromFederation | Self::SetFederationPresident => {
+                Relies::on(&[Table::Federation])
+            }
             Self::RemoveFromWar => Relies::on(&[Table::Truce, Table::War]),
             Self::SetOverlord => Relies::on(&[Table::Agreement]),
             Self::RemoveLane

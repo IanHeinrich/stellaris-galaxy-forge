@@ -149,6 +149,29 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         }]),
         Op::RemoveTruce { .. } => Undo("no edit makes a truce"),
         Op::DeleteWar { .. } | Op::RemoveFromWar { .. } => Undo("no edit starts or joins a war"),
+        Op::AddToFederation {
+            federation,
+            country,
+        } => But(
+            "an associate that joined and left is no associate any more",
+            vec![Op::RemoveFromFederation {
+                federation,
+                country,
+            }],
+        ),
+        Op::RemoveFromFederation {
+            federation,
+            country,
+        } => Exactly(vec![Op::AddToFederation {
+            federation,
+            country,
+        }]),
+        Op::SetFederationPresident { federation, .. } => {
+            Exactly(vec![Op::SetFederationPresident {
+                federation,
+                country: 16_777_223,
+            }])
+        }
         Op::SetOverlord { subject, .. } => Exactly(vec![Op::SetOverlord {
             subject,
             overlord: Some(16_777_223),

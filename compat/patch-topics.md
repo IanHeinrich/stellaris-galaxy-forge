@@ -66,10 +66,13 @@ them.
 ## Diplomacy
 
 Dangerous: changes to wars, how they end, truces, subjects or the terms of
-their agreements, or new words or limits for how good relations are.
+their agreements, federations and who may join or lead one, or new words or
+limits for how good relations are.
 
 - Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
 - Ending a truce: `RemoveTruce`
+- Adding or taking out a federation's member, or changing its president:
+  `AddToFederation`, `RemoveFromFederation`, `SetFederationPresident`
 - Freeing a subject, or giving it to another overlord: `SetOverlord`
 
 ## Resources, trade and deposits
