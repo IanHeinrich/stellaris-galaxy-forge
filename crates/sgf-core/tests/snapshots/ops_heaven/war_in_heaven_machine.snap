@@ -1,0 +1,110 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set up a War in Heaven between empire #15 and empire #16
+
+--- gamestate
++++ gamestate
+@@ -746110,6 +746110,7 @@
+ 			fallen_machine_empire_awaken_1=62808000
+ 			has_won_space_battle=62810304
+ 			has_activated_edict=62810496
++			sleepers_awake_first_sleeper=62867400
+ 		}
+ 		variables=
+ 		{
+@@ -746369,6 +746370,27 @@
+ 		{
+ 			standard_event_module=
+ 			{
++				delayed_event=
++				{
++					event="fallen_machine_empire.1"
++					days=1
++					scope=
++					{
++						type=country
++						id=15
++						opener_id=4294967295
++						random={ 0 1638084862 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=15
++							opener_id=4294967295
++							random={ 0 3140423539 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -801844,6 +801866,7 @@
+ 			materialist_trophy=62811120
+ 			first_contact_protocol_event_happened=62811120
+ 			has_won_space_battle=62812176
++			sleepers_awake_ancient_rival=62867400
+ 		}
+ 		variables=
+ 		{
+@@ -802123,6 +802146,48 @@
+ 		{
+ 			standard_event_module=
+ 			{
++				delayed_event=
++				{
++					event="war_in_heaven.1"
++					days=5
++					scope=
++					{
++						type=country
++						id=16
++						opener_id=4294967295
++						random={ 0 508425909 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=16
++							opener_id=4294967295
++							random={ 0 1658700577 }
++							random_allowed=yes
++						}
++					}
++				}
++				delayed_event=
++				{
++					event="war_in_heaven.3"
++					days=10
++					scope=
++					{
++						type=country
++						id=16
++						opener_id=4294967295
++						random={ 0 1361348063 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=16
++							opener_id=4294967295
++							random={ 0 1422651860 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -1567067,6 +1567132,8 @@
+ 		flag_days=1125
+ 	}
+ 	kaleidoscope_will_spawn=62808000
++	sleepers_awake_happened=62867400
++	war_in_heaven_debug=62867400
+ }
+ saved_event_target=
+ {

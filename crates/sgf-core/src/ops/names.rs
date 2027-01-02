@@ -212,6 +212,10 @@ impl Op {
                 take(Country, *other);
             }
             Self::DeleteWar { .. } => {}
+            Self::AddWarInHeaven { first, rival } => {
+                take(Country, *first);
+                take(Country, *rival);
+            }
             Self::RemoveFromWar { country, .. }
             | Self::AddToFederation { country, .. }
             | Self::RemoveFromFederation { country, .. }

@@ -81,6 +81,7 @@ impl OpKind {
             | Self::AddToFederation
             | Self::RemoveFromFederation
             | Self::SetFederationPresident
+            | Self::AddWarInHeaven
             | Self::SetEmpireEthics
             | Self::AddCivic
             | Self::RemoveCivic

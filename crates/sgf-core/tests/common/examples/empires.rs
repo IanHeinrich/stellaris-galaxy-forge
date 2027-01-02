@@ -146,6 +146,10 @@ pub(super) fn examples() -> Vec<Example> {
             federation: 0,
             country: 52,
         }),
+        Example::save(Op::AddWarInHeaven {
+            first: 15,
+            rival: 16,
+        }),
         Example::save(Op::SetEmpireEthics {
             country: 0,
             ethics: crate::common::names(&["ethic_fanatic_pacifist", "ethic_xenophile"]),

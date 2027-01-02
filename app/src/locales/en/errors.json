@@ -723,5 +723,16 @@
   "errors.op.last_members": "{country} can't leave, because a federation needs at least two members.",
   "errors.op.cannot_join": "{country} can't join a federation.",
   "errors.op.in_a_federation": "{country} is already in a federation.",
-  "errors.op.at_war_with_member": "{country} is at war with {other}, a member of this federation."
+  "errors.op.at_war_with_member": "{country} is at war with {other}, a member of this federation.",
+  "errors.op.heaven.dlc": "A War in Heaven needs the Leviathans DLC, and this save was played without it",
+  "errors.op.heaven.coming": "This save has a War in Heaven on its way already",
+  "errors.op.heaven.begun": "This save has had its War in Heaven",
+  "errors.op.heaven.one": "A War in Heaven needs two fallen empires",
+  "errors.op.heaven.not_fallen": "{country} is not a fallen empire",
+  "errors.op.heaven.hive": "{country} would merge into the strongest hive as that one wakes. Pick the strongest",
+  "errors.op.heaven.at_war": "{country} is at war, and the game starts a War in Heaven only between two at peace",
+  "errors.op.heaven.weak": "{country} needs over 60,000 fleet power for a War in Heaven",
+  "errors.op.heaven.awake_first": "{country} is awake already, so it has to be the first",
+  "errors.op.heaven.both_awake": "{country} is awake already, and the rival has to be asleep",
+  "errors.op.heaven.machine": "{country} is a machine empire, which can only wake first"
 }

@@ -7,6 +7,7 @@ import type { DiplomacyView } from "../generated/DiplomacyView";
 import type { FederationView } from "../generated/FederationView";
 import type { Powers } from "../generated/Powers";
 import type { Standings } from "../generated/Standings";
+import type { WarInHeaven } from "../generated/WarInHeaven";
 import type { WarView } from "../generated/WarView";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { GovernmentView } from "../generated/GovernmentView";
@@ -139,6 +140,11 @@ export function getPowers(): Promise<Powers> {
 /** How the empires of the open save stand with each other, in blocs and two by two. See `get_standings`. */
 export function getStandings(): Promise<Standings> {
   return invoke<Standings>("get_standings");
+}
+
+/** The fallen empires of the open save and how far its War in Heaven is. See `get_war_in_heaven`. */
+export function getWarInHeaven(): Promise<WarInHeaven> {
+  return invoke<WarInHeaven>("get_war_in_heaven");
 }
 
 /** War `id` of the open save. See `get_war` for what it refuses. */

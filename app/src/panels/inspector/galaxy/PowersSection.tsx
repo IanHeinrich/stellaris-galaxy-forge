@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "../../../store/app/languageStore";
 import { useDiplomacyMapStore } from "../../../store/empires/diplomacyMapStore";
+import { useHeavenStore } from "../../../store/empires/heavenStore";
 import { federationEntry, warEntry } from "../../../store/empires/powerPages";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
@@ -34,6 +35,24 @@ function RelationsSection() {
         </button>
       </div>
     </Section>
+  );
+}
+
+/** Opens the window that sets up a War in Heaven, or says that one is coming. */
+function HeavenButton() {
+  const t = useT();
+  const read = usePage("warInHeaven", null);
+  const stage = read.kind === "ready" ? read.value.stage : "none";
+  if (stage === "begun") return null;
+  if (stage === "coming") {
+    return <p className="muted ins-empty">{t("diplomacy.heaven.coming")}</p>;
+  }
+  return (
+    <div className="dip-war-actions">
+      <button type="button" onClick={() => useHeavenStore.getState().open()}>
+        {t("diplomacy.heaven.open")}
+      </button>
+    </div>
   );
 }
 
@@ -103,6 +122,7 @@ export function PowersSection() {
               />
             )}
           />
+          <HeavenButton />
         </Section>
       )}
       <RelationsSection />

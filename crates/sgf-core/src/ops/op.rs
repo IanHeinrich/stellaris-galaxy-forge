@@ -966,6 +966,17 @@ pub enum Op {
         federation: u32,
         country: u32,
     },
+    /// A War in Heaven set up to begin within weeks of play, by the flags and events of the game's
+    /// own scripts: fallen empire `first` wakes, unless it is awake, and then `rival` does and
+    /// declares it. What the two think of each other is not asked. Refused are a save without the
+    /// DLC or with a War in Heaven in it or on its way, an empire that is not a fallen one, is at
+    /// war or is too weak for the game's scripts, a hive the strongest one would take in, a machine
+    /// empire as the rival, which then never gets its awakened government, a `first` that is asleep
+    /// while another is awake, and a `rival` that is awake. Stellaris 4.x save documents only.
+    AddWarInHeaven {
+        first: u32,
+        rival: u32,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a

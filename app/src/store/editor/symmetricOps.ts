@@ -154,6 +154,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   AddToFederation: null,
   RemoveFromFederation: null,
   SetFederationPresident: null,
+  AddWarInHeaven: null,
   SetLeaderLevel: null,
   SetLeaderAge: null,
   SetLeaderTier: null,

@@ -29,6 +29,7 @@ use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
 use crate::views::diplomacy::{Diplomacy, HeldColony};
 use crate::views::government::EmpireGovernment;
+use crate::views::heaven::WarInHeaven;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
@@ -39,6 +40,7 @@ use crate::views::technologies::{EmpirePast, EmpireTechnologies};
 use crate::views::{ErrorKind, SgfError};
 
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
+pub use facts::heaven::{HEAVEN, HeavenScript};
 pub use facts::paragon::{
     EventStory, TraitProgress, TraitStory, event_story, move_leaves_story, story_can_start,
     trait_progress, trait_story,
@@ -217,6 +219,12 @@ pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
 /// [`Diplomacy::unread`]. A scenario holds no countries, so there it is empty.
 pub fn get_diplomacy(doc: &Document) -> Diplomacy {
     diplomacy::of_save(doc)
+}
+
+/// The fallen empires of a save and how far its War in Heaven is. A scenario holds no countries, so
+/// there it has none.
+pub fn get_war_in_heaven(doc: &Document, graph: &GalaxyGraph) -> WarInHeaven {
+    facts::heaven::of_save(doc, graph)
 }
 
 /// The colonies `countries` own, in file order, with who holds each. A scenario holds none.

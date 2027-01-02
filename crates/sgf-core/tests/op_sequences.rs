@@ -138,6 +138,7 @@ pub enum Kind {
     AddToFederation,
     RemoveFromFederation,
     SetFederationPresident,
+    AddWarInHeaven,
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
@@ -577,6 +578,7 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         | Kind::AddToFederation
         | Kind::RemoveFromFederation
         | Kind::SetFederationPresident
+        | Kind::AddWarInHeaven
         | Kind::SetLeaderLevel
         | Kind::SetLeaderAge
         | Kind::SetLeaderTier

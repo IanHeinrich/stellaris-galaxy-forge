@@ -397,6 +397,22 @@ members with the president first. You can change who is in it:
   member, the game may take it out again within a month, and the app says so
   first.
 
+### Start a War in Heaven
+
+Awaken two fallen empires and set them at war with each other. On the Galaxy
+page, under Fallen empires, click "Start a War in Heaven…". Pick the one that
+wakes first and its rival, then click "Set it up". Nothing happens until you load
+the save and unpause. The first one wakes by day 3, the rival by day 7, and the
+war begins within 3 weeks. The other empires then pick a side, as in a normal
+game.
+
+- The save needs the Leviathans DLC and two fallen empires at peace, each with
+  over 60,000 fleet power. The window lists what is missing.
+- The two don't have to be rivals already.
+- A machine fallen empire can only wake first.
+- Hive fallen empires merge when one wakes, so they count as one.
+- If one is awake already, you only pick its rival.
+
 ## Species traits
 
 Click Species on an empire's page to list the species of its pops, with the
