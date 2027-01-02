@@ -257,6 +257,17 @@ pub const ROWS: &[Row] = &[
     tried("DeleteWar", DIPLOMACY, diplomacy::end_war),
     tried("RemoveFromWar", DIPLOMACY, diplomacy::leave_war),
     tried("SetOverlord", DIPLOMACY, diplomacy::set_overlord),
+    tried("AddToFederation", DIPLOMACY, diplomacy::join_federation),
+    tried(
+        "RemoveFromFederation",
+        DIPLOMACY,
+        diplomacy::leave_federation,
+    ),
+    tried(
+        "SetFederationPresident",
+        DIPLOMACY,
+        diplomacy::set_president,
+    ),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),

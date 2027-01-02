@@ -78,6 +78,9 @@ impl OpKind {
             | Self::SetOverlord
             | Self::DeleteWar
             | Self::RemoveFromWar
+            | Self::AddToFederation
+            | Self::RemoveFromFederation
+            | Self::SetFederationPresident
             | Self::SetEmpireEthics
             | Self::AddCivic
             | Self::RemoveCivic

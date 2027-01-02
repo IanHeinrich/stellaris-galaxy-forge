@@ -120,7 +120,8 @@ it("a federation's page lists its president and members", async () => {
   await pagesSettled();
   const html = renderToStaticMarkup(<FederationView entry={federationEntry(4, "Federation")} />);
   expect(html).toContain("League of Star Nations");
-  expect(html.split(t("diplomacy.pages.president"))).toHaveLength(2);
+  // The field's label, and the role beside the member who is president.
+  expect(html.split(`>${t("diplomacy.pages.president")}<`)).toHaveLength(3);
   expect(html).not.toContain(t("diplomacy.federation.associates"));
 });
 

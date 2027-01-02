@@ -715,5 +715,13 @@
   "errors.what.variable": "a variable",
   "errors.what.wormhole_distance": "a wormhole's distance from the star",
   "errors.what_found.body": "body {body}",
-  "errors.what_found.initializer": "initializer {initializer}"
+  "errors.what_found.initializer": "initializer {initializer}",
+  "errors.op.unknown_federation": "Federation #{federation} doesn't exist.",
+  "errors.op.not_a_member": "{country} isn't a member of this federation.",
+  "errors.op.is_president": "{country} is the federation's president. Pick another president first.",
+  "errors.op.is_president_already": "{country} is already president.",
+  "errors.op.last_members": "{country} can't leave, because a federation needs at least two members.",
+  "errors.op.cannot_join": "{country} can't join a federation.",
+  "errors.op.in_a_federation": "{country} is already in a federation.",
+  "errors.op.at_war_with_member": "{country} is at war with {other}, a member of this federation."
 }

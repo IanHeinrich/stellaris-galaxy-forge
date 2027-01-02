@@ -172,6 +172,25 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 truce: b % 2 == 0,
             }
         }
+        Kind::AddToFederation => Op::AddToFederation {
+            federation: pick(&get_diplomacy(session.doc()).federations, a)?.id,
+            country: *pick(&empires(), b)?,
+        },
+        Kind::RemoveFromFederation | Kind::SetFederationPresident => {
+            let found = get_diplomacy(session.doc()).federations;
+            let federation = pick(&found, a)?;
+            let (country, federation) = (*pick(&federation.members, b)?, federation.id);
+            match kind {
+                Kind::RemoveFromFederation => Op::RemoveFromFederation {
+                    federation,
+                    country,
+                },
+                _ => Op::SetFederationPresident {
+                    federation,
+                    country,
+                },
+            }
+        }
         Kind::SetOverlord => Op::SetOverlord {
             subject: pick(&get_diplomacy(session.doc()).subjects, a)?.subject,
             overlord: (b % 2 == 0)

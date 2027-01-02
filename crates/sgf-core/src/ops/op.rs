@@ -948,6 +948,24 @@ pub enum Op {
         subject: u32,
         overlord: Option<u32>,
     },
+    /// An empire put into a federation, from among its associates or from outside. What its laws
+    /// say of who may join is not asked. Refused are one in a federation, one at war with a member,
+    /// one that has not met a member and one that makes no pacts. Save documents only.
+    AddToFederation {
+        federation: u32,
+        country: u32,
+    },
+    /// A member taken out of a federation. Refused are its president and a member whose leaving
+    /// would leave fewer than two. Save documents only.
+    RemoveFromFederation {
+        federation: u32,
+        country: u32,
+    },
+    /// Which member leads a federation. Save documents only.
+    SetFederationPresident {
+        federation: u32,
+        country: u32,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a

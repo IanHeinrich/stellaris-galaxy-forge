@@ -101,23 +101,50 @@ pub(super) fn examples() -> Vec<Example> {
             from: 0,
             to: 1,
         }),
-        Example::bound(Op::RemoveTruce {
-            country: 51,
-            other: 52,
+        Example::on(
+            save_with_subject,
+            Op::RemoveTruce {
+                country: 51,
+                other: 52,
+            },
+        ),
+        Example::on(
+            save_with_war,
+            Op::DeleteWar {
+                war: 3,
+                truce: true,
+                flags: WarFlags::default(),
+            },
+        ),
+        Example::on(
+            save_with_war,
+            Op::RemoveFromWar {
+                war: 3,
+                country: 51,
+                truce: true,
+            },
+        ),
+        Example::on(
+            save_with_subject,
+            Op::SetOverlord {
+                subject: 51,
+                overlord: Some(52),
+            },
+        ),
+        Example::on(
+            save_with_associate,
+            Op::AddToFederation {
+                federation: 0,
+                country: 52,
+            },
+        ),
+        Example::save(Op::RemoveFromFederation {
+            federation: 0,
+            country: 52,
         }),
-        Example::warring(Op::DeleteWar {
-            war: 3,
-            truce: true,
-            flags: WarFlags::default(),
-        }),
-        Example::warring(Op::RemoveFromWar {
-            war: 3,
-            country: 51,
-            truce: true,
-        }),
-        Example::bound(Op::SetOverlord {
-            subject: 51,
-            overlord: Some(52),
+        Example::save(Op::SetFederationPresident {
+            federation: 0,
+            country: 52,
         }),
         Example::save(Op::SetEmpireEthics {
             country: 0,
@@ -273,4 +300,26 @@ pub(super) fn save_with_added_relic() -> Session {
     let mut session = crate::common::open();
     session.apply(add_trophy()).expect("add the trophy");
     session
+}
+
+/// The 4.4 sample, in which 16777223, 51 and 52 are a federation, with 52 an associate of it and no
+/// member. The lines are as 4.6.2 writes them.
+pub fn save_with_associate() -> Session {
+    crate::common::open_edited_sample(crate::common::SAMPLE, |gamestate, _| {
+        for (country, other) in [(16_777_223, 52), (52, 16_777_223), (51, 52), (52, 51)] {
+            let met =
+                format!("\t\t\t\towner={country}\n\t\t\t\tcountry={other}\n\t\t\t\tcontact=yes\n");
+            let allied = format!("{met}\t\t\t\talliance=yes\n");
+            rewrite(gamestate, "country", country, &allied, &met);
+        }
+        let (member, associate) = ("\t\tfederation=0\n", "\t\tassociated_federation=0\n");
+        rewrite(gamestate, "country", 52, member, associate);
+        rewrite(
+            gamestate,
+            "federation",
+            0,
+            "\t\tmembers=\n\t\t{\n\t\t\t16777223 51 52 \n\t\t}\n",
+            "\t\tmembers=\n\t\t{\n\t\t\t16777223 51 \n\t\t}\n\t\tassociates=\n\t\t{\n\t\t\t52 \n\t\t}\n",
+        );
+    })
 }

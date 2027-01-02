@@ -90,22 +90,12 @@ impl Example {
         }
     }
 
-    /// A save example on [`empires::save_with_subject`].
-    fn bound(op: Op) -> Self {
+    /// A save example on the save `open_save` opens, where the sample lacks what it edits.
+    fn on(open_save: fn() -> Session, op: Op) -> Self {
         Self {
             save: Some(op),
             scenario: None,
-            open_save: empires::save_with_subject,
-            first: None,
-        }
-    }
-
-    /// A save example on [`empires::save_with_war`].
-    fn warring(op: Op) -> Self {
-        Self {
-            save: Some(op),
-            scenario: None,
-            open_save: empires::save_with_war,
+            open_save,
             first: None,
         }
     }

@@ -29,7 +29,7 @@ pub(super) fn relation_with(edit: &Edit, other: u32) -> Result<Option<&Node>, Op
 }
 
 /// Take `keys` out of what `country` holds of `other`.
-fn drop_from_relation(
+pub(super) fn drop_from_relation(
     plan: &mut Plan,
     doc: &Document,
     country: u32,
@@ -66,7 +66,7 @@ fn has_truce(doc: &Document, country: u32, other: u32) -> Result<bool, OpError> 
     }
 }
 
-fn refused_pair(s: &Session, key: &'static str, country: u32, other: u32) -> OpError {
+pub(super) fn refused_pair(s: &Session, key: &'static str, country: u32, other: u32) -> OpError {
     OpError::refused(
         Message::new(key)
             .arg("country", named_country(&s.graph, country))
@@ -138,15 +138,18 @@ fn check_overlord(s: &Session, subject: u32, country: u32) -> Result<(), OpError
     Ok(())
 }
 
-/// Where a relation says that one of the two is the other's subject.
-const SUBJECT: Place = Place {
-    key: keys::SUBJECT,
-    after: &[keys::ALLIANCE, keys::HOSTILE, keys::CONTACT],
-    before: &[],
-};
+/// Where a relation says what the two are to each other, the first that is written.
+const TIES: [&str; 3] = [keys::ALLIANCE, keys::HOSTILE, keys::CONTACT];
 
-/// Say in what `country` holds of `other` that one is the other's subject.
-fn bind(plan: &mut Plan, s: &Session, country: u32, other: u32) -> Result<(), OpError> {
+/// Say `key` of what `country` holds of `other`, as one is the other's subject or they are in one
+/// federation. Refused where they haven't met.
+pub(super) fn bind(
+    plan: &mut Plan,
+    s: &Session,
+    country: u32,
+    other: u32,
+    key: &str,
+) -> Result<(), OpError> {
     let edit = country_edit(plan, &s.doc, country)?;
     let met = relation_with(edit, other)?
         .filter(|relation| read::scalar(relation, keys::COMMUNICATIONS, &edit.buf).is_some())
@@ -154,16 +157,15 @@ fn bind(plan: &mut Plan, s: &Session, country: u32, other: u32) -> Result<(), Op
     let Some(relation) = met else {
         return Err(refused_pair(s, "errors.op.not_met", country, other));
     };
-    if relation.find(SUBJECT.key, &edit.buf).is_some() {
+    if relation.find(key, &edit.buf).is_some() {
         return Ok(());
     }
-    let after = (SUBJECT.after.iter())
-        .find_map(|key| relation.find(key, &edit.buf))
+    let after = (TIES.iter())
+        .find_map(|tie| relation.find(tie, &edit.buf))
         .or_else(|| relation.find(keys::COUNTRY, &edit.buf))
         .map(Node::span);
     if let Some(after) = after {
-        let line = format!("{}=yes", SUBJECT.key);
-        edit.bytes().insert_after(after.end, &line);
+        edit.bytes().insert_after(after.end, &format!("{key}=yes"));
     }
     Ok(())
 }
@@ -204,8 +206,8 @@ pub(crate) fn plan_set_overlord(
         return Ok(named);
     };
     check_overlord(s, subject, new)?;
-    bind(plan, s, subject, new)?;
-    bind(plan, s, new, subject)?;
+    bind(plan, s, subject, new, keys::SUBJECT)?;
+    bind(plan, s, new, subject, keys::SUBJECT)?;
     id_list::append(
         country_edit(plan, doc, new)?,
         &lists::country::SUBJECTS,

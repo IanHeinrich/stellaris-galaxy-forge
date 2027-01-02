@@ -1,7 +1,7 @@
 //! The edits of wars, truces and subjects, each on the first empires of a save that can take it.
 
 use serde_json::json;
-use sgf_gamedata::views::{DiplomacyView, Powers};
+use sgf_gamedata::views::{DiplomacyView, FederationView, Powers};
 
 use super::run::{Miss, Run, Target, Tried, op};
 
@@ -64,6 +64,52 @@ pub fn leave_war(run: &mut Run) -> Tried {
         }
     }
     run.first("no war with an empire called into it", picks)
+}
+
+/// The save's federations as their pages show them.
+fn federations(run: &Run) -> Result<Vec<FederationView>, Miss> {
+    let powers: Powers = run.call("get_powers", json!({}))?;
+    (powers.federations.iter())
+        .map(|row| run.call("get_federation", json!({ "id": row.id })))
+        .collect()
+}
+
+/// `edit` on each federation with each country `of` picks for it.
+fn in_federation(
+    run: &mut Run,
+    edit: &str,
+    none: &str,
+    of: impl Fn(&FederationView) -> Vec<u32>,
+) -> Tried {
+    let mut picks = Vec::new();
+    for view in federations(run)? {
+        for country in of(&view) {
+            let edit = json!({ "type": edit, "federation": view.id, "country": country });
+            picks.push((vec![Target::Country(country)], op(edit)));
+        }
+    }
+    run.first(none, picks)
+}
+
+pub fn join_federation(run: &mut Run) -> Tried {
+    let empires = run.empires();
+    let none = "no federation an empire can join";
+    in_federation(run, "AddToFederation", none, |view| {
+        (view.associates.iter().chain(&empires)).copied().collect()
+    })
+}
+
+pub fn leave_federation(run: &mut Run) -> Tried {
+    let none = "no federation of more than two members";
+    in_federation(run, "RemoveFromFederation", none, |view| {
+        view.members.iter().skip(1).copied().collect()
+    })
+}
+
+pub fn set_president(run: &mut Run) -> Tried {
+    in_federation(run, "SetFederationPresident", "no federation", |view| {
+        view.members.iter().skip(1).copied().collect()
+    })
 }
 
 /// A subject given to an empire it has met, and one freed where no other can have it.

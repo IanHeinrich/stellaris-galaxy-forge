@@ -433,5 +433,8 @@
   "ops.with_its_moon": "{edit}, with its moon {what}",
   "ops.with_its_moons": "{edit}, with its moons {what}",
   "ops.with_lanes": "{edit} with {lanes}",
-  "ops.with_orbit_line": "{edit}, with its orbit line"
+  "ops.with_orbit_line": "{edit}, with its orbit line",
+  "ops.joined_federation": "Added {country} to a federation",
+  "ops.left_federation": "Took {country} out of its federation",
+  "ops.set_president": "Made {country} president of its federation"
 }

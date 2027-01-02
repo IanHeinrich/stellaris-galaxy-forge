@@ -176,5 +176,13 @@
   "diplomacy.grid.tie.subject": "Subject",
   "diplomacy.grid.tie.ally": "Ally",
   "diplomacy.grid.tie.truce": "Truce",
-  "diplomacy.grid.tie.pact": "Pact"
+  "diplomacy.grid.tie.pact": "Pact",
+  "diplomacy.federation.president_hint": "Pick which member is president",
+  "diplomacy.federation.add": "Add member",
+  "diplomacy.federation.add_pick": "Add a member…",
+  "diplomacy.federation.add_poor": "Poor relations with a member",
+  "diplomacy.federation.leave": "Take {name} out of this federation",
+  "diplomacy.federation.join.title": "Add {name} to this federation?",
+  "diplomacy.federation.join.hostile": "{name} has poor relations with these members: {members}. The game may take it out again within a month.",
+  "diplomacy.federation.join.anyway": "Add anyway"
 }

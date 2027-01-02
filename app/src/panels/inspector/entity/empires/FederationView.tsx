@@ -1,3 +1,17 @@
+import type { FederationView as FederationData } from "../../../../generated/FederationView";
+import type { PairView } from "../../../../generated/PairView";
+import { pairBetween, pairsOf } from "../../../../lib/empires/standings";
+import { valueOf } from "../../../../lib/read";
+import { countryNameIn, useCountryLabel } from "../../../../store/browserRows";
+import {
+  joinFederation,
+  leaveFederation,
+  setPresident,
+} from "../../../../store/empires/federationEdits";
+import { useGalaxyStore } from "../../../../store/galaxyStore";
+import { ComboField } from "../../../ComboField";
+import { EmpireSymbol } from "../../../diplomacy/EmpireSymbol";
+import { RemoveButton } from "../RowParts";
 import { useT } from "../../../../store/app/languageStore";
 import type { Entry } from "../../../../store/inspectorStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
@@ -6,6 +20,92 @@ import { ReadLine } from "../../../ReadLine";
 import { PageHead } from "../../PageHead";
 import { Group, Properties, PropertyRow } from "../../parts";
 import "../../../diplomacy/diplomacy.css";
+
+/** Whether `country` gets on badly enough with another that the game may not keep them together. */
+const badly = (pair: PairView | null) =>
+  pair?.relations === "tense" || pair?.relations === "terrible";
+
+/** Picks the president from the members. */
+function PresidentField({ federation }: { federation: FederationData }) {
+  const t = useT();
+  const countries = useGalaxyStore((s) => s.countries);
+  const { id, president, members } = federation;
+  return (
+    <ComboField
+      label={t("diplomacy.pages.president")}
+      value={useCountryLabel(president ?? -1)}
+      items={members
+        .filter((each) => each !== president)
+        .map((country) => ({
+          key: String(country),
+          label: countryNameIn(countries, country),
+          icon: <EmpireSymbol country={country} />,
+        }))}
+      title={t("diplomacy.federation.president_hint")}
+      more={t("entity.empire_field.more")}
+      empty={t("entity.empire_field.empty")}
+      onPick={(key) => void setPresident(id, Number(key))}
+    />
+  );
+}
+
+/** Adds an empire that is in no federation and has met every member. */
+function AddMemberField({ federation: { id, members } }: { federation: FederationData }) {
+  const t = useT();
+  const countries = useGalaxyStore((s) => s.countries);
+  const standings = valueOf(usePage("standings", null));
+  if (standings === null) return null;
+  const pairs = pairsOf(standings);
+  const taken = new Set(
+    standings.blocs.flatMap((bloc) => (bloc.head.kind === "federation" ? bloc.members : [])),
+  );
+  const joiners = standings.empires
+    .filter(({ country, kind }) => kind === "empire" && !taken.has(country))
+    .map(({ country }) => ({
+      country,
+      between: members.map((member) => pairBetween(pairs, country, member)),
+    }))
+    .filter(({ between }) => between.every((pair) => pair !== null && !pair.at_war));
+  if (joiners.length === 0) return null;
+  return (
+    <ComboField
+      label={t("diplomacy.federation.add")}
+      value={t("diplomacy.federation.add_pick")}
+      items={joiners.map(({ country, between }) => ({
+        key: String(country),
+        label: countryNameIn(countries, country),
+        icon: <EmpireSymbol country={country} />,
+        detail: between.some(badly) && t("diplomacy.federation.add_poor"),
+      }))}
+      title={t("diplomacy.overlord.hint")}
+      more={t("entity.empire_field.more")}
+      empty={t("entity.empire_field.empty")}
+      onPick={(key) => {
+        const joiner = joiners.find((each) => String(each.country) === key);
+        if (joiner === undefined) return;
+        void joinFederation(id, {
+          country: joiner.country,
+          name: countryNameIn(countries, joiner.country),
+          against: joiner.between
+            .filter(badly)
+            .map((pair) => countryNameIn(countries, pair!.other)),
+        });
+      }}
+    />
+  );
+}
+
+/** Takes `country` out of the federation. */
+function LeaveButton({ id, country }: { id: number; country: number }) {
+  const t = useT();
+  const label = t("diplomacy.federation.leave", { name: useCountryLabel(country) });
+  return (
+    <RemoveButton remove={{ title: label, label, run: () => void leaveFederation(id, country) }} />
+  );
+}
+
+/** The fewest members the game keeps a federation for. */
+const FEWEST = 2;
 
 /** A federation: how far it has come, and who is in it. */
 export function FederationView({ entry: { ref, label } }: { entry: Entry }) {
@@ -32,6 +132,9 @@ export function FederationView({ entry: { ref, label } }: { entry: Entry }) {
     <>
       <PageHead name={federation.name} sub={federation.kind} />
       <Properties>
+        <PropertyRow label={t("diplomacy.pages.president")}>
+          <PresidentField key={federation.president} federation={federation} />
+        </PropertyRow>
         {federation.since !== undefined && (
           <PropertyRow label={t("diplomacy.federation.since")}>{federation.since}</PropertyRow>
         )}
@@ -53,7 +156,13 @@ export function FederationView({ entry: { ref, label } }: { entry: Entry }) {
           countries={members}
           head={federation.president}
           role={t("diplomacy.pages.president")}
+          action={(country) =>
+            country === federation.president || members.length <= FEWEST ? undefined : (
+              <LeaveButton id={id} country={country} />
+            )
+          }
         />
+        <AddMemberField federation={federation} />
       </Group>
       {associates.length > 0 && (
         <Group

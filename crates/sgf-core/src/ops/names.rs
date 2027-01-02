@@ -212,7 +212,10 @@ impl Op {
                 take(Country, *other);
             }
             Self::DeleteWar { .. } => {}
-            Self::RemoveFromWar { country, .. } => take(Country, *country),
+            Self::RemoveFromWar { country, .. }
+            | Self::AddToFederation { country, .. }
+            | Self::RemoveFromFederation { country, .. }
+            | Self::SetFederationPresident { country, .. } => take(Country, *country),
             Self::SetOverlord { subject, overlord } => {
                 take(Country, *subject);
                 overlord
