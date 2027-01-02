@@ -8,6 +8,53 @@ a release is made.
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
+Galaxy Forge can now edit most of what's on your galaxy map, and the empires, leaders and fleets too. Checked with Stellaris 4.6.2.
+
+**Empires**
+- Give systems to another empire with the new Territory tool, or one at a time. Colonies, stations and armies go with them.
+- Change any empire's ethics, civics and stored resources.
+- Add or remove a species' traits.
+- Add, remove or set any empire's technologies and current research, see why one isn't a research option or roughly how likely it is to come up, and browse them as a tree.
+- Add a relic to any empire, remove one, or move one from another empire.
+- Move a pre-FTL civilisation to another age, or remove it.
+- Survey or reveal systems, or the whole galaxy, for any empire.
+- An empire's page shows everything you can edit as cards, and you can right-click an empire on the map to open it. The Empires tab shows every empire's flag, ruler and ethics.
+
+**Diplomacy**
+- See what empires think of each other and why, with their pacts, truces and wars. You can see it as a graph or a table, or colour the map by it.
+- End a war or a truce, or take one empire out of a war.
+- Free a subject, or give it to another overlord.
+- Change a federation's members and president.
+- Set up a War in Heaven between two fallen empires you pick.
+
+**Leaders**
+- Hire, dismiss or move leaders, and change their name, level, age, rarity and traits. You can make them immortal too.
+- Add paragons to any empire, or take them from another one.
+
+**Fleets**
+- See every fleet in the system view, then move or delete it. This works on guardians too.
+
+**Systems and planets**
+- Save a system to My systems and add it to your other saves, or share it as a file. Colonies, starbases and fleets stay behind.
+- See a large preview of a system, planet or moon before you add it.
+- Move planets that are occupied or have a megastructure.
+- Choose the landscape behind a planet, and give a star a different look. Both only change how it looks.
+
+**The galaxy**
+- Change the crisis, difficulty, mid-game and end-game years, and the date.
+- Arranging systems into a shape now keeps linked systems near each other, and each empire in one piece where it can.
+- Symmetry now works in saves, not only in scenarios. Whatever you draw or move repeats around the centre of the galaxy.
+
+**Keeping your save safe**
+- Galaxy Forge still makes a backup every time you save. You can now restore one from the app, look at it on the map first, or protect it from being deleted.
+- Saving checks the new file before it replaces your save, and stops if an edit broke something that could crash the game.
+- If an edit turns out to be broken in your Stellaris version, it can be turned off without an update.
+- Report a bug from the Help menu. You don't need an account.
+
+It can't edit pops or ship designs. The translations are made by machine, so please report any that read badly.
+
 ### Added
 
 - **Empires and species**
