@@ -201,6 +201,7 @@
   "errors.nested_too_deeply": "its blocks are nested far deeper than the game writes them, so it may be damaged or made to crash the app",
   "errors.no_game_data": "Load game data to {action}.",
   "errors.no_install": "no Stellaris install found; searched {searched}",
+  "errors.no_install_no_steam": "no Stellaris install found, and no Steam folder to look in",
   "errors.no_planet_class": "The install has no planet class {class}.",
   "errors.no_session": "No save is open.",
   "errors.not_a_date": "{text} is not a date written like 2200.01.01",

@@ -35,7 +35,7 @@ import { StatusBar } from "./panels/chrome/StatusBar";
 import { ToolOptions } from "./panels/chrome/ToolOptions";
 import { ToolRail } from "./panels/chrome/ToolRail";
 import { ViewMenu } from "./panels/chrome/ViewMenu";
-import { TrafficLightInset, WindowControls } from "./panels/chrome/WindowControls";
+import { TrafficLightInset, WindowControls } from "./panels/chrome/window/WindowControls";
 import { pressKey, type CommandEffects } from "./store/commands";
 import { useFileSessionStore } from "./store/fileSessionStore";
 import { useGameDataStore } from "./store/gameDataStore";
