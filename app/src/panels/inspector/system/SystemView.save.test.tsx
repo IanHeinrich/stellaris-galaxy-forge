@@ -109,9 +109,11 @@ describe("a save system's overview", () => {
     expect(html).toContain("2 modules · 1 building");
     expect(html).toContain('aria-label="Focus Ring World on the map"');
     expect(html).toContain('aria-label="Focus Home Fleet on the map"');
-    expect(html).toContain("15 ships · power 8,019");
-    expect(html).toContain("15 ships · ☠");
-    expect(html).toContain("15 ships · disabled");
+    expect(html).toContain("15 ships");
+    const powers = [...html.matchAll(/<span class="fleet-power"[^>]*>(.*?)<\/span>(?=<)/g)];
+    expect(powers.map(([, shown]) => shown.replace(/<[^>]*>/g, ""))).toEqual(
+      expect.arrayContaining(["⚔8,019", "☠", "disabled"]),
+    );
   });
 
   it("heads its Initializer section with the key, and lists the countries in the system", async () => {

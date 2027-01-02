@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
 import { documentCapabilities } from "../../../lib/capabilities";
@@ -11,7 +10,7 @@ import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { bodyEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
+import { bodyEntry, type Entry } from "../../../store/inspectorStore";
 import { useT } from "../../../store/app/languageStore";
 import {
   cutAvailability,
@@ -19,14 +18,14 @@ import {
   cutPlanets,
   usePlanetMoveStore,
 } from "../../../store/bodies/planetMoveStore";
-import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
+import { pickedIn, useSceneStore, type BodySelection } from "../../../store/sceneStore";
 import { ReadLine } from "../../ReadLine";
 import { useSystemBodyNamer } from "../../useBodyName";
-import { InspectorList } from "../InspectorList";
-import { byText } from "../listFilter";
-import { HeadClose, PageHead } from "../PageHead";
-import { DrillLink, Empty, Section } from "../parts";
+import { PageHead } from "../PageHead";
+import { Empty, Section } from "../parts";
 import { BodySelectionFields } from "./BodySelectionFields";
+import { FleetSelectionView } from "./FleetSelectionView";
+import { SelectedList } from "./SelectedList";
 
 /** What a selected body is, after its name: a moon's planet, a colony's owner or its class, and its moons. */
 function bodyNote(
@@ -47,60 +46,31 @@ function bodyNote(
   return parts.join(" · ");
 }
 
-/** One selected body of `system`: its name, opening its page, what it is, and a × that drops it. */
-function SelectedBody({
-  system,
-  id,
-  name,
-  children,
-}: {
-  system: number;
-  id: number;
-  name: string;
-  children: ReactNode;
-}) {
-  const open = useInspectorStore((s) => s.open);
-  const toggleBody = useSceneStore((s) => s.toggleBody);
-  const t = useT();
-  return (
-    <div className="ins-line ins-body-pick">
-      <span>
-        <DrillLink
-          requires={capabilityFor("planet")}
-          title={t("selection.bodies.open_planet")}
-          onOpen={() => open(bodyEntry(system, id, name))}
-        >
-          {name}
-        </DrillLink>
-        {children}
-      </span>
-      <HeadClose
-        title={t("selection.bodies.remove", { name })}
-        onClose={() => toggleBody(system, id)}
-      />
-    </div>
-  );
-}
-
 /**
- * Two or more bodies selected in a system's view: what moves with them, each body with a × that
+ * Two or more bodies, or fleets, selected in a system's view. Of bodies: what moves with them, each body with a × that
  * drops it from the selection, Cut, or Cancel move once these planets are cut, and, where the
  * document takes it, the planet page's fields for all of them at once.
  */
 export function BodySelectionView({ entry }: { entry: Entry }) {
   const system = entry.ref.kind === "bodies" ? entry.ref.system : null;
-  const selection = useSceneStore((s) => s.bodySelection);
+  const selection = useSceneStore(pickedIn);
+  const ofFleets = useSceneStore((s) => s.fleetSelection !== null);
   const t = useT();
   if (system === null || selection === null || selection.system !== system) {
     return <Empty>{t("selection.bodies.none")}</Empty>;
   }
-  return <SelectedBodies selection={selection} />;
+  return ofFleets ? (
+    <FleetSelectionView selection={selection} />
+  ) : (
+    <SelectedBodies selection={selection} />
+  );
 }
 
 /** The summary of `selection`, two or more bodies of one system. */
 function SelectedBodies({ selection }: { selection: BodySelection }) {
   const { system } = selection;
   const t = useT();
+  const toggleBody = useSceneStore((s) => s.toggleBody);
   const selectionTargets = usePlanetMoveStore((s) => s.selectionTargets);
   const cut = usePlanetMoveStore((s) => s.cut);
   const cutSelection = usePlanetMoveStore((s) => s.cutSelection);
@@ -138,31 +108,20 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
       <div className="ins-line muted">
         <span>{selectionLine(moving.length, moonsAlong, leaving)}</span>
       </div>
-      <Section
+      <SelectedList
         id="bodies.planets"
         title={t("selection.bodies.planets")}
-        count={selection.ids.length}
-      >
-        <InspectorList
-          id="bodies.planets"
-          items={selection.ids}
-          itemKey={(id) => id}
-          filter={{ pick: byText((id) => [nameOf(id)]) }}
-          row={(id) => {
-            const body = bodyOf(id);
-            return (
-              <SelectedBody system={system} id={id} name={nameOf(id)}>
-                {body !== undefined && (
-                  <span className="muted">
-                    {" "}
-                    · {bodyNote(body, planets, nameOf, countryName, names)}
-                  </span>
-                )}
-              </SelectedBody>
-            );
-          }}
-        />
-      </Section>
+        ids={selection.ids}
+        requires={capabilityFor("planet")}
+        openTitle={t("selection.bodies.open_planet")}
+        nameOf={nameOf}
+        noteOf={(id) => {
+          const body = bodyOf(id);
+          return body === undefined ? null : bodyNote(body, planets, nameOf, countryName, names);
+        }}
+        entryOf={(id, name) => bodyEntry(system, id, name)}
+        onDrop={(id) => toggleBody(system, id)}
+      />
       <Section id="bodies.actions" title={t("selection.bodies.actions")}>
         <div className="ins-bulk">
           {isCut ? (

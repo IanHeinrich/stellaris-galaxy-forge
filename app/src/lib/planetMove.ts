@@ -60,9 +60,9 @@ export function cutCountLabel(count: number): string {
   return t("edits.planet_move.cut_count", { n: count });
 }
 
-/** The status bar while bodies are selected in the system view. */
-export function selectedHint(count: number, clearKey: string): string {
-  return t("edits.planet_move.selected_hint", {
+/** The status bar while bodies, or fleets, are selected in the system view. */
+export function selectedHint(count: number, fleets: boolean, clearKey: string): string {
+  return t(fleets ? "edits.fleet_move.selected_hint" : "edits.planet_move.selected_hint", {
     n: count,
     key: clearKey,
   });

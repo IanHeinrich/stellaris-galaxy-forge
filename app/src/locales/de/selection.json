@@ -251,6 +251,22 @@
     "text": "Verschieben abbrechen",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Flotten",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Seite der Flotte öffnen",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Tippe, um ein System zu finden, in das diese Flotten verschoben werden",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Beim Verschieben gehen Befehle und Patrouillen verloren.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Ändert die Größe aller ausgewählten Himmelskörper.",
     "from": "a02ce27d"

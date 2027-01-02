@@ -88,10 +88,6 @@
   "system.flags.none": "No flags on this system.",
   "system.flags.title": "Flags",
   "system.fleets.filter": "Filter by name or owner",
-  "system.fleets.military_detail": {
-    "one": "{n} ship · {power}",
-    "other": "{n} ships · {power}"
-  },
   "system.head.added": "+ added this session",
   "system.head.assumed": "assumed",
   "system.head.capital": "capital",

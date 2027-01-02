@@ -1,5 +1,6 @@
 import type { FleetSummary } from "../../../../generated/FleetSummary";
-import { fleetPowerClause, standsAlone } from "../../../../lib/details/fleets";
+import { standsAlone } from "../../../../lib/details/fleets";
+import { FleetPower } from "../../FleetPower";
 import { capabilityFor, orderLabel } from "../../../../lib/entities";
 import { entityName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
@@ -36,12 +37,6 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
   const opener = useOpenEntity();
   const editable = useCanEdit("edit_fleets") && standsAlone(fleet);
   const name = entityName("fleet", fleet);
-  const detail = fleet.military
-    ? t("system.fleets.military_detail", {
-        n: fleet.ships,
-        power: fleetPowerClause(fleet),
-      })
-    : shipRole(fleet, names);
   return (
     <DrillRow
       requires={capabilityFor("fleet")}
@@ -57,7 +52,10 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
           {name}
         </span>
         <span className="l2" title={shipSizeChips(fleet, names)}>
-          {detail}
+          <span>
+            {fleet.military ? t("counts.ship", { n: fleet.ships }) : shipRole(fleet, names)}
+          </span>
+          <FleetPower fleets={[fleet]} />
           {fleet.order !== null && <span>{orderLabel(fleet.order)}</span>}
           {owner !== null && <span>{owner}</span>}
         </span>

@@ -11,7 +11,7 @@ use crate::format::save::read::colony::{colony_of, posted};
 use crate::format::save::read::colony_loss::{district_records, doomed};
 use crate::format::save::read::holders::Holders;
 use crate::format::save::read::planet_entry::{colony_kept, refused_on};
-use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
+use crate::format::save::read::table_rows::{Found, IdLines, live, live_where, some_id, some_ids};
 use crate::format::save::write::empires::holdings::{CountryHoldings, move_capital};
 use crate::format::save::write::empires::sectors;
 use crate::format::save::write::fleets::fleet_teardown::ships_of;
@@ -98,6 +98,20 @@ impl Stationed {
         }
         Ok(())
     }
+}
+
+/// The pop groups of colony `colony` that are down to size 0 and out of `listed`, its
+/// `pop_groups`. 4.6 keeps such a row, and logs an error at load for one whose colony is gone.
+fn emptied_groups(doc: &Document, colony: u32, listed: &[u32]) -> Result<Vec<u32>, OpError> {
+    let lines = IdLines::new(keys::PLANET, &[colony]);
+    let emptied = |node: &Node, src: &[u8]| {
+        some_id(node, keys::PLANET, src) == Some(colony)
+            && read::scalar_u32(node, keys::SIZE, src) == Some(0)
+    };
+    let named = |bytes: &[u8]| lines.found_in(bytes);
+    let groups = live_where(doc, Table::PopGroup, named, emptied)?;
+    let ids = groups.into_iter().map(|(id, _)| id);
+    Ok(ids.filter(|id| !listed.contains(id)).collect())
 }
 
 /// What a colony stands on, whose entity holds its `colony` key and its `build_queue`.
@@ -222,7 +236,9 @@ impl Teardown {
         let (col, csrc) = (&entity.node, entity.src);
         let mut dead = vec![(Table::Colony, colony, entity.anchor)];
         let mut found = |table: Table, ids: &[u32]| doomed(doc, &mut dead, table, ids);
-        let pops = found(Table::PopGroup, &some_ids(col, keys::POP_GROUPS, csrc))?.len();
+        let listed = some_ids(col, keys::POP_GROUPS, csrc);
+        let pops = found(Table::PopGroup, &listed)?.len();
+        found(Table::PopGroup, &emptied_groups(doc, colony, &listed)?)?;
         found(Table::PopJob, &some_ids(col, keys::POP_JOBS, csrc))?;
         let armies = some_ids(col, keys::ARMY, csrc);
         for army in found(Table::Army, &armies)? {

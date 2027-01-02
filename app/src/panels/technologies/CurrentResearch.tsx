@@ -62,6 +62,7 @@ function Area({
         {current !== undefined && (
           <button
             type="button"
+            className="edit-field"
             title={t("technologies.block.finish_note")}
             disabled={current.progress >= ENOUGH_TO_FINISH}
             onClick={() => void setProgress(country, area, current, ENOUGH_TO_FINISH)}

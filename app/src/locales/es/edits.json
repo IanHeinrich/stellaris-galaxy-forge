@@ -1679,6 +1679,14 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "one": "{n} flota seleccionada · Ctrl+clic o Shift+clic para añadir flotas · {key} borra la selección",
+      "many": "{n} de flotas seleccionadas · Ctrl+clic o Shift+clic para añadir flotas · {key} borra la selección",
+      "other": "{n} flotas seleccionadas · Ctrl+clic o Shift+clic para añadir flotas · {key} borra la selección"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "one": "{n} planeta seleccionado · Ctrl+clic o Shift+clic para añadir planetas · {key} borra la selección",

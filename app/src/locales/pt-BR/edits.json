@@ -1679,6 +1679,14 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "one": "{n} frota selecionada · Ctrl+clique ou Shift+clique para adicionar frotas · {key} limpa",
+      "many": "{n} de frotas selecionadas · Ctrl+clique ou Shift+clique para adicionar frotas · {key} limpa",
+      "other": "{n} frotas selecionadas · Ctrl+clique ou Shift+clique para adicionar frotas · {key} limpa"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "one": "{n} planeta selecionado · Ctrl+clique ou Shift+clique para adicionar planetas · {key} limpa",

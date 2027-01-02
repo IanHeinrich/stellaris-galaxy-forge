@@ -619,6 +619,10 @@
     "text": "Se elimina del escenario.",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "También se eliminan sus naves, y los ejércitos y líderes que haya a bordo.",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "También se eliminan sus colonias, poblaciones y flotas. Su mundo natal puede quedarse como está o convertirse en un mundo tumba.",
     "from": "01112aba"
@@ -2011,9 +2015,9 @@
     "text": "inutilizada",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "potencia {power}",
-    "from": "1f3a72cd"
+  "details.fleets.total_power": {
+    "text": "Poder total",
+    "from": "e0453789"
   },
   "details.fleets.neutral": {
     "text": "Flotas neutrales",

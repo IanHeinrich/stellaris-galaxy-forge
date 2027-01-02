@@ -365,3 +365,10 @@ describe("a section asked for by name", () => {
     expect(inspector().reveal).toBe(FLEETS);
   });
 });
+
+it("leaves the last document's pages when another opens", () => {
+  useInspectorStore.setState(useInspectorStore.getInitialState());
+  inspector().open(EARTH);
+  DOCUMENT_SCOPED.forEach((reset) => reset());
+  expect(inspector().stack.map(({ ref }) => ref.kind)).toEqual(["galaxy"]);
+});

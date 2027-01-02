@@ -259,6 +259,22 @@
     "text": "Anuluj przeniesienie",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Floty",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Otwórz stronę floty",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Wpisz, aby znaleźć układ, do którego przenieść te floty",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Przeniesienie usuwa ich rozkazy i patrole.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Zmienia rozmiar każdego zaznaczonego ciała.",
     "from": "a02ce27d"

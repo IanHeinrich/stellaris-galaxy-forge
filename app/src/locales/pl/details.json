@@ -624,6 +624,10 @@
     "text": "Zniknie ze scenariusza.",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "Razem z nimi znikną ich statki oraz armie i przywódcy na pokładzie.",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "Znikną też jej kolonie, populacje i floty. Jej świat macierzysty może zostać bez zmian albo stać się światem cmentarnym.",
     "from": "01112aba"
@@ -2039,9 +2043,9 @@
     "text": "unieruchomiona",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "siła {power}",
-    "from": "1f3a72cd"
+  "details.fleets.total_power": {
+    "text": "Łączna siła",
+    "from": "e0453789"
   },
   "details.fleets.neutral": {
     "text": "Floty neutralne",

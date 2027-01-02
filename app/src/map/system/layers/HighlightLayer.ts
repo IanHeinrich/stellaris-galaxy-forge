@@ -14,6 +14,7 @@ import {
   ringRound,
   SELECTED_GAP_PX,
   SELECTED_WIDTH_PX,
+  drawnPoint,
 } from "../geometry";
 import { handleOf, idOf, sameTarget } from "../picking";
 import { HANDLE_RADIUS_PX } from "./HandlesLayer";
@@ -137,7 +138,11 @@ export class HighlightLayer implements SystemLayer {
     if (changed("placeMark")) this.drawPlaceMark(cam, ref.placeMark);
     const cutMoved = changed("cutBodies");
     if (cutMoved) this.drawCut(cam);
-    if (hoverMoved || cutMoved || changed("selectedBody", "selectedBodies", "lane")) {
+    if (
+      hoverMoved ||
+      cutMoved ||
+      changed("selectedBody", "selectedBodies", "selectedFleets", "lane")
+    ) {
       this.drawRings(cam);
     }
     if (hoverMoved || changed("selectedWormhole")) this.ringWormhole(cam);
@@ -169,6 +174,12 @@ export class HighlightLayer implements SystemLayer {
       if (!selectedIds.has(moon) && !cut.has(moon)) {
         ring(moon, HOVER_GAP_PX, RING_WIDTH_PX, ACCENT_COLOR, COMES_ALONG_ALPHA);
       }
+    }
+    for (const fleet of this.ctx.structures) {
+      if (fleet.kind !== "fleet" || !this.ref.selectedFleets.includes(fleet.id)) continue;
+      const { x, y } = drawnPoint(fleet, cam.scale);
+      g.circle(x, y, (fleet.iconPx / 2 + SELECTED_GAP_PX) * px);
+      g.stroke({ color: ACCENT_COLOR, alpha: 1, width: SELECTED_WIDTH_PX * px });
     }
     const hoverExit = idOf(this.ref.hover, "exit");
     for (const exit of this.ctx.exits) {

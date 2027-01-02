@@ -13,7 +13,7 @@ import type { EntityRef, Entry } from "../../store/inspectorStore";
 import { useT } from "../../store/app/languageStore";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
 import { useShownRegistry } from "../../store/gameData/registryReads";
-import { useSceneStore } from "../../store/sceneStore";
+import { pickedIn, useSceneStore } from "../../store/sceneStore";
 
 /** The first `find` answers with, over every system whose details are read. */
 function inDetails<T>(
@@ -40,7 +40,7 @@ export function useEntryName(): (entry: Entry) => string {
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
   const findObject = valueOf(useShownRegistry("ambientObjects", false));
-  const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
+  const selectedBodies = useSceneStore((s) => pickedIn(s)?.ids.length ?? 0);
 
   /** What `ref` is called now, and `opened` where its name couldn't be read. */
   function nameNow(ref: EntityRef, opened: string): string | undefined {

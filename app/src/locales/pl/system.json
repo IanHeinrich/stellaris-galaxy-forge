@@ -355,15 +355,6 @@
     "text": "Filtruj według nazwy lub właściciela",
     "from": "dbe02b7b"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "one": "{n} okręt · {power}",
-      "few": "{n} okręty · {power}",
-      "many": "{n} okrętów · {power}",
-      "other": "{n} okrętu · {power}"
-    },
-    "from": "5aa0f5ec"
-  },
   "system.head.added": {
     "text": "+ dodano w tej sesji",
     "from": "b087898c"

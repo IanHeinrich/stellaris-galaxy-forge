@@ -31,6 +31,7 @@ export const EMPIRE_GROUPS = [
   "awakened",
   "marauder",
   "caravaneer",
+  "pre_ftl",
   "other",
 ] as const;
 
@@ -42,6 +43,7 @@ const EMPIRE_GROUP_LABELS: Record<EmpireGroupKey, MessageKey> = {
   awakened: "edits.empires.group_awakened",
   marauder: "edits.empires.group_marauder",
   caravaneer: "edits.empires.group_caravaneer",
+  pre_ftl: "prepare.primitives.label",
   other: "edits.empires.group_other",
 };
 
@@ -80,6 +82,7 @@ export function empireGroup(country: CountryNode, types: CountryTypes): EmpireGr
     return awakened ? "awakened" : "fallen";
   }
   if (country.country_type.startsWith("caravaneer")) return "caravaneer";
+  if (country.country_type === "primitive") return "pre_ftl";
   if (isEnclave(country, types)) return null;
   return drawsBorders(country, types) ? "empire" : "other";
 }

@@ -21,7 +21,7 @@ use crate::install::layers::Layout;
 use crate::install::script::last_scalar;
 
 const ASSETS: &str = "gfx/models/planets";
-const SURFACE_MESH: &str = "planet_geosphereShape";
+pub(super) const SURFACE_MESH: &str = "planet_geosphereShape";
 /// The mesh of a planet model broken into pieces.
 const PIECES_MESH: &str = "pieceShape1";
 /// The locator a wrapper entity attaches its planet's surface at.

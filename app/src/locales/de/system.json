@@ -355,13 +355,6 @@
     "text": "Nach Name oder Besitzer filtern",
     "from": "dbe02b7b"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "one": "{n} Schiff · {power}",
-      "other": "{n} Schiffe · {power}"
-    },
-    "from": "5aa0f5ec"
-  },
   "system.head.added": {
     "text": "+ in dieser Sitzung hinzugefügt",
     "from": "b087898c"

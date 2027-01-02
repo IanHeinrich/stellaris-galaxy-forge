@@ -242,10 +242,10 @@ export function GalaxyView() {
       {settings !== null && <SaveSetupBlock settings={settings} />}
       {prepares && <PrepareSection />}
       {lgateEditable && lgate !== null && <LGateBlock lgate={lgate} />}
+      {warring && <PowersSection />}
       {globalEditable && (
         <FlagsBlock holder={{ kind: "galaxy" }} flags={globalFlags} system={null} />
       )}
-      {warring && <PowersSection />}
       <Section id="galaxy.counts" title={t("galaxy.counts.title")}>
         <Properties>
           <PropertyRow label={t("galaxy.counts.systems")}>{systems.size}</PropertyRow>

@@ -372,3 +372,7 @@
   border-color: var(--accent);
   background: var(--accent-soft, rgb(255 209 102 / 12%));
 }
+
+.tech-edits .edit-field {
+  justify-content: center;
+}

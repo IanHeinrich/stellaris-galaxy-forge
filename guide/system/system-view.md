@@ -275,6 +275,15 @@ To move a fleet within its system, drag it, or type a Distance or an
 Angle on its page. To park it at a planet, moon or star,
 pick one under Orbits.
 
+When more than four fleets of one empire share a spot, they show as one icon
+with their number and, if they can fight, their total power. Click it to
+spread them out, then drag the one you want.
+
+To move or delete several fleets at once, hold <kbd>Shift</kbd> or
+<kbd>Ctrl</kbd> and click each one, or click a stack to select all of it.
+Then drag any of them to move them together, or use the fields on their
+page. <kbd>Esc</kbd> clears the selection.
+
 To move a fleet to another system:
 
 1. Right-click it in the system view, or its row on the system's page,

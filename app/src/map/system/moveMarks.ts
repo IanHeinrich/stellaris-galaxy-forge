@@ -10,22 +10,26 @@ import { usePlanetMoveStore, type PlanetCut } from "../../store/bodies/planetMov
 import { useSceneStore } from "../../store/sceneStore";
 import type { PasteGhost, SceneHighlight } from "./layers/SystemLayer";
 
-export type MoveMarks = Pick<SceneHighlight, "selectedBodies" | "cutBodies" | "pasteGhost">;
+export type MoveMarks = Pick<
+  SceneHighlight,
+  "selectedBodies" | "selectedFleets" | "cutBodies" | "pasteGhost"
+>;
 
 const NONE: readonly number[] = [];
 
 /**
- * What the scene marks of planets being moved in system `id`: the bodies selected there, the
+ * What the scene marks of what is selected or moved in system `id`: the bodies and fleets selected there, the
  * bodies cut from there, and the ghost of a lone cut planet while a menu to paste it here is open.
  * On a document whose planets cannot move, the one body selected is the inspected one, ringed
  * already, and nothing comes along with it.
  */
 export function moveMarks(id: number | null): MoveMarks {
   const { cut } = usePlanetMoveStore.getState();
-  const selection = useSceneStore.getState().bodySelection;
+  const { bodySelection: selection, fleetSelection } = useSceneStore.getState();
   const movable = documentCapabilities(useFileSessionStore.getState()).planet_moves;
   return {
     selectedBodies: movable && id !== null && selection?.system === id ? selection.ids : NONE,
+    selectedFleets: id !== null && fleetSelection?.system === id ? fleetSelection.ids : NONE,
     cutBodies: id !== null && cut?.from === id ? cut.planets : NONE,
     pasteGhost: id === null ? null : pasteGhost(id, cut),
   };

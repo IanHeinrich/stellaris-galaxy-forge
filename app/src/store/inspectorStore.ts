@@ -486,6 +486,8 @@ export interface InspectorState {
   classPicks: Record<string, string>;
   /** Follows the map selection: a different entity restarts the stack, the same one leaves it alone. */
   setRoot(entry: Entry): void;
+  /** Back to the galaxy's page, with nothing kept of the document that was open. */
+  forgetDocument(): void;
   /** Puts `entry` under the pages over the root, for what they show has moved there. */
   moveRoot(entry: Entry): void;
   /**
@@ -660,6 +662,15 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       return;
     }
     set(goTo([entry], tab));
+  },
+
+  forgetDocument() {
+    set({
+      ...goTo([GALAXY_ENTRY], get().tab),
+      leftOn: {},
+      groups: {},
+      classPicks: {},
+    });
   },
 
   moveRoot(entry) {

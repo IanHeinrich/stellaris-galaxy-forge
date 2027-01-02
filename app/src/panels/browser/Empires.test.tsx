@@ -21,7 +21,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useLayoutStore } from "../../store/app/layoutStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { drawnBy, drawnButton } from "../../test/drawn";
+import { drawnBy, lastDrawn } from "../../test/drawn";
 import { openWith } from "../../test/session";
 import { Empires } from "./Empires";
 import { mockedIpc } from "../../test/ipc";
@@ -148,7 +148,8 @@ describe("a save's empire rows", () => {
     expect(html).toContain('aria-label="Open Test Empire&#x27;s page"');
     expect(html).not.toContain("Map colours");
 
-    drawnButton("Open Test Empire's page").onClick();
+    const strip = lastDrawn(({ props }) => props.className === "empire-banner", "the strip");
+    (strip.onClick as () => void)();
     const { stack, tab } = useInspectorStore.getState();
     expect(stack.map((e) => e.label)).toEqual(["Sol", "Test Empire"]);
     expect(stack[1].ref).toEqual({ kind: "country", id: 7 });
