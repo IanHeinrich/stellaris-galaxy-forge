@@ -82,6 +82,8 @@ export function EmpireBanner({
     <div
       className={hidden ? "empire-banner hidden-empire" : "empire-banner"}
       style={{ "--empire": color } as CSSProperties}
+      // The name's button is how the keyboard reaches this; its click bubbles up to here.
+      onClick={open === null ? undefined : () => open()}
     >
       <Emblem flagKey={empireFlagKey(row.country ?? undefined)} color={color} />
       <div className="empire-banner-text">
@@ -91,7 +93,6 @@ export function EmpireBanner({
           aria-label={opens}
           title={opens ?? title}
           disabled={open === null}
-          onClick={() => open?.()}
         >
           {row.name}
         </button>
@@ -99,7 +100,7 @@ export function EmpireBanner({
         {territory && <TerritoryChips territory={territory} />}
       </div>
       {country !== null && <EmpireArt country={country.id} />}
-      <span className="empire-banner-actions">
+      <span className="empire-banner-actions" onClick={(e) => e.stopPropagation()}>
         {row.systemCount > 0 && (
           <Action
             glyph="⊙"

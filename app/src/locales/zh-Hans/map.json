@@ -243,6 +243,10 @@
     "text": "另有{count}支",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "点击可将其分开显示",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "基础产出，未计入帝国修正",
     "from": "aa2cf4aa"

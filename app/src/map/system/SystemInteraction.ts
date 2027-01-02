@@ -124,6 +124,7 @@ export class SystemInteraction {
       openStructure: (system, kind, id) => this.openStructure(system, kind, id),
       showSystem: () => {
         useSceneStore.getState().clearBodies();
+        useSceneStore.getState().spreadOut([]);
         useInspectorStore.getState().popTo(0);
       },
       place: (wx, wy) => this.scene.hold(useMapPlacementStore.getState().placeAt(wx, wy)),

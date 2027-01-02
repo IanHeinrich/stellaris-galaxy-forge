@@ -243,6 +243,10 @@
     "text": "ほか{count}個",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "クリックすると個別に表示されます",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "帝国の補正を含まない基本産出量",
     "from": "aa2cf4aa"

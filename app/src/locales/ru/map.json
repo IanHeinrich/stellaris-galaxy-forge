@@ -243,6 +243,10 @@
     "text": "и еще {count}",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "Нажмите, чтобы показать их по отдельности",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Базовая отдача до модификаторов государства",
     "from": "aa2cf4aa"

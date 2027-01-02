@@ -6,6 +6,7 @@ import {
   fleetLabel,
   fleetPower,
   fleetPowerClause,
+  fleetsPower,
   standsAlone,
 } from "../../../lib/details/fleets";
 import { DRAG_HINTS } from "../../../lib/details/orbitIntent";
@@ -13,6 +14,7 @@ import { ownerSwatch } from "../../../lib/empires/ownership";
 import { capabilityFor } from "../../../lib/entities";
 import { t } from "../../../lib/i18n";
 import { fleetEntry, useInspectorStore } from "../../../store/inspectorStore";
+import { useSceneStore } from "../../../store/sceneStore";
 import type { MapTooltipLine } from "../../../store/mapChromeStore";
 import type { Tip } from "../../layers/details/Hover";
 import type { SystemContext } from "../context";
@@ -106,7 +108,7 @@ function fleetLines(ctx: SystemContext, id: number): string[] {
 /** The most fleets the tooltip of a count names. */
 const TIP_FLEETS = 8;
 
-/** Whose the fleets `ids` are and how many, then each by name with its power, the strongest first. */
+/** Whose the fleets `ids` are, how many and their power together, then each by name with its power, the strongest first. */
 function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   const fleets = (ctx.details?.fleets_present ?? [])
     .filter((f) => ids.includes(f.id))
@@ -114,12 +116,15 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   if (fleets.length === 0) return null;
   const { owner } = fleets[0];
   const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
-  const lines: MapTooltipLine[] = fleets.slice(0, TIP_FLEETS).map((f) => {
+  const named = fleets.slice(0, TIP_FLEETS).map((f): MapTooltipLine => {
     const label = ctx.templateName(f, kindAndId("fleet", f.id));
     return f.military ? { label, value: fleetPower(f) } : label;
   });
-  const left = fleets.length - lines.length;
+  const power = fleetsPower(fleets);
+  const lines = power === null ? named : [t("details.fleets.power", { power }), ...named];
+  const left = fleets.length - named.length;
   if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
+  lines.push(t("map.system.spread_fleets"));
   return {
     title: t("map.details.fleet_heading", { name, fleets: fleetLabel(fleets.length) }),
     lines,
@@ -142,12 +147,16 @@ function fleetDrag(frame: Pick<SystemContext, "id" | "structures">, id: number):
   });
 }
 
-/** Opens the system's page at the list the fleets of count `id` are in, the military one first. */
+/**
+ * Spreads the fleets of count `id` out, so each can be picked and dragged, and opens the system's
+ * page at the list they are in, the military one first.
+ */
 function openFleetList(ctx: SystemContext, _system: number, id: number): void {
   const group = structureIn(ctx, "fleet_group", id);
   const military = ctx.details?.fleets_present.some(
     (f) => f.military && group?.members?.includes(f.id),
   );
+  useSceneStore.getState().spreadOut(group?.members ?? []);
   useInspectorStore.getState().showSystemSection(military ? "system.military" : "system.utility");
 }
 

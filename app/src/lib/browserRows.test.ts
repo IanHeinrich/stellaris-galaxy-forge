@@ -85,6 +85,7 @@ const COUNTRIES = new Map(
     country(4, "Traders", "enclave_trader"),
     country(5, "Amoebas", "amoeba"),
     country(6, "Caravans", "caravaneer_home"),
+    country(7, "Stone Age", "primitive"),
   ].map((c) => [c.id, c]),
 );
 
@@ -132,7 +133,13 @@ describe("the Empires tab", () => {
   const byKey = new Map(groups.map((g) => [g.key, g]));
 
   it("groups by type, drops the fauna and the enclaves, and sorts the biggest first", () => {
-    expect(groups.map((g) => g.key)).toEqual(["empire", "fallen", "awakened", "caravaneer"]);
+    expect(groups.map((g) => g.key)).toEqual([
+      "empire",
+      "fallen",
+      "awakened",
+      "caravaneer",
+      "pre_ftl",
+    ]);
     expect(byKey.get("empire")?.rows.map((r) => r.name)).toEqual(["Blorg", "Humans"]);
     expect(byKey.get("fallen")?.rows.map((r) => r.name)).toEqual(["Keepers"]);
     expect(byKey.get("awakened")?.rows.map((r) => r.name)).toEqual(["Awoken"]);

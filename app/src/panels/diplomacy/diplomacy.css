@@ -324,6 +324,11 @@
   gap: 6px;
 }
 
+.dip-row:not(.static)::after {
+  content: "›";
+  color: var(--fg-muted);
+}
+
 .dip-row-acting {
   display: flex;
   align-items: center;

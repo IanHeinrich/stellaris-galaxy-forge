@@ -243,6 +243,10 @@
     "text": "und {count} weitere",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "Klicken, um sie aufzufächern",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Grundertrag, vor den Modifikatoren des Reichs",
     "from": "aa2cf4aa"

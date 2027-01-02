@@ -44,12 +44,13 @@ function groups(html: string): string[] {
 }
 
 describe("a scenario system's scripts", () => {
-  beforeEach(() => {
-    useInspectorStore.setState({ tab: "scripts" });
-  });
+  /** Opens the scenario with its system's page on the Scripts tab. */
+  const openScripts = async () => {
+    await open("scenario");
+    useInspectorStore.getState().setTab("scripts");
+  };
 
   it("sends the reader from the Overview's closed row to the tab that lists them", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("scenario");
     holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
@@ -69,7 +70,6 @@ describe("a scenario system's scripts", () => {
   });
 
   it("shows the closed row's count as still reading, then unavailable once the read fails", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("scenario");
 
     expect(sections(overview())).toContain("Scripts · …");
@@ -80,7 +80,7 @@ describe("a scenario system's scripts", () => {
   });
 
   it("groups every kind the chain reaches and says when each runs and where it lives", async () => {
-    await open("scenario");
+    await openScripts();
     holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
     const html = overview();
@@ -109,7 +109,7 @@ describe("a scenario system's scripts", () => {
   });
 
   it("opens each script in the remembered editor at the line it names the system on", async () => {
-    await open("scenario");
+    await openScripts();
     holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
     const pick = { kind: "found", id: "vscode" } as const;
     useScriptEditorStore.setState({ choice: { pick, name: "VS Code", remember: true } });
@@ -132,7 +132,7 @@ describe("a scenario system's scripts", () => {
   });
 
   it("makes a script that names the system on several lines one row that opens onto them", async () => {
-    await open("scenario");
+    await openScripts();
     holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
 
     const html = overview();
@@ -151,7 +151,7 @@ describe("a scenario system's scripts", () => {
   });
 
   it("lists the first eight of a kind, with a button for the rest under its heading", async () => {
-    await open("scenario");
+    await openScripts();
     const [own, ...others] = SYSTEM_SCRIPTS.rows;
     const effects = Array.from({ length: 11 }, (_, i) => ({
       ...others[0],
@@ -167,14 +167,14 @@ describe("a scenario system's scripts", () => {
   });
 
   it("says so when the backend stopped at its row limit", async () => {
-    await open("scenario");
+    await openScripts();
     holdPage("scripts", SYSTEM, { ...SYSTEM_SCRIPTS, truncated: true });
 
     expect(overview()).toContain(`showing the first ${SYSTEM_SCRIPTS.rows.length}`);
   });
 
   it("waits for the reading, says when nothing reaches the system, and reports a failure", async () => {
-    await open("scenario");
+    await openScripts();
     expect(overview()).toContain("Reading the scripts");
 
     holdPage("scripts", SYSTEM, null);
@@ -185,7 +185,6 @@ describe("a scenario system's scripts", () => {
   });
 
   it("asks for none of it on a save, whose systems carry no scripts", async () => {
-    useInspectorStore.setState({ tab: "overview" });
     await open("save");
     await land(details());
     const shown = sections(overview());
