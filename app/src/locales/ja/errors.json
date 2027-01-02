@@ -2743,6 +2743,10 @@
     "text": "{country}はすでに議長国です。",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "没落した帝国は互いの惑星に地上軍を置いており、脱退するとゲームがそれを削除するため、{country}は脱退できません。",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "連邦には少なくとも2ヵ国の加盟国が必要なため、{country}は脱退できません。",
     "from": "6b9e1b42"

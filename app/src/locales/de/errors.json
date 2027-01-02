@@ -2757,6 +2757,10 @@
     "text": "{country} ist schon Präsident.",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "{country} kann nicht austreten, weil das Spiel sonst Armeen löschen würde, die Gefallene Reiche auf den Planeten der jeweils anderen stationiert haben.",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "{country} kann nicht austreten, weil eine Föderation mindestens zwei Mitglieder braucht.",
     "from": "6b9e1b42"

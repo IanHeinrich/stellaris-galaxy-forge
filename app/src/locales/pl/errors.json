@@ -2785,6 +2785,10 @@
     "text": "Imperium {country} jest już prezydentem.",
     "from": "4eda6119"
   },
+  "errors.op.fallen_member": {
+    "text": "Imperium {country} nie może odejść, bo gra usunęłaby armie, które upadłe imperia trzymają nawzajem na swoich planetach.",
+    "from": "9a5e5fab"
+  },
   "errors.op.last_members": {
     "text": "Imperium {country} nie może odejść, bo federacja musi mieć co najmniej dwóch członków.",
     "from": "6b9e1b42"
