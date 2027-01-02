@@ -348,7 +348,30 @@ the same kind, with the same terms. A fallen empire can't be an overlord here,
 and neither can an empire that is a subject itself. A freed subject stays in
 its federation, if it is in one.
 
-### Compare empires on the map or in a grid
+### See how empires stand with each other
+
+On the Galaxy page, click "Empire opinions". The window shows them in three
+ways:
+
+- **One empire** puts one empire in the middle. The closer another empire is to
+  it, the better their relations. Click another empire to put that one in the
+  middle, or click the one in the middle to see all empires.
+- **All empires** puts every empire round a circle, next to the rest of its
+  federation or its overlord and subjects, with lines between them. Point at an
+  empire to pick out its lines, or click it to see only those.
+- **Table** has a square for every two empires, with the number for their
+  relations and an icon for what ties them. Click a square to open the two
+  empires.
+
+Beside the graphs, tick what to show: each level of opinion, wars, overlords and
+subjects, federations, pacts, truces and fallen empires. Untick Opinions to see
+only treaties and wars. "All empires" starts without neutral opinions and truces,
+because there are so many of them.
+
+With one empire in the middle, an empire is left out once nothing you have ticked
+is between the two.
+
+### Colour the map by diplomacy
 
 Turn on "Colour by diplomacy" under Empires in the Layers menu, or click "Show on
 map" on the Galaxy page. A key on the map says what the colours mean:
@@ -359,12 +382,7 @@ map" on the Galaxy page. A key on the map says what the colours mean:
   you pick in the Empire field.
 
 "Show on map" in an empire's Diplomacy window opens the map with the relations
-of that empire. Press × on the card to get the empires' own colours back.
-
-Click "Empire opinions" for a table of every two empires. The colour and number
-of a square show how good their relations are, and an icon shows a war, a truce,
-a pact, a shared federation, or which of the two is the overlord. Hover over a
-square to read all of it. Click a square to open the two empires.
+of that empire. Press × on the key to get the empires' own colours back.
 
 ### Wars and federations
 

@@ -567,13 +567,17 @@
     "text": "Mostrar as cores próprias dos impérios",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "Colorir pela diplomacia",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "Mostrar no mapa",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "Abrir a tabela",
-    "from": "1ce2709b"
+    "text": "Opiniões dos impérios",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "Colorir por",
@@ -588,8 +592,8 @@
     "from": "9c282840"
   },
   "diplomacy.map.opinion_of": {
-    "text": "De",
-    "from": "72f9393f"
+    "text": "Império",
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire} e súditos",
@@ -600,8 +604,8 @@
     "from": "fa4ab71c"
   },
   "diplomacy.map.picked": {
-    "text": "O império escolhido",
-    "from": "bfcda36d"
+    "text": "Império selecionado",
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "Sem contato",
@@ -612,20 +616,72 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "Como os impérios se relacionam",
-    "from": "34e6c1e3"
+    "text": "Opiniões dos impérios",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Visualização",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Tabela",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Um império",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Todos os impérios",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Clique em um império para colocá-lo no centro. Clique no que está no centro para ver todos os impérios.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Clique em um império para ver só as linhas dele.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Quanto mais perto do centro um império está, melhores são as relações entre os dois.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Aponte para um império para destacar as linhas dele.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Opiniões",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Tratados e guerras",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Lordes e súditos",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Federações",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} império sem contato",
+      "other": "{n} impérios sem contato",
+      "many": "{n} de impérios sem contato"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "Números",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "Abaixo da linha, o que um pensa do outro:",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "Acima da linha está o que liga os dois. “Súdito” quer dizer que o império da coluna é súdito do império da linha. Clique em um quadrado para abrir os dois impérios.",
-    "from": "d28229f2"
+    "text": "Clique em um quadrado para abrir os dois impérios.",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a} e {b}",
@@ -635,25 +691,33 @@
     "text": "Este jogo salvo não tem dois impérios para comparar.",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "Trégua {year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a} é súdito de {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Súditos do mesmo lorde supremo",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "Na mesma federação",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "Guerra",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "Lorde",
-    "from": "1e56767c"
+    "text": "Lorde de",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "Súdito",
-    "from": "68971283"
+    "text": "Súdito de",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "Aliado",
-    "from": "4685f718"
+    "text": "Mesma federação",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "Trégua",

@@ -138,13 +138,22 @@ function headFirst({ head, countries }: BlocView): readonly number[] {
 /** The strongest thing between two empires, which is all a square of the grid has room for. */
 export type GridTie = "war" | "overlord" | "subject" | "ally" | "truce" | "pact";
 
-/** It is read from the row to the column: `overlord` where the row's empire is the overlord. */
-export function strongestTie({ at_war, tie, truce, pacts }: PairView): GridTie | null {
-  if (at_war) return "war";
-  if (tie === "overlord" || tie === "subject") return TURNED_TIE[tie];
-  if (tie === "federation" || pacts.includes("alliance")) return "ally";
-  if (truce !== undefined) return "truce";
-  return pacts.some((pact) => pact !== "embassy") ? "pact" : null;
+/**
+ * All that ties the two, the strongest first. It is read from the row to the column: `overlord`
+ * where the row's empire is the overlord.
+ */
+export function tiesOf({ at_war, tie, truce, pacts }: PairView): GridTie[] {
+  const held: GridTie[] = [];
+  if (at_war) held.push("war");
+  if (tie === "overlord" || tie === "subject") held.push(TURNED_TIE[tie]);
+  if (tie === "federation" || pacts.includes("alliance")) held.push("ally");
+  if (truce !== undefined) held.push("truce");
+  if (pacts.some((pact) => pact !== "embassy" && pact !== "alliance")) held.push("pact");
+  return held;
+}
+
+export function strongestTie(pair: PairView): GridTie | null {
+  return tiesOf(pair).at(0) ?? null;
 }
 
 /** A pair says what the other empire is, and a square what the row's empire is to it. */

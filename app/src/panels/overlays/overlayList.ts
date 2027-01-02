@@ -38,7 +38,7 @@ import { StarPicker } from "../starPicker/StarPicker";
 import { LeadersWindow } from "../leaders/LeadersWindow";
 import { RelicsWindow } from "../relics/RelicsWindow";
 import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
-import { DiplomacyGrid } from "../diplomacyMap/DiplomacyGrid";
+import { OpinionWindow } from "../diplomacyMap/OpinionWindow";
 import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
 import { HeavenDialog } from "../diplomacy/HeavenDialog";
 import { useHeavenStore } from "../../store/empires/heavenStore";
@@ -196,7 +196,7 @@ export const OVERLAYS: readonly Overlay[] = [
     close: () => useLeadersStore.getState().close(),
   },
   {
-    Shown: DiplomacyGrid,
+    Shown: OpinionWindow,
     useOpen: () => useDiplomacyMapStore((s) => s.grid),
     close: () => useDiplomacyMapStore.getState().closeGrid(),
   },

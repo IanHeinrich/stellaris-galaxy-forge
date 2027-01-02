@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { PairView } from "../../generated/PairView";
 import type { Standings } from "../../generated/Standings";
-import { BAND_NAMES, PACT_NAMES, signed } from "../../lib/empires/diplomacy";
+import { BAND_NAMES, signed } from "../../lib/empires/diplomacy";
 import {
   BANDS,
   GRID_TIES,
@@ -11,17 +11,12 @@ import {
   strongestTie,
   TIES,
   type GridGroup,
-  type GridTie,
 } from "../../lib/empires/standings";
 import { useT } from "../../store/app/languageStore";
 import { useCountryLabel } from "../../store/browserRows";
-import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
-import { retryPage, usePage } from "../../store/pages/usePage";
 import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
-import { WindowFrame } from "../browseDialog/WindowFrame";
-import { Icon } from "../parts";
-import { ReadLine } from "../ReadLine";
 import { EmpireSymbol } from "../diplomacy/EmpireSymbol";
+import { Said, TieIcon } from "./Between";
 import { BlocName } from "./MapCard";
 import "../diplomacy/diplomacy.css";
 import "./map.css";
@@ -50,12 +45,6 @@ function stepped([row, column]: Square, [down, right]: Square, size: number): Sq
   let to: Square = [row + down, column + right];
   if (to[0] === to[1]) to = [to[0] + down, to[1] + right];
   return inside(to[0]) && inside(to[1]) ? to : [row, column];
-}
-
-/** The game's icon for what ties two empires. */
-function TieIcon({ tie }: { tie: GridTie }) {
-  const { icon, glyph } = GRID_TIES[tie];
-  return <Icon className="dip-tie-icon" keys={icon} glyph={glyph} />;
 }
 
 /** One square: how good the relations of the two are, and the icon of what ties them. */
@@ -108,47 +97,6 @@ const Cell = memo(function Cell({
   );
 });
 
-/** All there is between the two empires of a square, in words. */
-function Said({ row, column, pair }: { row: number; column: number; pair: PairView | null }) {
-  const t = useT();
-  const a = useCountryLabel(row);
-  const b = useCountryLabel(column);
-  const name = t("diplomacy.grid.between", { a, b });
-  if (pair === null) {
-    return (
-      <>
-        {name} <span className="muted">{t("diplomacy.map.not_met")}</span>
-      </>
-    );
-  }
-  const { relations, level, tie, at_war, truce, pacts } = pair;
-  const year = truce?.ends?.split(".")[0];
-  const ties = [
-    at_war && t("diplomacy.tie.at_war"),
-    tie === "overlord" && t("diplomacy.grid.subject_of", { a, b }),
-    tie === "subject" && t("diplomacy.grid.subject_of", { a: b, b: a }),
-    tie === "fellow_subject" && t("diplomacy.grid.fellow_subjects"),
-    (tie === "federation" || pacts.includes("alliance")) && t("diplomacy.grid.same_federation"),
-    truce !== undefined &&
-      (year === undefined ? t("diplomacy.tie.truce_open") : t("diplomacy.tie.truce", { year })),
-    ...pacts
-      .filter((pact) => pact !== "alliance" && pact !== "embassy")
-      .map((pact) => t(PACT_NAMES[pact])),
-  ].filter((each) => each !== false);
-  return (
-    <>
-      {relations === undefined || level === undefined
-        ? name
-        : t("diplomacy.relations.named", {
-            name,
-            band: t(BAND_NAMES[relations]),
-            value: signed(level),
-          })}
-      {ties.length > 0 && <span className="muted"> · {ties.join(" · ")}</span>}
-    </>
-  );
-}
-
 function RowHead({ country }: { country: number }) {
   const name = useCountryLabel(country);
   return (
@@ -175,9 +123,11 @@ function GroupHead({ group: { bloc } }: { group: GridGroup }) {
   return bloc === null ? t("diplomacy.map.alone") : <BlocName bloc={bloc} />;
 }
 
-function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }) {
+/** Every empire against every other, as a table. */
+export function OpinionTable({ standings }: { standings: Standings }) {
   const t = useT();
   const open = useDiplomacyStore((s) => s.open);
+  const [numbers, setNumbers] = useState(true);
   const [active, setActive] = useState<Square>([0, 1]);
   const [pointed, setPointed] = useState<Square | null>(null);
   const pairs = useMemo(() => pairsOf(standings), [standings]);
@@ -212,6 +162,23 @@ function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }
   let row = 0;
   return (
     <>
+      <div className="dip-grid-legend">
+        {BANDS.map((band) => (
+          <span key={band} className={`dip-band-${band} dip-grid-key`}>
+            {t(BAND_NAMES[band])}
+          </span>
+        ))}
+        {TIES.map((tie) => (
+          <span key={tie} className="dip-grid-tie">
+            <TieIcon tie={tie} />
+            {t(GRID_TIES[tie].name)}
+          </span>
+        ))}
+        <label className="dip-grid-numbers">
+          <input type="checkbox" checked={numbers} onChange={() => setNumbers(!numbers)} />
+          {t("diplomacy.grid.numbers")}
+        </label>
+      </div>
       <div className="dip-grid-scroll">
         <table
           className="dip-squares"
@@ -265,70 +232,8 @@ function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }
         </table>
       </div>
       <div className="dip-grid-said" role="status">
-        <Said row={order[said[0]]} column={order[said[1]]} pair={between(said)} />
+        <Said country={order[said[0]]} other={order[said[1]]} pair={between(said)} />
       </div>
     </>
   );
-}
-
-function Shown() {
-  const t = useT();
-  const close = useDiplomacyMapStore((s) => s.closeGrid);
-  const read = usePage("standings", null);
-  const [numbers, setNumbers] = useState(true);
-  return (
-    <WindowFrame
-      title={t("diplomacy.grid.title")}
-      className="dip dip-grid-window"
-      place="centre"
-      onClose={close}
-      keyboard={{ kind: "form", onSubmit: () => undefined }}
-      foot={
-        <>
-          <span className="browse-note">{t("diplomacy.grid.hint")}</span>
-          <button type="button" className="primary" onClick={close}>
-            {t("technologies.edit.done")}
-          </button>
-        </>
-      }
-    >
-      {read.kind !== "ready" ? (
-        <ReadLine
-          read={read}
-          waiting={t("diplomacy.map.reading")}
-          failed={(error) => t("diplomacy.pages.unreadable", { error })}
-          className="browse-empty dip-unread"
-          onRetry={retryPage("standings", null)}
-        />
-      ) : read.value.empires.length < 2 ? (
-        <div className="browse-empty muted">{t("diplomacy.grid.nobody")}</div>
-      ) : (
-        <div className="dip-grid-body">
-          <div className="dip-grid-legend">
-            {BANDS.map((band) => (
-              <span key={band} className={`dip-band-${band} dip-grid-key`}>
-                {t(BAND_NAMES[band])}
-              </span>
-            ))}
-            {TIES.map((tie) => (
-              <span key={tie} className="dip-grid-tie">
-                <TieIcon tie={tie} />
-                {t(GRID_TIES[tie].name)}
-              </span>
-            ))}
-            <label className="dip-grid-numbers">
-              <input type="checkbox" checked={numbers} onChange={() => setNumbers(!numbers)} />
-              {t("diplomacy.grid.numbers")}
-            </label>
-          </div>
-          <Grid standings={read.value} numbers={numbers} />
-        </div>
-      )}
-    </WindowFrame>
-  );
-}
-
-/** The window of every empire against every other, while it is open. */
-export function DiplomacyGrid() {
-  return useDiplomacyMapStore((s) => s.grid) ? <Shown /> : null;
 }
