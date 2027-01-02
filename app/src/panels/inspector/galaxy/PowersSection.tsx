@@ -49,11 +49,7 @@ function HeavenButton() {
   }
   return (
     <div className="dip-war-actions">
-      <button
-        type="button"
-        className="edit-field"
-        onClick={() => useHeavenStore.getState().open()}
-      >
+      <button type="button" className="edit-field" onClick={() => useHeavenStore.getState().open()}>
         {t("diplomacy.heaven.open")}
       </button>
     </div>
