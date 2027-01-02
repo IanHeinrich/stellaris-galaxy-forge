@@ -661,6 +661,11 @@ export function scalingKey(scaling: string): string {
   return scaling.toUpperCase();
 }
 
+/** A word of a scaling setting as it reads without the game's name for it: `scaling_off` is "Off". */
+export function readableScaling(word: string): string {
+  return readableKey(word.replace(/^scaling_/, ""));
+}
+
 /** `2–4` for a range, the one number when its bounds agree, else its default; null with none. */
 export function rangeText(setting: Setting | null): string | null {
   if (!setting) return null;

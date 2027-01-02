@@ -759,6 +759,10 @@
     "text": "no se encontró ninguna instalación de Stellaris; se buscó en {searched}",
     "from": "ce14a816"
   },
+  "errors.no_install_no_steam": {
+    "text": "no se encontró ninguna instalación de Stellaris ni ninguna carpeta de Steam donde buscar",
+    "from": "c654b813"
+  },
   "errors.no_planet_class": {
     "text": "La instalación no tiene la clase de planeta {class}.",
     "from": "9d326a29"
