@@ -17,6 +17,7 @@ import {
   drawnHaze,
   dressModelSprite,
   namedSurface,
+  planetDisc,
   UPRIGHT,
 } from "../geometry";
 import { drawHalo } from "./halo";
@@ -396,7 +397,7 @@ export class BodiesLayer implements SystemLayer {
     const { body, model, ring } = drawn;
     if (!model) return false;
     const { look, placement } = body;
-    model.visible = bodyModel(look, placement.disc) !== null;
+    model.visible = bodyModel(look, placement.disc, 1) !== null;
     for (const { sprite } of drawn.flares) sprite.visible = !model.visible;
     if (!model.visible && !(baking && look.waitsForModel)) return false;
     if (ring && look.model !== null) {
@@ -446,7 +447,7 @@ export class BodiesLayer implements SystemLayer {
       const artWidth = d * artScale(body);
       if (glow) sized(glow, d * (body.look.flat ? FLAT_GLOW_SCALE : GLOW_SCALE));
       sized(disc, d);
-      const landed = drawn.model && bodyModel(body.look, d / 2);
+      const landed = drawn.model && bodyModel(body.look, body.placement.disc, this.scale);
       if (landed) dressModelSprite(drawn.model!, landed, UPRIGHT);
       if (lit) {
         sized(lit, d);
@@ -467,7 +468,8 @@ export class BodiesLayer implements SystemLayer {
       if (shade) sized(shade, d);
       if (rim && body.atmosphere)
         this.drawRim(rim, body.atmosphere, d / 2, drawnHaze(body, d / 2, this.scale));
-      if (ring) sizeRing(ring, d / 2);
+      // A ring goes round the planet, however large the model in its place.
+      if (ring) sizeRing(ring, landed ? planetDisc(body, this.scale) : d / 2);
       if (glyph) glyph.scale.set((d * GLYPH_SCALE) / GLYPH_FONT_PX);
       if (halo) drawHalo(halo, d / 2, this.scale);
     }
