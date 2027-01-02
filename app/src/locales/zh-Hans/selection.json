@@ -247,6 +247,22 @@
     "text": "取消移动",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "舰队",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "打开舰队页面",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "输入以查找这些舰队要移往的恒星系",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "移动它们会取消其命令和巡逻。",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "更改每个所选天体的规模。",
     "from": "a02ce27d"

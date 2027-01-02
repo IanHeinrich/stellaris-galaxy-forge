@@ -132,6 +132,7 @@ export class SystemPicture implements StillMount<Pictured> {
     this.marks.setHighlighted({
       ...NO_HIGHLIGHT,
       selectedBodies: "body" in subject ? [subject.body] : [],
+      selectedFleets: [],
     });
     lookThrough(this.root, this.cam);
     drawStill(this.renderer, this.root, frame);

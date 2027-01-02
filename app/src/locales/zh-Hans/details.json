@@ -609,6 +609,10 @@
     "text": "它将从场景中移除。",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "其舰船以及舰上的陆军和领袖也会一并删除。",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "其殖民地、人口和舰队将一并移除。其母星可以保持原样，也可以变为死寂星球。",
     "from": "01112aba"

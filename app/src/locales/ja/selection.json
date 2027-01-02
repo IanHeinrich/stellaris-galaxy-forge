@@ -247,6 +247,22 @@
     "text": "移動をキャンセル",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "艦隊",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "艦隊のページを開く",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "入力して、これらの艦隊の移動先の星系を検索",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "移動すると、命令と哨戒は取り消されます。",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "選択した天体すべての規模を変更します。",
     "from": "a02ce27d"

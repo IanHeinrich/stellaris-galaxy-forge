@@ -247,6 +247,22 @@
     "text": "이동 취소",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "함대",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "함대 페이지 열기",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "이 함대들을 옮길 성계를 입력해 찾기",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "이동하면 명령과 순찰이 취소됩니다.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "선택한 모든 천체의 크기를 변경합니다.",
     "from": "a02ce27d"

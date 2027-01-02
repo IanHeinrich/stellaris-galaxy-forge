@@ -1,7 +1,7 @@
 import { sameIds } from "../../lib/ids";
 import { useEditorStore } from "../editorStore";
 import { refKey, useInspectorStore, type EntityRef } from "../inspectorStore";
-import { useSceneStore } from "../sceneStore";
+import { pickedIn, useSceneStore } from "../sceneStore";
 
 /** A page of the inspector, with what is selected on one that is about a selection. */
 export interface PagePlace {
@@ -26,7 +26,7 @@ const selectedOn = ({ ref, systems, bodies }: Sources): readonly number[] =>
 export function useSelectedOnPage(): readonly number[] {
   const ref = useInspectorStore((s) => s.stack[s.stack.length - 1].ref);
   const systems = useEditorStore((s) => s.selection);
-  const bodies = useSceneStore((s) => s.bodySelection?.ids);
+  const bodies = useSceneStore((s) => pickedIn(s)?.ids);
   return selectedOn({ ref, systems, bodies });
 }
 
@@ -35,7 +35,7 @@ export function shownPlace(): PagePlace {
   const { stack } = useInspectorStore.getState();
   const { ref } = stack[stack.length - 1];
   const systems = useEditorStore.getState().selection;
-  const bodies = useSceneStore.getState().bodySelection?.ids;
+  const bodies = pickedIn(useSceneStore.getState())?.ids;
   return { page: refKey(ref), selected: selectedOn({ ref, systems, bodies }) };
 }
 

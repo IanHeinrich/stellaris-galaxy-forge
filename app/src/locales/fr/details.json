@@ -619,6 +619,10 @@
     "text": "Suppression dans le scénario.",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "Leurs vaisseaux sont supprimés aussi, avec les armées et les personnalités à bord.",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "Ses colonies, pops et flottes disparaissent aussi. Son monde natal peut rester tel quel ou devenir un monde mort.",
     "from": "01112aba"

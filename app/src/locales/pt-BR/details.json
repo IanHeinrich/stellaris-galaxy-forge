@@ -619,6 +619,10 @@
     "text": "O objeto é removido do cenário.",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "As naves delas também são excluídas, com os exércitos e líderes a bordo.",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "As colônias, os pops e as frotas da civilização também são excluídos. O planeta natal pode ficar como está ou virar um mundo-tumba.",
     "from": "01112aba"

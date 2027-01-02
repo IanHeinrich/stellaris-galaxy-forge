@@ -10,6 +10,7 @@ import {
   standsAlone,
 } from "../../../lib/details/fleets";
 import { DRAG_HINTS } from "../../../lib/details/orbitIntent";
+import type { Pt } from "../../../lib/geometry/pt";
 import { ownerSwatch } from "../../../lib/empires/ownership";
 import { capabilityFor } from "../../../lib/entities";
 import { t } from "../../../lib/i18n";
@@ -131,19 +132,41 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   };
 }
 
+/** The fleets selected with fleet `id` in `system`, itself among them; none where it isn't selected. */
+export function selectedFleets(system: number, id: number): readonly number[] {
+  const selection = useSceneStore.getState().fleetSelection;
+  return selection?.system === system && selection.ids.includes(id) ? selection.ids : NOTHING;
+}
+
 /**
- * The drag of fleet `id`, or null when it may not move. Its icon stands beside others about its
+ * The drag of fleet `id`, or null when it may not move. The fleets selected with it keep their
+ * places about it. Its icon stands beside others about its
  * point, so it is held by its point, not where it was grabbed.
  */
-function fleetDrag(frame: Pick<SystemContext, "id" | "structures">, id: number): FreeDrag | null {
+function fleetDrag(
+  frame: Pick<SystemContext, "id" | "structures" | "details">,
+  id: number,
+): FreeDrag | null {
   const system = frame.id;
   const shown = structureIn(frame, "fleet", id);
   if (system === null || shown?.move?.place !== "free") return null;
+  const selected = selectedFleets(system, id);
+  const others = (frame.details?.fleets_present ?? [])
+    .filter(drawnAsFleet)
+    .filter((f) => f.id !== id && selected.includes(f.id));
+  const along = ({ x, y }: Pt) =>
+    others.map((f) => ({ fleet: f.id, x: f.at[0] + x - shown.x, y: f.at[1] + y - shown.y }));
   return new FreeDrag({
     at: shown,
-    marks: { ...NO_MARKS, fleet: id },
+    marks: others.length > 0 ? NO_MARKS : { ...NO_MARKS, fleet: id },
     hint: DRAG_HINTS.fleet,
-    intent: ({ point }) => ({ kind: "moveFleet", system, fleet: id, ...point }),
+    intent: ({ point }) => ({
+      kind: "moveFleet",
+      system,
+      fleet: id,
+      ...point,
+      ...(others.length > 0 && { along: along(point) }),
+    }),
   });
 }
 

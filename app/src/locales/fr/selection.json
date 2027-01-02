@@ -255,6 +255,22 @@
     "text": "Annuler le déplacement",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Flottes",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Ouvrir la page de la flotte",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Tapez pour trouver un système où déplacer ces flottes",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Les déplacer annule leurs ordres et leurs patrouilles.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Modifie la taille de chaque corps sélectionné.",
     "from": "a02ce27d"

@@ -57,25 +57,53 @@ export function FleetSystemBlock({
     fleet.order !== null ||
     fleet.heading !== undefined ||
     fleetKind(fleet, countries, types) !== null;
-  return <SystemBlock fleet={fleet.id} system={system} name={name} busy={busy} />;
+  return (
+    <SystemBlock
+      system={system}
+      busy={busy}
+      onPick={(to) => void moveAndFollow(fleet.id, name, system, to)}
+    />
+  );
 }
 
-/**
- * Fleet `fleet`, named `name`, moved from `system`, or from none where it reads `place`. A `busy`
- * one has orders or a patrol to lose.
- */
-export function SystemBlock({
+/** Moves fleet `fleet`, named `name`, which stands in no system and reads `place`, into one. */
+export function HyperspaceBlock({
   fleet,
-  system,
   place,
   name,
   busy,
 }: {
   fleet: number;
-  system: number | null;
-  place?: string;
+  place: string;
   name: string;
   busy: boolean;
+}) {
+  return (
+    <SystemBlock
+      system={null}
+      place={place}
+      busy={busy}
+      onPick={(to) => void moveAndFollow(fleet, name, null, to)}
+    />
+  );
+}
+
+/**
+ * The System field of a fleet, or of `several`, that moves from `system`, or from none where it
+ * reads `place`. A `busy` one has orders or a patrol to lose.
+ */
+export function SystemBlock({
+  system,
+  place,
+  busy,
+  several = false,
+  onPick,
+}: {
+  system: number | null;
+  place?: string;
+  busy: boolean;
+  several?: boolean;
+  onPick: (to: number) => void;
 }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
@@ -86,16 +114,18 @@ export function SystemBlock({
     [systems, system],
   );
   return (
-    <EditBlock title={t("entity.fleet.title")}>
+    <EditBlock title={t(several ? "selection.fleets.title" : "entity.fleet.title")}>
       <SystemChoiceRow
         system={system}
         place={place}
         targets={targets}
-        title={t("entity.fleet.find_hint")}
+        title={t(several ? "selection.fleets.find_hint" : "entity.fleet.find_hint")}
         onSought={sought ? revealed : undefined}
-        onPick={(to) => void moveAndFollow(fleet, name, system, to)}
+        onPick={onPick}
       />
-      {busy && <EditNote>{t("entity.fleet.orders_go")}</EditNote>}
+      {busy && (
+        <EditNote>{t(several ? "selection.fleets.orders_go" : "entity.fleet.orders_go")}</EditNote>
+      )}
     </EditBlock>
   );
 }

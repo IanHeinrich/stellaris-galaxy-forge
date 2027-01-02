@@ -2,13 +2,19 @@
 import type { Op } from "../../generated/Op";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import { VANILLA_SYSTEM_RADII } from "../../generated/constants";
-import type { MessageKey } from "../i18n";
+import { msg, type MessageKey } from "../i18n";
 import type { Point } from "./orbits";
 
 export const DELETE_FLEET: MessageKey = "details.removal.delete_fleet";
 
 export function deleteFleetOp(fleet: number): Op {
   return { type: "DeleteFleet", fleet };
+}
+
+/** Deletes fleets `ids` in one edit. */
+export function deleteFleetsOp(ids: readonly number[]): Op {
+  const what = msg("counts.fleet", { n: ids.length });
+  return { type: "Batch", description: msg("ops.deleted", { what }), ops: ids.map(deleteFleetOp) };
 }
 
 /** Stands fleet `fleet` at `at` of `system`, in orbit of `body` where it is given. */

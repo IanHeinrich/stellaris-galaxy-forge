@@ -255,6 +255,22 @@
     "text": "Cancelar movimentação",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Frotas",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Abrir a página da frota",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Digite para encontrar um sistema para onde mover estas frotas",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "Mover as frotas cancela as ordens e as patrulhas delas.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Altera o tamanho de todos os corpos selecionados.",
     "from": "a02ce27d"

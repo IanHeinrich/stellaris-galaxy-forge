@@ -614,6 +614,10 @@
     "text": "Wird aus dem Szenario entfernt.",
     "from": "f31f6016"
   },
+  "details.removal.goes.fleets": {
+    "text": "Ihre Schiffe sowie alle Armeen und Anführer an Bord werden mit gelöscht.",
+    "from": "571539e4"
+  },
   "details.removal.goes.civilisation_choice": {
     "text": "Die Kolonien, Bewohner und Flotten gehen dabei verloren. Die Heimatwelt kann bleiben, wie sie ist, oder zu einer Toten Welt werden.",
     "from": "01112aba"

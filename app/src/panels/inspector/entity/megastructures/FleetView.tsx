@@ -29,7 +29,7 @@ import { useNamed } from "../../../useNamed";
 import { BlockTitle, LinkRow, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { shipSizeChips } from "../../rows";
 import { EntityView } from "../EntityView";
-import { FleetPosition, FleetSystemBlock, SystemBlock } from "./FleetEdits";
+import { FleetPosition, FleetSystemBlock, HyperspaceBlock } from "./FleetEdits";
 import { openBody } from "../bodies/openBody";
 import { CountryRow } from "../RowParts";
 import { RemovalAction } from "../RemovalAction";
@@ -169,7 +169,7 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
       <>
         <EntityView
           entry={entry}
-          fields={<SystemBlock fleet={id} system={null} name={entry.label} {...place} />}
+          fields={<HyperspaceBlock fleet={id} name={entry.label} {...place} />}
           hidden={[FLEET_SYSTEM_FACT]}
           read={read}
         />

@@ -6,7 +6,7 @@ import { useInspectorStore } from "../inspectorStore";
 import { useLandedEdits } from "../pages/landedEditsStore";
 import { samePlace, shownPlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
-import { useSceneStore } from "../sceneStore";
+import { pickedIn, useSceneStore } from "../sceneStore";
 
 /** What the last edit made here left stale and hasn't been answered since. */
 interface Awaited {
@@ -58,7 +58,7 @@ export function followLandedEdits(): void {
     if (state.stack !== before.stack) follow();
   });
   useSceneStore.subscribe((state, before) => {
-    if (state.bodySelection !== before.bodySelection) follow();
+    if (pickedIn(state) !== pickedIn(before)) follow();
   });
   useEditorStore.subscribe((state, before) => {
     if (state.selection !== before.selection) follow();

@@ -46,7 +46,7 @@ export function MegastructureMenu({
   const name = row === undefined ? undefined : megastructureName(row.kind, names);
   const inspect = () => {
     if (name === undefined) return;
-    useSceneStore.getState().clearBodies();
+    useSceneStore.getState().clearPicked();
     openFromMap(megastructureEntry(target.id, name));
   };
   return (

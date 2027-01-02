@@ -31,6 +31,8 @@ export interface SceneHighlight {
   readonly linkedBody: number | null;
   /** The bodies selected to move, where they are in the system shown. */
   readonly selectedBodies: readonly number[];
+  /** The fleets selected in the system shown. */
+  readonly selectedFleets: readonly number[];
   /** The bodies cut from the system shown, waiting for a paste. */
   readonly cutBodies: readonly number[];
   /** Where a lone cut planet would land, while the menu that pastes it here is open. */
@@ -46,6 +48,7 @@ export const NO_HIGHLIGHT: SceneHighlight = Object.freeze({
   lane: null,
   linkedBody: null,
   selectedBodies: [],
+  selectedFleets: [],
   cutBodies: [],
   pasteGhost: null,
   placeMark: null,
