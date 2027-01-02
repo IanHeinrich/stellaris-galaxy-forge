@@ -568,20 +568,20 @@ wrapped at the margin.
         let released = sections(changelog);
         assert!(released.len() > 10, "{} sections", released.len());
         for section in &released {
-            let note = version_note(changelog, section.version, false).unwrap();
-            let bullets = section
-                .body
+            // A summary may have paragraphs, so only the lists under it are checked.
+            let body = &section.body[section.summary().map_or(0, <[_]>::len)..];
+            let note = section.to_bbcode(body);
+            let bullets = body
                 .iter()
                 .filter(|line| line.starts_with("- ") || line.starts_with("  - "))
                 .count();
             assert_eq!(note.matches("[*]").count(), bullets, "{}", section.version);
             // A plain line may only label the list under it, as "Saves" does.
             let lines: Vec<&str> = note.lines().collect();
-            let stray = lines.iter().enumerate().find(|&(i, line)| {
-                !line.starts_with('[')
-                    && !line.starts_with("Earlier versions")
-                    && lines.get(i + 1) != Some(&"[list]")
-            });
+            let stray = lines
+                .iter()
+                .enumerate()
+                .find(|&(i, line)| !line.starts_with('[') && lines.get(i + 1) != Some(&"[list]"));
             assert_eq!(stray, None, "{} has text outside a list", section.version);
         }
     }
