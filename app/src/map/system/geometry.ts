@@ -3,7 +3,7 @@ import type { Bounds } from "../../generated/Bounds";
 import { HAZE_ART } from "../../generated/constants";
 import { WORMHOLE_RADIUS } from "../../lib/details/discs";
 import type { BodyPlacement, Ring, SystemLayout } from "../../lib/details/orbits";
-import { modelSize } from "../../lib/megastructures/structures";
+import { modelSize, planetScale } from "../../lib/megastructures/structures";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import type { Pt } from "../../lib/geometry/pt";
 import { getModelPlacement, getTexture, onTextures } from "../../lib/visual/textures";
@@ -186,7 +186,7 @@ export function dressModelSprite(
 }
 
 /** What of a body's look says how far it is drawn. */
-export type DrawnLook = Pick<BodyLook, "flat" | "floorPx"> & DrawnArt;
+export type DrawnLook = Pick<BodyLook, "flat" | "floorPx" | "bodyScale"> & DrawnArt;
 
 /** What a body is drawn from as things stand: the first that is not known to fail. */
 function currentStep(look: DrawnArt): ArtStep | undefined {
@@ -202,16 +202,23 @@ export function namedSurface(look: DrawnArt): Texture | null {
 
 /**
  * The landed model a body with a disc of `disc` is drawn from: its class's own at the model's own
- * size, and one it names in place of a disc as wide as that disc, since many are far larger than a
- * planet. Null until it lands, and for a body drawn as a disc.
+ * size, and one it names in place of a disc as the game does, grown with the planet and so often far
+ * larger than it, but no smaller than a body is drawn at camera scale `scale`. Null until it lands,
+ * and for a body drawn as a disc.
  */
-export function bodyModel(look: DrawnArt, disc: number): LandedModel | null {
+export function bodyModel(
+  look: DrawnArt & Pick<BodyLook, "bodyScale" | "floorPx">,
+  disc: number,
+  scale: number,
+): LandedModel | null {
   if (look.model === null && look.namedModel === null) return null;
   const step = currentStep(look);
   if (step?.of !== "model" && step?.of !== "namedModel") return null;
   const own = landedModel(step.key, 1);
   if (own === null || step.of === "model") return own;
-  return landedModel(step.key, disc / own.radius);
+  const grown = planetScale(disc, look.bodyScale ?? 1);
+  const least = leastDisc(scale, look.floorPx) / own.radius;
+  return landedModel(step.key, Math.max(grown, least));
 }
 
 /** The texture key a body waits for before it is drawn as more than its class; null for none. */
@@ -246,16 +253,20 @@ export function leastDisc(scale: number, floorPx = BODY_FLOOR_PX): number {
   return (floorPx * markerScale(scale)) / scale;
 }
 
+/** The disc radius of a body's planet at camera scale `scale`, whatever model is in its place. */
+export function planetDisc({ placement, look }: SceneBody, scale: number): number {
+  return Math.max(placement.disc, leastDisc(scale, look.floorPx));
+}
+
 /**
  * A body's drawn disc radius in world units at `scale`: its own, or the screen-pixel floor, and
  * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen until the model it
- * names lands. A body drawn from its class's model reaches half the model sprite's longer side once
- * it lands.
+ * names lands. A body drawn from a model reaches half the model sprite's longer side once it lands.
  */
 export function drawnDisc(disc: number, scale: number, look: DrawnLook): number {
   const floor = leastDisc(scale, look.floorPx);
   const r = Math.max(disc, floor);
-  const model = bodyModel(look, r);
+  const model = bodyModel(look, disc, scale);
   if (model !== null) return Math.max(model.radius, floor);
   return look.flat && namedSurface(look) === null ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
 }

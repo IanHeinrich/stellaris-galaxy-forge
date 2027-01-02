@@ -111,6 +111,8 @@ export interface BodyLook {
   readonly floorPx?: number;
   /** The least its haze reaches past the limb, in place of `HAZE_FLOOR_PX`. */
   readonly hazePx?: number;
+  /** How large the install draws bodies against their orbits; 1, vanilla's, when it is not given. */
+  readonly bodyScale?: number;
 }
 
 function classTint(

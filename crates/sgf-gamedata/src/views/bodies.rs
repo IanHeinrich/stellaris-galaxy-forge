@@ -287,7 +287,8 @@ impl GameData {
     }
 
     /// How large the game draws a body of `class` per `planet_size` point, from its
-    /// `entity_scale` and its model's `scale`. `None` where the model is not a planet or star
+    /// `entity_scale` and its model's `scale`, or for a star whose model has a sphere of its own, as
+    /// a black hole's, from how large that is. `None` where the model is not a planet or star
     /// sphere (an asteroid, a habitat, a ring world segment, a class drawn from its icon or in
     /// pieces), for a class drawn at a fixed scale, and for one that names no `entity_scale` or
     /// no model the install defines.
@@ -301,10 +302,12 @@ impl GameData {
             return None;
         }
         let asset_scale = planet_disc::asset_scale(self.models(), class.entity.as_deref()?)?;
+        let own_sphere = self.star_model(class);
+        let own_sphere = own_sphere.and_then(|model| self.own_sphere_scale(&model));
         Some(
             DISC_PER_ENTITY_SCALE
                 * class.entity_scale?
-                * asset_scale
+                * own_sphere.unwrap_or(asset_scale)
                 * self.drawing.border.body_scale,
         )
     }
