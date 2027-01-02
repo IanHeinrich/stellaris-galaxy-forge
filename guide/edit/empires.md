@@ -348,6 +348,22 @@ the same kind, with the same terms. A fallen empire can't be an overlord here,
 and neither can an empire that is a subject itself. A freed subject stays in
 its federation, if it is in one.
 
+### Compare empires on the map or in a grid
+
+On the Galaxy page, click "Show on map" to colour the map by diplomacy:
+
+- **Blocs** gives each federation one colour, subjects of its members
+  included, and each overlord and its subjects another.
+- **Opinion** colours every empire by how good its relations are with the one
+  you pick in the Of field.
+
+"Show on map" in an empire's Diplomacy window opens the map with the relations
+of that empire. Press × on the card to get the empires' own colours back.
+
+Click "Open the grid" for a table of every two empires. Above the line it shows
+what ties the two, such as a war or a truce. Below the line it shows how good
+their relations are. Click a square to open the two empires.
+
 ### Wars and federations
 
 The Galaxy page lists the save's wars, federations and fallen empires. Click one

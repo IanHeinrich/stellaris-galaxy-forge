@@ -15,6 +15,7 @@ mod relics;
 mod resources;
 mod roll;
 mod species_traits;
+mod standings;
 mod summary;
 mod technologies;
 mod technology_chances;
@@ -50,6 +51,7 @@ pub use relics::{RelicEffects, RelicView, RelicsView};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use species_traits::{ClimateTrait, SpeciesTraitKind, SpeciesTraitView};
+pub use standings::{BlocView, PairView, Standings, standings};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
 pub use technologies::{
     ResearchView, TechnologyBar, TechnologyStanding, TechnologyStatus, TechnologyView, TierView,

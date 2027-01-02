@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use sgf_core::session::Session;
-use sgf_gamedata::views::{federation_view, powers, war_view};
+use sgf_gamedata::views::{DiplomacyView, federation_view, powers, standings, war_view};
 
 use crate::common;
 
@@ -46,6 +46,44 @@ fn the_list_has_every_war_and_federation_and_each_opens() {
     }
     assert!(war_view(&session, 1, None).is_none());
     assert!(federation_view(&session, 4_000_000, None).is_none());
+}
+
+#[test]
+fn every_two_empires_that_met_are_there_once_as_either_would_see_it() {
+    let session = open(common::SAMPLE_4_6_LATE);
+    let all = standings(&session, None);
+    let mut seen = std::collections::BTreeSet::new();
+    for pair in &all.pairs {
+        assert!(seen.insert((pair.country.min(pair.other), pair.country.max(pair.other))));
+    }
+    let mut met = 0;
+    for empire in &all.empires {
+        let view = DiplomacyView::without_game_data(&session, empire.country)
+            .expect("the country")
+            .expect("an empire");
+        met += view.empires.len();
+        for pair in all
+            .pairs
+            .iter()
+            .filter(|each| each.country == empire.country)
+        {
+            let other = (view.empires.iter()).find(|each| each.country == pair.other);
+            let other = other.expect("it has met it");
+            assert_eq!(
+                (pair.tie, pair.level, pair.at_war, &pair.truce),
+                (other.tie, other.level, other.at_war, &other.truce)
+            );
+        }
+    }
+    assert_eq!(met, all.pairs.len() * 2);
+    for bloc in &all.blocs {
+        assert!(
+            bloc.members
+                .iter()
+                .all(|each| bloc.countries.contains(each))
+        );
+        assert_eq!(bloc.name.is_some(), !bloc.members.is_empty());
+    }
 }
 
 #[test]

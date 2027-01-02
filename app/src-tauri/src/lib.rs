@@ -210,6 +210,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_relics,
             commands::get_diplomacy,
             commands::get_powers,
+            commands::get_standings,
             commands::get_war,
             commands::get_federation,
             commands::get_leader_classes,

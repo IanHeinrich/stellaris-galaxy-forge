@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useT } from "../../../store/app/languageStore";
+import { useDiplomacyMapStore } from "../../../store/empires/diplomacyMapStore";
 import { federationEntry, warEntry } from "../../../store/empires/powerPages";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
@@ -15,6 +16,24 @@ function Row({ name, tail, onOpen }: { name: string; tail?: ReactNode; onOpen: (
       <span className="dip-row-name">{name}</span>
       {tail !== undefined && <span className="muted">{tail}</span>}
     </DrillRow>
+  );
+}
+
+/** The ways to see how every empire stands with the others: the map's colours and the grid. */
+function RelationsSection() {
+  const t = useT();
+  const { show, openGrid } = useDiplomacyMapStore.getState();
+  return (
+    <Section id="galaxy.relations" title={t("diplomacy.pages.relations")}>
+      <div className="dip-ways">
+        <button type="button" onClick={() => show()}>
+          {t("diplomacy.map.show")}
+        </button>
+        <button type="button" onClick={openGrid}>
+          {t("diplomacy.map.grid")}
+        </button>
+      </div>
+    </Section>
   );
 }
 
@@ -86,6 +105,7 @@ export function PowersSection() {
           />
         </Section>
       )}
+      <RelationsSection />
     </>
   );
 }

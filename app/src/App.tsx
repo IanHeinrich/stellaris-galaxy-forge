@@ -22,6 +22,7 @@ import { UnfamiliarSaveNotice } from "./panels/chrome/UnfamiliarSaveNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
+import { DiplomacyMapCard } from "./panels/diplomacyMap/MapCard";
 import { PrepareLegend } from "./panels/chrome/PrepareLegend";
 import { TiltControl } from "./panels/chrome/TiltControl";
 import { HelpMenu } from "./panels/chrome/HelpMenu";
@@ -212,6 +213,7 @@ function App() {
             {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
             {status === "ready" && <CutBar />}
             <div className="map-corner">
+              {status === "ready" && <DiplomacyMapCard />}
               {status === "ready" && <PrepareLegend />}
               <TiltControl />
             </div>
