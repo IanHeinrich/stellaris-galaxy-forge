@@ -1,4 +1,4 @@
-import { fleetKind } from "../../../lib/details/fleets";
+import { fleetKind, fleetsPower } from "../../../lib/details/fleets";
 import { capabilityFor } from "../../../lib/entities";
 import { entityName } from "../../../lib/names";
 import { useT } from "../../../store/app/languageStore";
@@ -33,9 +33,13 @@ export function FleetSelectionView({ selection }: { selection: BodySelection }) 
   return (
     <>
       <PageHead name={t("counts.fleet", { n: ids.length })} />
-      <div className="ins-line muted">
-        <FleetPower fleets={fleets} />
-      </div>
+      {fleetsPower(fleets) !== null && (
+        <div className="ins-line muted">
+          <span>
+            {t("details.fleets.total_power")} <FleetPower fleets={fleets} />
+          </span>
+        </div>
+      )}
       {edits && (
         <SystemBlock
           several

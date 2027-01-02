@@ -48,9 +48,14 @@ export function powerCounts(f: FleetSummary): boolean {
 /** The game's own mark for military power. */
 export const POWER_ICON = "sprite:GFX_text_military_power";
 
-/** A tooltip's row for `power`, with the game's mark before it. */
-export function powerRow(power: string): { label: string; value: (string | { icon: string })[] } {
-  return { label: t("core.field.military_power"), value: [{ icon: POWER_ICON }, ` ${power}`] };
+/** `power` in a tooltip, after the game's mark for it. */
+export function markedPower(power: string): (string | { icon: string })[] {
+  return [{ icon: POWER_ICON }, ` ${power}`];
+}
+
+/** A fleet's power in a tooltip: the game's mark and the number, or the skull or "disabled" alone. */
+export function shownPower(f: FleetSummary): string | (string | { icon: string })[] {
+  return powerCounts(f) ? markedPower(fleetPower(f)) : fleetPower(f);
 }
 
 /** `8,019` below a million, `1.01m` from there. */

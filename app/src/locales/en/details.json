@@ -685,6 +685,7 @@
     "other": "{n} systems skipped: {why}"
   },
   "details.fleets.disabled": "disabled",
+  "details.fleets.total_power": "Total power",
   "details.fleets.neutral": "Neutral fleets",
   "details.fleets.guardian": "Guardian",
   "details.fleets.monster": "Monster",

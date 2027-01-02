@@ -2043,6 +2043,10 @@
     "text": "unieruchomiona",
     "from": "17eb3c01"
   },
+  "details.fleets.total_power": {
+    "text": "Łączna siła",
+    "from": "e0453789"
+  },
   "details.fleets.neutral": {
     "text": "Floty neutralne",
     "from": "63448f79"

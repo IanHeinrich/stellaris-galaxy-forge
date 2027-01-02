@@ -4,10 +4,9 @@ import {
   FLEET_KINDS,
   fleetIconKeys,
   fleetLabel,
-  fleetPower,
   fleetsPower,
-  powerCounts,
-  powerRow,
+  markedPower,
+  shownPower,
   standsAlone,
 } from "../../../lib/details/fleets";
 import { DRAG_HINTS } from "../../../lib/details/orbitIntent";
@@ -103,9 +102,7 @@ function fleetLines(ctx: SystemContext, id: number): MapTooltipLine[] {
   return [
     ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
     ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
-    ...(fleet.military
-      ? [powerCounts(fleet) ? powerRow(fleetPower(fleet)) : fleetPower(fleet)]
-      : []),
+    ...(fleet.military ? [{ label: shownPower(fleet), value: "" }] : []),
   ];
 }
 
@@ -122,10 +119,13 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
   const named = fleets.slice(0, TIP_FLEETS).map((f): MapTooltipLine => {
     const label = ctx.templateName(f, kindAndId("fleet", f.id));
-    return f.military ? { label, value: fleetPower(f) } : label;
+    return f.military ? { label, value: shownPower(f) } : label;
   });
   const power = fleetsPower(fleets);
-  const lines = power === null ? named : [powerRow(power), ...named];
+  const lines =
+    power === null
+      ? named
+      : [{ label: t("details.fleets.total_power"), value: markedPower(power) }, ...named];
   const left = fleets.length - named.length;
   if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
   lines.push(t("map.system.spread_fleets"));

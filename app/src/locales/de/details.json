@@ -1987,6 +1987,10 @@
     "text": "kampfunfähig",
     "from": "17eb3c01"
   },
+  "details.fleets.total_power": {
+    "text": "Gesamtstärke",
+    "from": "e0453789"
+  },
   "details.fleets.neutral": {
     "text": "Neutrale Flotten",
     "from": "63448f79"

@@ -6,7 +6,7 @@ import { Texture, type Renderer } from "pixi.js";
 import { useDetailsStore } from "../../store/detailsStore";
 import { SAVE_CAPABILITIES } from "../../generated/constants";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { powerRow } from "../../lib/details/fleets";
+import { markedPower } from "../../lib/details/fleets";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useSceneStore } from "../../store/sceneStore";
@@ -86,7 +86,7 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointermove", at.x, at.y);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
       title: "Ether Drake",
-      lines: ["Guardian", "#3", powerRow("8,019"), "drag to move"],
+      lines: ["Guardian", "#3", { label: markedPower("8,019"), value: "" }, "drag to move"],
     });
 
     canvas.fire("pointerdown", at.x, at.y);
@@ -128,8 +128,8 @@ describe("a fleet in the system scene", () => {
     const { tooltip } = useMapChromeStore.getState();
     expect(tooltip?.title).toBe("#3 · 11 fleets");
     expect(tooltip?.lines).toHaveLength(11);
-    expect(tooltip?.lines[0]).toEqual(powerRow("11,055"));
-    expect(tooltip?.lines[1]).toEqual({ label: "Fleet 10", value: "1,010" });
+    expect(tooltip?.lines[0]).toEqual({ label: "Total power", value: markedPower("11,055") });
+    expect(tooltip?.lines[1]).toEqual({ label: "Fleet 10", value: markedPower("1,010") });
     expect(tooltip?.lines[9]).toBe("and 3 more");
     expect(tooltip?.lines[10]).toBe("Click to spread them out");
 
