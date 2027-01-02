@@ -129,6 +129,8 @@ export interface SystemSources extends SceneSubject {
   readonly geometry: GeometryAdapter;
   /** The bodies a drag keeps about what they orbit. */
   readonly lockedBodies: ReadonlySet<number>;
+  /** The fleets drawn one by one where they would share a count. */
+  readonly spreadFleets: readonly number[];
   /** The locale the app's own words are drawn in. */
   readonly text: string;
 }
@@ -178,6 +180,7 @@ export const NO_SOURCES: SystemSources = Object.freeze({
   countryName: (id: number) => `#${id}`,
   geometry: NO_GEOMETRY,
   lockedBodies: new Set<number>(),
+  spreadFleets: [],
   text: ENGLISH_TAG,
 });
 
@@ -210,6 +213,7 @@ export const sameSources = sameFields<SystemSources>({
   countries: true,
   geometry: true,
   lockedBodies: true,
+  spreadFleets: true,
   text: true,
 });
 
@@ -329,7 +333,7 @@ export const SOURCE_FOLLOWS: readonly SourceFollow[] = [
   follows(usePrepareStore, [(s) => shownProjection(s)], refresh),
   follows(useFileSessionStore, [(s) => s.kind, (s) => s.capabilities], refresh),
   follows(useMapChromeStore, [(s) => s.sceneLayers], refresh),
-  follows(useSceneStore, [(s) => s.lockedBodies], refresh),
+  follows(useSceneStore, [(s) => s.lockedBodies, (s) => s.spreadFleets], refresh),
   follows(useNameFormatsStore, [(s) => s.formats], refresh),
   { when: "change", subscribe: (view) => subscribeOwnership(() => view.refresh()) },
   { when: "change", subscribe: (view) => onTextChange(() => view.refresh()) },
@@ -341,7 +345,7 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
   const shown = mapInputs();
   const data = useGameDataStore.getState();
   const details = useDetailsStore.getState();
-  const { lockedBodies } = useSceneStore.getState();
+  const { lockedBodies, spreadFleets } = useSceneStore.getState();
   const session = useFileSessionStore.getState();
   const capabilities = documentCapabilities(session);
   const names = data.names;
@@ -378,6 +382,7 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,
+    spreadFleets,
     text: shownLocale(),
   });
 }

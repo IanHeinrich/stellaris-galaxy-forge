@@ -221,6 +221,22 @@ describe("fleets that overlap on screen", () => {
     });
   });
 
+  it("stand one by one while their count is spread out, and another owner's stay a count", () => {
+    const fleets = [...parked(1, 6, 3), ...parked(10, 5, 4)];
+    const ctx = withFleets(fleets, { spreadFleets: [1, 2, 3, 4, 5, 6] });
+    const shown = grouped(ctx, 1.6);
+    expect(kinds(shown)).toEqual([
+      ...[1, 2, 3, 4, 5, 6].map((id) => ["fleet", id, null]),
+      ["fleet_group", 10, [10, 11, 12, 13, 14]],
+    ]);
+    for (const fleet of fleetsOf(shown).slice(0, 6)) {
+      expect(pickTarget(shown, camera(1.6), drawnPoint(fleet, 1.6), () => null, null)).toEqual({
+        kind: "fleet",
+        id: fleet.id,
+      });
+    }
+  });
+
   it("come apart as the view zooms in", () => {
     const ctx = withFleets(parked(1, 6, 3, 4));
     expect(kinds(grouped(ctx, 1.6))).toEqual([["fleet_group", 1, [1, 2, 3, 4, 5, 6]]]);

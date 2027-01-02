@@ -1625,6 +1625,12 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "other": "함대 {n}개 선택됨 · Ctrl 또는 Shift+클릭으로 함대 추가 · 선택 해제: {key}"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "other": "행성 {n}개 선택됨 · Ctrl 또는 Shift+클릭으로 행성 추가 · 선택 해제: {key}"

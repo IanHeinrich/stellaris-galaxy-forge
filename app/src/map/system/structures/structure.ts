@@ -100,15 +100,18 @@ export interface SceneStructure extends StructureArt, StructurePlate {
   readonly heading: Pt | null;
   /** The fleets a `fleet_group` stands for, whose number shows beside it; null for any other kind. */
   readonly members: readonly number[] | null;
+  /** The power of a `fleet_group`'s fleets together, under its number; null where none fights. */
+  readonly power: string | null;
 }
 
 /** The map icon of a structure that shows no owner's mark. */
 export const PLAIN_ICON = { iconPx: STRUCTURE_ICON_PX, swatch: null } as const;
 /** A structure drawn at its own point, that stands for itself and heads nowhere. */
-export const AT_ITS_POINT: Pick<SceneStructure, "fan" | "heading" | "members"> = {
+export const AT_ITS_POINT: Pick<SceneStructure, "fan" | "heading" | "members" | "power"> = {
   fan: Object.freeze({ x: 0, y: 0 }),
   heading: null,
   members: null,
+  power: null,
 };
 
 /** The fields of the system's sources its structures are drawn from. */

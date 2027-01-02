@@ -355,12 +355,6 @@
     "text": "이름 또는 소유자로 필터",
     "from": "dbe02b7b"
   },
-  "system.fleets.military_detail": {
-    "text": {
-      "other": "함선 {n}척 · {power}"
-    },
-    "from": "5aa0f5ec"
-  },
   "system.head.added": {
     "text": "+ 이번 세션에 추가됨",
     "from": "b087898c"

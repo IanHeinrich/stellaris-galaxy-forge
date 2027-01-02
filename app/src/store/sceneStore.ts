@@ -7,11 +7,17 @@ import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
+import type { FleetSummary } from "../generated/FleetSummary";
+import { standsAlone } from "../lib/details/fleets";
+import { entityName } from "../lib/names";
 import { bodyEntry, fleetEntry, useInspectorStore } from "./inspectorStore";
 
+/** What a system's view selects one or several of: its bodies or its fleets, never both at once. */
+export type PickedKind = "body" | "fleet";
+
 /**
- * The bodies selected in one system's view, in the order they were picked. A selection of one
- * body is always the body whose page the inspector shows in the system view.
+ * The bodies or the fleets selected in one system's view, in the order they were picked. A
+ * selection of one is always the one whose page the inspector shows in the system view.
  */
 export interface BodySelection {
   system: number;
@@ -46,6 +52,9 @@ export interface SceneState {
   lockBody(id: number): void;
   unlockBody(id: number): void;
   clearLocks(): void;
+  /** The fleets drawn one by one where they would share a count: those of the count last clicked. */
+  spreadFleets: readonly number[];
+  spreadOut(fleets: readonly number[]): void;
   /** The body the system view last asked to be centred on; the nonce tells one ask from the next. */
   bodyFocus: { id: number; nonce: number } | null;
   /** Centres the system view on body `id` of the system shown, once its layout places it. */
@@ -58,6 +67,8 @@ export interface SceneState {
   renumber(pairs: Renumbering): void;
   /** The bodies selected in the system view; null with none. */
   bodySelection: BodySelection | null;
+  /** The fleets selected in the system view; null with none, as while bodies are. */
+  fleetSelection: BodySelection | null;
   /** Selects `ids` of `system`, or nothing; the caller opens any page. */
   selectBodies(selection: BodySelection | null): void;
   /** Selects body `id` of `system` alone; the caller opens its page. */
@@ -79,20 +90,56 @@ export interface SceneState {
    * the system.
    */
   toggleBody(system: number, id: number): number | null;
-  clearBodies(): void;
-  /** Keeps only the selected bodies `present` says are still in the selection's system. */
-  keepBodies(present: (id: number) => boolean): void;
-  /** Makes a selection of one body or none the body whose page the inspector shows, if any. */
+  /** Selects fleets of one system, with the caller opening any page. */
+  selectFleets(selection: BodySelection): void;
+  /** Adds `ids` to the selected fleets, or takes them out when all are in, as `toggleBody` does; they stay spread. */
+  toggleFleets(system: number, ids: readonly number[]): void;
+  /** Shows system `system` with its fleets `ids` selected. */
+  goToFleets(system: number, ids: readonly number[]): void;
+  /** Selects no body and no fleet. */
+  clearPicked(): void;
+  /** Keeps only the selected things of `kind` that `present` says are still in the selection's system. */
+  keepPicked(kind: PickedKind, present: (id: number) => boolean): void;
+  /** Makes a selection of one or none the body or fleet whose page the inspector shows, if any. */
   followInspector(): void;
 }
 
-/** The body of the system shown whose page is on top of the inspector, or null. */
-function inspectedBody(): { system: number; id: number } | null {
+/** The state's field that holds the selection of each kind, and what lets several be selected. */
+const PICKED = {
+  body: { field: "bodySelection", several: "planet_moves" },
+  fleet: { field: "fleetSelection", several: "edit_fleets" },
+} as const;
+
+/** The bodies or the fleets selected in the system view; null with neither. */
+export function pickedIn(
+  state: Pick<SceneState, "bodySelection" | "fleetSelection">,
+): BodySelection | null {
+  return state.bodySelection ?? state.fleetSelection;
+}
+
+/** The body or fleet of the system shown whose page is on top of the inspector, or null. */
+function inspected(): { kind: PickedKind; system: number; id: number } | null {
   const shown = sceneSystem();
   if (shown === null) return null;
   const { stack } = useInspectorStore.getState();
   const { ref } = stack[stack.length - 1];
-  return ref.kind === "body" && ref.system === shown ? { system: shown, id: ref.id } : null;
+  if (ref.kind === "body" && ref.system === shown)
+    return { kind: "body", system: shown, id: ref.id };
+  if (ref.kind !== "fleet" || fleetOf(shown, ref.id) === undefined) return null;
+  return { kind: "fleet", system: shown, id: ref.id };
+}
+
+/** Fleet `id` of `system`, as its read details list it, where it is no station. */
+function fleetOf(system: number, id: number): FleetSummary | undefined {
+  const fleets = useDetailsStore.getState().details.get(system)?.fleets_present;
+  return fleets?.find((f) => f.id === id && standsAlone(f));
+}
+
+/** Opens the page of fleet `id` of `system` above the system's. */
+function openFleetPage(system: number, id: number): void {
+  const fleet = fleetOf(system, id);
+  const label = fleet ? entityName("fleet", fleet) : `#${id}`;
+  useInspectorStore.getState().openFromMap(fleetEntry(id, label));
 }
 
 /** Opens the page of body `id` of `system` above the system's, named as its read details name it. */
@@ -176,6 +223,7 @@ function goToSystem(system: number): boolean {
   return true;
 }
 
+const NONE_SPREAD: readonly number[] = [];
 const NO_LOCKS: ReadonlySet<number> = new Set();
 
 export const useSceneStore = create<SceneState>((set, get) => ({
@@ -184,6 +232,7 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   roll: 0,
   linkedBody: null,
   lockedBodies: NO_LOCKS,
+  spreadFleets: NONE_SPREAD,
   bodyFocus: null,
 
   rollAgain() {
@@ -212,18 +261,28 @@ export const useSceneStore = create<SceneState>((set, get) => ({
     if (get().lockedBodies.size > 0) set({ lockedBodies: NO_LOCKS });
   },
 
+  spreadOut(fleets) {
+    set({ spreadFleets: fleets.length > 0 ? fleets : NONE_SPREAD });
+  },
+
   focusBody(id) {
     set({ bodyFocus: { id, nonce: (get().bodyFocus?.nonce ?? 0) + 1 } });
   },
 
   enterSystem(id) {
     if (!useGalaxyStore.getState().systems.has(id)) return;
-    set({ scene: { kind: "system", id }, visit: get().visit + 1, roll: 0, linkedBody: null });
+    set({
+      scene: { kind: "system", id },
+      visit: get().visit + 1,
+      roll: 0,
+      linkedBody: null,
+      spreadFleets: NONE_SPREAD,
+    });
   },
 
   exitScene() {
     if (get().scene.kind === "galaxy") return;
-    set({ scene: GALAXY_SCENE, roll: 0, linkedBody: null });
+    set({ scene: GALAXY_SCENE, roll: 0, linkedBody: null, spreadFleets: NONE_SPREAD });
   },
 
   renumber(pairs) {
@@ -237,9 +296,10 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   },
 
   bodySelection: null,
+  fleetSelection: null,
 
   selectBodies(selection) {
-    set({ bodySelection: selection });
+    set({ bodySelection: selection, fleetSelection: null });
   },
 
   selectBody(system, id) {
@@ -262,46 +322,74 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   },
 
   toggleBody(system, id) {
-    const selection = get().bodySelection;
-    const ids =
-      selection === null ||
-      selection.system !== system ||
-      !documentCapabilities(useFileSessionStore.getState()).planet_moves
-        ? [id]
-        : selection.ids.includes(id)
-          ? selection.ids.filter((b) => b !== id)
-          : [...selection.ids, id];
-    if (ids.length === 1) {
-      get().showBody(system, ids[0]);
-      return ids[0];
-    }
-    get().selectBodies(ids.length === 0 ? null : { system, ids });
-    if (ids.length === 0) useInspectorStore.getState().popTo(0);
-    return null;
+    const ids = toggled("body", system, [id]);
+    return ids.length === 1 ? ids[0] : null;
   },
 
-  clearBodies() {
-    if (get().bodySelection !== null) get().selectBodies(null);
+  selectFleets(selection) {
+    set({ bodySelection: null, fleetSelection: selection });
   },
 
-  keepBodies(present) {
-    const selection = get().bodySelection;
+  toggleFleets(system, ids) {
+    get().spreadOut([...new Set([...get().spreadFleets, ...ids])]);
+    toggled("fleet", system, ids);
+  },
+
+  goToFleets(system, ids) {
+    if (!goToSystem(system)) return;
+    get().selectFleets({ system, ids });
+    get().spreadOut(ids);
+  },
+
+  clearPicked() {
+    if (pickedIn(get()) !== null) get().selectBodies(null);
+  },
+
+  keepPicked(kind, present) {
+    const selection = get()[PICKED[kind].field];
     if (selection === null) return;
     const ids = selection.ids.filter(present);
     if (ids.length === selection.ids.length) return;
-    get().selectBodies(ids.length > 1 ? { system: selection.system, ids } : null);
+    pick(kind, ids.length > 1 ? { system: selection.system, ids } : null);
     get().followInspector();
   },
 
   followInspector() {
-    const selection = get().bodySelection;
+    const selection = pickedIn(get());
     if (selection !== null && selection.ids.length > 1) return;
-    const body = inspectedBody();
-    if (body === null) {
-      if (selection !== null) get().selectBodies(null);
+    const shown = inspected();
+    if (shown === null) {
+      get().clearPicked();
       return;
     }
-    if (selection?.system === body.system && selection.ids[0] === body.id) return;
-    get().selectBody(body.system, body.id);
+    const held = get()[PICKED[shown.kind].field];
+    if (held?.system === shown.system && held.ids[0] === shown.id) return;
+    pick(shown.kind, { system: shown.system, ids: [shown.id] });
   },
 }));
+
+/** Selects `selection` of `kind`, or nothing. */
+function pick(kind: PickedKind, selection: BodySelection | null): void {
+  const { selectBodies, selectFleets } = useSceneStore.getState();
+  if (kind === "fleet" && selection !== null) selectFleets(selection);
+  else selectBodies(selection);
+}
+
+/**
+ * Adds `ids` of `kind` to the selection, or takes them out when it holds them all, and answers
+ * what is then selected. One left opens its page, and none takes the inspector back to the system.
+ */
+function toggled(kind: PickedKind, system: number, ids: readonly number[]): readonly number[] {
+  const { field, several } = PICKED[kind];
+  const selection = useSceneStore.getState()[field];
+  const adds =
+    selection?.system === system && documentCapabilities(useFileSessionStore.getState())[several];
+  const held = adds ? selection.ids : [];
+  const next = ids.every((id) => held.includes(id))
+    ? held.filter((id) => !ids.includes(id))
+    : [...held, ...ids.filter((id) => !held.includes(id))];
+  pick(kind, next.length === 0 ? null : { system, ids: next });
+  if (next.length === 0) useInspectorStore.getState().popTo(0);
+  if (next.length === 1) (kind === "body" ? openBodyPage : openFleetPage)(system, next[0]);
+  return next;
+}

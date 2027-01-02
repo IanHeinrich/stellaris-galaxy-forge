@@ -64,7 +64,16 @@ export type GeometryIntent =
   /** An ambient object to `x`, `y` about the system's centre, as the scene draws it. */
   | { kind: "moveAmbientObject"; system: number; ambientObject: number; x: number; y: number }
   /** A fleet to `x`, `y` about the system's centre, in orbit of `body` where it is given. */
-  | { kind: "moveFleet"; system: number; fleet: number; x: number; y: number; body?: number };
+  | {
+      kind: "moveFleet";
+      system: number;
+      fleet: number;
+      x: number;
+      y: number;
+      body?: number;
+      /** The fleets moved with it, and where each goes. */
+      along?: readonly { fleet: number; x: number; y: number }[];
+    };
 
 /** Why a body may not move, host or be given another parent; `GEOMETRY_REASONS` has the words. */
 export type BodyRefusal =

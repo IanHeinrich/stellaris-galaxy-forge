@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CountryNode } from "../../generated/CountryNode";
 import { COUNTRY, details, fleet } from "./fixture";
-import {
-  empireFlagKey,
-  fleetGroups,
-  fleetPower,
-  fleetPowerClause,
-  fleetSides,
-  formatPower,
-} from "./fleets";
+import { empireFlagKey, fleetGroups, fleetPower, fleetSides, formatPower } from "./fleets";
 
 describe("formatPower", () => {
   it.each([
@@ -74,9 +67,9 @@ describe("fleetPower", () => {
 
   it("gives the row a clause where the states stand alone and a number is labelled", () => {
     const base = fleet();
-    expect(fleetPowerClause({ ...base, planet_killer: true })).toBe("☠");
-    expect(fleetPowerClause({ ...base, disabled_ships: 1 })).toBe("disabled");
-    expect(fleetPowerClause({ ...base, military_power: 8019 })).toBe("power 8,019");
+    expect(fleetPower({ ...base, planet_killer: true })).toBe("☠");
+    expect(fleetPower({ ...base, disabled_ships: 1 })).toBe("disabled");
+    expect(fleetPower({ ...base, military_power: 8019 })).toBe("8,019");
   });
 });
 

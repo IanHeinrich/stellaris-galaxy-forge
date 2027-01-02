@@ -259,6 +259,22 @@
     "text": "Отменить перемещение",
     "from": "34813111"
   },
+  "selection.fleets.title": {
+    "text": "Флотилии",
+    "from": "067bf5b3"
+  },
+  "selection.fleets.open": {
+    "text": "Открыть страницу флотилии",
+    "from": "f8ac8102"
+  },
+  "selection.fleets.find_hint": {
+    "text": "Введите название, чтобы найти систему, в которую переместить эти флотилии",
+    "from": "7205b2b4"
+  },
+  "selection.fleets.orders_go": {
+    "text": "При перемещении сбросятся приказы и патрулирование.",
+    "from": "afb8a975"
+  },
   "selection.fields.size_hint": {
     "text": "Меняет размер у всех выделенных тел.",
     "from": "a02ce27d"

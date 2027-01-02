@@ -13,7 +13,7 @@ import { useEditorStore } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { entityAddr, pageRead, refHome, useInspectorStore, type Entry } from "../inspectorStore";
-import { sceneSystem, useSceneStore, type BodySelection } from "../sceneStore";
+import { sceneSystem, pickedIn, useSceneStore, type BodySelection } from "../sceneStore";
 import {
   freshAnswer,
   lastAnswer,
@@ -59,13 +59,13 @@ export function summaryStep(
 // The summary of two or more selected bodies follows the selection, as `summaryStep` says.
 export function followBodySelectionPage(): void {
   let seen = {
-    selection: useSceneStore.getState().bodySelection,
+    selection: pickedIn(useSceneStore.getState()),
     shown: sceneSystem(),
     stack: useInspectorStore.getState().stack,
   };
   const follow = () => {
     const now = {
-      selection: useSceneStore.getState().bodySelection,
+      selection: pickedIn(useSceneStore.getState()),
       shown: sceneSystem(),
       stack: useInspectorStore.getState().stack,
     };
@@ -77,7 +77,7 @@ export function followBodySelectionPage(): void {
     if (step === null) return;
     if (step.kind === "open") useInspectorStore.getState().openFromMap(step.entry);
     else if (step.kind === "pop") useInspectorStore.getState().popTo(0);
-    else useSceneStore.getState().clearBodies();
+    else useSceneStore.getState().clearPicked();
   };
   useSceneStore.subscribe(follow);
   useInspectorStore.subscribe(follow);

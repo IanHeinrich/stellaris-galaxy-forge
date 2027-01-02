@@ -71,14 +71,14 @@ it("shows bodies in proportion to each other, with the farthest at the picture's
   expect(Math.abs(far.x) + far.r).toBeCloseTo(144);
 });
 
-it("draws a small body and its haze at the system view's least size only where that leaves a gap", () => {
+it("draws a small body larger than the system view does, only where that leaves a gap", () => {
   useGameDataStore.setState({ planetClasses: new Map([["pc_barren", hazy("pc_barren")]]) });
   const LONE = saveBody(3, "pc_barren", [300, 0], 300, 1, SUN);
   const PLANET = saveBody(4, "pc_barren", [0, 300], 300, 12, SUN);
   const MOON = { ...saveBody(5, "pc_barren", [0, 308], 8, 1, PLANET), moon: true };
   const [, lone, planet, moon] = drawnIn(SUN, LONE, PLANET, MOON);
-  expect(lone.r).toBeCloseTo(2.1);
-  expect(moon.r).toBeLessThan(2.1);
+  expect(lone.r).toBeCloseTo(4.2);
+  expect(moon.r).toBeLessThan(2.8);
   expect(moon.r).toBeGreaterThanOrEqual(moon.own);
   expect(planet.r).toBeCloseTo(planet.own);
   expect(lone.haze).toBeCloseTo(2);

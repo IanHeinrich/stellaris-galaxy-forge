@@ -243,6 +243,10 @@
     "text": "외 {count}개",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "클릭하면 따로 펼쳐집니다",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "기본 산출량, 제국 보정 전",
     "from": "aa2cf4aa"

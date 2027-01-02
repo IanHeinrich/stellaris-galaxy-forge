@@ -550,6 +550,11 @@ for planets or deposits.
   are left to the game, which drops the faction members on load and the
   branch offices within a month (4.6.2). See
   [Ids of what is gone](#ids-of-what-is-gone).
+- A 4.6 colony can have pop groups of size 0 that its `pop_groups` doesn't
+  list, 99 of them in the 4.6.2 save I played. If the colony goes and they
+  stay, the game drops them at load and logs an error about scope `colony`
+  for one. The editor takes them with the colony. It leaves a group that has
+  pops, though none of the saves I read has one its colony doesn't list.
 - A colony's `districts` name rows of the top-level `districts`, and its
   buildings hang off those. Up to 4.5 a district lists its zones in
   `zones={ }`. From 4.6 it lists `zone_slots={ }`, rows of a top-level

@@ -918,6 +918,14 @@
     "text": "{systems} gemalt",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "{fleets} nach {to} verschoben",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "{fleets} in {system} verschoben",
+    "from": "8ee2456d"
+  },
   "ops.parked_fleet": {
     "text": "{fleet} in {system} geparkt",
     "from": "85100914"

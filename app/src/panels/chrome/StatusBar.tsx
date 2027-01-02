@@ -24,7 +24,7 @@ import { useInspectorStore } from "../../store/inspectorStore";
 import { useFreshIssues } from "../../store/issuesStore";
 import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useSceneStore, useSceneSystem } from "../../store/sceneStore";
+import { pickedIn, useSceneStore, useSceneSystem } from "../../store/sceneStore";
 import { useShapePreview } from "../../store/editor/shapePreview";
 import { useSystemGeometry } from "../../store/galaxy/systemGeometry";
 import { useToolStore } from "../../store/toolStore";
@@ -307,8 +307,9 @@ function SceneHint({ system }: { system: number }) {
   const waiting = useWaiting();
   const clipboard = useClipboard();
   const selected = useSceneStore((s) =>
-    s.bodySelection !== null && s.bodySelection.system === system ? s.bodySelection.ids.length : 0,
+    pickedIn(s)?.system === system ? (pickedIn(s)?.ids.length ?? 0) : 0,
   );
+  const ofFleets = useSceneStore((s) => s.fleetSelection !== null);
   if (reading) return <span className="muted">{t("chrome.status.reading_system")}</span>;
   if (sceneHint !== null) return <span className="muted">{sceneHint}</span>;
   if (waiting !== null) {
@@ -317,7 +318,11 @@ function SceneHint({ system }: { system: number }) {
   }
   if (clipboard !== null) return <ClipboardHint clipboard={clipboard} />;
   if (selected > 1) {
-    return <span className="muted">{selectedHint(selected, shortcutLabel("clearSelection"))}</span>;
+    return (
+      <span className="muted">
+        {selectedHint(selected, ofFleets, shortcutLabel("clearSelection"))}
+      </span>
+    );
   }
   const id = details ? inspectedBody(layout, system, top?.ref ?? null) : null;
   const body = details && id !== null ? bodyReadout(details, layout, id, given, names) : null;

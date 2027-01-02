@@ -2,7 +2,7 @@
 //! edit's diff and the rows it writes over, the planet page and the details after a save and
 //! reopen, and byte-exact undo.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::entity::views::EntityKind;
@@ -16,7 +16,7 @@ use crate::common;
 use common::diff::{round_trip, unified_diff};
 use common::edit::{insert_after, open_4_5_edited};
 use common::references::assert_consistent;
-use common::{current, entity_text, holds, open, open_4_5};
+use common::{SAMPLE_4_6_LATE, current, entity_text, from_text, holds, open, open_4_5};
 
 pub(crate) fn delete(planet: u32) -> Op {
     Op::DeleteBody { body: planet }
@@ -470,4 +470,57 @@ fn a_controlled_body_with_no_station_leaves_its_controllers_list() {
     let list = controlled_planets(&session);
     assert!(!list.contains("446 "), "{list}");
     round_trip(controlled(), delete(446));
+}
+
+/// The pop groups that name colony 46 of the 4.6 late sample, by id.
+fn groups_of_46(text: &[u8]) -> BTreeMap<u64, &[u8]> {
+    let mut groups = rows(text, &["pop_groups"]);
+    groups.retain(|_, row| String::from_utf8_lossy(row).contains("\n\t\tplanet=46\n"));
+    groups
+}
+
+/// Moon 788 of the 4.6 late sample holds colony 46, which lists the four of its pop groups that
+/// have pops and not the four of size 0.
+#[test]
+fn a_colony_takes_the_empty_pop_groups_it_does_not_list() {
+    let sample = || Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
+    let system = Op::DeleteSystem { system: 34 };
+    for op in [remove_colony(788), delete(788), system] {
+        let mut session = sample();
+        let original = current(&session);
+        let groups = groups_of_46(&original);
+        let listed = [16777314, 268435543, 301990298, 570425407];
+        let emptied = [1140851039, 3019899145, 3489661184, 3909091681];
+        let named = BTreeSet::from_iter(listed.into_iter().chain(emptied));
+        assert!(groups.keys().eq(&named));
+
+        session.apply(op.clone()).expect("apply");
+        let edited = current(&session);
+        assert_eq!(groups_of_46(&edited), BTreeMap::new(), "{op:?}");
+        let after = rows(&edited, &["pop_groups"]);
+        for (id, row) in rows(&original, &["pop_groups"]) {
+            let dead = format!("{id}=none");
+            let gone = groups.contains_key(&id);
+            // A system takes its other colonies' groups too.
+            if gone || !matches!(op, Op::DeleteSystem { .. }) {
+                let expected = if gone { dead.as_bytes() } else { row };
+                assert_eq!(after[&id], expected, "{op:?}: {id}");
+            }
+        }
+        assert_consistent(&session, &format!("{op:?}"));
+        round_trip(sample(), op);
+    }
+}
+
+#[test]
+fn a_pop_group_with_pops_that_its_colony_does_not_list_stays() {
+    let sample = Session::open(SAMPLE_4_6_LATE).expect("open 4.6-late");
+    let mut text = String::from_utf8(sample.doc().original().to_vec()).expect("utf-8");
+    let group = text.find("\n\t3909091681=\n\t{\n").expect("the group");
+    let size = group + text[group..].find("\t\tsize=0\n").expect("its size");
+    text.replace_range(size..size + 9, "\t\tsize=5\n");
+    let mut session = from_text(text, sample.doc().meta().to_vec());
+    session.apply(remove_colony(788)).expect("apply");
+    let edited = current(&session);
+    assert!(groups_of_46(&edited).keys().eq(&[3909091681]));
 }

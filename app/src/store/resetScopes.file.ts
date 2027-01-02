@@ -74,7 +74,7 @@ export const pickers = (): readonly {
  */
 export const FILE_SCOPED: readonly (() => void)[] = [
   () => useHeightPreviewStore.getState().clear(),
-  () => useSceneStore.getState().clearBodies(),
+  () => useSceneStore.getState().clearPicked(),
   () => usePlanetMoveStore.getState().reset(),
   () => useMegastructureAddStore.getState().cancel(),
   () => useAmbientObjectAddStore.getState().cancel(),

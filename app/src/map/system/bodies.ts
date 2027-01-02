@@ -123,12 +123,13 @@ type BodyArt = Pick<
 >;
 
 /** What a body's art is read from. */
-type ArtSources = Pick<SystemSources, "planetClasses" | "starClasses">;
+type ArtSources = Pick<SystemSources, "planetClasses" | "starClasses" | "scales">;
 
 interface KeptArt {
   drawn: DrawnClass;
   planetClasses: SystemSources["planetClasses"];
   starClasses: SystemSources["starClasses"];
+  bodyScale: number;
   art: BodyArt;
 }
 
@@ -148,16 +149,20 @@ function artOf(drawn: DrawnClass, src: ArtSources, planet: PlanetSummary | null)
     kept.drawn.bodyModel === drawn.bodyModel &&
     kept.drawn.id === drawn.id &&
     kept.planetClasses === src.planetClasses &&
-    kept.starClasses === src.starClasses
+    kept.starClasses === src.starClasses &&
+    kept.bodyScale === src.scales.body_scale
   ) {
     return kept.art;
   }
-  const art = freshArt(drawn, src);
+  const bodyScale = src.scales.body_scale;
+  const fresh = freshArt(drawn, src);
+  const art = { ...fresh, look: { ...fresh.look, bodyScale } };
   if (planet !== null) {
     keptArt.set(planet, {
       drawn,
       planetClasses: src.planetClasses,
       starClasses: src.starClasses,
+      bodyScale,
       art,
     });
   }
@@ -231,7 +236,7 @@ function systemStar(src: Pick<SystemSources, "node">): string {
  * The stars the galaxy lists for a system, drawn about the centre until its own record lands:
  * with none listed, every star of its star class.
  */
-function galaxyStars(src: Pick<SystemSources, "node" | "scales"> & ArtSources): SceneBody[] {
+function galaxyStars(src: Pick<SystemSources, "node"> & ArtSources): SceneBody[] {
   const isStar = (c: string) => isStarBody(c, src.planetClasses, src.starClasses);
   const listed = (src.node?.bodies ?? []).filter((b) => isStar(b.class));
   const system = systemStar(src);

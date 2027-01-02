@@ -935,6 +935,14 @@
     "text": "Peinture : {systems}",
     "from": "832e43c2"
   },
+  "ops.moved_fleets": {
+    "text": "Déplacement : {fleets} → {to}",
+    "from": "1959e0c8"
+  },
+  "ops.moved_fleets_in_system": {
+    "text": "Déplacement : {fleets} dans {system}",
+    "from": "8ee2456d"
+  },
   "ops.parked_fleet": {
     "text": "Stationnement : {fleet} dans {system}",
     "from": "85100914"

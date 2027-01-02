@@ -22,6 +22,10 @@
   );
 }
 
+.empire-banner:has(.empire-banner-name:not(:disabled)) {
+  cursor: pointer;
+}
+
 .empire-banner:has(.empire-banner-name:not(:disabled)):hover {
   border-color: var(--empire);
 }
@@ -53,7 +57,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The name's button covers the strip, so a click anywhere but on an action is a click on it. */
+/* The name's button covers the strip, so its tooltip and focus ring do too. */
 .empire-banner-name::after {
   position: absolute;
   inset: 0;

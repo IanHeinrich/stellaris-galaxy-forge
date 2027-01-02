@@ -1625,6 +1625,12 @@
     },
     "from": "d1795205"
   },
+  "edits.fleet_move.selected_hint": {
+    "text": {
+      "other": "已选择{n}支舰队 · Ctrl或Shift+点击可添加舰队 · 按{key}清除"
+    },
+    "from": "34af051b"
+  },
   "edits.planet_move.selected_hint": {
     "text": {
       "other": "已选择{n}颗行星 · Ctrl或Shift+点击可添加行星 · 按{key}清除"

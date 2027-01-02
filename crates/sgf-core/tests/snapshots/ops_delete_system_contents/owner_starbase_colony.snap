@@ -6,11 +6,198 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
 
 --- gamestate
 +++ gamestate
-@@ -6413,28 +6413,7 @@
+@@ -6360,7 +6360,14 @@
+ 		}
+ 		habitability=1
+ 	}
+-	32=
++	32=none
++	33=none
++	34=none
++	35=none
++	36=none
++	37=none
++	38=none
++	39=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6372,7 +6379,7 @@
+ 		{
+ 			species=805306371
+ 		}
+-		planet=6
++		planet=7
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -6390,7 +6397,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	33=
++	40=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6400,7 +6407,7 @@
+ 		{
+ 			species=234881030
+ 		}
+-		planet=6
++		planet=7
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -6413,7 +6420,7 @@
  		}
  		habitability=1
  	}
 -	34=
++	41=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6423,7 +6430,7 @@
+ 			species=234881030
+ 			category="worker"
+ 		}
+-		planet=6
++		planet=7
+ 		factions=
+ 		{
+ 		}
+@@ -6435,7 +6442,7 @@
+ 		month_start_size=3
+ 		habitability=1
+ 	}
+-	35=
++	42=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6448,7 +6455,7 @@
+ 			species=805306371
+ 			category="worker"
+ 		}
+-		planet=6
++		planet=7
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -6464,7 +6471,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	36=
++	43=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6477,7 +6484,7 @@
+ 			species=805306371
+ 			category="precursor"
+ 		}
+-		planet=6
++		planet=7
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -6510,7 +6517,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	37=
++	44=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6521,7 +6528,7 @@
+ 			species=234881030
+ 			category="civilian"
+ 		}
+-		planet=6
++		planet=7
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -6532,7 +6539,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	38=
++	45=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6545,7 +6552,7 @@
+ 			species=805306371
+ 			category="specialist"
+ 		}
+-		planet=6
++		planet=7
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -6578,7 +6585,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	39=
++	46=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6588,101 +6595,27 @@
+ 		can_fill_precursor_job=yes
+ 		key=
+ 		{
+-			species=805306371
+-		}
+-		planet=7
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=800
+-			key="GROWTH_CAT_PROMOTION"
+-			value=-600
+-		}
+-		total_attraction=5.4
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
++			species=8
+ 		}
+-		habitability=1
+-	}
+-	40=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_precursor_job=yes
+-		key=
+-		{
+-			species=234881030
+-		}
+-		planet=7
++		planet=8
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=800
+-			key="GROWTH_CAT_PROMOTION"
+-			value=-201
+-		}
+-		habitability=1
+-	}
+-	41=
 -	{
 -		can_crossbreed=yes
 -		can_fill_worker_job=yes
@@ -20,7 +207,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
 -			species=234881030
 -			category="worker"
 -		}
--		planet=6
+-		planet=7
 -		factions=
 -		{
 -		}
@@ -32,92 +219,142 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
 -		month_start_size=3
 -		habitability=1
 -	}
-+	34=none
- 	35=
- 	{
- 		killed=yes
-@@ -6456,52 +6435,6 @@
- 		{
- 			key="GROWTH_CAT_PROMOTION"
- 			value=1
--		}
--		total_attraction=5.4
--		ethics_attraction=
--		{
--			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
--		}
--		habitability=1
--	}
--	36=
+-	42=
 -	{
+-		killed=yes
 -		can_crossbreed=yes
 -		can_fill_worker_job=yes
 -		can_fill_specialist_job=yes
 -		can_fill_ruler_job=yes
 -		can_fill_precursor_job=yes
--		can_follow_ideology=yes
 -		key=
 -		{
 -			species=805306371
--			category="precursor"
+-			category="worker"
 -		}
--		planet=6
--		ethos=
--		{
--			ethics=
--			{
--				"ethic_xenophobe"
--			}
--			pops=
--			{
--				140 
--			}
--		}
--		factions=
--		{
--		}
--		wanted_factions=
--		{
--		}
--		size=140
+-		planet=7
+-		size=0
 -		last_month_growth=0
--		month_start_size=140
+-		month_start_size=0
 -		last_month_growth_details=
 -		{
--			key="GROWTH_CAT_PROMOTION"
--			value=-260
++			value=11500
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=1
++			value=-11499
  		}
- 		total_attraction=5.4
+-		total_attraction=5.4
++		total_attraction=5.6
  		ethics_attraction=
-@@ -6510,6 +6443,7 @@
+ 		{
+-			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
  		}
  		habitability=1
  	}
-+	36=none
- 	37=
+-	43=
++	47=
  	{
- 		killed=yes
-@@ -6529,55 +6463,10 @@
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6692,19 +6625,19 @@
+ 		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=805306371
++			species=8
+ 			category="precursor"
+ 		}
+-		planet=7
++		planet=8
+ 		ethos=
+ 		{
+ 			ethics=
+ 			{
+-				"ethic_xenophobe"
++				"ethic_spiritualist"
+ 			}
+ 			pops=
+ 			{
+-				140 
++				8000 
+ 			}
+ 		}
+ 		factions=
+@@ -6713,45 +6646,54 @@
+ 		wanted_factions=
+ 		{
+ 		}
+-		size=140
++		size=8000
+ 		last_month_growth=0
+-		month_start_size=140
++		month_start_size=8000
+ 		last_month_growth_details=
  		{
  			key="GROWTH_CAT_PROMOTION"
- 			value=-797
--		}
--		habitability=1
--	}
--	38=
--	{
--		can_crossbreed=yes
--		can_fill_worker_job=yes
--		can_fill_specialist_job=yes
--		can_fill_ruler_job=yes
--		can_fill_precursor_job=yes
--		can_follow_ideology=yes
--		key=
--		{
+-			value=-260
++			value=1
+ 		}
+-		total_attraction=5.4
++		total_attraction=7
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	44=
++	48=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
++		can_fill_specialist_job=yes
++		can_fill_ruler_job=yes
+ 		can_fill_precursor_job=yes
++		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=234881030
+-			category="civilian"
++			species=8
++			category="specialist"
+ 		}
+-		planet=7
++		planet=8
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-797
++			value=-3500
++		}
++		total_attraction=5.6
++		ethics_attraction=
++		{
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	45=
++	49=
+ 	{
++		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+@@ -6760,43 +6702,26 @@
+ 		can_follow_ideology=yes
+ 		key=
+ 		{
 -			species=805306371
 -			category="specialist"
 -		}
--		planet=6
+-		planet=7
 -		ethos=
 -		{
 -			ethics=
@@ -134,41 +371,1247 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
 -		}
 -		wanted_factions=
 -		{
--		}
++			species=8
++			category="worker"
+ 		}
 -		size=660
--		last_month_growth=0
++		planet=8
++		size=0
+ 		last_month_growth=0
 -		month_start_size=660
++		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=260
++			value=-1
+ 		}
+-		total_attraction=5.4
++		total_attraction=5.6
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	46=
++	50=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6808,16 +6733,16 @@
+ 		{
+ 			species=8
+ 		}
+-		planet=8
++		planet=9
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=11500
++			value=6800
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-11499
++			value=-6799
+ 		}
+ 		total_attraction=5.6
+ 		ethics_attraction=
+@@ -6826,7 +6751,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	47=
++	51=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6839,7 +6764,7 @@
+ 			species=8
+ 			category="precursor"
+ 		}
+-		planet=8
++		planet=9
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -6848,7 +6773,7 @@
+ 			}
+ 			pops=
+ 			{
+-				8000 
++				3450 
+ 			}
+ 		}
+ 		factions=
+@@ -6857,9 +6782,9 @@
+ 		wanted_factions=
+ 		{
+ 		}
+-		size=8000
++		size=3450
+ 		last_month_growth=0
+-		month_start_size=8000
++		month_start_size=3450
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+@@ -6872,9 +6797,8 @@
+ 		}
+ 		habitability=1
+ 	}
+-	48=
++	52=
+ 	{
+-		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+@@ -6886,23 +6810,40 @@
+ 			species=8
+ 			category="specialist"
+ 		}
+-		planet=8
+-		size=0
++		planet=9
++		ethos=
++		{
++			ethics=
++			{
++				"ethic_spiritualist"
++			}
++			pops=
++			{
++				3350 
++			}
++		}
++		factions=
++		{
++		}
++		wanted_factions=
++		{
++		}
++		size=3350
+ 		last_month_growth=0
+-		month_start_size=0
++		month_start_size=3350
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-3500
++			value=0
+ 		}
+-		total_attraction=5.6
++		total_attraction=7
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	49=
++	53=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6916,7 +6857,7 @@
+ 			species=8
+ 			category="worker"
+ 		}
+-		planet=8
++		planet=9
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -6932,7 +6873,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	50=
++	54=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -6944,16 +6885,16 @@
+ 		{
+ 			species=8
+ 		}
+-		planet=9
++		planet=10
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=6800
++			value=2000
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-6799
++			value=-1999
+ 		}
+ 		total_attraction=5.6
+ 		ethics_attraction=
+@@ -6962,7 +6903,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	51=
++	55=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -6975,7 +6916,7 @@
+ 			species=8
+ 			category="precursor"
+ 		}
+-		planet=9
++		planet=10
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -6984,7 +6925,7 @@
+ 			}
+ 			pops=
+ 			{
+-				3450 
++				345 
+ 			}
+ 		}
+ 		factions=
+@@ -6993,70 +6934,52 @@
+ 		wanted_factions=
+ 		{
+ 		}
+-		size=3450
++		size=345
+ 		last_month_growth=0
+-		month_start_size=3450
++		month_start_size=345
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=1
++			value=-58
+ 		}
+-		total_attraction=7
++		total_attraction=6.16
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6.16 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	52=
++	56=
+ 	{
++		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+ 		can_fill_precursor_job=yes
+-		can_follow_ideology=yes
+ 		key=
+ 		{
+ 			species=8
+-			category="specialist"
+-		}
+-		planet=9
+-		ethos=
+-		{
+-			ethics=
+-			{
+-				"ethic_spiritualist"
+-			}
+-			pops=
+-			{
+-				3350 
+-			}
+-		}
+-		factions=
+-		{
+-		}
+-		wanted_factions=
+-		{
++			category="worker"
+ 		}
+-		size=3350
++		planet=10
++		size=0
+ 		last_month_growth=0
+-		month_start_size=3350
++		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=0
++			value=1
+ 		}
+-		total_attraction=7
++		total_attraction=5.6
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	53=
++	57=
+ 	{
+-		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+@@ -7066,25 +6989,42 @@
+ 		key=
+ 		{
+ 			species=8
+-			category="worker"
++			category="specialist"
++		}
++		planet=10
++		ethos=
++		{
++			ethics=
++			{
++				"ethic_spiritualist"
++			}
++			pops=
++			{
++				1655 
++			}
+ 		}
+-		planet=9
+-		size=0
++		factions=
++		{
++		}
++		wanted_factions=
++		{
++		}
++		size=1655
+ 		last_month_growth=0
+-		month_start_size=0
++		month_start_size=1655
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-1
++			value=58
+ 		}
+-		total_attraction=5.6
++		total_attraction=6.16
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6.16 0 0 0 0 
+ 		}
+ 		habitability=1
+ 	}
+-	54=
++	58=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7096,7 +7036,7 @@
+ 		{
+ 			species=8
+ 		}
+-		planet=10
++		planet=11
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7114,7 +7054,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	55=
++	59=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7127,7 +7067,7 @@
+ 			species=8
+ 			category="precursor"
+ 		}
+-		planet=10
++		planet=11
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7160,7 +7100,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	56=
++	60=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7173,7 +7113,7 @@
+ 			species=8
+ 			category="worker"
+ 		}
+-		planet=10
++		planet=11
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7189,7 +7129,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	57=
++	61=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7202,7 +7142,7 @@
+ 			species=8
+ 			category="specialist"
+ 		}
+-		planet=10
++		planet=11
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7235,7 +7175,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	58=
++	62=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7247,7 +7187,7 @@
+ 		{
+ 			species=8
+ 		}
+-		planet=11
++		planet=12
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7265,7 +7205,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	59=
++	63=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7278,7 +7218,7 @@
+ 			species=8
+ 			category="precursor"
+ 		}
+-		planet=11
++		planet=12
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7311,7 +7251,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	60=
++	64=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7324,7 +7264,7 @@
+ 			species=8
+ 			category="worker"
+ 		}
+-		planet=11
++		planet=12
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7340,7 +7280,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	61=
++	65=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7353,7 +7293,7 @@
+ 			species=8
+ 			category="specialist"
+ 		}
+-		planet=11
++		planet=12
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7386,7 +7326,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	62=
++	66=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7398,7 +7338,7 @@
+ 		{
+ 			species=8
+ 		}
+-		planet=12
++		planet=13
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7416,7 +7356,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	63=
++	67=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7429,7 +7369,7 @@
+ 			species=8
+ 			category="precursor"
+ 		}
+-		planet=12
++		planet=13
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7462,7 +7402,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	64=
++	68=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7475,7 +7415,7 @@
+ 			species=8
+ 			category="worker"
+ 		}
+-		planet=12
++		planet=13
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+@@ -7491,7 +7431,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	65=
++	69=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+@@ -7504,7 +7444,7 @@
+ 			species=8
+ 			category="specialist"
+ 		}
+-		planet=12
++		planet=13
+ 		ethos=
+ 		{
+ 			ethics=
+@@ -7537,59 +7477,118 @@
+ 		}
+ 		habitability=1
+ 	}
+-	66=
++	70=
++	{
++		killed=yes
++		can_crossbreed=yes
++		can_fill_worker_job=yes
++		can_fill_specialist_job=yes
++		can_fill_ruler_job=yes
++		can_follow_ideology=yes
++		key=
++		{
++			species=234881063
++		}
++		planet=14
++		size=0
++		last_month_growth=0
++		month_start_size=0
++		last_month_growth_details=
++		{
++			key="GROWTH_CAT_OTHER"
++			value=1600
++			key="GROWTH_CAT_PROMOTION"
++			value=-1500
++		}
++		total_attraction=7.35
++		ethics_attraction=
++		{
++			0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.35 0 
++		}
++		habitability=1
++	}
++	71=
++	{
++		killed=yes
++		can_crossbreed=yes
++		can_fill_worker_job=yes
++		can_fill_specialist_job=yes
++		can_fill_ruler_job=yes
++		key=
++		{
++			species=234881066
++		}
++		planet=15
++		size=0
++		last_month_growth=0
++		month_start_size=0
++		last_month_growth_details=
++		{
++			key="GROWTH_CAT_OTHER"
++			value=400
++			key="GROWTH_CAT_PROMOTION"
++			value=0
++		}
++		total_attraction=7.35
++		ethics_attraction=
++		{
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
++		}
++		habitability=1
++	}
++	72=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_fill_precursor_job=yes
+ 		key=
+ 		{
+-			species=8
++			species=234881066
++			category="civilian"
+ 		}
+-		planet=13
++		planet=15
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=2000
++			value=400
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-1999
++			value=-200
+ 		}
+-		total_attraction=5.6
++		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+ 		}
+ 		habitability=1
+ 	}
+-	67=
++	73=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_fill_precursor_job=yes
+ 		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=8
+-			category="precursor"
++			species=234881066
++			category="specialist"
+ 		}
+-		planet=13
++		planet=15
+ 		ethos=
+ 		{
+ 			ethics=
+ 			{
+-				"ethic_spiritualist"
++				"ethic_materialist"
++				"ethic_militarist"
+ 			}
+ 			pops=
+ 			{
+-				345 
++				348 252 
+ 			}
+ 		}
+ 		factions=
+@@ -7598,73 +7597,90 @@
+ 		wanted_factions=
+ 		{
+ 		}
+-		size=345
++		size=600
+ 		last_month_growth=0
+-		month_start_size=345
++		month_start_size=600
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-58
++			value=0
+ 		}
+-		total_attraction=6.16
++		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6.16 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+ 		}
+ 		habitability=1
+ 	}
+-	68=
++	74=
+ 	{
+-		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_fill_precursor_job=yes
++		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=8
++			species=234881066
+ 			category="worker"
+ 		}
+-		planet=13
+-		size=0
++		planet=15
++		ethos=
++		{
++			ethics=
++			{
++				"ethic_materialist"
++				"ethic_militarist"
++			}
++			pops=
++			{
++				812 588 
++			}
++		}
++		factions=
++		{
++		}
++		wanted_factions=
++		{
++		}
++		size=1400
+ 		last_month_growth=0
+-		month_start_size=0
++		month_start_size=1400
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=1
++			value=0
+ 		}
+-		total_attraction=5.6
++		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.6 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+ 		}
+ 		habitability=1
+ 	}
+-	69=
++	75=
+ 	{
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_fill_precursor_job=yes
+ 		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=8
+-			category="specialist"
++			species=234881066
++			category="ruler"
+ 		}
+-		planet=13
++		planet=15
+ 		ethos=
+ 		{
+ 			ethics=
+ 			{
+-				"ethic_spiritualist"
++				"ethic_materialist"
++				"ethic_militarist"
+ 			}
+ 			pops=
+ 			{
+-				1655 
++				116 84 
+ 			}
+ 		}
+ 		factions=
+@@ -7673,52 +7689,46 @@
+ 		wanted_factions=
+ 		{
+ 		}
+-		size=1655
++		size=200
+ 		last_month_growth=0
+-		month_start_size=1655
 -		last_month_growth_details=
 -		{
 -			key="GROWTH_CAT_PROMOTION"
--			value=260
+-			value=58
 -		}
--		total_attraction=5.4
--		ethics_attraction=
--		{
--			0 0 0 0 0 0 0 0 5.4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+-		total_attraction=6.16
++		month_start_size=200
++		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6.16 0 0 0 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
  		}
  		habitability=1
  	}
-+	38=none
- 	39=
+-	70=
++	76=
  	{
  		killed=yes
-@@ -9913,33 +9802,7 @@
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_follow_ideology=yes
+ 		key=
+ 		{
+-			species=234881063
++			species=234881066
+ 		}
+-		planet=14
++		planet=15
+ 		size=0
+ 		last_month_growth=0
+ 		month_start_size=0
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=1600
++			value=100
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-1500
++			value=0
+ 		}
+ 		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+-			0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.35 0 
++			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
  		}
  		habitability=1
  	}
--	131=
+-	71=
++	77=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7736,7 +7746,7 @@
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=400
++			value=100
+ 			key="GROWTH_CAT_PROMOTION"
+ 			value=0
+ 		}
+@@ -7747,7 +7757,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	72=
++	78=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -7757,7 +7767,6 @@
+ 		key=
+ 		{
+ 			species=234881066
+-			category="civilian"
+ 		}
+ 		planet=15
+ 		size=0
+@@ -7766,9 +7775,9 @@
+ 		last_month_growth_details=
+ 		{
+ 			key="GROWTH_CAT_OTHER"
+-			value=400
++			value=100
+ 			key="GROWTH_CAT_PROMOTION"
+-			value=-200
++			value=0
+ 		}
+ 		total_attraction=7.35
+ 		ethics_attraction=
+@@ -7777,42 +7786,25 @@
+ 		}
+ 		habitability=1
+ 	}
+-	73=
++	79=
+ 	{
++		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_follow_ideology=yes
+ 		key=
+ 		{
+ 			species=234881066
+-			category="specialist"
+ 		}
+ 		planet=15
+-		ethos=
+-		{
+-			ethics=
+-			{
+-				"ethic_materialist"
+-				"ethic_militarist"
+-			}
+-			pops=
+-			{
+-				348 252 
+-			}
+-		}
+-		factions=
+-		{
+-		}
+-		wanted_factions=
+-		{
+-		}
+-		size=600
++		size=0
+ 		last_month_growth=0
+-		month_start_size=600
++		month_start_size=0
+ 		last_month_growth_details=
+ 		{
++			key="GROWTH_CAT_OTHER"
++			value=100
+ 			key="GROWTH_CAT_PROMOTION"
+ 			value=0
+ 		}
+@@ -7823,42 +7815,25 @@
+ 		}
+ 		habitability=1
+ 	}
+-	74=
++	80=
+ 	{
++		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_follow_ideology=yes
+ 		key=
+ 		{
+ 			species=234881066
+-			category="worker"
+ 		}
+ 		planet=15
+-		ethos=
+-		{
+-			ethics=
+-			{
+-				"ethic_materialist"
+-				"ethic_militarist"
+-			}
+-			pops=
+-			{
+-				812 588 
+-			}
+-		}
+-		factions=
+-		{
+-		}
+-		wanted_factions=
+-		{
+-		}
+-		size=1400
++		size=0
+ 		last_month_growth=0
+-		month_start_size=1400
++		month_start_size=0
+ 		last_month_growth_details=
+ 		{
++			key="GROWTH_CAT_OTHER"
++			value=100
+ 			key="GROWTH_CAT_PROMOTION"
+ 			value=0
+ 		}
+@@ -7869,40 +7844,28 @@
+ 		}
+ 		habitability=1
+ 	}
+-	75=
++	81=
+ 	{
++		killed=yes
+ 		can_crossbreed=yes
+ 		can_fill_worker_job=yes
+ 		can_fill_specialist_job=yes
+ 		can_fill_ruler_job=yes
+-		can_follow_ideology=yes
+ 		key=
+ 		{
+ 			species=234881066
+-			category="ruler"
+ 		}
+ 		planet=15
+-		ethos=
+-		{
+-			ethics=
+-			{
+-				"ethic_materialist"
+-				"ethic_militarist"
+-			}
+-			pops=
+-			{
+-				116 84 
+-			}
+-		}
+-		factions=
+-		{
+-		}
+-		wanted_factions=
++		size=0
++		last_month_growth=0
++		month_start_size=0
++		last_month_growth_details=
+ 		{
++			key="GROWTH_CAT_OTHER"
++			value=100
++			key="GROWTH_CAT_PROMOTION"
++			value=0
+ 		}
+-		size=200
+-		last_month_growth=0
+-		month_start_size=200
+ 		total_attraction=7.35
+ 		ethics_attraction=
+ 		{
+@@ -7910,181 +7873,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	76=
 -	{
+-		killed=yes
 -		can_crossbreed=yes
 -		can_fill_worker_job=yes
--		can_fill_precursor_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
 -		key=
 -		{
--			species=234881030
--			category="slave_unemployment"
+-			species=234881066
 -		}
--		planet=6
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	77=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		key=
+-		{
+-			species=234881066
+-		}
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	78=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		key=
+-		{
+-			species=234881066
+-		}
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	79=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		key=
+-		{
+-			species=234881066
+-		}
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	80=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		key=
+-		{
+-			species=234881066
+-		}
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	81=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		key=
+-		{
+-			species=234881066
+-		}
+-		planet=15
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=100
+-			key="GROWTH_CAT_PROMOTION"
+-			value=0
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 0 0 0 0 0 4.25 0 
+-		}
+-		habitability=1
+-	}
+-	82=
++	82=
+ 	{
+ 		killed=yes
+ 		can_crossbreed=yes
+@@ -9897,33 +9686,6 @@
+ 			category="slave_unemployment"
+ 		}
+ 		planet=5
 -		factions=
 -		{
 -		}
@@ -185,11 +1628,29 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
 -		}
 -		habitability=1
 -	}
+-	131=
+-	{
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_precursor_job=yes
+-		key=
+-		{
+-			species=234881030
+-			category="slave_unemployment"
+-		}
+-		planet=6
+ 		factions=
+ 		{
+ 		}
+@@ -9940,6 +9702,7 @@
+ 		}
+ 		habitability=1
+ 	}
 +	131=none
  	132=
  	{
  		can_crossbreed=yes
-@@ -11644,384 +11507,34 @@
+@@ -11644,384 +11407,34 @@
  			}
  		}
  		planet=5
@@ -600,7 +2061,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	133=
  	{
  		type="civilian"
-@@ -18514,110 +18027,14 @@
+@@ -18514,110 +17927,14 @@
  		planet=5
  		pop_group=4294967295
  	}
@@ -719,7 +2180,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	588=
  	{
  		type="slave_toiler"
-@@ -29600,11 +29017,6 @@
+@@ -29600,11 +28917,6 @@
  			}
   
  			{
@@ -731,7 +2192,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				to=399
  				length=18
  			}
-@@ -49658,11 +49070,6 @@
+@@ -49658,11 +48970,6 @@
  		{
  			
  			{
@@ -743,7 +2204,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				to=121
  				length=35
  				bridge=yes
-@@ -51240,112 +50647,10 @@
+@@ -51240,112 +50547,10 @@
  		storm_influence_fields=
  		{
  			0 
@@ -857,7 +2318,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	479=
  	{
  		coordinate=
-@@ -55004,11 +54309,6 @@
+@@ -55004,11 +54209,6 @@
  		hyperlane=
  		{
  			
@@ -869,7 +2330,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			{
  				to=155
  				length=27
-@@ -55338,16 +54638,6 @@
+@@ -55338,16 +54538,6 @@
  				bridge=yes
  			}
   
@@ -886,7 +2347,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		asteroid_belts=
  		{
-@@ -59739,36 +59029,12 @@
+@@ -59739,36 +58929,12 @@
  			}
  			design_required_components=4
  			station=107
@@ -924,7 +2385,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		14=
  		{
  			level="starbase_level_citadel"
-@@ -61573,7 +60839,8 @@
+@@ -61573,7 +60739,8 @@
  		}
  		binary_flags=10
  	}
@@ -934,7 +2395,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -61597,25 +60864,25 @@
+@@ -61597,25 +60764,25 @@
  		}
  		pop_groups=
  		{
@@ -966,7 +2427,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		stability=78.5
  		crime=0
-@@ -61645,7 +60912,7 @@
+@@ -61645,7 +60812,7 @@
  		}
  		buildings_cache=
  		{
@@ -975,7 +2436,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		last_month_growth_data=
  		{
-@@ -61773,11 +61040,11 @@
+@@ -61773,11 +60940,11 @@
  		carrier=
  		{
  			type=planet
@@ -989,7 +2450,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -61801,109 +61068,86 @@
+@@ -61801,109 +60968,86 @@
  		}
  		pop_groups=
  		{
@@ -1126,7 +2587,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							growth=0
  						}
  					}
-@@ -61914,55 +61158,37 @@
+@@ -61914,55 +61058,37 @@
  		{
  			growth_and_size=
  			{
@@ -1191,7 +2652,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							growth=0
  						}
  					}
-@@ -61977,11 +61203,10 @@
+@@ -61977,11 +61103,10 @@
  		carrier=
  		{
  			type=planet
@@ -1205,7 +2666,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -62005,56 +61230,56 @@
+@@ -62005,56 +61130,56 @@
  		}
  		pop_groups=
  		{
@@ -1280,7 +2741,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				growth=0
  			}
  			species=
-@@ -62064,7 +61289,7 @@
+@@ -62064,7 +61189,7 @@
  				{
  					growth_and_size=
  					{
@@ -1289,7 +2750,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						growth=0
  					}
  					categories=
-@@ -62072,13 +61297,13 @@
+@@ -62072,13 +61197,13 @@
  						key="precursor"
  						value=
  						{
@@ -1305,7 +2766,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							growth=0
  						}
  						key="worker"
-@@ -62095,7 +61320,7 @@
+@@ -62095,7 +61220,7 @@
  		{
  			growth_and_size=
  			{
@@ -1314,7 +2775,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				growth=0
  			}
  			species=
-@@ -62105,7 +61330,7 @@
+@@ -62105,7 +61230,7 @@
  				{
  					growth_and_size=
  					{
@@ -1323,7 +2784,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						growth=0
  					}
  					categories=
-@@ -62113,13 +61338,13 @@
+@@ -62113,13 +61238,13 @@
  						key="precursor"
  						value=
  						{
@@ -1339,7 +2800,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							growth=0
  						}
  						key="worker"
-@@ -62140,10 +61365,10 @@
+@@ -62140,10 +61265,10 @@
  		carrier=
  		{
  			type=planet
@@ -1352,7 +2813,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -62167,37 +61392,37 @@
+@@ -62167,37 +61292,37 @@
  		}
  		pop_groups=
  		{
@@ -1404,7 +2865,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		manual_designation_changed_date=		"0.01.01"
  		final_designation="col_fe_colony"
  		ascension_tier=0
-@@ -62205,18 +61430,18 @@
+@@ -62205,18 +61330,18 @@
  		{
  			8=
  			{
@@ -1426,7 +2887,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				growth=0
  			}
  			species=
-@@ -62226,7 +61451,7 @@
+@@ -62226,7 +61351,7 @@
  				{
  					growth_and_size=
  					{
@@ -1435,7 +2896,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						growth=0
  					}
  					categories=
-@@ -62234,30 +61459,139 @@
+@@ -62234,30 +61359,139 @@
  						key="precursor"
  						value=
  						{
@@ -1581,7 +3042,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				growth=0
  			}
  			species=
-@@ -62267,7 +61601,7 @@
+@@ -62267,7 +61501,7 @@
  				{
  					growth_and_size=
  					{
@@ -1590,7 +3051,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						growth=0
  					}
  					categories=
-@@ -62275,19 +61609,48 @@
+@@ -62275,19 +61509,48 @@
  						key="precursor"
  						value=
  						{
@@ -1643,7 +3104,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							growth=0
  						}
  					}
-@@ -62302,10 +61665,10 @@
+@@ -62302,10 +61565,10 @@
  		carrier=
  		{
  			type=planet
@@ -1656,7 +3117,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -62329,25 +61692,25 @@
+@@ -62329,25 +61592,25 @@
  		}
  		pop_groups=
  		{
@@ -1688,7 +3149,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		stability=83.55
  		crime=0
-@@ -62372,7 +61735,7 @@
+@@ -62372,7 +61635,7 @@
  		}
  		buildings_cache=
  		{
@@ -1697,7 +3158,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		last_month_growth_data=
  		{
-@@ -62452,10 +61815,10 @@
+@@ -62452,10 +61715,10 @@
  		carrier=
  		{
  			type=planet
@@ -1710,7 +3171,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -62479,25 +61842,25 @@
+@@ -62479,25 +61742,25 @@
  		}
  		pop_groups=
  		{
@@ -1742,7 +3203,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		stability=83.55
  		crime=0
-@@ -62522,7 +61885,7 @@
+@@ -62522,7 +61785,7 @@
  		}
  		buildings_cache=
  		{
@@ -1751,7 +3212,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		last_month_growth_data=
  		{
-@@ -62602,310 +61965,10 @@
+@@ -62602,310 +61865,10 @@
  		carrier=
  		{
  			type=planet
@@ -2064,7 +3525,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		automation=
  		{
-@@ -72700,10 +71763,27 @@
+@@ -72700,10 +71663,27 @@
  			bombardment_damage=0
  			entity=2
  		}
@@ -2095,7 +3556,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=3
  			name=
  			{
-@@ -72715,7 +71795,7 @@
+@@ -72715,7 +71695,7 @@
  						key="NAME"
  						value=
  						{
@@ -2104,7 +3565,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -72725,7 +71805,7 @@
+@@ -72725,7 +71705,7 @@
  			{
  				x=0
  				y=0
@@ -2113,7 +3574,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			orbit=0
-@@ -72734,25 +71814,25 @@
+@@ -72734,25 +71714,25 @@
  			planet_orbitals=
  			{
  			}
@@ -2145,7 +3606,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			name=
  			{
  				key="PLANET_NAME_FORMAT"
-@@ -72763,7 +71843,7 @@
+@@ -72763,7 +71743,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2154,7 +3615,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -72778,12 +71858,12 @@
+@@ -72778,12 +71758,12 @@
   
  				}
  			}
@@ -2171,7 +3632,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			orbit=60
-@@ -72792,7 +71872,7 @@
+@@ -72792,7 +71772,7 @@
  			controller=251658242
  			moons=
  			{
@@ -2180,7 +3641,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			planet_orbitals=
  			{
-@@ -72807,16 +71887,16 @@
+@@ -72807,16 +71787,16 @@
  					flag_days=1080
  				}
  			}
@@ -2202,7 +3663,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -72836,7 +71916,7 @@
+@@ -72836,7 +71816,7 @@
  									key="PARENT"
  									value=
  									{
@@ -2211,7 +3672,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  									}
  								}
   
-@@ -72867,24 +71947,24 @@
+@@ -72867,24 +71847,24 @@
  			binary_flags=576
  			coordinate=
  			{
@@ -2244,7 +3705,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -72896,7 +71976,7 @@
+@@ -72896,7 +71876,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2253,7 +3714,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -72913,9 +71993,9 @@
+@@ -72913,9 +71893,9 @@
  			}
  			coordinate=
  			{
@@ -2266,7 +3727,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			orbit=80
-@@ -72926,11 +72006,11 @@
+@@ -72926,11 +71906,11 @@
  			bombardment_damage=0
  			entity=0
  		}
@@ -2282,7 +3743,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			name=
  			{
  				key="PLANET_NAME_FORMAT"
-@@ -72941,7 +72021,7 @@
+@@ -72941,7 +71921,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2291,7 +3752,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -72956,29 +72036,22 @@
+@@ -72956,29 +71936,22 @@
   
  				}
  			}
@@ -2326,7 +3787,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		{
  			planet_class="pc_asteroid"
  			planet_size=5
-@@ -72993,7 +72066,7 @@
+@@ -72993,7 +71966,7 @@
  						key="prefix"
  						value=
  						{
@@ -2335,7 +3796,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73001,7 +72074,7 @@
+@@ -73001,7 +71974,7 @@
  						key="suffix"
  						value=
  						{
@@ -2344,7 +3805,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73009,9 +72082,9 @@
+@@ -73009,9 +71982,9 @@
  			}
  			coordinate=
  			{
@@ -2357,7 +3818,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			orbit=115
-@@ -73022,7 +72095,7 @@
+@@ -73022,7 +71995,7 @@
  			bombardment_damage=0
  			entity=0
  		}
@@ -2366,7 +3827,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		{
  			planet_class="pc_asteroid"
  			planet_size=5
-@@ -73037,7 +72110,7 @@
+@@ -73037,7 +72010,7 @@
  						key="prefix"
  						value=
  						{
@@ -2375,7 +3836,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73045,7 +72118,7 @@
+@@ -73045,7 +72018,7 @@
  						key="suffix"
  						value=
  						{
@@ -2384,7 +3845,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73053,9 +72126,9 @@
+@@ -73053,9 +72026,9 @@
  			}
  			coordinate=
  			{
@@ -2397,7 +3858,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			orbit=115
-@@ -73066,30 +72139,31 @@
+@@ -73066,30 +72039,31 @@
  			bombardment_damage=0
  			entity=0
  		}
@@ -2438,7 +3899,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73097,29 +72171,23 @@
+@@ -73097,29 +72071,23 @@
  			}
  			coordinate=
  			{
@@ -2476,7 +3937,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73131,7 +72199,7 @@
+@@ -73131,7 +72099,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2485,7 +3946,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73139,7 +72207,7 @@
+@@ -73139,7 +72107,7 @@
  						key="NUMERAL"
  						value=
  						{
@@ -2494,7 +3955,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							literal=yes
  						}
  					}
-@@ -73148,27 +72216,27 @@
+@@ -73148,27 +72116,27 @@
  			}
  			coordinate=
  			{
@@ -2531,7 +3992,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73188,7 +72256,7 @@
+@@ -73188,7 +72156,7 @@
  									key="PARENT"
  									value=
  									{
@@ -2540,7 +4001,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  									}
  								}
   
-@@ -73196,7 +72264,7 @@
+@@ -73196,7 +72164,7 @@
  									key="NUMERAL"
  									value=
  									{
@@ -2549,7 +4010,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  										literal=yes
  									}
  								}
-@@ -73219,69 +72287,37 @@
+@@ -73219,69 +72187,37 @@
  			binary_flags=576
  			coordinate=
  			{
@@ -2632,7 +4093,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73293,7 +72329,7 @@
+@@ -73293,7 +72229,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2641,7 +4102,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73310,16 +72346,16 @@
+@@ -73310,16 +72246,16 @@
  			}
  			coordinate=
  			{
@@ -2662,7 +4123,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			planet_orbitals=
  			{
-@@ -73327,9 +72363,9 @@
+@@ -73327,9 +72263,9 @@
  			bombardment_damage=0
  			entity=1
  		}
@@ -2674,7 +4135,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			planet_size=9
  			carrier_binary_flags=1
  			name=
-@@ -73350,7 +72386,7 @@
+@@ -73350,7 +72286,7 @@
  									key="PARENT"
  									value=
  									{
@@ -2683,7 +4144,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  									}
  								}
   
-@@ -73381,24 +72417,24 @@
+@@ -73381,24 +72317,24 @@
  			binary_flags=576
  			coordinate=
  			{
@@ -2716,7 +4177,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73410,7 +72446,7 @@
+@@ -73410,7 +72346,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2725,7 +4186,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73427,23 +72463,108 @@
+@@ -73427,23 +72363,108 @@
  			}
  			coordinate=
  			{
@@ -2840,7 +4301,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73455,7 +72576,7 @@
+@@ -73455,7 +72476,7 @@
  						key="PARENT"
  						value=
  						{
@@ -2849,7 +4310,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
   
-@@ -73470,30 +72591,29 @@
+@@ -73470,30 +72491,29 @@
   
  				}
  			}
@@ -2887,7 +4348,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			carrier_binary_flags=1
  			name=
  			{
-@@ -73513,951 +72633,7 @@
+@@ -73513,951 +72533,7 @@
  									key="PARENT"
  									value=
  									{
@@ -3840,7 +5301,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  									}
  								}
   
-@@ -399419,7 +397595,7 @@
+@@ -399419,7 +397495,7 @@
  		}
  		sensor_range_fleets=
  		{
@@ -3849,7 +5310,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		faction=
  		{
-@@ -399590,19 +397766,19 @@
+@@ -399590,19 +397666,19 @@
  		}
  		owned_armies=
  		{
@@ -3873,7 +5334,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		ship_design_collection=
  		{
-@@ -400163,10 +398339,6 @@
+@@ -400163,10 +398239,6 @@
  				}
   
  				{
@@ -3884,7 +5345,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					fleet=26
  				}
   
-@@ -400187,18 +398359,6 @@
+@@ -400187,18 +398259,6 @@
  				}
   
  				{
@@ -3903,7 +5364,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					fleet=306
  				}
   
-@@ -436979,7 +435139,7 @@
+@@ -436979,7 +435039,7 @@
  			}
  			28=
  			{
@@ -3912,7 +5373,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				location=
  				{
  					type=2
-@@ -436990,7 +435150,7 @@
+@@ -436990,7 +435050,7 @@
  			}
  			29=
  			{
@@ -3921,7 +5382,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				location=
  				{
  					type=2
-@@ -436999,28 +435159,8 @@
+@@ -436999,28 +435059,8 @@
  				simultaneous=1
  				type=army
  			}
@@ -3952,7 +5413,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			32=
  			{
  				owner=251658242
-@@ -449194,163 +447334,8 @@
+@@ -449194,163 +447234,8 @@
  		}
  		target_coordinate=
  		{
@@ -4118,7 +5579,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=196
  			randomized=no
  		}
-@@ -449373,7 +447358,7 @@
+@@ -449373,7 +447258,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4127,7 +5588,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		fleet=14
  		name=
-@@ -449394,14 +447379,14 @@
+@@ -449394,14 +447279,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4144,7 +5605,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -449504,8 +447489,8 @@
+@@ -449504,8 +447389,8 @@
  		}
  		target_coordinate=
  		{
@@ -4155,7 +5616,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=196
  			randomized=no
  		}
-@@ -449528,7 +447513,7 @@
+@@ -449528,7 +447413,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4164,7 +5625,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		fleet=14
  		name=
-@@ -449549,14 +447534,14 @@
+@@ -449549,14 +447434,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4181,7 +5642,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -449659,8 +447644,8 @@
+@@ -449659,8 +447544,8 @@
  		}
  		target_coordinate=
  		{
@@ -4192,7 +5653,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=196
  			randomized=no
  		}
-@@ -449683,7 +447668,7 @@
+@@ -449683,7 +447568,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4201,7 +5662,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		fleet=14
  		name=
-@@ -449704,14 +447689,14 @@
+@@ -449704,14 +447589,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4218,7 +5679,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -449814,8 +447799,8 @@
+@@ -449814,8 +447699,8 @@
  		}
  		target_coordinate=
  		{
@@ -4229,7 +5690,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=196
  			randomized=no
  		}
-@@ -449838,252 +447823,9 @@
+@@ -449838,252 +447723,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4484,7 +5945,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -450102,14 +447844,14 @@
+@@ -450102,14 +447744,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4501,7 +5962,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -450205,25 +447947,25 @@
+@@ -450205,25 +447847,25 @@
  		}
  		coordinate=
  		{
@@ -4537,7 +5998,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		rotation=0
  		forward_x=0
  		forward_y=1
-@@ -450236,9 +447978,9 @@
+@@ -450236,9 +447878,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4549,7 +6010,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="STARBASE_STATION_NAME_FORMAT_NON_PRIMARY"
-@@ -450257,7 +447999,7 @@
+@@ -450257,7 +447899,7 @@
  								key="NAME"
  								value=
  								{
@@ -4558,7 +6019,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -450270,7 +448012,7 @@
+@@ -450270,7 +447912,7 @@
  		reserve=0
  		ship_design_implementation=
  		{
@@ -4567,7 +6028,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			upgrade=4294967295
  			growth_stage=0
  		}
-@@ -450291,16 +448033,16 @@
+@@ -450291,16 +447933,16 @@
  		}
  		coordinate=
  		{
@@ -4590,7 +6051,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -450324,9 +448066,9 @@
+@@ -450324,9 +447966,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4602,7 +6063,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -450345,7 +448087,7 @@
+@@ -450345,7 +447987,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4611,7 +6072,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -450448,16 +448190,16 @@
+@@ -450448,16 +448090,16 @@
  		}
  		coordinate=
  		{
@@ -4634,7 +6095,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -450479,9 +448221,9 @@
+@@ -450479,9 +448121,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4646,7 +6107,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -450500,7 +448242,7 @@
+@@ -450500,7 +448142,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -4655,7 +6116,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -450603,16 +448345,16 @@
+@@ -450603,16 +448245,16 @@
  		}
  		coordinate=
  		{
@@ -4678,7 +6139,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -450634,26 +448376,9 @@
+@@ -450634,26 +448276,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -4707,7 +6168,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="STARBASE_STATION_NAME_FORMAT_NON_PRIMARY"
-@@ -450664,24 +448389,15 @@
+@@ -450664,24 +448289,15 @@
  					key="PLANET"
  					value=
  					{
@@ -4735,7 +6196,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -450694,283 +448410,63 @@
+@@ -450694,283 +448310,63 @@
  		reserve=0
  		ship_design_implementation=
  		{
@@ -5040,7 +6501,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -450989,7 +448485,7 @@
+@@ -450989,7 +448385,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5049,7 +6510,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -451092,16 +448588,16 @@
+@@ -451092,16 +448488,16 @@
  		}
  		coordinate=
  		{
@@ -5072,7 +6533,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -451120,34 +448616,12 @@
+@@ -451120,34 +448516,12 @@
  		{
  		}
  		combat_action=1
@@ -5109,7 +6570,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -451166,7 +448640,7 @@
+@@ -451166,7 +448540,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5118,7 +6579,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -451269,16 +448743,16 @@
+@@ -451269,16 +448643,16 @@
  		}
  		coordinate=
  		{
@@ -5141,7 +6602,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -451297,15 +448771,10 @@
+@@ -451297,15 +448671,10 @@
  		{
  		}
  		combat_action=1
@@ -5158,7 +6619,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -451327,122 +448796,260 @@
+@@ -451327,122 +448696,260 @@
  		fleet=17
  		name=
  		{
@@ -5462,7 +6923,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		coordinate=
  		{
-@@ -451453,27 +449060,29 @@
+@@ -451453,27 +448960,29 @@
  		}
  		target_coordinate=
  		{
@@ -5504,7 +6965,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		aura_modifier=
  		{
  			weapon_type_strike_craft_weapon_damage_mult=0.2
-@@ -451482,7 +449091,7 @@
+@@ -451482,7 +448991,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5513,7 +6974,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -451520,14 +449129,14 @@
+@@ -451520,14 +449029,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5530,7 +6991,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -451630,8 +449239,8 @@
+@@ -451630,8 +449139,8 @@
  		}
  		target_coordinate=
  		{
@@ -5541,7 +7002,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -451659,7 +449268,7 @@
+@@ -451659,7 +449168,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5550,7 +7011,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -451697,14 +449306,14 @@
+@@ -451697,14 +449206,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5567,7 +7028,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -451807,8 +449416,8 @@
+@@ -451807,8 +449316,8 @@
  		}
  		target_coordinate=
  		{
@@ -5578,7 +7039,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -451836,7 +449445,7 @@
+@@ -451836,7 +449345,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5587,7 +7048,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -451874,14 +449483,14 @@
+@@ -451874,14 +449383,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5604,7 +7065,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -451984,8 +449593,8 @@
+@@ -451984,8 +449493,8 @@
  		}
  		target_coordinate=
  		{
@@ -5615,7 +7076,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452013,7 +449622,7 @@
+@@ -452013,7 +449522,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5624,7 +7085,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452051,14 +449660,14 @@
+@@ -452051,14 +449560,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5641,7 +7102,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -452161,8 +449770,8 @@
+@@ -452161,8 +449670,8 @@
  		}
  		target_coordinate=
  		{
@@ -5652,7 +7113,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452190,7 +449799,7 @@
+@@ -452190,7 +449699,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5661,7 +7122,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452228,14 +449837,14 @@
+@@ -452228,14 +449737,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5678,7 +7139,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -452338,8 +449947,8 @@
+@@ -452338,8 +449847,8 @@
  		}
  		target_coordinate=
  		{
@@ -5689,7 +7150,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452367,7 +449976,7 @@
+@@ -452367,7 +449876,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5698,7 +7159,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452405,14 +450014,14 @@
+@@ -452405,14 +449914,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5715,7 +7176,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -452515,8 +450124,8 @@
+@@ -452515,8 +450024,8 @@
  		}
  		target_coordinate=
  		{
@@ -5726,7 +7187,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452544,7 +450153,7 @@
+@@ -452544,7 +450053,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5735,7 +7196,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452582,14 +450191,14 @@
+@@ -452582,14 +450091,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5752,7 +7213,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -452692,8 +450301,8 @@
+@@ -452692,8 +450201,8 @@
  		}
  		target_coordinate=
  		{
@@ -5763,7 +7224,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452721,7 +450330,7 @@
+@@ -452721,7 +450230,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5772,7 +7233,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452759,14 +450368,14 @@
+@@ -452759,14 +450268,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5789,7 +7250,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -452869,8 +450478,8 @@
+@@ -452869,8 +450378,8 @@
  		}
  		target_coordinate=
  		{
@@ -5800,7 +7261,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -452898,7 +450507,7 @@
+@@ -452898,7 +450407,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -5809,7 +7270,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -452936,14 +450545,14 @@
+@@ -452936,14 +450445,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -5826,7 +7287,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -453046,295 +450655,8 @@
+@@ -453046,295 +450555,8 @@
  		}
  		target_coordinate=
  		{
@@ -6124,7 +7585,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -453362,7 +450684,7 @@
+@@ -453362,7 +450584,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6133,7 +7594,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -453381,7 +450703,7 @@
+@@ -453381,7 +450603,7 @@
  			}
   
  		}
@@ -6142,7 +7603,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -453400,14 +450722,14 @@
+@@ -453400,14 +450622,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -6159,7 +7620,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -453503,15 +450825,15 @@
+@@ -453503,15 +450725,15 @@
  		}
  		coordinate=
  		{
@@ -6179,7 +7640,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=67
  			randomized=no
  		}
-@@ -453539,7 +450861,7 @@
+@@ -453539,7 +450761,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6188,7 +7649,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -453552,302 +450874,162 @@
+@@ -453552,302 +450774,162 @@
  				}
  				source=
  				{
@@ -6552,7 +8013,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		aura_modifier=
  		{
  			weapon_type_strike_craft_weapon_damage_mult=0.2
-@@ -453856,7 +451038,7 @@
+@@ -453856,7 +450938,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6561,7 +8022,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -453869,13 +451051,13 @@
+@@ -453869,13 +450951,13 @@
  				}
  				source=
  				{
@@ -6577,7 +8038,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -453894,14 +451076,14 @@
+@@ -453894,14 +450976,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -6594,7 +8055,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -453997,16 +451179,16 @@
+@@ -453997,16 +451079,16 @@
  		}
  		coordinate=
  		{
@@ -6617,7 +8078,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -454033,7 +451215,7 @@
+@@ -454033,7 +451115,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6626,7 +8087,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454046,15 +451228,125 @@
+@@ -454046,15 +451128,125 @@
  				}
  				source=
  				{
@@ -6754,7 +8215,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			key="SUFFIX_NAME_FORMAT"
  			variables=
  			{
-@@ -454071,14 +451363,14 @@
+@@ -454071,14 +451263,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -6771,7 +8232,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -454174,16 +451466,16 @@
+@@ -454174,16 +451366,16 @@
  		}
  		coordinate=
  		{
@@ -6794,7 +8255,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -454210,7 +451502,7 @@
+@@ -454210,7 +451402,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6803,7 +8264,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454223,13 +451515,13 @@
+@@ -454223,13 +451415,13 @@
  				}
  				source=
  				{
@@ -6819,7 +8280,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -454248,14 +451540,14 @@
+@@ -454248,14 +451440,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -6836,7 +8297,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -454351,16 +451643,16 @@
+@@ -454351,16 +451543,16 @@
  		}
  		coordinate=
  		{
@@ -6859,7 +8320,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -454387,7 +451679,7 @@
+@@ -454387,7 +451579,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -6868,7 +8329,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454409,122 +451701,260 @@
+@@ -454409,122 +451601,260 @@
  		fleet=19
  		name=
  		{
@@ -7172,7 +8633,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		coordinate=
  		{
-@@ -454535,27 +451965,29 @@
+@@ -454535,27 +451865,29 @@
  		}
  		target_coordinate=
  		{
@@ -7214,7 +8675,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		aura_modifier=
  		{
  			weapon_type_strike_craft_weapon_damage_mult=0.2
-@@ -454564,7 +451996,7 @@
+@@ -454564,7 +451896,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7223,7 +8684,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454602,14 +452034,14 @@
+@@ -454602,14 +451934,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7240,7 +8701,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -454712,8 +452144,8 @@
+@@ -454712,8 +452044,8 @@
  		}
  		target_coordinate=
  		{
@@ -7251,7 +8712,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -454741,7 +452173,7 @@
+@@ -454741,7 +452073,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7260,7 +8721,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454779,14 +452211,14 @@
+@@ -454779,14 +452111,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7277,7 +8738,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -454889,8 +452321,8 @@
+@@ -454889,8 +452221,8 @@
  		}
  		target_coordinate=
  		{
@@ -7288,7 +8749,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -454918,7 +452350,7 @@
+@@ -454918,7 +452250,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7297,7 +8758,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -454956,14 +452388,14 @@
+@@ -454956,14 +452288,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7314,7 +8775,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455066,8 +452498,8 @@
+@@ -455066,8 +452398,8 @@
  		}
  		target_coordinate=
  		{
@@ -7325,7 +8786,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -455095,7 +452527,7 @@
+@@ -455095,7 +452427,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7334,7 +8795,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -455133,14 +452565,14 @@
+@@ -455133,14 +452465,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7351,7 +8812,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455243,8 +452675,8 @@
+@@ -455243,8 +452575,8 @@
  		}
  		target_coordinate=
  		{
@@ -7362,7 +8823,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -455272,7 +452704,7 @@
+@@ -455272,7 +452604,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7371,7 +8832,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -455310,14 +452742,14 @@
+@@ -455310,14 +452642,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7388,7 +8849,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455420,8 +452852,8 @@
+@@ -455420,8 +452752,8 @@
  		}
  		target_coordinate=
  		{
@@ -7399,7 +8860,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -455449,7 +452881,7 @@
+@@ -455449,7 +452781,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7408,7 +8869,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -455487,14 +452919,14 @@
+@@ -455487,14 +452819,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7425,7 +8886,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455597,8 +453029,8 @@
+@@ -455597,8 +452929,8 @@
  		}
  		target_coordinate=
  		{
@@ -7436,7 +8897,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -455626,7 +453058,7 @@
+@@ -455626,7 +452958,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7445,7 +8906,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -455664,14 +453096,14 @@
+@@ -455664,14 +452996,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7462,7 +8923,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455774,8 +453206,8 @@
+@@ -455774,8 +453106,8 @@
  		}
  		target_coordinate=
  		{
@@ -7473,7 +8934,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -455803,7 +453235,7 @@
+@@ -455803,7 +453135,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7482,7 +8943,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -455841,14 +453273,14 @@
+@@ -455841,14 +453173,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7499,7 +8960,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -455951,295 +453383,8 @@
+@@ -455951,295 +453283,8 @@
  		}
  		target_coordinate=
  		{
@@ -7797,7 +9258,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -456267,7 +453412,7 @@
+@@ -456267,7 +453312,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7806,7 +9267,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -456286,7 +453431,7 @@
+@@ -456286,7 +453331,7 @@
  			}
   
  		}
@@ -7815,7 +9276,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -456305,14 +453450,14 @@
+@@ -456305,14 +453350,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -7832,7 +9293,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -456408,15 +453553,15 @@
+@@ -456408,15 +453453,15 @@
  		}
  		coordinate=
  		{
@@ -7852,7 +9313,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=276
  			randomized=no
  		}
-@@ -456444,7 +453589,7 @@
+@@ -456444,7 +453489,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -7861,7 +9322,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -456457,302 +453602,162 @@
+@@ -456457,302 +453502,162 @@
  				}
  				source=
  				{
@@ -8225,7 +9686,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		aura_modifier=
  		{
  			weapon_type_strike_craft_weapon_damage_mult=0.2
-@@ -456761,7 +453766,7 @@
+@@ -456761,7 +453666,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8234,7 +9695,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -456774,13 +453779,13 @@
+@@ -456774,13 +453679,13 @@
  				}
  				source=
  				{
@@ -8250,7 +9711,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -456799,14 +453804,14 @@
+@@ -456799,14 +453704,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -8267,7 +9728,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -456902,16 +453907,16 @@
+@@ -456902,16 +453807,16 @@
  		}
  		coordinate=
  		{
@@ -8290,7 +9751,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -456938,7 +453943,7 @@
+@@ -456938,7 +453843,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8299,7 +9760,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -456951,13 +453956,13 @@
+@@ -456951,13 +453856,13 @@
  				}
  				source=
  				{
@@ -8315,7 +9776,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -456976,14 +453981,14 @@
+@@ -456976,14 +453881,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -8332,7 +9793,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -457079,16 +454084,16 @@
+@@ -457079,16 +453984,16 @@
  		}
  		coordinate=
  		{
@@ -8355,7 +9816,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -457115,7 +454120,117 @@
+@@ -457115,7 +454020,117 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8474,7 +9935,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -457128,13 +454243,13 @@
+@@ -457128,13 +454143,13 @@
  				}
  				source=
  				{
@@ -8490,7 +9951,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -457153,14 +454268,14 @@
+@@ -457153,14 +454168,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -8507,7 +9968,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -457256,16 +454371,16 @@
+@@ -457256,16 +454271,16 @@
  		}
  		coordinate=
  		{
@@ -8530,7 +9991,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -457292,7 +454407,7 @@
+@@ -457292,7 +454307,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8539,7 +10000,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -457305,13 +454420,13 @@
+@@ -457305,13 +454320,13 @@
  				}
  				source=
  				{
@@ -8555,7 +10016,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -457330,14 +454445,14 @@
+@@ -457330,14 +454345,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -8572,7 +10033,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -457433,16 +454548,16 @@
+@@ -457433,16 +454448,16 @@
  		}
  		coordinate=
  		{
@@ -8595,7 +10056,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -457469,7 +454584,7 @@
+@@ -457469,7 +454484,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8604,7 +10065,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -457491,122 +454606,260 @@
+@@ -457491,122 +454506,260 @@
  		fleet=21
  		name=
  		{
@@ -8908,7 +10369,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		coordinate=
  		{
-@@ -457617,27 +454870,29 @@
+@@ -457617,27 +454770,29 @@
  		}
  		target_coordinate=
  		{
@@ -8950,7 +10411,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		aura_modifier=
  		{
  			weapon_type_strike_craft_weapon_damage_mult=0.2
-@@ -457646,7 +454901,7 @@
+@@ -457646,7 +454801,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8959,7 +10420,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -457684,14 +454939,14 @@
+@@ -457684,14 +454839,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -8976,7 +10437,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -457794,8 +455049,8 @@
+@@ -457794,8 +454949,8 @@
  		}
  		target_coordinate=
  		{
@@ -8987,7 +10448,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -457823,7 +455078,7 @@
+@@ -457823,7 +454978,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -8996,7 +10457,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -457861,14 +455116,14 @@
+@@ -457861,14 +455016,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9013,7 +10474,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -457971,8 +455226,8 @@
+@@ -457971,8 +455126,8 @@
  		}
  		target_coordinate=
  		{
@@ -9024,7 +10485,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458000,7 +455255,7 @@
+@@ -458000,7 +455155,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9033,7 +10494,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458038,14 +455293,14 @@
+@@ -458038,14 +455193,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9050,7 +10511,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -458148,8 +455403,8 @@
+@@ -458148,8 +455303,8 @@
  		}
  		target_coordinate=
  		{
@@ -9061,7 +10522,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458177,7 +455432,7 @@
+@@ -458177,7 +455332,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9070,7 +10531,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458215,14 +455470,14 @@
+@@ -458215,14 +455370,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9087,7 +10548,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -458325,8 +455580,8 @@
+@@ -458325,8 +455480,8 @@
  		}
  		target_coordinate=
  		{
@@ -9098,7 +10559,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458354,7 +455609,7 @@
+@@ -458354,7 +455509,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9107,7 +10568,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458392,14 +455647,14 @@
+@@ -458392,14 +455547,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9124,7 +10585,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -458502,8 +455757,8 @@
+@@ -458502,8 +455657,8 @@
  		}
  		target_coordinate=
  		{
@@ -9135,7 +10596,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458531,7 +455786,7 @@
+@@ -458531,7 +455686,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9144,7 +10605,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458569,14 +455824,14 @@
+@@ -458569,14 +455724,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9161,7 +10622,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -458679,8 +455934,8 @@
+@@ -458679,8 +455834,8 @@
  		}
  		target_coordinate=
  		{
@@ -9172,7 +10633,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458708,7 +455963,7 @@
+@@ -458708,7 +455863,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9181,7 +10642,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458746,14 +456001,14 @@
+@@ -458746,14 +455901,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9198,7 +10659,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -458856,8 +456111,8 @@
+@@ -458856,8 +456011,8 @@
  		}
  		target_coordinate=
  		{
@@ -9209,7 +10670,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -458885,7 +456140,7 @@
+@@ -458885,7 +456040,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9218,7 +10679,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -458904,117 +456159,7 @@
+@@ -458904,117 +456059,7 @@
  			}
   
  		}
@@ -9337,7 +10798,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -459033,14 +456178,14 @@
+@@ -459033,14 +456078,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9354,7 +10815,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -459136,15 +456281,15 @@
+@@ -459136,15 +456181,15 @@
  		}
  		coordinate=
  		{
@@ -9374,7 +10835,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -459172,7 +456317,7 @@
+@@ -459172,7 +456217,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9383,7 +10844,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -459191,7 +456336,7 @@
+@@ -459191,7 +456236,7 @@
  			}
   
  		}
@@ -9392,7 +10853,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -459210,14 +456355,14 @@
+@@ -459210,14 +456255,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9409,7 +10870,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -459313,15 +456458,15 @@
+@@ -459313,15 +456358,15 @@
  		}
  		coordinate=
  		{
@@ -9429,7 +10890,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=410
  			randomized=no
  		}
-@@ -459349,7 +456494,7 @@
+@@ -459349,7 +456394,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -9438,7 +10899,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -459357,244 +456502,132 @@
+@@ -459357,244 +456402,132 @@
  			{
  				id=
  				{
@@ -9725,7 +11186,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				targeting_module=
  				{
  				}
-@@ -459602,44 +456635,43 @@
+@@ -459602,44 +456535,43 @@
  		}
  		coordinate=
  		{
@@ -9789,7 +11250,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -459647,18 +456679,18 @@
+@@ -459647,18 +456579,18 @@
  			{
  				id=
  				{
@@ -9813,7 +11274,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -459677,14 +456709,14 @@
+@@ -459677,14 +456609,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9830,7 +11291,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -459780,25 +456812,25 @@
+@@ -459780,25 +456712,25 @@
  		}
  		coordinate=
  		{
@@ -9866,7 +11327,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		rotation=0
  		forward_x=0
  		forward_y=1
-@@ -459810,12 +456842,13 @@
+@@ -459810,12 +456742,13 @@
  		combat_action=1
  		aura_modifier=
  		{
@@ -9882,7 +11343,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -459823,18 +456856,18 @@
+@@ -459823,18 +456756,18 @@
  			{
  				id=
  				{
@@ -9906,7 +11367,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -459853,14 +456886,14 @@
+@@ -459853,14 +456786,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -9923,7 +11384,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -459956,25 +456989,25 @@
+@@ -459956,25 +456889,25 @@
  		}
  		coordinate=
  		{
@@ -9959,7 +11420,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		rotation=0
  		forward_x=0
  		forward_y=1
-@@ -459986,12 +457019,123 @@
+@@ -459986,12 +456919,123 @@
  		combat_action=1
  		aura_modifier=
  		{
@@ -10085,7 +11546,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -459999,18 +457143,18 @@
+@@ -459999,18 +457043,18 @@
  			{
  				id=
  				{
@@ -10109,7 +11570,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -460029,14 +457173,14 @@
+@@ -460029,14 +457073,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10126,7 +11587,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -460132,25 +457276,25 @@
+@@ -460132,25 +457176,25 @@
  		}
  		coordinate=
  		{
@@ -10162,7 +11623,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		rotation=0
  		forward_x=0
  		forward_y=1
-@@ -460162,12 +457306,13 @@
+@@ -460162,12 +457206,13 @@
  		combat_action=1
  		aura_modifier=
  		{
@@ -10178,7 +11639,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -460175,18 +457320,18 @@
+@@ -460175,18 +457220,18 @@
  			{
  				id=
  				{
@@ -10202,7 +11663,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -460205,14 +457350,14 @@
+@@ -460205,14 +457250,14 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10219,7 +11680,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		ship_design_implementation=
  		{
  			design=121
-@@ -460308,25 +457453,25 @@
+@@ -460308,25 +457353,25 @@
  		}
  		coordinate=
  		{
@@ -10255,7 +11716,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		rotation=0
  		forward_x=0
  		forward_y=1
-@@ -460338,12 +457483,13 @@
+@@ -460338,12 +457383,13 @@
  		combat_action=1
  		aura_modifier=
  		{
@@ -10271,7 +11732,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -460356,13 +457502,13 @@
+@@ -460356,13 +457402,13 @@
  				}
  				source=
  				{
@@ -10287,7 +11748,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="STARBASE_STATION_NAME_FORMAT_NON_PRIMARY"
-@@ -460381,7 +457527,7 @@
+@@ -460381,7 +457427,7 @@
  								key="NAME"
  								value=
  								{
@@ -10296,7 +11757,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -460394,7 +457540,7 @@
+@@ -460394,7 +457440,7 @@
  		reserve=0
  		ship_design_implementation=
  		{
@@ -10305,7 +11766,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			upgrade=4294967295
  			growth_stage=0
  		}
-@@ -460596,16 +457742,16 @@
+@@ -460596,16 +457642,16 @@
  		}
  		coordinate=
  		{
@@ -10328,7 +11789,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -460633,7 +457779,7 @@
+@@ -460633,7 +457679,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10337,7 +11798,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -460646,13 +457792,13 @@
+@@ -460646,13 +457692,13 @@
  				}
  				source=
  				{
@@ -10353,7 +11814,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -460671,7 +457817,7 @@
+@@ -460671,7 +457717,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10362,7 +11823,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -460774,16 +457920,16 @@
+@@ -460774,16 +457820,16 @@
  		}
  		coordinate=
  		{
@@ -10385,7 +11846,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -460809,7 +457955,7 @@
+@@ -460809,7 +457855,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10394,7 +11855,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -460822,13 +457968,13 @@
+@@ -460822,13 +457868,13 @@
  				}
  				source=
  				{
@@ -10410,7 +11871,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -460847,7 +457993,7 @@
+@@ -460847,7 +457893,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10419,7 +11880,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -460950,16 +458096,16 @@
+@@ -460950,16 +457996,16 @@
  		}
  		coordinate=
  		{
@@ -10442,7 +11903,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -460985,7 +458131,7 @@
+@@ -460985,7 +458031,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10451,7 +11912,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -460998,13 +458144,13 @@
+@@ -460998,13 +458044,13 @@
  				}
  				source=
  				{
@@ -10467,7 +11928,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -461023,7 +458169,7 @@
+@@ -461023,7 +458069,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10476,7 +11937,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -461126,16 +458272,16 @@
+@@ -461126,16 +458172,16 @@
  		}
  		coordinate=
  		{
@@ -10499,7 +11960,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -461161,7 +458307,7 @@
+@@ -461161,7 +458207,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10508,7 +11969,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -461174,13 +458320,13 @@
+@@ -461174,13 +458220,13 @@
  				}
  				source=
  				{
@@ -10524,7 +11985,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -461199,7 +458345,7 @@
+@@ -461199,7 +458245,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10533,7 +11994,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -461302,16 +458448,16 @@
+@@ -461302,16 +458348,16 @@
  		}
  		coordinate=
  		{
@@ -10556,7 +12017,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -461337,7 +458483,7 @@
+@@ -461337,7 +458383,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10565,7 +12026,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -461350,13 +458496,13 @@
+@@ -461350,13 +458396,13 @@
  				}
  				source=
  				{
@@ -10581,7 +12042,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="STARBASE_STATION_NAME_FORMAT_NON_PRIMARY"
-@@ -461375,7 +458521,7 @@
+@@ -461375,7 +458421,7 @@
  								key="NAME"
  								value=
  								{
@@ -10590,7 +12051,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -461388,7 +458534,7 @@
+@@ -461388,7 +458434,7 @@
  		reserve=0
  		ship_design_implementation=
  		{
@@ -10599,7 +12060,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			upgrade=4294967295
  			growth_stage=0
  		}
-@@ -461590,16 +458736,16 @@
+@@ -461590,16 +458636,16 @@
  		}
  		coordinate=
  		{
@@ -10622,7 +12083,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -461627,7 +458773,7 @@
+@@ -461627,7 +458673,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10631,7 +12092,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -461640,13 +458786,13 @@
+@@ -461640,13 +458686,13 @@
  				}
  				source=
  				{
@@ -10647,7 +12108,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -461665,7 +458811,7 @@
+@@ -461665,7 +458711,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10656,7 +12117,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -461768,16 +458914,16 @@
+@@ -461768,16 +458814,16 @@
  		}
  		coordinate=
  		{
@@ -10679,7 +12140,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -461803,7 +458949,7 @@
+@@ -461803,7 +458849,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10688,7 +12149,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -461816,13 +458962,13 @@
+@@ -461816,13 +458862,13 @@
  				}
  				source=
  				{
@@ -10704,7 +12165,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -461841,7 +458987,7 @@
+@@ -461841,7 +458887,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10713,7 +12174,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -461944,16 +459090,16 @@
+@@ -461944,16 +458990,16 @@
  		}
  		coordinate=
  		{
@@ -10736,7 +12197,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -461979,7 +459125,7 @@
+@@ -461979,7 +459025,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10745,7 +12206,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -461992,13 +459138,13 @@
+@@ -461992,13 +459038,13 @@
  				}
  				source=
  				{
@@ -10761,7 +12222,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -462017,7 +459163,7 @@
+@@ -462017,7 +459063,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10770,7 +12231,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -462120,16 +459266,16 @@
+@@ -462120,16 +459166,16 @@
  		}
  		coordinate=
  		{
@@ -10793,7 +12254,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -462155,7 +459301,7 @@
+@@ -462155,7 +459201,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10802,7 +12263,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -462168,13 +459314,13 @@
+@@ -462168,13 +459214,13 @@
  				}
  				source=
  				{
@@ -10818,7 +12279,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="SUFFIX_NAME_FORMAT"
-@@ -462193,7 +459339,7 @@
+@@ -462193,7 +459239,7 @@
  					key="SUFFIX"
  					value=
  					{
@@ -10827,7 +12288,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						literal=yes
  					}
  				}
-@@ -462296,16 +459442,16 @@
+@@ -462296,16 +459342,16 @@
  		}
  		coordinate=
  		{
@@ -10850,7 +12311,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=0.78519
-@@ -462331,6 +459477,11 @@
+@@ -462331,6 +459377,11 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -10862,7 +12323,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	117=
  	{
  		auras=
-@@ -654642,110 +651793,15 @@
+@@ -654642,110 +651693,15 @@
  		}
  		coordinate=
  		{
@@ -10977,7 +12438,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			origin=537
  			randomized=no
  		}
-@@ -654769,214 +651825,7 @@
+@@ -654769,214 +651725,7 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -11193,7 +12654,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		auras=
  		{
-@@ -654989,13 +651838,13 @@
+@@ -654989,13 +651738,13 @@
  				}
  				source=
  				{
@@ -11209,7 +12670,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		name=
  		{
  			key="shipclass_mining_station_name"
-@@ -655014,7 +651863,7 @@
+@@ -655014,7 +651763,7 @@
  								key="NAME"
  								value=
  								{
@@ -11218,7 +12679,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -655039,16 +651888,16 @@
+@@ -655039,16 +651788,16 @@
  		}
  		coordinate=
  		{
@@ -11241,7 +12702,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			randomized=no
  		}
  		post_move_angle=-0.78561
-@@ -655071,6 +651920,9 @@
+@@ -655071,6 +651820,9 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -11251,7 +12712,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	1947=
  	{
  		auras=
-@@ -659332,206 +656184,24 @@
+@@ -659332,206 +656084,24 @@
  		}
  		properties=
  		{
@@ -11466,7 +12927,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -659543,7 +656213,7 @@
+@@ -659543,7 +656113,7 @@
  					key="NAME"
  					value=
  					{
@@ -11475,7 +12936,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
   
-@@ -659583,7 +656253,7 @@
+@@ -659583,7 +656153,7 @@
  		}
  		ships=
  		{
@@ -11484,7 +12945,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -659628,7 +656298,7 @@
+@@ -659628,7 +656198,7 @@
  		}
  		ground_support_stance="selective"
  		fleet_stance=evasive
@@ -11493,7 +12954,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -659647,8 +656317,8 @@
+@@ -659647,8 +656217,8 @@
  			}
  			coordinate=
  			{
@@ -11504,7 +12965,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=349
  				randomized=no
  			}
-@@ -659678,7 +656348,7 @@
+@@ -659678,7 +656248,7 @@
  			{
  				orbitable=
  				{
@@ -11513,7 +12974,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=0
  			}
-@@ -659702,9 +656372,7 @@
+@@ -659702,9 +656272,7 @@
  			civilian=yes
  			mobile=yes
  			valid_for_combat=yes
@@ -11523,7 +12984,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		hit_points=300.00000
  		military_power=0.00000
-@@ -659715,16 +656383,59 @@
+@@ -659715,16 +656283,59 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -11587,7 +13048,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -659768,7 +656479,8 @@
+@@ -659768,7 +656379,8 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -11597,7 +13058,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -659782,14 +656494,14 @@
+@@ -659782,14 +656394,14 @@
  			formation=
  			{
  				scale=1
@@ -11616,7 +13077,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -659816,6 +656528,11 @@
+@@ -659816,6 +656428,11 @@
  			}
  			orbit=
  			{
@@ -11628,7 +13089,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -659834,30 +656551,32 @@
+@@ -659834,30 +656451,32 @@
  		}
  		properties=
  		{
@@ -11669,7 +13130,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -659915,13 +656634,13 @@
+@@ -659915,13 +656534,13 @@
  			formation=
  			{
  				scale=1
@@ -11686,7 +13147,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -659973,24 +656692,24 @@
+@@ -659973,24 +656592,24 @@
  			dirty_cloaking_strength=yes
  		}
  		hit_points=56400.00000
@@ -11717,7 +13178,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660048,13 +656767,13 @@
+@@ -660048,13 +656667,13 @@
  			formation=
  			{
  				scale=1
@@ -11734,7 +13195,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660105,24 +656824,25 @@
+@@ -660105,24 +656724,25 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -11766,7 +13227,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660166,7 +656886,7 @@
+@@ -660166,7 +656786,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -11775,7 +13236,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -660180,13 +656900,13 @@
+@@ -660180,13 +656800,13 @@
  			formation=
  			{
  				scale=1
@@ -11792,7 +13253,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660232,28 +656952,29 @@
+@@ -660232,28 +656852,29 @@
  		}
  		properties=
  		{
@@ -11828,7 +13289,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660297,8 +657018,7 @@
+@@ -660297,8 +656918,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -11838,7 +13299,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -660312,13 +657032,13 @@
+@@ -660312,13 +656932,13 @@
  			formation=
  			{
  				scale=1
@@ -11855,7 +13316,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660364,13 +657084,11 @@
+@@ -660364,13 +656984,11 @@
  		}
  		properties=
  		{
@@ -11870,7 +13331,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		military_power=0.00000
  		diplomacy_weight=0.00000
  		cached_killed_ships=0
-@@ -660379,15 +657097,15 @@
+@@ -660379,15 +656997,15 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -11889,7 +13350,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660446,13 +657164,13 @@
+@@ -660446,13 +657064,13 @@
  			formation=
  			{
  				scale=1
@@ -11906,7 +13367,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660513,15 +657231,15 @@
+@@ -660513,15 +657131,15 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -11925,7 +13386,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660580,13 +657298,13 @@
+@@ -660580,13 +657198,13 @@
  			formation=
  			{
  				scale=1
@@ -11942,7 +13403,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660647,39 +657365,15 @@
+@@ -660647,39 +657265,15 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -11985,7 +13446,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660723,7 +657417,8 @@
+@@ -660723,7 +657317,8 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -11995,7 +13456,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -660737,13 +657432,13 @@
+@@ -660737,13 +657332,13 @@
  			formation=
  			{
  				scale=1
@@ -12013,7 +13474,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=196
  				randomized=no
  			}
-@@ -660771,11 +657466,6 @@
+@@ -660771,11 +657366,6 @@
  			}
  			orbit=
  			{
@@ -12025,7 +13486,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -660794,21 +657484,22 @@
+@@ -660794,21 +657384,22 @@
  		}
  		properties=
  		{
@@ -12054,7 +13515,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -660828,7 +657519,7 @@
+@@ -660828,7 +657419,7 @@
  								key="NAME"
  								value=
  								{
@@ -12063,7 +13524,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -660840,7 +657531,7 @@
+@@ -660840,7 +657431,7 @@
  		}
  		ships=
  		{
@@ -12072,7 +13533,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -660903,9 +657594,9 @@
+@@ -660903,9 +657494,9 @@
  			}
  			coordinate=
  			{
@@ -12085,7 +13546,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -660934,7 +657625,7 @@
+@@ -660934,7 +657525,7 @@
  			{
  				orbitable=
  				{
@@ -12094,7 +13555,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -660960,16 +657651,16 @@
+@@ -660960,16 +657551,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12115,7 +13576,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -660989,7 +657680,7 @@
+@@ -660989,7 +657580,7 @@
  								key="NAME"
  								value=
  								{
@@ -12124,7 +13585,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -661001,7 +657692,7 @@
+@@ -661001,7 +657592,7 @@
  		}
  		ships=
  		{
@@ -12133,7 +13594,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661064,9 +657755,9 @@
+@@ -661064,9 +657655,9 @@
  			}
  			coordinate=
  			{
@@ -12146,7 +13607,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -661095,7 +657786,7 @@
+@@ -661095,7 +657686,7 @@
  			{
  				orbitable=
  				{
@@ -12155,7 +13616,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661130,7 +657821,7 @@
+@@ -661130,7 +657721,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -12164,7 +13625,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661142,24 +657833,15 @@
+@@ -661142,24 +657733,15 @@
  					key="PLANET"
  					value=
  					{
@@ -12192,7 +13653,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -661171,7 +657853,7 @@
+@@ -661171,7 +657753,7 @@
  		}
  		ships=
  		{
@@ -12201,7 +13662,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661234,9 +657916,9 @@
+@@ -661234,9 +657816,9 @@
  			}
  			coordinate=
  			{
@@ -12214,7 +13675,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -661265,7 +657947,7 @@
+@@ -661265,7 +657847,7 @@
  			{
  				orbitable=
  				{
@@ -12223,7 +13684,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661291,16 +657973,16 @@
+@@ -661291,16 +657873,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12244,7 +13705,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661312,18 +657994,27 @@
+@@ -661312,18 +657894,27 @@
  					key="PLANET"
  					value=
  					{
@@ -12274,7 +13735,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
  				}
-@@ -661332,7 +658023,7 @@
+@@ -661332,7 +657923,7 @@
  		}
  		ships=
  		{
@@ -12283,7 +13744,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661395,8 +658086,8 @@
+@@ -661395,8 +657986,8 @@
  			}
  			coordinate=
  			{
@@ -12294,7 +13755,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=67
  				randomized=no
  			}
-@@ -661426,7 +658117,7 @@
+@@ -661426,7 +658017,7 @@
  			{
  				orbitable=
  				{
@@ -12303,7 +13764,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661452,16 +658143,16 @@
+@@ -661452,16 +658043,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12324,7 +13785,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661473,24 +658164,15 @@
+@@ -661473,24 +658064,15 @@
  					key="PLANET"
  					value=
  					{
@@ -12352,7 +13813,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -661502,7 +658184,7 @@
+@@ -661502,7 +658084,7 @@
  		}
  		ships=
  		{
@@ -12361,7 +13822,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661565,9 +658247,9 @@
+@@ -661565,9 +658147,9 @@
  			}
  			coordinate=
  			{
@@ -12374,7 +13835,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -661596,7 +658278,7 @@
+@@ -661596,7 +658178,7 @@
  			{
  				orbitable=
  				{
@@ -12383,7 +13844,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661622,16 +658304,16 @@
+@@ -661622,16 +658204,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12404,7 +13865,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661643,18 +658325,27 @@
+@@ -661643,18 +658225,27 @@
  					key="PLANET"
  					value=
  					{
@@ -12434,7 +13895,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
  				}
-@@ -661663,7 +658354,7 @@
+@@ -661663,7 +658254,7 @@
  		}
  		ships=
  		{
@@ -12443,7 +13904,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661726,8 +658417,8 @@
+@@ -661726,8 +658317,8 @@
  			}
  			coordinate=
  			{
@@ -12454,7 +13915,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=276
  				randomized=no
  			}
-@@ -661757,7 +658448,7 @@
+@@ -661757,7 +658348,7 @@
  			{
  				orbitable=
  				{
@@ -12463,7 +13924,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661783,16 +658474,16 @@
+@@ -661783,16 +658374,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12484,7 +13945,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661804,24 +658495,15 @@
+@@ -661804,24 +658395,15 @@
  					key="PLANET"
  					value=
  					{
@@ -12512,7 +13973,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -661833,7 +658515,7 @@
+@@ -661833,7 +658415,7 @@
  		}
  		ships=
  		{
@@ -12521,7 +13982,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -661896,9 +658578,9 @@
+@@ -661896,9 +658478,9 @@
  			}
  			coordinate=
  			{
@@ -12534,7 +13995,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -661927,7 +658609,7 @@
+@@ -661927,7 +658509,7 @@
  			{
  				orbitable=
  				{
@@ -12543,7 +14004,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -661953,16 +658635,16 @@
+@@ -661953,16 +658535,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12564,7 +14025,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -661974,18 +658656,27 @@
+@@ -661974,18 +658556,27 @@
  					key="PLANET"
  					value=
  					{
@@ -12594,7 +14055,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						}
  					}
  				}
-@@ -661994,7 +658685,7 @@
+@@ -661994,7 +658585,7 @@
  		}
  		ships=
  		{
@@ -12603,7 +14064,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -662057,8 +658748,8 @@
+@@ -662057,8 +658648,8 @@
  			}
  			coordinate=
  			{
@@ -12614,7 +14075,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=410
  				randomized=no
  			}
-@@ -662088,7 +658779,7 @@
+@@ -662088,7 +658679,7 @@
  			{
  				orbitable=
  				{
@@ -12623,7 +14084,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -662114,16 +658805,16 @@
+@@ -662114,16 +658705,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12644,7 +14105,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -662143,7 +658834,7 @@
+@@ -662143,7 +658734,7 @@
  								key="NAME"
  								value=
  								{
@@ -12653,7 +14114,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -662155,7 +658846,7 @@
+@@ -662155,7 +658746,7 @@
  		}
  		ships=
  		{
@@ -12662,7 +14123,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -662218,9 +658909,9 @@
+@@ -662218,9 +658809,9 @@
  			}
  			coordinate=
  			{
@@ -12675,7 +14136,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -662249,7 +658940,7 @@
+@@ -662249,7 +658840,7 @@
  			{
  				orbitable=
  				{
@@ -12684,7 +14145,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -662275,16 +658966,16 @@
+@@ -662275,16 +658866,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -12705,7 +14166,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -662304,7 +658995,7 @@
+@@ -662304,7 +658895,7 @@
  								key="NAME"
  								value=
  								{
@@ -12714,7 +14175,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -662316,7 +659007,7 @@
+@@ -662316,7 +658907,7 @@
  		}
  		ships=
  		{
@@ -12723,7 +14184,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -662379,9 +659070,9 @@
+@@ -662379,9 +658970,9 @@
  			}
  			coordinate=
  			{
@@ -12736,7 +14197,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -662410,7 +659101,7 @@
+@@ -662410,7 +659001,7 @@
  			{
  				orbitable=
  				{
@@ -12745,7 +14206,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -662445,7 +659136,7 @@
+@@ -662445,7 +659036,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -12754,7 +14215,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -662465,7 +659156,7 @@
+@@ -662465,7 +659056,7 @@
  								key="NAME"
  								value=
  								{
@@ -12763,7 +14224,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -662477,7 +659168,7 @@
+@@ -662477,7 +659068,7 @@
  		}
  		ships=
  		{
@@ -12772,7 +14233,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -662540,9 +659231,9 @@
+@@ -662540,9 +659131,9 @@
  			}
  			coordinate=
  			{
@@ -12785,7 +14246,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -662571,7 +659262,7 @@
+@@ -662571,7 +659162,7 @@
  			{
  				orbitable=
  				{
@@ -12794,7 +14255,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -662606,6 +659297,7 @@
+@@ -662606,6 +659197,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -12802,7 +14263,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	26=
  	{
  		name=
-@@ -705077,867 +701769,9 @@
+@@ -705077,867 +701669,9 @@
  			{
  				orbitable=
  				{
@@ -13672,7 +15133,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -705954,34 +701788,84 @@
+@@ -705954,34 +701688,84 @@
  				bypass_to=4294967295
  			}
  		}
@@ -13768,7 +15229,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -706025,8 +701909,7 @@
+@@ -706025,8 +701809,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -13778,7 +15239,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -706040,14 +701923,14 @@
+@@ -706040,14 +701823,14 @@
  			formation=
  			{
  				scale=1
@@ -13797,7 +15258,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -706076,9 +701959,9 @@
+@@ -706076,9 +701859,9 @@
  			{
  				orbitable=
  				{
@@ -13809,7 +15270,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -706095,84 +701978,34 @@
+@@ -706095,84 +701878,34 @@
  				bypass_to=4294967295
  			}
  		}
@@ -13905,7 +15366,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -706216,8 +702049,13 @@
+@@ -706216,8 +701949,13 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -13920,7 +15381,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		mia_from=
  		{
  			x=0
-@@ -706229,15 +702067,15 @@
+@@ -706229,15 +701967,15 @@
  		{
  			formation=
  			{
@@ -13941,7 +15402,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -706266,9 +702104,9 @@
+@@ -706266,9 +702004,9 @@
  			{
  				orbitable=
  				{
@@ -13953,7 +15414,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -706285,31 +702123,55 @@
+@@ -706285,31 +702023,55 @@
  				bypass_to=4294967295
  			}
  		}
@@ -14017,7 +15478,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		actions=
  		{
  			repeat=
-@@ -706328,16 +702190,16 @@
+@@ -706328,16 +702090,16 @@
  				scope=
  				{
  					type=fleet
@@ -14038,7 +15499,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						random_allowed=yes
  						saved_event_target=
  						{
-@@ -706350,9 +702212,9 @@
+@@ -706350,9 +702112,9 @@
  					from=
  					{
  						type=galactic_object
@@ -14050,7 +15511,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						random_allowed=yes
  						saved_event_target=
  						{
-@@ -706367,14 +702229,14 @@
+@@ -706367,14 +702129,14 @@
  						type=country
  						id=469762069
  						opener_id=4294967295
@@ -14068,7 +15529,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							random_allowed=yes
  							saved_event_target=
  							{
-@@ -706387,9 +702249,9 @@
+@@ -706387,9 +702149,9 @@
  						from=
  						{
  							type=galactic_object
@@ -14080,7 +15541,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  							random_allowed=yes
  							saved_event_target=
  							{
-@@ -706402,16 +702264,16 @@
+@@ -706402,16 +702164,16 @@
  						prev=
  						{
  							type=planet
@@ -14101,7 +15562,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								random_allowed=yes
  								saved_event_target=
  								{
-@@ -706424,9 +702286,9 @@
+@@ -706424,9 +702186,9 @@
  							from=
  							{
  								type=galactic_object
@@ -14113,7 +15574,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								random_allowed=yes
  								saved_event_target=
  								{
-@@ -706439,9 +702301,9 @@
+@@ -706439,9 +702201,9 @@
  							prev=
  							{
  								type=galactic_object
@@ -14125,7 +15586,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								random_allowed=yes
  								saved_event_target=
  								{
-@@ -706459,7 +702321,7 @@
+@@ -706459,7 +702221,7 @@
  		}
  		ships=
  		{
@@ -14134,7 +15595,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -706523,9 +702385,9 @@
+@@ -706523,9 +702285,9 @@
  			}
  			coordinate=
  			{
@@ -14147,7 +15608,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -706554,7 +702416,7 @@
+@@ -706554,7 +702316,7 @@
  			{
  				orbitable=
  				{
@@ -14156,7 +15617,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=0
  			}
-@@ -706585,7 +702447,7 @@
+@@ -706585,7 +702347,7 @@
  					target=
  					{
  						type=2
@@ -14165,7 +15626,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
  				can_reach=yes
-@@ -706600,16 +702462,16 @@
+@@ -706600,16 +702362,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -14186,7 +15647,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -706637,7 +702499,7 @@
+@@ -706637,7 +702399,7 @@
  											key="PARENT"
  											value=
  											{
@@ -14195,7 +15656,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  											}
  										}
   
-@@ -706671,7 +702533,7 @@
+@@ -706671,7 +702433,7 @@
  		}
  		ships=
  		{
@@ -14204,7 +15665,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -706734,9 +702596,9 @@
+@@ -706734,9 +702496,9 @@
  			}
  			coordinate=
  			{
@@ -14217,7 +15678,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -706765,7 +702627,7 @@
+@@ -706765,7 +702527,7 @@
  			{
  				orbitable=
  				{
@@ -14226,7 +15687,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -706800,18 +702662,18 @@
+@@ -706800,18 +702562,18 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -14249,7 +15710,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -706869,15 +702731,15 @@
+@@ -706869,15 +702631,15 @@
  		{
  			formation=
  			{
@@ -14270,7 +15731,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -706904,6 +702766,11 @@
+@@ -706904,6 +702666,11 @@
  			}
  			orbit=
  			{
@@ -14282,7 +15743,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -706929,12 +702796,10 @@
+@@ -706929,12 +702696,10 @@
  				bombard_target=4294967295
  				return_coordinate=
  				{
@@ -14298,7 +15759,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
  				can_reach=yes
-@@ -706949,27 +702814,57 @@
+@@ -706949,27 +702714,57 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -14365,7 +15826,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707013,8 +702908,7 @@
+@@ -707013,8 +702808,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -14375,7 +15836,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -707027,15 +702921,15 @@
+@@ -707027,15 +702821,15 @@
  		{
  			formation=
  			{
@@ -14396,7 +15857,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -707062,6 +702956,11 @@
+@@ -707062,6 +702856,11 @@
  			}
  			orbit=
  			{
@@ -14408,7 +15869,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -707078,53 +702977,181 @@
+@@ -707078,53 +702877,181 @@
  				bypass_to=4294967295
  			}
  		}
@@ -14620,7 +16081,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707168,12 +703195,9 @@
+@@ -707168,12 +703095,9 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -14635,7 +16096,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		mia_from=
  		{
  			x=0
-@@ -707191,9 +703215,9 @@
+@@ -707191,9 +703115,9 @@
  			}
  			coordinate=
  			{
@@ -14648,7 +16109,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -707222,7 +703246,7 @@
+@@ -707222,7 +703146,7 @@
  			{
  				orbitable=
  				{
@@ -14657,7 +16118,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=0
  			}
-@@ -707241,34 +703265,245 @@
+@@ -707241,34 +703165,245 @@
  				bypass_to=4294967295
  			}
  		}
@@ -14910,7 +16371,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707332,8 +703567,8 @@
+@@ -707332,8 +703467,8 @@
  			}
  			coordinate=
  			{
@@ -14921,7 +16382,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -707388,8 +703623,8 @@
+@@ -707388,8 +703523,8 @@
  				{
  					coordinate=
  					{
@@ -14932,7 +16393,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -707415,7 +703650,7 @@
+@@ -707415,7 +703550,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -14941,7 +16402,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -707423,10 +703658,10 @@
+@@ -707423,10 +703558,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -14954,7 +16415,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707490,8 +703725,8 @@
+@@ -707490,8 +703625,8 @@
  			}
  			coordinate=
  			{
@@ -14965,7 +16426,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -707546,8 +703781,8 @@
+@@ -707546,8 +703681,8 @@
  				{
  					coordinate=
  					{
@@ -14976,7 +16437,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -707573,47 +703808,15 @@
+@@ -707573,47 +703708,15 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15027,7 +16488,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707657,8 +703860,12 @@
+@@ -707657,8 +703760,12 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -15041,7 +16502,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		mia_from=
  		{
  			x=0
-@@ -707671,13 +703878,13 @@
+@@ -707671,13 +703778,13 @@
  			formation=
  			{
  				scale=1
@@ -15058,7 +16519,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -707707,9 +703914,9 @@
+@@ -707707,9 +703814,9 @@
  			{
  				orbitable=
  				{
@@ -15070,7 +16531,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -707729,20 +703936,20 @@
+@@ -707729,20 +703836,20 @@
  		properties=
  		{
  			station=yes
@@ -15096,7 +16557,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -707750,10 +703957,10 @@
+@@ -707750,10 +703857,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15109,7 +16570,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707817,8 +704024,8 @@
+@@ -707817,8 +703924,8 @@
  			}
  			coordinate=
  			{
@@ -15120,7 +16581,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -707873,8 +704080,8 @@
+@@ -707873,8 +703980,8 @@
  				{
  					coordinate=
  					{
@@ -15131,7 +16592,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -707900,7 +704107,7 @@
+@@ -707900,7 +704007,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15140,7 +16601,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -707908,10 +704115,10 @@
+@@ -707908,10 +704015,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15153,7 +16614,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -707975,8 +704182,8 @@
+@@ -707975,8 +704082,8 @@
  			}
  			coordinate=
  			{
@@ -15164,7 +16625,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708031,8 +704238,8 @@
+@@ -708031,8 +704138,8 @@
  				{
  					coordinate=
  					{
@@ -15175,7 +16636,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -708058,7 +704265,7 @@
+@@ -708058,7 +704165,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15184,7 +16645,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708078,7 +704285,7 @@
+@@ -708078,7 +704185,7 @@
  								key="prefix"
  								value=
  								{
@@ -15193,7 +16654,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708086,7 +704293,7 @@
+@@ -708086,7 +704193,7 @@
  								key="suffix"
  								value=
  								{
@@ -15202,7 +16663,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708098,7 +704305,7 @@
+@@ -708098,7 +704205,7 @@
  		}
  		ships=
  		{
@@ -15211,7 +16672,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708161,8 +704368,8 @@
+@@ -708161,8 +704268,8 @@
  			}
  			coordinate=
  			{
@@ -15222,7 +16683,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708192,7 +704399,7 @@
+@@ -708192,7 +704299,7 @@
  			{
  				orbitable=
  				{
@@ -15231,7 +16692,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -708227,7 +704434,7 @@
+@@ -708227,7 +704334,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15240,7 +16701,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708235,10 +704442,10 @@
+@@ -708235,10 +704342,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15253,7 +16714,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708302,8 +704509,166 @@
+@@ -708302,8 +704409,166 @@
  			}
  			coordinate=
  			{
@@ -15422,7 +16883,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708358,8 +704723,8 @@
+@@ -708358,8 +704623,8 @@
  				{
  					coordinate=
  					{
@@ -15433,7 +16894,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -708376,16 +704741,16 @@
+@@ -708376,16 +704641,16 @@
  			valid_for_combat=yes
  			dirty_cloaking_strength=yes
  		}
@@ -15454,7 +16915,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708405,7 +704770,7 @@
+@@ -708405,7 +704670,7 @@
  								key="prefix"
  								value=
  								{
@@ -15463,7 +16924,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708413,7 +704778,7 @@
+@@ -708413,7 +704678,7 @@
  								key="suffix"
  								value=
  								{
@@ -15472,7 +16933,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708425,7 +704790,7 @@
+@@ -708425,7 +704690,7 @@
  		}
  		ships=
  		{
@@ -15481,7 +16942,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708488,8 +704853,8 @@
+@@ -708488,8 +704753,8 @@
  			}
  			coordinate=
  			{
@@ -15492,7 +16953,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708519,7 +704884,7 @@
+@@ -708519,7 +704784,7 @@
  			{
  				orbitable=
  				{
@@ -15501,7 +16962,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -708554,7 +704919,7 @@
+@@ -708554,7 +704819,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15510,7 +16971,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708562,10 +704927,10 @@
+@@ -708562,10 +704827,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15523,7 +16984,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708629,8 +704994,8 @@
+@@ -708629,8 +704894,8 @@
  			}
  			coordinate=
  			{
@@ -15534,7 +16995,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708685,8 +705050,8 @@
+@@ -708685,8 +704950,8 @@
  				{
  					coordinate=
  					{
@@ -15545,7 +17006,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -708712,7 +705077,7 @@
+@@ -708712,7 +704977,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15554,7 +17015,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708732,7 +705097,7 @@
+@@ -708732,7 +704997,7 @@
  								key="prefix"
  								value=
  								{
@@ -15563,7 +17024,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708740,7 +705105,7 @@
+@@ -708740,7 +705005,7 @@
  								key="suffix"
  								value=
  								{
@@ -15572,7 +17033,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -708752,7 +705117,7 @@
+@@ -708752,7 +705017,7 @@
  		}
  		ships=
  		{
@@ -15581,7 +17042,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708815,8 +705180,8 @@
+@@ -708815,8 +705080,8 @@
  			}
  			coordinate=
  			{
@@ -15592,7 +17053,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -708846,7 +705211,7 @@
+@@ -708846,7 +705111,7 @@
  			{
  				orbitable=
  				{
@@ -15601,7 +17062,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -708881,7 +705246,7 @@
+@@ -708881,7 +705146,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15610,7 +17071,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -708889,10 +705254,10 @@
+@@ -708889,10 +705154,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15623,7 +17084,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -708956,8 +705321,8 @@
+@@ -708956,8 +705221,8 @@
  			}
  			coordinate=
  			{
@@ -15634,7 +17095,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709012,8 +705377,8 @@
+@@ -709012,8 +705277,8 @@
  				{
  					coordinate=
  					{
@@ -15645,7 +17106,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -709039,7 +705404,7 @@
+@@ -709039,7 +705304,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15654,7 +17115,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709059,7 +705424,7 @@
+@@ -709059,7 +705324,7 @@
  								key="prefix"
  								value=
  								{
@@ -15663,7 +17124,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709067,7 +705432,7 @@
+@@ -709067,7 +705332,7 @@
  								key="suffix"
  								value=
  								{
@@ -15672,7 +17133,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709079,7 +705444,7 @@
+@@ -709079,7 +705344,7 @@
  		}
  		ships=
  		{
@@ -15681,7 +17142,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709142,8 +705507,8 @@
+@@ -709142,8 +705407,8 @@
  			}
  			coordinate=
  			{
@@ -15692,7 +17153,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709173,7 +705538,7 @@
+@@ -709173,7 +705438,7 @@
  			{
  				orbitable=
  				{
@@ -15701,7 +17162,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -709208,7 +705573,7 @@
+@@ -709208,7 +705473,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15710,7 +17171,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709216,10 +705581,10 @@
+@@ -709216,10 +705481,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15723,7 +17184,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709283,8 +705648,8 @@
+@@ -709283,8 +705548,8 @@
  			}
  			coordinate=
  			{
@@ -15734,7 +17195,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709339,8 +705704,8 @@
+@@ -709339,8 +705604,8 @@
  				{
  					coordinate=
  					{
@@ -15745,7 +17206,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -709366,7 +705731,7 @@
+@@ -709366,7 +705631,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15754,7 +17215,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709386,7 +705751,7 @@
+@@ -709386,7 +705651,7 @@
  								key="prefix"
  								value=
  								{
@@ -15763,7 +17224,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709394,7 +705759,7 @@
+@@ -709394,7 +705659,7 @@
  								key="suffix"
  								value=
  								{
@@ -15772,7 +17233,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709406,7 +705771,7 @@
+@@ -709406,7 +705671,7 @@
  		}
  		ships=
  		{
@@ -15781,7 +17242,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709469,8 +705834,8 @@
+@@ -709469,8 +705734,8 @@
  			}
  			coordinate=
  			{
@@ -15792,7 +17253,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709500,7 +705865,7 @@
+@@ -709500,7 +705765,7 @@
  			{
  				orbitable=
  				{
@@ -15801,7 +17262,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -709535,7 +705900,7 @@
+@@ -709535,7 +705800,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15810,7 +17271,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709543,10 +705908,10 @@
+@@ -709543,10 +705808,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15823,7 +17284,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709610,8 +705975,8 @@
+@@ -709610,8 +705875,8 @@
  			}
  			coordinate=
  			{
@@ -15834,7 +17295,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709666,8 +706031,8 @@
+@@ -709666,8 +705931,8 @@
  				{
  					coordinate=
  					{
@@ -15845,7 +17306,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -709693,7 +706058,7 @@
+@@ -709693,7 +705958,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15854,7 +17315,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709713,7 +706078,7 @@
+@@ -709713,7 +705978,7 @@
  								key="prefix"
  								value=
  								{
@@ -15863,7 +17324,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709721,7 +706086,7 @@
+@@ -709721,7 +705986,7 @@
  								key="suffix"
  								value=
  								{
@@ -15872,7 +17333,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -709733,7 +706098,7 @@
+@@ -709733,7 +705998,7 @@
  		}
  		ships=
  		{
@@ -15881,7 +17342,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709796,8 +706161,8 @@
+@@ -709796,8 +706061,8 @@
  			}
  			coordinate=
  			{
@@ -15892,7 +17353,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709827,7 +706192,7 @@
+@@ -709827,7 +706092,7 @@
  			{
  				orbitable=
  				{
@@ -15901,7 +17362,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -709862,7 +706227,7 @@
+@@ -709862,7 +706127,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15910,7 +17371,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -709870,10 +706235,10 @@
+@@ -709870,10 +706135,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -15923,7 +17384,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -709937,8 +706302,8 @@
+@@ -709937,8 +706202,8 @@
  			}
  			coordinate=
  			{
@@ -15934,7 +17395,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -709993,8 +706358,8 @@
+@@ -709993,8 +706258,8 @@
  				{
  					coordinate=
  					{
@@ -15945,7 +17406,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -710020,7 +706385,7 @@
+@@ -710020,7 +706285,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -15954,7 +17415,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710040,7 +706405,7 @@
+@@ -710040,7 +706305,7 @@
  								key="prefix"
  								value=
  								{
@@ -15963,7 +17424,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710048,7 +706413,7 @@
+@@ -710048,7 +706313,7 @@
  								key="suffix"
  								value=
  								{
@@ -15972,7 +17433,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710060,7 +706425,7 @@
+@@ -710060,7 +706325,7 @@
  		}
  		ships=
  		{
@@ -15981,7 +17442,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710123,8 +706488,8 @@
+@@ -710123,8 +706388,8 @@
  			}
  			coordinate=
  			{
@@ -15992,7 +17453,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710154,7 +706519,7 @@
+@@ -710154,7 +706419,7 @@
  			{
  				orbitable=
  				{
@@ -16001,7 +17462,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -710189,7 +706554,7 @@
+@@ -710189,7 +706454,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16010,7 +17471,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710197,10 +706562,10 @@
+@@ -710197,10 +706462,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16023,7 +17484,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710264,8 +706629,8 @@
+@@ -710264,8 +706529,8 @@
  			}
  			coordinate=
  			{
@@ -16034,7 +17495,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710320,8 +706685,8 @@
+@@ -710320,8 +706585,8 @@
  				{
  					coordinate=
  					{
@@ -16045,7 +17506,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -710347,7 +706712,7 @@
+@@ -710347,7 +706612,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16054,7 +17515,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710367,7 +706732,7 @@
+@@ -710367,7 +706632,7 @@
  								key="prefix"
  								value=
  								{
@@ -16063,7 +17524,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710375,7 +706740,7 @@
+@@ -710375,7 +706640,7 @@
  								key="suffix"
  								value=
  								{
@@ -16072,7 +17533,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710387,7 +706752,7 @@
+@@ -710387,7 +706652,7 @@
  		}
  		ships=
  		{
@@ -16081,7 +17542,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710450,8 +706815,8 @@
+@@ -710450,8 +706715,8 @@
  			}
  			coordinate=
  			{
@@ -16092,7 +17553,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710481,7 +706846,7 @@
+@@ -710481,7 +706746,7 @@
  			{
  				orbitable=
  				{
@@ -16101,7 +17562,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -710516,7 +706881,7 @@
+@@ -710516,7 +706781,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16110,7 +17571,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710524,10 +706889,10 @@
+@@ -710524,10 +706789,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16123,7 +17584,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710591,8 +706956,8 @@
+@@ -710591,8 +706856,8 @@
  			}
  			coordinate=
  			{
@@ -16134,7 +17595,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710647,8 +707012,8 @@
+@@ -710647,8 +706912,8 @@
  				{
  					coordinate=
  					{
@@ -16145,7 +17606,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -710674,7 +707039,7 @@
+@@ -710674,7 +706939,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16154,7 +17615,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710694,7 +707059,7 @@
+@@ -710694,7 +706959,7 @@
  								key="prefix"
  								value=
  								{
@@ -16163,7 +17624,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710702,7 +707067,7 @@
+@@ -710702,7 +706967,7 @@
  								key="suffix"
  								value=
  								{
@@ -16172,7 +17633,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -710714,7 +707079,7 @@
+@@ -710714,7 +706979,7 @@
  		}
  		ships=
  		{
@@ -16181,7 +17642,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710777,8 +707142,8 @@
+@@ -710777,8 +707042,8 @@
  			}
  			coordinate=
  			{
@@ -16192,7 +17653,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710808,7 +707173,7 @@
+@@ -710808,7 +707073,7 @@
  			{
  				orbitable=
  				{
@@ -16201,7 +17662,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -710843,7 +707208,7 @@
+@@ -710843,7 +707108,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16210,7 +17671,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -710851,10 +707216,10 @@
+@@ -710851,10 +707116,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16223,7 +17684,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -710918,8 +707283,8 @@
+@@ -710918,8 +707183,8 @@
  			}
  			coordinate=
  			{
@@ -16234,7 +17695,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -710974,8 +707339,8 @@
+@@ -710974,8 +707239,8 @@
  				{
  					coordinate=
  					{
@@ -16245,7 +17706,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -711001,7 +707366,7 @@
+@@ -711001,7 +707266,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16254,7 +17715,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711021,7 +707386,7 @@
+@@ -711021,7 +707286,7 @@
  								key="prefix"
  								value=
  								{
@@ -16263,7 +17724,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711029,7 +707394,7 @@
+@@ -711029,7 +707294,7 @@
  								key="suffix"
  								value=
  								{
@@ -16272,7 +17733,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711041,7 +707406,7 @@
+@@ -711041,7 +707306,7 @@
  		}
  		ships=
  		{
@@ -16281,7 +17742,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711104,8 +707469,8 @@
+@@ -711104,8 +707369,8 @@
  			}
  			coordinate=
  			{
@@ -16292,7 +17753,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711135,7 +707500,7 @@
+@@ -711135,7 +707400,7 @@
  			{
  				orbitable=
  				{
@@ -16301,7 +17762,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -711170,7 +707535,7 @@
+@@ -711170,7 +707435,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16310,7 +17771,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711178,10 +707543,10 @@
+@@ -711178,10 +707443,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16323,7 +17784,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711245,8 +707610,8 @@
+@@ -711245,8 +707510,8 @@
  			}
  			coordinate=
  			{
@@ -16334,7 +17795,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711301,8 +707666,8 @@
+@@ -711301,8 +707566,8 @@
  				{
  					coordinate=
  					{
@@ -16345,7 +17806,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -711328,7 +707693,7 @@
+@@ -711328,7 +707593,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16354,7 +17815,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711348,7 +707713,7 @@
+@@ -711348,7 +707613,7 @@
  								key="prefix"
  								value=
  								{
@@ -16363,7 +17824,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711356,7 +707721,7 @@
+@@ -711356,7 +707621,7 @@
  								key="suffix"
  								value=
  								{
@@ -16372,7 +17833,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711368,7 +707733,7 @@
+@@ -711368,7 +707633,7 @@
  		}
  		ships=
  		{
@@ -16381,7 +17842,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711431,8 +707796,8 @@
+@@ -711431,8 +707696,8 @@
  			}
  			coordinate=
  			{
@@ -16392,7 +17853,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711462,7 +707827,7 @@
+@@ -711462,7 +707727,7 @@
  			{
  				orbitable=
  				{
@@ -16401,7 +17862,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -711497,7 +707862,7 @@
+@@ -711497,7 +707762,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16410,7 +17871,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711505,10 +707870,10 @@
+@@ -711505,10 +707770,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16423,7 +17884,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711572,8 +707937,8 @@
+@@ -711572,8 +707837,8 @@
  			}
  			coordinate=
  			{
@@ -16434,7 +17895,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711628,8 +707993,8 @@
+@@ -711628,8 +707893,8 @@
  				{
  					coordinate=
  					{
@@ -16445,7 +17906,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -711655,7 +708020,7 @@
+@@ -711655,7 +707920,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16454,7 +17915,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711675,7 +708040,7 @@
+@@ -711675,7 +707940,7 @@
  								key="prefix"
  								value=
  								{
@@ -16463,7 +17924,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711683,7 +708048,7 @@
+@@ -711683,7 +707948,7 @@
  								key="suffix"
  								value=
  								{
@@ -16472,7 +17933,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -711695,7 +708060,7 @@
+@@ -711695,7 +707960,7 @@
  		}
  		ships=
  		{
@@ -16481,7 +17942,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711758,8 +708123,8 @@
+@@ -711758,8 +708023,8 @@
  			}
  			coordinate=
  			{
@@ -16492,7 +17953,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711789,7 +708154,7 @@
+@@ -711789,7 +708054,7 @@
  			{
  				orbitable=
  				{
@@ -16501,7 +17962,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -711824,7 +708189,7 @@
+@@ -711824,7 +708089,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16510,7 +17971,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -711832,10 +708197,10 @@
+@@ -711832,10 +708097,10 @@
  		}
  		aggro_range=200
  		aggro_range_measure_from=1
@@ -16523,7 +17984,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -711899,8 +708264,8 @@
+@@ -711899,8 +708164,8 @@
  			}
  			coordinate=
  			{
@@ -16534,7 +17995,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -711955,8 +708320,8 @@
+@@ -711955,8 +708220,8 @@
  				{
  					coordinate=
  					{
@@ -16545,7 +18006,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  						origin=586
  						randomized=no
  					}
-@@ -711982,7 +708347,7 @@
+@@ -711982,7 +708247,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16554,7 +18015,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -712002,7 +708367,7 @@
+@@ -712002,7 +708267,7 @@
  								key="prefix"
  								value=
  								{
@@ -16563,7 +18024,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -712010,7 +708375,7 @@
+@@ -712010,7 +708275,7 @@
  								key="suffix"
  								value=
  								{
@@ -16572,7 +18033,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -712022,7 +708387,7 @@
+@@ -712022,7 +708287,7 @@
  		}
  		ships=
  		{
@@ -16581,7 +18042,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712085,8 +708450,8 @@
+@@ -712085,8 +708350,8 @@
  			}
  			coordinate=
  			{
@@ -16592,7 +18053,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=586
  				randomized=no
  			}
-@@ -712116,7 +708481,7 @@
+@@ -712116,7 +708381,7 @@
  			{
  				orbitable=
  				{
@@ -16601,7 +18062,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -712151,39 +708516,18 @@
+@@ -712151,39 +708416,18 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -16647,7 +18108,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712227,7 +708571,8 @@
+@@ -712227,7 +708471,8 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -16657,7 +18118,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -712240,15 +708585,15 @@
+@@ -712240,15 +708485,15 @@
  		{
  			formation=
  			{
@@ -16679,7 +18140,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -712275,11 +708620,6 @@
+@@ -712275,11 +708520,6 @@
  			}
  			orbit=
  			{
@@ -16691,7 +18152,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -712296,28 +708636,49 @@
+@@ -712296,28 +708536,49 @@
  				bypass_to=4294967295
  			}
  		}
@@ -16748,7 +18209,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			variables=
  			{
  				
-@@ -712325,15 +708686,23 @@
+@@ -712325,15 +708586,23 @@
  					key="PLANET"
  					value=
  					{
@@ -16775,7 +18236,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -712345,7 +708714,7 @@
+@@ -712345,7 +708614,7 @@
  		}
  		ships=
  		{
@@ -16784,7 +18245,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712389,7 +708758,7 @@
+@@ -712389,7 +708658,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -16793,7 +18254,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -712403,14 +708772,14 @@
+@@ -712403,14 +708672,14 @@
  			formation=
  			{
  				scale=1
@@ -16813,7 +18274,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -712439,7 +708808,7 @@
+@@ -712439,7 +708708,7 @@
  			{
  				orbitable=
  				{
@@ -16822,7 +18283,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -712461,32 +708830,52 @@
+@@ -712461,32 +708730,52 @@
  		properties=
  		{
  			station=yes
@@ -16885,7 +18346,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712530,8 +708919,7 @@
+@@ -712530,8 +708819,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -16895,7 +18356,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -712545,14 +708933,14 @@
+@@ -712545,14 +708833,14 @@
  			formation=
  			{
  				scale=1
@@ -16915,7 +18376,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -712579,6 +708967,11 @@
+@@ -712579,6 +708867,11 @@
  			}
  			orbit=
  			{
@@ -16927,7 +18388,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -712595,67 +708988,56 @@
+@@ -712595,67 +708888,56 @@
  				bypass_to=4294967295
  			}
  		}
@@ -17025,7 +18486,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712699,7 +709081,7 @@
+@@ -712699,7 +708981,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -17034,7 +18495,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -712713,14 +709095,14 @@
+@@ -712713,14 +708995,14 @@
  			formation=
  			{
  				scale=1
@@ -17054,7 +18515,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -712749,9 +709131,9 @@
+@@ -712749,9 +709031,9 @@
  			{
  				orbitable=
  				{
@@ -17066,7 +18527,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -712770,53 +709152,33 @@
+@@ -712770,53 +709052,33 @@
  		}
  		properties=
  		{
@@ -17131,7 +18592,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -712860,7 +709222,8 @@
+@@ -712860,7 +709122,8 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -17141,7 +18602,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -712874,14 +709237,14 @@
+@@ -712874,14 +709137,14 @@
  			formation=
  			{
  				scale=1
@@ -17160,7 +18621,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -712908,11 +709271,6 @@
+@@ -712908,11 +709171,6 @@
  			}
  			orbit=
  			{
@@ -17172,7 +18633,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -712929,63 +709287,67 @@
+@@ -712929,63 +709187,67 @@
  				bypass_to=4294967295
  			}
  		}
@@ -17278,7 +18739,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713029,7 +709391,7 @@
+@@ -713029,7 +709291,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -17287,7 +18748,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -713043,14 +709405,14 @@
+@@ -713043,14 +709305,14 @@
  			formation=
  			{
  				scale=1
@@ -17306,7 +18767,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -713079,9 +709441,9 @@
+@@ -713079,9 +709341,9 @@
  			{
  				orbitable=
  				{
@@ -17318,7 +18779,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			}
  			last_ftl_jump=
  			{
-@@ -713100,21 +709462,21 @@
+@@ -713100,21 +709362,21 @@
  		}
  		properties=
  		{
@@ -17346,7 +18807,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -713126,23 +709488,15 @@
+@@ -713126,23 +709388,15 @@
  					key="PLANET"
  					value=
  					{
@@ -17373,7 +18834,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -713154,7 +709508,7 @@
+@@ -713154,7 +709408,7 @@
  		}
  		ships=
  		{
@@ -17382,7 +18843,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713217,8 +709571,8 @@
+@@ -713217,8 +709471,8 @@
  			}
  			coordinate=
  			{
@@ -17393,7 +18854,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=459
  				randomized=no
  			}
-@@ -713248,7 +709602,7 @@
+@@ -713248,7 +709502,7 @@
  			{
  				orbitable=
  				{
@@ -17402,7 +18863,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -713283,7 +709637,7 @@
+@@ -713283,7 +709537,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17411,7 +18872,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -713295,7 +709649,27 @@
+@@ -713295,7 +709549,27 @@
  					key="PLANET"
  					value=
  					{
@@ -17440,7 +18901,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
   
-@@ -713303,7 +709677,7 @@
+@@ -713303,7 +709577,7 @@
  		}
  		ships=
  		{
@@ -17449,7 +18910,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713366,8 +709740,8 @@
+@@ -713366,8 +709640,8 @@
  			}
  			coordinate=
  			{
@@ -17460,7 +18921,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=459
  				randomized=no
  			}
-@@ -713397,7 +709771,7 @@
+@@ -713397,7 +709671,7 @@
  			{
  				orbitable=
  				{
@@ -17469,7 +18930,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -713432,11 +709806,11 @@
+@@ -713432,11 +709706,11 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17483,7 +18944,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			variables=
  			{
  				
-@@ -713444,7 +709818,27 @@
+@@ -713444,7 +709718,27 @@
  					key="PLANET"
  					value=
  					{
@@ -17512,7 +18973,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
   
-@@ -713452,7 +709846,7 @@
+@@ -713452,7 +709746,7 @@
  		}
  		ships=
  		{
@@ -17521,7 +18982,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713496,7 +709890,7 @@
+@@ -713496,7 +709790,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -17530,7 +18991,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -713515,8 +709909,8 @@
+@@ -713515,8 +709809,8 @@
  			}
  			coordinate=
  			{
@@ -17541,7 +19002,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				origin=459
  				randomized=no
  			}
-@@ -713546,7 +709940,7 @@
+@@ -713546,7 +709840,7 @@
  			{
  				orbitable=
  				{
@@ -17550,7 +19011,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -713581,7 +709975,7 @@
+@@ -713581,7 +709875,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17559,7 +19020,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -713593,19 +709987,7 @@
+@@ -713593,19 +709887,7 @@
  					key="PLANET"
  					value=
  					{
@@ -17580,7 +19041,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
   
-@@ -713613,7 +709995,7 @@
+@@ -713613,7 +709895,7 @@
  		}
  		ships=
  		{
@@ -17589,7 +19050,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713676,9 +710058,9 @@
+@@ -713676,9 +709958,9 @@
  			}
  			coordinate=
  			{
@@ -17602,7 +19063,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -713707,7 +710089,7 @@
+@@ -713707,7 +709989,7 @@
  			{
  				orbitable=
  				{
@@ -17611,7 +19072,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -713733,7 +710115,7 @@
+@@ -713733,7 +710015,7 @@
  			orbital_station=yes
  			dirty_cloaking_strength=yes
  		}
@@ -17620,7 +19081,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		military_power=0.00000
  		diplomacy_weight=0.00000
  		cached_killed_ships=0
-@@ -713742,11 +710124,11 @@
+@@ -713742,11 +710024,11 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17634,7 +19095,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  			variables=
  			{
  				
-@@ -713754,28 +710136,7 @@
+@@ -713754,28 +710036,7 @@
  					key="PLANET"
  					value=
  					{
@@ -17664,7 +19125,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  					}
  				}
   
-@@ -713783,7 +710144,7 @@
+@@ -713783,7 +710044,7 @@
  		}
  		ships=
  		{
@@ -17673,7 +19134,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -713827,7 +710188,7 @@
+@@ -713827,7 +710088,7 @@
  			}
  		}
  		ground_support_stance="selective"
@@ -17682,7 +19143,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -713846,9 +710207,9 @@
+@@ -713846,9 +710107,9 @@
  			}
  			coordinate=
  			{
@@ -17695,7 +19156,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -713877,7 +710238,7 @@
+@@ -713877,7 +710138,7 @@
  			{
  				orbitable=
  				{
@@ -17704,7 +19165,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -713903,7 +710264,7 @@
+@@ -713903,7 +710164,7 @@
  			orbital_station=yes
  			dirty_cloaking_strength=yes
  		}
@@ -17713,7 +19174,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		military_power=0.00000
  		diplomacy_weight=0.00000
  		cached_killed_ships=0
-@@ -713912,7 +710273,7 @@
+@@ -713912,7 +710173,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17722,7 +19183,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -713932,7 +710293,7 @@
+@@ -713932,7 +710193,7 @@
  								key="NAME"
  								value=
  								{
@@ -17731,7 +19192,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -713944,7 +710305,7 @@
+@@ -713944,7 +710205,7 @@
  		}
  		ships=
  		{
@@ -17740,7 +19201,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -714007,9 +710368,9 @@
+@@ -714007,9 +710268,9 @@
  			}
  			coordinate=
  			{
@@ -17753,7 +19214,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -714038,7 +710399,7 @@
+@@ -714038,7 +710299,7 @@
  			{
  				orbitable=
  				{
@@ -17762,7 +19223,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -714073,176 +710434,7 @@
+@@ -714073,176 +710334,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17940,7 +19401,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -714262,7 +710454,7 @@
+@@ -714262,7 +710354,7 @@
  								key="PARENT"
  								value=
  								{
@@ -17949,7 +19410,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -714283,7 +710475,7 @@
+@@ -714283,7 +710375,7 @@
  		}
  		ships=
  		{
@@ -17958,7 +19419,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -714346,9 +710538,9 @@
+@@ -714346,9 +710438,9 @@
  			}
  			coordinate=
  			{
@@ -17971,7 +19432,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -714377,7 +710569,7 @@
+@@ -714377,7 +710469,7 @@
  			{
  				orbitable=
  				{
@@ -17980,7 +19441,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -714412,7 +710604,7 @@
+@@ -714412,7 +710504,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -17989,7 +19450,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	{
  		name=
  		{
-@@ -714432,7 +710624,7 @@
+@@ -714432,7 +710524,7 @@
  								key="NAME"
  								value=
  								{
@@ -17998,7 +19459,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  								}
  							}
   
-@@ -714444,7 +710636,7 @@
+@@ -714444,7 +710536,7 @@
  		}
  		ships=
  		{
@@ -18007,7 +19468,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  		combat=
  		{
-@@ -714507,9 +710699,9 @@
+@@ -714507,9 +710599,9 @@
  			}
  			coordinate=
  			{
@@ -18020,7 +19481,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				randomized=no
  			}
  			target=
-@@ -714538,7 +710730,7 @@
+@@ -714538,7 +710630,7 @@
  			{
  				orbitable=
  				{
@@ -18029,7 +19490,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  				}
  				index=-1
  			}
-@@ -714573,6 +710765,9 @@
+@@ -714573,6 +710665,9 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -18039,7 +19500,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	306=
  	{
  		name=
-@@ -730741,150 +726936,10 @@
+@@ -730741,150 +726836,10 @@
  		spawning_colony=5
  		morale=250
  	}
@@ -18194,7 +19655,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	168=
  	{
  		name=
-@@ -1038709,69 +1034764,21 @@
+@@ -1038709,69 +1034664,21 @@
  	}
  	62=
  	{
@@ -18276,7 +19737,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	75=
  	{
  		type="building_ancient_palace"
-@@ -1039859,46 +1035866,14 @@
+@@ -1039859,46 +1035766,14 @@
  		zone_slots=
  		{
  			45 
@@ -18327,7 +19788,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	65=
  	{
  		zone_slots=
-@@ -1040441,36 +1036416,12 @@
+@@ -1040441,36 +1036316,12 @@
  		zone_slot="slot_food"
  		zone=67
  	}
@@ -18370,7 +19831,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	52=
  	{
  		zone_slot="slot_city_government"
-@@ -1041221,56 +1037172,14 @@
+@@ -1041221,56 +1037072,14 @@
  		buildings=
  		{
  			60 61 62 
@@ -18433,7 +19894,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  	76=
  	{
  		type="zone_default"
-@@ -1042548,7 +1038457,7 @@
+@@ -1042548,7 +1038357,7 @@
  		radius=120
  		objects=
  		{
@@ -18442,7 +19903,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  	}
   
-@@ -1042580,7 +1038489,7 @@
+@@ -1042580,7 +1038389,7 @@
  		radius=0
  		objects=
  		{
@@ -18451,7 +19912,7 @@ Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets
  		}
  	}
   
-@@ -1042676,7 +1038585,7 @@
+@@ -1042676,7 +1038485,7 @@
  		radius=0
  		objects=
  		{
