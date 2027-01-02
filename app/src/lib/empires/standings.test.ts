@@ -57,7 +57,8 @@ describe("two empires of the standings", () => {
   it("show the strongest thing between them", () => {
     const truce = { after_war: true };
     expect(strongestTie(pair(1, 2, { at_war: true, tie: "subject" }))).toBe("war");
-    expect(strongestTie(pair(1, 2, { tie: "subject", truce }))).toBe("subject");
+    // The other empire is the subject, so the first is its overlord.
+    expect(strongestTie(pair(1, 2, { tie: "subject", truce }))).toBe("overlord");
     expect(strongestTie(pair(1, 2, { tie: "federation", truce }))).toBe("ally");
     expect(strongestTie(pair(1, 2, { truce, pacts: ["research"] }))).toBe("truce");
     expect(strongestTie(pair(1, 2, { pacts: ["embassy", "research"] }))).toBe("pact");

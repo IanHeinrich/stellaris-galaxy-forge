@@ -573,13 +573,17 @@
     "text": "Pokaż własne kolory imperiów",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "Koloruj według dyplomacji",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "Pokaż na mapie",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "Otwórz tabelę",
-    "from": "1ce2709b"
+    "text": "Opinie imperiów",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "Koloruj według",
@@ -595,7 +599,7 @@
   },
   "diplomacy.map.opinion_of": {
     "text": "Imperium",
-    "from": "72f9393f"
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire} i poddani",
@@ -607,7 +611,7 @@
   },
   "diplomacy.map.picked": {
     "text": "Wybrane imperium",
-    "from": "bfcda36d"
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "Brak kontaktu",
@@ -618,20 +622,73 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "Jak układają się stosunki imperiów",
-    "from": "34e6c1e3"
+    "text": "Opinie imperiów",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Widok",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Tabela",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Jedno imperium",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Wszystkie imperia",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Kliknij imperium, aby umieścić je na środku. Kliknij to na środku, aby zobaczyć wszystkie imperia.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Kliknij imperium, aby zobaczyć tylko jego linie.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Im bliżej środka jest imperium, tym lepsze są stosunki między nimi.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Wskaż imperium, aby wyróżnić jego linie.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Opinie",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Traktaty i wojny",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Suwereni i poddani",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Federacje",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} imperium bez kontaktu",
+      "few": "{n} imperia bez kontaktu",
+      "many": "{n} imperiów bez kontaktu",
+      "other": "{n} imperium bez kontaktu"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "Liczby",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "Pod linią: co o sobie nawzajem myślą:",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "Nad linią widać, co łączy oba imperia. „Poddany” znaczy, że imperium z kolumny jest poddanym imperium z wiersza. Kliknij pole, aby otworzyć oba imperia.",
-    "from": "d28229f2"
+    "text": "Kliknij pole, aby otworzyć oba imperia.",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a} i {b}",
@@ -641,25 +698,33 @@
     "text": "W tym zapisie nie ma dwóch imperiów do porównania.",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "Rozejm {year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a}: poddany imperium {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Poddani tego samego suwerena",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "W tej samej federacji",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "Wojna",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "Suweren",
-    "from": "1e56767c"
+    "text": "Suweren drugiego",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "Poddany",
-    "from": "68971283"
+    "text": "Poddany drugiego",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "Sojusznik",
-    "from": "4685f718"
+    "text": "Ta sama federacja",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "Rozejm",

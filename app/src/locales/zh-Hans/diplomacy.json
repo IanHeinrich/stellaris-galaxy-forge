@@ -555,13 +555,17 @@
     "text": "显示帝国自身的颜色",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "按外交着色",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "在地图上显示",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "打开关系表",
-    "from": "1ce2709b"
+    "text": "帝国评价",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "着色依据",
@@ -576,8 +580,8 @@
     "from": "9c282840"
   },
   "diplomacy.map.opinion_of": {
-    "text": "对象",
-    "from": "72f9393f"
+    "text": "帝国",
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire}及其附属国",
@@ -588,8 +592,8 @@
     "from": "fa4ab71c"
   },
   "diplomacy.map.picked": {
-    "text": "所选帝国",
-    "from": "bfcda36d"
+    "text": "选中的帝国",
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "未相遇",
@@ -600,20 +604,70 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "帝国之间的关系",
-    "from": "34e6c1e3"
+    "text": "帝国评价",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "视图",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "表格",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "单个帝国",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "所有帝国",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "点击一个帝国，将它放到中心。点击中心的帝国可查看所有帝国。",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "点击一个帝国，只看它自己的连线。",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "帝国离中心越近，双方关系越好。",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "指向一个帝国，突出显示它的连线。",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "评价",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "条约与战争",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "宗主国与附属国",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "联邦",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "other": "{n}个帝国未相遇"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "数值",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "线下方是双方对彼此的评价：",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "线上方是双方之间的关系。“附属国”表示该列的帝国是该行帝国的附属国。点击方格可打开这两个帝国。",
-    "from": "d28229f2"
+    "text": "点击方格可打开这两个帝国。",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a}和{b}",
@@ -623,25 +677,33 @@
     "text": "此存档中没有两个可以比较的帝国。",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "停战至{year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a}是{b}的附属国",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "同一宗主国的附属国",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "在同一联邦中",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "战争中",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "宗主国",
-    "from": "1e56767c"
+    "text": "对方的宗主国",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "附属国",
-    "from": "68971283"
+    "text": "对方的附属国",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "盟友",
-    "from": "4685f718"
+    "text": "同一联邦",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "停战",

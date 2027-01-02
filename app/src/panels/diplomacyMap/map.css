@@ -145,13 +145,238 @@
   background: color-mix(in srgb, var(--edge) 45%, var(--bg-panel));
 }
 
-.dip-square-war {
-  color: var(--warn);
-  font-weight: 600;
+.dip-square-in,
+.dip-grid-tie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
-.dip-square-ally,
-.dip-square-overlord,
-.dip-square-subject {
-  background: color-mix(in srgb, var(--accent) 22%, var(--bg-panel));
+.dip-tie-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.dip-tie-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dip-views {
+  flex: none;
+  padding: 8px 14px 0;
+}
+
+/* One empire in the middle, with the others round it. */
+.dip-graph {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 14px;
+}
+
+.dip-graph-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 215px;
+  overflow: auto;
+  font-size: var(--text-control);
+}
+
+.dip-graph-part,
+.dip-graph-rows {
+  display: grid;
+  gap: 4px;
+}
+
+.dip-graph-rows {
+  padding-left: 16px;
+}
+
+.dip-tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dip-graph-line,
+.dip-graph-tie {
+  flex: none;
+  width: 18px;
+  height: 6px;
+}
+
+.dip-graph-line {
+  border-radius: 2px;
+  background: var(--edge);
+}
+
+.dip-graph-sky {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* Under the lowest empires, for their names. */
+  margin-bottom: 26px;
+}
+
+.dip-graph-sky > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dip-graph-sky ellipse {
+  fill: color-mix(in srgb, var(--edge) 9%, var(--bg-panel));
+  stroke: color-mix(in srgb, var(--edge) 60%, transparent);
+}
+
+.dip-graph-empire {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 104px;
+  margin: -19px 0 0 -52px;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: none;
+}
+
+.dip-graph-empire > * {
+  pointer-events: auto;
+}
+
+.dip-graph-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: var(--bg-panel);
+}
+
+.dip-graph-disc .dip-symbol {
+  width: 24px;
+  height: 24px;
+}
+
+.dip-graph-disc .dip-tie-icon {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+}
+
+.dip-graph-name {
+  max-width: 100%;
+  font-size: var(--text-note);
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 3px var(--bg-panel);
+}
+
+.dip-graph-empire:hover .dip-graph-disc,
+.dip-graph-empire:focus-visible .dip-graph-disc {
+  border-color: var(--accent);
+}
+
+.dip-graph-empire:focus-visible {
+  outline: none;
+}
+
+.dip-graph-middle {
+  --edge: #ffffff;
+}
+
+/* The names stay out of each other's way, and come up for the empire pointed at. */
+.dip-graph-crowded:not(:hover, :focus-visible) .dip-graph-name {
+  display: none;
+}
+
+.dip-graph-empire:hover,
+.dip-graph-empire:focus-visible {
+  z-index: 1;
+}
+
+.dip-line,
+.dip-line-tie {
+  fill: none;
+}
+
+.dip-line {
+  stroke: var(--edge);
+  stroke-width: 5px;
+  opacity: 0.55;
+}
+
+.dip-line-tie,
+.dip-graph-tie {
+  stroke: var(--tie);
+  stroke-width: 2px;
+}
+
+.dip-graph-all .dip-line {
+  stroke-width: 2px;
+}
+
+.dip-graph-all .dip-line.dip-band-neutral {
+  opacity: 0.25;
+}
+
+.dip-graph-all .dip-line-tie {
+  stroke-width: 1.5px;
+}
+
+.dip-graph-all polyline {
+  fill: none;
+  stroke-width: 4px;
+}
+
+.dip-faint {
+  opacity: 0.12;
+}
+
+.dip-line-war {
+  --tie: #ff7a66;
+  stroke-dasharray: 7 4;
+}
+
+.dip-line-overlord {
+  --tie: #c58be6;
+}
+
+.dip-line-ally {
+  --tie: #6cc7a8;
+}
+
+.dip-line-pact {
+  --tie: #8ed0e0;
+  stroke-dasharray: 10 3;
+}
+
+.dip-line-truce {
+  --tie: #c9d2e0;
+  stroke-dasharray: 2 5;
 }

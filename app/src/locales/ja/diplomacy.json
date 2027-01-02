@@ -555,13 +555,17 @@
     "text": "帝国本来の色を表示",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "外交で色分け",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "地図に表示",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "関係表を開く",
-    "from": "1ce2709b"
+    "text": "帝国の態度",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "色分けの基準",
@@ -576,8 +580,8 @@
     "from": "9c282840"
   },
   "diplomacy.map.opinion_of": {
-    "text": "対象",
-    "from": "72f9393f"
+    "text": "帝国",
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire}と従属国",
@@ -588,8 +592,8 @@
     "from": "fa4ab71c"
   },
   "diplomacy.map.picked": {
-    "text": "選択した帝国",
-    "from": "bfcda36d"
+    "text": "選択中の帝国",
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "未接触",
@@ -600,20 +604,70 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "帝国同士の関係",
-    "from": "34e6c1e3"
+    "text": "帝国の態度",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "表示",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "表",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "1つの帝国",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "すべての帝国",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "帝国をクリックすると中央に移ります。中央の帝国をクリックすると、すべての帝国を表示します。",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "帝国をクリックすると、その帝国の線だけを表示します。",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "中央に近い帝国ほど、関係が良好です。",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "帝国にカーソルを合わせると、その線が目立ちます。",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "態度",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "条約と戦争",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "宗主国と従属国",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "連邦",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "other": "未接触の帝国: {n}"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "数値",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "線の下は互いへの態度：",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "線の上は2ヵ国のつながりです。「従属国」は、列の帝国が行の帝国の従属国であることを示します。マスをクリックすると、その2ヵ国を開きます。",
-    "from": "d28229f2"
+    "text": "マスをクリックすると、その2ヵ国を開きます。",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a}と{b}",
@@ -623,25 +677,33 @@
     "text": "このセーブデータには、比較できる帝国が2ヵ国ありません。",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "休戦～{year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a}は{b}の従属国",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "同じ宗主国の従属国",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "同じ連邦に加盟",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "戦争中",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "宗主国",
-    "from": "1e56767c"
+    "text": "相手の宗主国",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "従属国",
-    "from": "68971283"
+    "text": "相手の従属国",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "同盟",
-    "from": "4685f718"
+    "text": "同じ連邦",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "休戦",

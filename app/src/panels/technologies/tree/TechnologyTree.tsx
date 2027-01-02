@@ -24,12 +24,12 @@ import {
   wayTo,
   zoomed,
   type Chain,
-  type Size,
   type TechnologyTree as Tree,
   type TreeNode,
   type TreeView,
 } from "../../../lib/technologies/tree";
 import { useT } from "../../../store/app/languageStore";
+import { usePaneSize } from "../../browseDialog/usePaneSize";
 import { CategoryIcon } from "../CategoryIcon";
 import { TechnologyIcon } from "../Row";
 import { StandingMark } from "../StandingMark";
@@ -143,22 +143,6 @@ const World = memo(function World({
     </>
   );
 });
-
-/** The size of the element `ref` is on, as it changes. */
-function usePaneSize() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<Size | null>(null);
-  useLayoutEffect(() => {
-    const pane = ref.current;
-    if (pane === null) return;
-    const measure = () => setSize({ width: pane.clientWidth, height: pane.clientHeight });
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(pane);
-    return () => watch.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
 
 /**
  * The technologies of one area as a tree, to drag about and zoom. It opens around `chosen`, whose
