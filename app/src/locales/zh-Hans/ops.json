@@ -445,6 +445,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "结束{attacker}与{defender}的战争",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "结束{attacker}与{defender}的战争，并停战",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "让{country}退出{attacker}与{defender}的战争",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "让{country}退出{attacker}与{defender}的战争，并停战",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "结束{country}和{other}的停战",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "擦除{systems}",
     "from": "c696205a"
@@ -462,6 +482,10 @@
   "ops.found_by": {
     "text": "{edit}，由{empires}发现",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "使{subject}脱离{from}独立",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "电脑侵略性",
@@ -836,6 +860,10 @@
   "ops.moved_ruin": {
     "text": "将{system}中的巨型结构{kind}从{from}移至{to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "将{subject}的宗主国从{from}改为{to}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "将{system}从({from_x}, {from_y})移至({x}, {y})",
@@ -1430,5 +1458,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}，连同其轨道线",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "将{country}加入联邦",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "将{country}移出其联邦",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "将{country}设为其联邦的主席国",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "设置{first}与{rival}之间的天堂之战",
+    "from": "4768ddaa"
   }
 }

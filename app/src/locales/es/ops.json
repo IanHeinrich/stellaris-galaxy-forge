@@ -471,6 +471,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "Fin de la guerra entre {attacker} y {defender}",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Fin de la guerra entre {attacker} y {defender}, con una tregua",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Salida de {country} de la guerra entre {attacker} y {defender}",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Salida de {country} de la guerra entre {attacker} y {defender}, con una tregua",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Fin de la tregua entre {country} y {other}",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "Borrado de {systems}",
     "from": "c696205a"
@@ -490,6 +510,10 @@
   "ops.found_by": {
     "text": "{edit}, hallazgo de {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "Liberación de {subject}, antes súbdito de {from}",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "agresividad IA",
@@ -870,6 +894,10 @@
   "ops.moved_ruin": {
     "text": "Traslado de la megaestructura {kind} en {system} de {from} a {to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "Cambio de dominador de {subject}: {from} → {to}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "Traslado de {system} de ({from_x}, {from_y}) a ({x}, {y})",
@@ -1486,5 +1514,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, con su línea de órbita",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Adición de {country} a una federación",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Salida de {country} de su federación",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Cambio de la presidencia de la federación: {country}",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Preparación de una Guerra en el cielo entre {first} y {rival}",
+    "from": "4768ddaa"
   }
 }

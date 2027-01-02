@@ -1,0 +1,812 @@
+{
+  "diplomacy.title": {
+    "text": "Дипломатия государства «{empire}»",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "Дипломатия",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "Поиск государств",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "Дипломатия",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "one": "{n} государство",
+      "few": "{n} государства",
+      "many": "{n} государств",
+      "other": "{n} государства"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "Не удалось прочитать дипломатию этого государства: {error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "Сюзерен",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "Подданные",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "Федерация",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "Война",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "Войны",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "Мир",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "one": "Мир, {n} перемирие",
+      "few": "Мир, {n} перемирия",
+      "many": "Мир, {n} перемирий",
+      "other": "Мир, {n} перемирия"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}, президент",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "Против: {empire}",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "Идет война",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side} против {enemies}",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "С {date}",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "one": "и еще {n} война",
+      "few": "и еще {n} войны",
+      "many": "и еще {n} войн",
+      "other": "и еще {n} войны"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "Никто",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "Освободить это государство",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "Само является подданным",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "Введите название, чтобы найти государство",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "Связи государства",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "Показать",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "Все {count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "Перемирия {count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "Пакты {count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "Враждебные {count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "Связи",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "Война",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "Перемирия",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "Хорошие отношения",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "Нейтральные",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "Плохие отношения",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "Угасшие империи",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "Государства, с которыми оно встречалось",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "Чтение дипломатии государства…",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "Подходящих государств нет.",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "Это государство еще не встречало других.",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "Сюзерен",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "Подданный",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "Тот же сюзерен",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "Член федерации",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "Идет война",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "Перемирие до {year}",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "Перемирие",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "Угасшая империя",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "Пробужденная империя",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "Отличные",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "Положительные",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "Нейтральные",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "Напряженные",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "Ужасные",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "Отношения",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "В сохранении не указано, насколько хороши их отношения.",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}: {band}, {value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "Отношение друг к другу",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "В сохранении указаны только некоторые причины.",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "one": "еще {n} причина",
+      "few": "еще {n} причины",
+      "many": "еще {n} причин",
+      "other": "еще {n} причины"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "Показать меньше",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "Доверие",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "Перемирие",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "Начало",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "Конец",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "Завершить перемирие",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "Причина",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "Война",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "Разорванный пакт",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "Пакты",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "Федерация",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "Пакт о взаимной защите",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "Гарантия суверенитета",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "Пакт о ненападении",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "Коммерческий пакт",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "Соглашение об исследованиях",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "Договор о миграции",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "Посольство",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "Вражда",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "Соперники",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "Закрытые границы",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "Война",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie} с {date}",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "Выберите государство, чтобы увидеть, что есть между ними.",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "Открыть государство",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "Войны",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "Федерации",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "Угасшие империи",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "Не удалось прочитать дипломатию сохранения: {error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "one": "{n} член",
+      "few": "{n} члена",
+      "many": "{n} членов",
+      "other": "{n} члена"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "Лидер",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "Президент",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "Пробуждена",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "Спит",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "Война",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "Чтение войны…",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "Не удалось прочитать эту войну: {error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "Военные цели",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "Усталость от войны",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "Атакующие",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "Защитники",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "Пока нет",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "Занятые колонии",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count} из {total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "Чего не хватает для мира",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "Игра не допускает мира в этой войне. Она идет, пока одна из сторон не перестанет существовать.",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "Это тотальная война. Системы переходят к новому владельцу сразу после захвата, поэтому ни одной из сторон не нужно ни на что соглашаться.",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "Военная цель атакующих: {goal}.",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "one": "Защитники еще удерживают {n} колонию:",
+      "few": "Защитники еще удерживают {n} колонии:",
+      "many": "Защитники еще удерживают {n} колоний:",
+      "other": "Защитники еще удерживают {n} колонии:"
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "Все колонии защитников оккупированы.",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "Завершить войну",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "Завершить: {name}?",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "Обе стороны прекращают воевать, как при мире на условиях статус-кво. Оккупированные колонии вернутся к владельцам за несколько дней игры. Никто не получит системы, на которые притязал, а атакующие не достигнут своей военной цели.",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "Завершить без перемирия",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "Завершить с перемирием",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "Завершение таких войн в приложении не проверено.",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "Игра не допускает мира в этой войне. Если завершить ее здесь, не произойдет то, что игра делает, когда одной из сторон больше нет.",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "Вывести из этой войны: {name}",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "Вывести государство «{name}» из этой войны?",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "Война продолжится без этого государства. Колонии, которые оно оккупирует, вернутся к владельцам, а его собственные оккупированные колонии вернутся к нему.",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "Вывести без перемирия",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "Вывести с перемирием",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "Чтение федерации…",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "Не удалось прочитать эту федерацию: {error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "Основана",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "Уровень",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "Опыт",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "Сплоченность",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "Члены",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "Ассоциированные члены",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "Когда заканчивается такая война, игра выполняет дополнительные действия, а эта правка пропускает большую их часть. Некоторые события могут не произойти.",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "Отношения",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "Дипломатия",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "Показать собственные цвета государств",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.show": {
+    "text": "На карте",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "Открыть таблицу",
+    "from": "1ce2709b"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "Раскраска",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "Блоки",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "Отношение",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "Государство",
+    "from": "72f9393f"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire} и подданные",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "Вне блоков",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "Выбранное государство",
+    "from": "bfcda36d"
+  },
+  "diplomacy.map.not_met": {
+    "text": "Нет контакта",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "Чтение дипломатии сохранения…",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "Как ладят государства",
+    "from": "34e6c1e3"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "Числа",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.below": {
+    "text": "Под чертой: как они относятся друг к другу:",
+    "from": "23852ac1"
+  },
+  "diplomacy.grid.hint": {
+    "text": "Над чертой показано, что связывает оба государства. «Подданный» значит, что государство из столбца — подданный государства из строки. Щелкните клетку, чтобы открыть оба государства.",
+    "from": "d28229f2"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a} и {b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "В этом сохранении нет двух государств для сравнения.",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.truce_to": {
+    "text": "Перемирие {year}",
+    "from": "8d399751"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "Война",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "Сюзерен",
+    "from": "1e56767c"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "Подданный",
+    "from": "68971283"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "Союзник",
+    "from": "4685f718"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "Перемирие",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "Пакт",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "Выберите, кто из членов будет президентом",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "Добавить члена",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "Добавить члена…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "Плохие отношения с одним из членов",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "Исключить из этой федерации: {name}",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "Добавить государство «{name}» в эту федерацию?",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "У государства «{name}» плохие отношения с этими членами: {members}. Игра может снова исключить его из федерации в течение месяца.",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "Все равно добавить",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "Начать войну небожителей…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "Война небожителей уже на подходе. Загрузите сохранение в игре и снимите паузу.",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "Начать войну небожителей",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "Две угасшие империи пробуждаются и начинают войну друг с другом.",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "Империя «{name}» уже пробудилась. Выберите, кто пробудится, чтобы сразиться с ней.",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "Пробудится первой",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "Соперник",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "Выберите угасшую империю.",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "Первая пробудится",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "Соперник пробудится",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "Война начнется",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "К {day}-му дню",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "В течение 3 недель",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "Дни считаются с момента, когда вы загрузите сохранение и снимете паузу. Затем остальные государства выберут сторону, как в обычной игре.",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "Подготовить",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "Чтение угасших империй…",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "В этом сохранении такая война невозможна. Для нее нужно всё это:",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "Да",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "Нет",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "DLC Leviathans",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "Войны небожителей еще не было, и она не на подходе",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "Две угасшие империи. Империи с коллективным разумом считаются за одну: они объединяются, когда одна из них пробуждается",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "Две, которые ни с кем не воюют",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "Две с мощью флотилии больше 60 000",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "Одна еще спящая, но не империя машин. Империя машин может пробудиться только первой",
+    "from": "1bad9f7d"
+  }
+}

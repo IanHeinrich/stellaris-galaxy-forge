@@ -445,6 +445,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "{attacker}と{defender}の戦争を終了",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "{attacker}と{defender}の戦争を終了、休戦あり",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "{country}を{attacker}と{defender}の戦争から除外",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "{country}を{attacker}と{defender}の戦争から除外、休戦あり",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "{country}と{other}の休戦を終了",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "{systems}を消去",
     "from": "c696205a"
@@ -462,6 +482,10 @@
   "ops.found_by": {
     "text": "{edit}、{empires}が発見",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "{subject}を{from}から独立",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "AIの攻撃性",
@@ -836,6 +860,10 @@
   "ops.moved_ruin": {
     "text": "{system}の巨大構造物 {kind}を{from}から{to}へ移動",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "{subject}の宗主国を{from}から{to}に変更",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "{system}を ({from_x}, {from_y})から ({x}, {y})へ移動",
@@ -1430,5 +1458,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}、軌道線を含む",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "{country}を連邦に追加",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "{country}を連邦から除外",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "{country}を連邦の議長国に設定",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "{first}と{rival}の天上戦争を設定",
+    "from": "4768ddaa"
   }
 }

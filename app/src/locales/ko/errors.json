@@ -143,6 +143,14 @@
     "text": "이 문서에는 특수 성계를 추가할 수 없습니다.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "그 연방은 더 이상 저장 게임에 없습니다.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "그 전쟁은 이미 끝났습니다.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "먼저 업데이트를 확인하십시오.",
     "from": "8d2f30c4"
@@ -783,6 +791,10 @@
     "text": "{body}에 위성이 있어 아직 삭제할 수 없습니다. 먼저 위성을 삭제하십시오.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country}(은)는 지배국이 될 수 없습니다.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "{system}(이)가 capped이므로 {initializer} 배치의 성계도 capped여야 합니다.",
     "from": "0505afc0"
@@ -931,6 +943,10 @@
     "text": "{what}에 {text}(을)를 쓸 수 없습니다. 따옴표, 역슬래시, 줄 바꿈을 모두 빼십시오.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country}(은)는 이미 {other}의 지배국입니다.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "{system}에는 항성이나 행성이 없으므로 저장할 수 없습니다.",
     "from": "dd003539"
@@ -958,6 +974,10 @@
   "errors.op.leader_kept": {
     "text": "{leader}(을)를 변경할 수 없습니다: {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "{country}(은)는 자기 편의 주도국이므로 {attacker} 대 {defender} 전쟁에서 제외할 수 없습니다.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "{what}에 {text}(을)를 두 번 쓸 수 없습니다.",
@@ -1119,9 +1139,21 @@
     "text": "{country}에는 연구가 없으므로 기술을 변경할 수 없습니다.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "{country} 및 {other} 사이에 휴전이 없습니다.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "행성 #{body}(은)는 성계 #{system}에 없습니다.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country}(은)는 {attacker} 대 {defender} 전쟁에 참여하고 있지 않습니다.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country}에는 지배국이 없습니다.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "{system}에 있는 {kind}(은)는 이동할 수 없습니다. 웜홀만 이동할 수 있습니다.",
@@ -1142,6 +1174,10 @@
   "errors.op.not_finite": {
     "text": "유한한 숫자를 쓰십시오.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country} 및 {other}(은)는 아직 만나지 않았습니다.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "{country}(은)는 초광속 이전 문명이 아니므로 제거할 수 없습니다.",
@@ -1166,6 +1202,10 @@
   "errors.op.outside_galaxy": {
     "text": "지점 ({x}, {y})(은)는 은하에서 너무 멉니다. 성계는 중심에서 {limit}까지 배치할 수 있고 은하 반경은 {radius}입니다.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country}(은)는 자신도 종속국이므로 지배국이 될 수 없습니다.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "{body}(이)가 공전하는 행성 #{parent}(이)가 저장 게임에 없어 이 위성을 이동할 수 없습니다. 먼저 행성으로 바꾸십시오.",
@@ -1454,6 +1494,10 @@
   "errors.op.unknown_version": {
     "text": "저장 게임의 버전 {version}(으)로는 어느 Stellaris의 것인지 알 수 없어 이 편집을 적용할 수 없습니다.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "전쟁 #{war}(은)는 존재하지 않습니다.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "자연 웜홀 #{wormhole}(은)는 존재하지 않습니다.",
@@ -2682,5 +2726,81 @@
   "errors.what_found.initializer": {
     "text": "이니셜라이저 {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "연방 #{federation}(은)는 존재하지 않습니다.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country}(은)는 이 연방의 회원국이 아닙니다.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country}(은)는 연방의 의장입니다. 먼저 다른 의장을 고르십시오.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country}(은)는 이미 의장입니다.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "연방에는 회원국이 적어도 둘 필요하므로 {country}(은)는 탈퇴할 수 없습니다.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country}(은)는 연방에 가입할 수 없습니다.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country}(은)는 이미 연방에 속해 있습니다.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country}(은)는 이 연방의 회원국인 {other}(과)와 전쟁 중입니다.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "천상의 전쟁에는 Leviathans DLC가 필요하지만, 이 저장 게임은 그 DLC 없이 플레이했음",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "이 저장 게임에는 이미 천상의 전쟁이 다가오고 있음",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "이 저장 게임에서는 천상의 전쟁이 이미 일어났음",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "천상의 전쟁에는 몰락한 제국 둘이 필요함",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country}(은)는 몰락한 제국이 아님",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "가장 강한 군체 의식 제국이 각성하면 {country}(은)는 그 제국에 합쳐지므로 가장 강한 제국을 골라야 함",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country}(은)는 전쟁 중이며, 게임은 평화 상태인 두 제국 사이에서만 천상의 전쟁을 시작함",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "천상의 전쟁을 하려면 {country}의 함대 전력이 60,000을 넘어야 함",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "{country}(은)는 이미 각성했으므로 먼저 각성하는 쪽이어야 함",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "{country}(은)는 이미 각성했으며, 상대 제국은 잠든 상태여야 함",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country}(은)는 기계 제국이므로 먼저 각성할 수만 있음",
+    "from": "8e1c554e"
   }
 }

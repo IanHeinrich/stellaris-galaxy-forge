@@ -1,0 +1,800 @@
+{
+  "diplomacy.title": {
+    "text": "Diplomatie von {empire}",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "Diplomatie",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "Reiche suchen",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "Diplomatie",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "one": "{n} Reich",
+      "other": "{n} Reiche"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "Die Diplomatie dieses Reichs konnte nicht gelesen werden: {error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "Lehnsherr",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "Untertanen",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "Föderation",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "Krieg",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "Kriege",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "Im Frieden",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "one": "Im Frieden, {n} Waffenstillstand",
+      "other": "Im Frieden, {n} Waffenstillstände"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}, Präsident",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "Gegen {empire}",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "Im Krieg",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side} gegen {enemies}",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "Seit {date}",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "one": "und {n} weiterer Krieg",
+      "other": "und {n} weitere Kriege"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "Niemand",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "Dieses Reich befreien",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "Ist selbst ein Untertan",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "Tippe, um ein Reich zu finden",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "Bindungen des Reichs",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "Nicht vorhanden",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "Anzeigen",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "Alle {count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "Waffenruhen {count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "Pakte {count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "Feindlich {count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "Bindungen",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "Im Krieg",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "Waffenstillstände",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "Gute Beziehungen",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "Neutral",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "Schlechte Beziehungen",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "Reiche, mit denen Kontakt besteht",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "Diplomatie des Reichs wird gelesen…",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "Kein Reich passt.",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "Dieses Reich hatte noch mit keinem anderen Reich Kontakt.",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "Lehnsherr",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "Untertan",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "Gleicher Lehnsherr",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "Föderationsmitglied",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "Im Krieg",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "Waffenstillstand bis {year}",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "Waffenstillstand",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "Gefallenes Reich",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "Erwachtes Reich",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "Ausgezeichnet",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "Positiv",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "Neutral",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "Angespannt",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "Schlecht",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "Beziehungen",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "Der Spielstand gibt nicht an, wie gut ihre Beziehungen sind.",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}: {band}, {value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "Meinung voneinander",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "Der Spielstand führt nur einige der Gründe auf.",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "one": "{n} weiterer Grund",
+      "other": "{n} weitere Gründe"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "Weniger anzeigen",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "Vertrauen",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "Waffenstillstand",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "Seit",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "Endet am",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "Waffenstillstand beenden",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "Nach",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "Krieg",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "Gebrochenem Pakt",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "Pakte",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "Keine",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "Föderation",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "Defensivabkommen",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "Unabhängigkeitsgarantie",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "Nichtangriffspakt",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "Wirtschaftspakt",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "Forschungsabkommen",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "Migrationsabkommen",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "Botschaft",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "Feindlich",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "Rivalen",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "Geschlossene Grenzen",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "Im Krieg",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie} seit {date}",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "Wähle ein Reich, um zu sehen, was zwischen den beiden besteht.",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "Reich öffnen",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "Kriege",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "Föderationen",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "Die Diplomatie des Spielstands konnte nicht gelesen werden: {error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "one": "{n} Mitglied",
+      "other": "{n} Mitglieder"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "Anführer",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "Präsident",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "Erwacht",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "Schläft",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "Krieg",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "Krieg wird gelesen…",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "Dieser Krieg konnte nicht gelesen werden: {error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "Kriegsziele",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "Kriegsmüdigkeit",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "Angreifer",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "Verteidiger",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "Noch keines",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "Besetzte Kolonien",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count} von {total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "Was dem Frieden noch fehlt",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "Das Spiel lässt in diesem Krieg keinen Frieden zu. Er dauert, bis eine Seite ausgelöscht ist.",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "Das ist ein totaler Krieg. Systeme wechseln den Besitzer, sobald sie eingenommen sind, also muss keine Seite irgendetwas zustimmen.",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "Das Kriegsziel der Angreifer ist: {goal}.",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "one": "Die Verteidiger halten noch {n} Kolonie:",
+      "other": "Die Verteidiger halten noch {n} Kolonien:"
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "Jede Kolonie der Verteidiger ist besetzt.",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "Krieg beenden",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "{name} beenden?",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "Beide Seiten hören auf zu kämpfen, wie bei einem Weißen Frieden. Besetzte Kolonien gehen nach wenigen Spieltagen an ihre Besitzer zurück. Niemand bekommt die beanspruchten Systeme, und die Angreifer erreichen ihr Kriegsziel nicht.",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "Ohne Waffenstillstand beenden",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "Mit Waffenstillstand beenden",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "Das Beenden dieser Art von Krieg wurde in der App noch nicht getestet.",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "Das Spiel lässt in diesem Krieg keinen Frieden zu. Wenn du ihn beendest, entfällt alles, was das Spiel tut, wenn eine Seite ausgelöscht ist.",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "{name} aus diesem Krieg nehmen",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "{name} aus diesem Krieg nehmen?",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "Der Krieg geht ohne dieses Reich weiter. Kolonien, die es besetzt hält, gehen an ihre Besitzer zurück, und seine eigenen besetzten Kolonien bekommt es wieder.",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "Ohne Waffenstillstand verlassen",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "Mit Waffenstillstand verlassen",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "Föderation wird gelesen…",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "Diese Föderation konnte nicht gelesen werden: {error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "Gegründet",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "Stufe",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "Erfahrung",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "Zusammenhalt",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "Mitglieder",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "Föderationspartner",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "Das Spiel erledigt einiges mehr, wenn diese Art von Krieg endet, und diese Änderung überspringt das meiste davon. Manche Ereignisse treten vielleicht nicht ein.",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "Beziehungen",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "Diplomatie",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "Eigene Farben der Reiche anzeigen",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.show": {
+    "text": "Auf Karte anzeigen",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "Tabelle öffnen",
+    "from": "1ce2709b"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "Färben nach",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "Blöcke",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "Meinung",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "Reich",
+    "from": "72f9393f"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire} und Untertanen",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "Ohne Block",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "Gewähltes Reich",
+    "from": "bfcda36d"
+  },
+  "diplomacy.map.not_met": {
+    "text": "Kein Kontakt",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "Diplomatie des Spielstands wird gelesen…",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "Wie Reiche zueinander stehen",
+    "from": "34e6c1e3"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "Zahlen",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.below": {
+    "text": "Unter der Linie, was sie voneinander halten:",
+    "from": "23852ac1"
+  },
+  "diplomacy.grid.hint": {
+    "text": "Über der Linie steht, was die beiden verbindet. „Untertan“ heißt, dass das Reich der Spalte Untertan des Reichs der Zeile ist. Klicke auf ein Feld, um die beiden Reiche zu öffnen.",
+    "from": "d28229f2"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a} und {b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "In diesem Spielstand gibt es keine zwei Reiche zum Vergleichen.",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.truce_to": {
+    "text": "Waffenruhe {year}",
+    "from": "8d399751"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "Im Krieg",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "Lehnsherr",
+    "from": "1e56767c"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "Untertan",
+    "from": "68971283"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "Verbündet",
+    "from": "4685f718"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "Waffenruhe",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "Pakt",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "Wähle, welches Mitglied Präsident ist",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "Mitglied hinzufügen",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "Mitglied hinzufügen…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "Schlechte Beziehungen zu einem Mitglied",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "{name} aus dieser Föderation entfernen",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "{name} zu dieser Föderation hinzufügen?",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "{name} hat schlechte Beziehungen zu diesen Mitgliedern: {members}. Das Spiel entfernt das neue Mitglied vielleicht innerhalb eines Monats wieder.",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "Trotzdem hinzufügen",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "Himmelskrieg starten…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "Ein Himmelskrieg steht bevor. Lade den Spielstand und beende die Pause.",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "Himmelskrieg starten",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "Zwei Gefallene Reiche erwachen und ziehen gegeneinander in den Krieg.",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "{name} ist schon erwacht. Wähle, wer als Gegner erwacht.",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "Erwacht zuerst",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "Rivale",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "Wähle ein Gefallenes Reich.",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "Das erste erwacht",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "Rivale erwacht",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "Kriegsbeginn",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "Bis Tag {day}",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "Innerhalb von 3 Wochen",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "Gezählt ab dem Moment, in dem du den Spielstand lädst und die Pause beendest. Die anderen Reiche wählen dann eine Seite, wie in einem normalen Spiel.",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "Vorbereiten",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "Gefallene Reiche werden gelesen…",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "In diesem Spielstand ist keiner möglich. Dafür braucht es all das:",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "Ja",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "Nein",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "Der DLC Leviathans",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "Bisher kein Himmelskrieg, und keiner steht bevor",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "Zwei Gefallene Reiche. Schwarmreiche zählen als eines, weil sie verschmelzen, wenn eines erwacht",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "Zwei, die im Frieden sind",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "Zwei mit einer Flottenstärke über 60.000",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "Eines, das noch schläft und kein Maschinenreich ist. Ein Maschinenreich kann nur zuerst erwachen",
+    "from": "1bad9f7d"
+  }
+}
