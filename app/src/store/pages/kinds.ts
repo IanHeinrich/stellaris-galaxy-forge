@@ -5,6 +5,7 @@
  */
 import * as ipc from "../../api/ipc";
 import type { ClassRolls } from "../../generated/ClassRolls";
+import type { DiplomacyView } from "../../generated/DiplomacyView";
 import type { EditResult } from "../../generated/EditResult";
 import type { EmpireSpecies } from "../../generated/EmpireSpecies";
 import type { EntityAddr } from "../../generated/EntityAddr";
@@ -12,18 +13,23 @@ import type { EntityKind } from "../../generated/EntityKind";
 import type { EntitySchema } from "../../generated/EntitySchema";
 import type { EntitySource } from "../../generated/EntitySource";
 import type { EntityView } from "../../generated/EntityView";
+import type { FederationView } from "../../generated/FederationView";
 import type { GovernmentView } from "../../generated/GovernmentView";
 import type { InitializerDefinition } from "../../generated/InitializerDefinition";
 import type { LeaderFace } from "../../generated/LeaderFace";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { MapKnowledge } from "../../generated/MapKnowledge";
 import type { PlanetPage } from "../../generated/PlanetPage";
+import type { Powers } from "../../generated/Powers";
 import type { RelicsView } from "../../generated/RelicsView";
 import type { ResourceAmount } from "../../generated/ResourceAmount";
 import type { ResearchView } from "../../generated/ResearchView";
 import type { SpeciesView } from "../../generated/SpeciesView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemScripts } from "../../generated/SystemScripts";
+import type { Standings } from "../../generated/Standings";
+import type { WarInHeaven } from "../../generated/WarInHeaven";
+import type { WarView } from "../../generated/WarView";
 import { renumbering } from "../../lib/renumber";
 
 /** One level of an entity: a drill into it reads a level of its own. */
@@ -74,6 +80,16 @@ export interface PageKinds {
   research: { ask: number; value: ResearchView | null };
   /** The relics of a save country and of the others; `null` for one that can have none. */
   relics: { ask: number; value: RelicsView | null };
+  /** How a save country stands with the others; `null` for one that is no empire. */
+  diplomacy: { ask: number; value: DiplomacyView | null };
+  /** The wars, federations and fallen empires of a save. */
+  powers: { ask: null; value: Powers };
+  /** Every empire of a save, in blocs and two by two. */
+  standings: { ask: null; value: Standings };
+  /** The fallen empires of a save and how far its War in Heaven is. */
+  warInHeaven: { ask: null; value: WarInHeaven };
+  war: { ask: number; value: WarView };
+  federation: { ask: number; value: FederationView };
   species: { ask: number; value: SpeciesRead };
   /** The species of a save country's pops, its founder species first. */
   empireSpecies: { ask: number; value: EmpireSpecies[] };
@@ -258,6 +274,44 @@ export const PAGE_KINDS: { [K in PageKind]: PageRow<AskOf<K>, ValueOf<K>> } = {
     key: String,
     // It lists what the other empires have, and some bonuses ask what its founder species is.
     edited: (edit) => edit.written("country").length > 0 || edit.written("species").length > 0,
+    gameData: true,
+  },
+  diplomacy: {
+    read: (country) => ipc.getDiplomacy(country),
+    key: String,
+    // It says what every other empire thinks of it, and who is whose subject.
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: true,
+  },
+  powers: {
+    read: () => ipc.getPowers(),
+    key: () => "",
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: true,
+  },
+  standings: {
+    read: () => ipc.getStandings(),
+    key: () => "",
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: true,
+  },
+  warInHeaven: {
+    read: () => ipc.getWarInHeaven(),
+    key: () => "",
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: false,
+  },
+  war: {
+    read: (id) => ipc.getWar(id),
+    key: String,
+    // It counts the colonies of both sides, and who holds each.
+    edited: (edit) => edit.written("country").length > 0 || edit.written("planet").length > 0,
+    gameData: true,
+  },
+  federation: {
+    read: (id) => ipc.getFederation(id),
+    key: String,
+    edited: (edit) => edit.written("country").length > 0,
     gameData: true,
   },
   species: {

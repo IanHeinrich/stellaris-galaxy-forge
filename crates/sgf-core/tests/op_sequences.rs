@@ -131,6 +131,14 @@ pub enum Kind {
     AddRelic,
     RemoveRelic,
     MoveRelic,
+    RemoveTruce,
+    SetOverlord,
+    DeleteWar,
+    RemoveFromWar,
+    AddToFederation,
+    RemoveFromFederation,
+    SetFederationPresident,
+    AddWarInHeaven,
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
@@ -563,6 +571,14 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         | Kind::AddRelic
         | Kind::RemoveRelic
         | Kind::MoveRelic
+        | Kind::RemoveTruce
+        | Kind::SetOverlord
+        | Kind::DeleteWar
+        | Kind::RemoveFromWar
+        | Kind::AddToFederation
+        | Kind::RemoveFromFederation
+        | Kind::SetFederationPresident
+        | Kind::AddWarInHeaven
         | Kind::SetLeaderLevel
         | Kind::SetLeaderAge
         | Kind::SetLeaderTier

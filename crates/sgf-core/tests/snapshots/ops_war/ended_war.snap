@@ -1,0 +1,200 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Ended the war of empire #16777223 and empire #52, with a truce
+
+--- gamestate
++++ gamestate
+@@ -591376,10 +591376,6 @@
+ 		}
+ 		federation=0
+ 		starting_system=590
+-		war_allies=
+-		{
+-			51 
+-		}
+ 		owned_leaders=
+ 		{
+ 			16777261 47 48 49 50 261 16777280 255 259 546 547 
+@@ -591667,10 +591663,6 @@
+ 		}
+ 		relations_manager=
+ 		{
+-			wars=
+-			{
+-				3 
+-			}
+ 			relation=
+ 			{
+ 				owner=16777223
+@@ -591755,13 +591747,9 @@
+ 			{
+ 				owner=16777223
+ 				country=52
++				truce=0
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -847001,10 +846989,6 @@
+ 			"refugees_allowed"
+ 		}
+ 		federation=0
+-		war_allies=
+-		{
+-			16777223 
+-		}
+ 		owned_leaders=
+ 		{
+ 			160 161 162 163 169 170 472 473 474 475 16777387 363 625 628 
+@@ -847340,10 +847324,6 @@
+ 		}
+ 		relations_manager=
+ 		{
+-			wars=
+-			{
+-				3 
+-			}
+ 			relation=
+ 			{
+ 				owner=51
+@@ -847425,13 +847405,9 @@
+ 			{
+ 				owner=51
+ 				country=52
++				truce=1
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -855580,10 +855556,6 @@
+ 		}
+ 		relations_manager=
+ 		{
+-			wars=
+-			{
+-				3 
+-			}
+ 			relation=
+ 			{
+ 				owner=52
+@@ -855637,13 +855609,9 @@
+ 			{
+ 				owner=52
+ 				country=51
++				truce=1
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -855673,13 +855641,9 @@
+ 			{
+ 				owner=52
+ 				country=16777223
++				truce=0
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -954285,6 +954249,24 @@
+ }
+ truce=
+ {
++	0=
++	{
++		name=
++		{
++			key=""
++		}
++		start_date=		"2206.11.16"
++		truce_type=war
++	}
++	1=
++	{
++		name=
++		{
++			key=""
++		}
++		start_date=		"2206.11.16"
++		truce_type=war
++	}
+ }
+ trade_deal=
+ {
+@@ -1507268,50 +1507250,7 @@
+ }
+ war=
+ {
+-	3=
+-	{
+-		name=
+-		{
+-			key="Border War"
+-		}
+-		start_date=		"2204.02.03"
+-		attackers=
+-		{
+-			
+-			{
+-				call_type=primary
+-				country=16777223
+-				caller=4294967295
+-				fleets_gone_mia=0
+-			}
+- 
+-			
+-			{
+-				call_type=alliance
+-				country=51
+-				caller=16777223
+-				fleets_gone_mia=0
+-			}
+- 
+-		}
+-		defenders=
+-		{
+-			
+-			{
+-				call_type=primary
+-				country=52
+-				caller=4294967295
+-				fleets_gone_mia=0
+-			}
+- 
+-		}
+-		attacker_war_goal=
+-		{
+-			type="wg_conquest"
+-		}
+-		attacker_war_exhaustion=0.1
+-		defender_war_exhaustion=0.2
+-	}
++	3=none
+ }
+ debris=
+ {

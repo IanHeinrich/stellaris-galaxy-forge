@@ -45,6 +45,8 @@ export type EntityRef =
   | { kind: "country"; id: number }
   /** A part of a country's page, such as its species, opened from its card there. */
   | { kind: "country_part"; country: number; part: CountryPart }
+  | { kind: "war"; id: number }
+  | { kind: "federation"; id: number }
   | { kind: "pop_group"; id: number }
   | { kind: "sector"; id: number }
   | { kind: "deposit"; id: number }
@@ -175,6 +177,12 @@ function mapOnly<R extends EntityRef>(key: (ref: R) => string): RefKind<R> {
   };
 }
 
+/** A ref with a page of its own to read by its id, whose refusal closes it. */
+function readBy<R extends EntityRef & { id: number }>(page: (id: number) => PageAsk): RefKind<R> {
+  const read = ({ id }: R) => ({ page: page(id), covered: true });
+  return { ...mapOnly<R>(byId), closes: { gone: unnamed, read } };
+}
+
 /** A ref in a system it names, whose page goes when the system goes. */
 function inSystem<R extends EntityRef & { system: number }>(
   key: (ref: R) => string,
@@ -251,6 +259,8 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
       read: nothing,
     },
   },
+  war: readBy<RefOf<"war">>((ask) => ({ kind: "war", ask })),
+  federation: readBy<RefOf<"federation">>((ask) => ({ kind: "federation", ask })),
   pop_group: entity(unnamed),
   sector: entity(unnamed),
   deposit: entity(unnamed),

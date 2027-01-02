@@ -914,6 +914,69 @@ pub enum Op {
         from: u32,
         to: u32,
     },
+    /// The truce of two countries, ended in what each holds of the other. The borders a truce keeps
+    /// open can be closed again. Two without a truce that lasts are refused. Save documents only.
+    RemoveTruce {
+        country: u32,
+        other: u32,
+    },
+    /// A war ended for everyone in it, as a white peace: its war goals are not carried out, and the
+    /// game gives back the colonies it left occupied. With `truce`, each of one side has a truce
+    /// from today with each of the other. Of what the war goal's own script does at the end only
+    /// `flags` are written: those of `cleared` the galaxy has go, and if it had one, those of `set`
+    /// are added. Save documents only.
+    DeleteWar {
+        war: u32,
+        truce: bool,
+        #[serde(default, skip_serializing_if = "WarFlags::is_empty")]
+        #[ts(optional, as = "Option<WarFlags>")]
+        flags: WarFlags,
+    },
+    /// An empire taken out of a war that goes on for the rest, with a truce between it and each
+    /// enemy for `truce`. Refused are an empire that is not in the war and the leader of a side.
+    /// Save documents only.
+    RemoveFromWar {
+        war: u32,
+        country: u32,
+        truce: bool,
+    },
+    /// A subject given to another overlord under the terms it has, or freed for `None`. Its
+    /// federation and its wars stay as they are. Refused are a country that is no subject, its
+    /// overlord of now, and an overlord that is a subject itself, has not met it or makes no pacts,
+    /// as a fallen empire. Save documents only.
+    SetOverlord {
+        subject: u32,
+        overlord: Option<u32>,
+    },
+    /// An empire put into a federation, from among its associates or from outside. What its laws
+    /// say of who may join is not asked. Refused are one in a federation, one at war with a member,
+    /// one that has not met a member and one that makes no pacts. Save documents only.
+    AddToFederation {
+        federation: u32,
+        country: u32,
+    },
+    /// A member taken out of a federation. Refused are its president and a member whose leaving
+    /// would leave fewer than two. Save documents only.
+    RemoveFromFederation {
+        federation: u32,
+        country: u32,
+    },
+    /// Which member leads a federation. Save documents only.
+    SetFederationPresident {
+        federation: u32,
+        country: u32,
+    },
+    /// A War in Heaven set up to begin within weeks of play, by the flags and events of the game's
+    /// own scripts: fallen empire `first` wakes, unless it is awake, and then `rival` does and
+    /// declares it. What the two think of each other is not asked. Refused are a save without the
+    /// DLC or with a War in Heaven in it or on its way, an empire that is not a fallen one, is at
+    /// war or is too weak for the game's scripts, a hive the strongest one would take in, a machine
+    /// empire as the rival, which then never gets its awakened government, a `first` that is asleep
+    /// while another is awake, and a `rival` that is awake. Stellaris 4.x save documents only.
+    AddWarInHeaven {
+        first: u32,
+        rival: u32,
+    },
     /// What an empire believes: the whole set of its `ethos`. How many points a set may cost and
     /// which ethics exclude each other are rules of the install, so no set is refused for those. An
     /// empty set, a repeated ethic, one that is not an identifier, the set it has already and a

@@ -57,6 +57,10 @@ impl Skipped {
         }
     }
 
+    pub(crate) fn len(&self) -> usize {
+        self.0.len()
+    }
+
     /// Forget what was left out of `section`, which is about to be read again.
     pub(crate) fn forget(&mut self, section: &str) {
         self.0.retain(|(name, _), _| *name != section);

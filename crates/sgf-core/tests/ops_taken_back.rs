@@ -367,6 +367,13 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::AddRelic { .. }
         | Op::RemoveRelic { .. }
         | Op::MoveRelic { .. }
+        | Op::RemoveTruce { .. }
+        | Op::SetOverlord { .. }
+        | Op::DeleteWar { .. }
+        | Op::RemoveFromWar { .. }
+        | Op::AddToFederation { .. }
+        | Op::RemoveFromFederation { .. }
+        | Op::SetFederationPresident { .. }
         | Op::SetLeaderLevel { .. }
         | Op::SetLeaderAge { .. }
         | Op::SetLeaderTier { .. }
@@ -487,6 +494,7 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         }
         Op::AddEventTarget { .. } => Undo("no edit takes a saved event target out"),
         Op::AddGray { .. } => Undo("no edit takes Gray's story back"),
+        Op::AddWarInHeaven { .. } => Undo("no edit takes the events of the war back"),
         Op::RecruitLeader { .. } => Undo("no edit puts a hired leader back on offer"),
         Op::RemoveLeader { .. }
         | Op::DeleteSystem { .. }
@@ -604,6 +612,8 @@ fn without_dead_rows(gamestate: &str) -> String {
 #[test]
 fn an_edit_is_taken_back_in_a_save_with_no_dead_rows() {
     let mut opened: BTreeMap<usize, Session> = BTreeMap::new();
+    // An address tells two saves apart only while both are held.
+    let mut held = Vec::new();
     for example in one_of_each() {
         let (Some(op), None) = (example.save.clone(), example.first) else {
             continue;
@@ -622,5 +632,6 @@ fn an_edit_is_taken_back_in_a_save_with_no_dead_rows() {
         if let Exactly(edits) = back(&op, opened, &result) {
             apply_back(name, opened, session, None, edits, &mut String::new());
         }
+        held.push(sample);
     }
 }

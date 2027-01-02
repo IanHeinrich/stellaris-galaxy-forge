@@ -208,6 +208,7 @@ fn the_defines_the_editor_copies_are_the_games() {
         name_min_width,
         body_scale: _,
     } = GraphicsDefines::default();
+    let diplomacy = sgf_gamedata::registries::defines::DiplomacyDefines::VANILLA;
     let LeaderPicks {
         options,
         options_without_paragons,
@@ -327,6 +328,11 @@ fn the_defines_the_editor_copies_are_the_games() {
         ),
         ("NGameplay", "LEADER_MAX_SKILL_CAP", top_level.into()),
         ("NGameplay", "ETHOS_MAX_POINTS", VANILLA_ETHIC_POINTS.into()),
+        ("NGameplay", "TRUCE_YEARS", diplomacy.truce_years.into()),
+        ("NGameplay", "OPINION_EXCELLENT", diplomacy.excellent),
+        ("NGameplay", "OPINION_GOOD", diplomacy.good),
+        ("NGameplay", "OPINION_POOR", diplomacy.poor),
+        ("NGameplay", "OPINION_TERRIBLE", diplomacy.terrible),
         ("NGameplay", "START_YEAR", START_YEAR.into()),
         ("NGameplay", "RANDOM_START_DISTANCE", RANDOM_START_DISTANCE),
         ("NGameplay", "SPAWN_SYSTEM_BUFFER_DISTANCE", SPAWN_BUFFER),

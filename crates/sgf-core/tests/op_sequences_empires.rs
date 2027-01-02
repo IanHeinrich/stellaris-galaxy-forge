@@ -1,14 +1,15 @@
 //! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
 use sgf_core::entity::{
-    get_empire_species, get_government, get_leader_candidates, get_leaders,
+    get_diplomacy, get_empire_species, get_government, get_leader_candidates, get_leaders,
     get_new_leader_defaults, get_relics, get_species, get_technologies,
 };
 use sgf_core::ops::{
     CurrentResearch, NewParagon, Op, PreFtlAgeStart, PreFtlRemains, ResearchArea, TechnologyLevel,
-    TombWorld,
+    TombWorld, WarFlags,
 };
 use sgf_core::session::Session;
+use sgf_core::views::diplomacy::Relation;
 use sgf_core::views::leader_roster::PendingEvent;
 
 use crate::common::{jariden, new_leader};
@@ -142,6 +143,67 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 to: *pick(&empires(), b / 16)?,
             }
         }
+        Kind::RemoveTruce => {
+            let found = get_diplomacy(session.doc());
+            let truces: Vec<&Relation> = (found.relations.iter())
+                .filter(|each| each.truce.is_some())
+                .collect();
+            let truce = pick(&truces, a)?;
+            Op::RemoveTruce {
+                country: truce.country,
+                other: truce.other,
+            }
+        }
+        Kind::DeleteWar => Op::DeleteWar {
+            war: pick(&get_diplomacy(session.doc()).wars, a)?.id,
+            truce: b % 2 == 0,
+            flags: WarFlags::default(),
+        },
+        Kind::RemoveFromWar => {
+            let wars = get_diplomacy(session.doc()).wars;
+            let war = pick(&wars, a)?;
+            let members: Vec<u32> = (war.attackers.members.iter())
+                .chain(&war.defenders.members)
+                .map(|member| member.country)
+                .collect();
+            Op::RemoveFromWar {
+                war: war.id,
+                country: *pick(&members, b / 2)?,
+                truce: b % 2 == 0,
+            }
+        }
+        Kind::AddWarInHeaven => {
+            let fallen = countries("fallen_empire");
+            Op::AddWarInHeaven {
+                first: *pick(&fallen, a)?,
+                rival: *pick(&fallen, b)?,
+            }
+        }
+        Kind::AddToFederation => Op::AddToFederation {
+            federation: pick(&get_diplomacy(session.doc()).federations, a)?.id,
+            country: *pick(&empires(), b)?,
+        },
+        Kind::RemoveFromFederation | Kind::SetFederationPresident => {
+            let found = get_diplomacy(session.doc()).federations;
+            let federation = pick(&found, a)?;
+            let (country, federation) = (*pick(&federation.members, b)?, federation.id);
+            match kind {
+                Kind::RemoveFromFederation => Op::RemoveFromFederation {
+                    federation,
+                    country,
+                },
+                _ => Op::SetFederationPresident {
+                    federation,
+                    country,
+                },
+            }
+        }
+        Kind::SetOverlord => Op::SetOverlord {
+            subject: pick(&get_diplomacy(session.doc()).subjects, a)?.subject,
+            overlord: (b % 2 == 0)
+                .then(|| pick(&empires(), b / 2).copied())
+                .flatten(),
+        },
         Kind::SetTechnologyOnOffer => {
             let country = *pick(&empires(), a)?;
             let kept = get_technologies(session.doc(), country)

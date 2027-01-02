@@ -1,6 +1,6 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, relics, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+description: Rename an empire, change its stored resources, leaders, relics, diplomacy, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
 aliases:
   [
     empire name,
@@ -325,6 +325,93 @@ Most relics don't need it. One that does has a note saying it may not all
 work.
 
 Creatures and other countries that research nothing don't have this card.
+
+## See and change diplomacy
+
+The Diplomacy card on an empire's page shows its overlord, federation, wars
+and truces, with the flags of the empires it has met. Click it to open the
+Diplomacy window.
+
+The window lists every empire it has met, under headings such as Ties, At war,
+Truces and Fallen empires. Click Truces, Pacts or Hostile to list only those,
+or search by name. Click an empire to see what is between the two on the right:
+a truce and when it ends, how good their relations are in the game's own words,
+their pacts, and the main reasons for each one's opinion of the other.
+
+To end a truce, click End truce. The two can then declare war on each other
+again.
+
+To free a vassal or any other subject, open its own window and pick Nobody in
+the Overlord field.
+To give it to another empire, pick that empire there. It stays a subject of
+the same kind, with the same terms. A fallen empire can't be an overlord here,
+and neither can an empire that is a subject itself. A freed subject stays in
+its federation, if it is in one.
+
+### Compare empires on the map or in a grid
+
+On the Galaxy page, click "Show on map" to colour the map by diplomacy:
+
+- **Blocs** gives each federation one colour, subjects of its members
+  included, and each overlord and its subjects another.
+- **Opinion** colours every empire by how good its relations are with the one
+  you pick in the Of field.
+
+"Show on map" in an empire's Diplomacy window opens the map with the relations
+of that empire. Press × on the card to get the empires' own colours back.
+
+Click "Open the grid" for a table of every two empires. Above the line it shows
+what ties the two, such as a war or a truce. Below the line it shows how good
+their relations are. Click a square to open the two empires.
+
+### Wars and federations
+
+The Galaxy page lists the save's wars, federations and fallen empires. Click one
+to open its page. The Diplomacy window of an empire opens its wars and its
+federation too.
+
+A war's page shows both sides with their leader, war goal and war exhaustion, and
+how many of their colonies are occupied. "What peace is waiting for" lists the
+colonies the defenders still hold. It also says so when the war is a total war,
+or one in which the game allows no peace.
+
+To end a war, click End war on its page. The app asks whether the two sides get a
+truce. Without one, they can declare war again at once. Both sides stop fighting,
+as in a white peace: nobody gains the systems they claimed. Occupied colonies go
+back to their owners within days of play.
+
+To take one empire out of a war that goes on, click the ✕ beside it. The leader
+of a side can't leave. If the empire shares a federation or an overlord with
+someone still in the war, the game may bring it back in.
+
+The app can't end a war against the Synthetic Queen or a psionic war yet.
+
+A federation's page shows its type, level, experience and cohesion, and its
+members with the president first. You can change who is in it:
+
+- Pick another member in the President field to make it president.
+- Click the ✕ beside a member to take it out. The president can't leave, and a
+  federation keeps at least two members.
+- Pick an empire in the Add member field. It has to have met every member, be at
+  peace with them and be in no other federation. If it has poor relations with a
+  member, the game may take it out again within a month, and the app says so
+  first.
+
+### Start a War in Heaven
+
+Awaken two fallen empires and set them at war with each other. On the Galaxy
+page, under Fallen empires, click "Start a War in Heaven…". Pick the one that
+wakes first and its rival, then click "Set it up". Nothing happens until you load
+the save and unpause. The first one wakes by day 3, the rival by day 7, and the
+war begins within 3 weeks. The other empires then pick a side, as in a normal
+game.
+
+- The save needs the Leviathans DLC and two fallen empires at peace, each with
+  over 60,000 fleet power. The window lists what is missing.
+- The two don't have to be rivals already.
+- A machine fallen empire can only wake first.
+- Hive fallen empires merge when one wakes, so they count as one.
+- If one is awake already, you only pick its rival.
 
 ## Species traits
 

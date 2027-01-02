@@ -18,10 +18,12 @@ import { useIssuesStore } from "../../../store/issuesStore";
 import { useSetupScreen } from "../../../store/prepareStore";
 import { FlagsBlock } from "../flags/FlagsBlock";
 import { editsFlags } from "../../../lib/gameFlags";
-import { documentCapabilities } from "../../../lib/capabilities";
+import { documentCapabilities, supports } from "../../../lib/capabilities";
+import { capabilityFor } from "../../../lib/entities";
 import { DateBlock } from "./DateBlock";
 import { GameSetupSection } from "./GameSetupSection";
 import { LGateBlock } from "./LGateBlock";
+import { PowersSection } from "./PowersSection";
 import { PrepareSection } from "./PrepareSection";
 import { SaveSetupBlock } from "./SaveSetupBlock";
 import { KALEIDOSCOPE_TITLE, KALEIDOSCOPE_VALUE } from "./saveSetup";
@@ -207,6 +209,9 @@ export function GalaxyView() {
   const globalFlags = useGalaxyStore((s) => s.globalFlags);
   const kaleidoscope = useGalaxyStore((s) => s.kaleidoscope);
   const globalEditable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "galaxy"));
+  const warring = useFileSessionStore((s) =>
+    supports(documentCapabilities(s), capabilityFor("country")),
+  );
   const bypasses = useShownBypasses().length;
   const placed = useGameDataStore((s) => s.scenarioBypasses);
   const paint = usePaintLayer();
@@ -240,6 +245,7 @@ export function GalaxyView() {
       {globalEditable && (
         <FlagsBlock holder={{ kind: "galaxy" }} flags={globalFlags} system={null} />
       )}
+      {warring && <PowersSection />}
       <Section id="galaxy.counts" title={t("galaxy.counts.title")}>
         <Properties>
           <PropertyRow label={t("galaxy.counts.systems")}>{systems.size}</PropertyRow>

@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Made empire #51 president of its federation
+
+--- gamestate
++++ gamestate
+@@ -954240,7 +954240,7 @@
+ 				2068 
+ 			}
+ 		}
+-		leader=16777223
++		leader=51
+ 	}
+ }
+ truce=

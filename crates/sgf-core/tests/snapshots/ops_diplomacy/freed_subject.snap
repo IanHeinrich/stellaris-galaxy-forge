@@ -1,0 +1,64 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Freed empire #51 from empire #16777223
+
+--- gamestate
++++ gamestate
+@@ -591375,10 +591375,6 @@
+ 			"refugees_only_citizens"
+ 		}
+ 		federation=0
+-		subjects=
+-		{
+-			51 
+-		}
+ 		starting_system=590
+ 		owned_leaders=
+ 		{
+@@ -591722,7 +591718,6 @@
+ 				country=51
+ 				contact=yes
+ 				alliance=yes
+-				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -846993,9 +846988,6 @@
+ 			"refugees_allowed"
+ 		}
+ 		federation=0
+-		overlord=16777223
+-		subject_date=		"2203.01.01"
+-		loyalty=40
+ 		owned_leaders=
+ 		{
+ 			160 161 162 163 169 170 472 473 474 475 16777387 363 625 628 
+@@ -847453,7 +847445,6 @@
+ 				country=16777223
+ 				contact=yes
+ 				alliance=yes
+-				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -1814659,17 +1814650,7 @@
+ {
+ 	agreements=
+ 	{
+-		0=
+-		{
+-			owner=16777223
+-			target=51
+-			active_status=active
+-			date_added="2203.01.01"
+-			term_data=
+-			{
+-				agreement_preset="preset_vassal"
+-			}
+-		}
++		0=none
+ 	}
+ }
+ ship_designs=

@@ -18,7 +18,7 @@ use crate::entity::node::Baseline;
 use crate::format;
 use crate::format::save::added::rows_where;
 use crate::format::save::read::government::listed;
-use crate::format::save::read::{stored_resources, technologies};
+use crate::format::save::read::{diplomacy, stored_resources, technologies};
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
@@ -27,7 +27,9 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::validate::links::Table;
 use crate::views::details::ResourceAmount;
+use crate::views::diplomacy::{Diplomacy, HeldColony};
 use crate::views::government::EmpireGovernment;
+use crate::views::heaven::WarInHeaven;
 use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
@@ -38,6 +40,7 @@ use crate::views::technologies::{EmpirePast, EmpireTechnologies};
 use crate::views::{ErrorKind, SgfError};
 
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
+pub use facts::heaven::{HEAVEN, HeavenScript};
 pub use facts::paragon::{
     EventStory, TraitProgress, TraitStory, event_story, move_leaves_story, story_can_start,
     trait_progress, trait_story,
@@ -210,6 +213,23 @@ pub fn get_relics(doc: &Document) -> Result<Vec<EmpireRelics>, EntityError> {
         .collect();
     found.sort_by_key(|empire| empire.country);
     Ok(found)
+}
+
+/// How the empires of a save stand with each other. What can't be read is counted in
+/// [`Diplomacy::unread`]. A scenario holds no countries, so there it is empty.
+pub fn get_diplomacy(doc: &Document) -> Diplomacy {
+    diplomacy::of_save(doc)
+}
+
+/// The fallen empires of a save and how far its War in Heaven is. A scenario holds no countries, so
+/// there it has none.
+pub fn get_war_in_heaven(doc: &Document, graph: &GalaxyGraph) -> WarInHeaven {
+    facts::heaven::of_save(doc, graph)
+}
+
+/// The colonies `countries` own, in file order, with who holds each. A scenario holds none.
+pub fn get_colonies_of(doc: &Document, countries: &[u32]) -> Vec<HeldColony> {
+    diplomacy::colonies_of(doc, countries)
 }
 
 /// What of the past of save country `id` its technologies ask for. A scenario holds no countries,

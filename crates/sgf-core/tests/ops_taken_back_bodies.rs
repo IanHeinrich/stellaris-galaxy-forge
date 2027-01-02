@@ -6,7 +6,7 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
-use crate::ops_taken_back::Back::{self, But, Exactly};
+use crate::ops_taken_back::Back::{self, But, Exactly, Undo};
 use common::examples::precursors;
 
 const A_TYPED_NAME: &str = "a typed name is a literal, not the name's parts";
@@ -146,6 +146,35 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             relic,
             from: to,
             to: from,
+        }]),
+        Op::RemoveTruce { .. } => Undo("no edit makes a truce"),
+        Op::DeleteWar { .. } | Op::RemoveFromWar { .. } => Undo("no edit starts or joins a war"),
+        Op::AddToFederation {
+            federation,
+            country,
+        } => But(
+            "an associate that joined and left is no associate any more",
+            vec![Op::RemoveFromFederation {
+                federation,
+                country,
+            }],
+        ),
+        Op::RemoveFromFederation {
+            federation,
+            country,
+        } => Exactly(vec![Op::AddToFederation {
+            federation,
+            country,
+        }]),
+        Op::SetFederationPresident { federation, .. } => {
+            Exactly(vec![Op::SetFederationPresident {
+                federation,
+                country: 16_777_223,
+            }])
+        }
+        Op::SetOverlord { subject, .. } => Exactly(vec![Op::SetOverlord {
+            subject,
+            overlord: Some(16_777_223),
         }]),
         Op::SetLeaderLevel { leader, .. } => But(
             "a leader sent down a level drops its experience, which a raise leaves",

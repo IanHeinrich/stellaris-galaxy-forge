@@ -63,6 +63,20 @@ them.
 
 - Adding, removing and moving a relic: `AddRelic`, `RemoveRelic`, `MoveRelic`
 
+## Diplomacy
+
+Dangerous: changes to wars, how they end, truces, subjects or the terms of
+their agreements, federations and who may join or lead one, or new words or
+limits for how good relations are.
+
+- Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
+- Setting up a War in Heaven, by the game's own flags and events:
+  `AddWarInHeaven`
+- Ending a truce: `RemoveTruce`
+- Adding or taking out a federation's member, or changing its president:
+  `AddToFederation`, `RemoveFromFederation`, `SetFederationPresident`
+- Freeing a subject, or giving it to another overlord: `SetOverlord`
+
 ## Resources, trade and deposits
 
 Dangerous: a resource removed or replaced, or stockpiles or planet deposits

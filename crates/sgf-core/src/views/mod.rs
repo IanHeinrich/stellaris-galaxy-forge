@@ -10,9 +10,11 @@
 mod body_spawn;
 mod capabilities;
 pub mod details;
+pub mod diplomacy;
 mod edit;
 mod error;
 pub mod government;
+pub mod heaven;
 pub mod leader_roster;
 pub mod leaders;
 mod planet_move;

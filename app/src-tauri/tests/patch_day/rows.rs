@@ -1,7 +1,7 @@
 //! The table of every op: how the patch-day run tries it, or why it doesn't.
 
 use super::run::{Run, Tried};
-use super::{empires, leaders, map, planets, structures};
+use super::{diplomacy, empires, leaders, map, planets, structures};
 
 pub struct Row {
     pub op: &'static str,
@@ -23,6 +23,7 @@ const GOVERNMENT: &str = "Ethics, civics, government and factions";
 const EMPIRES: &str = "Empire names, flags and colours";
 const TECHNOLOGY: &str = "Technology and research";
 const RELICS: &str = "Relics";
+const DIPLOMACY: &str = "Diplomacy";
 const RESOURCES: &str = "Resources, trade and deposits";
 const COLONIES: &str = "Pops, jobs, colonies, districts and zones";
 const PLANETS: &str = "Planets, moons and terraforming";
@@ -252,6 +253,22 @@ pub const ROWS: &[Row] = &[
     tried("AddRelic", RELICS, empires::add_relic),
     tried("RemoveRelic", RELICS, empires::remove_relic),
     tried("MoveRelic", RELICS, empires::move_relic),
+    tried("RemoveTruce", DIPLOMACY, diplomacy::end_truce),
+    tried("DeleteWar", DIPLOMACY, diplomacy::end_war),
+    tried("RemoveFromWar", DIPLOMACY, diplomacy::leave_war),
+    tried("SetOverlord", DIPLOMACY, diplomacy::set_overlord),
+    tried("AddToFederation", DIPLOMACY, diplomacy::join_federation),
+    tried(
+        "RemoveFromFederation",
+        DIPLOMACY,
+        diplomacy::leave_federation,
+    ),
+    tried(
+        "SetFederationPresident",
+        DIPLOMACY,
+        diplomacy::set_president,
+    ),
+    tried("AddWarInHeaven", DIPLOMACY, diplomacy::start_war_in_heaven),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),

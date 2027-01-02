@@ -59,8 +59,9 @@ use crate::format::save::write::bodies::{
     star_class,
 };
 use crate::format::save::write::empires::{
-    delete_pre_ftl, empire_flag, empire_name, government, map_colors, pre_ftl_age, precursor,
-    relics, stored_resources, surveys, technologies, visited,
+    delete_pre_ftl, diplomacy, empire_flag, empire_name, federation, government, heaven,
+    map_colors, pre_ftl_age, precursor, relics, stored_resources, surveys, technologies, visited,
+    war,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -498,6 +499,31 @@ impl Format for Save {
             Op::AddRelic { country, relic } => relics::plan_add(plan, s, *country, relic),
             Op::RemoveRelic { country, relic } => relics::plan_remove(plan, s, *country, relic),
             Op::MoveRelic { relic, from, to } => relics::plan_move(plan, s, relic, *from, *to),
+            Op::RemoveTruce { country, other } => {
+                diplomacy::plan_remove_truce(plan, s, *country, *other)
+            }
+            Op::DeleteWar { war, truce, flags } => war::plan_delete(plan, s, *war, *truce, flags),
+            Op::RemoveFromWar {
+                war,
+                country,
+                truce,
+            } => war::plan_remove_from(plan, s, *war, *country, *truce),
+            Op::AddToFederation {
+                federation,
+                country,
+            } => federation::plan_add(plan, s, *federation, *country),
+            Op::RemoveFromFederation {
+                federation,
+                country,
+            } => federation::plan_remove(plan, s, *federation, *country),
+            Op::SetFederationPresident {
+                federation,
+                country,
+            } => federation::plan_president(plan, s, *federation, *country),
+            Op::AddWarInHeaven { first, rival } => heaven::plan_start(plan, s, *first, *rival),
+            Op::SetOverlord { subject, overlord } => {
+                diplomacy::plan_set_overlord(plan, s, *subject, *overlord)
+            }
             Op::SetEmpireEthics { country, ethics } => {
                 government::plan_ethics(plan, s, *country, ethics)
             }

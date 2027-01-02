@@ -20,6 +20,7 @@ import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { useLeadersStore } from "../../store/leaders/leadersStore";
 import { useRelicsStore } from "../../store/empires/relicsStore";
+import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
 import { useTechnologiesStore } from "../../store/pickers/technologiesStore";
 import { useUpdateStore } from "../../store/app/updateStore";
 import { AddSystemWindow } from "../addSystem/AddSystemWindow";
@@ -36,6 +37,11 @@ import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { LeadersWindow } from "../leaders/LeadersWindow";
 import { RelicsWindow } from "../relics/RelicsWindow";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
+import { DiplomacyGrid } from "../diplomacyMap/DiplomacyGrid";
+import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
+import { HeavenDialog } from "../diplomacy/HeavenDialog";
+import { useHeavenStore } from "../../store/empires/heavenStore";
 import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
 import { AddBodyWindow } from "./add/AddBodyWindow";
 import { EmpireLookWindow } from "./builders/EmpireLookWindow";
@@ -188,6 +194,21 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: LeadersWindow,
     useOpen: () => useLeadersStore((s) => s.country),
     close: () => useLeadersStore.getState().close(),
+  },
+  {
+    Shown: DiplomacyGrid,
+    useOpen: () => useDiplomacyMapStore((s) => s.grid),
+    close: () => useDiplomacyMapStore.getState().closeGrid(),
+  },
+  {
+    Shown: HeavenDialog,
+    useOpen: () => useHeavenStore((s) => s.shown),
+    close: () => useHeavenStore.getState().close(),
+  },
+  {
+    Shown: DiplomacyWindow,
+    useOpen: () => useDiplomacyStore((s) => s.country),
+    close: () => useDiplomacyStore.getState().close(),
   },
   {
     Shown: AddSystemWindow,

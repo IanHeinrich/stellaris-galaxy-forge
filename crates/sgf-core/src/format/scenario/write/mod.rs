@@ -211,6 +211,14 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::AddRelic { .. }
         | Op::RemoveRelic { .. }
         | Op::MoveRelic { .. }
+        | Op::RemoveTruce { .. }
+        | Op::SetOverlord { .. }
+        | Op::DeleteWar { .. }
+        | Op::RemoveFromWar { .. }
+        | Op::AddToFederation { .. }
+        | Op::RemoveFromFederation { .. }
+        | Op::SetFederationPresident { .. }
+        | Op::AddWarInHeaven { .. }
         | Op::SetEmpireEthics { .. }
         | Op::AddCivic { .. }
         | Op::RemoveCivic { .. }

@@ -9,6 +9,8 @@ import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayers } from "../lib/visual/layerIds";
 import { shownTilt } from "../lib/visual/tilt";
 import { watchRings, type WatchRings } from "../lib/watchlist";
+import { useDiplomacyMapStore } from "../store/empires/diplomacyMapStore";
+import { lastAnswer, usePageStore } from "../store/pages/pageStore";
 import { useDetailsStore } from "../store/detailsStore";
 import { useEditorStore } from "../store/editorStore";
 import { useFileSessionStore } from "../store/fileSessionStore";
@@ -79,6 +81,12 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
     }
   }),
   watches(useGameDataStore, (_state, _prev, view) => view.refreshContext()),
+  follows(useDiplomacyMapStore, [(s) => s.shown, (s) => s.country], (_s, view) =>
+    view.refreshContext(),
+  ),
+  follows(usePageStore, [(s) => lastAnswer(s.held, "standings", null)], (_s, view) =>
+    view.refreshContext(),
+  ),
   watches(useDetailsStore, (_state, _prev, view) => view.refreshContext()),
   {
     when: "change",

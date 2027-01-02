@@ -74,6 +74,14 @@ impl OpKind {
             | Self::AddRelic
             | Self::RemoveRelic
             | Self::MoveRelic
+            | Self::RemoveTruce
+            | Self::SetOverlord
+            | Self::DeleteWar
+            | Self::RemoveFromWar
+            | Self::AddToFederation
+            | Self::RemoveFromFederation
+            | Self::SetFederationPresident
+            | Self::AddWarInHeaven
             | Self::SetEmpireEthics
             | Self::AddCivic
             | Self::RemoveCivic

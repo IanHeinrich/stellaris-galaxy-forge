@@ -3,6 +3,12 @@
  * Command and argument names match `app/src-tauri/src/commands/empires.rs`.
  */
 import { invoke } from "./invoke";
+import type { DiplomacyView } from "../generated/DiplomacyView";
+import type { FederationView } from "../generated/FederationView";
+import type { Powers } from "../generated/Powers";
+import type { Standings } from "../generated/Standings";
+import type { WarInHeaven } from "../generated/WarInHeaven";
+import type { WarView } from "../generated/WarView";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
@@ -113,4 +119,40 @@ export function removePrecursorOp(country: number, precursor: string): Promise<O
  */
 export function getRelics(id: number): Promise<RelicsView | null> {
   return invoke<RelicsView | null>("get_relics", { id });
+}
+
+/**
+ * How save country `id` stands with the empires it has met, in the game's words when game data is
+ * loaded; `null` for a country that is no empire. See `get_diplomacy`.
+ */
+export function getDiplomacy(id: number): Promise<DiplomacyView | null> {
+  return invoke<DiplomacyView | null>("get_diplomacy", { id });
+}
+
+/**
+ * The wars, federations and fallen empires of the open save; none of each on a scenario. See
+ * `get_powers`.
+ */
+export function getPowers(): Promise<Powers> {
+  return invoke<Powers>("get_powers");
+}
+
+/** How the empires of the open save stand with each other, in blocs and two by two. See `get_standings`. */
+export function getStandings(): Promise<Standings> {
+  return invoke<Standings>("get_standings");
+}
+
+/** The fallen empires of the open save and how far its War in Heaven is. See `get_war_in_heaven`. */
+export function getWarInHeaven(): Promise<WarInHeaven> {
+  return invoke<WarInHeaven>("get_war_in_heaven");
+}
+
+/** War `id` of the open save. See `get_war` for what it refuses. */
+export function getWar(id: number): Promise<WarView> {
+  return invoke<WarView>("get_war", { id });
+}
+
+/** Federation `id` of the open save. See `get_federation` for what it refuses. */
+export function getFederation(id: number): Promise<FederationView> {
+  return invoke<FederationView>("get_federation", { id });
 }

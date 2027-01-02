@@ -32,6 +32,7 @@ import {
   wormholeEntry,
   type Entry,
 } from "../inspectorStore";
+import { warEntry } from "../empires/powerPages";
 import { useLayoutStore } from "../app/layoutStore";
 import { heldPage, readOf, usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
@@ -94,6 +95,23 @@ describe("a page named from its system's details", () => {
     await flush();
     expect(useDetailsStore.getState().pending.size).toBe(0);
   });
+});
+
+it("closes a war's page once an edit has ended the war, and keeps it through another", async () => {
+  const war = warEntry(9, "The Long War");
+  const side = { members: [3], exhaustion: 0, colonies: 0, occupied: 0, held: [] };
+  const answer = { id: 9, name: "The Long War", attackers: side, defenders: side };
+  mockedIpc.getWar.mockResolvedValue(answer);
+  show(war);
+  pages().request("war", 9);
+  await flush();
+
+  await undo({ kind: "country", id: 3 });
+  expect(stack()).toEqual([ROOT, war]);
+
+  mockedIpc.getWar.mockRejectedValue(GONE);
+  await undo({ kind: "country", id: 3 });
+  expect(stack()).toEqual([ROOT]);
 });
 
 describe("a scenario body's page once its system is read again", () => {

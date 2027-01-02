@@ -207,6 +207,25 @@ impl Op {
                 take(Country, *from);
                 take(Country, *to);
             }
+            Self::RemoveTruce { country, other } => {
+                take(Country, *country);
+                take(Country, *other);
+            }
+            Self::DeleteWar { .. } => {}
+            Self::AddWarInHeaven { first, rival } => {
+                take(Country, *first);
+                take(Country, *rival);
+            }
+            Self::RemoveFromWar { country, .. }
+            | Self::AddToFederation { country, .. }
+            | Self::RemoveFromFederation { country, .. }
+            | Self::SetFederationPresident { country, .. } => take(Country, *country),
+            Self::SetOverlord { subject, overlord } => {
+                take(Country, *subject);
+                overlord
+                    .iter()
+                    .for_each(|&overlord| take(Country, overlord));
+            }
             Self::AddVisitedSystem { country, system } => {
                 take(Country, *country);
                 take(System, *system);

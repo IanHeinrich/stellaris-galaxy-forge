@@ -33,6 +33,7 @@ Tick the ones this change touches; the game is the oracle for anything it reads.
 - [ ] An empire given new ethics shows them, a civic added that doesn't fit shows as inactive, and a civic with a councillor removed is gone: its council seat is gone too, its leader is free, and a month passes cleanly
 - [ ] An empire given technologies, one with a repeatable level, lists them as researched, and one taken away is gone. Research set to finish completes on the first day, a technology added to the research options is among the next ones the game gives, and a month passes cleanly
 - [ ] An empire given a new relic and one moved from another empire shows both, the other empire no longer has the one that moved, a removed one is gone, and a month passes cleanly after a save and reload
+- [ ] Two empires whose truce was ended have none and can declare war on each other, a freed subject has no overlord, one given to another overlord keeps its terms under the new one, and a month passes cleanly after a save and reload
 - [ ] A renamed ruler and a renamed leader show their new names, a leader given a new age or level shows it, one with frozen ageing too, and all hold after a month and a save
 - [ ] A trait added to a leader and one removed show in the leader's window, and a raised level's trait picks are offered there and can be taken
 - [ ] An added system loads with its bodies, names and lanes; it can be surveyed, claimed and colonised, and survives a save and reload

@@ -32,6 +32,7 @@ import {
 } from "../lib/empires/ownership";
 import { NO_PRECURSORS, type PrecursorRegions } from "../lib/empires/precursors";
 import { displayNameIn, nodeNameIn, stripped, templateNameIn, type Names } from "../lib/names";
+import { mapTable } from "../store/empires/diplomacyMapStore";
 import { shownBypasses } from "../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../store/detailsStore";
 import { getPaintLayer, useFileSessionStore } from "../store/fileSessionStore";
@@ -336,7 +337,7 @@ export function renderContext(): RenderContext {
     grid: galaxy.grid ?? EMPTY_GRID,
     countries: shown.countries,
     owners: ownership.owners,
-    table: ownership.table,
+    table: mapTable(ownership.table),
     hiddenCountries: galaxy.hiddenCountries,
     countryName: galaxy.countryName,
     displayName: (key: string) => displayNameIn(names, key),

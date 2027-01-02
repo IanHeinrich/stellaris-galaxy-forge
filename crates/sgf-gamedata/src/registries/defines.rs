@@ -3,6 +3,8 @@
 //! ones that set how many deposits a new body rolls, how far out a system's inner and outer
 //! radii lie and what the setup screen's sliders run between.
 
+mod diplomacy;
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -17,6 +19,8 @@ use ts_rs::TS;
 use crate::Diagnostic;
 use crate::install::script::{ParsedDir, whole};
 use crate::registries::species_classes::LeaderAges;
+
+pub use diplomacy::DiplomacyDefines;
 
 /// Vanilla's `NCamera.SYSTEM_SPACE_SCALE_MULT`: game world units per save unit.
 pub const VANILLA_SPACE_SCALE_MULT: f64 = 10.0;

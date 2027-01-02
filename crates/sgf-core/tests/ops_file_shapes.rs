@@ -22,6 +22,8 @@ fn on_reshaped(
     mut check: impl FnMut(&str, &[u8], Result<&Session, OpError>),
 ) {
     let mut reshaped: BTreeMap<usize, Session> = BTreeMap::new();
+    // An address tells two samples apart only while both are held.
+    let mut samples = Vec::new();
     for example in one_of_each() {
         let name = example.name();
         let Some(op) = example.save else {
@@ -40,6 +42,7 @@ fn on_reshaped(
         let mut ops = example.first.map(|first| first()).into_iter().chain([op]);
         let applied = ops.try_for_each(|op| session.apply(op).map(|_| ()));
         check(name, &current(&plain), applied.map(|()| &session));
+        samples.push(plain);
     }
 }
 

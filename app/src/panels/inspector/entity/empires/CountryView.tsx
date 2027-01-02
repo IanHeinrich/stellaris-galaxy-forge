@@ -2,6 +2,7 @@ import type { CountryNode } from "../../../../generated/CountryNode";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { EntityView } from "../EntityView";
+import { DiplomacyCard } from "./overview/DiplomacyCard";
 import { EmpireHead } from "./overview/EmpireHead";
 import { MapKnowledgeCard } from "./overview/MapKnowledgeCard";
 import { LeadersCard, SpeciesCard } from "./overview/PeopleCards";
@@ -24,6 +25,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         <ResourcesCard country={id} />
         <ResearchCard country={id} />
         <LeadersCard country={id} />
+        <DiplomacyCard country={id} />
       </div>
       <div className="empire-cards halves">
         <RelicsCard country={id} />

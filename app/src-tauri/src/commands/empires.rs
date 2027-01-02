@@ -3,13 +3,18 @@
 //! empire a precursor and take it back.
 
 use sgf_core::entity;
+use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::views::details::ResourceAmount;
+use sgf_core::views::heaven::WarInHeaven;
 use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::empires::precursor_intros::IntroError;
 use sgf_gamedata::generate::layouts::SaveFacts;
-use sgf_gamedata::views::{GovernmentView, RelicsView, ResearchView};
+use sgf_gamedata::views::{
+    DiplomacyView, FederationView, GovernmentView, Powers, RelicsView, ResearchView, Standings,
+    WarView, federation_view, powers, standings, war_view,
+};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_session};
@@ -229,4 +234,72 @@ pub async fn get_relics<R: Runtime>(
         })
     })
     .await
+}
+
+/// How save country `id` stands with the empires it has met, in the game's words when game data is
+/// loaded. `None` for a country that is no empire, such as an enclave; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_diplomacy<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<DiplomacyView>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(match gd {
+            Some(gd) => gd.diplomacy_view(session, id)?,
+            None => DiplomacyView::without_game_data(session, id)?,
+        })
+    })
+    .await
+}
+
+/// The wars, federations and fallen empires of the open save, in the game's words when game data is
+/// loaded. A scenario has none.
+#[tauri::command]
+pub async fn get_powers<R: Runtime>(app: AppHandle<R>) -> Result<Powers, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| Ok(powers(session, gd.as_deref()))).await
+}
+
+/// The fallen empires of the open save and how far its War in Heaven is; none on a scenario.
+#[tauri::command]
+pub async fn get_war_in_heaven<R: Runtime>(app: AppHandle<R>) -> Result<WarInHeaven, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_war_in_heaven(session.doc(), session.graph()))
+    })
+    .await
+}
+
+/// How the empires of the open save stand with each other, in blocs and two by two.
+#[tauri::command]
+pub async fn get_standings<R: Runtime>(app: AppHandle<R>) -> Result<Standings, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| Ok(standings(session, gd.as_deref()))).await
+}
+
+/// War `id` of the open save; `not_found` for one that is not there, as after an edit ended it.
+#[tauri::command]
+pub async fn get_war<R: Runtime>(app: AppHandle<R>, id: u32) -> Result<WarView, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        war_view(session, id, gd.as_deref()).ok_or_else(|| gone("errors.app.no_war"))
+    })
+    .await
+}
+
+/// Federation `id` of the open save; `not_found` for one that is not there.
+#[tauri::command]
+pub async fn get_federation<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<FederationView, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        federation_view(session, id, gd.as_deref()).ok_or_else(|| gone("errors.app.no_federation"))
+    })
+    .await
+}
+
+fn gone(message: &'static str) -> SgfError {
+    SgfError::new(ErrorKind::NotFound, Message::new(message))
 }

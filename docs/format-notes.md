@@ -2541,6 +2541,18 @@ Id-keyed tables cross-reference each other, often in both directions.
   when what it names names it back. A planet doesn't name its dig site, and
   a site can stand on a ship or a megastructure, so the editor always
   writes 2 for a site.
+- What one country holds of another is a `relation` block in its
+  `relations_manager`, one each way: `country` is the other, and
+  `communications=yes` is there once the two have met. 4.5 and 4.6.2 write
+  pacts on both sides, as `defensive_pact`, `non_aggression_pledge`,
+  `commercial_pact`, `research_agreement`, `migration_access`, `embassy`, and
+  `alliance` between members of a federation. Some are written `yes` and
+  some `1`. `guarantee` and `is_rival` stand only with the country that gave
+  or declared it.
+- `relation.truce=<id>` names a row of `truce`, and stays after the truce is
+  over and its row gone. The two are at truce only while the row is there.
+- An overlord is the `owner` of an `agreements.agreements.<id>` and its
+  subject the `target`.
 - Many fields are caches the game recomputes: `produces`, `profits`,
   `stability`, `buildings_cache`, `military_power` and `economy_power`.
 

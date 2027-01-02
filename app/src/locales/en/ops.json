@@ -143,6 +143,11 @@
     "one": "empire {ids}",
     "other": "empires {ids}"
   },
+  "ops.ended_war": "Ended the war of {attacker} and {defender}",
+  "ops.ended_war_with_truce": "Ended the war of {attacker} and {defender}, with a truce",
+  "ops.left_war": "Took {country} out of the war of {attacker} and {defender}",
+  "ops.left_war_with_truce": "Took {country} out of the war of {attacker} and {defender}, with a truce",
+  "ops.ended_truce": "Ended the truce of {country} and {other}",
   "ops.erased": "Erased {systems}",
   "ops.fe_zone_links_nearest": "Left the mod to link the fallen empire zone at {system} to its nearest systems",
   "ops.for_days": {
@@ -150,6 +155,7 @@
     "other": "{edit} for {n} days"
   },
   "ops.found_by": "{edit}, found by {empires}",
+  "ops.freed_subject": "Freed {subject} from {from}",
   "ops.galaxy_setting.aggressiveness": "AI aggressiveness",
   "ops.galaxy_setting.command_limit": "command limit",
   "ops.galaxy_setting.crises": "crisis strength",
@@ -251,6 +257,7 @@
   },
   "ops.moved_relic": "Moved {relic} from {from} to {to}",
   "ops.moved_ruin": "Moved megastructure {kind} in {system} from {from} to {to}",
+  "ops.moved_subject": "Made {subject} a subject of {to} in place of {from}",
   "ops.moved_system": "Moved {system} from ({from_x}, {from_y}) to ({x}, {y})",
   "ops.placed_system": "Moved {system} to ({x}, {y})",
   "ops.moved_wormhole": "Moved the wormhole in {system} from {from_radius} at {from_angle}° to {radius} at {angle}°",
@@ -426,5 +433,9 @@
   "ops.with_its_moon": "{edit}, with its moon {what}",
   "ops.with_its_moons": "{edit}, with its moons {what}",
   "ops.with_lanes": "{edit} with {lanes}",
-  "ops.with_orbit_line": "{edit}, with its orbit line"
+  "ops.with_orbit_line": "{edit}, with its orbit line",
+  "ops.joined_federation": "Added {country} to a federation",
+  "ops.left_federation": "Took {country} out of its federation",
+  "ops.set_president": "Made {country} president of its federation",
+  "ops.started_war_in_heaven": "Set up a War in Heaven between {first} and {rival}"
 }

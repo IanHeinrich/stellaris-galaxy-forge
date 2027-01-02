@@ -6,6 +6,8 @@ import type { EntityRef, Entry } from "../../../store/inspectorStore";
 import { AmbientObjectView } from "./megastructures/AmbientObjectView";
 import { CountryPartView } from "./empires/CountryPartView";
 import { CountryView } from "./empires/CountryView";
+import { FederationView } from "./empires/FederationView";
+import { WarView } from "./empires/WarView";
 import { EntityView } from "./EntityView";
 import { FleetView } from "./megastructures/FleetView";
 import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
@@ -48,6 +50,8 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   megastructure: { component: MegastructureView },
   country: entity("country", CountryView),
   country_part: { component: CountryPartView, requires: capabilityFor("country") },
+  war: { component: WarView, requires: capabilityFor("country") },
+  federation: { component: FederationView, requires: capabilityFor("country") },
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
