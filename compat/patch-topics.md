@@ -63,6 +63,15 @@ them.
 
 - Adding, removing and moving a relic: `AddRelic`, `RemoveRelic`, `MoveRelic`
 
+## Diplomacy
+
+Dangerous: changes to wars, how they end, truces, subjects or the terms of
+their agreements, or new words or limits for how good relations are.
+
+- Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
+- Ending a truce: `RemoveTruce`
+- Freeing a subject, or giving it to another overlord: `SetOverlord`
+
 ## Resources, trade and deposits
 
 Dangerous: a resource removed or replaced, or stockpiles or planet deposits

@@ -62,6 +62,10 @@ export function useEntryName(): (entry: Entry) => string {
         const species = lastAnswer(held, "species", ref.id);
         return species && speciesName(species);
       }
+      case "war":
+        return lastAnswer(held, "war", ref.id)?.name;
+      case "federation":
+        return lastAnswer(held, "federation", ref.id)?.name;
       case "fleet": {
         const fleet = inDetails(details, (system) =>
           system.fleets_present.find(({ id }) => id === ref.id),

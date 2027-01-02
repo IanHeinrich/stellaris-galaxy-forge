@@ -667,5 +667,8 @@
   {"q": "tech chance", "expect": "edit/technologies#see-how-likely-one-is-to-come-up"},
   {"q": "add relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
   {"q": "steal a relic", "expect": "edit/empires#add-move-or-remove-a-relic"},
-  {"q": "special unlock", "expect": "edit/technologies"}
+  {"q": "special unlock", "expect": "edit/technologies"},
+  {"q": "end a truce", "expect": "edit/empires#see-and-change-diplomacy"},
+  {"q": "free a vassal", "expect": "edit/empires#see-and-change-diplomacy"},
+  {"q": "change overlord", "expect": "edit/empires#see-and-change-diplomacy"}
 ]

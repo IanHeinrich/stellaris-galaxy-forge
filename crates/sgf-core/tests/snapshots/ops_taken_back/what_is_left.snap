@@ -2113,6 +2113,12 @@ the ambient object of system 623
  		adjective=
  		{
 
+## RemoveTruce (Save): undone only, since no edit makes a truce
+
+## DeleteWar (Save): undone only, since no edit starts or joins a war
+
+## RemoveFromWar (Save): undone only, since no edit starts or joins a war
+
 ## SetLeaderLevel (Save): a leader sent down a level drops its experience, which a raise leaves
 
 --- before

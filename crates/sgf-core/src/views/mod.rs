@@ -10,6 +10,7 @@
 mod body_spawn;
 mod capabilities;
 pub mod details;
+pub mod diplomacy;
 mod edit;
 mod error;
 pub mod government;

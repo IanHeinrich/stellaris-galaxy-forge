@@ -1,6 +1,6 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, relics, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+description: Rename an empire, change its stored resources, leaders, relics, diplomacy, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
 aliases:
   [
     empire name,
@@ -325,6 +325,53 @@ Most relics don't need it. One that does has a note saying it may not all
 work.
 
 Creatures and other countries that research nothing don't have this card.
+
+## See and change diplomacy
+
+The Diplomacy card on an empire's page shows its overlord, federation, wars
+and truces, with the flags of the empires it has met. Click it to open the
+Diplomacy window.
+
+The window lists every empire it has met, under headings such as Ties, At war,
+Truces and Fallen empires. Click Truces, Pacts or Hostile to list only those,
+or search by name. Click an empire to see what is between the two on the right:
+a truce and when it ends, how good their relations are in the game's own words,
+their pacts, and the main reasons for each one's opinion of the other.
+
+To end a truce, click End truce. The two can then declare war on each other
+again.
+
+To free a vassal or any other subject, open its own window and pick Nobody in
+the Overlord field.
+To give it to another empire, pick that empire there. It stays a subject of
+the same kind, with the same terms. A fallen empire can't be an overlord here,
+and neither can an empire that is a subject itself. A freed subject stays in
+its federation, if it is in one.
+
+### Wars and federations
+
+The Galaxy page lists the save's wars, federations and fallen empires. Click one
+to open its page. The Diplomacy window of an empire opens its wars and its
+federation too.
+
+A war's page shows both sides with their leader, war goal and war exhaustion, and
+how many of their colonies are occupied. "What peace is waiting for" lists the
+colonies the defenders still hold. It also says so when the war is a total war,
+or one in which the game allows no peace.
+
+To end a war, click End war on its page. The app asks whether the two sides get a
+truce. Without one, they can declare war again at once. Both sides stop fighting,
+as in a white peace: nobody gains the systems they claimed. Occupied colonies go
+back to their owners within days of play.
+
+To take one empire out of a war that goes on, click the ✕ beside it. The leader
+of a side can't leave. If the empire shares a federation or an overlord with
+someone still in the war, the game may bring it back in.
+
+The app can't end a war against the Synthetic Queen or a psionic war yet.
+
+A federation's page shows its type, level, experience and cohesion, and its
+members with the president first.
 
 ## Species traits
 

@@ -10,7 +10,7 @@ use sgf_gamedata::views::{CivicSeat, GovernmentView, LeaderTraitView, StrategicR
 
 use super::run::{Edit, Miss, Run, Tried, no_target, op};
 use super::{Job, attempt, clear, share};
-use crate::common::{GAME_DATA, SAMPLE_45, SAMPLE_46};
+use crate::common::{GAME_DATA, SAMPLE_45, SAMPLE_45_LATE, SAMPLE_46, SAMPLE_46_LATE};
 
 /// How many copies of the save are open at once.
 const OPEN: usize = 4;
@@ -86,7 +86,7 @@ fn compare(
     (wrong, built): (&mut Vec<String>, &mut Vec<String>),
 ) -> Vec<Job> {
     let mut runs: Vec<Run> = std::thread::scope(|scope| {
-        let opening: Vec<_> = (0..OPEN)
+        let opening: Vec<_> = (0..OPEN.min(rows.len()))
             .map(|_| scope.spawn(|| Run::open(Path::new(source))))
             .collect();
         (opening.into_iter())
@@ -188,8 +188,9 @@ const FILLED_IN: &[(&str, &str, Make)] = &[
     ("AddLeaderTrait", "higher tier", add_higher_tier),
 ];
 
-/// Each edit an edit file can hold, on the 4.5 sample, and on the 4.6 one where that takes it. The
-/// app sends what the install fills in, and the edit file leaves it out.
+/// Each edit an edit file can hold, on the 4.5 sample, on the 4.6 one where that takes it, on
+/// the late one for what takes a truce or a subject, and on the late 4.5 one for what takes a war.
+/// The app sends what the install fills in, and the edit file leaves it out.
 #[test]
 fn the_app_and_sgf_apply_write_the_same_save() {
     let Some(gd) = GAME_DATA.as_ref() else {
@@ -205,6 +206,8 @@ fn the_app_and_sgf_apply_write_the_same_save() {
     let (mut wrong, mut built) = (Vec::new(), Vec::new());
     let left = compare(gd, SAMPLE_45, rows, (&mut wrong, &mut built));
     let left = compare(gd, SAMPLE_46, left, (&mut wrong, &mut built));
+    let left = compare(gd, SAMPLE_46_LATE, left, (&mut wrong, &mut built));
+    let left = compare(gd, SAMPLE_45_LATE, left, (&mut wrong, &mut built));
     wrong.extend(left.iter().map(|row| format!("{}: not made", row.name)));
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     built.sort();

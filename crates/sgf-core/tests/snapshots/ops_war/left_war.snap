@@ -1,0 +1,101 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Took empire #51 out of the war of empire #16777223 and empire #52, with a truce
+
+--- gamestate
++++ gamestate
+@@ -591376,10 +591376,6 @@
+ 		}
+ 		federation=0
+ 		starting_system=590
+-		war_allies=
+-		{
+-			51 
+-		}
+ 		owned_leaders=
+ 		{
+ 			16777261 47 48 49 50 261 16777280 255 259 546 547 
+@@ -847001,10 +846997,6 @@
+ 			"refugees_allowed"
+ 		}
+ 		federation=0
+-		war_allies=
+-		{
+-			16777223 
+-		}
+ 		owned_leaders=
+ 		{
+ 			160 161 162 163 169 170 472 473 474 475 16777387 363 625 628 
+@@ -847340,10 +847332,6 @@
+ 		}
+ 		relations_manager=
+ 		{
+-			wars=
+-			{
+-				3 
+-			}
+ 			relation=
+ 			{
+ 				owner=51
+@@ -847425,13 +847413,9 @@
+ 			{
+ 				owner=51
+ 				country=52
++				truce=0
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -855637,13 +855621,9 @@
+ 			{
+ 				owner=52
+ 				country=51
++				truce=0
+ 				contact=yes
+ 				alliance=yes
+-				hostile=yes
+-				wars=
+-				{
+-					3 
+-				}
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -954285,6 +954265,15 @@
+ }
+ truce=
+ {
++	0=
++	{
++		name=
++		{
++			key=""
++		}
++		start_date=		"2206.11.16"
++		truce_type=war
++	}
+ }
+ trade_deal=
+ {
+@@ -1507286,13 +1507275,6 @@
+ 			}
+  
+ 			
+-			{
+-				call_type=alliance
+-				country=51
+-				caller=16777223
+-				fleets_gone_mia=0
+-			}
+- 
+ 		}
+ 		defenders=
+ 		{

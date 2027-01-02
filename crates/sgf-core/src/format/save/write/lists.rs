@@ -178,6 +178,19 @@ pub(crate) mod country {
         after: &[keys::SEEN_BYPASSES],
         before: &[keys::USABLE_BYPASSES],
     });
+    /// The countries it is the overlord of.
+    pub(crate) const SUBJECTS: List = List::goes(Place {
+        key: keys::SUBJECTS,
+        after: &[],
+        before: &[keys::STARTING_SYSTEM, keys::OWNED_LEADERS],
+    });
+    /// The wars it is in.
+    pub(crate) const WARS: List =
+        List::goes(Place::last(keys::WARS)).inside(&[keys::RELATIONS_MANAGER]);
+    /// The wars it and the other country of one `relation` are on two sides of.
+    pub(crate) const RELATION_WARS: List = List::goes(Place::last(keys::WARS));
+    /// Those beside it in its wars.
+    pub(crate) const WAR_ALLIES: List = List::goes(Place::last(keys::WAR_ALLIES));
     pub(crate) const OWNED_LEADERS: List = List::stays(Place::last(keys::OWNED_LEADERS));
     pub(crate) const PSIONIC_AURAS: List = List::stays(Place::last(keys::PSIONIC_AURAS));
     pub(crate) const FLEET_TEMPLATE: List =

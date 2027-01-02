@@ -1,6 +1,7 @@
 //! An empire: its name, flag, government, resources, precursors and surveys.
 
 pub(crate) mod delete_pre_ftl;
+pub(crate) mod diplomacy;
 pub(crate) mod empire_flag;
 pub(crate) mod empire_name;
 pub(crate) mod flag_colors;
@@ -20,3 +21,4 @@ pub(crate) mod stored_resources;
 pub(crate) mod surveys;
 pub(crate) mod technologies;
 pub(crate) mod visited;
+pub(crate) mod war;

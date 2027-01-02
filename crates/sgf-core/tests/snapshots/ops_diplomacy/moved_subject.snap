@@ -1,0 +1,80 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Made empire #51 a subject of empire #52 in place of empire #16777223
+
+--- gamestate
++++ gamestate
+@@ -591375,10 +591375,6 @@
+ 			"refugees_only_citizens"
+ 		}
+ 		federation=0
+-		subjects=
+-		{
+-			51 
+-		}
+ 		starting_system=590
+ 		owned_leaders=
+ 		{
+@@ -591722,7 +591718,6 @@
+ 				country=51
+ 				contact=yes
+ 				alliance=yes
+-				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -846993,7 +846988,7 @@
+ 			"refugees_allowed"
+ 		}
+ 		federation=0
+-		overlord=16777223
++		overlord=52
+ 		subject_date=		"2203.01.01"
+ 		loyalty=40
+ 		owned_leaders=
+@@ -847415,6 +847410,7 @@
+ 				truce=7
+ 				contact=yes
+ 				alliance=yes
++				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -847453,7 +847449,6 @@
+ 				country=16777223
+ 				contact=yes
+ 				alliance=yes
+-				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -855283,6 +855278,10 @@
+ 			"refugees_allowed"
+ 		}
+ 		federation=0
++		subjects=
++		{
++			51 
++		}
+ 		owned_leaders=
+ 		{
+ 			164 165 166 167 172 173 476 477 478 479 
+@@ -855620,6 +855619,7 @@
+ 				truce=7
+ 				contact=yes
+ 				alliance=yes
++				subject=yes
+ 				migration_access=yes
+ 				borders=yes
+ 				embassy=yes
+@@ -1814661,7 +1814661,7 @@
+ 	{
+ 		0=
+ 		{
+-			owner=16777223
++			owner=52
+ 			target=51
+ 			active_status=active
+ 			date_added="2203.01.01"

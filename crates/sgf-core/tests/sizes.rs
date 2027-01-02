@@ -152,10 +152,14 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         700,
         "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
     ),
-    ("crates/sgf-core/src/keys.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-core/src/keys.rs",
+        700,
+        "A line for each word of a save that the editor names.",
+    ),
     (
         "crates/sgf-core/src/keys/paths.rs",
-        1000,
+        1100,
         "A table with a row for each path in a save that the editor reads or writes.",
     ),
     (

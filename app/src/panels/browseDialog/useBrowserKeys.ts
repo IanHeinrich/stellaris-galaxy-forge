@@ -18,6 +18,8 @@ export interface BrowserKeys<K extends string> {
   onChoose(keepOpen: boolean): void;
   /** Left and Right step between the highlighted row's buttons, except in a search being typed. */
   onStep?(by: 1 | -1): void;
+  /** Where an arrow lands from `key`, for rows that are tiles; null where it moves nothing. */
+  tileStep?(key: K, arrow: string): K | null;
   /** Ctrl+D on the highlighted row, where the browser keeps pins. */
   onPin?(key: K): void;
 }
@@ -32,6 +34,8 @@ function pressesOnEnter(target: EventTarget): boolean {
 const isField = (target: EventTarget | null) =>
   (target as Partial<Element> | null)?.tagName === "INPUT";
 
+const vertical = (key: string) => key === "ArrowUp" || key === "ArrowDown";
+
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
  * picks and Ctrl+D pins. Any control but the search keeps the keys `takesKey` gives it, save Enter
@@ -44,6 +48,7 @@ export function useBrowserKeys<K extends string>({
   onHighlight,
   onChoose,
   onStep,
+  tileStep,
   onPin,
 }: BrowserKeys<K>) {
   const search = useRef<HTMLInputElement>(null);
@@ -77,6 +82,13 @@ export function useBrowserKeys<K extends string>({
     // They select what is typed there.
     if (fromSearch && e.shiftKey && (e.key === "Home" || e.key === "End")) return;
     const at = highlighted === null ? -1 : keys.indexOf(highlighted);
+    if (tileStep !== undefined && e.key.startsWith("Arrow") && keys.length > 0) {
+      if (fromSearch && !vertical(e.key) && search.current?.value) return;
+      const to = highlighted === null ? keys[0] : tileStep(highlighted, e.key);
+      e.preventDefault();
+      if (to !== null) onHighlight(to);
+      return;
+    }
     const to = listStep(e.key, at, keys.length, { page: PAGE });
     if (to === null) return;
     e.preventDefault();

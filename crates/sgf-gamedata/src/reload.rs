@@ -42,6 +42,7 @@ use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::trait_effects::ScriptValueDef;
+use crate::registries::war_goals::WarGoalDef;
 use crate::registries::{
     ambient_objects, background_weights, colony_needs, colors, council_positions, flags,
     galaxy_shapes, gfx, leader_classes, name_lists, portraits, precursors, registry,
@@ -140,6 +141,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (PreFtlAgeDef::DIR, RegistryKind::Definitions),
     (StrategicResourceDef::DIR, RegistryKind::Definitions),
     (RelicDef::DIR, RegistryKind::Definitions),
+    (WarGoalDef::DIR, RegistryKind::Definitions),
     (NamedColor::DIR, RegistryKind::Definitions),
     (leader_classes::DIR, RegistryKind::Definitions),
     (portraits::DIR, RegistryKind::Definitions),

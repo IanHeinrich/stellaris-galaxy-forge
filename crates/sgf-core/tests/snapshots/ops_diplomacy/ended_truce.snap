@@ -1,0 +1,24 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Ended the truce of empire #51 and empire #52
+
+--- gamestate
++++ gamestate
+@@ -847412,7 +847412,6 @@
+ 			{
+ 				owner=51
+ 				country=52
+-				truce=7
+ 				contact=yes
+ 				alliance=yes
+ 				migration_access=yes
+@@ -855617,7 +855616,6 @@
+ 			{
+ 				owner=52
+ 				country=51
+-				truce=7
+ 				contact=yes
+ 				alliance=yes
+ 				migration_access=yes
