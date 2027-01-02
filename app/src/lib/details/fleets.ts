@@ -33,6 +33,13 @@ export function fleetPower(f: FleetSummary): string {
   return formatPower(f.military_power);
 }
 
+/** The power of `fleets` together, those out of action left out; null where none has any. */
+export function fleetsPower(fleets: readonly FleetSummary[]): string | null {
+  const fit = fleets.filter((f) => f.military && !fleetDisabled(f));
+  const power = fit.reduce((sum, f) => sum + f.military_power, 0);
+  return power > 0 ? formatPower(power) : null;
+}
+
 /** The power clause of a military row: the skull and "disabled" states stand on their own. */
 export function fleetPowerClause(f: FleetSummary): string {
   return f.planet_killer || fleetDisabled(f)

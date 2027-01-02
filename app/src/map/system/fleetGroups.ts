@@ -4,6 +4,7 @@
  */
 import type { FleetSummary } from "../../generated/FleetSummary";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
+import { fleetsPower } from "../../lib/details/fleets";
 import type { Pt } from "../../lib/geometry/pt";
 import type { SystemContext } from "./context";
 import { drawnDisc, drawnPoint, shownModel } from "./geometry";
@@ -22,24 +23,30 @@ const STEPS_PER_DOUBLING = 4;
 
 /**
  * The number beside a count's icon, in screen pixels: how far past the icon it starts, how far
- * above the icon's middle it stands, how tall it is, and the room each digit takes.
+ * above the icon's middle it stands, how tall it is, and the room each digit takes. The power
+ * of its fleets stands under it, as far below the middle.
  */
 export const COUNT_GAP_PX = 1;
 export const COUNT_RISE_PX = 4;
 export const COUNT_FONT_PX = 12;
 const DIGIT_PX = 7;
+export const POWER_DROP_PX = 7;
+export const POWER_FONT_PX = 10;
+const POWER_DIGIT_PX = 6;
 
 /** The scale the zoom step holding `scale` starts at, where its fleets overlap the most. */
 export function zoomStep(scale: number): number {
   return 2 ** (Math.floor(Math.log2(scale) * STEPS_PER_DOUBLING) / STEPS_PER_DOUBLING);
 }
 
-/** How wide the number beside `s` is, in screen pixels; 0 for a structure that stands for itself. */
+/** How wide the numbers beside `s` are, in screen pixels; 0 for a structure that stands for itself. */
 function countWidth(s: SceneStructure): number {
-  return s.members === null ? 0 : COUNT_GAP_PX + DIGIT_PX * String(s.members.length).length;
+  if (s.members === null) return 0;
+  const count = DIGIT_PX * String(s.members.length).length;
+  return COUNT_GAP_PX + Math.max(count, POWER_DIGIT_PX * (s.power?.length ?? 0));
 }
 
-/** Whether the world point `at` is on the number beside `s`, as drawn at camera scale `camScale`. */
+/** Whether the world point `at` is on a number beside `s`, as drawn at camera scale `camScale`. */
 export function onCount(s: SceneStructure, camScale: number, at: Pt): boolean {
   if (s.members === null) return false;
   const point = drawnPoint(s, camScale);
@@ -47,7 +54,8 @@ export function onCount(s: SceneStructure, camScale: number, at: Pt): boolean {
   const down = (at.y - point.y) * SAVE_Y_SIGN * camScale;
   const half = s.iconPx / 2;
   const across = right >= half - COUNT_GAP_PX && right <= half + countWidth(s);
-  return across && Math.abs(down + COUNT_RISE_PX) <= COUNT_FONT_PX / 2;
+  const onPower = s.power !== null && Math.abs(down - POWER_DROP_PX) <= POWER_FONT_PX / 2;
+  return across && (onPower || Math.abs(down + COUNT_RISE_PX) <= COUNT_FONT_PX / 2);
 }
 
 /** A circle no fleet covers: a star or a starbase, in save units. */
@@ -67,7 +75,11 @@ interface Group extends Box {
   readonly marks: readonly SceneStructure[];
 }
 
-type Summaries = ReadonlyMap<number, FleetSummary>;
+/** What grouping reads of the fleets: what is known of each, and those spread out of their count. */
+interface Known {
+  readonly summaries: ReadonlyMap<number, FleetSummary>;
+  readonly spread: ReadonlySet<number>;
+}
 
 function obstaclesOf(ctx: Pick<SystemContext, "structures" | "bodies">, scale: number): Obstacle[] {
   const stars = ctx.bodies
@@ -113,8 +125,14 @@ function clearPoint(box: Box, obstacles: readonly Obstacle[], scale: number): Pt
   return spots.reduce((best, at) => (far(at) < far(best) ? at : best));
 }
 
-/** The icons that stand for `fleets`: each its own, or past `MOST_FANNED` one for each owner. */
-function marksOf(fleets: readonly SceneStructure[], summaries: Summaries): SceneStructure[] {
+/**
+ * The icons that stand for `fleets`: each its own, or past `MOST_FANNED` one for each owner. An
+ * owner's fleets keep their own icons while any of them is spread out.
+ */
+function marksOf(
+  fleets: readonly SceneStructure[],
+  { summaries, spread }: Known,
+): SceneStructure[] {
   if (fleets.length <= MOST_FANNED) return [...fleets];
   const boss = (s: SceneStructure) => summaries.get(s.id)?.boss === true;
   const power = (s: SceneStructure) => summaries.get(s.id)?.military_power ?? 0;
@@ -123,16 +141,19 @@ function marksOf(fleets: readonly SceneStructure[], summaries: Summaries): Scene
     const owner = summaries.get(fleet.id)?.owner ?? null;
     owners.set(owner, [...(owners.get(owner) ?? []), fleet]);
   }
-  const counts = [...owners.values()].map((held): SceneStructure => {
-    if (held.length === 1) return held[0];
+  const counts = [...owners.values()].flatMap((held): SceneStructure[] => {
+    if (held.length === 1 || held.some((s) => spread.has(s.id))) return held;
     const strongest = held.reduce((best, s) => (power(s) > power(best) ? s : best));
-    return {
-      ...strongest,
-      kind: "fleet_group",
-      id: held[0].id,
-      members: held.map((s) => s.id),
-      heading: null,
-    };
+    return [
+      {
+        ...strongest,
+        kind: "fleet_group",
+        id: held[0].id,
+        members: held.map((s) => s.id),
+        power: fleetsPower(held.flatMap((s) => summaries.get(s.id) ?? [])),
+        heading: null,
+      },
+    ];
   });
   return [...fleets.filter(boss), ...counts];
 }
@@ -140,11 +161,11 @@ function marksOf(fleets: readonly SceneStructure[], summaries: Summaries): Scene
 /** `fleets` as one group about their middle, moved clear of `obstacles`. */
 function groupOf(
   fleets: readonly SceneStructure[],
-  summaries: Summaries,
+  known: Known,
   obstacles: readonly Obstacle[],
   scale: number,
 ): Group {
-  const marks = marksOf(fleets, summaries);
+  const marks = marksOf(fleets, known);
   const cells = marks.map((s) => ({
     w: s.iconPx - FAN_OVERLAP_PX + countWidth(s),
     h: s.iconPx - FAN_OVERLAP_PX,
@@ -183,11 +204,11 @@ function groupOf(
 /** Groups fleets until no two groups overlap, where each group stands clear of `obstacles`. */
 function groupsOf(
   fleets: readonly SceneStructure[],
-  summaries: Summaries,
+  known: Known,
   obstacles: readonly Obstacle[],
   scale: number,
 ): Group[] {
-  const groups = fleets.map((s) => groupOf([s], summaries, obstacles, scale));
+  const groups = fleets.map((s) => groupOf([s], known, obstacles, scale));
   let i = 0;
   while (i < groups.length) {
     const j = groups.findIndex((other, k) => k > i && overlap(groups[i], other));
@@ -197,7 +218,7 @@ function groupsOf(
     }
     const [other] = groups.splice(j, 1);
     const both = [...groups[i].fleets, ...other.fleets].sort((a, b) => a.id - b.id);
-    groups[i] = groupOf(both, summaries, obstacles, scale);
+    groups[i] = groupOf(both, known, obstacles, scale);
     i = 0;
   }
   return groups;
@@ -218,6 +239,7 @@ function sameMark(a: SceneStructure, b: SceneStructure): boolean {
       a.swatch === b.swatch &&
       a.iconPx === b.iconPx &&
       a.plate === b.plate &&
+      a.power === b.power &&
       samePoint(a, b) &&
       samePoint(a.fan, b.fan) &&
       samePoint(a.heading, b.heading) &&
@@ -231,17 +253,20 @@ function sameMark(a: SceneStructure, b: SceneStructure): boolean {
  * the zoom step the scale is in, and the answer is `last` again where it draws the same.
  */
 export function groupFleets(
-  ctx: Pick<SystemContext, "structures" | "bodies" | "details" | "drag">,
+  ctx: Pick<SystemContext, "structures" | "bodies" | "details" | "drag" | "spreadFleets">,
   scale: number,
   last: readonly SceneStructure[] = ctx.structures,
 ): readonly SceneStructure[] {
   const fleets = ctx.structures.filter((s) => s.kind === "fleet");
   if (fleets.length === 0 || scale <= 0) return ctx.structures;
   const step = zoomStep(scale);
-  const summaries = new Map(ctx.details?.fleets_present.map((f) => [f.id, f]));
+  const known: Known = {
+    summaries: new Map(ctx.details?.fleets_present.map((f) => [f.id, f])),
+    spread: new Set(ctx.spreadFleets),
+  };
   const isHeld = (s: SceneStructure) => s.id === ctx.drag?.fleet;
   const parked = fleets.filter((s) => !isHeld(s));
-  const groups = groupsOf(parked, summaries, obstaclesOf(ctx, step), step);
+  const groups = groupsOf(parked, known, obstaclesOf(ctx, step), step);
   const next = [
     ...ctx.structures.filter((s) => s.kind !== "fleet"),
     ...groups.flatMap((group) => group.marks),

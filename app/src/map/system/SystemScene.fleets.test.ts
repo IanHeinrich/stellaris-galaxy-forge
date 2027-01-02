@@ -6,6 +6,7 @@ import { Texture, type Renderer } from "pixi.js";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useSceneStore } from "../../store/sceneStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { byId, fleetSummary, name, placedNode, systemDetails } from "../../test/builders";
@@ -49,6 +50,7 @@ afterEach(() => {
   useGameDataStore.setState(useGameDataStore.getInitialState());
   useMapChromeStore.setState(useMapChromeStore.getInitialState());
   useInspectorStore.setState(useInspectorStore.getInitialState());
+  useSceneStore.getState().spreadOut([]);
 });
 
 describe("a fleet in the system scene", () => {
@@ -120,9 +122,11 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointermove", at.x, at.y);
     const { tooltip } = useMapChromeStore.getState();
     expect(tooltip?.title).toBe("#3 · 11 fleets");
-    expect(tooltip?.lines).toHaveLength(9);
-    expect(tooltip?.lines[0]).toEqual({ label: "Fleet 10", value: "1,010" });
-    expect(tooltip?.lines[8]).toBe("and 3 more");
+    expect(tooltip?.lines).toHaveLength(11);
+    expect(tooltip?.lines[0]).toBe("power 11,055");
+    expect(tooltip?.lines[1]).toEqual({ label: "Fleet 10", value: "1,010" });
+    expect(tooltip?.lines[9]).toBe("and 3 more");
+    expect(tooltip?.lines[10]).toBe("Click to spread them out");
 
     const page = { ref: { kind: "system" as const, id: SYSTEM }, label: "Here" };
     const body = { ref: { kind: "body" as const, system: SYSTEM, id: 2 }, label: "Earth" };
@@ -139,6 +143,7 @@ describe("a fleet in the system scene", () => {
       sections: { "system.military": false },
       reveal: "system.military",
     });
+    expect(useSceneStore.getState().spreadFleets).toEqual(fleets.map(({ id }) => id));
     useInspectorStore.setState(useInspectorStore.getInitialState());
   });
 

@@ -46,6 +46,9 @@ export interface SceneState {
   lockBody(id: number): void;
   unlockBody(id: number): void;
   clearLocks(): void;
+  /** The fleets drawn one by one where they would share a count: those of the count last clicked. */
+  spreadFleets: readonly number[];
+  spreadOut(fleets: readonly number[]): void;
   /** The body the system view last asked to be centred on; the nonce tells one ask from the next. */
   bodyFocus: { id: number; nonce: number } | null;
   /** Centres the system view on body `id` of the system shown, once its layout places it. */
@@ -176,6 +179,7 @@ function goToSystem(system: number): boolean {
   return true;
 }
 
+const NONE_SPREAD: readonly number[] = [];
 const NO_LOCKS: ReadonlySet<number> = new Set();
 
 export const useSceneStore = create<SceneState>((set, get) => ({
@@ -184,6 +188,7 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   roll: 0,
   linkedBody: null,
   lockedBodies: NO_LOCKS,
+  spreadFleets: NONE_SPREAD,
   bodyFocus: null,
 
   rollAgain() {
@@ -212,18 +217,28 @@ export const useSceneStore = create<SceneState>((set, get) => ({
     if (get().lockedBodies.size > 0) set({ lockedBodies: NO_LOCKS });
   },
 
+  spreadOut(fleets) {
+    set({ spreadFleets: fleets.length > 0 ? fleets : NONE_SPREAD });
+  },
+
   focusBody(id) {
     set({ bodyFocus: { id, nonce: (get().bodyFocus?.nonce ?? 0) + 1 } });
   },
 
   enterSystem(id) {
     if (!useGalaxyStore.getState().systems.has(id)) return;
-    set({ scene: { kind: "system", id }, visit: get().visit + 1, roll: 0, linkedBody: null });
+    set({
+      scene: { kind: "system", id },
+      visit: get().visit + 1,
+      roll: 0,
+      linkedBody: null,
+      spreadFleets: NONE_SPREAD,
+    });
   },
 
   exitScene() {
     if (get().scene.kind === "galaxy") return;
-    set({ scene: GALAXY_SCENE, roll: 0, linkedBody: null });
+    set({ scene: GALAXY_SCENE, roll: 0, linkedBody: null, spreadFleets: NONE_SPREAD });
   },
 
   renumber(pairs) {

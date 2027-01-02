@@ -50,15 +50,19 @@ function Unresearched({ country, row }: { country: number; row: TechnologyRow })
         {!def.repeatable &&
           (needed > 0 ? (
             <>
-              <button type="button" onClick={() => void researchWithNeeds(country, def.key)}>
+              <button
+                type="button"
+                className="edit-field"
+                onClick={() => void researchWithNeeds(country, def.key)}
+              >
                 {t("technologies.edit.research_with", { n: needed })}
               </button>
-              <button type="button" onClick={one}>
+              <button type="button" className="edit-field" onClick={one}>
                 {t("technologies.edit.research_one")}
               </button>
             </>
           ) : (
-            <button type="button" onClick={one}>
+            <button type="button" className="edit-field" onClick={one}>
               {t("technologies.edit.research")}
             </button>
           ))}
@@ -66,6 +70,7 @@ function Unresearched({ country, row }: { country: number; row: TechnologyRow })
           <>
             <button
               type="button"
+              className="edit-field"
               disabled={barred && !kept}
               title={kept ? undefined : t("technologies.edit.keep_hint")}
               onClick={() => void setOnOffer(country, def.key, !kept)}
@@ -74,6 +79,7 @@ function Unresearched({ country, row }: { country: number; row: TechnologyRow })
             </button>
             <button
               type="button"
+              className="edit-field"
               title={t("technologies.edit.start_hint", { area: t(AREA_NAMES[def.area]) })}
               onClick={() => void startResearch(country, def.area, def.key)}
             >
@@ -97,7 +103,7 @@ function Researched({ country, row: { def, standing } }: { country: number; row:
     return (
       <>
         <div className="tech-buttons">
-          <button type="button" disabled>
+          <button type="button" className="edit-field" disabled>
             {t("technologies.edit.remove")}
           </button>
         </div>
@@ -108,11 +114,15 @@ function Researched({ country, row: { def, standing } }: { country: number; row:
   return (
     <div className="tech-buttons">
       {dependents > 0 && (
-        <button type="button" onClick={() => void removeWithDependents(country, def.key)}>
+        <button
+          type="button"
+          className="edit-field"
+          onClick={() => void removeWithDependents(country, def.key)}
+        >
           {t("technologies.edit.remove_with", { n: dependents })}
         </button>
       )}
-      <button type="button" onClick={one}>
+      <button type="button" className="edit-field" onClick={one}>
         {t(dependents > 0 ? "technologies.edit.remove_one" : "technologies.edit.remove")}
       </button>
     </div>

@@ -65,13 +65,13 @@ function SurveyButtons({
       {surveys && (
         <>
           <CountedButton
-            className="edit-wide"
+            className="edit-wide edit-field"
             label={t("system.surveys.survey")}
             count={known && known.bodies - known.bodies_surveyed}
             run={() => surveySystems(id, systems, true)}
           />
           <CountedButton
-            className="edit-wide"
+            className="edit-wide edit-field"
             label={t("system.surveys.unsurvey")}
             count={known?.bodies_surveyed}
             run={() => surveySystems(id, systems, false)}
@@ -80,7 +80,7 @@ function SurveyButtons({
       )}
       {reveals && (
         <CountedButton
-          className="edit-wide"
+          className="edit-wide edit-field"
           label={t("system.surveys.reveal")}
           count={known && known.systems - known.systems_visited}
           run={() => revealSystems(id, systems)}

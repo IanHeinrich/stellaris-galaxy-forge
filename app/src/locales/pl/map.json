@@ -243,6 +243,10 @@
     "text": "i jeszcze {count}",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "Kliknij, aby je rozdzielić",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Podstawowa produkcja, przed modyfikatorami imperium",
     "from": "aa2cf4aa"

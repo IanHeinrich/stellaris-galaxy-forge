@@ -43,7 +43,7 @@
   padding: 0;
   background: none;
   border: none;
-  color: var(--fg-muted);
+  color: var(--accent);
   line-height: 1;
 }
 

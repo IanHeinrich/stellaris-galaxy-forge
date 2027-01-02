@@ -159,7 +159,7 @@ export function BetweenTwo({
           </Fact>
           <button
             type="button"
-            className="primary"
+            className="edit-field"
             onClick={() => void endTruce(country, empire.country)}
           >
             {t("diplomacy.truce.end")}

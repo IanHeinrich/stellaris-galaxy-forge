@@ -60,6 +60,7 @@
   "map.system.lane_length": "Lane length",
   "map.system.level": "Level",
   "map.system.more_fleets": "and {count} more",
+  "map.system.spread_fleets": "Click to spread them out",
   "map.system.structure_base_output": "Base output, before empire modifiers",
   "map.territory.system": "{system} · {owner}",
   "map.waylines.network_line": "Network {network} · {stations}"

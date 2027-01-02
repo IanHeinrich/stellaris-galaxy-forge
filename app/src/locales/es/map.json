@@ -243,6 +243,10 @@
     "text": "y {count} más",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "Haz clic para separarlas",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Producción base, antes de los modificadores del imperio",
     "from": "aa2cf4aa"

@@ -1124,14 +1124,14 @@ button.ins-group-head .tri {
   padding: 0 4px;
   font-size: var(--text-hint);
   line-height: 16px;
-  color: var(--fg-soft);
+  color: var(--accent);
   background: none;
   border: 1px solid transparent;
   border-radius: 3px;
   cursor: pointer;
 }
 
-.row-remove:hover {
+.row-remove:hover:not(:disabled) {
   color: var(--warn);
-  border-color: var(--border);
+  border-color: var(--accent-dim);
 }

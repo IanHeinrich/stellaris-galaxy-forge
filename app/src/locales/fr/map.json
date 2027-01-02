@@ -243,6 +243,10 @@
     "text": "et {count} de plus",
     "from": "1a261270"
   },
+  "map.system.spread_fleets": {
+    "text": "Cliquez pour les écarter",
+    "from": "bda9242d"
+  },
   "map.system.structure_base_output": {
     "text": "Production de base, avant les modificateurs de l'empire",
     "from": "aa2cf4aa"

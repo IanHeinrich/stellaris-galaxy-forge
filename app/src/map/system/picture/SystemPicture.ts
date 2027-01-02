@@ -61,6 +61,7 @@ function drawnSystem(system: PlacedSystem, sceneLayers: typeof SHOWN): SystemCon
     ...sources,
     geometry: NO_GEOMETRY,
     lockedBodies: NO_LOCKS,
+    spreadFleets: [],
     sceneLayers,
   });
 }
