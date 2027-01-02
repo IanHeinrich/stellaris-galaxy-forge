@@ -145,13 +145,25 @@
   background: color-mix(in srgb, var(--edge) 45%, var(--bg-panel));
 }
 
-.dip-square-war {
-  color: var(--warn);
-  font-weight: 600;
+.dip-square-in,
+.dip-grid-tie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
-.dip-square-ally,
-.dip-square-overlord,
-.dip-square-subject {
-  background: color-mix(in srgb, var(--accent) 22%, var(--bg-panel));
+.dip-tie-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.dip-tie-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

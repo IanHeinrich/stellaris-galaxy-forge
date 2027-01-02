@@ -350,19 +350,21 @@ its federation, if it is in one.
 
 ### Compare empires on the map or in a grid
 
-On the Galaxy page, click "Show on map" to colour the map by diplomacy:
+Turn on "Colour by diplomacy" under Empires in the Layers menu, or click "Show on
+map" on the Galaxy page. A key on the map says what the colours mean:
 
 - **Blocs** gives each federation one colour, subjects of its members
   included, and each overlord and its subjects another.
 - **Opinion** colours every empire by how good its relations are with the one
-  you pick in the Of field.
+  you pick in the Empire field.
 
 "Show on map" in an empire's Diplomacy window opens the map with the relations
 of that empire. Press × on the card to get the empires' own colours back.
 
-Click "Open the grid" for a table of every two empires. Above the line it shows
-what ties the two, such as a war or a truce. Below the line it shows how good
-their relations are. Click a square to open the two empires.
+Click "Empire opinions" for a table of every two empires. The colour and number
+of a square show how good their relations are, and an icon shows a war, a truce,
+a pact, a shared federation, or which of the two is the overlord. Hover over a
+square to read all of it. Click a square to open the two empires.
 
 ### Wars and federations
 

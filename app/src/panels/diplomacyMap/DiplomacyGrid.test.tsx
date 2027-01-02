@@ -62,16 +62,19 @@ beforeEach(async () => {
 const drawn = (page: React.ReactNode) => shown(drawnBy(() => renderToStaticMarkup(page)));
 
 describe("the grid", () => {
-  it("has the relations below the line and the ties above it", () => {
+  it("has the relations of the two in the square either way, beside what ties them", () => {
     useDiplomacyMapStore.getState().openGrid();
     const text = drawn(<DiplomacyGrid />);
-    expect(text).toContain("+766");
-    expect(text).toContain("−40");
-    // The overlord comes first, so its column is the subject's.
-    expect(text).toContain("Subject");
-    expect(text).toContain("Truce 2309");
+    expect(text.match(/\+766/g)).toHaveLength(3);
+    expect(text.match(/−40/g)).toHaveLength(2);
     expect(text).toContain("Canaran Hegemony and subjects");
     expect(text).toContain("On their own");
+  });
+
+  it("says which of the two is the subject", () => {
+    useDiplomacyMapStore.getState().openGrid();
+    // The overlord's row comes first, and its square with the subject is the one picked.
+    expect(drawn(<DiplomacyGrid />)).toContain("Terran Union is a subject of Canaran Hegemony");
   });
 });
 
@@ -81,7 +84,7 @@ describe("the map's card", () => {
     expect(drawn(<DiplomacyMapCard />)).toContain("Canaran Hegemony and subjects");
     useDiplomacyMapStore.getState().show(1);
     const text = drawn(<DiplomacyMapCard />);
-    expect(text).toContain("The empire picked");
+    expect(text).toContain("Selected empire");
     expect(text).toContain("Terrible");
   });
 });

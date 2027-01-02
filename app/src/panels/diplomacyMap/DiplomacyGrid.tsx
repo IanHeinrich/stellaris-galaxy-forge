@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { PairView } from "../../generated/PairView";
 import type { Standings } from "../../generated/Standings";
-import { BAND_NAMES, signed } from "../../lib/empires/diplomacy";
+import { BAND_NAMES, PACT_NAMES, signed } from "../../lib/empires/diplomacy";
 import {
   BANDS,
   GRID_TIES,
@@ -9,16 +9,17 @@ import {
   pairBetween,
   pairsOf,
   strongestTie,
+  TIES,
   type GridGroup,
   type GridTie,
 } from "../../lib/empires/standings";
 import { useT } from "../../store/app/languageStore";
-import { countryNameIn, useCountryLabel } from "../../store/browserRows";
+import { useCountryLabel } from "../../store/browserRows";
 import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
-import { useGalaxyStore } from "../../store/galaxyStore";
 import { retryPage, usePage } from "../../store/pages/usePage";
 import { useDiplomacyStore } from "../../store/pickers/diplomacyStore";
 import { WindowFrame } from "../browseDialog/WindowFrame";
+import { Icon } from "../parts";
 import { ReadLine } from "../ReadLine";
 import { EmpireSymbol } from "../diplomacy/EmpireSymbol";
 import { BlocName } from "./MapCard";
@@ -29,6 +30,12 @@ import "./map.css";
 type Square = readonly [row: number, column: number];
 
 const squareId = ([row, column]: Square) => `dip-square-${row}-${column}`;
+
+/** The square `target` is in, or null where it is in none. */
+function squareOf(target: EventTarget): Square | null {
+  const cell = (target as HTMLElement).closest<HTMLElement>("[data-row]");
+  return cell === null ? null : [Number(cell.dataset.row), Number(cell.dataset.column)];
+}
 
 const ARROWS: Record<string, Square> = {
   ArrowUp: [-1, 0],
@@ -45,15 +52,13 @@ function stepped([row, column]: Square, [down, right]: Square, size: number): Sq
   return inside(to[0]) && inside(to[1]) ? to : [row, column];
 }
 
-/** What a square above the line says. */
-function TieText({ pair, tie }: { pair: PairView; tie: GridTie }) {
-  const t = useT();
-  const year = pair.truce?.ends?.split(".")[0];
-  if (tie === "truce" && year !== undefined) return t("diplomacy.grid.truce_to", { year });
-  return t(GRID_TIES[tie]);
+/** The game's icon for what ties two empires. */
+function TieIcon({ tie }: { tie: GridTie }) {
+  const { icon, glyph } = GRID_TIES[tie];
+  return <Icon className="dip-tie-icon" keys={icon} glyph={glyph} />;
 }
 
-/** One square. Below the line it is how good the relations are, and above it what binds the two. */
+/** One square: how good the relations of the two are, and the icon of what ties them. */
 const Cell = memo(function Cell({
   at,
   pair,
@@ -78,32 +83,71 @@ const Cell = memo(function Cell({
   const className = `dip-square${active ? " active" : ""}`;
   if (pair === null) {
     return (
-      <td {...shared} className={`${className} muted`} title={t("diplomacy.map.not_met")}>
+      <td {...shared} className={`${className} muted`} aria-label={t("diplomacy.map.not_met")}>
         –
       </td>
     );
   }
-  if (row > column) {
-    const { relations, level } = pair;
-    const band = relations === undefined ? undefined : t(BAND_NAMES[relations]);
-    return (
-      <td
-        {...shared}
-        className={`${className} dip-square-level dip-band-${relations ?? "none"}`}
-        aria-label={band}
-        title={band}
-      >
-        {numbers && level !== undefined && signed(level)}
-      </td>
-    );
-  }
+  const { relations, level } = pair;
   const tie = strongestTie(pair);
+  const said = [
+    relations !== undefined && t(BAND_NAMES[relations]),
+    tie !== null && t(GRID_TIES[tie].name),
+  ];
   return (
-    <td {...shared} className={`${className} ${tie === null ? "" : `dip-square-${tie}`}`}>
-      {tie !== null && <TieText pair={pair} tie={tie} />}
+    <td
+      {...shared}
+      className={`${className} dip-square-level dip-band-${relations ?? "none"}`}
+      aria-label={said.filter((each) => each !== false).join(", ")}
+    >
+      <span className="dip-square-in">
+        {tie !== null && <TieIcon tie={tie} />}
+        {numbers && level !== undefined && <span>{signed(level)}</span>}
+      </span>
     </td>
   );
 });
+
+/** All there is between the two empires of a square, in words. */
+function Said({ row, column, pair }: { row: number; column: number; pair: PairView | null }) {
+  const t = useT();
+  const a = useCountryLabel(row);
+  const b = useCountryLabel(column);
+  const name = t("diplomacy.grid.between", { a, b });
+  if (pair === null) {
+    return (
+      <>
+        {name} <span className="muted">{t("diplomacy.map.not_met")}</span>
+      </>
+    );
+  }
+  const { relations, level, tie, at_war, truce, pacts } = pair;
+  const year = truce?.ends?.split(".")[0];
+  const ties = [
+    at_war && t("diplomacy.tie.at_war"),
+    tie === "overlord" && t("diplomacy.grid.subject_of", { a, b }),
+    tie === "subject" && t("diplomacy.grid.subject_of", { a: b, b: a }),
+    tie === "fellow_subject" && t("diplomacy.grid.fellow_subjects"),
+    (tie === "federation" || pacts.includes("alliance")) && t("diplomacy.grid.same_federation"),
+    truce !== undefined &&
+      (year === undefined ? t("diplomacy.tie.truce_open") : t("diplomacy.tie.truce", { year })),
+    ...pacts
+      .filter((pact) => pact !== "alliance" && pact !== "embassy")
+      .map((pact) => t(PACT_NAMES[pact])),
+  ].filter((each) => each !== false);
+  return (
+    <>
+      {relations === undefined || level === undefined
+        ? name
+        : t("diplomacy.relations.named", {
+            name,
+            band: t(BAND_NAMES[relations]),
+            value: signed(level),
+          })}
+      {ties.length > 0 && <span className="muted"> · {ties.join(" · ")}</span>}
+    </>
+  );
+}
 
 function RowHead({ country }: { country: number }) {
   const name = useCountryLabel(country);
@@ -134,8 +178,8 @@ function GroupHead({ group: { bloc } }: { group: GridGroup }) {
 function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }) {
   const t = useT();
   const open = useDiplomacyStore((s) => s.open);
-  const countries = useGalaxyStore((s) => s.countries);
-  const [active, setActive] = useState<Square>([1, 0]);
+  const [active, setActive] = useState<Square>([0, 1]);
+  const [pointed, setPointed] = useState<Square | null>(null);
   const pairs = useMemo(() => pairsOf(standings), [standings]);
   const groups = useMemo(() => gridGroups(standings), [standings]);
   const order = useMemo(() => groups.flatMap((group) => group.countries), [groups]);
@@ -153,18 +197,18 @@ function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }
       if (!e.repeat) openAt(active);
       return;
     }
+    setPointed(null);
     const to = stepped(active, by, order.length);
     setActive(to);
     document.getElementById(squareId(to))?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
   const onClick = (e: MouseEvent) => {
-    const cell = (e.target as HTMLElement).closest<HTMLElement>("[data-row]");
-    if (cell === null) return;
-    const at: Square = [Number(cell.dataset.row), Number(cell.dataset.column)];
+    const at = squareOf(e.target);
+    if (at === null) return;
     setActive(at);
     openAt(at);
   };
-  const said = between(active);
+  const said = pointed ?? active;
   let row = 0;
   return (
     <>
@@ -177,6 +221,8 @@ function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }
           aria-activedescendant={squareId(active)}
           onKeyDown={onKeyDown}
           onClick={onClick}
+          onMouseOver={(e) => setPointed(squareOf(e.target))}
+          onMouseLeave={() => setPointed(null)}
         >
           <thead>
             <tr>
@@ -219,11 +265,7 @@ function Grid({ standings, numbers }: { standings: Standings; numbers: boolean }
         </table>
       </div>
       <div className="dip-grid-said" role="status">
-        {t("diplomacy.grid.between", {
-          a: countryNameIn(countries, order[active[0]]),
-          b: countryNameIn(countries, order[active[1]]),
-        })}
-        {said === null && <span className="muted"> {t("diplomacy.map.not_met")}</span>}
+        <Said row={order[said[0]]} column={order[said[1]]} pair={between(said)} />
       </div>
     </>
   );
@@ -263,10 +305,15 @@ function Shown() {
       ) : (
         <div className="dip-grid-body">
           <div className="dip-grid-legend">
-            <span className="muted">{t("diplomacy.grid.below")}</span>
             {BANDS.map((band) => (
               <span key={band} className={`dip-band-${band} dip-grid-key`}>
                 {t(BAND_NAMES[band])}
+              </span>
+            ))}
+            {TIES.map((tie) => (
+              <span key={tie} className="dip-grid-tie">
+                <TieIcon tie={tie} />
+                {t(GRID_TIES[tie].name)}
               </span>
             ))}
             <label className="dip-grid-numbers">
