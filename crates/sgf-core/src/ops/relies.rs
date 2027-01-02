@@ -288,6 +288,8 @@ impl OpKind {
             Self::DeleteWar => {
                 Relies::taking(&[Table::War]).and(Relies::on(&[Table::Truce, Table::War]))
             }
+            // Its events count the fallen empires, and who is at war.
+            Self::AddWarInHeaven => Relies::on(&[Table::Country]),
             Self::AddToFederation | Self::RemoveFromFederation | Self::SetFederationPresident => {
                 Relies::on(&[Table::Federation])
             }

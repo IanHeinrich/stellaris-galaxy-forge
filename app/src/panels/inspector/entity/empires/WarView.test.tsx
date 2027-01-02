@@ -139,3 +139,19 @@ it("the Galaxy page lists wars, federations and fallen empires, and leaves out a
   expect(html).toContain(t("diplomacy.pages.asleep"));
   expect(html).not.toContain(t("diplomacy.pages.federations"));
 });
+
+it.each([
+  ["none", "diplomacy.heaven.open"],
+  ["coming", "diplomacy.heaven.coming"],
+] as const)("under the fallen empires, a War in Heaven at stage %s", async (stage, shown) => {
+  mockedIpc.getPowers.mockResolvedValueOnce({
+    wars: [],
+    federations: [],
+    fallen: [{ country: 5, awake: false }],
+  });
+  mockedIpc.getWarInHeaven.mockResolvedValueOnce({ stage, dlc: true, fallen: [] });
+  usePageStore.getState().request("powers", null);
+  usePageStore.getState().request("warInHeaven", null);
+  await pagesSettled();
+  expect(renderToStaticMarkup(<PowersSection />)).toContain(t(shown));
+});

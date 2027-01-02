@@ -7,6 +7,7 @@ pub(crate) mod empire_name;
 pub(crate) mod federation;
 pub(crate) mod flag_colors;
 pub(crate) mod government;
+pub(crate) mod heaven;
 pub(crate) mod holdings;
 pub(crate) mod map_colors;
 pub(crate) mod named_flags;

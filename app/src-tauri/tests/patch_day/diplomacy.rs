@@ -1,6 +1,7 @@
 //! The edits of wars, truces and subjects, each on the first empires of a save that can take it.
 
 use serde_json::json;
+use sgf_core::views::heaven::WarInHeaven;
 use sgf_gamedata::views::{DiplomacyView, FederationView, Powers};
 
 use super::run::{Miss, Run, Target, Tried, op};
@@ -110,6 +111,22 @@ pub fn set_president(run: &mut Run) -> Tried {
     in_federation(run, "SetFederationPresident", "no federation", |view| {
         view.members.iter().skip(1).copied().collect()
     })
+}
+
+pub fn start_war_in_heaven(run: &mut Run) -> Tried {
+    let save: WarInHeaven = run.call("get_war_in_heaven", json!({}))?;
+    let mut picks = Vec::new();
+    for first in save.firsts() {
+        for rival in save.rivals(first.country) {
+            let (first, rival) = (first.country, rival.country);
+            let edit = json!({ "type": "AddWarInHeaven", "first": first, "rival": rival });
+            picks.push((
+                vec![Target::Country(first), Target::Country(rival)],
+                op(edit),
+            ));
+        }
+    }
+    run.first("no two fallen empires to fight one", picks)
 }
 
 /// A subject given to an empire it has met, and one freed where no other can have it.

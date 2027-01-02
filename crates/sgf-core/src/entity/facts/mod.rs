@@ -9,6 +9,7 @@
 pub(crate) mod fleet;
 pub(crate) mod government;
 pub(crate) mod gray;
+pub(crate) mod heaven;
 pub(crate) mod leader;
 pub(crate) mod leader_roster;
 pub(crate) mod megastructure;

@@ -70,6 +70,8 @@ their agreements, federations and who may join or lead one, or new words or
 limits for how good relations are.
 
 - Ending a war, or taking one empire out of it: `DeleteWar`, `RemoveFromWar`
+- Setting up a War in Heaven, by the game's own flags and events:
+  `AddWarInHeaven`
 - Ending a truce: `RemoveTruce`
 - Adding or taking out a federation's member, or changing its president:
   `AddToFederation`, `RemoveFromFederation`, `SetFederationPresident`

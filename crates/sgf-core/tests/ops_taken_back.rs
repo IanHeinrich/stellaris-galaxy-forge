@@ -494,6 +494,7 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         }
         Op::AddEventTarget { .. } => Undo("no edit takes a saved event target out"),
         Op::AddGray { .. } => Undo("no edit takes Gray's story back"),
+        Op::AddWarInHeaven { .. } => Undo("no edit takes the events of the war back"),
         Op::RecruitLeader { .. } => Undo("no edit puts a hired leader back on offer"),
         Op::RemoveLeader { .. }
         | Op::DeleteSystem { .. }

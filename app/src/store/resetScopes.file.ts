@@ -21,6 +21,7 @@ import { useLeaderPickerStore } from "./leaders/leaderPickerStore";
 import { usePageStore } from "./pages/pageStore";
 import { useEmpireLookStore } from "./pickers/empireLookStore";
 import { useDiplomacyMapStore } from "./empires/diplomacyMapStore";
+import { useHeavenStore } from "./empires/heavenStore";
 import { useDiplomacyStore } from "./pickers/diplomacyStore";
 import { useTechnologiesStore } from "./pickers/technologiesStore";
 import { usePlanetLookStore } from "./pickers/planetLookStore";
@@ -92,6 +93,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useLeadersStore.getState().close(),
   () => useDiplomacyStore.getState().close(),
   () => useDiplomacyMapStore.getState().reset(),
+  () => useHeavenStore.getState().close(),
   () => useAddSystemStore.getState().close(),
   () => useSaveSystemStore.getState().cancel(),
   () => useInitializerBrowserStore.getState().close(),

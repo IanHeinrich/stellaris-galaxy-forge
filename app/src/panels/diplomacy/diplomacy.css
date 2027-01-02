@@ -341,6 +341,35 @@
   overflow-wrap: anywhere;
 }
 
+.dip-heaven {
+  width: 420px;
+}
+
+.dip-heaven-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dip-heaven-body p,
+.dip-conditions {
+  margin: 0;
+}
+
+.dip-conditions {
+  padding: 0;
+  list-style: none;
+}
+
+.dip-conditions li {
+  display: flex;
+  gap: 8px;
+}
+
+.dip-conditions .met {
+  color: var(--muted);
+}
+
 .dip-peace {
   margin: 8px 0;
   padding: 8px 10px;

@@ -6,6 +6,7 @@ use sgf_core::entity;
 use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::views::details::ResourceAmount;
+use sgf_core::views::heaven::WarInHeaven;
 use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::empires::precursor_intros::IntroError;
@@ -258,6 +259,15 @@ pub async fn get_diplomacy<R: Runtime>(
 pub async fn get_powers<R: Runtime>(app: AppHandle<R>) -> Result<Powers, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| Ok(powers(session, gd.as_deref()))).await
+}
+
+/// The fallen empires of the open save and how far its War in Heaven is; none on a scenario.
+#[tauri::command]
+pub async fn get_war_in_heaven<R: Runtime>(app: AppHandle<R>) -> Result<WarInHeaven, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_war_in_heaven(session.doc(), session.graph()))
+    })
+    .await
 }
 
 /// How the empires of the open save stand with each other, in blocs and two by two.

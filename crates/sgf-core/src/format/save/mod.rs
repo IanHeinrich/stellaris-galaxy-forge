@@ -59,8 +59,9 @@ use crate::format::save::write::bodies::{
     star_class,
 };
 use crate::format::save::write::empires::{
-    delete_pre_ftl, diplomacy, empire_flag, empire_name, federation, government, map_colors,
-    pre_ftl_age, precursor, relics, stored_resources, surveys, technologies, visited, war,
+    delete_pre_ftl, diplomacy, empire_flag, empire_name, federation, government, heaven,
+    map_colors, pre_ftl_age, precursor, relics, stored_resources, surveys, technologies, visited,
+    war,
 };
 use crate::format::save::write::fleets::{delete_fleet, move_fleet};
 use crate::format::save::write::leaders::{
@@ -519,6 +520,7 @@ impl Format for Save {
                 federation,
                 country,
             } => federation::plan_president(plan, s, *federation, *country),
+            Op::AddWarInHeaven { first, rival } => heaven::plan_start(plan, s, *first, *rival),
             Op::SetOverlord { subject, overlord } => {
                 diplomacy::plan_set_overlord(plan, s, *subject, *overlord)
             }

@@ -172,6 +172,13 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 truce: b % 2 == 0,
             }
         }
+        Kind::AddWarInHeaven => {
+            let fallen = countries("fallen_empire");
+            Op::AddWarInHeaven {
+                first: *pick(&fallen, a)?,
+                rival: *pick(&fallen, b)?,
+            }
+        }
         Kind::AddToFederation => Op::AddToFederation {
             federation: pick(&get_diplomacy(session.doc()).federations, a)?.id,
             country: *pick(&empires(), b)?,

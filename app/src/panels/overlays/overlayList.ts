@@ -40,6 +40,8 @@ import { RelicsWindow } from "../relics/RelicsWindow";
 import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
 import { DiplomacyGrid } from "../diplomacyMap/DiplomacyGrid";
 import { DiplomacyWindow } from "../diplomacy/DiplomacyWindow";
+import { HeavenDialog } from "../diplomacy/HeavenDialog";
+import { useHeavenStore } from "../../store/empires/heavenStore";
 import { TechnologiesWindow } from "../technologies/TechnologiesWindow";
 import { AddBodyWindow } from "./add/AddBodyWindow";
 import { EmpireLookWindow } from "./builders/EmpireLookWindow";
@@ -197,6 +199,11 @@ export const OVERLAYS: readonly Overlay[] = [
     Shown: DiplomacyGrid,
     useOpen: () => useDiplomacyMapStore((s) => s.grid),
     close: () => useDiplomacyMapStore.getState().closeGrid(),
+  },
+  {
+    Shown: HeavenDialog,
+    useOpen: () => useHeavenStore((s) => s.shown),
+    close: () => useHeavenStore.getState().close(),
   },
   {
     Shown: DiplomacyWindow,

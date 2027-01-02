@@ -2143,6 +2143,8 @@ the ambient object of system 623
  		start_date=		"2200.01.01"
  		ship_design_collection=
 
+## AddWarInHeaven (Save): undone only, since no edit takes the events of the war back
+
 ## SetLeaderLevel (Save): a leader sent down a level drops its experience, which a raise leaves
 
 --- before

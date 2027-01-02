@@ -218,6 +218,7 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::AddToFederation { .. }
         | Op::RemoveFromFederation { .. }
         | Op::SetFederationPresident { .. }
+        | Op::AddWarInHeaven { .. }
         | Op::SetEmpireEthics { .. }
         | Op::AddCivic { .. }
         | Op::RemoveCivic { .. }

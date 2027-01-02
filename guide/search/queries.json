@@ -675,5 +675,7 @@
   {"q": "compare empires", "expect": "edit/empires#compare-empires-on-the-map-or-in-a-grid"},
   {"q": "add empire to federation", "expect": "edit/empires#wars-and-federations"},
   {"q": "leave federation", "expect": "edit/empires#wars-and-federations"},
-  {"q": "federation president", "expect": "edit/empires#wars-and-federations"}
+  {"q": "federation president", "expect": "edit/empires#wars-and-federations"},
+  {"q": "war in heaven", "expect": "edit/empires#start-a-war-in-heaven"},
+  {"q": "force war in heaven", "expect": "edit/empires#start-a-war-in-heaven"}
 ]

@@ -268,6 +268,7 @@ pub const ROWS: &[Row] = &[
         DIPLOMACY,
         diplomacy::set_president,
     ),
+    tried("AddWarInHeaven", DIPLOMACY, diplomacy::start_war_in_heaven),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),

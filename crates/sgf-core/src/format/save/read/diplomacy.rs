@@ -30,8 +30,8 @@ const PACTS: [(Pact, &str); 8] = [
     (Pact::Embassy, keys::EMBASSY),
 ];
 
-const FALLEN_EMPIRE: &str = "fallen_empire";
-const AWAKENED_FALLEN_EMPIRE: &str = "awakened_fallen_empire";
+pub(crate) const FALLEN_EMPIRE: &str = "fallen_empire";
+pub(crate) const AWAKENED_FALLEN_EMPIRE: &str = "awakened_fallen_empire";
 /// The `active_status` of an agreement in force.
 pub(crate) const ACTIVE: &str = "active";
 /// The `call_type` of the country that leads its side of a war.

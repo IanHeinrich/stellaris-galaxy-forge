@@ -28,6 +28,7 @@ import type { SpeciesView } from "../../generated/SpeciesView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemScripts } from "../../generated/SystemScripts";
 import type { Standings } from "../../generated/Standings";
+import type { WarInHeaven } from "../../generated/WarInHeaven";
 import type { WarView } from "../../generated/WarView";
 import { renumbering } from "../../lib/renumber";
 
@@ -85,6 +86,8 @@ export interface PageKinds {
   powers: { ask: null; value: Powers };
   /** Every empire of a save, in blocs and two by two. */
   standings: { ask: null; value: Standings };
+  /** The fallen empires of a save and how far its War in Heaven is. */
+  warInHeaven: { ask: null; value: WarInHeaven };
   war: { ask: number; value: WarView };
   federation: { ask: number; value: FederationView };
   species: { ask: number; value: SpeciesRead };
@@ -291,6 +294,12 @@ export const PAGE_KINDS: { [K in PageKind]: PageRow<AskOf<K>, ValueOf<K>> } = {
     key: () => "",
     edited: (edit) => edit.written("country").length > 0,
     gameData: true,
+  },
+  warInHeaven: {
+    read: () => ipc.getWarInHeaven(),
+    key: () => "",
+    edited: (edit) => edit.written("country").length > 0,
+    gameData: false,
   },
   war: {
     read: (id) => ipc.getWar(id),
