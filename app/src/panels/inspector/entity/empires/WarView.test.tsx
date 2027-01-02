@@ -125,6 +125,36 @@ it("a federation's page lists its president and members", async () => {
   expect(html).not.toContain(t("diplomacy.federation.associates"));
 });
 
+it("a fallen empire has no button to leave its federation", async () => {
+  mockedIpc.getFederation.mockResolvedValueOnce({
+    id: 4,
+    name: "League",
+    kind: "Galactic Union",
+    president: 1,
+    members: [1, 2, 3, 4],
+    associates: [],
+    level: 3,
+    experience: 0,
+    cohesion: 100,
+  });
+  mockedIpc.getStandings.mockResolvedValueOnce({
+    empires: [
+      { country: 1, kind: "empire" },
+      { country: 2, kind: "fallen" },
+      { country: 3, kind: "awakened" },
+      { country: 4, kind: "empire" },
+    ],
+    blocs: [],
+    pairs: [],
+  });
+  usePageStore.getState().request("federation", 4);
+  usePageStore.getState().request("standings", null);
+  await pagesSettled();
+  const html = renderToStaticMarkup(<FederationView entry={federationEntry(4, "Federation")} />);
+  const [before] = t("diplomacy.federation.leave", { name: "|" }).split("|");
+  expect(html.split(`aria-label="${before}`)).toHaveLength(2);
+});
+
 it("the Galaxy page lists wars, federations and fallen empires, and leaves out an empty list", async () => {
   const powers: Powers = {
     wars: [{ id: 9, name: "", attackers: [1], defenders: [2] }],

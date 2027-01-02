@@ -955,8 +955,8 @@ pub enum Op {
         federation: u32,
         country: u32,
     },
-    /// A member taken out of a federation. Refused are its president and a member whose leaving
-    /// would leave fewer than two. Save documents only.
+    /// A member taken out of a federation. Refused are its president, a member whose leaving would
+    /// leave fewer than two, and a fallen empire. Save documents only.
     RemoveFromFederation {
         federation: u32,
         country: u32,

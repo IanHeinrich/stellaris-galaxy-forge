@@ -3,7 +3,7 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::read::diplomacy::makes_pacts;
+use crate::format::save::read::diplomacy::{is_fallen, makes_pacts};
 use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
 use crate::format::save::write::empires::diplomacy::{bind, drop_from_relation, refused_pair};
 use crate::format::save::write::id_list;
@@ -49,6 +49,16 @@ fn check_member(s: &Session, row: &Found<'_>, country: u32) -> Result<Vec<u32>, 
     Err(refused_of(&s.graph, "errors.op.not_a_member", country))
 }
 
+/// Refuse a fallen empire, awake or not: its armies stand on the planets of its fellow members and
+/// theirs on its own, and the game deletes them on load once the two are no allies.
+fn check_leaver(s: &Session, country: u32) -> Result<(), OpError> {
+    let found = live(&s.doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    if is_fallen(&found.node, found.src) {
+        return Err(refused_of(&s.graph, "errors.op.fallen_member", country));
+    }
+    Ok(())
+}
+
 /// Take what `key` says out of `country`.
 fn drop_key(
     plan: &mut Plan,
@@ -73,6 +83,7 @@ pub(crate) fn plan_remove(
     let doc = &s.doc;
     let row = federation_row(doc, federation)?;
     let members = check_member(s, &row, country)?;
+    check_leaver(s, country)?;
     if some_id(&row.node, keys::LEADER, row.src) == Some(country) {
         return Err(refused_of(&s.graph, "errors.op.is_president", country));
     }

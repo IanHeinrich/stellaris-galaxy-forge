@@ -101,9 +101,13 @@ pub fn join_federation(run: &mut Run) -> Tried {
 }
 
 pub fn leave_federation(run: &mut Run) -> Tried {
-    let none = "no federation of more than two members";
+    // A fallen empire can't leave.
+    let empires = run.empires();
+    let none = "no federation of more than two members with an empire that can leave";
     in_federation(run, "RemoveFromFederation", none, |view| {
-        view.members.iter().skip(1).copied().collect()
+        (view.members.iter().skip(1).copied())
+            .filter(|member| empires.contains(member))
+            .collect()
     })
 }
 
