@@ -1135,3 +1135,15 @@ button.ins-group-head .tri {
   color: var(--warn);
   border-color: var(--accent-dim);
 }
+
+.fleet-power {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fleet-power-icon img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}

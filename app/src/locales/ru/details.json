@@ -2043,10 +2043,6 @@
     "text": "выведена из строя",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "мощь {power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "Нейтральные флотилии",
     "from": "63448f79"

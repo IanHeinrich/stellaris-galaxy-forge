@@ -2043,10 +2043,6 @@
     "text": "unieruchomiona",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "siła {power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "Floty neutralne",
     "from": "63448f79"

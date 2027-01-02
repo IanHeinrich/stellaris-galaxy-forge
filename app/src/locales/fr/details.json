@@ -2039,10 +2039,6 @@
     "text": "désactivée",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "puissance {power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "Flottes neutres",
     "from": "63448f79"

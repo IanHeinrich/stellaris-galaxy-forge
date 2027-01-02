@@ -40,11 +40,17 @@ export function fleetsPower(fleets: readonly FleetSummary[]): string | null {
   return power > 0 ? formatPower(power) : null;
 }
 
-/** The power clause of a military row: the skull and "disabled" states stand on their own. */
-export function fleetPowerClause(f: FleetSummary): string {
-  return f.planet_killer || fleetDisabled(f)
-    ? fleetPower(f)
-    : t("details.fleets.power", { power: fleetPower(f) });
+/** Whether a fleet's power reads as a number, and not as the skull or "disabled", which stand on their own. */
+export function powerCounts(f: FleetSummary): boolean {
+  return f.military && !f.planet_killer && !fleetDisabled(f);
+}
+
+/** The game's own mark for military power. */
+export const POWER_ICON = "sprite:GFX_text_military_power";
+
+/** A tooltip's row for `power`, with the game's mark before it. */
+export function powerRow(power: string): { label: string; value: (string | { icon: string })[] } {
+  return { label: t("core.field.military_power"), value: [{ icon: POWER_ICON }, ` ${power}`] };
 }
 
 /** `8,019` below a million, `1.01m` from there. */

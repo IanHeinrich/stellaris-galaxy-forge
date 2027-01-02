@@ -2015,10 +2015,6 @@
     "text": "desativada",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "poder {power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "Frotas neutras",
     "from": "63448f79"

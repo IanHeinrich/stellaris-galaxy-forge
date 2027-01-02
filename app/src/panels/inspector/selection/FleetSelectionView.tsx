@@ -1,4 +1,4 @@
-import { fleetKind, fleetPowerClause, fleetsPower } from "../../../lib/details/fleets";
+import { fleetKind } from "../../../lib/details/fleets";
 import { capabilityFor } from "../../../lib/entities";
 import { entityName } from "../../../lib/names";
 import { useT } from "../../../store/app/languageStore";
@@ -11,6 +11,7 @@ import { fleetEntry } from "../../../store/inspectorStore";
 import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
 import { SystemBlock } from "../entity/megastructures/FleetEdits";
 import { RemovalAction } from "../entity/RemovalAction";
+import { FleetPower } from "../FleetPower";
 import { PageHead } from "../PageHead";
 import { SelectedList } from "./SelectedList";
 
@@ -26,16 +27,15 @@ export function FleetSelectionView({ selection }: { selection: BodySelection }) 
   const edits = useCanEdit("edit_fleets");
   const fleetOf = (id: number) => read?.fleets_present.find((f) => f.id === id);
   const fleets = (read?.fleets_present ?? []).filter((f) => ids.includes(f.id));
-  const power = fleetsPower(fleets);
   const busy = fleets.some(
     (f) => f.order !== null || f.heading !== undefined || fleetKind(f, countries, types) !== null,
   );
   return (
     <>
       <PageHead name={t("counts.fleet", { n: ids.length })} />
-      {power !== null && (
-        <div className="ins-line muted">{t("details.fleets.power", { power })}</div>
-      )}
+      <div className="ins-line muted">
+        <FleetPower fleets={fleets} />
+      </div>
       {edits && (
         <SystemBlock
           several
@@ -59,8 +59,13 @@ export function FleetSelectionView({ selection }: { selection: BodySelection }) 
           if (fleet === undefined) return null;
           // A monster's fleets are often called what their country is.
           const whose = fleet.owner === null ? null : countryName(fleet.owner);
-          const owner = whose === null || whose === entityName("fleet", fleet) ? [] : [whose];
-          return [...owner, ...(fleet.military ? [fleetPowerClause(fleet)] : [])].join(" · ");
+          const named = whose !== null && whose !== entityName("fleet", fleet);
+          return (
+            <>
+              {named && `${whose} `}
+              <FleetPower fleets={[fleet]} />
+            </>
+          );
         }}
         entryOf={fleetEntry}
         onDrop={(id) => toggleFleets(system, [id])}

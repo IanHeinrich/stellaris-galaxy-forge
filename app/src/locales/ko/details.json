@@ -1959,10 +1959,6 @@
     "text": "무력화됨",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "군사력 {power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "중립 함대",
     "from": "63448f79"

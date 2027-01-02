@@ -5,8 +5,9 @@ import {
   fleetIconKeys,
   fleetLabel,
   fleetPower,
-  fleetPowerClause,
   fleetsPower,
+  powerCounts,
+  powerRow,
   standsAlone,
 } from "../../../lib/details/fleets";
 import { DRAG_HINTS } from "../../../lib/details/orbitIntent";
@@ -96,13 +97,15 @@ function fleets({ src, bodyById, base, editing, movedFleets }: StructureScene): 
 }
 
 /** What a fleet's tooltip says under its name: what it is, whose, and its power where it fights. */
-function fleetLines(ctx: SystemContext, id: number): string[] {
+function fleetLines(ctx: SystemContext, id: number): MapTooltipLine[] {
   const fleet = ctx.details?.fleets_present.find((f) => f.id === id);
   if (!fleet) return [];
   return [
     ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
     ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
-    ...(fleet.military ? [fleetPowerClause(fleet)] : []),
+    ...(fleet.military
+      ? [powerCounts(fleet) ? powerRow(fleetPower(fleet)) : fleetPower(fleet)]
+      : []),
   ];
 }
 
@@ -122,7 +125,7 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
     return f.military ? { label, value: fleetPower(f) } : label;
   });
   const power = fleetsPower(fleets);
-  const lines = power === null ? named : [t("details.fleets.power", { power }), ...named];
+  const lines = power === null ? named : [powerRow(power), ...named];
   const left = fleets.length - named.length;
   if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
   lines.push(t("map.system.spread_fleets"));

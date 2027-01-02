@@ -1959,10 +1959,6 @@
     "text": "行動不能",
     "from": "17eb3c01"
   },
-  "details.fleets.power": {
-    "text": "軍事力{power}",
-    "from": "1f3a72cd"
-  },
   "details.fleets.neutral": {
     "text": "中立の艦隊",
     "from": "63448f79"
