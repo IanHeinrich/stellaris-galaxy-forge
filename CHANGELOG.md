@@ -85,6 +85,9 @@ a release is made.
   holes are as large there as in the game.
 - Names match the game's for habitats, moons, asteroids and waystations.
 - Menus and windows work better from the keyboard and with a screen reader.
+- The map is sharp on a display scaled above 100%, and the window opens where all
+  of it fits on the screen.
+- On Windows, double-clicking the title bar of a maximised window restores it.
 - On Linux, game data no longer reloads over and over.
 
 ## [0.31.3] - 2026-12-23
