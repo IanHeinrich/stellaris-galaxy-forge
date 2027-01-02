@@ -5,6 +5,7 @@ vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 import { planetClassView, saveBody } from "../../../test/builders";
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import { PLANET_SCALED_DISC } from "../../../lib/megastructures/structures";
 import { clearTextures, getTexture, requestTextures } from "../../../lib/visual/textures";
 import { getTextures, textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
@@ -337,13 +338,14 @@ describe("a body whose save names a model", () => {
       expect(texture("model")).toBe(textureFor(WRECK));
       expect(ringed.filter((label) => part(holder, label)?.visible)).toHaveLength(2);
 
-      // As wide as the planet is, whatever the model's own size.
+      // Grown with the planet, as the game draws it, and its ring round the planet itself.
+      const grown = disc / PLANET_SCALED_DISC;
       const model = sprite(holder, "model");
-      expect(model.scale.x * model.texture.width).toBeCloseTo(2 * disc);
-      expect(model.scale.y * model.texture.height).toBeCloseTo(disc);
-      expect(reach()).toBe(disc);
+      expect(model.scale.x * model.texture.width).toBeCloseTo(PLACEMENT.width * grown);
+      expect(model.scale.y * model.texture.height).toBeCloseTo(PLACEMENT.height * grown);
+      expect(reach()).toBeCloseTo((PLACEMENT.width / 2) * grown);
       viewport(layer, 0.01);
-      expect(model.scale.x * model.texture.width).toBeGreaterThan(2 * disc);
+      expect(model.scale.x * model.texture.width).toBeGreaterThan(PLACEMENT.width * grown);
       layer.destroy();
 
       textureFetch.fails = (key) => key === NAMED || key === WRECK;

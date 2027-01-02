@@ -6,7 +6,45 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
 
 --- gamestate
 +++ gamestate
-@@ -8890,149 +8890,9 @@
+@@ -7688,36 +7688,7 @@
+ 		}
+ 		habitability=1
+ 	}
+-	70=
+-	{
+-		killed=yes
+-		can_crossbreed=yes
+-		can_fill_worker_job=yes
+-		can_fill_specialist_job=yes
+-		can_fill_ruler_job=yes
+-		can_follow_ideology=yes
+-		key=
+-		{
+-			species=234881063
+-		}
+-		planet=14
+-		size=0
+-		last_month_growth=0
+-		month_start_size=0
+-		last_month_growth_details=
+-		{
+-			key="GROWTH_CAT_OTHER"
+-			value=1600
+-			key="GROWTH_CAT_PROMOTION"
+-			value=-1500
+-		}
+-		total_attraction=7.35
+-		ethics_attraction=
+-		{
+-			0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.35 0 
+-		}
+-		habitability=1
+-	}
++	70=none
+ 	71=
+ 	{
+ 		killed=yes
+@@ -8890,149 +8861,9 @@
  		}
  		habitability=1
  	}
@@ -159,7 +197,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	109=
  	{
  		can_crossbreed=yes
-@@ -16010,298 +15870,27 @@
+@@ -16010,298 +15841,27 @@
  		planet=1
  		pop_group=4294967295
  	}
@@ -479,7 +517,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	423=
  	{
  		type="civilian"
-@@ -20671,11 +20260,6 @@
+@@ -20671,11 +20231,6 @@
  			{
  				to=565
  				length=39
@@ -491,7 +529,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			}
   
  		}
-@@ -24795,62 +24379,7 @@
+@@ -24795,62 +24350,7 @@
  		}
  		storm=4294967295
  	}
@@ -555,7 +593,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	87=
  	{
  		coordinate=
-@@ -57743,11 +57272,6 @@
+@@ -57743,11 +57243,6 @@
  		{
  			
  			{
@@ -567,7 +605,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  				to=100
  				length=24
  			}
-@@ -62905,7 +62429,8 @@
+@@ -62905,7 +62400,8 @@
  			reference=333
  		}
  	}
@@ -577,7 +615,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	{
  		automation=
  		{
-@@ -62929,67 +62454,67 @@
+@@ -62929,67 +62425,67 @@
  		}
  		pop_groups=
  		{
@@ -666,7 +704,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						growth=0
  					}
  					categories=
-@@ -62997,19 +62522,19 @@
+@@ -62997,19 +62493,19 @@
  						key="ruler"
  						value=
  						{
@@ -689,7 +727,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  							growth=0
  						}
  					}
-@@ -63020,17 +62545,17 @@
+@@ -63020,17 +62516,17 @@
  		{
  			growth_and_size=
  			{
@@ -710,7 +748,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						growth=0
  					}
  					categories=
-@@ -63038,19 +62563,19 @@
+@@ -63038,19 +62534,19 @@
  						key="ruler"
  						value=
  						{
@@ -733,7 +771,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  							growth=0
  						}
  					}
-@@ -63065,10 +62590,10 @@
+@@ -63065,10 +62561,10 @@
  		carrier=
  		{
  			type=planet
@@ -746,7 +784,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	{
  		automation=
  		{
-@@ -63092,51 +62617,52 @@
+@@ -63092,51 +62588,52 @@
  		}
  		pop_groups=
  		{
@@ -811,7 +849,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  		last_month_growth_data=
  		{
-@@ -63147,7 +62673,7 @@
+@@ -63147,7 +62644,7 @@
  			}
  			species=
  			{
@@ -820,7 +858,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  				value=
  				{
  					growth_and_size=
-@@ -63157,6 +62683,12 @@
+@@ -63157,6 +62654,12 @@
  					}
  					categories=
  					{
@@ -833,7 +871,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						key="ruler"
  						value=
  						{
-@@ -63166,13 +62698,13 @@
+@@ -63166,13 +62669,13 @@
  						key="specialist"
  						value=
  						{
@@ -849,7 +887,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  							growth=0
  						}
  					}
-@@ -63188,7 +62720,7 @@
+@@ -63188,7 +62691,7 @@
  			}
  			species=
  			{
@@ -858,7 +896,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  				value=
  				{
  					growth_and_size=
-@@ -63198,6 +62730,12 @@
+@@ -63198,6 +62701,12 @@
  					}
  					categories=
  					{
@@ -871,7 +909,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						key="ruler"
  						value=
  						{
-@@ -63207,13 +62745,13 @@
+@@ -63207,13 +62716,13 @@
  						key="specialist"
  						value=
  						{
@@ -887,7 +925,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  							growth=0
  						}
  					}
-@@ -63228,10 +62766,10 @@
+@@ -63228,10 +62737,10 @@
  		carrier=
  		{
  			type=planet
@@ -900,7 +938,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	{
  		automation=
  		{
-@@ -63255,90 +62793,63 @@
+@@ -63255,90 +62764,63 @@
  		}
  		pop_groups=
  		{
@@ -1010,7 +1048,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						key="worker"
  						value=
  						{
-@@ -63353,39 +62864,21 @@
+@@ -63353,39 +62835,21 @@
  		{
  			growth_and_size=
  			{
@@ -1053,7 +1091,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  						key="worker"
  						value=
  						{
-@@ -63395,19 +62888,14 @@
+@@ -63395,19 +62859,14 @@
  					}
  				}
  			}
@@ -1075,7 +1113,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	{
  		automation=
  		{
-@@ -63431,132 +62919,6 @@
+@@ -63431,132 +62890,6 @@
  		}
  		pop_groups=
  		{
@@ -1208,7 +1246,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			116 114 115 
  		}
  		pop_jobs=
-@@ -124954,346 +124316,12 @@
+@@ -124954,346 +124287,12 @@
  				849 
  			}
  		}
@@ -1561,7 +1599,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		1174=
  		{
  			planet_class="pc_k_star"
-@@ -424004,799 +423032,6 @@
+@@ -424004,799 +423003,6 @@
  				}
  			}
   
@@ -2361,7 +2399,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  		default_planet_automation_settings=
  		{
-@@ -424821,46 +423056,46 @@
+@@ -424821,46 +423027,46 @@
  				flag_date=62808000
  				flag_days=12600
  			}
@@ -2420,7 +2458,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			}
   
  			{
-@@ -424880,17 +423115,17 @@
+@@ -424880,17 +423086,17 @@
   
  			{
  				policy="population_controls"
@@ -2441,7 +2479,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			}
   
  			{
-@@ -424900,7 +423135,7 @@
+@@ -424900,7 +423106,7 @@
   
  			{
  				policy="nomad_deterrence"
@@ -2450,7 +2488,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			}
   
  			{
-@@ -424911,46 +423146,29 @@
+@@ -424911,46 +423117,29 @@
  		}
  		policy_flags=
  		{
@@ -2507,7 +2545,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		modules=
  		{
  			standard_event_module=
-@@ -424962,78 +423180,184 @@
+@@ -424962,78 +423151,184 @@
  					scope=
  					{
  						type=country
@@ -2734,7 +2772,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		last_changed_country_type=		"2200.01.01"
  		usable_bypasses=
  		{
-@@ -425041,7 +423365,7 @@
+@@ -425041,7 +423336,7 @@
  		}
  		hyperlane_systems=
  		{
@@ -2743,7 +2781,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  		sectors=
  		{
-@@ -425051,28 +423375,7 @@
+@@ -425051,28 +423346,7 @@
  		starbase_capacity=3
  		ethics_attraction=
  		{
@@ -2773,7 +2811,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  		first_contact=
  		{
-@@ -425085,7 +423388,7 @@
+@@ -425085,7 +423359,7 @@
  		{
  			active=
  			{
@@ -2782,7 +2820,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  			}
  			next_dismiss_date=			"0.01.01"
  			priority=
-@@ -425142,6 +423445,7 @@
+@@ -425142,6 +423416,7 @@
  		{
  		}
  	}
@@ -2790,7 +2828,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	27=
  	{
  		custom_name=yes
-@@ -437639,7 +435943,7 @@
+@@ -437639,7 +435914,7 @@
  			}
  			88=
  			{
@@ -2799,7 +2837,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  				location=
  				{
  					type=2
-@@ -437650,7 +435954,7 @@
+@@ -437650,7 +435925,7 @@
  			}
  			89=
  			{
@@ -2808,7 +2846,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  				location=
  				{
  					type=2
-@@ -440811,62 +439115,7 @@
+@@ -440811,62 +439086,7 @@
  		level=5
  		bonus_skill_level=0
  	}
@@ -2872,7 +2910,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	234881083=
  	{
  		name=
-@@ -733477,114 +731726,9 @@
+@@ -733477,114 +731697,9 @@
  		spawning_colony=13
  		morale=250
  	}
@@ -2990,7 +3028,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	243=
  	{
  		name=
-@@ -1039242,26 +1037386,10 @@
+@@ -1039242,26 +1037357,10 @@
  		type="building_dimensional_replicator"
  		position=2
  	}
@@ -3021,7 +3059,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	173=
  	{
  		type="building_crude_huts"
-@@ -1040151,15 +1038279,7 @@
+@@ -1040151,15 +1038250,7 @@
  		type="district_farming"
  		level=2
  	}
@@ -3038,7 +3076,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	94=
  	{
  		zone_slots=
-@@ -1040681,19 +1038801,9 @@
+@@ -1040681,19 +1038772,9 @@
  		zone_slot="slot_food"
  		zone=115
  	}
@@ -3061,7 +3099,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	97=
  	{
  		zone_slot="slot_city_government"
-@@ -1041607,14 +1039717,7 @@
+@@ -1041607,14 +1039688,7 @@
  			166 167 168 
  		}
  	}
@@ -3077,7 +3115,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  	119=
  	{
  		type="zone_default"
-@@ -1042548,7 +1040651,7 @@
+@@ -1042548,7 +1040622,7 @@
  		radius=120
  		objects=
  		{
@@ -3086,7 +3124,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  	}
   
-@@ -1042580,7 +1040683,7 @@
+@@ -1042580,7 +1040654,7 @@
  		radius=0
  		objects=
  		{
@@ -3095,7 +3133,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  	}
   
-@@ -1042676,7 +1040779,7 @@
+@@ -1042676,7 +1040750,7 @@
  		radius=0
  		objects=
  		{
@@ -3104,7 +3142,7 @@ Deleted Kuhlehm #86 and 2 lanes, with 1 colony and 1 pre-FTL country
  		}
  	}
   
-@@ -1043292,33 +1041395,7 @@
+@@ -1043292,33 +1041366,7 @@
  			}
  			stage=0
  		}

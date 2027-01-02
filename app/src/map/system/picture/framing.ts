@@ -26,6 +26,22 @@ const GAP_PX = 2;
 /** How far the ring round the marked body reaches past its disc, in pixels. */
 const MARK_PX = SELECTED_GAP_PX + SELECTED_WIDTH_PX / 2;
 
+/**
+ * The smallest a disc radius is drawn in the picture of a whole system, as `BODY_FLOOR_PX` is for the
+ * system view: a whole system is so small there that its bodies would be specks.
+ */
+const LEAST_PX = { star: 7, planet: 6, moon: 4 } as const;
+
+/** `ctx` with each of its bodies large enough to make out in a picture of the whole system. */
+export function readable(ctx: SystemContext): SystemContext {
+  const bodies = ctx.bodies.map((body): SceneBody => {
+    const { star, moon } = body.placement;
+    const floorPx = LEAST_PX[star ? "star" : moon ? "moon" : "planet"];
+    return { ...body, look: { ...body.look, floorPx } };
+  });
+  return { ...ctx, bodies, bodyById: new Map(bodies.map((body) => [body.placement.id, body])) };
+}
+
 /** A round thing drawn, in save units. */
 interface Drawn {
   x: number;
