@@ -143,6 +143,14 @@
     "text": "このドキュメントでは特殊な星系を追加できません。",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "その連邦は、もうセーブデータにありません。",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "その戦争はすでに終わっています。",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "先に更新を確認してください。",
     "from": "8d2f30c4"
@@ -783,6 +791,10 @@
     "text": "{body}には衛星があるため、まだ削除できません。先に衛星を削除してください。",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country}は宗主国になれません。",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "レイアウト {initializer}の星系は、{system}と同じくcappedをtrueにする必要があります。",
     "from": "0505afc0"
@@ -931,6 +943,10 @@
     "text": "{text}は{what}として使えません。引用符、バックスラッシュ、改行を取り除いてください。",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country}はすでに{other}の宗主国です。",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "{system}には恒星も惑星もないため、保存できません。",
     "from": "dd003539"
@@ -958,6 +974,10 @@
   "errors.op.leader_kept": {
     "text": "{leader}は変更できません：{reason}。",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "{country}は自陣営の主導国のため、{attacker}と{defender}の戦争から外せません。",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "{text}を{what}として2回使うことはできません。",
@@ -1119,9 +1139,21 @@
     "text": "{country}は何も研究しないため、テクノロジーを変更できません。",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "{country}と{other}の間に休戦はありません。",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "惑星 #{body}は星系 #{system}にありません。",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country}は{attacker}と{defender}の戦争に参加していません。",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country}に宗主国はありません。",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "{system}の{kind}は移動できません。移動できるのはワームホールだけです。",
@@ -1142,6 +1174,10 @@
   "errors.op.not_finite": {
     "text": "有限の数値を使ってください。",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country}と{other}はまだ接触していません。",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "{country}は前FTL文明ではないため、削除できません。",
@@ -1166,6 +1202,10 @@
   "errors.op.outside_galaxy": {
     "text": "地点 ({x}, {y})は銀河の外に離れすぎています。星系は中心から{limit}まで配置でき、銀河の半径は{radius}です。",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country}は自身が従属国のため、宗主国になれません。",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "{body}が周回する惑星 #{parent}がセーブデータにないため、移動できません。先に惑星にしてください。",
@@ -1454,6 +1494,10 @@
   "errors.op.unknown_version": {
     "text": "セーブデータのバージョン {version}からは、どのStellarisのものか分からないため、この編集はできません。",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "戦争 #{war}は存在しません。",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "天然のワームホール #{wormhole}は存在しません。",
@@ -2682,5 +2726,81 @@
   "errors.what_found.initializer": {
     "text": "イニシャライザー {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "連邦 #{federation}は存在しません。",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country}はこの連邦の加盟国ではありません。",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country}は連邦の議長国です。先に別の議長国を選んでください。",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country}はすでに議長国です。",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "連邦には少なくとも2ヵ国の加盟国が必要なため、{country}は脱退できません。",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country}は連邦に加盟できません。",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country}はすでに連邦に加盟しています。",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country}は、この連邦の加盟国である{other}と戦争中です。",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "天上戦争にはLeviathans DLCが必要ですが、このセーブデータはそれなしでプレイされています",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "このセーブデータでは、すでに天上戦争が近づいています",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "このセーブデータでは、天上戦争がすでに起きています",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "天上戦争には没落した帝国が2ヵ国必要です",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country}は没落した帝国ではありません",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "最も強い集合意識の帝国が覚醒すると、{country}はそこに合流します。最も強い帝国を選んでください",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country}は戦争中です。ゲームが天上戦争を始めるのは、戦争をしていない2ヵ国の間だけです",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "天上戦争には、{country}の艦隊戦力が60,000を超えている必要があります",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "{country}はすでに覚醒しているため、先に覚醒する側にする必要があります",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "{country}はすでに覚醒していますが、対戦相手は休眠中でなければなりません",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country}は機械帝国のため、先に覚醒することしかできません",
+    "from": "8e1c554e"
   }
 }

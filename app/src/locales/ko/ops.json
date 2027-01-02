@@ -445,6 +445,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "{attacker} 대 {defender} 전쟁 종료",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "{attacker} 대 {defender} 전쟁 종료, 휴전 포함",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "{attacker} 대 {defender} 전쟁에서 {country} 제외",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "{attacker} 대 {defender} 전쟁에서 {country} 제외, 휴전 포함",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "{country} 및 {other}의 휴전 종료",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "{systems} 지우기",
     "from": "c696205a"
@@ -462,6 +482,10 @@
   "ops.found_by": {
     "text": "{edit}, 발견: {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "{from}의 종속국 {subject} 독립",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "AI 호전성",
@@ -836,6 +860,10 @@
   "ops.moved_ruin": {
     "text": "{system}의 거대 구조물 {kind} 이동: {from} → {to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "{subject}의 지배국 변경: {from} → {to}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "{system} 이동: ({from_x}, {from_y}) → ({x}, {y})",
@@ -1430,5 +1458,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, 궤도선 포함",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "연방에 {country} 추가",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "연방에서 {country} 제외",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "{country}(을)를 연방 의장으로 설정",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "{first} 대 {rival} 천상의 전쟁 설정",
+    "from": "4768ddaa"
   }
 }

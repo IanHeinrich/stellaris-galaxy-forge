@@ -484,6 +484,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "Zakończono: wojna ({attacker} ↔ {defender})",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Zakończono: wojna ({attacker} ↔ {defender}), z rozejmem",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Wycofano z wojny: {country} ({attacker} ↔ {defender})",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Wycofano z wojny: {country} ({attacker} ↔ {defender}), z rozejmem",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Zakończono: rozejm ({country} ↔ {other})",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "Wymazano: {systems}",
     "from": "c696205a"
@@ -504,6 +524,10 @@
   "ops.found_by": {
     "text": "{edit}; odkrywcy: {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "Uwolniono: {subject} (od suwerena {from})",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "agresywność SI",
@@ -887,6 +911,10 @@
   "ops.moved_ruin": {
     "text": "Przesunięto: superkonstrukcja {kind} ({system}; {from} → {to})",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "Zmieniono suwerena: {subject} ({from} → {to})",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "Przesunięto: {system}, ({from_x}, {from_y}) → ({x}, {y})",
@@ -1514,5 +1542,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, linia orbity",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Dodano do federacji: {country}",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Usunięto z federacji: {country}",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Wyznaczono prezydenta federacji: {country}",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Przygotowano: niebiańska wojna ({first} ↔ {rival})",
+    "from": "4768ddaa"
   }
 }

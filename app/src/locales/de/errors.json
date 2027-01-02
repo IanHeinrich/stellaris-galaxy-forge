@@ -143,6 +143,14 @@
     "text": "Zu diesem Dokument können keine Spezialsysteme hinzugefügt werden.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Diese Föderation ist nicht mehr im Spielstand.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Dieser Krieg ist vorbei.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Suche zuerst nach Updates.",
     "from": "8d2f30c4"
@@ -789,6 +797,10 @@
     "text": "{body} hat Monde und kann noch nicht gelöscht werden. Lösche zuerst die Monde.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country} kann kein Lehnsherr sein.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Ein System mit dem Layout {initializer} muss capped sein, weil {system} es ist.",
     "from": "0505afc0"
@@ -937,6 +949,10 @@
     "text": "{text} ist hier nicht möglich ({what}). Entferne alle Anführungszeichen, umgekehrten Schrägstriche und Zeilenumbrüche.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country} ist schon der Lehnsherr von {other}.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "{system} kann nicht gespeichert werden, weil das System weder Stern noch Planeten hat.",
     "from": "dd003539"
@@ -964,6 +980,10 @@
   "errors.op.leader_kept": {
     "text": "{leader} kann nicht geändert werden: {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "{country} kann nicht aus dem Krieg zwischen {attacker} und {defender} genommen werden, weil dieses Reich seine Seite anführt.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "{text} ist doppelt aufgeführt ({what}).",
@@ -1125,9 +1145,21 @@
     "text": "Die Technologien von {country} können nicht geändert werden, weil dort nichts erforscht wird.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "Zwischen {country} und {other} gibt es keinen Waffenstillstand.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "Planet #{body} ist nicht in System #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country} nimmt nicht am Krieg zwischen {attacker} und {defender} teil.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country} hat keinen Lehnsherrn.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "In {system} kann der Umgehungstyp „{kind}“ nicht verschoben werden. Nur ein Wurmloch kann verschoben werden.",
@@ -1148,6 +1180,10 @@
   "errors.op.not_finite": {
     "text": "Verwende eine endliche Zahl.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country} und {other} hatten noch keinen Kontakt.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "{country} kann nicht entfernt werden: das ist keine Zivilisation ohne ÜL-Technologie.",
@@ -1172,6 +1208,10 @@
   "errors.op.outside_galaxy": {
     "text": "Der Punkt ({x}, {y}) liegt zu weit außerhalb der Galaxie. Systeme können bis {limit} vom Zentrum entfernt platziert werden, und der Radius der Galaxie beträgt {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country} ist selbst ein Untertan und kann daher kein Lehnsherr sein.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "{body} kann nicht verschoben werden, weil der umkreiste Planet #{parent} im Spielstand fehlt. Mache zuerst einen Planeten daraus.",
@@ -1462,6 +1502,10 @@
   "errors.op.unknown_version": {
     "text": "Diese Änderung ist nicht möglich, weil die Version {version} des Spielstands nicht verrät, aus welchem Stellaris er stammt.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "Krieg #{war} existiert nicht.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "Natürliches Wurmloch #{wormhole} existiert nicht.",
@@ -2696,5 +2740,81 @@
   "errors.what_found.initializer": {
     "text": "Initialisierer {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "Föderation #{federation} existiert nicht.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country} ist kein Mitglied dieser Föderation.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country} ist Präsident der Föderation. Wähle zuerst einen anderen Präsidenten.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country} ist schon Präsident.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "{country} kann nicht austreten, weil eine Föderation mindestens zwei Mitglieder braucht.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country} kann keiner Föderation beitreten.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country} ist schon in einer Föderation.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country} ist im Krieg mit {other}, einem Mitglied dieser Föderation.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Ein Himmelskrieg braucht den DLC Leviathans, und dieser Spielstand wurde ohne ihn gespielt",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "In diesem Spielstand steht schon ein Himmelskrieg bevor",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "In diesem Spielstand gab es den Himmelskrieg schon",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Ein Himmelskrieg braucht zwei Gefallene Reiche",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country} ist kein Gefallenes Reich",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "{country} würde im stärksten Schwarm aufgehen, sobald dieser erwacht. Wähle den stärksten",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country} ist im Krieg, und das Spiel startet einen Himmelskrieg nur zwischen zwei Reichen im Frieden",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "{country} braucht für einen Himmelskrieg eine Flottenstärke über 60.000",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "{country} ist schon erwacht und muss daher das erste Reich sein",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "{country} ist schon erwacht, und der Rivale muss noch schlafen",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country} ist ein Maschinenreich, und das kann nur zuerst erwachen",
+    "from": "8e1c554e"
   }
 }

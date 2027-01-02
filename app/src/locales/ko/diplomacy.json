@@ -1,0 +1,794 @@
+{
+  "diplomacy.title": {
+    "text": "{empire}의 외교",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "외교",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "제국 검색",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "외교",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "other": "제국 {n}개"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "이 제국의 외교를 읽을 수 없습니다: {error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "지배국",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "종속국",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "연방",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "전쟁",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "전쟁",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "평화 상태",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "other": "평화 상태, 휴전 {n}건"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation}(의장)",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "상대: {empire}",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "전쟁 중",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side} 대 {enemies}개",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "{date}부터",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "other": "그 외 전쟁 {n}건"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "없음",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "이 제국을 독립시킴",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "자신도 종속국임",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "입력하여 제국 찾기",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "제국의 유대",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "보기",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "전체 {count}",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "휴전 {count}",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "조약 {count}",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "적대적 {count}",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "유대",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "전쟁 중",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "휴전",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "좋은 관계",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "중립적",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "나쁜 관계",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "몰락한 제국",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "만난 제국",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "제국의 외교를 읽는 중...",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "일치하는 제국이 없습니다.",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "이 제국은 아직 다른 제국을 만나지 않았습니다.",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "지배국",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "종속국",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "같은 지배국의 종속국",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "연방 회원국",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "전쟁 중",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "{year}년까지 휴전",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "휴전",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "몰락한 제국",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "각성한 제국",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "훌륭함",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "긍정적",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "중립적",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "긴장",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "끔찍함",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "관계",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "저장 게임에는 두 제국의 관계가 얼마나 좋은지 나와 있지 않습니다.",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}: {band}, {value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "서로에 대한 우호도",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "저장 게임에는 이유가 일부만 나와 있습니다.",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "other": "이유 {n}개 더"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "접기",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "신뢰도",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "휴전",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "시작일",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "종료일",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "휴전 끝내기",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "계기",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "전쟁",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "조약 파기",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "조약",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "연방",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "방위 조약",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "독립 보장",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "불가침 조약",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "통상 조약",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "연구 협약",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "이주 조약",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "대사관",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "적대적",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "경쟁자",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "국경 폐쇄",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "전쟁 중",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie}({date}부터)",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "제국을 고르면 두 제국 사이의 관계가 표시됩니다.",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "제국 열기",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "전쟁",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "연방",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "몰락한 제국",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "저장 게임의 외교를 읽을 수 없습니다: {error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "other": "회원국 {n}개"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "주도국",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "의장",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "각성함",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "잠든 상태",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "전쟁",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "전쟁을 읽는 중...",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "이 전쟁을 읽을 수 없습니다: {error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "전쟁 목표",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "전쟁 피로도",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "공격국",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "방어국",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "아직 없음",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "점령된 식민지",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "평화에 필요한 것",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "게임은 이 전쟁에서 평화를 허용하지 않습니다. 한쪽이 사라질 때까지 전쟁이 계속됩니다.",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "이 전쟁은 총력전입니다. 성계는 점령되는 즉시 주인이 바뀌므로 어느 쪽도 무언가에 동의할 필요가 없습니다.",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "공격국의 전쟁 목표는 {goal}입니다.",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "other": "방어국이 아직 식민지 {n}개를 지키고 있습니다:"
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "방어국의 모든 식민지가 점령되었습니다.",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "전쟁 끝내기",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "{name}(을)를 끝내시겠습니까?",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "무조건적인 평화처럼 양쪽이 전투를 멈춥니다. 점령된 식민지는 플레이를 시작하고 며칠 안에 원래 소유자에게 돌아갑니다. 어느 쪽도 영유권을 주장한 성계를 얻지 못하며, 공격국은 전쟁 목표를 이루지 못합니다.",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "휴전 없이 끝내기",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "휴전을 맺고 끝내기",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "Galaxy Forge는 이런 종류의 전쟁을 끝내는 작업을 아직 검증하지 않았습니다.",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "게임은 이 전쟁에서 평화를 허용하지 않습니다. 전쟁을 끝내면 한쪽이 사라졌을 때 게임이 하는 처리를 모두 건너뜁니다.",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "이 전쟁에서 {name} 제외",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "이 전쟁에서 {name}(을)를 제외하시겠습니까?",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "이 제국이 빠져도 전쟁은 계속됩니다. 이 제국이 점령한 식민지는 원래 소유자에게 돌아가고, 점령당한 이 제국의 식민지도 돌아옵니다.",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "휴전 없이 이탈",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "휴전을 맺고 이탈",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "연방을 읽는 중...",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "이 연방을 읽을 수 없습니다: {error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "창설일",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "레벨",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "경험치",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "결속도",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "회원국",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "협력국",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "이런 종류의 전쟁이 끝날 때 게임은 추가 처리를 하는데, 이 편집은 그 대부분을 건너뜁니다. 관련 이벤트 일부가 발생하지 않을 수 있습니다.",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "관계",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "외교",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "제국 고유의 색상 표시",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.show": {
+    "text": "지도에 표시",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "관계표 열기",
+    "from": "1ce2709b"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "색상 기준",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "진영",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "우호도",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "대상",
+    "from": "72f9393f"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire} 및 종속국",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "단독",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "선택한 제국",
+    "from": "bfcda36d"
+  },
+  "diplomacy.map.not_met": {
+    "text": "만나지 않음",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "저장 게임의 외교를 읽는 중...",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "제국 간 관계",
+    "from": "34e6c1e3"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "수치",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.below": {
+    "text": "선 아래는 서로에 대한 우호도:",
+    "from": "23852ac1"
+  },
+  "diplomacy.grid.hint": {
+    "text": "선 위는 두 제국 사이의 관계입니다. \"종속국\"은 열의 제국이 행의 제국에 속한 종속국이라는 뜻입니다. 칸을 클릭하면 두 제국이 열립니다.",
+    "from": "d28229f2"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a} 및 {b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "이 저장 게임에는 비교할 두 제국이 없습니다.",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.truce_to": {
+    "text": "휴전 ~{year}",
+    "from": "8d399751"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "전쟁 중",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "지배국",
+    "from": "1e56767c"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "종속국",
+    "from": "68971283"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "동맹",
+    "from": "4685f718"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "휴전",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "조약",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "의장을 맡을 회원국 선택",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "회원국 추가",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "회원국 추가...",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "관계가 나쁜 회원국 있음",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "이 연방에서 {name} 제외",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "{name}(을)를 이 연방에 추가하시겠습니까?",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "{name}(은)는 다음 회원국과 관계가 나쁩니다: {members}. 한 달 안에 게임이 이 제국을 연방에서 다시 내보낼 수 있습니다.",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "그래도 추가",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "천상의 전쟁 시작...",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "천상의 전쟁이 다가오고 있습니다. 게임에서 저장 게임을 불러와 일시 정지를 해제하십시오.",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "천상의 전쟁 시작",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "몰락한 제국 둘이 각성하여 서로 전쟁을 벌입니다.",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "{name}(은)는 이미 각성했습니다. 이 제국과 싸우기 위해 각성할 제국을 고르십시오.",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "먼저 각성",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "상대 제국",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "몰락한 제국을 고르십시오.",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "첫 번째 제국 각성",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "상대 제국 각성",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "전쟁 시작",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "{day}일째까지",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "3주 이내",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "저장 게임을 불러와 일시 정지를 해제한 때부터 셉니다. 그 뒤 다른 제국은 일반 게임에서처럼 어느 편에 설지 고릅니다.",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "설정",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "몰락한 제국을 읽는 중...",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "이 저장 게임에서는 천상의 전쟁을 일으킬 수 없습니다. 다음 조건을 모두 갖추어야 합니다:",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "예",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "아니요",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "Leviathans DLC",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "아직 천상의 전쟁이 없었고, 다가오는 것도 없음",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "몰락한 제국이 둘 있음. 군체 의식 제국은 하나가 각성하면 합쳐지므로 모두 하나로 셈",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "그중 둘이 평화 상태",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "그중 둘의 함대 전력이 60,000 초과",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "아직 잠들어 있고 기계 제국이 아닌 제국이 하나 있음. 기계 제국은 먼저 각성할 수만 있음",
+    "from": "1bad9f7d"
+  }
+}

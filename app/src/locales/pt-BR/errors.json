@@ -143,6 +143,14 @@
     "text": "Não é possível adicionar sistemas especiais a este documento.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Essa federação não está mais no jogo salvo.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Essa guerra já terminou.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Verifique primeiro se há atualizações.",
     "from": "8d2f30c4"
@@ -795,6 +803,10 @@
     "text": "Ainda não é possível excluir {body}, porque há luas em órbita. Exclua as luas primeiro.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "O império {country} não pode ser lorde supremo.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Um sistema com o layout {initializer} precisa ser capped, porque {system} é.",
     "from": "0505afc0"
@@ -943,6 +955,10 @@
     "text": "Não é possível usar {text} como {what}. Tire aspas, barras invertidas e quebras de linha.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "O império {country} já é o lorde supremo de {other}.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "Não é possível salvar {system}, porque não tem estrela nem planetas.",
     "from": "dd003539"
@@ -970,6 +986,10 @@
   "errors.op.leader_kept": {
     "text": "Não é possível alterar {leader}: {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "Não é possível retirar {country} da guerra entre {attacker} e {defender}, porque esse império lidera o próprio lado.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "Não é possível usar {text} duas vezes como {what}.",
@@ -1131,9 +1151,21 @@
     "text": "Não é possível alterar as tecnologias de {country}, porque esse país não pesquisa nenhuma.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "Não há trégua entre {country} e {other}.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "O planeta #{body} não está no sistema #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "O império {country} não está na guerra entre {attacker} e {defender}.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "O império {country} não tem lorde supremo.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "Não é possível mover {kind} em {system}. Só um buraco de minhoca pode ser movido.",
@@ -1154,6 +1186,10 @@
   "errors.op.not_finite": {
     "text": "Use um número finito.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "Ainda não houve contato entre {country} e {other}.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "Não é possível remover {country}, porque não é uma civilização pré-MRQL.",
@@ -1178,6 +1214,10 @@
   "errors.op.outside_galaxy": {
     "text": "O ponto ({x}, {y}) fica longe demais, fora da galáxia. Os sistemas podem ficar a até {limit} do centro, e o raio da galáxia é {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "O império {country} também é súdito de outro, então não pode ser lorde supremo.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "Não é possível mover {body}, porque o jogo salvo não contém o planeta #{parent} da órbita dessa lua. Primeiro, transforme a lua em planeta.",
@@ -1470,6 +1510,10 @@
   "errors.op.unknown_version": {
     "text": "Não é possível fazer esta alteração, porque a versão {version} do jogo salvo não diz de qual Stellaris ele é.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "A guerra #{war} não existe.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "O buraco de minhoca natural #{wormhole} não existe.",
@@ -2710,5 +2754,81 @@
   "errors.what_found.initializer": {
     "text": "inicializador {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "A federação #{federation} não existe.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "O império {country} não é membro desta federação.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "O império {country} é o presidente da federação. Escolha outro presidente primeiro.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "O império {country} já é o presidente.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "O império {country} não pode sair, porque uma federação precisa de pelo menos dois membros.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "O império {country} não pode entrar em uma federação.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "O império {country} já está em uma federação.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "O império {country} está em guerra com um membro desta federação: {other}.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Uma Guerra no Paraíso precisa do DLC Leviathans, e este jogo salvo foi jogado sem ele",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "Este jogo salvo já tem uma Guerra no Paraíso a caminho",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "Este jogo salvo já teve a Guerra no Paraíso",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Uma Guerra no Paraíso precisa de dois impérios caídos",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "O império {country} não é um império caído",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "O império {country} se fundiria com a mente-colmeia mais forte quando ela despertasse. Escolha a mais forte",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "O império {country} está em guerra, e o jogo só inicia uma Guerra no Paraíso entre dois que não estejam em guerra",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "O império {country} precisa de mais de 60.000 de força da frota para uma Guerra no Paraíso",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "O império {country} já despertou, então precisa ser o primeiro",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "O império {country} já despertou, e o rival precisa estar adormecido",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "O império {country} é maquinário e só pode despertar primeiro",
+    "from": "8e1c554e"
   }
 }
