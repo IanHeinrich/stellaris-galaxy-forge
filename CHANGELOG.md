@@ -34,8 +34,8 @@ a release is made.
     traits. You can make them immortal too.
   - Add paragons to any empire, or take them from another one.
 - **Fleets**
-  - See every fleet in the system view, then move or delete it. This works on
-    guardians too.
+  - See every fleet and its power in the system view, then move or delete one, or
+    several at once. This works on guardians too.
 - **Systems and planets**
   - Save a system to My systems and add it to your other saves, or share it as a
     file. Colonies, starbases and fleets stay behind.
@@ -81,7 +81,8 @@ a release is made.
   you are still typing.
 - A save exported for Paint a Galaxy keeps all its fallen empire zones.
 - Scenarios that define variables such as `@core_x = 120` open.
-- Planets of one class no longer all look the same in the system view.
+- Planets of one class no longer all look the same in the system view, and black
+  holes are as large there as in the game.
 - Names match the game's for habitats, moons, asteroids and waystations.
 - Menus and windows work better from the keyboard and with a screen reader.
 - On Linux, game data no longer reloads over and over.

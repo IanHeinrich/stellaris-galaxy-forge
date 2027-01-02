@@ -28,6 +28,7 @@ vi.mock("pixi.js", () => ({
     }
   },
 }));
+vi.mock("./displayScale", () => ({ drawnScale: () => 1, followDisplayScale: () => () => {} }));
 vi.mock("./MapController", () => ({
   MapController: class {
     dispose = made.dispose;

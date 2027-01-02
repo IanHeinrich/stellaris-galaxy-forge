@@ -15,6 +15,7 @@ import {
   crisisTypeKey,
   difficultyKey,
   recentLine,
+  readableScaling,
   scalingKey,
   crisisTypeName,
   backedUpFile,
@@ -191,7 +192,7 @@ function RulesFacts({ settings }: { settings: GalaxySettings }) {
     crisisType === null ? "" : crisisTypeKey(crisisType),
   ]);
   const named = (raw: string | null, keyOf: (raw: string) => string) =>
-    raw === null ? null : names.get(keyOf(raw)) || readableKey(raw);
+    raw === null ? null : names.get(keyOf(raw)) || readableScaling(raw);
   const year = (n: number | null) => (n === null ? null : String(START_YEAR + n));
   const crisis = [
     crisisType === null ? null : crisisTypeName(crisisType, names),

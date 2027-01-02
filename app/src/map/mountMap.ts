@@ -1,6 +1,7 @@
 import { Application } from "pixi.js";
 // The app's CSP forbids eval; this swaps Pixi's generated shader code for precompiled paths.
 import "pixi.js/unsafe-eval";
+import { drawnScale, followDisplayScale } from "./displayScale";
 import { MapController } from "./MapController";
 import { onMapFailure, runEach } from "./mapFailure";
 
@@ -29,6 +30,8 @@ export function mountMap(host: HTMLElement, onFail: (error: unknown) => void): (
   const start = async () => {
     await app.init({
       resizeTo: host,
+      resolution: drawnScale(),
+      autoDensity: true,
       background: 0x05070d,
       antialias: true,
       preference: "webgl",
@@ -44,6 +47,7 @@ export function mountMap(host: HTMLElement, onFail: (error: unknown) => void): (
       return;
     }
     host.appendChild(app.canvas);
+    cleanups.push(followDisplayScale(app, host));
 
     // Pixi's ticker draws no further frame once one throws, so the map would stand still unsaid.
     const { ticker } = app;
