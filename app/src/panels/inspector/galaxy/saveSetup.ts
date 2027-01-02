@@ -9,8 +9,7 @@ import {
   START_YEAR,
 } from "../../../generated/constants";
 import { t, type MessageKey } from "../../../lib/i18n";
-import { readableKey } from "../../../lib/names";
-import { crisisTypeKey, difficultyKey, scalingKey } from "../../../lib/openRows";
+import { crisisTypeKey, difficultyKey, readableScaling, scalingKey } from "../../../lib/openRows";
 import { compareVersions, versionNumber } from "../../../lib/version";
 
 export const KALEIDOSCOPE_VALUE: MessageKey = "galaxy.settings.kaleidoscope_value";
@@ -182,7 +181,7 @@ export function offeredWords(
 export function settingWord(key: WordKey, word: string): SettingWord {
   const words: readonly string[] = SETTING_WORDS[key];
   const known = words.includes(word) || isOldScaling(key, word);
-  const fallback = known ? readableKey(word.replace(/^scaling_/, "")) : word;
+  const fallback = known ? readableScaling(word) : word;
   return { word, name: WORD_NAMES[key](word), fallback };
 }
 

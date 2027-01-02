@@ -191,6 +191,9 @@ impl LoadError {
     /// Why no game data loaded, as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
         match self {
+            Self::NoInstall { searched } if searched.is_empty() => {
+                Message::new("errors.no_install_no_steam")
+            }
             Self::NoInstall { searched } => {
                 Message::new("errors.no_install").arg("searched", join_paths(searched))
             }

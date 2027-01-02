@@ -177,6 +177,12 @@
   margin-top: auto;
 }
 
+/* An area's short name, shown while there is no icon, is wider than one. */
+.empire-research .gi:not(:has(img)) {
+  width: auto;
+  height: auto;
+}
+
 .empire-technology,
 .empire-technology img {
   display: block;

@@ -1,6 +1,8 @@
 //! Against the real Stellaris install when this machine has one; skipped
 //! (with a message) otherwise, so CI without the game stays green.
 
+use sgf_gamedata::LoadError;
+
 use crate::common;
 
 /// One line in the log either way, so a run that asserted nothing can be
@@ -158,5 +160,18 @@ fn resource_icons_resolve_to_registered_sprites() {
         without_icon,
         ["nanites"],
         "nanites is the one deposit resource vanilla names no sprite for",
+    );
+}
+
+#[test]
+fn a_machine_with_no_steam_folder_is_told_so() {
+    let missing = |searched| LoadError::NoInstall { searched }.to_string();
+    assert_eq!(
+        missing(vec!["D:/Steam".into()]),
+        "no Stellaris install found; searched D:/Steam"
+    );
+    assert_eq!(
+        missing(Vec::new()),
+        "no Stellaris install found, and no Steam folder to look in"
     );
 }

@@ -1,10 +1,12 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
 import { useT } from "../../store/app/languageStore";
+import { dragMaximisedOnMove } from "./maximisedDrag";
 import "./chrome.css";
 
 /** macOS keeps its own traffic lights over the bar, so the bar draws no controls there. */
 const MAC = navigator.userAgent.includes("Mac");
+const WINDOWS = navigator.userAgent.includes("Windows");
 
 function Glyph({ d }: { d: string }) {
   return (
@@ -46,6 +48,8 @@ export function WindowControls() {
     const unlisten = win.onResized(sync);
     return () => void unlisten.then((f) => f());
   }, []);
+
+  useEffect(() => (WINDOWS && maximised ? dragMaximisedOnMove() : undefined), [maximised]);
 
   if (MAC) return null;
   const win = () => getCurrentWindow();
