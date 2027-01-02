@@ -1,0 +1,37 @@
+name: Windows test build
+
+# An unsigned portable app to try before a release. Nothing is published.
+on:
+  push:
+    branches: [windows-test-build]
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - name: App install
+        run: npm ci
+        working-directory: app
+      - name: Build
+        run: npm run tauri build -- --no-bundle
+        working-directory: app
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir portable
+          exe="target/release/Stellaris Galaxy Forge.exe"
+          [ -f "$exe" ] || exe=target/release/sgf-app.exe
+          cp "$exe" portable/
+          ls -la portable
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: galaxy-forge-1.0.0-windows-test
+          path: portable/*.exe
+          retention-days: 3
+          if-no-files-found: error
