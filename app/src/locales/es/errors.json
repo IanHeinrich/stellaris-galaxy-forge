@@ -143,6 +143,14 @@
     "text": "Este documento no admite añadir sistemas especiales.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Esa federación ya no está en la partida.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Esa guerra ya terminó.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Busca primero actualizaciones.",
     "from": "8d2f30c4"
@@ -795,6 +803,10 @@
     "text": "Aún no se puede eliminar {body} porque tiene lunas. Elimina primero sus lunas.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country} no puede ser dominador.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Un sistema con la disposición {initializer} tiene que ser capped, porque {system} lo es.",
     "from": "0505afc0"
@@ -943,6 +955,10 @@
     "text": "No se puede usar {text} como {what}. Quita las comillas, las barras invertidas y los saltos de línea.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country} ya es el dominador de {other}.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "No se puede guardar {system} porque no tiene estrella ni planetas.",
     "from": "dd003539"
@@ -970,6 +986,10 @@
   "errors.op.leader_kept": {
     "text": "No se pueden hacer cambios en {leader} porque {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "No se puede sacar a {country} de la guerra entre {attacker} y {defender}, porque lidera su bando.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "No se puede usar {text} dos veces como {what}.",
@@ -1131,9 +1151,21 @@
     "text": "No se pueden cambiar las tecnologías de {country} porque no investiga ninguna.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "No hay tregua entre {country} y {other}.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "El planeta #{body} no está en el sistema #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country} no participa en la guerra entre {attacker} y {defender}.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country} no tiene dominador.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "No se puede mover el desvío {kind} de {system}. Solo se puede mover un agujero de gusano.",
@@ -1154,6 +1186,10 @@
   "errors.op.not_finite": {
     "text": "Usa un número finito.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country} y {other} aún no se conocen.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "No se puede quitar {country} porque no es una civilización pre-UL.",
@@ -1178,6 +1214,10 @@
   "errors.op.outside_galaxy": {
     "text": "El punto ({x}, {y}) queda demasiado lejos de la galaxia. Los sistemas se pueden colocar a un máximo de {limit} del centro, y el radio de la galaxia es {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country} ya es un súbdito, así que no puede ser dominador.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "No se puede mover {body} porque la partida no contiene el planeta #{parent} al que orbita. Conviértelo primero en planeta.",
@@ -1470,6 +1510,10 @@
   "errors.op.unknown_version": {
     "text": "No se puede hacer este cambio porque la versión {version} de la partida no indica de qué Stellaris procede.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "La guerra #{war} no existe.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "El agujero de gusano natural #{wormhole} no existe.",
@@ -2710,5 +2754,81 @@
   "errors.what_found.initializer": {
     "text": "el inicializador {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "La federación #{federation} no existe.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country} no es miembro de esta federación.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country} tiene la presidencia de la federación. Elige antes otro miembro para la presidencia.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country} ya tiene la presidencia.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "{country} no puede salir, porque una federación necesita al menos dos miembros.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country} no puede unirse a una federación.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country} ya está en una federación.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country} está en guerra con {other}, miembro de esta federación.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Una Guerra en el cielo necesita el DLC Leviathans, y esta partida se jugó sin él",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "Esta partida ya tiene una Guerra en el cielo en camino",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "Esta partida ya tuvo su Guerra en el cielo",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Una Guerra en el cielo necesita dos imperios caídos",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country} no es un imperio caído",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "{country} se fusionaría con la mente colmena más fuerte cuando esta despertara. Elige la más fuerte",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country} está en guerra, y el juego solo empieza una Guerra en el cielo entre dos imperios en paz",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "{country} necesita una potencia de flota superior a 60.000 para una Guerra en el cielo",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "El imperio {country} ya está despierto, así que tiene que ser el primero",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "El imperio {country} ya está despierto, y el rival tiene que estar dormido",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country} es un imperio de máquinas, que solo puede despertar primero",
+    "from": "8e1c554e"
   }
 }

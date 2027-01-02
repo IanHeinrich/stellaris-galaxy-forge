@@ -143,6 +143,14 @@
     "text": "此文档不支持添加特殊恒星系。",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "该联邦已不在存档中。",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "该战争已经结束。",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "请先检查更新。",
     "from": "8d2f30c4"
@@ -783,6 +791,10 @@
     "text": "暂时无法删除{body}，因为它有卫星。请先删除其卫星。",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country}不能成为宗主国。",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "使用布局{initializer}的恒星系必须计入数量上限，因为{system}已计入。",
     "from": "0505afc0"
@@ -931,6 +943,10 @@
     "text": "无法将{text}用作{what}。请去掉引号、反斜杠和换行。",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country}已是{other}的宗主国。",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "无法保存{system}，因为它没有恒星或行星。",
     "from": "dd003539"
@@ -958,6 +974,10 @@
   "errors.op.leader_kept": {
     "text": "无法更改{leader}，因为{reason}。",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "无法让{country}退出{attacker}与{defender}的战争，因为它是己方的主导国。",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "{text}不能两次用作{what}。",
@@ -1119,9 +1139,21 @@
     "text": "无法更改{country}的科技，因为它不进行任何研究。",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "{country}和{other}之间没有停战。",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "行星 #{body}不在恒星系 #{system}中。",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country}没有参加{attacker}与{defender}的战争。",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country}没有宗主国。",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "无法移动{system}中的{kind}。只有虫洞才能移动。",
@@ -1142,6 +1174,10 @@
   "errors.op.not_finite": {
     "text": "请使用有限的数。",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country}和{other}尚未相遇。",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "无法移除{country}，因为它不是前超光速文明。",
@@ -1166,6 +1202,10 @@
   "errors.op.outside_galaxy": {
     "text": "位置({x}, {y})超出星系太远。恒星系最远可放在距中心{limit}处，而星系半径为{radius}。",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country}本身是附属国，因此不能成为宗主国。",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "无法移动{body}，因为存档中没有它所环绕的行星 #{parent}。请先将它变为行星。",
@@ -1454,6 +1494,10 @@
   "errors.op.unknown_version": {
     "text": "无法执行此编辑，因为无法从存档版本{version}得知它来自哪个Stellaris版本。",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "战争 #{war}不存在。",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "天然虫洞 #{wormhole}不存在。",
@@ -2682,5 +2726,81 @@
   "errors.what_found.initializer": {
     "text": "初始化器{initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "联邦 #{federation}不存在。",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country}不是此联邦的成员。",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country}是该联邦的主席国。请先选择另一个主席国。",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country}已是主席国。",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "{country}不能离开，因为联邦至少需要两个成员。",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country}不能加入联邦。",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country}已在一个联邦中。",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country}正在与此联邦的成员{other}交战。",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "天堂之战需要Leviathans DLC，而此存档游玩时没有启用它",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "此存档中已有即将到来的天堂之战",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "此存档中已经发生过天堂之战",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "天堂之战需要两个失落帝国",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country}不是失落帝国",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "最强的蜂巢思维帝国觉醒时，{country}会并入其中。请选择最强的那个",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country}正处于战争中，而游戏只会让两个处于和平的帝国发起天堂之战",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "{country}的舰队实力需要超过60,000才能参加天堂之战",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "{country}已经觉醒，因此必须是率先觉醒的一方",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "{country}已经觉醒，而对手必须仍在沉睡",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country}是机械帝国，只能率先觉醒",
+    "from": "8e1c554e"
   }
 }

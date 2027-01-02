@@ -143,6 +143,14 @@
     "text": "В этот документ нельзя добавить особые системы.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Этой федерации больше нет в сохранении.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Эта война уже закончилась.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Сначала проверьте обновления.",
     "from": "8d2f30c4"
@@ -801,6 +809,10 @@
     "text": "Пока нельзя удалить: {body}. Сначала удалите спутники этого тела.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "Государство «{country}» не может быть сюзереном.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Система со схемой {initializer} должна иметь параметр capped = true, как и {system}.",
     "from": "0505afc0"
@@ -949,6 +961,10 @@
     "text": "Нельзя использовать {text} ({what}). Уберите кавычки, обратные косые черты и разрывы строк.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "Государство «{country}» уже сюзерен государства «{other}».",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "Нельзя сохранить систему, в которой нет ни звезды, ни планет: {system}.",
     "from": "dd003539"
@@ -976,6 +992,10 @@
   "errors.op.leader_kept": {
     "text": "Лидера нельзя изменить ({leader}): {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "Нельзя вывести государство «{country}» из войны ({attacker} ↔ {defender}): оно возглавляет свою сторону.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "Нельзя указать дважды: {text} ({what}).",
@@ -1137,9 +1157,21 @@
     "text": "Нельзя изменить технологии, потому что эта страна ничего не исследует: {country}.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "Между этими государствами нет перемирия: {country} и {other}.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "Планета #{body} не входит в систему #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "Государство «{country}» не участвует в этой войне ({attacker} ↔ {defender}).",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "У государства «{country}» нет сюзерена.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "Нельзя переместить {kind} ({system}). Переместить можно только червоточину.",
@@ -1160,6 +1192,10 @@
   "errors.op.not_finite": {
     "text": "Введите конечное число.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "Эти государства еще не встречались: {country} и {other}.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "Нельзя убрать: {country}. Это не досветовая цивилизация.",
@@ -1184,6 +1220,10 @@
   "errors.op.outside_galaxy": {
     "text": "Точка ({x}; {y}) слишком далеко за пределами галактики. Системы можно размещать не дальше {limit} от центра, а радиус галактики — {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "Государство «{country}» само является подданным, поэтому не может быть сюзереном.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "Нельзя переместить: {body}. В сохранении нет планеты #{parent}, вокруг которой вращается это тело. Сначала сделайте его планетой.",
@@ -1478,6 +1518,10 @@
   "errors.op.unknown_version": {
     "text": "Эту правку выполнить нельзя: по версии сохранения {version} не определить, из какой оно Stellaris.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "Война #{war} не существует.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "Естественной червоточины #{wormhole} не существует.",
@@ -2724,5 +2768,81 @@
   "errors.what_found.initializer": {
     "text": "инициализатор {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "Федерация #{federation} не существует.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "Государство «{country}» не состоит в этой федерации.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "Государство «{country}» — президент федерации. Сначала выберите другого президента.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "Государство «{country}» уже президент.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "Государство «{country}» не может выйти: в федерации должно быть не меньше двух членов.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "Государство «{country}» не может вступить в федерацию.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "Государство «{country}» уже состоит в федерации.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "Государство «{country}» воюет с членом этой федерации: {other}.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Для войны небожителей нужен DLC Leviathans, а эта игра шла без него",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "В этом сохранении война небожителей уже на подходе",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "В этом сохранении война небожителей уже была",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Для войны небожителей нужны две угасшие империи",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "Государство «{country}» — не угасшая империя",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "Империя «{country}» вошла бы в состав сильнейшей империи с коллективным разумом, когда та пробудится. Выберите сильнейшую",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "Империя «{country}» уже воюет, а игра начинает войну небожителей только между двумя, которые ни с кем не воюют",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "Для войны небожителей империи «{country}» нужна мощь флотилии больше 60 000",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "Империя «{country}» уже пробудилась, поэтому должна быть первой",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "Империя «{country}» уже пробудилась, а соперник должен еще спать",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "«{country}» — империя машин, а она может пробудиться только первой",
+    "from": "8e1c554e"
   }
 }

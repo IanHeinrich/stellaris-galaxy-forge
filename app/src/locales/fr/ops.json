@@ -471,6 +471,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "Fin de la guerre : {attacker} et {defender}",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Fin de la guerre : {attacker} et {defender}, avec une trêve",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Retrait de la guerre entre {attacker} et {defender} : {country}",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Retrait de la guerre entre {attacker} et {defender} : {country}, avec une trêve",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Fin de la trêve : {country} et {other}",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "Effacement : {systems}",
     "from": "c696205a"
@@ -490,6 +510,10 @@
   "ops.found_by": {
     "text": "{edit}, avec découverte par {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "Libération : {subject}, ancien suzerain {from}",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "agressivité de l'I.A.",
@@ -870,6 +894,10 @@
   "ops.moved_ruin": {
     "text": "Déplacement : mégastructure {kind} dans {system}, {from} → {to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "Changement de suzerain : {subject}, {from} → {to}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "Déplacement : {system}, ({from_x} ; {from_y}) → ({x} ; {y})",
@@ -1486,5 +1514,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, avec sa ligne d'orbite",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Ajout à une fédération : {country}",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Retrait de la fédération : {country}",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Présidence de la fédération : {country}",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Préparation d'une Guerre dans les cieux : {first} et {rival}",
+    "from": "4768ddaa"
   }
 }

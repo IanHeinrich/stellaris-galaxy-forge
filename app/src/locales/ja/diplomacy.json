@@ -1,0 +1,794 @@
+{
+  "diplomacy.title": {
+    "text": "{empire}の外交",
+    "from": "1be33e63"
+  },
+  "diplomacy.title_unnamed": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.search": {
+    "text": "帝国を検索",
+    "from": "80b5d1c0"
+  },
+  "diplomacy.card.title": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.card.empires": {
+    "text": {
+      "other": "帝国{n}ヵ国"
+    },
+    "from": "422a9375"
+  },
+  "diplomacy.card.unreadable": {
+    "text": "この帝国の外交を読み取れませんでした：{error}",
+    "from": "ab606e0e"
+  },
+  "diplomacy.card.overlord": {
+    "text": "宗主国",
+    "from": "1e56767c"
+  },
+  "diplomacy.card.subjects": {
+    "text": "従属国",
+    "from": "1a7529ab"
+  },
+  "diplomacy.card.federation": {
+    "text": "連邦",
+    "from": "f8c6e801"
+  },
+  "diplomacy.card.war": {
+    "text": "戦争",
+    "from": "be8816db"
+  },
+  "diplomacy.card.wars": {
+    "text": "戦争",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.card.peace": {
+    "text": "戦争なし",
+    "from": "fe83f96c"
+  },
+  "diplomacy.card.peace_truces": {
+    "text": {
+      "other": "戦争なし、休戦{n}件"
+    },
+    "from": "b53945b8"
+  },
+  "diplomacy.card.president": {
+    "text": "{federation} (議長国)",
+    "from": "6a076be3"
+  },
+  "diplomacy.war.against": {
+    "text": "{empire}と戦争中",
+    "from": "fffa12d5"
+  },
+  "diplomacy.war.unnamed": {
+    "text": "戦争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.war.sides": {
+    "text": "{side}対{enemies}ヵ国",
+    "from": "107a3ef5"
+  },
+  "diplomacy.war.since": {
+    "text": "{date}から",
+    "from": "1550794b"
+  },
+  "diplomacy.war.more": {
+    "text": {
+      "other": "ほかに戦争{n}件"
+    },
+    "from": "25280510"
+  },
+  "diplomacy.overlord.nobody": {
+    "text": "なし",
+    "from": "3fad99b5"
+  },
+  "diplomacy.overlord.free": {
+    "text": "この帝国を独立させる",
+    "from": "11f16626"
+  },
+  "diplomacy.overlord.is_subject": {
+    "text": "自身が従属国",
+    "from": "7428e340"
+  },
+  "diplomacy.overlord.hint": {
+    "text": "入力して帝国を検索",
+    "from": "985d1566"
+  },
+  "diplomacy.strip.label": {
+    "text": "帝国の結びつき",
+    "from": "928e5459"
+  },
+  "diplomacy.strip.none": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
+  "diplomacy.filter.label": {
+    "text": "表示",
+    "from": "0df6f1ca"
+  },
+  "diplomacy.filter.all": {
+    "text": "すべて ({count})",
+    "from": "7ad00098"
+  },
+  "diplomacy.filter.truces": {
+    "text": "休戦 ({count})",
+    "from": "f079f4be"
+  },
+  "diplomacy.filter.pacts": {
+    "text": "協定 ({count})",
+    "from": "7fcbd5b4"
+  },
+  "diplomacy.filter.hostile": {
+    "text": "敵対的 ({count})",
+    "from": "ab4434f3"
+  },
+  "diplomacy.group.ties": {
+    "text": "結びつき",
+    "from": "a8c8354a"
+  },
+  "diplomacy.group.war": {
+    "text": "戦争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.group.truces": {
+    "text": "休戦",
+    "from": "4fbbaec4"
+  },
+  "diplomacy.group.good": {
+    "text": "良好な関係",
+    "from": "e2a7297e"
+  },
+  "diplomacy.group.neutral": {
+    "text": "中立",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.group.poor": {
+    "text": "悪い関係",
+    "from": "29500cce"
+  },
+  "diplomacy.group.fallen": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "diplomacy.list.label": {
+    "text": "接触済みの帝国",
+    "from": "3ab6c543"
+  },
+  "diplomacy.list.reading": {
+    "text": "帝国の外交を読み込み中……",
+    "from": "847ae2dc"
+  },
+  "diplomacy.list.none": {
+    "text": "該当する帝国はありません。",
+    "from": "e5d01990"
+  },
+  "diplomacy.list.nobody": {
+    "text": "この帝国は、まだ他の帝国と接触していません。",
+    "from": "64f7c0c0"
+  },
+  "diplomacy.tie.overlord": {
+    "text": "宗主国",
+    "from": "1e56767c"
+  },
+  "diplomacy.tie.subject": {
+    "text": "従属国",
+    "from": "68971283"
+  },
+  "diplomacy.tie.fellow_subject": {
+    "text": "同じ宗主国の従属国",
+    "from": "9c606351"
+  },
+  "diplomacy.tie.federation": {
+    "text": "連邦加盟国",
+    "from": "ff83ea0a"
+  },
+  "diplomacy.tie.at_war": {
+    "text": "戦争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.tie.truce": {
+    "text": "{year}年まで休戦",
+    "from": "f1f8d0e4"
+  },
+  "diplomacy.tie.truce_open": {
+    "text": "休戦",
+    "from": "fb627a3a"
+  },
+  "diplomacy.tie.fallen": {
+    "text": "没落した帝国",
+    "from": "356e4acb"
+  },
+  "diplomacy.tie.awakened": {
+    "text": "覚醒した帝国",
+    "from": "b7317905"
+  },
+  "diplomacy.band.excellent": {
+    "text": "親密",
+    "from": "0dc8ee55"
+  },
+  "diplomacy.band.positive": {
+    "text": "友好",
+    "from": "14e9f4e3"
+  },
+  "diplomacy.band.neutral": {
+    "text": "中立",
+    "from": "1c6ac69f"
+  },
+  "diplomacy.band.tense": {
+    "text": "緊張",
+    "from": "2cacf6c1"
+  },
+  "diplomacy.band.terrible": {
+    "text": "敵対",
+    "from": "0445de67"
+  },
+  "diplomacy.relations.title": {
+    "text": "関係",
+    "from": "ba39aabe"
+  },
+  "diplomacy.relations.unknown": {
+    "text": "セーブデータには、両国の関係の良し悪しが記録されていません。",
+    "from": "34c15190"
+  },
+  "diplomacy.relations.named": {
+    "text": "{name}：{band}、{value}",
+    "from": "9e164f83"
+  },
+  "diplomacy.opinion.title": {
+    "text": "互いへの態度",
+    "from": "ab4f3ed2"
+  },
+  "diplomacy.opinion.note": {
+    "text": "セーブデータには理由の一部しか記録されていません。",
+    "from": "2aed3006"
+  },
+  "diplomacy.opinion.more": {
+    "text": {
+      "other": "ほかの理由{n}件"
+    },
+    "from": "4a3909f9"
+  },
+  "diplomacy.opinion.fewer": {
+    "text": "表示を減らす",
+    "from": "255beb65"
+  },
+  "diplomacy.opinion.trust": {
+    "text": "信用",
+    "from": "ade9248e"
+  },
+  "diplomacy.truce.title": {
+    "text": "休戦",
+    "from": "fb627a3a"
+  },
+  "diplomacy.truce.since": {
+    "text": "開始日",
+    "from": "98af1ed6"
+  },
+  "diplomacy.truce.ends": {
+    "text": "終了日",
+    "from": "e98982c9"
+  },
+  "diplomacy.truce.end": {
+    "text": "休戦を終了",
+    "from": "4ad7d046"
+  },
+  "diplomacy.truce.after": {
+    "text": "きっかけ",
+    "from": "7b68fe55"
+  },
+  "diplomacy.truce.after_war": {
+    "text": "戦争",
+    "from": "d760e8ba"
+  },
+  "diplomacy.truce.after_pact": {
+    "text": "協定の破棄",
+    "from": "52354a70"
+  },
+  "diplomacy.pacts.title": {
+    "text": "協定",
+    "from": "3688a2b3"
+  },
+  "diplomacy.pacts.none": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
+  "diplomacy.pact.alliance": {
+    "text": "連邦",
+    "from": "f8c6e801"
+  },
+  "diplomacy.pact.defensive": {
+    "text": "防衛協定",
+    "from": "83dc701b"
+  },
+  "diplomacy.pact.guarantee": {
+    "text": "独立保障",
+    "from": "ecb6e94a"
+  },
+  "diplomacy.pact.non_aggression": {
+    "text": "不可侵条約",
+    "from": "10267f74"
+  },
+  "diplomacy.pact.commercial": {
+    "text": "通商条約",
+    "from": "0a1173e9"
+  },
+  "diplomacy.pact.research": {
+    "text": "研究協定",
+    "from": "c3ceb72e"
+  },
+  "diplomacy.pact.migration": {
+    "text": "移民条約",
+    "from": "484e2246"
+  },
+  "diplomacy.pact.embassy": {
+    "text": "大使館",
+    "from": "0b10c51d"
+  },
+  "diplomacy.hostile.title": {
+    "text": "敵対的",
+    "from": "b3478c03"
+  },
+  "diplomacy.hostile.rival": {
+    "text": "宿敵",
+    "from": "53dbabdf"
+  },
+  "diplomacy.hostile.closed_borders": {
+    "text": "国境閉鎖",
+    "from": "58cc5c76"
+  },
+  "diplomacy.hostile.at_war": {
+    "text": "戦争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.detail.since": {
+    "text": "{tie} ({date}から)",
+    "from": "520b6c9f"
+  },
+  "diplomacy.detail.pick": {
+    "text": "帝国を選ぶと、2ヵ国の間の関係が表示されます。",
+    "from": "37f039c9"
+  },
+  "diplomacy.detail.open": {
+    "text": "帝国を開く",
+    "from": "988ff314"
+  },
+  "diplomacy.pages.wars": {
+    "text": "戦争",
+    "from": "d9e3cecb"
+  },
+  "diplomacy.pages.federations": {
+    "text": "連邦",
+    "from": "7998e8df"
+  },
+  "diplomacy.pages.fallen": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "diplomacy.pages.unreadable": {
+    "text": "セーブデータの外交を読み取れませんでした：{error}",
+    "from": "a0050bc4"
+  },
+  "diplomacy.pages.members": {
+    "text": {
+      "other": "加盟国{n}ヵ国"
+    },
+    "from": "657af9f2"
+  },
+  "diplomacy.pages.leader": {
+    "text": "主導国",
+    "from": "3f53871b"
+  },
+  "diplomacy.pages.president": {
+    "text": "議長国",
+    "from": "f51c35b5"
+  },
+  "diplomacy.pages.awake": {
+    "text": "覚醒済み",
+    "from": "9123b5f4"
+  },
+  "diplomacy.pages.asleep": {
+    "text": "休眠中",
+    "from": "60135e8f"
+  },
+  "diplomacy.war.unnamed_page": {
+    "text": "戦争",
+    "from": "be8816db"
+  },
+  "diplomacy.war.reading": {
+    "text": "戦争を読み込み中……",
+    "from": "0edbfc37"
+  },
+  "diplomacy.war.unreadable": {
+    "text": "この戦争を読み取れませんでした：{error}",
+    "from": "48301492"
+  },
+  "diplomacy.war.goals": {
+    "text": "戦争目標",
+    "from": "143eeb44"
+  },
+  "diplomacy.war.exhaustion": {
+    "text": "戦争疲弊",
+    "from": "5a3d6a96"
+  },
+  "diplomacy.war.attackers": {
+    "text": "攻撃側",
+    "from": "308fa7a7"
+  },
+  "diplomacy.war.defenders": {
+    "text": "防御側",
+    "from": "5699df5a"
+  },
+  "diplomacy.war.no_goal": {
+    "text": "まだなし",
+    "from": "adb85cf2"
+  },
+  "diplomacy.war.occupied": {
+    "text": "占領された植民地",
+    "from": "0ff33eb7"
+  },
+  "diplomacy.war.of": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "diplomacy.war.peace_title": {
+    "text": "和平に必要なもの",
+    "from": "06983167"
+  },
+  "diplomacy.war.no_peace": {
+    "text": "この戦争では、ゲームは和平を認めません。どちらかが消滅するまで続きます。",
+    "from": "0d6cdf08"
+  },
+  "diplomacy.war.total": {
+    "text": "これは総力戦です。星系は占領されるとすぐに所有者が変わるため、どちらの側も何かに合意する必要はありません。",
+    "from": "64515c99"
+  },
+  "diplomacy.war.goal_wanted": {
+    "text": "攻撃側の戦争目標は{goal}です。",
+    "from": "7ba7c52d"
+  },
+  "diplomacy.war.still_held": {
+    "text": {
+      "other": "防御側がまだ保持している植民地{n}個："
+    },
+    "from": "3e6a56e9"
+  },
+  "diplomacy.war.all_occupied": {
+    "text": "防御側の植民地はすべて占領されています。",
+    "from": "d3a66169"
+  },
+  "diplomacy.war.end.button": {
+    "text": "戦争を終了",
+    "from": "058eb3b6"
+  },
+  "diplomacy.war.end.title": {
+    "text": "{name}を終了しますか？",
+    "from": "51d17c12"
+  },
+  "diplomacy.war.end.text": {
+    "text": "白紙和平と同じように、両陣営が戦闘をやめます。占領された植民地は、プレイ開始から数日以内に元の所有者に戻ります。請求権を主張した星系はどちらも獲得できず、攻撃側の戦争目標も達成されません。",
+    "from": "b69d31a2"
+  },
+  "diplomacy.war.end.without_truce": {
+    "text": "休戦なしで終了",
+    "from": "d775ecbe"
+  },
+  "diplomacy.war.end.with_truce": {
+    "text": "休戦ありで終了",
+    "from": "6ef21714"
+  },
+  "diplomacy.war.end.cannot": {
+    "text": "この種類の戦争の終了は、Galaxy Forgeでは未検証です。",
+    "from": "cb7ea8fa"
+  },
+  "diplomacy.war.end.no_peace_warning": {
+    "text": "この戦争では、ゲームは和平を認めません。終了すると、一方が消滅したときにゲームが行う処理はすべて省かれます。",
+    "from": "424b62d0"
+  },
+  "diplomacy.war.leave.button": {
+    "text": "{name}をこの戦争から外す",
+    "from": "421416d0"
+  },
+  "diplomacy.war.leave.title": {
+    "text": "{name}をこの戦争から外しますか？",
+    "from": "99b32890"
+  },
+  "diplomacy.war.leave.text": {
+    "text": "この帝国が抜けても戦争は続きます。この帝国が占領している植民地は元の所有者に戻り、占領されているこの帝国の植民地も返還されます。",
+    "from": "a55bdb4c"
+  },
+  "diplomacy.war.leave.without_truce": {
+    "text": "休戦なしで離脱",
+    "from": "5b713fa0"
+  },
+  "diplomacy.war.leave.with_truce": {
+    "text": "休戦ありで離脱",
+    "from": "698c773e"
+  },
+  "diplomacy.federation.reading": {
+    "text": "連邦を読み込み中……",
+    "from": "9178000f"
+  },
+  "diplomacy.federation.unreadable": {
+    "text": "この連邦を読み取れませんでした：{error}",
+    "from": "d742907d"
+  },
+  "diplomacy.federation.since": {
+    "text": "結成日",
+    "from": "6520e448"
+  },
+  "diplomacy.federation.level": {
+    "text": "レベル",
+    "from": "1709305c"
+  },
+  "diplomacy.federation.experience": {
+    "text": "経験値",
+    "from": "8eab0f09"
+  },
+  "diplomacy.federation.cohesion": {
+    "text": "団結度",
+    "from": "1d469745"
+  },
+  "diplomacy.federation.members": {
+    "text": "加盟国",
+    "from": "1044a4c0"
+  },
+  "diplomacy.federation.associates": {
+    "text": "準加盟国",
+    "from": "5b30a8f8"
+  },
+  "diplomacy.war.end.runs_at_end": {
+    "text": "この種類の戦争が終わるとき、ゲームは追加の処理を行いますが、この編集ではその大部分が省かれます。関連するイベントの一部が発生しない可能性があります。",
+    "from": "3bf8e33d"
+  },
+  "diplomacy.pages.relations": {
+    "text": "関係",
+    "from": "ba39aabe"
+  },
+  "diplomacy.map.title": {
+    "text": "外交",
+    "from": "bd4076f2"
+  },
+  "diplomacy.map.close": {
+    "text": "帝国本来の色を表示",
+    "from": "3fa30f13"
+  },
+  "diplomacy.map.show": {
+    "text": "地図に表示",
+    "from": "33bcd6d4"
+  },
+  "diplomacy.map.grid": {
+    "text": "関係表を開く",
+    "from": "1ce2709b"
+  },
+  "diplomacy.map.colour_by": {
+    "text": "色分けの基準",
+    "from": "3eb4b56f"
+  },
+  "diplomacy.map.blocs": {
+    "text": "陣営",
+    "from": "45f2c40f"
+  },
+  "diplomacy.map.opinion": {
+    "text": "態度",
+    "from": "9c282840"
+  },
+  "diplomacy.map.opinion_of": {
+    "text": "対象",
+    "from": "72f9393f"
+  },
+  "diplomacy.map.overlord_bloc": {
+    "text": "{empire}と従属国",
+    "from": "4820cdff"
+  },
+  "diplomacy.map.alone": {
+    "text": "単独",
+    "from": "fa4ab71c"
+  },
+  "diplomacy.map.picked": {
+    "text": "選択した帝国",
+    "from": "bfcda36d"
+  },
+  "diplomacy.map.not_met": {
+    "text": "未接触",
+    "from": "d210e81c"
+  },
+  "diplomacy.map.reading": {
+    "text": "セーブデータの外交を読み込み中……",
+    "from": "23f118f0"
+  },
+  "diplomacy.grid.title": {
+    "text": "帝国同士の関係",
+    "from": "34e6c1e3"
+  },
+  "diplomacy.grid.numbers": {
+    "text": "数値",
+    "from": "b0640f0f"
+  },
+  "diplomacy.grid.below": {
+    "text": "線の下は互いへの態度：",
+    "from": "23852ac1"
+  },
+  "diplomacy.grid.hint": {
+    "text": "線の上は2ヵ国のつながりです。「従属国」は、列の帝国が行の帝国の従属国であることを示します。マスをクリックすると、その2ヵ国を開きます。",
+    "from": "d28229f2"
+  },
+  "diplomacy.grid.between": {
+    "text": "{a}と{b}",
+    "from": "04f767bd"
+  },
+  "diplomacy.grid.nobody": {
+    "text": "このセーブデータには、比較できる帝国が2ヵ国ありません。",
+    "from": "cf9097c8"
+  },
+  "diplomacy.grid.truce_to": {
+    "text": "休戦～{year}",
+    "from": "8d399751"
+  },
+  "diplomacy.grid.tie.war": {
+    "text": "戦争中",
+    "from": "74fb3b9d"
+  },
+  "diplomacy.grid.tie.overlord": {
+    "text": "宗主国",
+    "from": "1e56767c"
+  },
+  "diplomacy.grid.tie.subject": {
+    "text": "従属国",
+    "from": "68971283"
+  },
+  "diplomacy.grid.tie.ally": {
+    "text": "同盟",
+    "from": "4685f718"
+  },
+  "diplomacy.grid.tie.truce": {
+    "text": "休戦",
+    "from": "fb627a3a"
+  },
+  "diplomacy.grid.tie.pact": {
+    "text": "協定",
+    "from": "1ee1eee8"
+  },
+  "diplomacy.federation.president_hint": {
+    "text": "議長国にする加盟国を選択",
+    "from": "3caf8cf0"
+  },
+  "diplomacy.federation.add": {
+    "text": "加盟国を追加",
+    "from": "17108415"
+  },
+  "diplomacy.federation.add_pick": {
+    "text": "加盟国を追加…",
+    "from": "d5b8fefe"
+  },
+  "diplomacy.federation.add_poor": {
+    "text": "関係の悪い加盟国あり",
+    "from": "9ffdeded"
+  },
+  "diplomacy.federation.leave": {
+    "text": "{name}をこの連邦から外す",
+    "from": "b6437588"
+  },
+  "diplomacy.federation.join.title": {
+    "text": "{name}をこの連邦に追加しますか？",
+    "from": "f75998ca"
+  },
+  "diplomacy.federation.join.hostile": {
+    "text": "{name}は次の加盟国との関係がよくありません：{members}。1か月以内に、ゲームによって連邦から外される可能性があります。",
+    "from": "b09b4efa"
+  },
+  "diplomacy.federation.join.anyway": {
+    "text": "このまま追加",
+    "from": "d0652ad3"
+  },
+  "diplomacy.heaven.open": {
+    "text": "天上戦争を開始…",
+    "from": "e1b7b9cc"
+  },
+  "diplomacy.heaven.coming": {
+    "text": "天上戦争が近づいています。ゲームでセーブデータをロードし、一時停止を解除してください。",
+    "from": "9d1c236a"
+  },
+  "diplomacy.heaven.title": {
+    "text": "天上戦争を開始",
+    "from": "ee8b41f2"
+  },
+  "diplomacy.heaven.text": {
+    "text": "没落した帝国2ヵ国が覚醒し、互いに戦争を始めます。",
+    "from": "0334d68e"
+  },
+  "diplomacy.heaven.text_awake": {
+    "text": "{name}はすでに覚醒しています。これと戦うために覚醒する帝国を選んでください。",
+    "from": "4b08f6ba"
+  },
+  "diplomacy.heaven.first": {
+    "text": "先に覚醒",
+    "from": "f9e98244"
+  },
+  "diplomacy.heaven.rival": {
+    "text": "対戦相手",
+    "from": "4881c870"
+  },
+  "diplomacy.heaven.pick": {
+    "text": "没落した帝国を選択します。",
+    "from": "a5333490"
+  },
+  "diplomacy.heaven.first_wakes": {
+    "text": "最初の帝国の覚醒",
+    "from": "a81811d1"
+  },
+  "diplomacy.heaven.rival_wakes": {
+    "text": "対戦相手の覚醒",
+    "from": "d1bd4778"
+  },
+  "diplomacy.heaven.war_begins": {
+    "text": "戦争の開始",
+    "from": "18610ee0"
+  },
+  "diplomacy.heaven.by_day": {
+    "text": "{day}日目まで",
+    "from": "e1851646"
+  },
+  "diplomacy.heaven.weeks": {
+    "text": "3週間以内",
+    "from": "86173058"
+  },
+  "diplomacy.heaven.note": {
+    "text": "セーブデータをロードし、一時停止を解除した時点から数えます。その後、他の帝国は通常のゲームと同じように、どちらにつくかを選びます。",
+    "from": "0be2b3b4"
+  },
+  "diplomacy.heaven.start": {
+    "text": "設定",
+    "from": "a044b673"
+  },
+  "diplomacy.heaven.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "diplomacy.heaven.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "diplomacy.heaven.reading": {
+    "text": "没落した帝国を読み込み中……",
+    "from": "b777ab3e"
+  },
+  "diplomacy.heaven.cannot": {
+    "text": "このセーブデータでは天上戦争を起こせません。次の条件がすべて必要です：",
+    "from": "8e4da487"
+  },
+  "diplomacy.heaven.met": {
+    "text": "はい",
+    "from": "85a39ab3"
+  },
+  "diplomacy.heaven.unmet": {
+    "text": "いいえ",
+    "from": "1ea442a1"
+  },
+  "diplomacy.heaven.needs.dlc": {
+    "text": "Leviathans DLC",
+    "from": "553218d4"
+  },
+  "diplomacy.heaven.needs.new": {
+    "text": "天上戦争がまだ起きておらず、近づいてもいない",
+    "from": "68c76187"
+  },
+  "diplomacy.heaven.needs.two": {
+    "text": "没落した帝国が2ヵ国ある。集合意識の帝国は、1ヵ国が覚醒すると合流するため、まとめて1ヵ国と数える",
+    "from": "35059c02"
+  },
+  "diplomacy.heaven.needs.peace": {
+    "text": "そのうち2ヵ国が戦争をしていない",
+    "from": "d4cfb418"
+  },
+  "diplomacy.heaven.needs.power": {
+    "text": "そのうち2ヵ国の艦隊戦力が60,000を超えている",
+    "from": "409ad99c"
+  },
+  "diplomacy.heaven.needs.rival": {
+    "text": "まだ休眠中で、機械帝国ではない帝国が1ヵ国ある。機械帝国は先に覚醒することしかできない",
+    "from": "1bad9f7d"
+  }
+}

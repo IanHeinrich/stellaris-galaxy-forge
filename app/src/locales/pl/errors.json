@@ -143,6 +143,14 @@
     "text": "Do tego dokumentu nie można dodawać układów specjalnych.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Tej federacji nie ma już w zapisie.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Ta wojna już się skończyła.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Najpierw sprawdź aktualizacje.",
     "from": "8d2f30c4"
@@ -801,6 +809,10 @@
     "text": "Nie można jeszcze usunąć: {body}. Najpierw usuń księżyce tej planety.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "Imperium {country} nie może być suwerenem.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Układ o schemacie {initializer} musi mieć włączone capped, bo ma je {system}.",
     "from": "0505afc0"
@@ -949,6 +961,10 @@
     "text": "Nie można użyć wartości {text} ({what}). Usuń cudzysłowy, ukośniki odwrotne i podziały wiersza.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "Imperium {country} jest już suwerenem imperium {other}.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "Nie można zapisać układu ({system}), bo nie ma gwiazdy ani planet.",
     "from": "dd003539"
@@ -976,6 +992,10 @@
   "errors.op.leader_kept": {
     "text": "Nie można zmienić: {leader}, bo {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "Nie można wycofać imperium {country} z wojny ({attacker} ↔ {defender}), bo przewodzi ono swojej stronie.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "Nie można użyć dwa razy wartości {text} ({what}).",
@@ -1137,9 +1157,21 @@
     "text": "Nie można zmienić technologii, bo to państwo niczego nie bada: {country}.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "Nie ma rozejmu między tymi imperiami: {country} i {other}.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "Planety #{body} nie ma w układzie #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "Imperium {country} nie bierze udziału w tej wojnie ({attacker} ↔ {defender}).",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "Imperium {country} nie ma suwerena.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "Nie można przenieść: {kind} ({system}). Przenieść można tylko tunel czasoprzestrzenny.",
@@ -1160,6 +1192,10 @@
   "errors.op.not_finite": {
     "text": "Podaj liczbę skończoną.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "Te imperia jeszcze się nie spotkały: {country} i {other}.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "Nie można usunąć: {country} nie jest cywilizacją przedświetlną.",
@@ -1184,6 +1220,10 @@
   "errors.op.outside_galaxy": {
     "text": "Punkt ({x}, {y}) leży zbyt daleko poza galaktyką. Układy można umieszczać do {limit} od środka, a promień galaktyki wynosi {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "Imperium {country} samo jest poddanym, więc nie może być suwerenem.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "Nie można przenieść: {body}. W zapisie gry nie ma planety #{parent}, którą okrąża ten księżyc. Najpierw zmień go w planetę.",
@@ -1478,6 +1518,10 @@
   "errors.op.unknown_version": {
     "text": "Nie można wykonać tej zmiany, bo wersja zapisu gry {version} nie wskazuje, z której wersji Stellaris pochodzi.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "Wojna #{war} nie istnieje.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "Naturalny tunel czasoprzestrzenny #{wormhole} nie istnieje.",
@@ -2724,5 +2768,81 @@
   "errors.what_found.initializer": {
     "text": "inicjalizator {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "Federacja #{federation} nie istnieje.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "Imperium {country} nie jest członkiem tej federacji.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "Imperium {country} jest prezydentem federacji. Najpierw wybierz innego prezydenta.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "Imperium {country} jest już prezydentem.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "Imperium {country} nie może odejść, bo federacja musi mieć co najmniej dwóch członków.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "Imperium {country} nie może dołączyć do federacji.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "Imperium {country} należy już do federacji.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "Imperium {country} toczy wojnę z członkiem tej federacji: {other}.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Niebiańska wojna wymaga DLC Leviathans, a w tym zapisie grano bez niego",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "W tym zapisie niebiańska wojna już nadchodzi",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "W tym zapisie niebiańska wojna już się odbyła",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Niebiańska wojna wymaga dwóch upadłych imperiów",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "Imperium {country} nie jest upadłym imperium",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "Imperium {country} połączyłoby się z najsilniejszym imperium rojowym, gdy tamto się przebudzi. Wybierz najsilniejsze",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "Imperium {country} toczy wojnę, a gra rozpoczyna niebiańską wojnę tylko między dwoma, które żadnej nie toczą",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "Imperium {country} musi mieć siłę floty ponad 60 000, aby mogła się zacząć niebiańska wojna",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "Imperium {country} jest już przebudzone, więc musi być pierwsze",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "Imperium {country} jest już przebudzone, a rywal musi być uśpiony",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "Imperium {country} to imperium maszyn, a takie może się przebudzić tylko jako pierwsze",
+    "from": "8e1c554e"
   }
 }

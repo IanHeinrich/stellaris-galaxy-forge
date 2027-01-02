@@ -143,6 +143,14 @@
     "text": "Impossible d'ajouter des systèmes spéciaux à ce document.",
     "from": "eeca18a6"
   },
+  "errors.app.no_federation": {
+    "text": "Cette fédération n'est plus dans la sauvegarde.",
+    "from": "e07aaea2"
+  },
+  "errors.app.no_war": {
+    "text": "Cette guerre est terminée.",
+    "from": "fc9732fd"
+  },
   "errors.app.no_update": {
     "text": "Recherchez d'abord des mises à jour.",
     "from": "8d2f30c4"
@@ -795,6 +803,10 @@
     "text": "Impossible de supprimer {body} pour l'instant : ce corps a des lunes. Supprimez-les d'abord.",
     "from": "4ec08d4f"
   },
+  "errors.op.cannot_be_overlord": {
+    "text": "{country} ne peut pas être un suzerain.",
+    "from": "9362041c"
+  },
   "errors.op.capped_mismatch.capped": {
     "text": "Un système avec l'agencement {initializer} doit être « capped », car {system} l'est.",
     "from": "0505afc0"
@@ -943,6 +955,10 @@
     "text": "Impossible d'utiliser {text} comme {what}. Retirez les guillemets, les barres obliques inverses et les sauts de ligne.",
     "from": "8d2a860a"
   },
+  "errors.op.is_overlord": {
+    "text": "{country} est déjà le suzerain de l'empire {other}.",
+    "from": "e727fe63"
+  },
   "errors.op.keep_no_bodies": {
     "text": "Impossible d'enregistrer {system} : ce système n'a ni étoile ni planète.",
     "from": "dd003539"
@@ -970,6 +986,10 @@
   "errors.op.leader_kept": {
     "text": "Impossible de modifier {leader} : {reason}.",
     "from": "51f53ce8"
+  },
+  "errors.op.leads_war": {
+    "text": "Impossible de retirer {country} de la guerre entre {attacker} et {defender}, car cet empire dirige son camp.",
+    "from": "681621d5"
   },
   "errors.op.listed_twice": {
     "text": "Impossible d'utiliser {text} deux fois comme {what}.",
@@ -1131,9 +1151,21 @@
     "text": "Impossible de changer les technologies : {country} n'en recherche aucune.",
     "from": "8d0b94c4"
   },
+  "errors.op.no_truce": {
+    "text": "Il n'y a pas de trêve entre {country} et {other}.",
+    "from": "1cddead9"
+  },
   "errors.op.not_a_body": {
     "text": "La planète #{body} n'est pas dans le système #{system}.",
     "from": "0c209e03"
+  },
+  "errors.op.not_in_war": {
+    "text": "{country} ne participe pas à la guerre entre {attacker} et {defender}.",
+    "from": "a5165b6c"
+  },
+  "errors.op.not_a_subject": {
+    "text": "{country} n'a pas de suzerain.",
+    "from": "09fc9b9e"
   },
   "errors.op.not_a_wormhole": {
     "text": "Dans {system}, ce passage ne peut pas être déplacé : {kind}. Seul un trou de ver peut l'être.",
@@ -1154,6 +1186,10 @@
   "errors.op.not_finite": {
     "text": "Utilisez un nombre fini.",
     "from": "848e6411"
+  },
+  "errors.op.not_met": {
+    "text": "{country} et {other} ne se sont pas encore rencontrés.",
+    "from": "811e7558"
   },
   "errors.op.not_pre_ftl": {
     "text": "Impossible de retirer {country} : ce n'est pas une civilisation pré-PRL.",
@@ -1178,6 +1214,10 @@
   "errors.op.outside_galaxy": {
     "text": "Le point ({x} ; {y}) est trop loin de la galaxie. Les systèmes peuvent être placés jusqu'à {limit} du centre, et le rayon de la galaxie est de {radius}.",
     "from": "114bfcfc"
+  },
+  "errors.op.overlord_is_subject": {
+    "text": "{country} est déjà une dépendance et ne peut donc pas être un suzerain.",
+    "from": "c17c3fe5"
   },
   "errors.op.parent_missing": {
     "text": "Impossible de déplacer {body} : la sauvegarde ne contient pas la planète #{parent}, autour de laquelle ce corps orbite. Faites-en d'abord une planète.",
@@ -1470,6 +1510,10 @@
   "errors.op.unknown_version": {
     "text": "Impossible de faire cette modification : la version {version} de la sauvegarde n'indique pas de quel Stellaris elle vient.",
     "from": "9cd07b94"
+  },
+  "errors.op.unknown_war": {
+    "text": "La guerre #{war} n'existe pas.",
+    "from": "d3e31775"
   },
   "errors.op.unknown_wormhole": {
     "text": "Le trou de ver naturel #{wormhole} n'existe pas.",
@@ -2710,5 +2754,81 @@
   "errors.what_found.initializer": {
     "text": "initialiseur {initializer}",
     "from": "c4473d49"
+  },
+  "errors.op.unknown_federation": {
+    "text": "La fédération #{federation} n'existe pas.",
+    "from": "49593b74"
+  },
+  "errors.op.not_a_member": {
+    "text": "{country} n'est pas membre de cette fédération.",
+    "from": "82e59b8a"
+  },
+  "errors.op.is_president": {
+    "text": "{country} assure la présidence de la fédération. Choisissez d'abord un autre membre pour la présidence.",
+    "from": "a8d4415d"
+  },
+  "errors.op.is_president_already": {
+    "text": "{country} assure déjà la présidence.",
+    "from": "4eda6119"
+  },
+  "errors.op.last_members": {
+    "text": "{country} ne peut pas partir, car une fédération a besoin d'au moins deux membres.",
+    "from": "6b9e1b42"
+  },
+  "errors.op.cannot_join": {
+    "text": "{country} ne peut pas rejoindre de fédération.",
+    "from": "97084ca6"
+  },
+  "errors.op.in_a_federation": {
+    "text": "{country} est déjà dans une fédération.",
+    "from": "33f8fb57"
+  },
+  "errors.op.at_war_with_member": {
+    "text": "{country} est en guerre contre {other}, membre de cette fédération.",
+    "from": "3f9008fc"
+  },
+  "errors.op.heaven.dlc": {
+    "text": "Une Guerre dans les cieux nécessite le DLC Leviathans, et cette sauvegarde a été jouée sans lui",
+    "from": "e26a867f"
+  },
+  "errors.op.heaven.coming": {
+    "text": "Une Guerre dans les cieux se prépare déjà dans cette sauvegarde",
+    "from": "041f5dfa"
+  },
+  "errors.op.heaven.begun": {
+    "text": "Cette sauvegarde a déjà eu sa Guerre dans les cieux",
+    "from": "b13c0e73"
+  },
+  "errors.op.heaven.one": {
+    "text": "Une Guerre dans les cieux nécessite deux empires déchus",
+    "from": "d3a73233"
+  },
+  "errors.op.heaven.not_fallen": {
+    "text": "{country} n'est pas un empire déchu",
+    "from": "094cda06"
+  },
+  "errors.op.heaven.hive": {
+    "text": "{country} fusionnerait avec la conscience collective la plus puissante à l'éveil de celle-ci. Choisissez la plus puissante",
+    "from": "08a02e65"
+  },
+  "errors.op.heaven.at_war": {
+    "text": "{country} est en guerre, et le jeu ne lance une Guerre dans les cieux qu'entre deux empires en paix",
+    "from": "2d58ebd9"
+  },
+  "errors.op.heaven.weak": {
+    "text": "{country} doit avoir une puissance de flotte supérieure à 60 000 pour une Guerre dans les cieux",
+    "from": "9dc5a5a2"
+  },
+  "errors.op.heaven.awake_first": {
+    "text": "L'empire {country} est déjà éveillé : il doit donc être le premier",
+    "from": "72afaece"
+  },
+  "errors.op.heaven.both_awake": {
+    "text": "L'empire {country} est déjà éveillé, et le rival doit être endormi",
+    "from": "c4301fda"
+  },
+  "errors.op.heaven.machine": {
+    "text": "{country} est un empire mécanique, qui ne peut s'éveiller qu'en premier",
+    "from": "8e1c554e"
   }
 }

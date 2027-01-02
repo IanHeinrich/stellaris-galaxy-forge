@@ -458,6 +458,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "Krieg zwischen {attacker} und {defender} beendet",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Krieg zwischen {attacker} und {defender} beendet, mit Waffenstillstand",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "{country} aus dem Krieg zwischen {attacker} und {defender} genommen",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "{country} aus dem Krieg zwischen {attacker} und {defender} genommen, mit Waffenstillstand",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Waffenstillstand zwischen {country} und {other} beendet",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "{systems} radiert",
     "from": "c696205a"
@@ -476,6 +496,10 @@
   "ops.found_by": {
     "text": "{edit}, gefunden von {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "{subject} von {from} befreit",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "KI-Aggressivität",
@@ -853,6 +877,10 @@
   "ops.moved_ruin": {
     "text": "Megastruktur {kind} in {system} verschoben: {from} → {to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "{subject} zum Untertanen von {to} gemacht, vorher von {from}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "{system} von ({from_x}, {from_y}) nach ({x}, {y}) verschoben",
@@ -1458,5 +1486,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, dazu die Orbitlinie",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "{country} zu einer Föderation hinzugefügt",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "{country} aus der Föderation entfernt",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "{country} zum Präsidenten der Föderation gemacht",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Himmelskrieg zwischen {first} und {rival} vorbereitet",
+    "from": "4768ddaa"
   }
 }

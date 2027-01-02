@@ -471,6 +471,26 @@
     },
     "from": "6c1d14f1"
   },
+  "ops.ended_war": {
+    "text": "Encerramento da guerra entre {attacker} e {defender}",
+    "from": "8bdfdef1"
+  },
+  "ops.ended_war_with_truce": {
+    "text": "Encerramento da guerra entre {attacker} e {defender}, com trégua",
+    "from": "a636bcf4"
+  },
+  "ops.left_war": {
+    "text": "Retirada de {country} da guerra entre {attacker} e {defender}",
+    "from": "8cf459c3"
+  },
+  "ops.left_war_with_truce": {
+    "text": "Retirada de {country} da guerra entre {attacker} e {defender}, com trégua",
+    "from": "ece4c178"
+  },
+  "ops.ended_truce": {
+    "text": "Encerramento da trégua entre {country} e {other}",
+    "from": "6fd0d976"
+  },
   "ops.erased": {
     "text": "Apagamento de {systems}",
     "from": "c696205a"
@@ -490,6 +510,10 @@
   "ops.found_by": {
     "text": "{edit}, com descoberta por {empires}",
     "from": "a05be73a"
+  },
+  "ops.freed_subject": {
+    "text": "Libertação de {subject} do domínio de {from}",
+    "from": "f182f70a"
   },
   "ops.galaxy_setting.aggressiveness": {
     "text": "agressividade da IA",
@@ -870,6 +894,10 @@
   "ops.moved_ruin": {
     "text": "Movimentação da megaestrutura {kind} em {system} de {from} para {to}",
     "from": "0f54d31f"
+  },
+  "ops.moved_subject": {
+    "text": "Alteração do lorde supremo de {subject}: {from} → {to}",
+    "from": "84937674"
   },
   "ops.moved_system": {
     "text": "Movimentação de {system} de ({from_x}, {from_y}) para ({x}, {y})",
@@ -1486,5 +1514,21 @@
   "ops.with_orbit_line": {
     "text": "{edit}, com a linha de órbita",
     "from": "7d78468a"
+  },
+  "ops.joined_federation": {
+    "text": "Adição de {country} a uma federação",
+    "from": "4145e9f3"
+  },
+  "ops.left_federation": {
+    "text": "Retirada de {country} da federação",
+    "from": "81866c9b"
+  },
+  "ops.set_president": {
+    "text": "Definição de {country} como presidente da federação",
+    "from": "84fb664a"
+  },
+  "ops.started_war_in_heaven": {
+    "text": "Preparação de uma Guerra no Paraíso entre {first} e {rival}",
+    "from": "4768ddaa"
   }
 }
