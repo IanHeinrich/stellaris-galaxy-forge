@@ -7,7 +7,10 @@ changing anything under `crates/` or `app/`.
 
 ## Reporting a bug
 
-Open an issue with:
+[Report it from inside Galaxy Forge](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/report-a-bug).
+The report already has your versions, your mods and the end of the log. Your
+save and the full logs go with it unless you untick them. Only I see it. If
+you'd rather report in public, open an issue with:
 
 - What you did, what you expected, and what happened instead.
 - The game version (from the save row on the open screen or the status
