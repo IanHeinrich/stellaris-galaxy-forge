@@ -60,7 +60,8 @@ a release is made.
     exhaustion, and the colonies peace is waiting for.
   - Colour the map by bloc, or by how good an empire's relations are with the
     others.
-  - Compare every two empires of a save in a grid.
+  - See every empire's opinions, treaties and wars in a graph: one empire with
+    the others round it, or all of them at once. A table has the numbers.
   - End a war, or take one empire out of it, with or without a truce.
   - Add and take out members of a federation, and choose its president.
   - Set up a War in Heaven between two fallen empires you pick.
