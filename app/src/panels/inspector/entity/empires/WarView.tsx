@@ -30,7 +30,12 @@ function EndWarButton({ war }: { war: WarViewData }) {
   const name = war.name === "" ? t("diplomacy.war.unnamed_page") : war.name;
   return (
     <div className="dip-war-actions">
-      <button type="button" disabled={refused} onClick={() => void endWar(war.id, name, rules)}>
+      <button
+        type="button"
+        className="edit-field"
+        disabled={refused}
+        onClick={() => void endWar(war.id, name, rules)}
+      >
         {t("diplomacy.war.end.button")}
       </button>
       {refused && <span className="muted">{t("diplomacy.war.end.cannot")}</span>}
