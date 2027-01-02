@@ -441,7 +441,7 @@
     "from": "adb85cf2"
   },
   "diplomacy.war.occupied": {
-    "text": "Оккупированные колонии",
+    "text": "Занятые колонии",
     "from": "0ff33eb7"
   },
   "diplomacy.war.of": {
@@ -574,7 +574,7 @@
     "from": "3fa30f13"
   },
   "diplomacy.map.show": {
-    "text": "Показать на карте",
+    "text": "На карте",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
