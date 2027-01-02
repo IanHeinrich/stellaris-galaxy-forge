@@ -306,6 +306,14 @@ pub(super) fn save_with_added_relic() -> Session {
     session
 }
 
+/// The 4.4 sample, with 52, a member of its federation, turned into a country of type `kind`.
+pub fn save_with_fallen_member(kind: &str) -> Session {
+    crate::common::open_edited_sample(crate::common::SAMPLE, |gamestate, _| {
+        let fallen = format!("\t\ttype=\"{kind}\"\n");
+        rewrite(gamestate, "country", 52, "\t\ttype=\"default\"\n", &fallen);
+    })
+}
+
 /// The 4.4 sample, in which 16777223, 51 and 52 are a federation, with 52 an associate of it and no
 /// member. The lines are as 4.6.2 writes them.
 pub fn save_with_associate() -> Session {
