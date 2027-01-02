@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject } from "react";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
+import { documentCapabilities } from "../../lib/capabilities";
 import type { MessageKey } from "../../lib/i18n";
 import { KIND_ORDER, kindOrder, kindTitle } from "../../lib/special";
 import { barShows, layerKey } from "../../lib/visual/barMode";
@@ -18,6 +19,7 @@ import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empire
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/app/languageStore";
@@ -27,6 +29,7 @@ import {
   useEmpirePrecursors,
   useEmpirePrecursorStore,
 } from "../../store/empires/empirePrecursorStore";
+import { useDiplomacyMapStore } from "../../store/empires/diplomacyMapStore";
 import { useRegistry } from "../../store/gameData/registryReads";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
@@ -297,6 +300,19 @@ function PrecursorRingsRow() {
   );
 }
 
+/** The switch for colouring the empires by diplomacy, under the layer that draws them. */
+function DiplomacyRow() {
+  const t = useT();
+  const empires = useMapChromeStore((s) => s.layers.owners);
+  const on = useDiplomacyMapStore((s) => s.shown !== null) && empires;
+  const { show, hide } = useDiplomacyMapStore.getState();
+  return (
+    <EyeRow className="menu-item sub" pressed={on} onClick={() => (on ? hide() : show())}>
+      <span className="muted">{t("diplomacy.map.layer")}</span>
+    </EyeRow>
+  );
+}
+
 /** The human empires' precursors, the rings' switch, then every precursor in the install's order, then the systems in none. */
 function PrecursorRows({ onOpen }: { onOpen?: () => void }) {
   const { legend, none } = usePrecursors();
@@ -385,6 +401,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
   const precursorsOn = useMapChromeStore((s) => s.layers.precursors);
   const registered = useShownLayers();
   const mode = useBarMode();
+  const diplomacy = useFileSessionStore((s) => documentCapabilities(s).empires);
   const kind = useKind();
   const split = useSplit();
   const ready = useScriptsReady();
@@ -394,6 +411,10 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
 
   useRegistry("initializers", keysOn);
 
+  const reset = () => {
+    resetLayers();
+    useDiplomacyMapStore.getState().hide();
+  };
   const dead = split && !ready;
   const groups = menuGroups(registered, kind);
   const legend = keysOn && counts.length > 0;
@@ -429,6 +450,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
                     <LayerRow id={id} source={source} dead={off} />
                   )}
                   {id === "special" && <KindRows source={source} dead={off} />}
+                  {id === "owners" && diplomacy && <DiplomacyRow />}
                   {id === "precursors" && precursorsOn && <PrecursorRows onOpen={close} />}
                 </div>
               ))}
@@ -440,7 +462,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
         <InitializerLegend counts={counts} anchor={anchor} onClose={() => setOpen(false)} />
       )}
       <div className="menu-rule" />
-      <button type="button" role="menuitem" className="menu-item" onClick={resetLayers}>
+      <button type="button" role="menuitem" className="menu-item" onClick={reset}>
         {t("chrome.layers.reset")}
       </button>
     </>

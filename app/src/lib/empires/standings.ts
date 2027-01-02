@@ -138,19 +138,65 @@ function headFirst({ head, countries }: BlocView): readonly number[] {
 /** The strongest thing between two empires, which is all a square of the grid has room for. */
 export type GridTie = "war" | "overlord" | "subject" | "ally" | "truce" | "pact";
 
-export function strongestTie({ at_war, tie, truce, pacts }: PairView): GridTie | null {
-  if (at_war) return "war";
-  if (tie === "overlord" || tie === "subject") return tie;
-  if (tie === "federation" || pacts.includes("alliance")) return "ally";
-  if (truce !== undefined) return "truce";
-  return pacts.some((pact) => pact !== "embassy") ? "pact" : null;
+/**
+ * All that ties the two, the strongest first. It is read from the row to the column: `overlord`
+ * where the row's empire is the overlord.
+ */
+export function tiesOf({ at_war, tie, truce, pacts }: PairView): GridTie[] {
+  const held: GridTie[] = [];
+  if (at_war) held.push("war");
+  if (tie === "overlord" || tie === "subject") held.push(TURNED_TIE[tie]);
+  if (tie === "federation" || pacts.includes("alliance")) held.push("ally");
+  if (truce !== undefined) held.push("truce");
+  if (pacts.some((pact) => pact !== "embassy" && pact !== "alliance")) held.push("pact");
+  return held;
 }
 
-export const GRID_TIES: Record<GridTie, MessageKey> = {
-  war: "diplomacy.grid.tie.war",
-  overlord: "diplomacy.grid.tie.overlord",
-  subject: "diplomacy.grid.tie.subject",
-  ally: "diplomacy.grid.tie.ally",
-  truce: "diplomacy.grid.tie.truce",
-  pact: "diplomacy.grid.tie.pact",
+export function strongestTie(pair: PairView): GridTie | null {
+  return tiesOf(pair).at(0) ?? null;
+}
+
+/** A pair says what the other empire is, and a square what the row's empire is to it. */
+const TURNED_TIE = { overlord: "subject", subject: "overlord" } as const;
+
+interface TieLook {
+  name: MessageKey;
+  /** The game's icon for it, and what stands in for that until the game data is read. */
+  icon: readonly string[];
+  glyph: string;
+}
+
+export const GRID_TIES: Record<GridTie, TieLook> = {
+  war: {
+    name: "diplomacy.grid.tie.war",
+    icon: ["sprite:GFX_diplomacy_status_war#1"],
+    glyph: "⚔",
+  },
+  overlord: {
+    name: "diplomacy.grid.tie.overlord",
+    icon: ["sprite:GFX_diplomacy_status_has_vassal"],
+    glyph: "▲",
+  },
+  subject: {
+    name: "diplomacy.grid.tie.subject",
+    icon: ["sprite:GFX_diplomacy_status_is_vassal"],
+    glyph: "▽",
+  },
+  ally: {
+    name: "diplomacy.grid.tie.ally",
+    icon: ["sprite:GFX_diplomacy_status_federation"],
+    glyph: "★",
+  },
+  truce: {
+    name: "diplomacy.grid.tie.truce",
+    icon: ["sprite:GFX_diplomacy_status_truce"],
+    glyph: "⚑",
+  },
+  pact: {
+    name: "diplomacy.grid.tie.pact",
+    icon: ["sprite:GFX_diplomacy_status_defensive_pact"],
+    glyph: "◆",
+  },
 };
+
+export const TIES = Object.keys(GRID_TIES) as readonly GridTie[];

@@ -573,13 +573,17 @@
     "text": "Показать собственные цвета государств",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "Раскрасить по дипломатии",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "На карте",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "Открыть таблицу",
-    "from": "1ce2709b"
+    "text": "Мнения государств",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "Раскраска",
@@ -595,7 +599,7 @@
   },
   "diplomacy.map.opinion_of": {
     "text": "Государство",
-    "from": "72f9393f"
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire} и подданные",
@@ -607,7 +611,7 @@
   },
   "diplomacy.map.picked": {
     "text": "Выбранное государство",
-    "from": "bfcda36d"
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "Нет контакта",
@@ -618,20 +622,73 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "Как ладят государства",
-    "from": "34e6c1e3"
+    "text": "Мнения государств",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Вид",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Таблица",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Одно государство",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Все государства",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Щелкните государство, чтобы поместить его в центр. Щелкните то, что в центре, чтобы увидеть все государства.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Щелкните государство, чтобы увидеть только его линии.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Чем ближе государство к центру, тем лучше их отношения.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Наведите курсор на государство, чтобы выделить его линии.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Мнения",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Договоры и войны",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Сюзерены и подданные",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Федерации",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} государство без контакта",
+      "few": "{n} государства без контакта",
+      "many": "{n} государств без контакта",
+      "other": "{n} государства без контакта"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "Числа",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "Под чертой: как они относятся друг к другу:",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "Над чертой показано, что связывает оба государства. «Подданный» значит, что государство из столбца — подданный государства из строки. Щелкните клетку, чтобы открыть оба государства.",
-    "from": "d28229f2"
+    "text": "Щелкните клетку, чтобы открыть оба государства.",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a} и {b}",
@@ -641,25 +698,33 @@
     "text": "В этом сохранении нет двух государств для сравнения.",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "Перемирие {year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a} — подданный государства {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Подданные одного сюзерена",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "В одной федерации",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "Война",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "Сюзерен",
-    "from": "1e56767c"
+    "text": "Сюзерен другого",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "Подданный",
-    "from": "68971283"
+    "text": "Подданный другого",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "Союзник",
-    "from": "4685f718"
+    "text": "Одна федерация",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "Перемирие",

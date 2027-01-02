@@ -555,13 +555,17 @@
     "text": "제국 고유의 색상 표시",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "외교로 색칠",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "지도에 표시",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "관계표 열기",
-    "from": "1ce2709b"
+    "text": "제국 우호도",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "색상 기준",
@@ -576,8 +580,8 @@
     "from": "9c282840"
   },
   "diplomacy.map.opinion_of": {
-    "text": "대상",
-    "from": "72f9393f"
+    "text": "제국",
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire} 및 종속국",
@@ -588,8 +592,8 @@
     "from": "fa4ab71c"
   },
   "diplomacy.map.picked": {
-    "text": "선택한 제국",
-    "from": "bfcda36d"
+    "text": "선택된 제국",
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "만나지 않음",
@@ -600,20 +604,70 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "제국 간 관계",
-    "from": "34e6c1e3"
+    "text": "제국 우호도",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "보기",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "표",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "한 제국",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "모든 제국",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "제국을 클릭하면 가운데로 옮겨집니다. 가운데 제국을 클릭하면 모든 제국이 표시됩니다.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "제국을 클릭하면 그 제국의 선만 표시됩니다.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "가운데에 가까운 제국일수록 관계가 좋습니다.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "제국을 가리키면 그 제국의 선이 강조됩니다.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "우호도",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "조약과 전쟁",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "지배국과 종속국",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "연방",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "other": "만나지 않은 제국 {n}개"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "수치",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "선 아래는 서로에 대한 우호도:",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "선 위는 두 제국 사이의 관계입니다. \"종속국\"은 열의 제국이 행의 제국에 속한 종속국이라는 뜻입니다. 칸을 클릭하면 두 제국이 열립니다.",
-    "from": "d28229f2"
+    "text": "칸을 클릭하면 두 제국이 열립니다.",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a} 및 {b}",
@@ -623,25 +677,33 @@
     "text": "이 저장 게임에는 비교할 두 제국이 없습니다.",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "휴전 ~{year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{b}의 종속국: {a}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "같은 지배국의 종속국",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "같은 연방 소속",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "전쟁 중",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "지배국",
-    "from": "1e56767c"
+    "text": "상대의 지배국",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "종속국",
-    "from": "68971283"
+    "text": "상대의 종속국",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "동맹",
-    "from": "4685f718"
+    "text": "같은 연방",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "휴전",

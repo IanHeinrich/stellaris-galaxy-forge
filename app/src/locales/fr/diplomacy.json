@@ -567,13 +567,17 @@
     "text": "Afficher les couleurs propres aux empires",
     "from": "3fa30f13"
   },
+  "diplomacy.map.layer": {
+    "text": "Colorer selon la diplomatie",
+    "from": "a4db25b8"
+  },
   "diplomacy.map.show": {
     "text": "Afficher sur la carte",
     "from": "33bcd6d4"
   },
   "diplomacy.map.grid": {
-    "text": "Ouvrir le tableau",
-    "from": "1ce2709b"
+    "text": "Opinions des empires",
+    "from": "f2d5044c"
   },
   "diplomacy.map.colour_by": {
     "text": "Colorer par",
@@ -589,7 +593,7 @@
   },
   "diplomacy.map.opinion_of": {
     "text": "Empire",
-    "from": "72f9393f"
+    "from": "bb577d43"
   },
   "diplomacy.map.overlord_bloc": {
     "text": "{empire} et dépendances",
@@ -600,8 +604,8 @@
     "from": "fa4ab71c"
   },
   "diplomacy.map.picked": {
-    "text": "Empire choisi",
-    "from": "bfcda36d"
+    "text": "Empire sélectionné",
+    "from": "6b94a64c"
   },
   "diplomacy.map.not_met": {
     "text": "Sans contact",
@@ -612,20 +616,72 @@
     "from": "23f118f0"
   },
   "diplomacy.grid.title": {
-    "text": "Les relations entre empires",
-    "from": "34e6c1e3"
+    "text": "Opinions des empires",
+    "from": "f2d5044c"
+  },
+  "diplomacy.grid.view": {
+    "text": "Affichage",
+    "from": "dcc839a4"
+  },
+  "diplomacy.grid.table": {
+    "text": "Tableau",
+    "from": "16d1c905"
+  },
+  "diplomacy.graph.one": {
+    "text": "Un empire",
+    "from": "00bedef9"
+  },
+  "diplomacy.graph.all": {
+    "text": "Tous les empires",
+    "from": "436a1035"
+  },
+  "diplomacy.graph.one_hint": {
+    "text": "Cliquez sur un empire pour le placer au centre. Cliquez sur celui du centre pour voir tous les empires.",
+    "from": "bc328b40"
+  },
+  "diplomacy.graph.all_hint": {
+    "text": "Cliquez sur un empire pour ne voir que ses propres lignes.",
+    "from": "c70e59d1"
+  },
+  "diplomacy.graph.closer": {
+    "text": "Plus un empire est proche du centre, meilleures sont leurs relations.",
+    "from": "a61c3162"
+  },
+  "diplomacy.graph.point": {
+    "text": "Pointez un empire pour faire ressortir ses lignes.",
+    "from": "d46f0289"
+  },
+  "diplomacy.graph.opinions": {
+    "text": "Opinions",
+    "from": "dcade883"
+  },
+  "diplomacy.graph.ties": {
+    "text": "Traités et guerres",
+    "from": "f916c7d3"
+  },
+  "diplomacy.graph.overlords": {
+    "text": "Suzerains et dépendances",
+    "from": "59e3f7a9"
+  },
+  "diplomacy.graph.federations": {
+    "text": "Fédérations",
+    "from": "7998e8df"
+  },
+  "diplomacy.graph.not_met": {
+    "text": {
+      "one": "{n} empire sans contact",
+      "other": "{n} empires sans contact",
+      "many": "{n} d'empires sans contact"
+    },
+    "from": "6019e373"
   },
   "diplomacy.grid.numbers": {
     "text": "Chiffres",
     "from": "b0640f0f"
   },
-  "diplomacy.grid.below": {
-    "text": "Sous la ligne, ce qu'ils pensent les uns des autres :",
-    "from": "23852ac1"
-  },
   "diplomacy.grid.hint": {
-    "text": "Au-dessus de la ligne, ce qui lie les deux empires. « Dépendance » signifie que l'empire de la colonne est une dépendance de celui de la ligne. Cliquez sur une case pour ouvrir les deux empires.",
-    "from": "d28229f2"
+    "text": "Cliquez sur une case pour ouvrir les deux empires.",
+    "from": "679aea37"
   },
   "diplomacy.grid.between": {
     "text": "{a} et {b}",
@@ -635,25 +691,33 @@
     "text": "Cette sauvegarde n'a pas deux empires à comparer.",
     "from": "cf9097c8"
   },
-  "diplomacy.grid.truce_to": {
-    "text": "Trêve {year}",
-    "from": "8d399751"
+  "diplomacy.grid.subject_of": {
+    "text": "{a} est une dépendance de {b}",
+    "from": "eb330c8f"
+  },
+  "diplomacy.grid.fellow_subjects": {
+    "text": "Dépendances du même suzerain",
+    "from": "a975875e"
+  },
+  "diplomacy.grid.same_federation": {
+    "text": "Dans la même fédération",
+    "from": "0772f797"
   },
   "diplomacy.grid.tie.war": {
     "text": "En guerre",
     "from": "74fb3b9d"
   },
   "diplomacy.grid.tie.overlord": {
-    "text": "Suzerain",
-    "from": "1e56767c"
+    "text": "Suzerain de",
+    "from": "cbf3b2a8"
   },
   "diplomacy.grid.tie.subject": {
-    "text": "Dépendance",
-    "from": "68971283"
+    "text": "Dépendance de",
+    "from": "141fef61"
   },
   "diplomacy.grid.tie.ally": {
-    "text": "Allié",
-    "from": "4685f718"
+    "text": "Même fédération",
+    "from": "82e35b64"
   },
   "diplomacy.grid.tie.truce": {
     "text": "Trêve",

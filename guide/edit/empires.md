@@ -348,21 +348,41 @@ the same kind, with the same terms. A fallen empire can't be an overlord here,
 and neither can an empire that is a subject itself. A freed subject stays in
 its federation, if it is in one.
 
-### Compare empires on the map or in a grid
+### See how empires stand with each other
 
-On the Galaxy page, click "Show on map" to colour the map by diplomacy:
+On the Galaxy page, click "Empire opinions". The window shows them in three
+ways:
+
+- **One empire** puts one empire in the middle. The closer another empire is to
+  it, the better their relations. Click another empire to put that one in the
+  middle, or click the one in the middle to see all empires.
+- **All empires** puts every empire round a circle, next to the rest of its
+  federation or its overlord and subjects, with lines between them. Point at an
+  empire to pick out its lines, or click it to see only those.
+- **Table** has a square for every two empires, with the number for their
+  relations and an icon for what ties them. Click a square to open the two
+  empires.
+
+Beside the graphs, tick what to show: each level of opinion, wars, overlords and
+subjects, federations, pacts, truces and fallen empires. Untick Opinions to see
+only treaties and wars. "All empires" starts without neutral opinions and truces,
+because there are so many of them.
+
+With one empire in the middle, an empire is left out once nothing you have ticked
+is between the two.
+
+### Colour the map by diplomacy
+
+Turn on "Colour by diplomacy" under Empires in the Layers menu, or click "Show on
+map" on the Galaxy page. A key on the map says what the colours mean:
 
 - **Blocs** gives each federation one colour, subjects of its members
   included, and each overlord and its subjects another.
 - **Opinion** colours every empire by how good its relations are with the one
-  you pick in the Of field.
+  you pick in the Empire field.
 
 "Show on map" in an empire's Diplomacy window opens the map with the relations
-of that empire. Press × on the card to get the empires' own colours back.
-
-Click "Open the grid" for a table of every two empires. Above the line it shows
-what ties the two, such as a war or a truce. Below the line it shows how good
-their relations are. Click a square to open the two empires.
+of that empire. Press × on the key to get the empires' own colours back.
 
 ### Wars and federations
 
